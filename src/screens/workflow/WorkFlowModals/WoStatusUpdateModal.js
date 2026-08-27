@@ -11,7 +11,6 @@ import {
   useWindowDimensions,
   Pressable,
   Keyboard,
-  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -145,8 +144,13 @@ const WoStatusUpdateModal = ({
   const handleChangeStatusFun = async (newstatus, action) => {
     if (!getRolePermission('workOrders.details.statusChange')) return;
     if(status == 'Departed'){
-      handleNewStatusPush(newstatus, assignmentId)
-      return
+      setLoading(true);
+      try {
+        await handleNewStatusPush(newstatus, assignmentId);
+      } finally {
+        setLoading(false);
+      }
+      return;
     }
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
@@ -403,8 +407,11 @@ useEffect(() => {
   const isChangeStatusDisabled = filteredStatus.length === 0 || loading;
 
 
-  // Only un-center (let the modal move up) on iOS landscape while the keyboard is visible
-  const isIosLandscape = Platform.OS === 'ios' && !isPortrait && keyboardHeight > 50;
+  // Portrait keeps the original behavior unchanged: stay centered, shrink the available
+  // space via marginBottom so the modal re-centers higher up.
+  // Landscape (any platform) un-centers instead, so the modal top-aligns and moves up —
+  // previously this only happened on iOS, leaving Android landscape stuck behind the keyboard.
+  const isLandscapeKeyboardVisible = !isPortrait && keyboardHeight > 50;
   const modalBottomOffset = isPortrait ? keyboardHeight : 0;
 
   // Cap at a reasonable maximum so the modal doesn't dwarf content on large iPads.
@@ -412,7 +419,7 @@ useEffect(() => {
   const keyboardAdjustment = keyboardHeight > 50 ? keyboardHeight : 0;
   const modalMaxHeight = isPortrait
     ? Math.max(100, Math.min(longSide * 0.80 - keyboardAdjustment, 750))
-    : Math.min(shortSide * 0.85, 700);
+    : Math.max(100, Math.min(shortSide * 0.85 - keyboardAdjustment, 700));
 
   // Compute modal height synchronously from estimated row count — no async callbacks,
   // no race conditions after orientation changes.
@@ -452,15 +459,15 @@ useEffect(() => {
           testID={workflow_modal_test_ids.workflow_status_update_backdrop}
           accessible={true}
           accessibilityLabel={workflow_modal_test_ids.workflow_status_update_backdrop}
-          onPress={handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
-          <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
+          onPress={loading ? undefined : handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
+          <View style={[styles.centeredView(isLandscapeKeyboardVisible), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>
                 <View onLayout={onHeaderLayout}>
                   <WoStatusModalHeader
                     fontSize={fontSize}
                     iconSizeValue={iconSizeValue}
-                    onClose={handleCloseModal}
+                    onClose={loading ? undefined : handleCloseModal}
                   />
                 </View>
                 <View style={{flex: 1, minHeight: 0}}>
@@ -549,11 +556,11 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
-  centeredView: isIosLandscape => ({
+  centeredView: isLandscapeKeyboardVisible => ({
     flex: 1,
-    // Centering is disabled on iOS landscape so the keyboard offset can push the modal up
-    justifyContent: isIosLandscape ? undefined : JustifyContentProps.CONTENTCENTER,
-    alignItems: isIosLandscape ? undefined : JustifyContentProps.CONTENTCENTER,
+    // Centering is disabled in landscape while the keyboard is visible so the modal top-aligns and moves up
+    justifyContent: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
+    alignItems: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
   }),
   headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
   filterIconView: {

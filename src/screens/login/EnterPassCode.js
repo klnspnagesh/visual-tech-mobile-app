@@ -49,6 +49,7 @@ import { generateUuiduuidv4 } from '../../services/Uuid';
 import { initComPDF, isComPDFInitialized } from '../../utils/ComPDFService';
 import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import VtLogo from '../../assets/Images/vtLogo.png';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const EnterPassCode = ({ navigation }) => {
   const {
@@ -64,6 +65,7 @@ const EnterPassCode = ({ navigation }) => {
     state => state.setLoginDetails
   );
   const orientation = HandleModeChange();
+  const isConnected = useIsConnected()
   const { fontSize } = useFontSize();
   const storedPackages = useFeatureFlags();
   const resetAllWorkOrdersFromStore = useWorkOrderListStore((state) => state.resetAllWorkOrdersFromStore);
@@ -90,7 +92,7 @@ const EnterPassCode = ({ navigation }) => {
     clockOutTimerRef.current = setTimeout(() => {
       setShowClockOutToast(false);
       setPendingClockOutFlag(false);
-    }, 30000);
+    }, 10000);
 
     return () => clearTimeout(clockOutTimerRef.current);
   }, [pendingClockOut, setPendingClockOutFlag]);
@@ -201,6 +203,10 @@ const EnterPassCode = ({ navigation }) => {
       setRolePermissions(rolePerms);
     } catch (error) {
       console.error(error);
+      // Still record that the attempt finished - permission-gated navigators
+      // show a loader until it is, and a null payload keeps whatever was
+      // persisted from the previous session.
+      setRolePermissions(null);
     }
   };
   // ---- Event-driven submission when 4 digits entered ----

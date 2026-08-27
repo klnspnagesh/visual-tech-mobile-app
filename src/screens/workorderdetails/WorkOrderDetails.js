@@ -244,7 +244,7 @@ style={{flex:1}}
       ) : (
         <View
           pointerEvents={
-            (statusData?.complete_status == 1 || isReadOnly) ? Status.NONE : Status.AUTO
+            statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
           }>
           {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />}
 
@@ -329,7 +329,7 @@ style={{flex:1}}
             />)}
         </View>
       )}
-      {isReadOnly && (
+      {/* {isReadOnly && (
         <Pressable
           testID={work_order_test_ids.work_order_details_readonly_overlay}
           accessible={true}
@@ -337,7 +337,7 @@ style={{flex:1}}
           style={StyleSheet.absoluteFillObject}
           onPress={onReadOnlyPress}
         />
-      )}
+      )} */}
     </ScrollView>
     </KeyboardAvoidingView>
   );

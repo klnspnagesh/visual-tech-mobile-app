@@ -1,0 +1,316 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  Platform,
+  ScrollView,
+  Keyboard,
+} from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import moment from 'moment';
+import Colors from '../../utils/Colors';
+import { FontsFamily, FontsValues, increaseFontSize, increaseIconSize } from '../../utils/Values';
+import { notesTagsTypes } from '../../utils/constants';
+import { useFontSize } from '../FontSizeContext';
+import CustomTextInputField from '../CustomTextInputField';
+import DynamicButton from '../DynamicButton';
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import CloseSVGIcon from '../../assets/Images/CloseMain.svg';
+import SaveSVGIcon from '../../assets/Images/save.svg';
+import CalendarIcon from '../../assets/Images/calendarFilled.svg';
+import TimeLogIcon from '../../assets/Images/TimeLog.svg';
+import { createAssignmentSchedule } from '../../services/StatusChangeService';
+
+const CreateAssignmentScheduleModal = ({
+  visible,
+  onClose,
+  onSave,
+  onBeforeSave,
+  status,
+  technician,
+  technicianCode,
+  scheduleType,
+  scheduleTypeCode = 'WO',
+  workOrder,
+  interface_number,
+}) => {
+  const { fontSize, iconSize } = useFontSize();
+  const iconSizeValue = increaseIconSize(22, iconSize);
+
+  const [time, setTime] = useState(new Date());
+  const [date, setDate] = useState(new Date());
+  const [workOrderNo, setWorkOrderNo] = useState(String(interface_number ?? ''));
+  const [ettc, setEttc] = useState('0');
+  const [pickerMode, setPickerMode] = useState(null); // 'time' | 'date' | null
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [ettcError, setEttcError] = useState('');
+
+  useEffect(() => {
+    if (visible) {
+      setTime(new Date());
+      setDate(new Date());
+      setWorkOrderNo(String(interface_number ?? ''));
+      setEttc('0');
+      setSaveError('');
+      setEttcError('');
+    }
+  }, [visible, interface_number]);
+
+  const handleEttcChange = (text) => {
+    setEttc(text);
+    if (ettcError) setEttcError('');
+  };
+
+  const handleCancel = () => {
+    Keyboard.dismiss();
+    onClose?.();
+  };
+
+  const handleSave = async () => {
+    Keyboard.dismiss();
+    setSaveError('');
+
+    if (!(Number(ettc) > 0)) {
+      setEttcError('ETTC must be greater than 0');
+      return;
+    }
+    setEttcError('');
+    setSaving(true);
+    const payload = {
+      assignment_id: 0,
+      technician_code: String(technicianCode ?? ''),
+      reference_type: notesTagsTypes.work_order,
+      reference_id: String(interface_number ?? ''),
+      scheduled: moment(date).format('YYYY-MM-DD'),
+      schedule_type_code: scheduleTypeCode,
+      ettc: Number(ettc) || 0,
+      scheduled_time: moment(time).format('HH:mm:ss'),
+      status: String(status ?? '').toUpperCase(),
+    };
+    try {
+      if (onBeforeSave) {
+        const closedPrevious = await onBeforeSave();
+        if (!closedPrevious) {
+          setSaveError('Failed to close current assignment. Please try again.');
+          setSaving(false);
+          return;
+        }
+      }
+      const response = await createAssignmentSchedule(payload);
+      await onSave?.(response, payload);
+    } catch (error) {
+      setSaveError('Failed to save assignment schedule. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePickerConfirm = (selected) => {
+    if (pickerMode === 'time') setTime(selected);
+    else if (pickerMode === 'date') setDate(selected);
+    setPickerMode(null);
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
+      onRequestClose={handleCancel}
+    >
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.overlay}
+      >
+        <View style={styles.container}>
+          {/* ===== Header ===== */}
+          <View style={styles.header}>
+            <Text style={[styles.headerTitle, { fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize) }]}>
+              Create Scheduled Assignment
+            </Text>
+            <Pressable onPress={handleCancel} hitSlop={10}>
+              <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+            </Pressable>
+          </View>
+
+          <ScrollView
+            style={styles.scrollArea}
+            contentContainerStyle={styles.body}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Time */}
+            <Pressable onPress={() => setPickerMode('time')}>
+              <CustomTextInputField
+                label="Time"
+                value={moment(time).format('h:mm A')}
+                onChangeText={() => {}}
+                editable={false}
+                multiline={false}
+                rightIconRequire
+                LogoComponent={() => <TimeLogIcon width={20} height={20} />}
+              />
+            </Pressable>
+
+            {/* Date */}
+            <Pressable onPress={() => setPickerMode('date')}>
+              <CustomTextInputField
+                label="Date"
+                required
+                value={moment(date).format('MM/DD/YYYY')}
+                onChangeText={() => {}}
+                editable={false}
+                multiline={false}
+                rightIconRequire
+                LogoComponent={() => <CalendarIcon width={20} height={20} />}
+              />
+            </Pressable>
+
+          {/* ETTC */}
+            {!!ettcError && <Text style={styles.errorText}>{ettcError}</Text>}
+            <CustomTextInputField
+              label="ETTC"
+              value={ettc}
+              onChangeText={handleEttcChange}
+              multiline={false}
+              keyboardType="numeric"
+              errorBorder={!!ettcError}
+            />
+
+            {/* Work Order — not editable */}
+            <CustomTextInputField
+              label="Work Order"
+              value={workOrderNo}
+              onChangeText={() => {}}
+              editable={false}
+              isDisabled
+              multiline={false}
+            />
+
+            {/* Status — dropdown disabled for now, shown as read-only */}
+            <CustomTextInputField
+              label="Status"
+              required
+              value={status}
+              onChangeText={() => {}}
+              editable={false}
+              isDisabled
+              multiline={false}
+            />
+
+            {/* Schedule Type — dropdown disabled for now, shown as read-only */}
+            <CustomTextInputField
+              label="Schedule Type"
+              value={scheduleType}
+              onChangeText={() => {}}
+              editable={false}
+              isDisabled
+              multiline={false}
+            />
+
+            {/* Technicians — dropdown disabled for now, shown as read-only */}
+            <CustomTextInputField
+              label="Technicians"
+              required
+              value={technician}
+              onChangeText={() => {}}
+              editable={false}
+              isDisabled
+              multiline={false}
+            />
+
+          </ScrollView>
+
+          {!!saveError && <Text style={styles.errorText}>{saveError}</Text>}
+
+          {/* ===== Footer ===== */}
+          <View style={styles.footer}>
+            <DynamicButton
+              title="Cancel"
+              Icon={CloseSVGIcon}
+              btnSizeValue={iconSizeValue}
+              onPress={handleCancel}
+              disabled={saving}
+            />
+            <DynamicButton
+              title="Save"
+              Icon={SaveSVGIcon}
+              btnSizeValue={iconSizeValue}
+              onPress={handleSave}
+              loading={saving}
+              disabled={saving}
+            />
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+
+      <DateTimePickerModal
+        isVisible={!!pickerMode}
+        mode={pickerMode ?? 'time'}
+        date={pickerMode === 'time' ? time : date}
+        onConfirm={handlePickerConfirm}
+        onCancel={() => setPickerMode(null)}
+      />
+    </Modal>
+  );
+};
+
+export default React.memo(CreateAssignmentScheduleModal);
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+  },
+  container: {
+    width: '100%',
+    maxWidth: 480,
+    backgroundColor: Colors.white,
+    borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    maxHeight: '60%',
+    overflow: 'hidden',
+    elevation: 12,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  headerTitle: {
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black3,
+  },
+  scrollArea: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  body: {
+    paddingBottom: 8,
+    gap: 4,
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    marginTop: 10,
+  },
+  errorText: {
+    color: Colors.red,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: FontsValues.SMALL,
+    marginTop: 4,
+  },
+});

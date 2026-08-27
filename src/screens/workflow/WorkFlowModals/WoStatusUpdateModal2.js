@@ -11,7 +11,6 @@ import {
   useWindowDimensions,
   Pressable,
   Keyboard,
-  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -346,14 +345,18 @@ const WoStatusUpdateModal2 = ({
     );
   };
 
-  const isIosLandscape = Platform.OS === 'ios' && !isPortrait && keyboardHeight > 50;
+  // Portrait keeps the original behavior unchanged: stay centered, shrink the available
+  // space via marginBottom so the modal re-centers higher up.
+  // Landscape (any platform) un-centers instead, so the modal top-aligns and moves up —
+  // previously this only happened on iOS, leaving Android landscape stuck behind the keyboard.
+  const isLandscapeKeyboardVisible = !isPortrait && keyboardHeight > 50;
   const modalBottomOffset = isPortrait ? keyboardHeight : 0;
 
   // Reduce max height when keyboard is visible to keep search bar in view.
   const keyboardAdjustment = keyboardHeight > 50 ? keyboardHeight : 0;
   const modalMaxHeight = isPortrait
     ? Math.max(100, Math.min(longSide * 0.80 - keyboardAdjustment, 750))
-    : Math.min(shortSide * 0.85, 700);
+    : Math.max(100, Math.min(shortSide * 0.85 - keyboardAdjustment, 700));
 
   const fixedOverhead = headerH > 0 && buttonsH > 0
     ? headerH + buttonsH + searchBarH + 10
@@ -376,7 +379,7 @@ const WoStatusUpdateModal2 = ({
           accessible={true}
           accessibilityLabel={workflow_modal_test_ids.workflow_status_update2_backdrop}
           onPress={handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
-          <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
+          <View style={[styles.centeredView(isLandscapeKeyboardVisible), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>
                 <View onLayout={e => setHeaderH(e.nativeEvent.layout.height)}>
@@ -481,10 +484,11 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
-  centeredView: isIosLandscape => ({
+  centeredView: isLandscapeKeyboardVisible => ({
     flex: 1,
-    justifyContent: isIosLandscape ? undefined : JustifyContentProps.CONTENTCENTER,
-    alignItems: isIosLandscape ? undefined : JustifyContentProps.CONTENTCENTER,
+    // Centering is disabled in landscape while the keyboard is visible so the modal top-aligns and moves up
+    justifyContent: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
+    alignItems: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
   }),
   headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
   filterIconView: {

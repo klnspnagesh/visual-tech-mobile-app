@@ -25,15 +25,34 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
 import {useLoginDetailsStore} from '../../../store/globalStore';
 import {scale} from '../../../utils/Responsive';
 import { ActivityIndicator } from 'react-native-paper';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
-import { checkRecordExists, getTechDataApi, ProcessTechDataApi, processWoAttachmentApi, searchWorkordersBasedCustomerApi } from '../../../services/WorkOrderService';
+import {
+  // checkRecordExists,
+  getTechDataApi,
+  ProcessTechDataApi,
+  processWoAttachmentApi,
+  searchWorkordersBasedCustomerApi,
+  getHighestAssignment,
+  fetchLocalWorkOrderAndAssignment,
+} from '../../../services/WorkOrderService';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
+import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
+
+const parseAssignments = assignments => {
+  try {
+    const parsed =
+      typeof assignments === 'string' ? JSON.parse(assignments) : assignments ?? [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    return [];
+  }
+};
 
 const CustSettings = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -45,7 +64,7 @@ const CustSettings = ({route, navigation}) => {
   const [refreshing, setRefreshing] = useState(false);
   const [custListPageNo, setCustListPageNo] = useState(1);
   const [onlineCustomerWorkOrders, setOnlineCustomerWorkOrders]= useState([]);
-  const [woDataFetch, setWoDataFetch] = useState(false)
+  const [fetchingKeys, setFetchingKeys] = useState(() => new Set());
 
   const abortApiCall = useRef(false)
   const isConnected = useIsConnected();
@@ -142,10 +161,15 @@ const CustSettings = ({route, navigation}) => {
         SELECT
           wo.*,
           a.assignment_id,
-          a.technician_code
+          a.technician_code,
+          a.scheduled AS sdate,
+          a.scheduled_time AS stime,
+          t.name AS technician_name
         FROM work_order wo
         LEFT JOIN assignment a
           ON a.work_order_id = wo.work_order_id
+        LEFT JOIN technician t
+          ON t.technician_code = a.technician_code
         WHERE wo.customer_id = ?
         AND a.technician_code = ?
         `,
@@ -153,7 +177,19 @@ const CustSettings = ({route, navigation}) => {
         (_, results) => {
           let custWoData = [];
           for (let i = 0; i < results.rows.length; i++) {
-            custWoData.push({...results.rows.item(i), isFromApi:false});
+            const row = results.rows.item(i);
+            const {assignment_id, technician_code, sdate, stime, technician_name} = row;
+            custWoData.push({
+              ...row,
+              isFromApi: false,
+              // assignment_id/technician_code stay on the row too (keyExtractor and
+              // handleCardPress's isFromApi branch still read them directly) — this
+              // just also wraps the same assignment into the array shape WoAssignmentsRow expects.
+              assignments:
+                assignment_id != null
+                  ? [{assignment_id, technician_code, sdate, stime, technician_name}]
+                  : [],
+            });
           }
           setcustomerWorkOrders(custWoData);
           setWoListforFilter(custWoData);
@@ -189,78 +225,116 @@ const CustSettings = ({route, navigation}) => {
         route: route?.params,
         woName: route?.params?.woName || '',
         assignmentId: MathTruncHandler(item.assignment_id),
-         isRemoveAssignment:true
+        isRemoveAssignment:false
       });
       return;
     }
 
-    try {
-      const {assignmentExists, workOrderExists} = await checkRecordExists(
-        item?.assignment_id,
-        item?.work_order_id,
-      );
-      if (!assignmentExists || !workOrderExists) {
-        await onlineWorkOrderPress(item);
-      }
-    } catch (err) {
-      await onlineWorkOrderPress(item);
-    }
+    // Previously checked checkRecordExists(item?.work_order_id) and only called
+    // onlineWorkOrderPress when no local copy existed. Now we always hit the API
+    // so the card data (and its loader) stays consistent.
+    await onlineWorkOrderPress(item);
+  };
+
+  const navigateFromLocalDb = async (item) => {
+    const {assignment, woRow, assignmentRow} = await fetchLocalWorkOrderAndAssignment(
+      item.work_order_id,
+      item?.assignments,
+    );
+
+    const navWoData = await fetchDetails(
+      woRow?.work_order_id ?? item.work_order_id,
+      woRow?.customer_id ?? route?.params?.custItem,
+      woRow?.interface_number ?? item.work_order_id,
+      '',
+      assignmentRow?.assignment_id ?? assignment?.assignment_id,
+      null,
+    );
+
+    await addAssignmentWithDetails(navWoData);
+
+    await navigation.navigate(TOP_TABS_NAVIGATION, {
+      sono: woRow?.work_order_id ?? item.work_order_id,
+      interfacenumber: woRow?.interface_number ?? item.work_order_id,
+      custNo: navWoData?.Customer?.id || woRow?.customer_id || route?.params?.custItem,
+      customerName: navWoData?.Customer?.name || route?.params?.custName,
+      customerDesc: item?.description,
+      screen: Strings.WODETAIL,
+      from_screen: route?.params?.from_screen,
+      route: route?.params,
+      woName: navWoData?.name || item?.name || '',
+      assignmentId: MathTruncHandler(assignmentRow?.assignment_id ?? assignment?.assignment_id),
+      isRemoveAssignment:false
+    });
   };
 
   const onlineWorkOrderPress = async (item) => {
     if(isConnected) {
-    const workOrderAssigmentList = onlineCustomerWorkOrders.find((data) => data?.work_order_id == item?.work_order_id)
+    const assignments = Array.isArray(item?.assignments) ? item.assignments : [];
     try {
-      const assignments = workOrderAssigmentList?.assignments ?? [];
-      if (assignments?.length > 0) {
-        setWoDataFetch(true);
+      if (assignments.length > 0) {
+        setFetchingKeys(prev => new Set(prev).add(item.work_order_id));
+
         // 1. GetTechData below depends on this having finished server-side — must await.
-        await ProcessTechDataApi({
-          TechCode: item?.technician_code,
-          TechDate: "Today",
-          SponsorId: loggedInSponsor,
-          WorkOrderNo: item?.work_order_id,
-          rowid: item?.assignment_id,
-          Operation: "2",
-        })
+        for (const assignment of assignments) {
+          await ProcessTechDataApi({
+            TechCode: assignment?.technician_code,
+            TechDate: "Today",
+            SponsorId: loggedInSponsor,
+            WorkOrderNo: item?.work_order_id,
+            rowid: assignment?.assignment_id,
+            Operation: "2",
+          })
+        }
 
         // 2. Attachments processing result isn't used here — let it run in the background.
         await processWoAttachmentApi(item?.work_order_id).catch(error => console.error('processWoAttachmentApi error', error));
 
-        const listAsyncdata = await getTechDataApi(item?.work_order_id, item?.technician_code, item?.sdate)
+        const firstAssignment = assignments[0];
+        const listAsyncdata = await getTechDataApi(item?.work_order_id, firstAssignment?.technician_code, firstAssignment?.sdate)
         // 3. Combine your results
 
         const workOrderObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'work_order')?.objects;
+        const assignmentObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'assignment')?.objects;
+        const primaryAssignment = getHighestAssignment(assignmentObjects);
 
-        if (workOrderObjects?.[0]) {
+        if (workOrderObjects?.[0] && primaryAssignment) {
           const navWoData = await fetchDetails(
             workOrderObjects[0]?.work_order_id,
             route?.params?.custItem,
             workOrderObjects[0]?.interface_number,
             '',
-            item?.assignment_id,
+            primaryAssignment.assignment_id,
             null
           );
-          await addAssignmentWithDetails(navWoData);
+          const assignmentKey = MathTruncStringHandler(navWoData?.assignmentId ?? primaryAssignment.assignment_id);
+          const alreadyInStore = !!useWorkOrderListStore.getState().assignments[assignmentKey];
+          if (!alreadyInStore) {
+            await addAssignmentWithDetails(navWoData);
+          }
           await navigation.navigate(TOP_TABS_NAVIGATION, {
             sono: workOrderObjects[0]?.work_order_id,
             interfacenumber: workOrderObjects[0]?.interface_number,
             custNo: route?.params?.custItem,
             customerName: route?.params?.custName,
-            customerDesc: item?.description || 'dfs',
+            customerDesc: item?.description || '',
             screen: Strings.WODETAIL,
             from_screen: route?.params?.from_screen,
             route: route?.params,
             woName: item?.name || '',
-            assignmentId: MathTruncHandler(item.assignment_id),
-            isRemoveAssignment: true,
+            assignmentId: MathTruncHandler(primaryAssignment.assignment_id),
+            isRemoveAssignment:false
           });
         }
       }
     } catch (error) {
       console.error("Error fetching work order data:", error);
     } finally {
-      setWoDataFetch(false);
+      setFetchingKeys(prev => {
+        const next = new Set(prev);
+        next.delete(item.work_order_id);
+        return next;
+      });
     }
   }
 }
@@ -287,14 +361,12 @@ const CustSettings = ({route, navigation}) => {
 
   
 
-  const flattenedData = useMemo(()=>{
-    const data = onlineCustomerWorkOrders.flatMap(({ assignments = [], ...workOrderDetails }) => 
-    assignments.map(assignment => ({
-      ...workOrderDetails,
-      ...assignment
-    })));
-    return data
-  },[onlineCustomerWorkOrders])
+  const normalizedOnlineWorkOrders = useMemo(() => {
+    return onlineCustomerWorkOrders.map(item => ({
+      ...item,
+      assignments: parseAssignments(item?.assignments),
+    }));
+  }, [onlineCustomerWorkOrders])
 
   return (
     <View style={Workorderstyles.mainView}>
@@ -302,7 +374,8 @@ const CustSettings = ({route, navigation}) => {
         <WorkOrderSkeleton />
       ) : (
         <FlatList
-          data={[...customerWorkOrders, ...flattenedData]}
+          // data={[...customerWorkOrders, ...normalizedOnlineWorkOrders]}
+          data={isConnected ? normalizedOnlineWorkOrders : customerWorkOrders}
           keyExtractor={(item, i) =>
             (item?.assignment_id || item?.work_order_id || i)?.toString()
           }
@@ -333,7 +406,9 @@ const CustSettings = ({route, navigation}) => {
               </View>
             ) : null
           }
-          renderItem={({item}) => (
+          renderItem={({item}) => {
+            const isFetching = fetchingKeys.has(item.work_order_id);
+            return (
             <View style={Workorderstyles.listPageMainView}>
               <TouchableHighlight
                 testID={customer_test_ids.customer_settings_wo_card(item?.work_order_id)}
@@ -341,7 +416,7 @@ const CustSettings = ({route, navigation}) => {
                 accessibilityLabel={customer_test_ids.customer_settings_wo_card(item?.work_order_id)}
                 activeOpacity={0.6}
                 underlayColor={Colors.tochableColor}
-                // disabled={true}
+                disabled={isFetching}
                 onPress={() => handleCardPress(item)}>
                 <View>
                   {/* Header — WoCardHeader */}
@@ -369,13 +444,22 @@ const CustSettings = ({route, navigation}) => {
                         {route.params.custName}
                       </Text>
                     ) : null}
-                    {item.status ? (
-                      <View style={styles.statusBadge}>
-                        <Text style={styles.statusBadgeText(fontSize)}>
-                          {item.status}
-                        </Text>
-                      </View>
-                    ) : null}
+                    <View style={styles.statusColumn}>
+                      {item.status ? (
+                        <View style={styles.statusBadge}>
+                          <Text style={styles.statusBadgeText(fontSize)}>
+                            {item.status}
+                          </Text>
+                        </View>
+                      ) : null}
+                      {isFetching && (
+                        <ActivityIndicator
+                          size="small"
+                          color={Colors.blue7}
+                          style={styles.statusLoader}
+                        />
+                      )}
+                    </View>
                   </View>
 
                   {/* Address — WoCardAddress */}
@@ -418,8 +502,11 @@ const CustSettings = ({route, navigation}) => {
                   ) : null}
                 </View>
               </TouchableHighlight>
+
+              <WoAssignmentsRow assignments={item.assignments} />
             </View>
-          )}
+            );
+          }}
           ListEmptyComponent={
             <Text style={styles.noResultsText(fontSize)}>No results found</Text>
           }
@@ -439,18 +526,11 @@ const CustSettings = ({route, navigation}) => {
       )}
 
       <Modal
-        visible={woDataFetch}
+        visible={fetchingKeys.size > 0}
         transparent
-        animationType="fade"
         statusBarTranslucent
-        onRequestClose={() => {}}>
-        <View style={styles.loaderBackdrop}>
-          <View style={styles.loaderCard}>
-            <ActivityIndicator size={64} hidesWhenStopped />
-            <Text>Please wait... fetching Data</Text>
-          </View>
-        </View>
-      </Modal>
+        onRequestClose={() => {}}
+      />
     </View>
   );
 };
@@ -471,6 +551,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: scale(8),
   },
+  statusColumn: {
+    alignItems: 'flex-end',
+    position: 'relative',
+  },
   statusBadge: {
     height: 20,
     paddingHorizontal: scale(10),
@@ -478,6 +562,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 5,
     backgroundColor: Colors.blue7 || '#007AFF',
+  },
+  statusLoader: {
+    position: 'absolute',
+    top: 26,
+    right: 0,
   },
   statusBadgeText: fontSize => ({
     color: '#fff',

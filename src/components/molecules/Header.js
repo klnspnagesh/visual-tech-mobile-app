@@ -52,6 +52,7 @@ import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { hasAnyAssignmentsForTech } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const Header = ({
   IconWidth,
@@ -67,7 +68,6 @@ const Header = ({
   tracker,
   workOder,
   data,
-  woListLenth,
   getAssaignmentViaOpen
 }) => {
   const {iconSize} = useFontSize();
@@ -75,7 +75,7 @@ const Header = ({
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
-
+  const [woListLenth, setWoListLenth] = useState(0);
   const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
   const filterOpen = assignmentFilterMode === 'open';
   const {iconStatus, handleIconStatusHide, subscribedPackages} = UseAppContext();
@@ -93,6 +93,11 @@ const Header = ({
   useEffect(() => {
     if (isFocused){
       setIsFilterLoading(false);
+      const fetchAssignmentsCount = async () => {
+        const workOrderList = await hasAnyAssignmentsForTech();
+        setWoListLenth(workOrderList);
+      };
+    fetchAssignmentsCount();
     }
     setDetails(data);
   }, [isFocused, data]);

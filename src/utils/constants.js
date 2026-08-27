@@ -294,6 +294,7 @@ export const ContentTypes = {
   CREATESERIES: 'Create Series',
   CHECKBOX: 'Check Box',
   SIGNATURE:"Signature",
+  COLLECTPAYMENT:'Collect Payment',
   ADDWARRENTY:'Add Warranty'
 };
 
@@ -392,6 +393,9 @@ export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
 export const PARTSSCREEN = 'Parts Screen';
 export const LABORSCREEN = 'Labor Screen';
+export const APPLY_COLLECT_PAYMENTS = 'Apply & Collect Payments';
+export const PAYMENT_PROCESS_SCREEN = 'Collect Payment';
+export const EDIT_PAYMENT = 'Edit Payment';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
@@ -1007,6 +1011,8 @@ export const transactionType = {
   UPDATE_CUSTOMER_PRIMARY_CONTACT :'update customer primary contact',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
   TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
+  TYPE_ADD_AUTOMATION_STEP_COMPLETE: 'Add automation step complete',
+  TYPE_ADD_WORKFLOW_COMPLETE: 'Add_workflow_complete',
   TYPE_DELETE_NOTES: 'Notes Delete',
   TYPE_DELETE_TAG: 'Tag Delete',
   TYPE_DELETE_WORKFLOW: 'Workflow Delete',
@@ -1062,6 +1068,7 @@ export const tableName = {
   work_order_workflow_steps: 'work_order_workflow_steps',
   attachment: 'attachment',
   step_complete: 'step complete',
+  automation_step_complete: 'automation step complete',
   workflow_complete: 'workflow_complete',
   memory_board_note: 'Memory Board Note',
   note_delete: 'Notes Delete',
@@ -1356,6 +1363,7 @@ export const getRoundedDDHHMM = () => {
 
 };
 
+ export const getRoundedDate = () => moment().format("MM/DD/YYYY");
  export const getRoundedHHMM = () => moment().format("YYYY-MM-DD HH:mm:ss") + "+0000";
  
  

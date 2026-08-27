@@ -22,26 +22,25 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import {BOTTOM_TAB_NAVIGATION, getRoundedHHMM, notesTagsTypes, WINDOWWIDTH} from '../../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import CheckIcon from '../../../assets/Images/tick_fill.svg';
+import StepIcon from '../../../assets/Images/AllSteps.svg';
 import { EventRegister } from 'react-native-event-listeners';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { generateUUID } from '../../../services/uuidOperations';
-import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from '../../../services/StatusChangeService';
-import { insertOrUpdateTimeSheetFromStatusChange } from '../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import { completeWoDoneStatus } from '../../../services/WorkOrderDoneStatusService';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import { getIsManualWorkflow } from '../../../utils/rolePermissions';
 
-const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, incompleteWorkflowNames }) => {
+const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
-  const setLabourStatus = useLabourStore(state => state.setLabourStatus);
-
 
   const forciblyCompletesLocalAll = async () => {
     const setLoadingStatus = useLabourStore.getState().setLoadingStatus;
@@ -49,25 +48,14 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     setLoadingStatus(status)
     try{
     if (status == 'DONE') {
-      const apiObj = {
-        workorder_id: Number(work_order_id),
-        laborstatus: status,
-        starttime: null,
-        stoptime: getRoundedHHMM(),
-        reference_id: Number(work_order_id),
-        reference_type: notesTagsTypes.work_order,
-        uuid: await generateUUID(),
+      const isManual = getIsManualWorkflow();
+      await completeWoDoneStatus({
+        sono: Number(work_order_id),
         assignmentid: assignmentId || '',
-      };
-      const changeFun = await statusChangeApi(apiObj);
-      await updateStatusForWorkOrderAndAssignment(
-        work_order_id,
-        changeFun?.workorderstatus,
-        changeFun?.assignment_status,
-        assignmentId
-      );
-      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
-      setLabourStatus({currentLabourStatus: status});
+        apiStatus: status,
+        isManual,
+        navigation,
+      });
       onClose(assignmentId);
     } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);
@@ -77,18 +65,18 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
       status,
     );
     updateWorkOrderFields(assignmentId, 'status', status);
-    }
-  } catch (error) {
-        console.error("Error in forciblyCompletesLocalAll:", error);
-    } finally{
-        setLoadingStatus('');
-    }
     await forciblyCompletesAll(
       wflows,
       work_order_id,
       status,
     );
 
+    }
+  } catch (error) {
+        console.error("Error in forciblyCompletesLocalAll:", error);
+    } finally{
+        setLoadingStatus('');
+    }
   };
 
   
@@ -178,32 +166,33 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                             onClose(assignmentId);
                           }}>
                           <View style={styles.remainStepsSub}>
-                            <Text style={styles.cancelTxt(fontSize)}>
+                            <Text
+                              style={styles.cancelTxt(fontSize)}
+                              numberOfLines={1}
+                              adjustsFontSizeToFit>
                               {requiredCount > 0 ? 'View Required Workflows' : 'View Remaining Workflows'}
                             </Text>
+                          <StepIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                            style={{marginLeft:4}}
+                          />
                           </View>
                         </Pressable>
                       )}
-                    </View>
-                  </View>
-
-                  <View>
-                    <View style={styles.concelModal}>
-                      <Pressable style={styles.cancelButtonFlex}
+                      {/* <Pressable style={styles.cancelButtonFlex}
                         testID={workflow_modal_test_ids.workflow_required_steps_all_cancel}
                         accessible={true}
                         accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_cancel}
                         onPress={() => onClose(assignmentId)}>
                         <View style={styles.cancelModalSub}>
-                          <Text style={styles.cancelTxt(fontSize)}>Cancel</Text>
                           <Icon
                             name={IconNames.CLOSE}
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                             color={Colors.INBLACK}
-                            style={styles.closeIcon}
                           />
                         </View>
-                      </Pressable>
+                      </Pressable> */}
                       {requiredCount === 0 && (
                         <Pressable
                           testID={workflow_modal_test_ids.workflow_required_steps_all_confirm}
@@ -212,15 +201,17 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                           style={styles.buttonFlex}
                           onPress={forciblyCompletesLocalAll}>
                           <View style={styles.confirmNoBlur}>
-                            <Text style={styles.cancelTxt(fontSize)}>
-                              Confirm
-                            </Text>
-                            <Icon
+                            <Text style={styles.cancelTxt(fontSize)}>Confirm</Text>
+                              <CheckIcon
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+                            {/* <Icon
                               name={IconNames.SAVE}
-                              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                               color={Colors.INBLACK}
                               style={styles.confirmIconStyles}
-                            />
+                            /> */}
                           </View>
                         </Pressable>
                       )}
@@ -261,18 +252,18 @@ const styles = StyleSheet.create({
     // backgroundColor: Colors.E9EBEC,
   },
   buttonFlex: {
-    flex: 1,
-    marginHorizontal: 4,
+    flex: 0.35,
+    marginHorizontal: 2,
   },
   cancelButtonFlex: {
-    flex: 0.6,
+    flex: 0.1,
     // marginHorizontal: 4,
   },
   viewWorkflowsButtonFlex: {
-    flex: 0.5,
-    marginHorizontal: 4,
+    flex: 0.7,
+    marginHorizontal: 2,
   },
-  confirmIconStyles: {left: 5, marginTop: 2},
+  confirmIconStyles: {marginLeft: 4},
   confirmText: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
@@ -298,7 +289,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: Colors.E9EBEC,
   },
-  closeIcon: {marginTop: 2, marginLeft: 4},
+  eyeIcon: {marginTop: 2, marginLeft: 4},
   cancelTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
@@ -309,7 +300,7 @@ const styles = StyleSheet.create({
   cancelModalSub: {
     minHeight: 30,
     paddingVertical: 5,
-     paddingHorizontal: 4,
+     paddingHorizontal: 2,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
@@ -324,7 +315,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    paddingHorizontal: 10,
+    paddingHorizontal: 4,
   },
   remainStepsTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
@@ -341,7 +332,7 @@ const styles = StyleSheet.create({
   remainStepsSub: {
     minHeight: 30,
     paddingVertical: 5,
-    paddingHorizontal: 4,
+    paddingHorizontal: 2,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,

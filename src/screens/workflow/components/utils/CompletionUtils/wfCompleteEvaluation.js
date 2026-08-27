@@ -11,7 +11,7 @@ import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStor
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { areAllStepsCompleted } from "../workflowStepUtils";
 import NetInfo from '@react-native-community/netinfo';
-import { fetchIsManualFromLabourDb } from "../../../../../services/StatusChangeService";
+import { getIsManualWorkflow } from "../../../../../utils/rolePermissions";
 
 const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
 const updateStep = useWorkflowDataStore.getState().updateStep;
@@ -20,19 +20,20 @@ const updateStep = useWorkflowDataStore.getState().updateStep;
 const isComplete = (v) => v === 1 || v === '1' || v === true;
 const isIncomplete = (v) => !isComplete(v);
 
+
+const sameId = (a, b) => a != null && b != null && String(a) === String(b);
+
 // Scan stepsById for the step that owns stepId in its wostepsids
 const findParentStepOf = (stepId, stepsById) => {
-  const num = Number(stepId);
   return Object.values(stepsById).find(s =>
-    (s.wostepsids || []).some(id => Number(id) === num)
+    (s.wostepsids || []).some(id => sameId(id, stepId))
   );
 };
 
 // Scan stepsById for the step that owns wfId in its automation_work_flow_ids
 const findParentStepOfWorkflow = (wfId, stepsById) => {
-  const num = Number(wfId);
   return Object.values(stepsById).find(s =>
-    (s.automation_work_flow_ids || []).some(id => Number(id) === num)
+    (s.automation_work_flow_ids || []).some(id => sameId(id, wfId))
   );
 };
 
@@ -41,9 +42,9 @@ const findParentStepOfWorkflow = (wfId, stepsById) => {
 const findSeriesParentInStore = (seriesNumber, workflowId) => {
   const { stepsById } = useWorkflowDataStore.getState();
   const parent = Object.values(stepsById).find(s =>
-    Number(s.series_number) === Number(seriesNumber) &&
+    sameId(s.series_number, seriesNumber) &&
     (s.type || '').trim() === 'Create Series' &&
-    Number(s.work_order_workflow_id) === Number(workflowId)
+    sameId(s.work_order_workflow_id, workflowId)
   );
   if (!parent) { return null; }
 
@@ -51,7 +52,7 @@ const findSeriesParentInStore = (seriesNumber, workflowId) => {
     workorder_step_id: parent.workorder_step_id,
     step_complete: parent.step_complete,
     children: (parent.childrenIds || []).map(cid => ({
-      step_complete: (stepsById[cid] ?? stepsById[Number(cid)])?.step_complete ?? 0,
+      step_complete: (stepsById[cid] ?? stepsById[MathTruncStringHandler(cid)])?.step_complete ?? 0,
     })),
   };
 };
@@ -62,7 +63,7 @@ export const getAutoStepOutstandingItems = (stepItem) => {
   const items = [];
 
   for (const stepId of (stepItem.wostepsids || [])) {
-    const s = stepsById[Number(stepId)];
+    const s = stepsById[MathTruncStringHandler(stepId)];
     if (!s) { continue; }
     items.push({
       id: stepId,
@@ -75,7 +76,7 @@ export const getAutoStepOutstandingItems = (stepItem) => {
   }
 
   for (const wfId of (stepItem.automation_work_flow_ids || [])) {
-    const wf = workflowsById[String(wfId)];
+    const wf = workflowsById[MathTruncStringHandler(wfId)];
     if (!wf) { continue; }
     items.push({
       id: wfId,
@@ -148,17 +149,18 @@ export const checkWorkflowStatusBeforeStepAction = async ({
     const parentWorkflow = workflowsById[effectiveWorkflowId];
 
     // If parent workflow is completed, block action and show modal
-    if (parentWorkflow && isComplete(parentWorkflow.workflow_complete)) {
+    if (parentWorkflow && isComplete(parentWorkflow.workflow_complete) && !parentWorkflow?.is_child_workflow) {
       EventRegister.emit('STEP_ACTION_IN_COMPLETED_WF', {
         workflow: parentWorkflow,
         sono,
         assignmentId,
         onConfirmProceed, // Pass callback to modal
       });
-      return false; 
-    } else {
-      handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
-    }
+      return false;
+    } 
+    // else if (!parentWorkflow?.is_child_workflow) {
+    //   handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
+    // }
   }
   return true; // ALLOW: Action can proceed
 };
@@ -174,14 +176,14 @@ export const evaluateAutoStepCompletion = async (step, sono, assignmentId) => {
 
   // Always read fresh state so we see latest nested completions
   const { stepsById, workflowsById } = useWorkflowDataStore.getState();
-  const freshStep = stepsById[Number(step.workorder_step_id)] || step;
+  const freshStep = stepsById[MathTruncStringHandler(step.workorder_step_id)] || step;
 
   // Must have a choice selected
   if (!freshStep.choice_result) { return; }
 
   // All nested wostepsids steps must be complete
   const allNestedDone = (freshStep.wostepsids || []).every(id =>
-    isComplete(stepsById[Number(id)]?.step_complete)
+    isComplete(stepsById[MathTruncStringHandler(id)]?.step_complete)
   );
   if (!allNestedDone) { return; }
 
@@ -268,10 +270,10 @@ export const processWorkflowCompletion = async ({
   // ----------------------------
 if (isIncomplete(specificStep.step_complete)) {
   // For a child step in a series, mark parent series step incomplete.
-  if (!isDirectParent && clickedSeries && Number(clickedSeries) !== 0) {
+  if (!isDirectParent && clickedSeries && String(clickedSeries) !== '0') {
     const parentSeries = WFStepData.find(
       step =>
-        Number(step.series_number) === Number(clickedSeries) &&
+        sameId(step.series_number, clickedSeries) &&
         (step.step_type || '').trim() === 'Create Series'
     ) || findSeriesParentInStore(clickedSeries, workflowId);
 
@@ -356,17 +358,17 @@ if (isIncomplete(specificStep.step_complete)) {
     // IMPORTANT: Do NOT downgrade parent here; downgrades happen in the early block when a child becomes 0.
   };
 
-  if (!isDirectParent && clickedSeries && Number(clickedSeries) !== 0) {
+  if (!isDirectParent && clickedSeries && String(clickedSeries) !== '0') {
     const parentSeries = WFStepData.find(
       step =>
-        Number(step.series_number) === Number(clickedSeries) &&
+        sameId(step.series_number, clickedSeries) &&
         (step.step_type || '').trim() === 'Create Series'
     ) || findSeriesParentInStore(clickedSeries, workflowId);
     await tryUpgradeParentSeries(parentSeries);
   } else if (isDirectParent) {
     // specificStep itself is the parent; find it in WFStepData to access up-to-date children structure
     const parentSeries = WFStepData.find(
-      step => String(step.workorder_step_id) === String(stepId) && (step.step_type || '').trim() === 'Create Series'
+      step => sameId(step.workorder_step_id, stepId) && (step.step_type || '').trim() === 'Create Series'
     ) || specificStep; // fallback to specificStep if not found
     await tryUpgradeParentSeries(parentSeries);
     parentChanged = true;
@@ -424,24 +426,21 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
       const parentWorkflowId = MathTruncStringHandler(autoParentStepForWf.work_order_workflow_id);
       const parentWorkflow = workflowsById[parentWorkflowId];
 
-      if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete)) {
-        const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+      if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete) && !parentWorkflow?.is_child_workflow) {
         // Start the parent workflow so user stays in the same workflow
         await handleTimerClickEvent({
           workflowId: parentWorkflowId,
           sono,
           assignmentId,
-          is_manual: isManual,
         });
       }
       return;
     }
 
     // If not a manual workflow and this is a top-level workflow, automatically start the first incomplete workflow
-    const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+    const isManual = getIsManualWorkflow();
     if (isManual === false) {
-      // Get all workflows and sort by line_number (or index if line_number is null/undefined/0)
-      const workflows = Object.values(workflowsById);
+      const workflows = Object.values(workflowsById).filter(wf => !wf?.is_child_workflow);
       const sortedWorkflows = workflows.sort((a, b) => {
         const aLine = (a.line_number !== null && a.line_number !== undefined && a.line_number !== 0) ? Number(a.line_number) : Infinity;
         const bLine = (b.line_number !== null && b.line_number !== undefined && b.line_number !== 0) ? Number(b.line_number) : Infinity;
@@ -457,7 +456,6 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
           workflowId: nextWorkflow.work_order_workflow_id,
           sono,
           assignmentId,
-          is_manual: isManual,
         });
     }
   }

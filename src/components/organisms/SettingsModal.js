@@ -62,6 +62,8 @@ import Toast from '../../utils/Toast';
 import { getUsersActiveWo, getActivityLines, clockInOut } from '../../services/StatusChangeService';
 import useIsConnected from '../atoms/useIsConnected';
 import { getTechWoRefreshAync } from '../../services/TechnicianService';
+import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
+import { useAuthStore } from '../../store/globalStore';
 
 
 
@@ -85,8 +87,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [activeWoLoading, setActiveWoLoading] = useState(false);
   const [clockText, setClockText] = useState('');
   const [clockActionLoading, setClockActionLoading] = useState(false);
+  const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
   const isConnected = useIsConnected();
-
+  const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
   const orientation = HandleModeChange();
 
@@ -302,6 +305,49 @@ handleIsFromPinManager(true)
   };
 
   const iconSizeValue = increaseIconSize(24, iconSize);
+
+  const navigateToWo = async () => {
+    if (!activeWo?.interface_number || activeWoNavLoading) return;
+    setActiveWoNavLoading(true);
+    try {
+      const navWoData = await fetchDetails(
+        activeWo?.work_order_id,
+        activeWo?.customer_id,
+        activeWo?.interface_number,
+        activeWo?.status || '',
+        activeWo?.assignment_id,
+        activeWo?.reference_type ?? notesTagsTypes.work_order,
+      );
+      if (!navWoData?.id && !navWoData?.isTaskLunch) {
+        showToast('Work order details are not available offline.');
+        return;
+      }
+      await addAssignmentWithDetails(navWoData);
+      handleModal();
+      navigation.navigate(TOP_TABS_NAVIGATION, {
+        sono: navWoData?.id,
+        interfacenumber: navWoData?.interfacenumber,
+        custNo: navWoData?.Customer?.id || activeWo?.customer_id,
+        customerName: navWoData?.Customer?.name || '',
+        customerDesc: navWoData?.Customer?.description || '',
+        cookies: '',
+        attachment: navWoData?.attachments,
+        woObject: navWoData,
+        woName: navWoData?.name || '',
+        screen: Strings.DETAILS,
+        assignmentId: navWoData?.assignmentId,
+        workorderPreferences: useAuthStore.getState().preferences.work_order,
+        from_screen: 'SettingsModal',
+        isRemoveAssignment: false,
+      });
+    } catch (err) {
+      console.error('Error navigating to active work order:', err);
+    } finally {
+      setActiveWoNavLoading(false);
+    }
+  };
+
+
   return (
     <>
 <Modal
@@ -355,11 +401,14 @@ handleIsFromPinManager(true)
           )}
           {/* TIME LOG & CLOCK IN */}
           <View style={styles.timeLogRow}>
-            {activeWoLoading ? (
-                <ActivityIndicator size="small" />
-              ) : activeWo?.interface_number ? (
+            {activeWo?.interface_number && (
                 <Pressable
+                  testID={settings_modal_test_ids.settings_modal_active_work_order}
+                  accessible={true}
+                  accessibilityLabel={settings_modal_test_ids.settings_modal_active_work_order}
                   style={styles.activeWorkOrderRow}
+                  disabled={activeWoNavLoading}
+                  onPress={navigateToWo}
                 >
                   <View style={{ flexDirection: 'column' }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: moderateScale(6) }}>
@@ -375,7 +424,7 @@ handleIsFromPinManager(true)
                     />
                   </View>
                 </Pressable>
-              ) : null}
+              )}
 
                 
                 {clockText && (
@@ -390,7 +439,7 @@ handleIsFromPinManager(true)
                     <View style={styles.clockInPillTopRow}>
                       <Text style={styles.clockInPillText(fontSize)}>{clockText}</Text>
                       {clockActionLoading ? (
-                        <ActivityIndicator size="small" color={Colors.black3} />
+                        <ActivityIndicator size="small" color={Colors.blue7} />
                       ) : (
                         <Icon name="time-outline" size={moderateScale(14)} color={Colors.black3} />
                       )}
@@ -669,6 +718,7 @@ handleIsFromPinManager(true)
       handlePswdModal={() => setLogoutModal(false)}
       handleSettingsModal={handleModal}
       visible={logoutModal}
+      isclockedIn={clockText === 'Clock Out'}
     />
   )}
 </Modal>

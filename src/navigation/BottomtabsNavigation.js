@@ -1,5 +1,7 @@
 ﻿import React, {useEffect, useRef, useState} from 'react';
 import {
+  ActivityIndicator,
+  Platform,
   StatusBar,
   StyleSheet,
   Pressable,
@@ -39,7 +41,10 @@ import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
-import {getRolePermission} from '../utils/rolePermissions';
+import {
+  useRolePermission,
+  useRolePermissionsReady,
+} from '../utils/rolePermissions';
 import {
   memoryBoardDeleteFunction,
   SocketChangesFunction,
@@ -58,12 +63,40 @@ import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponent
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
 import { useTimesheetClockInStore } from '../store/TimesheetClockInStore';
-import { statusChangeApi } from '../services/StatusChangeService';
-import { generateUUID } from '../services/uuidOperations';
-import { getRoundedHHMM, notesTagsTypes } from '../utils/constants';
+import { clockInOut } from '../services/StatusChangeService';
 import VtLogo from '../assets/Images/vtLogo.png';
+import CustomButton from '../components/atoms/CustomButton';
+import { clearAllTableData, clearAsyncStorageExceptMode } from '../sqlDatabase/LocalDbComponents/ClearAllData';
+import { LogoutNavigation } from './SubNavigation';
+import RNFS from 'react-native-fs';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 const Tab = createBottomTabNavigator();
+
+// A bottom tab navigator with zero children throws ("Couldn't find any screens
+// for the navigator"), so this placeholder keeps one screen mounted whenever
+// the role grants none of the real tabs.
+const NO_TABS_ROUTE = 'NoTabAccess';
+
+const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
+  <View style={styles.noAccessContainer}>
+    {permissionsReady ? (
+      <>
+        <Text style={styles.noAccessText}>
+          Your role does not have access to any of these sections.
+        </Text>
+        <CustomButton
+          text="Return to Login"
+          btnStyle={styles.returnLoginButton}
+          textStyle={styles.returnLoginButtonText}
+          onClick={onReturnToLogin}
+        />
+      </>
+    ) : (
+      <ActivityIndicator size="large" color={Colors.blue7} />
+    )}
+  </View>
+);
 const handleBIcon = (focused, tabName, iconSize) => {
   const iconSizeValue = increaseIconSize(25, iconSize);
   const orientation = HandleModeChange();
@@ -102,12 +135,23 @@ const handleBIcon = (focused, tabName, iconSize) => {
 const BottomtabsNavigation = ({navigation, _route}) => {
   const {iconSize} = useFontSize();
 
-  const {handleIconStatusHide,isCommunicationTabEnable, handlePinVerification} = UseAppContext();
-  const canViewFileRoom = getRolePermission('fileRoom.view');
-  const canViewCommunication = getRolePermission('communication.view');
+  const {handleIconStatusHide,isCommunicationTabEnable, handleResetAppContext} = UseAppContext();
+  // Read reactively: permissions rehydrate from AsyncStorage and are refetched
+  // after login/pin unlock, both of which resolve after this mounts.
+  const permissionsReady = useRolePermissionsReady();
+  const canViewFileRoom = useRolePermission('fileRoom.view');
+  const canViewCommunication = useRolePermission('communication.view');
   // workOrders.view is a module-wide master switch, sibling to list/details -
-  // both must be true for any WO surface to be reachable.
-  const canViewWorkOrdersList = getRolePermission('workOrders.view') && getRolePermission('workOrders.list.view');
+  // both must be true for any WO surface to be reachable. Kept as separate
+  // hook calls so neither read is short-circuited away between renders.
+  const canViewWorkOrders = useRolePermission('workOrders.view');
+  const canViewWorkOrderList = useRolePermission('workOrders.list.view');
+  const canViewWorkOrdersList = canViewWorkOrders && canViewWorkOrderList;
+
+  const hasAnyTab =
+    canViewWorkOrdersList ||
+    (isCommunicationTabEnable && canViewCommunication) ||
+    canViewFileRoom;
 
   const {saveFlagForSocketRender} = useWebSocket();
 
@@ -172,19 +216,9 @@ useEffect(() => {
     setShowClockInToast(false);
     setPendingClockIn(false);
     try {
-      const uuid = await generateUUID();
-      await statusChangeApi({
-        workorder_id: 0,
-        laborstatus: 'Clock In',
-        starttime: getRoundedHHMM(new Date()),
-        stoptime: '',
-        reference_id: 0,
-        reference_type: notesTagsTypes.unapplied_time,
-        uuid,
-        assignmentid: 0,
-      });
+      await clockInOut('Clock In');
     } catch (_) {}
-  }, 30000);
+  }, 10000);
 
 
 
@@ -203,17 +237,7 @@ const closeClockInToast = async () => {
   setShowClockInToast(false);
   setPendingClockIn(false);
   try {
-    const uuid = await generateUUID();
-    await statusChangeApi({
-      workorder_id: 0,
-      laborstatus: 'Clock In',
-      starttime: getRoundedHHMM(),
-      stoptime: '',
-      reference_id: 0,
-      reference_type: notesTagsTypes.unapplied_time,
-      uuid,
-      assignmentid: 0,
-    });
+    await clockInOut('Clock In');
   } catch (_) {}
 };
 
@@ -321,6 +345,22 @@ if (!beforeLockTime) {
     setupSocket();
   }, []);
 
+  const handleReturnToLogin = async () => {
+    try {
+      await clearAllTableData();
+      await clearAsyncStorageExceptMode();
+      handleResetAppContext();
+      try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
+      try {
+        if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
+        else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
+      } catch {}
+      LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
+    } catch (error) {
+      console.error('Error during logout:', error);
+    }
+  };
+
   return (
   
 <>
@@ -422,6 +462,17 @@ if (!beforeLockTime) {
             }}
           />
         )}
+        {!hasAnyTab && (
+          <Tab.Screen
+            name={NO_TABS_ROUTE}
+            options={{
+              headerShown: false,
+              tabBarStyle: {display: 'none'},
+              tabBarButton: () => null,
+            }}>
+            {() => <NoTabAccess permissionsReady={permissionsReady} onReturnToLogin={handleReturnToLogin} />}
+          </Tab.Screen>
+        )}
 
       </Tab.Navigator>
       {showClockInToast && (
@@ -448,6 +499,32 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
     paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight - 10,
+  },
+  noAccessContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+    backgroundColor: Colors.white,
+  },
+  noAccessText: {
+    textAlign: 'center',
+    color: Colors.grey12,
+    fontSize: 14,
+    marginBottom: 20,
+  },
+  returnLoginButton: {
+    backgroundColor: Colors.blue7,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 6,
+    minWidth: 160,
+  },
+  returnLoginButtonText: {
+    color: Colors.white,
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   clockInToast: {
     position: 'absolute',
