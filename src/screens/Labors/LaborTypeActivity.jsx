@@ -120,7 +120,8 @@ function LaborTypeActivity({
                         rowId={item.workflow_activity_id ?? idx}
                         item={item}
                         onEdit={onEdit}
-                        flagged={flaggedIds.has(item?.workflow_activity_id)}
+                        flaggedStart={flaggedIds.has(`${item?.workflow_activity_id}:start`)}
+                        flaggedEnd={flaggedIds.has(`${item?.workflow_activity_id}:end`)}
                       />
                     ))}
                   </View>
