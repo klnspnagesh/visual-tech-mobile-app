@@ -12,7 +12,7 @@ import { useFontSize } from "../../components/FontSizeContext";
     ROW COMPONENT — flat list row
 ======================================================= */
 const Row = memo(
-  ({ item, rowId, onEdit, orientation, inCard, hideActivity, flagged, isLocked, isTotalTimeEditable }) => {
+  ({ item, rowId, onEdit, orientation, inCard, hideActivity, flaggedStart, flaggedEnd, isLocked, isTotalTimeEditable }) => {
     const { fontSize, iconSize } = useFontSize();
     const styles = getStyles(fontSize, iconSize);
     const duration = calcDuration(item?.start_time, item?.end_time);
@@ -27,7 +27,7 @@ const Row = memo(
           ? "Started"
           : "")
       : "";
-    const displayStatus = item?.status || "-"
+    const displayStatus = (item?.status || "-").toUpperCase()
     // || workflowStatus;
 
     return (
@@ -50,7 +50,7 @@ const Row = memo(
         {!hideActivity && (
           <View style={styles.colActivity(orientation)}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Text style={styles.activityText}>{displayStatus}</Text>
+              <Text style={styles.activityText} numberOfLines={1} ellipsizeMode="tail">{displayStatus}</Text>
             </View>
           </View>
         )}
@@ -61,7 +61,7 @@ const Row = memo(
           accessibilityLabel={labor_test_ids.labor_time_sheet_start_time(rowId)}
           onPress={() => onEdit(item, "START")}
           disabled={!item?.start_time}
-          style={[styles.timeCol, flagged && styles.timeColFlagged]}
+          style={[styles.timeCol, flaggedStart && styles.timeColFlagged]}
         >
           {item?.start_time ? (
             <Text style={styles.timeText} numberOfLines={1}>{formatTo12Hour(item.start_time)}</Text>
@@ -76,7 +76,7 @@ const Row = memo(
           accessibilityLabel={labor_test_ids.labor_time_sheet_end_time(rowId)}
           onPress={() => onEdit(item, "END")}
           disabled={!item?.end_time}
-          style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
+          style={[styles.timeCol, { marginLeft: 6 }, flaggedEnd && styles.timeColFlagged]}
         >
           {item?.end_time ? (
             <Text style={styles.timeText} numberOfLines={1}>{formatTo12Hour(item.end_time)}</Text>
@@ -107,7 +107,8 @@ const Row = memo(
     prev.orientation === next.orientation &&
     prev.inCard === next.inCard &&
     prev.hideActivity === next.hideActivity &&
-    prev.flagged === next.flagged &&
+    prev.flaggedStart === next.flaggedStart &&
+    prev.flaggedEnd === next.flaggedEnd &&
     prev.isLocked === next.isLocked &&
     prev.isTotalTimeEditable === next.isTotalTimeEditable
 );
@@ -137,7 +138,8 @@ function LaborTypeTime({
         rowId={item?.workflow_activity_id ?? item?.work_order_timesheet_id ?? index}
         onEdit={onEdit}
         orientation={orientation}
-        flagged={flaggedIds.has(item?.workflow_activity_id)}
+        flaggedStart={flaggedIds.has(`${item?.workflow_activity_id}:start`)}
+        flaggedEnd={flaggedIds.has(`${item?.workflow_activity_id}:end`)}
         isLocked={isLocked}
         isTotalTimeEditable={isTotalTimeEditable}
       />
@@ -153,10 +155,10 @@ function LaborTypeTime({
             <Text style={styles.headerText}>Wo # / Name / Status  </Text>
           </View>
           {/* <Text style={[styles.headerText, { flex: 2 }]}>Status</Text> */}
-          <View style={{ width: 82, alignItems: "center" }}>
+          <View style={{ width: 74, alignItems: "center" }}>
             <Text style={styles.headerText}>Start</Text>
           </View>
-          <View style={{ width: 82, marginLeft: 10, alignItems: "center" }}>
+          <View style={{  alignItems: "center" }}>
             <Text style={styles.headerText}>End</Text>
           </View>
           <View style={{ width: 90, marginLeft: 10, alignItems: "center" }}>

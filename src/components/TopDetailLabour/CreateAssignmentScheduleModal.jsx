@@ -43,7 +43,7 @@ const CreateAssignmentScheduleModal = ({
 
   const [time, setTime] = useState(new Date());
   const [date, setDate] = useState(new Date());
-  const [workOrderNo, setWorkOrderNo] = useState(String(workOrder ?? ''));
+  const [workOrderNo, setWorkOrderNo] = useState(String(interface_number ?? ''));
   const [ettc, setEttc] = useState('0');
   const [pickerMode, setPickerMode] = useState(null); // 'time' | 'date' | null
   const [saving, setSaving] = useState(false);
@@ -54,12 +54,12 @@ const CreateAssignmentScheduleModal = ({
     if (visible) {
       setTime(new Date());
       setDate(new Date());
-      setWorkOrderNo(String(workOrder ?? ''));
+      setWorkOrderNo(String(interface_number ?? ''));
       setEttc('0');
       setSaveError('');
       setEttcError('');
     }
-  }, [visible, workOrder]);
+  }, [visible, interface_number]);
 
   const handleEttcChange = (text) => {
     setEttc(text);

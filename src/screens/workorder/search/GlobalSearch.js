@@ -6,6 +6,7 @@ import {
   FlatList,
   Keyboard,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
 import {SearchDimensions} from '../../../utils/Values';
@@ -48,6 +49,8 @@ import {
   getTechDataApi,
   ProcessTechDataApi,
   processWoAttachmentApi,
+  getHighestAssignment,
+  fetchLocalWorkOrderAndAssignment,
 } from '../../../services/WorkOrderService';
 import {
   SECTIONS,
@@ -64,7 +67,7 @@ import GlobalSearchResultItem from './GlobalSearchResultItem';
 import GlobalSearchContactModal from './GlobalSearchContactModal';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
 
-const explodeWorkOrderAssignments = (item, recordIndex) => {
+const normalizeWorkOrderItem = (item, recordIndex) => {
   let assignments = [];
   try {
     assignments =
@@ -74,22 +77,12 @@ const explodeWorkOrderAssignments = (item, recordIndex) => {
   } catch (error) {
     assignments = [];
   }
-  if (!Array.isArray(assignments) || assignments.length === 0) {
-    return [
-      {
-        ...item,
-        assignments: [],
-        _type: 'workOrders',
-        _key: `workOrders${recordIndex}`,
-      },
-    ];
-  }
-  return assignments.map((assignment, assignmentIndex) => ({
+  return {
     ...item,
-    assignments: [assignment],
+    assignments: Array.isArray(assignments) ? assignments : [],
     _type: 'workOrders',
-    _key: `workOrders${recordIndex}-${assignment?.assignment_id ?? assignmentIndex}`,
-  }));
+    _key: `workOrders${recordIndex}`,
+  };
 };
 
 const GlobalSearch = ({navigation}) => {
@@ -122,7 +115,6 @@ const GlobalSearch = ({navigation}) => {
   const isConnected = useIsConnected();
   const searchDebounceRef = useRef(null);
   const loadingMoreRef = useRef(false);
-  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
@@ -307,30 +299,10 @@ const GlobalSearch = ({navigation}) => {
     async item => {
       if (item._type !== 'workOrders') return;
       const workorderPreferences = useAuthStore.getState().preferences.work_order;
-      const assignment = Array.isArray(item.assignments) ? item.assignments[0] : null;
-      const woRow = await new Promise(resolve => {
-        db.transaction(tx => {
-          tx.executeSql(
-            'SELECT * FROM work_order WHERE interface_number = ? LIMIT 1',
-            [item.work_order_id],
-            (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
-            () => resolve(null),
-          );
-        });
-      });
-
-      const assignmentRow = assignment?.assignment_id
-        ? await new Promise(resolve => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM assignment WHERE work_order_id = ? AND interface_number = ? LIMIT 1',
-              [Number(woRow?.work_order_id), Number(woRow?.interface_number)],
-              (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
-              () => resolve(null),
-            );
-          });
-        })
-        : null;
+      const {assignment, woRow, assignmentRow} = await fetchLocalWorkOrderAndAssignment(
+        item.work_order_id,
+        item.assignments,
+      );
 
       const navWoData = await fetchDetails(
         woRow?.work_order_id ?? item.work_order_id,
@@ -357,7 +329,7 @@ const GlobalSearch = ({navigation}) => {
         ),
         workorderPreferences,
         from_screen: 'GlobalSearch',
-        isRemoveAssignment:true
+        isRemoveAssignment:false
       };
       // return
       navigation.navigate(TOP_TABS_NAVIGATION, navParams);
@@ -367,7 +339,6 @@ const GlobalSearch = ({navigation}) => {
 
   const onlineWorkOrderPress = useCallback(
     async item => {
-      console.log(item,'rdhfcuhbdrcguhdgbrcfu')
       if (!isConnected) return;
       let assignments = [];
       try {
@@ -378,12 +349,13 @@ const GlobalSearch = ({navigation}) => {
       } catch (error) {
         assignments = [];
       }
-      if (!assignments.length) return;
+      if (!assignments.length) {
+        Alert.alert('', 'No assignment found for this work order.');
+        return;
+      }
 
       setDownloadingKeys(prev => new Set(prev).add(item._key));
       try {
-        let workOrderObjects = null;
-        let assignmentObjects = null;
         for (const assignment of assignments) {
           await ProcessTechDataApi({
             TechCode: assignment.technician_code,
@@ -393,35 +365,32 @@ const GlobalSearch = ({navigation}) => {
             rowid: assignment.assignment_id,
             Operation: '2',
           });
-
-          const listAsyncdata = await getTechDataApi(
-            item.work_order_id,
-            assignment.technician_code,
-            assignment.sdate,
-          );
-
-          const woObjects = listAsyncdata?.data?.find(
-            ({tableName}) => tableName === 'work_order',
-          )?.objects;
-          if (woObjects?.length) {
-            workOrderObjects = woObjects;
-          }
-
-          const assignmentTableObjects = listAsyncdata?.data?.find(
-            ({tableName}) => tableName === 'assignment',
-          )?.objects;
-          if (assignmentTableObjects?.length) {
-            assignmentObjects = assignmentTableObjects;
-          }
         }
+
+        const firstAssignment = assignments[0];
+        const listAsyncdata = await getTechDataApi(
+          item.work_order_id,
+          firstAssignment.technician_code,
+          firstAssignment.sdate,
+        );
+        const workOrderObjects = listAsyncdata?.data?.find(
+          ({tableName}) => tableName === 'work_order',
+        )?.objects;
+
+        if (!workOrderObjects.length) {
+          Alert.alert('', 'Something went wrong.');
+          return;
+        }
+
+        const assignmentObjects = listAsyncdata?.data?.find(
+          ({tableName}) => tableName === 'assignment',
+        )?.objects;
 
         await processWoAttachmentApi(item.work_order_id).catch(error =>
           console.error('[GlobalSearch] processWoAttachmentApi error:', error),
         );
 
-        const primaryAssignment =
-          assignmentObjects?.find(a => String(a.technician_code) === String(Tech_Id)) ??
-          assignmentObjects?.[0];
+        const primaryAssignment = getHighestAssignment(assignmentObjects);
 
         if (workOrderObjects?.[0] && primaryAssignment) {
           const workorderPreferences = useAuthStore.getState().preferences.work_order;
@@ -434,7 +403,11 @@ const GlobalSearch = ({navigation}) => {
             null,
           );
 
-          await addAssignmentWithDetails(navWoData);
+          const assignmentKey = MathTruncStringHandler(navWoData?.assignmentId ?? primaryAssignment.assignment_id);
+          const alreadyInStore = !!useWorkOrderListStore.getState().assignments[assignmentKey];
+          if (!alreadyInStore) {
+            await addAssignmentWithDetails(navWoData);
+          }
           const navParams = {
             sono: workOrderObjects[0]?.work_order_id,
             interfacenumber: workOrderObjects[0]?.interface_number,
@@ -447,7 +420,7 @@ const GlobalSearch = ({navigation}) => {
             assignmentId: MathTruncStringHandler(primaryAssignment.assignment_id),
             workorderPreferences,
             from_screen: 'GlobalSearch',
-            isRemoveAssignment:true
+            isRemoveAssignment:false
           };
           setPendingDownloadResult({
             type: 'workOrders',
@@ -465,7 +438,7 @@ const GlobalSearch = ({navigation}) => {
         });
       }
     },
-    [isConnected, Tech_Id, loggedInSponsor, addAssignmentWithDetails, navigation],
+    [isConnected, loggedInSponsor, addAssignmentWithDetails, navigation],
   );
 
   const handleCustomerNavigate = useCallback(
@@ -724,7 +697,7 @@ const GlobalSearch = ({navigation}) => {
 
       const rows =
         key === 'workOrders'
-          ? records.flatMap((item, i) => explodeWorkOrderAssignments(item, i))
+          ? records.map((item, i) => normalizeWorkOrderItem(item, i))
           : records.map((item, i) => ({...item, _type: key, _key: `${key}${i}`}));
 
       results.push({
@@ -781,11 +754,10 @@ const GlobalSearch = ({navigation}) => {
 
       const handlePress = async () => {
         if (item._type === 'workOrders') {
-          if (isInDb) {
-            handleNavigate(item);
-          } else {
-            await onlineWorkOrderPress(item);
-          }
+          // Previously navigated straight from local data via handleNavigate
+          // when isInDb was true. Now we always hit the API so the work
+          // order data (and its loader) stays consistent.
+          await onlineWorkOrderPress(item);
           return;
         }
         if (item._type === 'equipment') {
@@ -823,7 +795,6 @@ const GlobalSearch = ({navigation}) => {
       downloadingKeys,
       handleDownload,
       handleDownloadPress,
-      handleNavigate,
       onlineWorkOrderPress,
       handleCustomerNavigate,
     ],

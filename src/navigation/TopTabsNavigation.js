@@ -41,14 +41,14 @@ const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadO
   <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} /*onReadOnlyPress={onReadOnlyPress}*/ />
 ));
 
-const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, /*onReadOnlyPress*/ }) => {
+const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
   return (
     <View style={{marginTop:10,flex:1}}>
       <WorkFlow
         route={{ params }}
         navigation={navigation}
         isReadOnly={isReadOnly}
-        // onReadOnlyPress={onReadOnlyPress}
+        onReadOnlyPress={onReadOnlyPress}
       />
     </View>
   );
@@ -254,9 +254,9 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const toastMessage = useLabourStore(state => state.toastMessage);
   const laburStatusHalt = useIsLabourHalted();
 
-  // const handleReadOnlyHalt = useCallback(() => {
-  //   useLabourStore.getState().setToastMessage('Update your labour status before continuing.');
-  // }, []);
+  const handleReadOnlyHalt = useCallback(() => {
+    useLabourStore.getState().setToastMessage('The assignment is inactive. Navigate to an active assignment.');
+  }, []);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -340,7 +340,7 @@ const renderScene = useCallback(
           content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={laburStatusHalt} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
           break;
         case 'workflow':
-          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={laburStatusHalt} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
+          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={laburStatusHalt} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'media':
           content = <LibraryComponent params={params} navigation={navigation} />;
@@ -359,7 +359,7 @@ const renderScene = useCallback(
       </View>
     );
   },
-  [params, navigation, laburStatusHalt]);
+  [params, navigation, laburStatusHalt, handleReadOnlyHalt]);
 
   // ---------- title sync ----------
   useEffect(() => {

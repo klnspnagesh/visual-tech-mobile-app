@@ -63,9 +63,7 @@ import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponent
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
 import { useTimesheetClockInStore } from '../store/TimesheetClockInStore';
-import { statusChangeApi } from '../services/StatusChangeService';
-import { generateUUID } from '../services/uuidOperations';
-import { getRoundedHHMM, notesTagsTypes } from '../utils/constants';
+import { clockInOut } from '../services/StatusChangeService';
 import VtLogo from '../assets/Images/vtLogo.png';
 import CustomButton from '../components/atoms/CustomButton';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../sqlDatabase/LocalDbComponents/ClearAllData';
@@ -218,17 +216,7 @@ useEffect(() => {
     setShowClockInToast(false);
     setPendingClockIn(false);
     try {
-      const uuid = await generateUUID();
-      await statusChangeApi({
-        workorder_id: 0,
-        laborstatus: 'Clock In',
-        starttime: getRoundedHHMM(new Date()),
-        stoptime: '',
-        reference_id: 0,
-        reference_type: notesTagsTypes.unapplied_time,
-        uuid,
-        assignmentid: 0,
-      });
+      await clockInOut('Clock In');
     } catch (_) {}
   }, 10000);
 
@@ -249,17 +237,7 @@ const closeClockInToast = async () => {
   setShowClockInToast(false);
   setPendingClockIn(false);
   try {
-    const uuid = await generateUUID();
-    await statusChangeApi({
-      workorder_id: 0,
-      laborstatus: 'Clock In',
-      starttime: getRoundedHHMM(),
-      stoptime: '',
-      reference_id: 0,
-      reference_type: notesTagsTypes.unapplied_time,
-      uuid,
-      assignmentid: 0,
-    });
+    await clockInOut('Clock In');
   } catch (_) {}
 };
 

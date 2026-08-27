@@ -129,13 +129,9 @@ export const GlobalSearchStyles = StyleSheet.create({
     color: Colors.gray3,
     fontSize: FontsValues.SEMISMALL,
   },
-  resultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  resultCard: {
     marginHorizontal: 14,
     marginTop: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
     borderRadius: 10,
     backgroundColor: Colors.white,
     borderWidth: 2,
@@ -144,6 +140,12 @@ export const GlobalSearchStyles = StyleSheet.create({
     shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.08,
     shadowRadius: 4,
+  },
+  resultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   resultContent: {
     flex: 1,

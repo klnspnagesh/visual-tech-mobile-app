@@ -120,6 +120,11 @@ export const areAllRequiredWorkflowsComplete = async sono => {
   return requiredEntries.length === 0 || requiredEntries.every(wf => wf.workflow_complete);
 };
 
+export const areAllWorkflowsComplete = async sono => {
+  const wfEntries = (await getWoWorkFlow(sono)) || [];
+  return wfEntries.every(wf => wf.workflow_complete);
+};
+
 export const getWoWorkFlowbasedonId = async (sono, WoWorkflowId) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -2509,18 +2514,49 @@ export const syncNestedStepId = (sono, workflow_step_id, newWorkOrderStepId) => 
 
 export const checkForIncompletedSteps = async step => {
   try {
-    const workflowId = MathTruncHandler(step?.work_order_workflow_id);
-    const effectiveWorkflowId = workflowId
-      ? MathTruncStringHandler(workflowId)
-      : MathTruncStringHandler(step?.parent_work_order_workflow_id);
-
-    const currentStepId = String(step?.workorder_step_id);
+    const toId = value => {
+      if (value === null || value === undefined || value === '') { return null; }
+      const num = Number(value);
+      return Number.isFinite(num) ? String(Math.trunc(num)) : String(value).trim();
+    };
+ 
+    const workflowId = toId(step?.work_order_workflow_id);
+    const effectiveWorkflowId = workflowId && workflowId !== '0'
+      ? workflowId
+      : toId(step?.parent_work_order_workflow_id);
+ 
+    if (effectiveWorkflowId === null) { return false; }
+ 
+    const currentStepId = toId(step?.workorder_step_id);
+    if (currentStepId === null) { return false; }
+ 
     const { stepsById } = useWorkflowDataStore.getState();
-
-    return Object.values(stepsById).some(s => {
-      if (String(s?.workorder_step_id) === currentStepId) { return false; }
-      if (String(MathTruncStringHandler(s?.work_order_workflow_id)) !== effectiveWorkflowId) { return false; }
+    const allSteps = Object.values(stepsById);
+ 
+    const excludedStepIds = new Set([currentStepId]);
+    let foundNewAncestor = true;
+    while (foundNewAncestor) {
+      foundNewAncestor = false;
+      for (const s of allSteps) {
+        const sId = toId(s?.workorder_step_id);
+        if (sId === null || excludedStepIds.has(sId)) { continue; }
+        if ((s?.wostepsids || []).some(id => excludedStepIds.has(toId(id)))) {
+          excludedStepIds.add(sId);
+          foundNewAncestor = true;
+        }
+      }
+    }
+ 
+    return allSteps.some(s => {
+      const sId = toId(s?.workorder_step_id);
+      if (excludedStepIds.has(sId)) { return false; }
+      const inWorkflow =
+        toId(s?.work_order_workflow_id) === effectiveWorkflowId ||
+        toId(s?.parent_work_order_workflow_id) === effectiveWorkflowId;
+      if (!inWorkflow) { return false; }
       return !!s?.step_required && s?.step_complete !== 1;
     });
-  } catch (error) {}
+  } catch (error) {
+    console.error('checkForIncompletedSteps failed:', error);
+  }
 };

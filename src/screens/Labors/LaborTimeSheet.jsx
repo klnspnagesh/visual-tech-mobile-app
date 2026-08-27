@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
-import { View, Text, Pressable, Alert } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import Animated, { SlideInRight } from "react-native-reanimated";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
@@ -74,6 +74,7 @@ export default function LaborTimeSheet({ route, navigation }) {
   const [flaggedIds, setFlaggedIds] = useState(new Set());
   const [warningModalVisible, setWarningModalVisible] = useState(false);
   const [totalMismatchModalVisible, setTotalMismatchModalVisible] = useState(false);
+  const [messageModal, setMessageModal] = useState({ visible: false, message: "", onOk: null });
   const [baselineTotalSeconds, setBaselineTotalSeconds] = useState(null);
   const timeBtnRef = useRef(null);
   const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
@@ -429,6 +430,47 @@ export default function LaborTimeSheet({ route, navigation }) {
     return aS.isBefore(bE) && bS.isBefore(aE);
   };
 
+  // flaggedIds holds "<id>:start" / "<id>:end" keys so each boundary can be
+  // highlighted independently instead of flagging the whole row
+  const boundaryKey = (id, field) => `${id}:${field}`;
+
+  const computeBoundaryFlags = (items) => {
+    const flags = new Set();
+
+    // any two records whose ranges overlap, regardless of adjacency
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        if (rangesOverlap(items[i].start_time, items[i].end_time, items[j].start_time, items[j].end_time)) {
+          const idA = getEntryId(items[i]);
+          const idB = getEntryId(items[j]);
+          flags.add(boundaryKey(idA, "start"));
+          flags.add(boundaryKey(idA, "end"));
+          flags.add(boundaryKey(idB, "start"));
+          flags.add(boundaryKey(idB, "end"));
+        }
+      }
+    }
+
+    // chronologically adjacent records must join end-to-start with no gap —
+    // flag the specific boundary (end of prev / start of next) that doesn't line up
+    const chronological = items
+      .filter((item) => item.start_time)
+      .slice()
+      .sort((a, b) => moment(a.start_time).diff(moment(b.start_time)));
+
+    for (let i = 0; i < chronological.length - 1; i++) {
+      const prev = chronological[i];
+      const next = chronological[i + 1];
+      if (!prev.end_time || !next.start_time) continue;
+      if (!moment(prev.end_time).isSame(moment(next.start_time))) {
+        flags.add(boundaryKey(getEntryId(prev), "end"));
+        flags.add(boundaryKey(getEntryId(next), "start"));
+      }
+    }
+
+    return flags;
+  };
+
   const applyUnlockedEdit = (patch, editedId, newMoment) => {
     const field = selectedType === "START" ? "start_time" : "end_time";
     patch(editedId, { [field]: newMoment.toISOString() });
@@ -436,17 +478,9 @@ export default function LaborTimeSheet({ route, navigation }) {
     const patchedItems = filteredData.map((item) =>
       getEntryId(item) === editedId ? { ...item, [field]: newMoment.toISOString() } : item
     );
-    const editedItem = patchedItems.find((item) => getEntryId(item) === editedId);
 
-    const overlapping = new Set();
-    patchedItems.forEach((item) => {
-      const id = getEntryId(item);
-      if (id === editedId) return;
-      if (rangesOverlap(editedItem?.start_time, editedItem?.end_time, item.start_time, item.end_time)) {
-        overlapping.add(id);
-      }
-    });
-    setFlaggedIds(overlapping);
+    const flags = computeBoundaryFlags(patchedItems);
+    setFlaggedIds(flags);
 
     // the first time we drift out of sync, remember the total we need to get back to
     const baseline = baselineTotalSeconds ?? sumDurationSeconds(filteredData);
@@ -454,9 +488,9 @@ export default function LaborTimeSheet({ route, navigation }) {
     const reconciled = newTotal === baseline;
     setBaselineTotalSeconds(reconciled ? null : baseline);
 
-    // no overlap conflict, so nothing would otherwise indicate the total's now off —
+    // no boundary conflict, so nothing would otherwise indicate the total's now off —
     // tell the user right away instead of leaving them to notice the "Total Hours" bar quietly
-    if (!reconciled && overlapping.size === 0) {
+    if (!reconciled && flags.size === 0) {
       setTotalMismatchModalVisible(true);
     }
   };
@@ -562,11 +596,19 @@ export default function LaborTimeSheet({ route, navigation }) {
     }
   }, [selectedItem, selectedType, data, isLocked, filteredData, baselineTotalSeconds]);
 
+  const showAppMessage = (title, message, onOk) => {
+    setMessageModal({
+      visible: true,
+      message: title && message ? `${title}\n\n${message}` : message || title,
+      onOk: onOk || null,
+    });
+  };
+
   const handleSaveRecords = async () => {
     if (!isLocked && flaggedIds.size > 0) {
-      Alert.alert(
-        "Overlapping times",
-        "Some records' start/end time overlaps with another record. Edit the highlighted (red) records to resolve the overlap before saving."
+      showAppMessage(
+        "Time mismatch",
+        "Some records' start/end times don't line up with the adjacent record (gap or overlap). Edit the highlighted (red) times to resolve this before saving."
       );
       return;
     }
@@ -575,7 +617,7 @@ export default function LaborTimeSheet({ route, navigation }) {
     const displayedSeconds = dispH * 3600 + dispM * 60 + dispS;
     const liveSeconds = sumDurationSeconds(filteredData);
     if (displayedSeconds !== liveSeconds) {
-      Alert.alert(
+      showAppMessage(
         "Unresolved changes",
         "The total time no longer matches the original total. Edit the affected records to reconcile the total time before saving."
       );
@@ -586,24 +628,20 @@ export default function LaborTimeSheet({ route, navigation }) {
     try {
       if (alteredRecords?.length > 0) {
         const response = await ActivityLineUpdate(alteredRecords);
-        const message = response?.message || response?.Message || 'Changes saved successfully';
-        Alert.alert(
-          'Save Result',
-          message,
-          [{ text: 'OK', onPress: () => fetchData() }]
-        );
+        const message = response?.message || response?.Message || 'Your time entries have been saved successfully.';
+        showAppMessage('Changes Saved', message, () => fetchData());
         setHasChanges(false);
         setAlteredRecords([]);
       } else {
-        Alert.alert('No changes found');
+        showAppMessage('No Changes to Save', "You haven't made any changes to these time entries.");
       }
     } catch (err) {
-      Alert.alert('Error', 'Failed to save changes');
+      showAppMessage('Save Failed', "We couldn't save your time entries. Please check your connection and try again.");
     } finally {
       setIsSaving(false);
     }
 
-  }
+  } 
 
   // const handleShare = useCallback(async () => {
   //   try {
@@ -873,6 +911,20 @@ export default function LaborTimeSheet({ route, navigation }) {
           showMessage="The total time no longer matches Total Hours. Edit another record to bring it back in balance."
           primaryResponseButton="OK"
           handleMessageModal={() => setTotalMismatchModalVisible(false)}
+        />
+      )}
+
+      {/* Generic Message Modal */}
+      {messageModal.visible && (
+        <ShowMessageModal
+          messageModalVisible={messageModal.visible}
+          showMessage={messageModal.message}
+          primaryResponseButton="OK"
+          handleMessageModal={() => {
+            const onOk = messageModal?.onOk;
+            setMessageModal({ visible: false, message: "", onOk: null });
+            if (onOk) onOk();
+          }}
         />
       )}
 
