@@ -1,18 +1,22 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, StyleSheet, Switch } from 'react-native';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import AddIcon from '../../../assets/Images/AddIcon.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import CustomTextInputField from '../../../components/CustomTextInputField';
+import DynamicButton from '../../../components/DynamicButton';
 import CustomCheckbox from '../../../utils/CustomCheckbox';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../../utils/Colors';
+import { FontsFamily } from '../../../utils/Values';
+import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const emptyShift = () => ({ startTime: '', endTime: '', breakMinutes: '', note: '' });
 
-const UserScheduleSection = ({ schedule, onChange, expanded, loading }) => {
+const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockInEnabled, onAutoClockInChange }) => {
+  const [daysExpanded, setDaysExpanded] = useState(true);
   const [timePickerVisible, setTimePickerVisible] = useState(false);
   const [activeDay, setActiveDay] = useState(null);
   const [activeShiftIndex, setActiveShiftIndex] = useState(null);
@@ -53,6 +57,11 @@ const UserScheduleSection = ({ schedule, onChange, expanded, loading }) => {
     const updated = getShifts(day).filter((_, i) => i !== shiftIndex);
     onChange(day, 'shifts', updated);
     if (updated.length === 0) onChange(day, 'enabled', false);
+  };
+
+  const clearDay = day => {
+    onChange(day, 'shifts', []);
+    onChange(day, 'enabled', false);
   };
 
   const updateShift = (day, shiftIndex, field, value) => {
@@ -134,13 +143,24 @@ const UserScheduleSection = ({ schedule, onChange, expanded, loading }) => {
             label={day}
           />
           <Pressable
-            onPress={() => addShift(day)}
+            onPress={() => clearDay(day)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <AddIcon width={20} height={20} />
+            <DeleteIcon width={20} height={20} />
           </Pressable>
         </View>
-        {dayData.enabled && getShifts(day).map((shift, index) => renderShiftCard(day, shift, index))}
+        {dayData.enabled && (
+          <>
+            {getShifts(day).map((shift, index) => renderShiftCard(day, shift, index))}
+            <DynamicButton
+              title="Add Time Block"
+              Icon={AddIcon}
+              onPress={() => addShift(day)}
+              btnSizeValue={16}
+              style={styles.addTimeBlockButton}
+            />
+          </>
+        )}
       </View>
     );
   };
@@ -157,7 +177,24 @@ const UserScheduleSection = ({ schedule, onChange, expanded, loading }) => {
 
   return (
     <View style={styles.section}>
-      {WEEKDAYS.map(renderDayRow)}
+      <SectionHeader
+        Icon={CalendarIcon}
+        title="Schedule"
+        showAdd={false}
+        expanded={daysExpanded}
+        onToggle={() => setDaysExpanded(v => !v)}
+        rightAccessory={
+          <View style={styles.autoClockInRow}>
+            <Text style={styles.autoClockInLabel}>Auto Clock In</Text>
+            <Switch
+              value={!!autoClockInEnabled}
+              onValueChange={onAutoClockInChange}
+              trackColor={{ true: Colors.blue7 }}
+            />
+          </View>
+        }
+      />
+      {daysExpanded && WEEKDAYS.map(renderDayRow)}
 
       {timePickerVisible && (
         <DateTimePickerModal
@@ -171,7 +208,7 @@ const UserScheduleSection = ({ schedule, onChange, expanded, loading }) => {
   );
 };
 
-export default UserScheduleSection;
+export default UserSchedulesScreen;
 
 const styles = StyleSheet.create({
   section: {
@@ -222,5 +259,19 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     marginTop: 18,
+  },
+  addTimeBlockButton: {
+    width: '100%',
+    marginTop: 8,
+  },
+  autoClockInRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  autoClockInLabel: {
+    marginRight: 8,
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
   },
 });

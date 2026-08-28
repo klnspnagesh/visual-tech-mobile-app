@@ -8,8 +8,8 @@ import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import Colors from '../../../utils/Colors';
 import { FontsFamily } from '../../../utils/Values';
 import { dynamic_screen_header_test_ids } from '../../../utils/AutomationTestId';
-import UserDetailsSection from './UserDetailsSection';
-import UserScheduleSection from './UserScheduleSection';
+import UserDetailsScreen from './UserDetailsScreen';
+import UserSchedulesScreen from './UserSchedulesScreen';
 import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
 import { getUserSettingAsync } from '../../../services/UserService';
 import { loginUserDataAsync } from '../../../services/AuthService';
@@ -251,7 +251,7 @@ const UserScreen = ({ navigation }) => {
       );
     if (item.id === 'detailsBody')
       return (
-        <UserDetailsSection
+        <UserDetailsScreen
           formValues={formValues}
           onChange={handleChange}
           expanded={detailsExpanded}
@@ -282,11 +282,13 @@ const UserScreen = ({ navigation }) => {
       );
     if (item.id === 'scheduleBody')
       return (
-        <UserScheduleSection
+        <UserSchedulesScreen
           schedule={formValues.schedule ?? {}}
           onChange={handleScheduleChange}
           expanded={scheduleExpanded}
           loading={scheduleLoading}
+          autoClockInEnabled={formValues.autoClockInEnabled}
+          onAutoClockInChange={val => handleChange('autoClockInEnabled', val)}
         />
       );
     return null;

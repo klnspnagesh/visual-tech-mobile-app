@@ -108,7 +108,7 @@ import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
-import UserScreen from '../screens/ProfileUser/Users/UserScreen';
+import UserTopTabsNavigation from './UserTopTabsNavigation';
 import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
 import EditPaymentScreen from '../screens/payments/EditPaymentScreen';
 import { getPassCodePin } from '../screens/login/pinStore';
@@ -403,7 +403,7 @@ const HomepageStack = () => (
     />
     <Stack.Screen
       name={USERSCREEN}
-      component={UserScreen}
+      component={UserTopTabsNavigation}
       options={{
         headerShown: false
       }}
