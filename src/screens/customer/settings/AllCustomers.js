@@ -103,6 +103,7 @@ const getDefaultCustomer = () => {
   setLoading(true);
    try {
      const allExistedCustomers = await getAllExistedCustomers();
+     console.log(allExistedCustomers,'allExistedCustomersallExistedCustomers')
      const removeDefault = allExistedCustomers?.filter((customer)=> customer?.interface_number !== '*')
      setCustomerList(removeDefault);
      setFilteredCustomerList(removeDefault);
@@ -197,6 +198,7 @@ const getCustomerOnSearch = async (value, isManual = false) => {
  
   try {
     const res = await getAllCustomersSearch(trimmedValue, 1, PAGE_SIZE);
+    console.log(res,'resresres')
     setFilteredCustomerList(res?.data || []);
     setTotalCount(res?.count || 0);
     setHasMore(res?.data?.length === PAGE_SIZE);

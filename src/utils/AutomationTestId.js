@@ -187,6 +187,8 @@ export const equipment_test_ids = {
   equipment_header_title_toggle: 'equipment_header_title_toggle',
   equipment_header_add_icon: 'equipment_header_add_icon',
   equipment_header_share: 'equipment_header_share',
+  equipment_workflow_view_toggle_list: 'equipment_workflow_view_toggle_list',
+  equipment_workflow_view_toggle_grid: 'equipment_workflow_view_toggle_grid',
 }
  
  
@@ -224,6 +226,8 @@ export const customer_test_ids = {
   customer_creation_cancel: 'customer_creation_cancel',
   customer_creation_save: 'customer_creation_save',
   customer_settings_wo_card: (id) => `customer_settings_wo_card_${id}`,
+  customer_settings_view_toggle_list: 'customer_settings_view_toggle_list',
+  customer_settings_view_toggle_grid: 'customer_settings_view_toggle_grid',
   customer_edit_additional_date_field: (fieldId) => `customer_edit_additional_date_field_${fieldId}`,
   customer_edit_location_icon: 'customer_edit_location_icon',
   customer_edit_address_field: 'customer_edit_address_field',

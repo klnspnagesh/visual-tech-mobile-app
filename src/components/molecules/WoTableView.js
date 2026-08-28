@@ -1,0 +1,308 @@
+import React, {useCallback, useRef} from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Pressable,
+  RefreshControl,
+  ActivityIndicator,
+} from 'react-native';
+import moment from 'moment';
+import Colors from '../../utils/Colors';
+import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
+import {scale, isTablet} from '../../utils/Responsive';
+
+const NAME_WIDTH = isTablet() ? 220 : scale(160);
+const CUSTOMER_WIDTH = isTablet() ? 180 : scale(140);
+const ADDRESS_WIDTH = isTablet() ? 240 : scale(200);
+const NUMBER_WIDTH = isTablet() ? 130 : scale(100);
+const STATUS_WIDTH = isTablet() ? 110 : scale(90);
+const DATE_WIDTH = isTablet() ? 110 : scale(100);
+const TECH_WIDTH = isTablet() ? 200 : scale(150);
+const HEADER_HEIGHT = 40;
+const ROW_HEIGHT = isTablet() ? 56 : 60;
+const CELL_GAP = 12;
+const TABLE_WIDTH =
+  NAME_WIDTH +
+  CUSTOMER_WIDTH +
+  ADDRESS_WIDTH +
+  NUMBER_WIDTH +
+  STATUS_WIDTH +
+  DATE_WIDTH +
+  TECH_WIDTH +
+  CELL_GAP * 2 +
+  20;
+
+const getTechnicianNames = assignments =>
+  (assignments || [])
+    .map(assignment => assignment?.technician_name || assignment?.technician_code)
+    .filter(Boolean);
+
+const formatAddress = item =>
+  [item.address, item.city, item.state, item.country, item.zip_code]
+    .filter(Boolean)
+    .join(', ');
+
+const defaultGetItemId = item => item?.interface_number;
+const defaultGetRowKey = (item, index) => item?.interface_number ?? index;
+
+const WoTableView = ({
+  data = [],
+  fontSize,
+  fetchingKeys,
+  onPress,
+  custName,
+  refreshing,
+  onRefresh,
+  onEndReached,
+  emptyText,
+  getTestId,
+  getItemId = defaultGetItemId,
+  getRowKey = defaultGetRowKey,
+}) => {
+  const headerScrollRef = useRef(null);
+  const contentScrollRef = useRef(null);
+
+  const handleContentScroll = useCallback(event => {
+    headerScrollRef.current?.scrollTo({
+      x: event.nativeEvent.contentOffset.x,
+      animated: false,
+    });
+  }, []);
+
+  const handleVerticalScrollEnd = useCallback(
+    event => {
+      const {layoutMeasurement, contentOffset, contentSize} = event.nativeEvent;
+      const isNearEnd =
+        layoutMeasurement.height + contentOffset.y >= contentSize.height - 50;
+      if (isNearEnd) onEndReached?.();
+    },
+    [onEndReached],
+  );
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.stickyHeaderRow}>
+        <ScrollView
+          horizontal
+          ref={headerScrollRef}
+          scrollEnabled={false}
+          showsHorizontalScrollIndicator={false}>
+          <View style={[styles.headerRowInner, {width: TABLE_WIDTH, height: HEADER_HEIGHT}]}>
+            <Text style={[styles.headerCell, {width: NAME_WIDTH}]}>Name</Text>
+            <Text style={[styles.headerCell, styles.cellSpaced, {width: CUSTOMER_WIDTH}]}>
+              Customer
+            </Text>
+            <Text style={[styles.headerCell, styles.cellSpaced, {width: ADDRESS_WIDTH}]}>
+              Address
+            </Text>
+            <Text style={[styles.headerCell, styles.centerText, {width: NUMBER_WIDTH}]}>
+              #
+            </Text>
+            <Text style={[styles.headerCell, styles.centerText, {width: STATUS_WIDTH}]}>
+              Status
+            </Text>
+            <Text style={[styles.headerCell, styles.centerText, {width: DATE_WIDTH}]}>
+              Date
+            </Text>
+            <Text style={[styles.headerCell, {width: TECH_WIDTH}]}>Technician</Text>
+          </View>
+        </ScrollView>
+      </View>
+
+      <ScrollView
+        style={styles.verticalScroll}
+        showsVerticalScrollIndicator={false}
+        onMomentumScrollEnd={handleVerticalScrollEnd}
+        scrollEventThrottle={16}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} />
+          ) : undefined
+        }>
+        {data.length === 0 ? (
+          <Text style={styles.emptyText(fontSize)}>{emptyText}</Text>
+        ) : (
+          <ScrollView
+            horizontal
+            ref={contentScrollRef}
+            onScroll={handleContentScroll}
+            scrollEventThrottle={16}
+            showsHorizontalScrollIndicator={false}
+            nestedScrollEnabled>
+            <View style={{width: TABLE_WIDTH}}>
+              {data.map((item, index) => {
+                const isFetching = fetchingKeys?.has?.(getItemId(item));
+                const isLast = index === data.length - 1;
+                const testID = getTestId?.(item);
+                const technicianNames = getTechnicianNames(item.assignments);
+                return (
+                  <Pressable
+                    key={getRowKey(item, index)}
+                    testID={testID}
+                    accessible={true}
+                    accessibilityLabel={testID}
+                    disabled={isFetching}
+                    onPress={() => onPress(item)}
+                    style={[styles.row, isLast && styles.lastRow]}>
+                    <Text numberOfLines={1} style={[styles.cell, {width: NAME_WIDTH}]}>
+                      {item.name}
+                    </Text>
+                    <Text style={[styles.cell, styles.cellSpaced, {width: CUSTOMER_WIDTH}]}>
+                      {item.customer?.name || custName || '-'}
+                    </Text>
+                    <Text style={[styles.cell, styles.cellSpaced, {width: ADDRESS_WIDTH}]}>
+                      {formatAddress(item) || '-'}
+                    </Text>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.cell, styles.centerText, {width: NUMBER_WIDTH}]}>
+                      #{item.interface_number || item.work_order_id}
+                    </Text>
+                    <View style={[styles.statusCellWrap, {width: STATUS_WIDTH}]}>
+                      {item.status ? (
+                        <View style={styles.statusBadge}>
+                          <Text
+                            numberOfLines={1}
+                            style={styles.statusBadgeText(fontSize)}>
+                            {item.status}
+                          </Text>
+                        </View>
+                      ) : (
+                        <Text style={styles.cell}>-</Text>
+                      )}
+                      {isFetching && (
+                        <ActivityIndicator
+                          size="small"
+                          color={Colors.blue7}
+                          style={styles.statusLoader}
+                        />
+                      )}
+                    </View>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.cell, styles.centerText, {width: DATE_WIDTH}]}>
+                      {item.work_order_date || item.created_date
+                        ? moment(item.work_order_date || item.created_date).format('MM/DD/YY')
+                        : '-'}
+                    </Text>
+                    <View style={[styles.techCellWrap, {width: TECH_WIDTH}]}>
+                      {technicianNames.length > 0 ? (
+                        technicianNames.map((name, techIndex) => (
+                          <View key={`${name}-${techIndex}`} style={styles.techChip}>
+                            <Text style={styles.techChipText}>{name}</Text>
+                          </View>
+                        ))
+                      ) : (
+                        <Text style={styles.cell}>-</Text>
+                      )}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </ScrollView>
+        )}
+      </ScrollView>
+    </View>
+  );
+};
+
+export default React.memo(WoTableView);
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    margin: scale(8),
+    borderWidth: 1,
+    borderRadius: 8,
+    borderColor: '#ccc',
+    overflow: 'hidden',
+  },
+  stickyHeaderRow: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+    backgroundColor: '#f2f2f2',
+  },
+  headerRowInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  },
+  headerCell: {
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  centerText: {
+    textAlign: 'center',
+  },
+  verticalScroll: {
+    flex: 1,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: ROW_HEIGHT,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+  },
+  lastRow: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  cell: {
+    fontSize: 14,
+    color: '#333',
+    paddingRight: 6,
+  },
+  cellSpaced: {
+    marginRight: CELL_GAP,
+  },
+  statusCellWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusBadge: {
+    height: 20,
+    paddingHorizontal: scale(10),
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5,
+    backgroundColor: Colors.blue7 || '#007AFF',
+  },
+  statusLoader: {
+    marginTop: 4,
+  },
+  techCellWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+  },
+  techChip: {
+    borderWidth: 1,
+    borderColor: Colors.gray5 || '#ccc',
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  techChipText: {
+    fontSize: 12,
+    color: '#333',
+  },
+  statusBadgeText: fontSize => ({
+    color: '#fff',
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontWeight: 'bold',
+  }),
+  emptyText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    textAlign: 'center',
+    marginTop: 20,
+    color: Colors.black,
+  }),
+});

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   FlatList,
-  TouchableHighlight,
   StyleSheet,
   RefreshControl,
   Modal,
@@ -17,7 +16,6 @@ import {
 } from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import moment from 'moment';
 import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
@@ -28,7 +26,6 @@ import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
 import {useLoginDetailsStore} from '../../../store/globalStore';
 import {scale} from '../../../utils/Responsive';
-import { ActivityIndicator } from 'react-native-paper';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import {
@@ -42,7 +39,9 @@ import {
 } from '../../../services/WorkOrderService';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
-import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
+import ViewToggle from '../../../components/molecules/ViewToggle';
+import CustWoCard from './CustWoCard';
+import WoTableView from '../../../components/molecules/WoTableView';
 
 const parseAssignments = assignments => {
   try {
@@ -53,6 +52,10 @@ const parseAssignments = assignments => {
     return [];
   }
 };
+
+const getWoTableTestId = item => customer_test_ids.customer_settings_wo_card(item?.work_order_id);
+const getWoTableItemId = item => item.work_order_id;
+const getWoTableRowKey = (item, index) => item?.assignment_id || item?.work_order_id || index;
 
 const CustSettings = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -65,6 +68,7 @@ const CustSettings = ({route, navigation}) => {
   const [custListPageNo, setCustListPageNo] = useState(1);
   const [onlineCustomerWorkOrders, setOnlineCustomerWorkOrders]= useState([]);
   const [fetchingKeys, setFetchingKeys] = useState(() => new Set());
+  const [viewMode, setViewMode] = useState('list');
 
   const abortApiCall = useRef(false)
   const isConnected = useIsConnected();
@@ -205,11 +209,6 @@ const CustSettings = ({route, navigation}) => {
   useEffect(() => {
     getCustomerWoInfo();
   }, [getCustomerWoInfo]);
-
-  const formatAddress = item =>
-    [item.address, item.city, item.state, item.country, item.zip_code]
-      .filter(Boolean)
-      .join(', ');
 
   const handleCardPress = async (item) => {
     saveFlagForTabRender(true);
@@ -368,161 +367,109 @@ const CustSettings = ({route, navigation}) => {
     }));
   }, [onlineCustomerWorkOrders])
 
+  const currentWorkOrders = isConnected ? normalizedOnlineWorkOrders : customerWorkOrders;
+
+  const renderWoCard = ({item}) => (
+    <CustWoCard
+      item={item}
+      fontSize={fontSize}
+      isFetching={fetchingKeys.has(item.work_order_id)}
+      custName={route?.params?.custName}
+      onPress={handleCardPress}
+    />
+  );
+
+  const handlePullToRefresh = () => {
+    abortApiCall.current = false;
+    handleOnRefresh(true);
+  };
+
+  const handleLoadMore = () => {
+    if (!abortApiCall.current && custListPageNo > 1 && isConnected) {
+      handleOnRefresh(false);
+    }
+  };
+
   return (
     <View style={Workorderstyles.mainView}>
       {loading ? (
         <WorkOrderSkeleton />
       ) : (
-        <FlatList
-          // data={[...customerWorkOrders, ...normalizedOnlineWorkOrders]}
-          data={isConnected ? normalizedOnlineWorkOrders : customerWorkOrders}
-          keyExtractor={(item, i) =>
-            (item?.assignment_id || item?.work_order_id || i)?.toString()
-          }
-          contentContainerStyle={{flexGrow: 1}}
-          ListHeaderComponent={
-            woListforFilter?.length > 0 ? (
-              <View style={{marginTop: 8}}>
-                <Search
-                  onChangeText={text => searchFilterFunction(text)}
-                  placeholder={'Search'}
-                  value={search}
-                  width={SearchDimensions.WIDTH98}
-                  height={SearchDimensions.HEIGHT}
-                  borderWidth={1}
-                  elevation={5}
-                  borderColor={Colors.gray4}
-                  backgroundColor={Colors.white}
-                  inputStyle={{
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                    fontSize: 15,
-                    height: 42,
-                    marginTop: 2,
-                  }}
-                  borderBottomWidth={4}
-                  borderBottomColor={Colors.shadowColor}
-                  isIconVisible={true}
+        <>
+          {currentWorkOrders?.length > 0 && (
+            <View style={{marginTop: 8}}>
+              <View style={styles.toolsRow}>
+                {woListforFilter?.length > 0 && (
+                  <View style={styles.searchWrapper}>
+                    <Search
+                      onChangeText={text => searchFilterFunction(text)}
+                      placeholder={'Search'}
+                      value={search}
+                      width={SearchDimensions.WIDTH98}
+                      height={SearchDimensions.HEIGHT}
+                      borderWidth={1}
+                      elevation={5}
+                      borderColor={Colors.gray4}
+                      backgroundColor={Colors.white}
+                      inputStyle={{
+                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                        fontSize: 15,
+                        height: 42,
+                        marginTop: 2,
+                      }}
+                      borderBottomWidth={4}
+                      borderBottomColor={Colors.shadowColor}
+                      isIconVisible={true}
+                    />
+                  </View>
+                )}
+                <ViewToggle
+                  viewMode={viewMode}
+                  onChangeMode={setViewMode}
+                  listTestID={customer_test_ids.customer_settings_view_toggle_list}
+                  gridTestID={customer_test_ids.customer_settings_view_toggle_grid}
+                  toggleBtnStyle={styles.viewToggleBtn}
+                  iconSize={20}
                 />
               </View>
-            ) : null
-          }
-          renderItem={({item}) => {
-            const isFetching = fetchingKeys.has(item.work_order_id);
-            return (
-            <View style={Workorderstyles.listPageMainView}>
-              <TouchableHighlight
-                testID={customer_test_ids.customer_settings_wo_card(item?.work_order_id)}
-                accessible={true}
-                accessibilityLabel={customer_test_ids.customer_settings_wo_card(item?.work_order_id)}
-                activeOpacity={0.6}
-                underlayColor={Colors.tochableColor}
-                disabled={isFetching}
-                onPress={() => handleCardPress(item)}>
-                <View>
-                  {/* Header — WoCardHeader */}
-                  <View style={styles.headerRow}>
-                    <View style={styles.nameNumRow}>
-                      <Text
-                        numberOfLines={1}
-                        style={Workorderstyles.woNameText2(fontSize)}>
-                        {item.name}
-                      </Text>
-                      <Text
-                        // numberOfLines={1}
-                        style={Workorderstyles.woNameTextname(fontSize)}>
-                        #{item.interface_number || item.work_order_id}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Customer + Status — WoCardAddress */}
-                  <View style={Workorderstyles.woCustNameandstatusView}>
-                    {route?.params?.custName ? (
-                      <Text
-                        numberOfLines={2}
-                        style={Workorderstyles.customerText(fontSize)}>
-                        {route.params.custName}
-                      </Text>
-                    ) : null}
-                    <View style={styles.statusColumn}>
-                      {item.status ? (
-                        <View style={styles.statusBadge}>
-                          <Text style={styles.statusBadgeText(fontSize)}>
-                            {item.status}
-                          </Text>
-                        </View>
-                      ) : null}
-                      {isFetching && (
-                        <ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                          style={styles.statusLoader}
-                        />
-                      )}
-                    </View>
-                  </View>
-
-                  {/* Address — WoCardAddress */}
-                  {formatAddress(item).length > 0 ? (
-                    <View style={Workorderstyles.addressView()}>
-                      <Text style={Workorderstyles.reqDate(fontSize)}>
-                        {formatAddress(item)}
-                      </Text>
-                    </View>
-                  ) : null}
-
-                  {/* Date — WoCardSchedule */}
-                  {item.created_date ? (
-                    <View style={Workorderstyles.statusMainView}>
-                      <View style={styles.dateInnerRow}>
-                        <Text style={Workorderstyles.reqDate(fontSize)}>
-                          {moment(item.created_date).format('h:mm A')}
-                        </Text>
-                        <Text style={Workorderstyles.reqONDate(fontSize)}>
-                          on
-                        </Text>
-                        <Text style={Workorderstyles.reqDate(fontSize)}>
-                          {moment(item.created_date).format('MM/DD/YY')}
-                        </Text>
-                      </View>
-                    </View>
-                  ) : null}
-
-                  {/* Description — WoCardStatsRow */}
-                  {item.description ? (
-                    <View
-                      style={[
-                        Workorderstyles.descriptionView,
-                        styles.descriptionBottom,
-                      ]}>
-                      <Text style={Workorderstyles.reqDate(fontSize)}>
-                        {item.description}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-              </TouchableHighlight>
-
-              <WoAssignmentsRow assignments={item.assignments} />
             </View>
-            );
-          }}
-          ListEmptyComponent={
-            <Text style={styles.noResultsText(fontSize)}>No results found</Text>
-          }
-          refreshing={!refreshing}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>{
-            abortApiCall.current = false
-            handleOnRefresh(true)
-          }}/>}
-          onEndReachedThreshold={0.7}
-          onEndReached={()=>{
-              if(!abortApiCall.current && custListPageNo > 1 && isConnected) {              
-                handleOnRefresh(false)
-              }
-          }}
+          )}
 
-        />
+          {viewMode === 'grid' ? (
+            <WoTableView
+              data={currentWorkOrders}
+              fontSize={fontSize}
+              fetchingKeys={fetchingKeys}
+              onPress={handleCardPress}
+              custName={route?.params?.custName}
+              refreshing={refreshing}
+              onRefresh={handlePullToRefresh}
+              onEndReached={handleLoadMore}
+              emptyText="No results found"
+              getTestId={getWoTableTestId}
+              getItemId={getWoTableItemId}
+              getRowKey={getWoTableRowKey}
+            />
+          ) : (
+            <FlatList
+              data={currentWorkOrders}
+              keyExtractor={(item, i) =>
+                (item?.assignment_id || item?.work_order_id || i)?.toString()
+              }
+              contentContainerStyle={{flexGrow: 1}}
+              renderItem={renderWoCard}
+              ListEmptyComponent={
+                <Text style={styles.noResultsText(fontSize)}>No results found</Text>
+              }
+              refreshing={!refreshing}
+              refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={handlePullToRefresh} />
+              }
+              onEndReachedThreshold={0.7}
+              onEndReached={handleLoadMore}
+            />
+          )}
+        </>
       )}
 
       <Modal
@@ -538,49 +485,6 @@ const CustSettings = ({route, navigation}) => {
 export default CustSettings;
 
 const styles = StyleSheet.create({
-  headerRow: {
-    paddingHorizontal: scale(4),
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: scale(2),
-  },
-  nameNumRow: {
-    flexDirection: 'row',
-    flexWrap:'wrap',
-    flex: 1,
-    alignItems: 'center',
-    marginRight: scale(8),
-  },
-  statusColumn: {
-    alignItems: 'flex-end',
-    position: 'relative',
-  },
-  statusBadge: {
-    height: 20,
-    paddingHorizontal: scale(10),
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 5,
-    backgroundColor: Colors.blue7 || '#007AFF',
-  },
-  statusLoader: {
-    position: 'absolute',
-    top: 26,
-    right: 0,
-  },
-  statusBadgeText: fontSize => ({
-    color: '#fff',
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontWeight: 'bold',
-  }),
-  dateInnerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  descriptionBottom: {
-    marginBottom: scale(6),
-  },
   loaderBackdrop: {
     flex: 1,
     alignItems: 'center',
@@ -601,4 +505,18 @@ const styles = StyleSheet.create({
     marginTop: 20,
     color: Colors.black,
   }),
+  toolsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingHorizontal: scale(6),
+  },
+  searchWrapper: {
+    flex: 1,
+    marginRight: scale(8),
+  },
+  viewToggleBtn: {
+    width: 40,
+    height: 36,
+  },
 });

@@ -4,10 +4,8 @@ import {
   Text,
   FlatList,
   Alert,
-  TouchableHighlight,
   StyleSheet,
   RefreshControl,
-  ActivityIndicator,
   Modal,
 } from 'react-native';
 import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
@@ -38,7 +36,6 @@ import {
 } from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import moment from 'moment';
 import Search from '../../workorder/search/Search';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -46,13 +43,14 @@ import {MathTruncHandler, MathTruncStringHandler} from '../../../components/Math
 import {getEquipInterfaceNumber, getWorkordersByEquipment} from '../../../services/EquipmentServices';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {scale} from '../../../utils/Responsive';
-import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {useWorkOrderListStore} from '../../workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { getEquipmentDataOnSearch } from '../../../services/GlobalSearchServices';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
-import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
+import ViewToggle from '../../../components/molecules/ViewToggle';
+import EquipmentWoCard from './EquipmentWoCard';
+import WoTableView from '../../../components/molecules/WoTableView';
 
 const parseAssignments = assignments => {
   try {
@@ -63,6 +61,10 @@ const parseAssignments = assignments => {
     return [];
   }
 };
+
+const getWoTableTestId = item => equipment_test_ids.equipment_workflow_card(item?.interface_number);
+const getWoTableItemId = item => item.interface_number;
+const getWoTableRowKey = (item, index) => item?.interface_number || index;
 
 const EquipmentWorkFlows = ({
   route,
@@ -86,6 +88,7 @@ const EquipmentWorkFlows = ({
   const [custListPageNo, setCustListPageNo] = useState(1);
   const [specificEquipmentI, setSpecificEquipment] = useState(null);
   const [fetchingKeys, setFetchingKeys] = useState(() => new Set());
+  const [viewMode, setViewMode] = useState('list');
 
 
   function fetchEquipmentDetails(equipId) {
@@ -377,12 +380,7 @@ const EquipmentWorkFlows = ({
     [navigation, route, saveFlagForTabRender, findStoreMatch, isConnected],
   );
 
-  const formatAddress = item =>
-    [item.address, item.city, item.state, item.country, item.zip_code]
-      .filter(Boolean)
-      .join(', ');
-
-    const handleOnRefresh = async (isFromRefresh) => {
+  const handleOnRefresh = async (isFromRefresh) => {
       if(isConnected) {
           isFromRefresh && setRefreshing(true);
           try {
@@ -411,6 +409,28 @@ const EquipmentWorkFlows = ({
     [workflows],
   )
 
+  const currentWorkOrders = isConnected ? normalizedWorkflows : workflows;
+
+  const renderWorkflowCard = ({item}) => (
+    <EquipmentWoCard
+      item={item}
+      fontSize={fontSize}
+      isFetching={fetchingKeys.has(item.interface_number)}
+      onPress={handleCardPress}
+    />
+  );
+
+  const handlePullToRefresh = () => {
+    abortApiCall.current = false;
+    handleOnRefresh(true);
+  };
+
+  const handleLoadMore = () => {
+    if (hasScrolledRef.current && !abortApiCall.current && custListPageNo > 1 && isConnected) {
+      handleOnRefresh(false);
+    }
+  };
+
   return (
     <>
     <View style={WorkFlowStyles.mainView}>
@@ -419,149 +439,79 @@ const EquipmentWorkFlows = ({
           <Loader />
         </View>
       ) : (
-        <FlatList
-          data={isConnected ? normalizedWorkflows : workflows}
-          keyExtractor={item => item?.interface_number?.toString()}
-          contentContainerStyle={{flexGrow: 1, marginTop: 5}}
-          ListHeaderComponent={
-            workflowsFilter?.length > 5 ? (
-              <Search
-                onChangeText={text => searchFilterFunction(text)}
-                placeholder={Strings.SEARCH}
-                value={search}
-                width={SearchDimensions.WIDTH}
-                height={SearchDimensions.HEIGHT}
-                borderWidth={1}
-                borderColor={Colors.gray4}
-                inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-                borderBottomWidth={3}
-                borderBottomColor={Colors.shadowColor}
-                isIconVisible={true}
-              />
-            ) : null
-          }
-          renderItem={({item}) => {
-            const isFetching = fetchingKeys.has(item.interface_number);
-            return (
-            <View style={Workorderstyles.listPageMainView}>
-              <TouchableHighlight
-                testID={equipment_test_ids.equipment_workflow_card(item?.interface_number)}
-                accessible={true}
-                accessibilityLabel={equipment_test_ids.equipment_workflow_card(item?.interface_number)}
-                activeOpacity={0.6}
-                underlayColor={Colors.tochableColor}
-                disabled={isFetching}
-                onPress={() => handleCardPress(item)}>
-                <View>
-                  {/* Header — WoCardHeader */}
-                  <View style={styles.headerRow}>
-                    <View style={styles.nameNumRow}>
-                      <Text
-                        numberOfLines={1}
-                        style={Workorderstyles.woNameText2(fontSize)}>
-                        {item.name}
-                      </Text>
-                      <Text
-                        // numberOfLines={1}
-                        style={Workorderstyles.woNameTextname(fontSize)}>
-                        #{item.interface_number}
-                      </Text>
-                    </View>
+        <>
+          {currentWorkOrders?.length > 0 && (
+            <View style={{marginTop: 8}}>
+              <View style={styles.toolsRow}>
+                {workflowsFilter?.length > 2 && (
+                  <View style={styles.searchWrapper}>
+                    <Search
+                      onChangeText={text => searchFilterFunction(text)}
+                      placeholder={Strings.SEARCH}
+                      value={search}
+                      width={SearchDimensions.WIDTH98}
+                      height={SearchDimensions.HEIGHT}
+                      borderWidth={1}
+                      borderColor={Colors.gray4}
+                      inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+                      borderBottomWidth={3}
+                      borderBottomColor={Colors.shadowColor}
+                      isIconVisible={true}
+                    />
                   </View>
-
-                  {/* Customer + Status — WoCardAddress */}
-                  <View style={Workorderstyles.woCustNameandstatusView}>
-                    {item.customer?.name ? (
-                      <Text
-                        numberOfLines={2}
-                        style={Workorderstyles.customerText(fontSize)}>
-                        {item.customer.name}
-                      </Text>
-                    ) : null}
-                    <View style={styles.statusColumn}>
-                      {item.status ? (
-                        <View style={styles.statusBadge}>
-                          <Text style={styles.statusBadgeText(fontSize)}>
-                            {item.status}
-                          </Text>
-                        </View>
-                      ) : null}
-                      {isFetching && (
-                        <ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                          style={styles.statusLoader}
-                        />
-                      )}
-                    </View>
-                  </View>
-
-                  {/* Address — WoCardAddress */}
-                  {formatAddress(item).length > 0 ? (
-                    <View style={Workorderstyles.addressView()}>
-                      <Text style={Workorderstyles.reqDate(fontSize)}>
-                        {formatAddress(item)}
-                      </Text>
-                    </View>
-                  ) : null}
-
-                  {/* Date — WoCardSchedule */}
-                  {item.work_order_date ? (
-                    <View style={Workorderstyles.statusMainView}>
-                      <View style={styles.dateInnerRow}>
-                        <Text style={Workorderstyles.reqDate(fontSize)}>
-                          {moment(item.work_order_date).format('h:mm A')}
-                        </Text>
-                        <Text style={Workorderstyles.reqONDate(fontSize)}>
-                          on
-                        </Text>
-                        <Text style={Workorderstyles.reqDate(fontSize)}>
-                          {moment(item.work_order_date).format('MM/DD/YY')}
-                        </Text>
-                      </View>
-                    </View>
-                  ) : null}
-
-                  {/* Description — WoCardStatsRow */}
-                  {item.description ? (
-                    <View style={[Workorderstyles.descriptionView, styles.descriptionBottom]}>
-                      <Text style={Workorderstyles.reqDate(fontSize)}>
-                        {item.description}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-              </TouchableHighlight>
-
-              <WoAssignmentsRow assignments={item.assignments} />
-            </View>
-            );
-          }}
-          ListEmptyComponent={
-            <View style={WorkFlowStyles.noWorkFlowsView}>
-              <View style={{marginTop: (WINDOWHEIGHT * 40) / 100}}>
-                <Text>No Work Orders</Text>
+                )}
+                <ViewToggle
+                  viewMode={viewMode}
+                  onChangeMode={setViewMode}
+                  listTestID={equipment_test_ids.equipment_workflow_view_toggle_list}
+                  gridTestID={equipment_test_ids.equipment_workflow_view_toggle_grid}
+                  toggleBtnStyle={styles.viewToggleBtn}
+                  iconSize={20}
+                />
               </View>
             </View>
-          }
-          refreshing={!refreshing}
-              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>{
-                abortApiCall.current = false
-                handleOnRefresh(true)
-              }}/>}
+          )}
+
+          {viewMode === 'grid' ? (
+            <WoTableView
+              data={currentWorkOrders}
+              fontSize={fontSize}
+              fetchingKeys={fetchingKeys}
+              onPress={handleCardPress}
+              refreshing={refreshing}
+              onRefresh={handlePullToRefresh}
+              onEndReached={handleLoadMore}
+              emptyText="No Work Orders"
+              getTestId={getWoTableTestId}
+              getItemId={getWoTableItemId}
+              getRowKey={getWoTableRowKey}
+            />
+          ) : (
+            <FlatList
+              data={currentWorkOrders}
+              keyExtractor={item => item?.interface_number?.toString()}
+              contentContainerStyle={{flexGrow: 1}}
+              renderItem={renderWorkflowCard}
+              ListEmptyComponent={
+                <View style={WorkFlowStyles.noWorkFlowsView}>
+                  <View style={{marginTop: (WINDOWHEIGHT * 40) / 100}}>
+                    <Text>No Work Orders</Text>
+                  </View>
+                </View>
+              }
+              refreshing={!refreshing}
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handlePullToRefresh}/>}
               onScrollBeginDrag={() => {
                 hasScrolledRef.current = true;
               }}
               onEndReachedThreshold={0.7}
-              onEndReached={()=>{
-                  if(hasScrolledRef.current && !abortApiCall.current && custListPageNo > 1 && isConnected) {
-                    handleOnRefresh(false)
-                  }
-              }}
-        />
+              onEndReached={handleLoadMore}
+            />
+          )}
+        </>
       )}
 
-   
+
     </View>
       <Modal
         visible={fetchingKeys.size > 0}
@@ -576,49 +526,6 @@ const EquipmentWorkFlows = ({
 export default EquipmentWorkFlows;
 
 const styles = StyleSheet.create({
-  headerRow: {
-    paddingHorizontal: scale(4),
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: scale(2),
-  },
-  nameNumRow: {
-    flexDirection: 'row',
-    flexWrap:'wrap',
-    flex: 1,
-    alignItems: 'center',
-    marginRight: scale(8),
-  },
-  statusColumn: {
-    alignItems: 'flex-end',
-    position: 'relative',
-  },
-  statusLoader: {
-    position: 'absolute',
-    top: 26,
-    right: 0,
-  },
-  statusBadge: {
-    height: 20,
-    paddingHorizontal: scale(10),
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 5,
-    backgroundColor: Colors.blue7 || '#007AFF',
-  },
-  statusBadgeText: fontSize => ({
-    color: '#fff',
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontWeight: 'bold',
-  }),
-  dateInnerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  descriptionBottom: {
-    marginBottom: scale(6),
-  },
   modalBackdrop: {
     flex: 1,
     alignItems: 'center',
@@ -640,4 +547,18 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.black,
   }),
+  toolsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    paddingHorizontal: scale(6),
+  },
+  searchWrapper: {
+    flex: 1,
+    marginRight: scale(8),
+  },
+  viewToggleBtn: {
+    width: 40,
+    height: 36,
+  },
 });
