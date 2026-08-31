@@ -367,7 +367,21 @@ const CustSettings = ({route, navigation}) => {
     }));
   }, [onlineCustomerWorkOrders])
 
-  const currentWorkOrders = isConnected ? normalizedOnlineWorkOrders : customerWorkOrders;
+  const filteredOnlineWorkOrders = useMemo(() => {
+    if (!search) {
+      return normalizedOnlineWorkOrders;
+    }
+    const lowercaseText = search.toLowerCase();
+    return normalizedOnlineWorkOrders.filter(
+      item =>
+        item?.work_order_id?.toString().toLowerCase().includes(lowercaseText) ||
+        item?.interface_number?.toLowerCase().includes(lowercaseText) ||
+        item?.description?.toLowerCase().includes(lowercaseText) ||
+        item?.name?.toLowerCase().includes(lowercaseText),
+    );
+  }, [search, normalizedOnlineWorkOrders]);
+
+  const currentWorkOrders = isConnected ? filteredOnlineWorkOrders : customerWorkOrders;
 
   const renderWoCard = ({item}) => (
     <CustWoCard
@@ -399,30 +413,28 @@ const CustSettings = ({route, navigation}) => {
           {currentWorkOrders?.length > 0 && (
             <View style={{marginTop: 8}}>
               <View style={styles.toolsRow}>
-                {woListforFilter?.length > 0 && (
-                  <View style={styles.searchWrapper}>
-                    <Search
-                      onChangeText={text => searchFilterFunction(text)}
-                      placeholder={'Search'}
-                      value={search}
-                      width={SearchDimensions.WIDTH98}
-                      height={SearchDimensions.HEIGHT}
-                      borderWidth={1}
-                      elevation={5}
-                      borderColor={Colors.gray4}
-                      backgroundColor={Colors.white}
-                      inputStyle={{
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        fontSize: 15,
-                        height: 42,
-                        marginTop: 2,
-                      }}
-                      borderBottomWidth={4}
-                      borderBottomColor={Colors.shadowColor}
-                      isIconVisible={true}
-                    />
-                  </View>
-                )}
+                <View style={styles.searchWrapper}>
+                  <Search
+                    onChangeText={text => searchFilterFunction(text)}
+                    placeholder={'Search'}
+                    value={search}
+                    width={SearchDimensions.WIDTH98}
+                    height={SearchDimensions.HEIGHT}
+                    borderWidth={1}
+                    elevation={5}
+                    borderColor={Colors.gray4}
+                    backgroundColor={Colors.white}
+                    inputStyle={{
+                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                      fontSize: 15,
+                      height: 42,
+                      marginTop: 2,
+                    }}
+                    borderBottomWidth={4}
+                    borderBottomColor={Colors.shadowColor}
+                    isIconVisible={true}
+                  />
+                </View>
                 <ViewToggle
                   viewMode={viewMode}
                   onChangeMode={setViewMode}
