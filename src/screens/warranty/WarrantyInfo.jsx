@@ -21,6 +21,7 @@ import { pollWarrantyClaimJob } from '../../services/WarrantyService';
 import EquipmentCard from '../equipment/components/EquipmentCard';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const INFO_DISPLAY_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number' },
@@ -94,6 +95,10 @@ const WarrantyInfo = ({ route, navigation }) => {
   } = route?.params ?? {};
 
   const uId = useLoginDetailsStore.getState()?.[Strings.EMPID];
+  const canViewWarrantyInfo = getRolePermission('warranty.details.warrantyInfo.view');
+  const canViewWarrantyCustomer = getRolePermission('warranty.details.customer.view');
+  const canViewWarrantyEquipment = getRolePermission('warranty.details.equipment.view');
+  const canEditWarranty = getRolePermission('warranty.details.edit');
 
   const equipmentRoute = {
     ...route,
@@ -143,7 +148,17 @@ const WarrantyInfo = ({ route, navigation }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (!canViewWarrantyInfo) {
+      navigation.goBack();
+    }
+  }, [canViewWarrantyInfo]);
+
   const hasEquipment = Object.keys(selectedEquipment || {}).length > 0;
+
+  if (!canViewWarrantyInfo) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>
@@ -161,16 +176,20 @@ const WarrantyInfo = ({ route, navigation }) => {
         <Text style={styles.headerTitle} numberOfLines={1}>
           {warrantyName ? `${warrantyName} Warranty` : 'Warranty Info'}
         </Text>
-        <Pressable
-          onPress={() => navigation.goBack()}
-          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
-          testID={dynamic_screen_header_test_ids.edit_button}
-          accessible={true}
-          accessibilityLabel={dynamic_screen_header_test_ids.edit_button}
-        >
-          <EditPencil width={20} height={20} />
-        </Pressable>
+        {canEditWarranty ? (
+          <Pressable
+            onPress={() => navigation.goBack()}
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+            style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+            testID={dynamic_screen_header_test_ids.edit_button}
+            accessible={true}
+            accessibilityLabel={dynamic_screen_header_test_ids.edit_button}
+          >
+            <EditPencil width={20} height={20} />
+          </Pressable>
+        ) : (
+          <View style={styles.headerSpacer} />
+        )}
       </View>
 
       <KeyboardAwareScrollView
@@ -179,37 +198,39 @@ const WarrantyInfo = ({ route, navigation }) => {
         keyboardShouldPersistTaps="handled"
       >
         {/* Customer Info */}
-        <View style={styles.section}>
-          <SectionTitle
-            Icon={UserIcon}
-            title="Customer Info"
-            expanded={customerExpanded}
-            onToggle={() => setCustomerExpanded(v => !v)}
-          />
-          {customerExpanded && (
-            <>
-              <View style={styles.sectionDivider} />
-              {formValues.customerName ? (
-                <Text style={styles.customerName}>{formValues.customerName}</Text>
-              ) : null}
-              {formValues.customerPhone ? (
-                <Pressable onPress={() => Linking.openURL(`tel:${formValues.customerPhone}`)}>
-                  <Text style={styles.linkText}>{formValues.customerPhone}</Text>
-                </Pressable>
-              ) : null}
-              {formValues.customerEmail ? (
-                <Pressable onPress={() => Linking.openURL(`mailto:${formValues.customerEmail}`)}>
-                  <Text style={styles.linkText}>{formValues.customerEmail}</Text>
-                </Pressable>
-              ) : null}
-              {formValues.address ? (
-                <Pressable onPress={() => openMapWithDestination(formValues.address)}>
-                  <Text style={styles.linkText}>{formValues.address}</Text>
-                </Pressable>
-              ) : null}
-            </>
-          )}
-        </View>
+        {canViewWarrantyCustomer && (
+          <View style={styles.section}>
+            <SectionTitle
+              Icon={UserIcon}
+              title="Customer Info"
+              expanded={customerExpanded}
+              onToggle={() => setCustomerExpanded(v => !v)}
+            />
+            {customerExpanded && (
+              <>
+                <View style={styles.sectionDivider} />
+                {formValues.customerName ? (
+                  <Text style={styles.customerName}>{formValues.customerName}</Text>
+                ) : null}
+                {formValues.customerPhone ? (
+                  <Pressable onPress={() => Linking.openURL(`tel:${formValues.customerPhone}`)}>
+                    <Text style={styles.linkText}>{formValues.customerPhone}</Text>
+                  </Pressable>
+                ) : null}
+                {formValues.customerEmail ? (
+                  <Pressable onPress={() => Linking.openURL(`mailto:${formValues.customerEmail}`)}>
+                    <Text style={styles.linkText}>{formValues.customerEmail}</Text>
+                  </Pressable>
+                ) : null}
+                {formValues.address ? (
+                  <Pressable onPress={() => openMapWithDestination(formValues.address)}>
+                    <Text style={styles.linkText}>{formValues.address}</Text>
+                  </Pressable>
+                ) : null}
+              </>
+            )}
+          </View>
+        )}
 
         {/* Equipment */}
         {/* <View style={styles.section}>
@@ -244,22 +265,24 @@ const WarrantyInfo = ({ route, navigation }) => {
         </View> */}
 
         {/* Info */}
-        <View style={styles.section}>
-          <SectionTitle
-            Icon={NoteIcon}
-            title="Info"
-            expanded={infoExpanded}
-            onToggle={() => setInfoExpanded(v => !v)}
-          />
-          {infoExpanded && INFO_DISPLAY_FIELDS.map(field => (
-            <InfoRow
-              key={field.key}
-              label={field.label}
-              value={formValues[field.key]}
-              isDate={field.isDate}
+        {canViewWarrantyEquipment && (
+          <View style={styles.section}>
+            <SectionTitle
+              Icon={NoteIcon}
+              title="Info"
+              expanded={infoExpanded}
+              onToggle={() => setInfoExpanded(v => !v)}
             />
-          ))}
-        </View>
+            {infoExpanded && INFO_DISPLAY_FIELDS.map(field => (
+              <InfoRow
+                key={field.key}
+                label={field.label}
+                value={formValues[field.key]}
+                isDate={field.isDate}
+              />
+            ))}
+          </View>
+        )}
 
         {/* Registry */}
         <View style={styles.section}>
@@ -329,6 +352,9 @@ const styles = StyleSheet.create({
   },
   headerButton: {
     padding: 10,
+  },
+  headerSpacer: {
+    width: 40,
   },
   pressed: {
     opacity: 0.5,
