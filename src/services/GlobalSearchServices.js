@@ -20,7 +20,6 @@ export const GlobalSearchAsync = async inpObj => {
         return { success: false };
       }
     const resJson = await response?.json();
-console.log(inpObj,resJson,'rhdbfchybdhfchd')
 
    return resJson;
   } catch (error) {
