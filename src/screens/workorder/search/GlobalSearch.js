@@ -206,7 +206,6 @@ const GlobalSearch = ({navigation}) => {
           pageSize: String(PAGE_SIZE),
         };
         const res = await GlobalSearchAsync(payload);
-        console.log(res,'ajdsgjhasgdjhasg')
         const data = res ?? null;
         setSearchResults(data);
         setHighlightQuery(text);
