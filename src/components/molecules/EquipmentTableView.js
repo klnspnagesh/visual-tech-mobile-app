@@ -244,7 +244,7 @@ const EquipmentTableView = ({
                     onPress={() => onPress(item)}
                     style={[styles.row, isLast && styles.lastRow]}>
                     <View style={styles.rowMain}>
-                      <Text numberOfLines={1} style={[styles.cell, styles.cellBold, {width: TYPE_WIDTH}]}>
+                      <Text style={[styles.cell, styles.cellBold, {width: TYPE_WIDTH}]}>
                         {(item.note || item.instructions)
                           ? `${item.equipment_type || '-'} - ${item.note || item.instructions}`
                           : item.equipment_type || '-'}
