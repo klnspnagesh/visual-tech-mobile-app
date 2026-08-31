@@ -90,6 +90,9 @@ const WoTableView = ({
           scrollEnabled={false}
           showsHorizontalScrollIndicator={false}>
           <View style={[styles.headerRowInner, {width: TABLE_WIDTH, height: HEADER_HEIGHT}]}>
+                  <Text style={[styles.headerCell, styles.centerText, {width: NUMBER_WIDTH}]}>
+              #
+            </Text>
             <Text style={[styles.headerCell, {width: NAME_WIDTH}]}>Name</Text>
             <Text style={[styles.headerCell, styles.cellSpaced, {width: CUSTOMER_WIDTH}]}>
               Customer
@@ -97,9 +100,7 @@ const WoTableView = ({
             <Text style={[styles.headerCell, styles.cellSpaced, {width: ADDRESS_WIDTH}]}>
               Address
             </Text>
-            <Text style={[styles.headerCell, styles.centerText, {width: NUMBER_WIDTH}]}>
-              #
-            </Text>
+      
             <Text style={[styles.headerCell, styles.centerText, {width: STATUS_WIDTH}]}>
               Status
             </Text>
@@ -146,6 +147,11 @@ const WoTableView = ({
                     disabled={isFetching}
                     onPress={() => onPress(item)}
                     style={[styles.row, isLast && styles.lastRow]}>
+                       <Text
+                      numberOfLines={1}
+                      style={[styles.cell, styles.centerText, {width: NUMBER_WIDTH}]}>
+                      #{item.interface_number || item.work_order_id}
+                    </Text>
                     <Text numberOfLines={1} style={[styles.cell, {width: NAME_WIDTH}]}>
                       {item.name}
                     </Text>
@@ -154,11 +160,6 @@ const WoTableView = ({
                     </Text>
                     <Text style={[styles.cell, styles.cellSpaced, {width: ADDRESS_WIDTH}]}>
                       {formatAddress(item) || '-'}
-                    </Text>
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.cell, styles.centerText, {width: NUMBER_WIDTH}]}>
-                      #{item.interface_number || item.work_order_id}
                     </Text>
                     <View style={[styles.statusCellWrap, {width: STATUS_WIDTH}]}>
                       {item.status ? (

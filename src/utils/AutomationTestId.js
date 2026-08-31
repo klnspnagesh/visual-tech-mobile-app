@@ -189,6 +189,9 @@ export const equipment_test_ids = {
   equipment_header_share: 'equipment_header_share',
   equipment_workflow_view_toggle_list: 'equipment_workflow_view_toggle_list',
   equipment_workflow_view_toggle_grid: 'equipment_workflow_view_toggle_grid',
+  equipment_list_view_toggle_list: 'equipment_list_view_toggle_list',
+  equipment_list_view_toggle_grid: 'equipment_list_view_toggle_grid',
+  equipment_list_table_row: (id) => `equipment_list_table_row_${id}`,
 }
  
  

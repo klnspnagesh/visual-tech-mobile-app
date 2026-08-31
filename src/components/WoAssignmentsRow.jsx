@@ -1,9 +1,11 @@
 import React from 'react';
 import {View, Text, ScrollView, StyleSheet} from 'react-native';
 import {Avatar} from 'react-native-paper';
+import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Colors from '../utils/Colors';
 import {FontsFamily, FontsValues} from '../utils/Values';
+import ThumbIcon from '../assets/Images/thumb_up_outline.svg';
 
 const getTechnicianInitials = (name, code) => {
   const source = name || code || '';
@@ -35,6 +37,7 @@ const formatAssignmentTime = stime => {
 // drag, which is unreliable. As a sibling, drags here never contend with
 // the card's own tap gesture.
 const WoAssignmentsRow = ({assignments}) => {
+  console.log(assignments,'assignmentsassignmentsassignments')
   if (!assignments?.length) return null;
   return (
     <ScrollView
@@ -52,15 +55,29 @@ const WoAssignmentsRow = ({assignments}) => {
               labelStyle={styles.avatarLabel}
             />
             <Text style={styles.tech} numberOfLines={1}>
-              {assignment?.technician_name ?? assignment?.technician_code ?? '-'}
+        {assignment?.technician_name ?? assignment?.technician_code ?? '-'}
             </Text>
+               <ThumbIcon width={24} height={24} />
           </View>
-          <Text style={styles.detail}>
-            {assignment?.sdate ? moment(assignment.sdate).format('MM/DD/YY') : '-'}
-            {assignment?.stime != null ? `  ${formatAssignmentTime(assignment.stime)}` : ''}
-          </Text>
-          {!!assignment?.bill_comment && (
+          <View style={styles.detailRow}>
             <Text style={styles.detail} numberOfLines={1}>
+              {assignment?.sdate ? moment(assignment.sdate).format('MM/DD/YY') : '-'}
+            </Text>
+            <View style={styles.badgesRow}>
+              {assignment?.stime != null && (
+                <View style={styles.timeBadge}>
+                  <Text style={styles.timeText}>{formatAssignmentTime(assignment.stime)}</Text>
+                </View>
+              )}
+              {!!assignment?.duration && (
+                <View style={styles.durationBadge}>
+                  <Text style={styles.durationText}>{assignment.duration}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+          {!!assignment?.bill_comment && (
+            <Text style={[styles.detail, styles.comment]} numberOfLines={1}>
               {assignment.bill_comment}
             </Text>
           )}
@@ -84,9 +101,9 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   card: {
-    minWidth: 140,
-    maxWidth: 200,
-    paddingHorizontal: 6,
+    minWidth: 220,
+    maxWidth: 300,
+    paddingHorizontal: 8,
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
@@ -102,8 +119,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   avatarLabel: {
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: FontsValues.FONTSIZE13,
     color: Colors.white,
+    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
   },
   tech: {
     flex: 1,
@@ -111,11 +130,45 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: FontsValues.SEMISMALL,
   },
-  detail: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.gray3,
-    fontSize: FontsValues.VERYSMALL,
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginTop: 4,
-    marginLeft: 6,
+  },
+  detail: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.gray3,
+    fontSize: FontsValues.FONTSIZE13,
+  },
+  comment: {
+    marginTop: 4,
+  },
+  badgesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  timeBadge: {
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    backgroundColor: Colors.gray5,
+  },
+  timeText: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray2,
+    fontSize: FontsValues.VERYSMALL,
+  },
+  durationBadge: {
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    backgroundColor: Colors.gray6_5,
+  },
+  durationText: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray2,
+    fontSize: FontsValues.VERYSMALL,
   },
 });
