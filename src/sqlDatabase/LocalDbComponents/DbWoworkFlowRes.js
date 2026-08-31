@@ -2519,20 +2519,38 @@ export const checkForIncompletedSteps = async step => {
       const num = Number(value);
       return Number.isFinite(num) ? String(Math.trunc(num)) : String(value).trim();
     };
- 
+
+    const currentStepId = toId(step?.workorder_step_id);
+    if (currentStepId === null) { return false; }
+
+    const { stepsById } = useWorkflowDataStore.getState();
+    const allSteps = Object.values(stepsById);
+
+    // If this step is nested inside another step's wostepsids (e.g. a
+    // signature step under a dropdown/automation step), it's a "child" step —
+    // only its siblings at that same level need to be complete. A required
+    // ancestor further up (e.g. a Create Series parent the dropdown itself
+    // lives under) should not block it.
+    const immediateParent = allSteps.find(s =>
+      (s?.wostepsids || []).some(id => toId(id) === currentStepId)
+    );
+
+    if (immediateParent) {
+      return (immediateParent.wostepsids || []).some(id => {
+        const siblingId = toId(id);
+        if (siblingId === null || siblingId === currentStepId) { return false; }
+        const sibling = allSteps.find(s => toId(s?.workorder_step_id) === siblingId);
+        return !!sibling?.step_required && sibling?.step_complete !== 1;
+      });
+    }
+
     const workflowId = toId(step?.work_order_workflow_id);
     const effectiveWorkflowId = workflowId && workflowId !== '0'
       ? workflowId
       : toId(step?.parent_work_order_workflow_id);
- 
+
     if (effectiveWorkflowId === null) { return false; }
- 
-    const currentStepId = toId(step?.workorder_step_id);
-    if (currentStepId === null) { return false; }
- 
-    const { stepsById } = useWorkflowDataStore.getState();
-    const allSteps = Object.values(stepsById);
- 
+
     const excludedStepIds = new Set([currentStepId]);
     let foundNewAncestor = true;
     while (foundNewAncestor) {
