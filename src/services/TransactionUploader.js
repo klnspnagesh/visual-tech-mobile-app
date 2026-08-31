@@ -97,6 +97,8 @@ export const uploadTransactions = async (
                 ...(result?.workflow_response?.length && { workflow_response: result.workflow_response, updated_workflows: result.updated_workflows }),
                 ...(result?.steps?.length && { steps: result.steps }),
               }
+            : transaction?.table_name === tableName.equipment
+            ? result
             : baseData;
             
         await updateMobileClientOnSuccessfulServerRequest(
