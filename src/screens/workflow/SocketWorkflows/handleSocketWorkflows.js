@@ -28,7 +28,12 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
     workOrderData[0]?.tableName !== 'work_order_equipment' &&
     workOrderData[0]?.tableName !== 'contact'
   ) {
-    const workOrderId = workOrderData?.[0]?.[0]?.work_order_id || workOrderData?.[0]?.work_order_id ;
+    // Flat attachment/attachment_link events are a single record `{tableName, operation, objects}`
+    // with no work_order_id of its own — it only lives inside objects[0]. The first two forms below
+    // are for the nested work_order_workflow batch shapes handled further down this function.
+    const workOrderId = workOrderData?.[0]?.[0]?.work_order_id
+      || workOrderData?.[0]?.work_order_id
+      || workOrderData?.[0]?.objects?.[0]?.work_order_id;
     if (parseInt(workOrderId) !== parseInt(sono) && workOrderData[0]?.tableName !== 'equipment') return;
 
     if (workOrderData.length > 0) {
@@ -454,7 +459,9 @@ async function handleWorkOrderOperation(
     );
 
     if (attachSocket?.[0]) {
-      if(record1?.work_order_id == sono) {
+      // record1 is the wrapping {tableName, operation, objects} record and never carries
+      // work_order_id itself — it only lives on the attachment object inside objects[0].
+      if(newAttachment?.work_order_id == sono) {
         // Read the CURRENT workorderAttachments at dispatch time (not the stale
         // closure captured when this async handler started), and only ADD if
         // this id isn't already present. Library.js reacts to the same socket

@@ -91,7 +91,6 @@ const RenderWorkFlowAttachments = ({route,
           item.workorder_step_id,
           notesTagsTypes.work_order_step
         );
-        console.log('[RenderWorkFlowAttachments] DB query returned:', dbAttachments?.length || 0, 'attachments');
 
         if (dbAttachments && dbAttachments.length > 0) {
           const filteredDb = filterOutSignatures(dbAttachments);
@@ -102,11 +101,9 @@ const RenderWorkFlowAttachments = ({route,
             const toAdd = storeAttachments.filter(a => !dbIds.has(a.id));
             const merged = [...filteredDb, ...toAdd];
             updateStep(item.workorder_step_id, { attachment_list: merged });
-            console.log('[RenderWorkFlowAttachments] Merged DB + store. Final count:', merged.length);
           } else {
             // Only DB attachments
             updateStep(item.workorder_step_id, { attachment_list: filteredDb });
-            console.log('[RenderWorkFlowAttachments] Using DB attachments. Count:', filteredDb.length);
           }
           return;
         }
@@ -118,7 +115,6 @@ const RenderWorkFlowAttachments = ({route,
       if (!storeAttachments) {
         const filteredAttachments = filterOutSignatures(item?.attachment_list ?? []);
         updateStep(item.workorder_step_id, { attachment_list: filteredAttachments });
-        console.log('[RenderWorkFlowAttachments] Using props. Count:', filteredAttachments.length);
       }
     };
 

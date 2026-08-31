@@ -247,18 +247,20 @@ const CustLibrary = ({ route, navigation }) => {
             }
             return [...prev, incoming];
           });
-        } else if (
-          firstEntry?.operation === 'INSERT' &&
-          firstEntry?.tableName === 'attachment_link'
-        ) {
-          // An attachment added on a work order (another device) reaches THIS
-          // customer via a SEPARATE attachment_link insert event (server-side
-          // 3-way fan-out) — the original attachment-insert event above carries
-          // the work_order/step reference_type, never customer, so it can never
-          // match this page. Without reacting here, the new photo only ever
-          // appears after a manual refresh/remount, once getCustomerAttachments
-          // re-queries the DB and finds the link that landed in the meantime.
-          const links = firstEntry?.objects ?? [];
+        }
+        // An attachment added on a work order/step/equipment (another device) fans out to
+        // THIS customer via an attachment_link record — but the server delivers it bundled in
+        // the SAME array as the attachment element (e.g. [attachment, attachment_link, ...]),
+        // not as a separate socket push. So scan every entry, not just firstEntry/workOrderData[0]
+        // — the original attachment-insert branch above carries the work_order/step/equipment
+        // reference_type, never customer, so it can never match this page on its own. Without
+        // reacting here, the new photo only ever appears after a manual refresh/remount, once
+        // getCustomerAttachments re-queries the DB and finds the link that landed in the meantime.
+        const linkEntry = workOrderData.find(
+          entry => entry?.operation === 'INSERT' && entry?.tableName === 'attachment_link'
+        );
+        if (linkEntry) {
+          const links = linkEntry?.objects ?? [];
           const targetsThisCustomer = links.some(
             link =>
               String(link?.reference_id) === String(route?.params?.custItem) &&

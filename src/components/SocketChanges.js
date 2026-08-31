@@ -15,6 +15,45 @@ import { unwrapDoubleEncodedSasUrl } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 
+// Manually insert attachment_link records (socketInsertBulkObjects doesn't handle UPDATE properly).
+// Shared by both wire shapes: a standalone `attachment_link` push, and the `attachment_link`
+// element that rides along inside a combined `[attachment, attachment_link]` array — a new
+// attachment upload that fans out to multiple references (e.g. work order + step + customer)
+// arrives as ONE array with both elements, not as two separate socket pushes.
+const insertAttachmentLinkRecords = async (linkObjects) => {
+  for (const link of linkObjects) {
+    try {
+      await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `INSERT OR REPLACE INTO attachment_link
+             (attachment_link_id, attachment_id, reference_id, reference_type, is_primary, created_date, created_by, sponsor_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              link.attachment_link_id,
+              link.attachment_id,
+              link.reference_id,
+              link.reference_type,
+              link.primary || link.is_primary || '0',
+              link.created_date,
+              link.created_by,
+              link.sponsor_id,
+            ],
+            () => {
+                resolve(true);
+            },
+            (_, error) => {
+              reject(error);
+            }
+          );
+        });
+      });
+    } catch (err) {
+      // Error inserting attachment_link
+    }
+  }
+};
+
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
 
@@ -25,38 +64,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
     if(data[0].tableName === 'attachment_link'){
       const linkObjects = data?.[0]?.objects ?? [];
       if(linkObjects.length > 0) {
-        // Manually insert attachment_link records (socketInsertBulkObjects doesn't handle UPDATE properly)
-        for (const link of linkObjects) {
-          try {
-            await new Promise((resolve, reject) => {
-              db.transaction(tx => {
-                tx.executeSql(
-                  `INSERT OR REPLACE INTO attachment_link
-                   (attachment_link_id, attachment_id, reference_id, reference_type, is_primary, created_date, created_by, sponsor_id)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-                  [
-                    link.attachment_link_id,
-                    link.attachment_id,
-                    link.reference_id,
-                    link.reference_type,
-                    link.primary || link.is_primary || '0',
-                    link.created_date,
-                    link.created_by,
-                    link.sponsor_id,
-                  ],
-                  () => {
-                      resolve(true);
-                  },
-                  (_, error) => {
-                    reject(error);
-                  }
-                );
-              });
-            });
-          } catch (err) {
-            // Error inserting attachment_link
-          }
-        }
+        await insertAttachmentLinkRecords(linkObjects);
         await saveFlagForSocketRender({ flag: true, data });
         return true;
       }
@@ -157,6 +165,18 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           useEquipmentAttachmentStore.getState().triggerSync();
         }
     }
+    }
+    // A multi-reference upload (e.g. a work-order-step photo that also fans out to the
+    // work order and the customer) arrives as ONE array: [attachment, attachment_link, ...] —
+    // not as two separate socket pushes. Without this, every non-primary link (most
+    // importantly the customer one, which CustLibrary.js has no other way to learn about)
+    // never reaches the local attachment_link table on a device receiving this over the socket.
+    const linkEntries = data.filter(entry => entry?.tableName === 'attachment_link');
+    for (const linkEntry of linkEntries) {
+      const linkObjects = linkEntry?.objects ?? [];
+      if (linkObjects.length > 0) {
+        await insertAttachmentLinkRecords(linkObjects);
+      }
     }
     await saveFlagForSocketRender({
       flag: true,

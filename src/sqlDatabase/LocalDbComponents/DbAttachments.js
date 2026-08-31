@@ -592,7 +592,7 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
                 const attachment = results.rows.item(i);
                 if (attachment.path_url !== null) {
                   attachmentArray.push({
-                    attachment_name: attachment.filename,
+                    attachment_name: attachment.file_name,
                     attachment_type: attachment.file_type,
                     company_id: attachment.sponsor_id,
                     customer_id: attachment.reference_id,
@@ -602,9 +602,11 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
                     technician_id: attachment.technician_id,
                     file_path: attachment.path_url,
                     original_file_path: attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
                     workorder_id: attachment.work_order_id,
                     workorder_step_id: attachment.workorder_step_id,
                     workorder_workflow_id: attachment.workorder_workflow_id,
+                    created_date: attachment.created_date,
                   });
                 }
               }
