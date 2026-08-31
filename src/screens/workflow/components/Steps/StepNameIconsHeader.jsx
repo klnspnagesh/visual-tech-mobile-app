@@ -32,6 +32,7 @@ const StepNameIconsHeader = ({
   const isCollectPayment = item?.type === ContentTypes.COLLECTPAYMENT;
   const isAddWarranty = item?.type === ContentTypes.ADDWARRENTY;
   const canViewWarrantyDetails = getRolePermission('warranty.details.view');
+  const canCollectPayment = getRolePermission('workOrders.details.paymentCollection.collect');
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>
 
@@ -45,7 +46,7 @@ const StepNameIconsHeader = ({
         <RenderStepNameView item={item} />
       </View>
       <View style={[styles.stepRightSideIcons, (isCollectPayment || isAddWarranty) && styles.stepRightSideIconsWide]}>
-        {isCollectPayment && statusData?.complete_status !== 1 && (
+        {isCollectPayment && canCollectPayment && statusData?.complete_status !== 1 && (
           <>
             <Pressable onPress={onCollectPayment} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="collect-payment" style={styles.paymentIcon}>
               <CollectIcon width={24} height={24} />
