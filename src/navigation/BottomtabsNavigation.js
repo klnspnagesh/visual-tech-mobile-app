@@ -63,10 +63,13 @@ import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponent
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
 import { useTimesheetClockInStore } from '../store/TimesheetClockInStore';
-import { statusChangeApi } from '../services/StatusChangeService';
-import { generateUUID } from '../services/uuidOperations';
-import { getRoundedHHMM, notesTagsTypes } from '../utils/constants';
+import { clockInOut } from '../services/StatusChangeService';
 import VtLogo from '../assets/Images/vtLogo.png';
+import CustomButton from '../components/atoms/CustomButton';
+import { clearAllTableData, clearAsyncStorageExceptMode } from '../sqlDatabase/LocalDbComponents/ClearAllData';
+import { LogoutNavigation } from './SubNavigation';
+import RNFS from 'react-native-fs';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 const Tab = createBottomTabNavigator();
 
@@ -75,12 +78,20 @@ const Tab = createBottomTabNavigator();
 // the role grants none of the real tabs.
 const NO_TABS_ROUTE = 'NoTabAccess';
 
-const NoTabAccess = ({permissionsReady}) => (
+const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
   <View style={styles.noAccessContainer}>
     {permissionsReady ? (
-      <Text style={styles.noAccessText}>
-        Your role does not have access to any of these sections.
-      </Text>
+      <>
+        <Text style={styles.noAccessText}>
+          Your role does not have access to any of these sections.
+        </Text>
+        <CustomButton
+          text="Return to Login"
+          btnStyle={styles.returnLoginButton}
+          textStyle={styles.returnLoginButtonText}
+          onClick={onReturnToLogin}
+        />
+      </>
     ) : (
       <ActivityIndicator size="large" color={Colors.blue7} />
     )}
@@ -124,7 +135,7 @@ const handleBIcon = (focused, tabName, iconSize) => {
 const BottomtabsNavigation = ({navigation, _route}) => {
   const {iconSize} = useFontSize();
 
-  const {handleIconStatusHide,isCommunicationTabEnable, handlePinVerification} = UseAppContext();
+  const {handleIconStatusHide,isCommunicationTabEnable, handleResetAppContext} = UseAppContext();
   // Read reactively: permissions rehydrate from AsyncStorage and are refetched
   // after login/pin unlock, both of which resolve after this mounts.
   const permissionsReady = useRolePermissionsReady();
@@ -205,17 +216,7 @@ useEffect(() => {
     setShowClockInToast(false);
     setPendingClockIn(false);
     try {
-      const uuid = await generateUUID();
-      await statusChangeApi({
-        workorder_id: 0,
-        laborstatus: 'Clock In',
-        starttime: getRoundedHHMM(new Date()),
-        stoptime: '',
-        reference_id: 0,
-        reference_type: notesTagsTypes.unapplied_time,
-        uuid,
-        assignmentid: 0,
-      });
+      await clockInOut('Clock In');
     } catch (_) {}
   }, 10000);
 
@@ -236,17 +237,7 @@ const closeClockInToast = async () => {
   setShowClockInToast(false);
   setPendingClockIn(false);
   try {
-    const uuid = await generateUUID();
-    await statusChangeApi({
-      workorder_id: 0,
-      laborstatus: 'Clock In',
-      starttime: getRoundedHHMM(),
-      stoptime: '',
-      reference_id: 0,
-      reference_type: notesTagsTypes.unapplied_time,
-      uuid,
-      assignmentid: 0,
-    });
+    await clockInOut('Clock In');
   } catch (_) {}
 };
 
@@ -353,6 +344,22 @@ if (!beforeLockTime) {
     };
     setupSocket();
   }, []);
+
+  const handleReturnToLogin = async () => {
+    try {
+      await clearAllTableData();
+      await clearAsyncStorageExceptMode();
+      handleResetAppContext();
+      try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
+      try {
+        if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
+        else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
+      } catch {}
+      LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
+    } catch (error) {
+      console.error('Error during logout:', error);
+    }
+  };
 
   return (
   
@@ -463,7 +470,7 @@ if (!beforeLockTime) {
               tabBarStyle: {display: 'none'},
               tabBarButton: () => null,
             }}>
-            {() => <NoTabAccess permissionsReady={permissionsReady} />}
+            {() => <NoTabAccess permissionsReady={permissionsReady} onReturnToLogin={handleReturnToLogin} />}
           </Tab.Screen>
         )}
 
@@ -504,6 +511,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: Colors.grey12,
     fontSize: 14,
+    marginBottom: 20,
+  },
+  returnLoginButton: {
+    backgroundColor: Colors.blue7,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 6,
+    minWidth: 160,
+  },
+  returnLoginButtonText: {
+    color: Colors.white,
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   clockInToast: {
     position: 'absolute',

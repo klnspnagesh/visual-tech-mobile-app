@@ -29,6 +29,8 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StepTableComponent from '../../../utils/StepTableComponent';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import StepIcon from '../../../assets/Images/AllSteps.svg';
+import CheckIcon from '../../../assets/Images/tick_fill.svg';
 
 const RequiredStepsExistModal = ({ ...props }) => {
 
@@ -103,6 +105,11 @@ const RequiredStepsExistModal = ({ ...props }) => {
                       }}
                       style={styles.remainStepsSub}>
                       <Text style={styles.cancelTxt(fontSize)}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</Text>
+                        <StepIcon
+                                                  width={iconSizeValue}
+                                                  height={iconSizeValue}
+                                                  style={{marginLeft:4}}
+                                                />
                     </Pressable>
                   </View>
  
@@ -120,12 +127,11 @@ const RequiredStepsExistModal = ({ ...props }) => {
                         >
                           <View style={styles.confirmNoBlur}>
                             <Text style={styles.cancelTxt(fontSize)}>Confirm</Text>
-                            <Icon
-                              name={IconNames.SAVE}
-                              size={increaseIconSize(FontsValues.SMALL, iconSize)}
-                              color={Colors.INBLACK}
-                              style={styles.confirmIconStyles}
-                            />
+                    <CheckIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      style={{ marginLeft: 4 }}
+                    />
                           </View>
                         </Pressable>
                     )}

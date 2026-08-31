@@ -36,6 +36,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import Loader from "../../../../utils/Loader";
 import VideoLoader from "./VideoLoader";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
+import { normalizeMediaUri } from "../../../../utils/MediaUri";
  
 const formatTime = (t) => {
   if (isNaN(t) || t < 0) return "0:00";
@@ -234,14 +235,9 @@ const source = useMemo(() => {
   let uri = (!localFailed && localPath) ? localPath : (remotePath || localPath || candidates[0]);
   if (!uri) return null;
 
-  if (Platform.OS === "android") {
-    uri = uri.replace(/^file:\/+/, "file://");
-    uri = uri.replace(/^content:\/+/, "content://");
-    if (uri.startsWith("/") && !uri.startsWith("file://"))
-      uri = `file://${uri}`;
-  }
-
-  return { uri };
+  // Adds the file:// scheme, escapes literal spaces and repairs stale iOS
+  // container paths — without this AVFoundation fails with -1102.
+  return { uri: normalizeMediaUri(uri) };
 }, [activeObject, sourceReady, localFailed]);
 
 useEffect(() => {

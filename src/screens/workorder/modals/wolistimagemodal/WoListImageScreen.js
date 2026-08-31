@@ -53,17 +53,15 @@ import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtil
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
+import { normalizeMediaUri } from "../../../../utils/MediaUri";
 import { gateStepAction } from "../../../../screens/workflow/components/utils/CompletionUtils/wfCompleteEvaluation";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
-// Pure utility — no component dependencies, stable across renders
-const getValidUri = (path) => {
-  if (!path) return null;
-  const cleaned = path.replace(/^file:\/\//, "");
-  if (path.startsWith("http")) return path;
-  return "file://" + cleaned;
-};
+// Pure utility — no component dependencies, stable across renders.
+// normalizeMediaUri escapes literal spaces in the file name (iOS NSURL rejects
+// them, so the Image silently never loads) and repairs stale iOS container paths.
+const getValidUri = (path) => normalizeMediaUri(path);
 
 // Defined outside so its type is stable across re-renders of WoListImageScreen
 const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, openFiles, isActive, isCurrentPage }) => {
@@ -490,7 +488,11 @@ export const WoListImageScreen = memo((props) => {
       if (uri.startsWith("http")) {
         await RNFS.downloadFile({ fromUrl: uri, toFile: finalPath }).promise;
       } else {
-        const fileData = await RNFS.readFile(uri, "base64");
+        // RNFS takes a plain filesystem path — not the scheme-prefixed, escaped URI
+        const fileData = await RNFS.readFile(
+          decodeURIComponent(uri.replace(/^file:\/\//, "")),
+          "base64",
+        );
         await RNFS.writeFile(finalPath, fileData, "base64");
       }
 

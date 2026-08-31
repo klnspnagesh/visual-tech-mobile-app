@@ -35,7 +35,9 @@ const EquipMemoryHeaderAction = ({
     workflowHeaderRouteParams,
     blueMemoryBoardHandler,
     memoryBoardHandler,
-    assignmentId
+    assignmentId,
+    isReadOnly,
+    onReadOnlyPress,
 }) => {
     const isCompleted = workflowHeaderRouteParams?.jobStatus === Status.COMPLETED;
     const [createEqpenable, setCreateEqpenable] = useState(false);
@@ -151,16 +153,16 @@ const EquipMemoryHeaderAction = ({
             style={styles.headerSideActionsView}
         >
      {/* Timer BUTTON */}
-           {showTimer && 
+           {showTimer &&
              <WorkFlowTimer
                 woWorkflowId={section?.work_order_workflow_id}
                 TimerObj={!!section?.is_started_workflow ? "running" : "start"}
-                handleClick={handleClick}
+                handleClick={(woWorkflowId) => isReadOnly ? onReadOnlyPress?.() : handleClick(woWorkflowId)}
             />
             }
 
 
-            {/* VIEW FORM BUTTON */}
+            {/* VIEW FORM BUTTON — a viewing action, stays tappable when read-only */}
             <ViewFormIconButton
                 formItem={pendingFormSteps}
                 navigation={navigation}
@@ -179,7 +181,7 @@ const EquipMemoryHeaderAction = ({
                            testID={workflows_test_ids.workflow_edit_equipment(section?.work_order_workflow_id)}
                             accessible={true}
                             accessibilityLabel={workflows_test_ids.workflow_edit_equipment(section?.work_order_workflow_id)}
-                            onPressIn={() => addWorkflowEquipmentWithGate(section)}
+                            onPressIn={() => isReadOnly ? onReadOnlyPress?.() : addWorkflowEquipmentWithGate(section)}
                             hitSlop={styles.hitSlopEqptbtnStyle}
                         >
                             <Image
@@ -196,7 +198,7 @@ const EquipMemoryHeaderAction = ({
                             testID={workflows_test_ids.workflow_add_equipment(section?.work_order_workflow_id)}
                             accessible={true}
                             accessibilityLabel={workflows_test_ids.workflow_add_equipment(section?.work_order_workflow_id)}
-                            onPressIn={() => workflowEquipCreateHandlerWithGate(section)}
+                            onPressIn={() => isReadOnly ? onReadOnlyPress?.() : workflowEquipCreateHandlerWithGate(section)}
                              hitSlop={styles.hitSlopEqptbtnStyle}
                         >
                             {!analyzedData?.equipRequired ? (
@@ -224,7 +226,7 @@ const EquipMemoryHeaderAction = ({
                    testID={workflows_test_ids.workflow_memory_board_preview(section?.work_order_workflow_id)}
                     accessible={true}
                     accessibilityLabel={workflows_test_ids.workflow_memory_board_preview(section?.work_order_workflow_id)}
-                    onPressIn={() => blueMemoryBoardHandler(section)}
+                    onPressIn={() => isReadOnly ? onReadOnlyPress?.() : blueMemoryBoardHandler(section)}
                     hitSlop={styles.hitSlopEqptbtnStyle}
                    >
 
@@ -241,7 +243,7 @@ const EquipMemoryHeaderAction = ({
                      testID={workflows_test_ids.workflow_memory_board_add(section?.work_order_workflow_id)}
                     accessible={true}
                     accessibilityLabel={workflows_test_ids.workflow_memory_board_add(section?.work_order_workflow_id)}
-                    onPressIn={() => memoryBoardHandler(section)}
+                    onPressIn={() => isReadOnly ? onReadOnlyPress?.() : memoryBoardHandler(section)}
                     hitSlop={styles.hitSlopEqptbtnStyle}
                 >
                     <MemoryBoardIcon

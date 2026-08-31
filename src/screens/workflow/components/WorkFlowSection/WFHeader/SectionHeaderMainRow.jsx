@@ -223,7 +223,7 @@ const SectionHeaderMainRow = ({
             const stepsByWorkflowId = useWorkflowDataStore.getState().stepsByWorkflowId;
             if (statusData?.complete_status == 1) return;
 
-            const { workflow_complete, work_order_workflow_id, is_started_workflow } = workflowItem;
+            const { workflow_complete, work_order_workflow_id, is_started_workflow, is_child_workflow } = workflowItem;
             const isIncomplete = workflow_complete === 0 || workflow_complete === null;
 
 
@@ -244,7 +244,7 @@ const SectionHeaderMainRow = ({
             }
 
         } else if (isIncomplete && is_started_workflow !== 1) {
-            if (canStartWorkflowAction) {
+            if (canStartWorkflowAction && !is_child_workflow) {
             handleTimerClickEvent({
                 workflowId: work_order_workflow_id,
                 sono,
@@ -389,14 +389,15 @@ const SectionHeaderMainRow = ({
         if (!workflowToRestart) return;
 
         try {
-            const { work_order_workflow_id } = workflowToRestart;
+            const { work_order_workflow_id, is_child_workflow } = workflowToRestart;
 
-            // Start the timer
-            await handleTimerClickEvent({
-                workflowId: MathTruncHandler(work_order_workflow_id),
-                sono,
-                assignmentId
-            });
+            if (!is_child_workflow) {
+                await handleTimerClickEvent({
+                    workflowId: MathTruncHandler(work_order_workflow_id),
+                    sono,
+                    assignmentId
+                });
+            }
 
             // Toggle the workflow completion status (uncheck)
             await completeworkflowLevel(
@@ -554,7 +555,8 @@ const safePressIn = useCallback((action) => {
                     </View>
 
                     {/* RIGHT ACTIONS: VIEW FORM | EQUIPMENT BUTTON | MEMORY BOARD */}
-                    <View style={{ position: 'relative' }}>
+
+                    <View>
                         <EquipMemoryHeaderAction
                             section={section}
                             iconSize={iconSize}
@@ -567,14 +569,9 @@ const safePressIn = useCallback((action) => {
                             blueMemoryBoardHandler={blueMemoryBoardHandler}
                             memoryBoardHandler={memoryBoardHandler}
                             assignmentId={assignmentId}
+                            isReadOnly={isReadOnly}
+                            onReadOnlyPress={onReadOnlyPress}
                         />
-                        {isReadOnly && (
-                            <Pressable
-                                testID={workflows_test_ids.workflow_form_readonly_overlay}
-                                accessible={true}
-                                accessibilityLabel={workflows_test_ids.workflow_form_readonly_overlay}
-                                style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
-                        )}
                     </View>
 
                 </View>

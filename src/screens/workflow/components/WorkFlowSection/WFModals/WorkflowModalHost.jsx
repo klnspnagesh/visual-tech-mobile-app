@@ -18,9 +18,9 @@ import useWorkflowAsyncStore from "../../../WorkflowStore/stores/WorkflowAsyncSt
 // Contexts
 import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext";
 import { EventRegister } from "react-native-event-listeners";
-import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
+import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, LUNCH_DONE_GATE_STATUS, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
-import { areAllRequiredWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
+import { areAllWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
 import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
 import { getIsManualWorkflow } from "../../../../../utils/rolePermissions";
@@ -31,8 +31,9 @@ import { insertOrUpdateTimeSheetFromStatusChange } from "../../../../../sqlDatab
 import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 import LunchUpdateModal from "../../../WorkFlowModals/LunchUpdateModal";
 import { insertAssignments } from "../../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
-import { fetchDetails } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { fetchDetails, getClosestOpenAssignmentByTechnician } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
 import { replaceNavigation, SubNavigation } from "../../../../../navigation/SubNavigation";
+import { useLoginDetailsStore } from "../../../../../store/globalStore";
 import Strings from "../../../../../utils/Strings";
 import CameraVideoModalHost from "./CameraVideoModalHost";
 import NoteModalHost from "./NoteModalHost";
@@ -48,7 +49,8 @@ export default function WorkflowModalHost({
   sono,
   navigation,
   assignmentId,
-  customerId
+  customerId,
+  interfacenumber,
 }) {
   // ------------- State -------------
 
@@ -226,14 +228,13 @@ export default function WorkflowModalHost({
     //   setWorkFlowStatus(status);
     //   InteractionManager.runAfterInteractions(() => setStatusUpdateVisible(true));
     //   return;
-    // } 
+    // }
     if (status === 'LUNCH') {
       setRequiredStepExistAllModalVisible(false);
       setWorkFlowStatus(status);
       // InteractionManager.runAfterInteractions(() => setLunchUpdate(true));
       return;
     }
-
 
     try {
       if (isConnected) {
@@ -304,6 +305,46 @@ export default function WorkflowModalHost({
         changeFun?.assignment_status,
         assignmentId
       );
+
+      const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+      const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(
+        changeFun?.activity_line?.technician_code ?? Tech_Id
+      );
+      if (closestOpenAssignment?.assignment_id) {
+        const navWoData = await fetchDetails(
+          closestOpenAssignment?.work_order_id,
+          closestOpenAssignment?.customer_id,
+          interfacenumber,
+          closestOpenAssignment?.status || '',
+          closestOpenAssignment?.assignment_id,
+          closestOpenAssignment?.reference_type,
+        );
+        const assignmentInStore = useWorkOrderListStore.getState().assignments?.[navWoData?.assignmentId];
+        if (assignmentInStore) {
+          InteractionManager.runAfterInteractions(() => {
+            useWorkflowDataStore.getState().clearZustData();
+            replaceNavigation({
+              to: TOP_TABS_NAVIGATION,
+              params: {
+                sono: navWoData?.id,
+                interfacenumber: navWoData?.interfacenumber,
+                custNo: navWoData?.Customer?.id,
+                customerName: navWoData?.Customer?.name,
+                customerDesc: navWoData?.Customer?.description
+                  ? navWoData?.Customer?.description
+                  : '',
+                cookies: '',
+                attachment: navWoData?.attachments,
+                woObject: navWoData,
+                woName: navWoData?.name || '',
+                screen: Strings.DETAILS,
+                assignmentId: navWoData?.assignmentId,
+              },
+              navigation: navigation,
+            });
+          });
+        }
+      }
       }
 
       let res;
@@ -336,9 +377,10 @@ const handleLunchStatusPush = async (status) => {
   const rounded = getRoundedHHMM();
 
      if (!isSuspend) {
-       const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
+       const areAllWfComplete = await areAllWorkflowsComplete(sono);
        if (!areAllWfComplete) {
          setLunchUpdate(false);
+         setWorkFlowStatus(LUNCH_DONE_GATE_STATUS);
         setCompleteWoFun();
          return;
        }
@@ -351,8 +393,8 @@ const handleLunchStatusPush = async (status) => {
       workorder_id: Number(sono),
       laborstatus: isSuspend ? 'Suspend' : status,
       is_manual:  isManual,
-      starttime: isSuspend ? rounded : null,
-      stoptime: isSuspend ? null : rounded,
+      starttime: rounded,
+      stoptime: null,
       reference_id: Number(sono),
       reference_type: notesTagsTypes.work_order,
       uuid: await generateUUID(),
@@ -469,7 +511,10 @@ const handleLunchStatusPush = async (status) => {
 
       if (stepAssignmentId) {
         completeworkflowLevel(workflow?.work_order_workflow_id, 0, stepSono, stepAssignmentId);
-        handleTimerClickEvent({workflowId: workflow?.work_order_workflow_id, sono: stepSono, assignmentId: stepAssignmentId});
+        // Nested/automation child workflows don't show a clock/start-timer UI.
+        if (!workflow?.is_child_workflow) {
+          handleTimerClickEvent({ workflowId: workflow?.work_order_workflow_id, sono: stepSono, assignmentId: stepAssignmentId });
+        }
       }
 
       if (onConfirmProceed && typeof onConfirmProceed === 'function') {
