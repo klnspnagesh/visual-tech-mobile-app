@@ -72,6 +72,7 @@ const CustSettings = ({route, navigation}) => {
 
   const abortApiCall = useRef(false)
   const isConnected = useIsConnected();
+  const [onlineLoading, setOnlineLoading] = useState(isConnected);
   const {getFlagForSocketRender} = useWebSocket();
   const {saveFlagForTabRender} = useTabData();
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
@@ -105,18 +106,22 @@ const CustSettings = ({route, navigation}) => {
         `SELECT interface_number FROM customer WHERE customer_id = ?`,
         [route?.params?.custItem],
         async(_, results) => {
-          const interfaceId = results.rows.item(0)?.interface_number
-          setCustInterfaceId(interfaceId)
-          const data = await searchWorkordersBasedCustomerApi({custInterfaceId:interfaceId})
-           if (data?.length > 0) {
-              setCustListPageNo(prev => prev + 1);
-              setOnlineCustomerWorkOrders(data)
-            } else {
-              abortApiCall.current = true
-            }
+          try {
+            const interfaceId = results.rows.item(0)?.interface_number
+            setCustInterfaceId(interfaceId)
+            const data = await searchWorkordersBasedCustomerApi({custInterfaceId:interfaceId})
+             if (data?.length > 0) {
+                setCustListPageNo(prev => prev + 1);
+                setOnlineCustomerWorkOrders(data)
+              } else {
+                abortApiCall.current = true
+              }
+          } finally {
+            setOnlineLoading(false);
+          }
         },
         () => {
-          // setLoading(false);
+          setOnlineLoading(false);
         },
       );
     });
@@ -382,6 +387,7 @@ const CustSettings = ({route, navigation}) => {
   }, [search, normalizedOnlineWorkOrders]);
 
   const currentWorkOrders = isConnected ? filteredOnlineWorkOrders : customerWorkOrders;
+  const isInitialLoading = loading || (isConnected && onlineLoading);
 
   const renderWoCard = ({item}) => (
     <CustWoCard
@@ -406,7 +412,7 @@ const CustSettings = ({route, navigation}) => {
 
   return (
     <View style={Workorderstyles.mainView}>
-      {loading ? (
+      {isInitialLoading ? (
         <WorkOrderSkeleton />
       ) : (
         <>
