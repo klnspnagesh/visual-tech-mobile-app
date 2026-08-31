@@ -10,6 +10,11 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkFlowModalStyles } from './WorkFlowModalStyles';
 import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, JustifyContentProps, LettersSpacing, ModalPositions } from '../../../utils/Values';
 import { WINDOWHEIGHT } from '../../../utils/constants';
+import CheckRing from '../../../assets/Images/CheckRing.svg';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+
+const isOkLabel = label => typeof label === 'string' && label.trim().toLowerCase() === Strings.BTNPOSITIVE.toLowerCase();
+const isCancelLabel = label => typeof label === 'string' && label.trim().toLowerCase() === Strings.CANCEL.toLowerCase();
 
 const ShowMessageModal = ({
     handleMessageModal,
@@ -56,7 +61,7 @@ const ShowMessageModal = ({
                       text={secondaryResponseButton}
                       onClick={closeModal}
                       textStyle={[styles.buttonText2(fontSize), styles.buttonTextMultiple]}
-                      SvgIcon={secondaryButtonIcon ? secondaryButtonIcon : null}
+                      SvgIcon={secondaryButtonIcon ? secondaryButtonIcon : (isCancelLabel(secondaryResponseButton) && !secondaryButtonImageUrl ? CloseRoundIcon : null)}
                       imageUrl={secondaryButtonImageUrl ? secondaryButtonImageUrl : null}
                       imageStyle={styles.buttonImageStyle}
                       iconStyle={styles.buttonIconStyle}
@@ -69,7 +74,7 @@ const ShowMessageModal = ({
                       text={primaryResponseButton}
                       onClick={handleMessageModal}
                       textStyle={[styles.buttonText2(fontSize), multipleActions && styles.buttonTextMultiple]}
-                      SvgIcon={primaryButtonIcon ? primaryButtonIcon : null}
+                      SvgIcon={primaryButtonIcon ? primaryButtonIcon : (isOkLabel(primaryResponseButton) && !primaryButtonImageUrl ? CheckRing : null)}
                       imageUrl={primaryButtonImageUrl ? primaryButtonImageUrl : null}
                       imageStyle={styles.buttonImageStyle}
                       iconStyle={styles.buttonIconStyle}
