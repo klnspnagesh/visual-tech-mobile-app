@@ -1012,7 +1012,6 @@ export const getEquipmentClaimsBySerialNumber = async (serialNumber, warrantyNam
   try {
      const baseUrl = Environment.middleWareUrl
      const url = baseUrl + `${getVendorPrefix(warrantyName)}/claims/${serialNumber}`;
-     console.log('getEquipmentClaimsBySerialNumber URL:', url);
     const response = await fetch(url,
 
       {
@@ -1026,21 +1025,14 @@ export const getEquipmentClaimsBySerialNumber = async (serialNumber, warrantyNam
     );
     if (!response.ok) {
       const errorText = await response.text();
-      console.log(
-        'getEquipmentClaimsBySerialNumber error response:',
-        response.status,
-        errorText,
-      );
       throw new Error(
         `Failed to fetch claims: ${response.status} ${errorText}`,
       );
     }
 
     const resJson = await response.json();
-    console.log('getEquipmentClaimsBySerialNumber response:', resJson);
     return resJson;
   } catch (error) {
-    console.log('getEquipmentClaimsBySerialNumber failed:', error);
     throw error;
   }
 };
