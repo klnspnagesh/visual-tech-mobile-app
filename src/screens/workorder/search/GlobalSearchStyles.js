@@ -68,16 +68,30 @@ export const GlobalSearchStyles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.gray5,
   },
+  recentHeaderRow: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: paddingValues.PADDING_10,
+    marginBottom: 8,
+  },
   recentTitle: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: FontsValues.SMALL,
     color: Colors.black3,
-    paddingHorizontal: paddingValues.PADDING_10,
-    marginBottom: 8,
   },
   recentChipRow: {
     paddingHorizontal: paddingValues.PADDING_10,
     gap: 8,
+  },
+  recentOpenedSection: {
+    marginTop: 12,
+  },
+  recentOpenedTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    paddingHorizontal: paddingValues.PADDING_10,
   },
   loadMoreIndicator: {
     marginVertical: 16,
