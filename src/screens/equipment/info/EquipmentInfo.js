@@ -206,7 +206,6 @@ const EquipmentInfo = ({route, navigation}) => {
   }, []);
 
   const getAdditionalFieldsFun = useCallback(async () => {
-  if (!data?.equipment_type) return;
 
   try {
     const original_fields = [];
