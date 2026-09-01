@@ -35,7 +35,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
     const payloadArray = Array.isArray(socketPayload)
       ? socketPayload
       : [socketPayload];
-    // EARLY FILTER for work_order / tag / recent_view
+
     const needWoRender = payloadArray.some(item => {
       const obj = item?.objects?.[0];
 
@@ -44,27 +44,37 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
           return true;
 
         case "tag":
-        return (obj?.reference_type === notesTagsTypes.equipment || (obj?.reference_type === notesTagsTypes.work_order && item?.operation == 'UPDATE'));
+          return (obj?.reference_type === notesTagsTypes.equipment || (obj?.reference_type === notesTagsTypes.work_order && item?.operation == 'UPDATE'));
 
         case "recent_view":
           return obj?.reference_type === notesTagsTypes.work_order;
+
+        case "work_order_workflow_step":
+          return item?.operation === 'UPDATE' && Number(item?.work_order_id) === Number(sono);
+
+        case "work_order_workflow":
+          return item?.operation === 'UPDATE' && Number(item?.work_order_id) === Number(sono);
 
         default:
           return false;
       }
     });
 
-    // ⚡ Only trigger sync when filtered
     if (needWoRender) {
       const first = payloadArray[0];
 
-      // ensure this event is only for this WorkOrder
-      // if (Number(first?.work_order_id) === Number(sono)) {
-      //   const isMemoryBoardDelete =
-      //     payloadArray[0]?.tableName === 'recent_view' &&
-      //     payloadArray[0]?.operation === 'DELETE';
-      //     EventRegister.emit("DETAIL_SYNC_CALL", isMemoryBoardDelete);
-      // }
+      if (Number(first?.work_order_id) === Number(sono)) {
+        if (first?.tableName === 'work_order_workflow_step' && first?.operation === 'UPDATE') {
+          const stepData = first?.objects?.[0];
+          if (stepData?.step_complete === "1" || stepData?.choice_result) {
+            EventRegister.emit("WORKFLOW_STEP_UPDATED", {
+              step_id: stepData?.work_order_workflow_step_id,
+              step_complete: stepData?.step_complete,
+              choice_result: stepData?.choice_result
+            });
+          }
+        }
+      }
     }
 
     if (Array.isArray(socketPayload) && (socketPayload?.[0].tableName === "timesheet" || socketPayload?.[0].tableName === 'activity_line') ) {
@@ -93,7 +103,8 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
         return; // Skip processing if assignmentId does not match
       }
     }
-    // 🚀 ALWAYS process socket payload (light processing)  fetchFlag,
+
+    // 🚀 ALWAYS process socket payload (light processing)
     await processSocketWorkOrderData({
       fetchFlag: shouldFetch,
       workOrderData: socketPayload,

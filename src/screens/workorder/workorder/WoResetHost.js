@@ -92,7 +92,7 @@ const setSocketUpdate = useCallback(
           if (workOrderExist) {
             store.upsertContactById(workorder?.contact, sono)
           }
-          if(Tech_Id != technicianId && loggedInSponsor != sponsorId) break;
+          if(Tech_Id !== technicianId || loggedInSponsor !== sponsorId) break;
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
           }
@@ -114,8 +114,9 @@ const setSocketUpdate = useCallback(
           break;
         }
         case 'contact': {
-          // const custId = obj?.customer_id
-          store.upsertContactById(obj, sono)
+          const workOrderExist = allWoAssignAndWoIds?.some((wo) => wo?.woId == sono);
+          if (!workOrderExist) break;
+          store.upsertContactById(obj, sono);
           break;
         }
 
