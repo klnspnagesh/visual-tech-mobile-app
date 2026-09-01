@@ -696,6 +696,7 @@ export const global_search_test_ids = {
   global_search_filter_backdrop: 'global_search_filter_backdrop',
   global_search_filter_option: (value) => `global_search_filter_option_${value}`,
   global_search_recent_chip: (index) => `global_search_recent_chip_${index}`,
+  global_search_recent_toggle: 'global_search_recent_toggle',
   global_search_result_item: (key) => `global_search_result_item_${key}`,
   global_search_result_download: (key) => `global_search_result_download_${key}`,
   global_search_contact_modal_close: 'global_search_contact_modal_close',
