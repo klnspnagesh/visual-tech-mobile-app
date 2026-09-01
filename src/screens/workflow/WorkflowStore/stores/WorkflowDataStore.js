@@ -82,6 +82,20 @@ const useWorkflowDataStore = create((set, get) => ({
     },
 
 
+    mergeWorkflowSteps: (workflowId, { stepsById, stepsByWorkflowId }) =>
+        set(
+            produce(draft => {
+                if (stepsById) {
+                    for (const [stepId, stepData] of Object.entries(stepsById)) {
+                        draft.stepsById[stepId] = stepData;
+                    }
+                }
+                if (stepsByWorkflowId && stepsByWorkflowId[workflowId]) {
+                    draft.stepsByWorkflowId[workflowId] = stepsByWorkflowId[workflowId];
+                }
+            })
+        ),
+
     addOrUpdateWorkflows: (updatesArray) =>
   set(
     produce(draft => {

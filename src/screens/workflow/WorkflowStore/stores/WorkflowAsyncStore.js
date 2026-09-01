@@ -318,8 +318,6 @@ const useWorkflowAsyncStore = create(() => ({
 
       if (!childIds.length) return;
 
-      const childIdSet = new Set(childIds.map(String));
-
       dataStore.setState(
         produce(draft => {
           const parent = draft.stepsById[parentStepId];
@@ -328,25 +326,24 @@ const useWorkflowAsyncStore = create(() => ({
           parent.childrenIds = childIds;
           Object.assign(draft.stepsById, newSteps);
 
-          // Filter the Series node's children in the workflow tree so the UI
-          // shows only the incomplete/required children that loadSeriesChildren
-          // returned — without deleting step data from stepsById (which would
-          // cause WorkFlowSteps to return null and break other renderers).
           const wfNodes = draft.stepsByWorkflowId[String(workflowId)]
                        ?? draft.stepsByWorkflowId[workflowId];
           if (Array.isArray(wfNodes)) {
-            const filterSeriesNode = (nodes) => {
+            const rebuildSeriesNode = (nodes) => {
               for (const node of nodes) {
                 if (String(node.id) === String(parentStepId)) {
-                  node.children = (node.children || []).filter(
-                    child => childIdSet.has(String(child.id))
+                  const existingById = new Map(
+                    (node.children || []).map(child => [String(child.id), child])
+                  );
+                  node.children = childIds.map(
+                    id => existingById.get(String(id)) ?? { id, children: [] }
                   );
                   return;
                 }
-                filterSeriesNode(node.children || []);
+                rebuildSeriesNode(node.children || []);
               }
             };
-            filterSeriesNode(wfNodes);
+            rebuildSeriesNode(wfNodes);
           }
         })
       );
