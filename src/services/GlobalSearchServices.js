@@ -3,7 +3,6 @@ import { getToken } from "../store/globalStore";
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from "../utils/constants";
 
 export const GlobalSearchAsync = async inpObj => {
-  console.log('GlobalSearchAsync inpObj:', JSON.stringify(inpObj));
   try {
     const response = await fetch(
       Environment.middleWareUrl + `/Maintenance/GlobalSearch`,
@@ -28,7 +27,6 @@ export const GlobalSearchAsync = async inpObj => {
         return { success: false };
       }
     const resJson = await response?.json();
-    console.log('GlobalSearchAsync resJson:', resJson);
     return resJson;
   } catch (error) {
     console.error('[GlobalSearch] Network or unexpected error:', error);
@@ -40,7 +38,6 @@ export const GlobalSearchAsync = async inpObj => {
 };
 
 export const saveSearchHistoryAsync = async historyArray => {
-  console.log('[SearchHistory] Saving history:', JSON.stringify(historyArray));
   try {
     const response = await fetch(
       `${Environment.middleWareUrl}/user/settings/add/update`,
@@ -55,7 +52,6 @@ export const saveSearchHistoryAsync = async historyArray => {
       },
     );
     const rawText = await response?.text();
-    console.log(rawText,'akshdkjash')
     if (!rawText || !rawText.trim()) return {success: response.ok};
     return JSON.parse(rawText);
   } catch (error) {
@@ -65,7 +61,6 @@ export const saveSearchHistoryAsync = async historyArray => {
 };
 
 export const processTechData = async inpObj => {
-  console.log('uhfugbeufgbchegbfc', JSON.stringify(inpObj));
   try {
     const response = await fetch(
       `${Environment.middleWareUrl}/CommonData/ProcessTechData`,
@@ -80,7 +75,6 @@ export const processTechData = async inpObj => {
       },
     );
     const rawText = await response?.text();
-    console.log(rawText,'akshdkjash')
     if (!rawText || !rawText.trim()) return {success: response.ok};
     return JSON.parse(rawText);
   } catch (error) {
