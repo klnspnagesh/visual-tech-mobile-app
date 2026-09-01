@@ -27,8 +27,11 @@ export const GlobalSearchStyles = StyleSheet.create({
   backButton: {
     width: 44,
   },
-  headerTitle: fontSize => ({
+  headerTitleWrapper: {
     flex: 1,
+    alignItems: 'center',
+  },
+  headerTitle: fontSize => ({
     textAlign: 'center',
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
@@ -61,6 +64,8 @@ export const GlobalSearchStyles = StyleSheet.create({
     height: 42,
     lineHeight: 20,
     paddingVertical: 0,
+    textAlignVertical: 'center',
+    marginLeft: 2,
   },
   recentSection: {
     paddingTop: 12,

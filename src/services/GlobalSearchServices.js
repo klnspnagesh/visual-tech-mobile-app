@@ -3,16 +3,28 @@ import { getToken } from "../store/globalStore";
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from "../utils/constants";
 
 export const GlobalSearchAsync = async inpObj => {
+  console.log('GlobalSearchAsync inpObj:', JSON.stringify(inpObj));
   try {
     const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/GlobalSearch/Erp?search=${inpObj.search}&pageNumber=${inpObj.pageNumber || 1}&pageSize=${inpObj?.pageSize || 10}`,
+      Environment.middleWareUrl + `/Maintenance/GlobalSearch`,
       {
-        method: APIMETHODS.GET,
+        method: APIMETHODS.POST,
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${getToken()}`,
         },
+        body: JSON.stringify({
+          SearchTerm: inpObj.SearchTerm,
+          Type: inpObj.Type ?? '',
+          SponsorId: inpObj.SponsorId ?? '',
+          PageNo: inpObj.PageNo || 1,
+          PageCount: inpObj?.PageCount || 5,
+          TagTerm: inpObj.TagTerm ?? '',
+          FromDate: inpObj.FromDate ?? '',
+          ToDate: inpObj.ToDate ?? '',
+          Dates: inpObj.Dates ?? [],
+        }),
       },
     );
 
@@ -20,9 +32,8 @@ export const GlobalSearchAsync = async inpObj => {
         return { success: false };
       }
     const resJson = await response?.json();
-console.log(inpObj,resJson,'rhdbfchybdhfchd')
-
-   return resJson;
+    console.log('GlobalSearchAsync resJson:', resJson);
+    return resJson;
   } catch (error) {
     console.error('[GlobalSearch] Network or unexpected error:', error);
     return {

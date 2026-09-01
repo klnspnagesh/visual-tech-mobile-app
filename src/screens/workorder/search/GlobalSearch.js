@@ -61,6 +61,7 @@ import {
   PAGE_SIZE,
   SEARCH_DEBOUNCE_DELAY,
   DOWNLOAD_SUCCESS_LABEL,
+  API_TYPE_FIELD,
 } from './GlobalSearchConstants';
 import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
 import GlobalSearchHeader from './GlobalSearchHeader';
@@ -105,9 +106,14 @@ const GlobalSearch = ({navigation}) => {
   // "All" checkbox being fully checked are the same state — deselecting
   // down to an empty array then genuinely means "show nothing".
   const [activeFilters, setActiveFilters] = useState(() => SECTIONS.map(s => s.key));
+  const selectedSearchTypes = useMemo(
+    () => activeFilters.map(key => API_TYPE_FIELD[key]).join(','),
+    [activeFilters],
+  );
   const [dropdownTop, setDropdownTop] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [localIdSets, setLocalIdSets] = useState({});
+  const [collapsedSections, setCollapsedSections] = useState(() => new Set());
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
   const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
   // {type: 'customers'|'workOrders'|'equipment', navigate: () => void} — set once
@@ -189,6 +195,24 @@ const GlobalSearch = ({navigation}) => {
     [],
   );
 
+  const toggleSection = useCallback(sectionKey => {
+    setCollapsedSections(prev => {
+      const next = new Set(prev);
+      if (next.has(sectionKey)) {
+        next.delete(sectionKey);
+      } else {
+        next.add(sectionKey);
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleAllSections = useCallback(() => {
+    setCollapsedSections(prev =>
+      prev.size < SECTIONS.length ? new Set(SECTIONS.map(s => s.key)) : new Set(),
+    );
+  }, []);
+
   const handleToggleFilter = useCallback(value => {
     if (value === 'all') {
       setActiveFilters(prev =>
@@ -207,13 +231,21 @@ const GlobalSearch = ({navigation}) => {
       setPageNumber(1);
       setHasMore(true);
       setIsRecentSearchOpen(false);
+      setCollapsedSections(new Set());
       try {
         const payload = {
-          search: text,
-          pageNumber: '1',
-          pageSize: String(PAGE_SIZE),
+          SearchTerm: text,
+          Type: selectedSearchTypes,
+          SponsorId: String(loggedInSponsor),
+          PageNo: '1',
+          PageCount: String(PAGE_SIZE),
+          TagTerm: '',
+          FromDate: '',
+          ToDate: '',
+          Dates: []
         };
         const res = await GlobalSearchAsync(payload);
+        console.log(res,'askjdhkajsdgakjsg')
         const data = res ?? null;
         setSearchResults(data);
         setHighlightQuery(text);
@@ -229,7 +261,7 @@ const GlobalSearch = ({navigation}) => {
       setLoading(false);
       Keyboard.dismiss();
     },
-    [checkLocalPresence],
+    [checkLocalPresence, loggedInSponsor, selectedSearchTypes],
   );
 
   const addToSearchHistory = useCallback(
@@ -266,17 +298,30 @@ const GlobalSearch = ({navigation}) => {
 
   const loadMoreResults = useCallback(async () => {
     const term = search.trim();
-    if (loadingMoreRef.current || !hasMore || !searchResults || term.length < 3) return;
+    console.log('loadMoreResults guard', {
+      loadingMore: loadingMoreRef.current,
+      hasMore,
+      hasSearchResults: !!searchResults,
+      termLength: term.length,
+    });
+    if (loadingMoreRef.current || !hasMore || !searchResults || term.length < 2) return;
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
       const nextPage = pageNumber + 1;
       const payload = {
-        search: term,
-        pageNumber: String(nextPage),
-        pageSize: String(PAGE_SIZE),
+        SearchTerm: term,
+        Type: selectedSearchTypes,
+        SponsorId: String(loggedInSponsor),
+        PageNo: String(nextPage),
+        PageCount: String(PAGE_SIZE),
+        TagTerm: '',
+        FromDate: '',
+        ToDate: '',
+        Dates: [],
       };
       const res = await GlobalSearchAsync(payload);
+      console.log(res,'asjdjasgdjhagsdh')
       const newData = res ?? {};
       setSearchResults(prev => {
         const merged = {...prev};
@@ -302,7 +347,7 @@ const GlobalSearch = ({navigation}) => {
       loadingMoreRef.current = false;
       setLoadingMore(false);
     }
-  }, [search, hasMore, searchResults, pageNumber, checkLocalPresence]);
+  }, [search, hasMore, searchResults, pageNumber, checkLocalPresence, loggedInSponsor, selectedSearchTypes]);
 
   const handleNavigate = useCallback(
     async item => {
@@ -714,17 +759,21 @@ const GlobalSearch = ({navigation}) => {
           ? records.map((item, i) => normalizeWorkOrderItem(item, i))
           : records.map((item, i) => ({...item, _type: key, _key: `${key}${i}`}));
 
+      const isCollapsed = collapsedSections.has(key);
       results.push({
         _type: 'section_header',
         _key: `header-${key}`,
         _sectionKey: key,
         label,
         count: rows.length,
+        isCollapsed,
       });
-      results.push(...rows);
+      if (!isCollapsed) {
+        results.push(...rows);
+      }
     }
     return results;
-  }, [searchResults, activeFilters]);
+  }, [searchResults, activeFilters, collapsedSections]);
 
   const recentData = useMemo(
     () => [...searchHistory].reverse(),
@@ -808,7 +857,12 @@ const GlobalSearch = ({navigation}) => {
   const renderItem = useCallback(
     ({item}) => {
       if (item._type === 'section_header') {
-        return <GlobalSearchResultItem item={item} />;
+        return (
+          <GlobalSearchResultItem
+            item={item}
+            onToggleSection={() => toggleSection(item._sectionKey)}
+          />
+        );
       }
 
       const isInDb = getIsInDb(item);
@@ -825,7 +879,7 @@ const GlobalSearch = ({navigation}) => {
         />
       );
     },
-    [highlightQuery, getIsInDb, downloadingKeys, handleItemPress, handleDownloadPress],
+    [highlightQuery, getIsInDb, downloadingKeys, handleItemPress, handleDownloadPress, toggleSection],
   );
 
   const renderRecentOpenedCard = useCallback(
@@ -859,6 +913,7 @@ const GlobalSearch = ({navigation}) => {
         onFilterPress={handleFilterPress}
         isFilterActive={activeFilters.length < SECTIONS.length}
         onLayout={handleHeaderLayout}
+        onTitlePress={toggleAllSections}
       />
 
       <View style={hasResults || hasHistory ? styles.searchTop : styles.searchCenter}>

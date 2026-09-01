@@ -37,7 +37,16 @@ export const API_ID_FIELD = {
   contacts: 'contact_id',
 };
 
-export const PAGE_SIZE = 20;
+// Search API's "Type" value for each section, used to build the request's
+// comma-joined Type param from whichever sections are active in the filter.
+export const API_TYPE_FIELD = {
+  workOrders: 'work_order',
+  contacts: 'contact',
+  customers: 'customer',
+  equipment: 'equipment',
+};
+
+export const PAGE_SIZE = 5;
 export const SEARCH_DEBOUNCE_DELAY = 1200;
 
 // Singular, lowercase label used in the "downloaded — navigate?" confirm modal.

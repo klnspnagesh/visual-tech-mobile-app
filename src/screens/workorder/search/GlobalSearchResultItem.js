@@ -13,13 +13,18 @@ import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
 // All data fetching, download, and navigation logic stays in GlobalSearch.js;
 // this component only decides what to display and forwards taps via props.
 const GlobalSearchResultItem = React.memo(
-  ({item, highlightQuery, isInDb, isDownloading, onPress, onDownloadPress}) => {
+  ({item, highlightQuery, isInDb, isDownloading, onPress, onDownloadPress, onToggleSection}) => {
     if (item._type === 'section_header') {
       return (
-        <View style={styles.sectionHeader}>
+        <Pressable
+          testID={global_search_test_ids.global_search_section_header(item._sectionKey)}
+          accessible={true}
+          accessibilityLabel={`${item.label} section, ${item.isCollapsed ? 'collapsed' : 'expanded'}`}
+          style={styles.sectionHeader}
+          onPress={onToggleSection}>
           <Text style={styles.sectionLabel}>{item.label}</Text>
           <Text style={styles.sectionCount}>{item.count} results</Text>
-        </View>
+        </Pressable>
       );
     }
 
