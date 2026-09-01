@@ -49,6 +49,7 @@ import {
   memoryBoardDeleteFunction,
   SocketChangesFunction,
   SocketDataDeleteFunction,
+  SocketArrayDeleteFunction,
 } from '../components/SocketChanges';
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
@@ -157,7 +158,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
   const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
     let socketData = false;
+    console.log('TEMPDBG_DEL_SYNC onUpdateEvent raw:', JSON.stringify(data));
     if (typeof data === 'object' && data?.operation === 'DELETE') {
+      console.log('TEMPDBG_DEL_SYNC branch: flat-object DELETE, tableName=', data?.tableName);
       if(data?.tableName === 'recent_view'){
         await memoryBoardDeleteFunction(
           data,
@@ -167,6 +170,16 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       }else{
         await SocketDataDeleteFunction(data, saveFlagForSocketRender);
       }
+    } else if (
+      Array.isArray(data) &&
+      data[0]?.operation === 'DELETE' &&
+      (data[0]?.tableName === 'attachment' || data[0]?.tableName === 'attachment_link')
+    ) {
+      // Bundled fan-out delete, e.g. [{tableName:'attachment', operation:'DELETE', ...},
+      // {tableName:'attachment_link', operation:'DELETE', ...}] — the delete-side counterpart
+      // of the insert fan-out shape handled by SocketChangesFunction's attachment_link scan.
+      console.log('TEMPDBG_DEL_SYNC branch: bundled-array DELETE, data[0]?.tableName=', data[0]?.tableName);
+      await SocketArrayDeleteFunction(data, saveFlagForSocketRender);
     } else if (
       data[0].length > 0 && // Ensure the nested array has data
       data[0][0]?.tableName === 'work_order_workflow'
@@ -198,6 +211,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       }
       await saveFlagForSocketRender({flag: true, data});
     } else {
+      console.log('TEMPDBG_DEL_SYNC branch: fallthrough to SocketChangesFunction, data[0]?.tableName=', data?.[0]?.tableName, 'data[0]?.operation=', data?.[0]?.operation);
       await SocketChangesFunction(data, saveFlagForSocketRender);
       // (await saveFlagForSocketRender({flag: true, data}));
     }

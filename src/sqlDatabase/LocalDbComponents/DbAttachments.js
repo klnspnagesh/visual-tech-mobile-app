@@ -5,6 +5,7 @@ import {
   APIMETHODS,
   CONTENT_TYPE,
   ContentTypes,
+  DELETE_REQUEST_TIMEOUT_MS,
   notesTagsTypes,
   tableName,
   transactionType,
@@ -395,7 +396,13 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step],
+          // getAttachmentByWoId has 4 placeholders (al.reference_id/type OR
+          // a.reference_id/type fallback) — bind the pair twice, same as every
+          // other call site of this shared query.
+          [
+            MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
+            MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
+          ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -457,7 +464,12 @@ export const getStepInstructionAttachments = async (workflow_step_id) => {
         let attachmentArray = [];
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncStringHandler(workflow_step_id), notesTagsTypes.work_flow_step],
+          // getAttachmentByWoId has 4 placeholders — bind the pair twice, same
+          // as every other call site of this shared query.
+          [
+            MathTruncStringHandler(workflow_step_id), notesTagsTypes.work_flow_step,
+            MathTruncStringHandler(workflow_step_id), notesTagsTypes.work_flow_step,
+          ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -700,11 +712,32 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
         // (_syncToDbAndQueueDownloadsInBackground), so a strict INNER JOIN can miss the
         // most-recently-synced attachment if this query runs before its link row lands.
         // Matches the same fallback pattern already used by getAttachmentByWoId.
+        //
+        // reference_type/reference_id must come from the MATCHED LINK (al.*), not the
+        // attachment's own raw a.reference_type/a.reference_id — an attachment can have
+        // several links (e.g. its primary is a workflow step, but it also links to this
+        // work order), and callers like AttachmentDeleteModal's isPrimary check need to
+        // know it was reached via the work-order link specifically, not its true home,
+        // or a non-primary attachment becomes deletable from the wrong screen with no
+        // warning. COALESCE falls back to the attachment's own field only when no link
+        // row exists yet (the batch-insert timing gap described above).
         const query = `
-          SELECT DISTINCT a.* FROM attachment a
+          SELECT
+            a.id,
+            a.path_url,
+            a.original_path_url,
+            a.thumbnail_url,
+            a.file_name,
+            a.file_type,
+            a.created_date,
+            a.work_order_id,
+            COALESCE(MAX(al.reference_type), a.reference_type) AS reference_type,
+            COALESCE(MAX(al.reference_id), a.reference_id) AS reference_id
+          FROM attachment a
           LEFT JOIN attachment_link al ON a.id = al.attachment_id
           WHERE (al.reference_id = ? AND al.reference_type = ?)
              OR (a.reference_id = ? AND a.reference_type = ?)
+          GROUP BY a.id
           ORDER BY a.created_date ASC, a.id ASC
         `;
 
@@ -942,6 +975,23 @@ export const insertAttachment = async (
   });
 };
 
+// An UPDATE-operation socket event should never create a row — if the attachment isn't
+// present locally, it means this device already deleted it (or never synced it), and
+// blindly upserting on every incoming event would resurrect a deleted attachment when the
+// backend re-sends a stale/duplicate UPDATE for it (observed after a relogin).
+export const attachmentExistsById = (id) => {
+  return new Promise((resolve) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT COUNT(*) AS count FROM attachment WHERE id = ?',
+        [id],
+        (_, results) => resolve((results.rows.item(0)?.count || 0) > 0),
+        () => resolve(false),
+      );
+    });
+  });
+};
+
 export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, originalPathUrl) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -1108,7 +1158,7 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
         Accept: ACCEPT,
         Authorization: `Bearer ${getToken()}`,
       };
-      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
+      const res = await ReactNativeBlobUtil.config({timeout: DELETE_REQUEST_TIMEOUT_MS}).fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
@@ -1455,46 +1505,89 @@ export const batchInsertAttachments = async (attachments) => {
     }
 
     let inserted = 0;
+
+    // `INSERT OR IGNORE` only dedupes on a PRIMARY KEY/UNIQUE conflict, but the
+    // `attachment` table declares `id` as a plain (non-unique) column — so on
+    // every login this silently re-inserted every already-synced attachment as
+    // a full duplicate row instead of skipping it. Do the same explicit
+    // existence check `insertAttachment` already does for the single-row path,
+    // chained sequentially (not via .forEach, which fired every INSERT in
+    // parallel with no way to skip individually) so each attachment's
+    // SELECT-then-INSERT pair completes before the next one starts.
     db.transaction(tx => {
-      attachments.forEach(att => {
-        try {
-          const insertQuery = `
-            INSERT OR IGNORE INTO attachment (
-              id,
-              path_url,
-              original_path_url,
-              thumbnail_url,
-              type,
-              file_name,
-              file_type,
-              work_order_id,
-              reference_id,
-              reference_type,
-              created_date
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `;
+      const processNext = (index) => {
+        if (index >= attachments.length) return;
+        const att = attachments[index];
+        const id = att?.id ?? att?.attachment_id;
 
-          const values = [
-            att?.id || att?.attachment_id,
-            att.path_url,
-            att.original_path_url,
-            att.thumbnail_url,
-            att?.file_type,
-            att?.filename || att?.file_name,
-            att?.file_type,
-            att?.work_order_id,
-            att?.reference_id,
-            att?.reference_type,
-            att?.created_date,
-          ];
-
-          tx.executeSql(insertQuery, values, (_, result) => {
-            inserted += result?.rowsAffected || 1;
-          });
-        } catch (err) {
-          console.error('[BATCH] Error preparing insert for', att?.id);
+        if (id == null) {
+          processNext(index + 1);
+          return;
         }
-      });
+
+        tx.executeSql(
+          'SELECT COUNT(*) AS count FROM attachment WHERE id = ?',
+          [id],
+          (_, results) => {
+            const count = results.rows.item(0)?.count || 0;
+            if (count > 0) {
+              processNext(index + 1);
+              return;
+            }
+
+            const insertQuery = `
+              INSERT INTO attachment (
+                id,
+                path_url,
+                original_path_url,
+                thumbnail_url,
+                type,
+                file_name,
+                file_type,
+                work_order_id,
+                reference_id,
+                reference_type,
+                created_date
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `;
+
+            const values = [
+              id,
+              att.path_url,
+              att.original_path_url,
+              att.thumbnail_url,
+              att?.file_type,
+              att?.filename || att?.file_name,
+              att?.file_type,
+              att?.work_order_id,
+              att?.reference_id,
+              att?.reference_type,
+              att?.created_date,
+            ];
+
+            tx.executeSql(
+              insertQuery,
+              values,
+              (_, result) => {
+                inserted += result?.rowsAffected || 1;
+                processNext(index + 1);
+              },
+              (_, error) => {
+                console.error('[BATCH] Error inserting attachment', id, error);
+                processNext(index + 1);
+                return false;
+              },
+            );
+          },
+          (_, error) => {
+            console.error('[BATCH] Error checking existence for attachment', id, error);
+            processNext(index + 1);
+            return false;
+          },
+        );
+      };
+
+      processNext(0);
     }, (error) => {
       reject(error);
     }, () => {

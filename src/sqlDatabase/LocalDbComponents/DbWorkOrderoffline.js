@@ -426,7 +426,12 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
         tx.executeSql(
            getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
+          // getAttachmentByWoId has 4 placeholders — bind the pair twice, same
+          // as every other call site of this shared query.
+          [
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+          ],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {

@@ -148,6 +148,7 @@ const Library = ({ route, navigation }) => {
   // is still unresolved; don't re-try debouncing without a new theory.
   const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
   useEffect(() => {
+    console.log('TEMPDBG_LIBRARY_TRACE effect fired, hasLoaded=', hasLoadedRef.current, 'sono=', route?.params?.sono, 'attachmentsByIdKeys=', Object.keys(attachmentsById || {}).length);
     if (!hasLoadedRef.current) return; // skip the pre-initial-load snapshot
     const woId = route?.params?.sono;
     if (!woId) return;
@@ -156,6 +157,10 @@ const Library = ({ route, navigation }) => {
       const dbAttachments = await getWorkOrderAttachments(woId);
       const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
       const merged = mergeAttachmentsById(dbAttachments, storeAttachments);
+      console.log('TEMPDBG_LIBRARY_TRACE woId=', woId,
+        'dbAttachments=', JSON.stringify(dbAttachments?.map(a => a?.id ?? a?.attachment_id)),
+        'storeAttachments=', JSON.stringify(storeAttachments?.map(a => a?.id ?? a?.attachment_id)),
+        'merged=', JSON.stringify(merged?.map(a => a?.id ?? a?.attachment_id)));
       setWorkorderAttachments(merged);
     })();
   }, [attachmentsById, route?.params?.sono]);

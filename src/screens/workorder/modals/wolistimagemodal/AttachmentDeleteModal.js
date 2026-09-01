@@ -74,34 +74,24 @@ const AttachmentDeleteModal = ({
       const referenceId = reference_id;
       const attachName = attachment_name ?? file_name ?? filename;
 
-      console.log('[AttachmentDelete] Starting delete:', {
-        attachId,
-        referenceType,
-        referenceId,
-        attachName,
-        FromLibrary,
-        work_order_id,
-      });
+      // getWorkOrderAttachments (and every other per-screen attachment query) reports
+      // reference_type/reference_id from the LINK that matched this screen's query, not
+      // the attachment's own raw fields — so this correctly checks "is the link I'm
+      // viewing this through the primary one," uniformly for every FromLibrary screen.
+      // No special-casing by reference type: is_primary alone decides.
+      console.log('TEMPDBG_ATTACH_DELETE_TRACE start, attachId=', attachId, 'referenceType=', referenceType, 'referenceId=', referenceId, 'isConnected=', isConnected);
+      const isPrimary = await getAttachmentReferenceTypeById(attachId, referenceType, referenceId);
+      console.log('TEMPDBG_ATTACH_DELETE_TRACE after getAttachmentReferenceTypeById, isPrimary=', isPrimary);
 
-      // For Library (work order attachments), skip isPrimary check — Library is the original location
-      if(FromLibrary && referenceType === notesTagsTypes.work_order){
-        console.log('[AttachmentDelete] Work order attachment from Library - allowing delete');
-      } else {
-        const isPrimary = await getAttachmentReferenceTypeById(attachId, referenceType, referenceId);
-        console.log('[AttachmentDelete] isPrimary result:', isPrimary);
-
-        if(FromLibrary){
-          if (!isPrimary) {
-              console.log('[AttachmentDelete] isPrimary is false, showing message modal');
-              showingMessage = true;
-              setMessageModalVisible(true);
-              // Alert.alert("This file can only be deleted from its original location.");
-              return;
-            }
-        }
+      if (FromLibrary && !isPrimary) {
+        showingMessage = true;
+        setMessageModalVisible(true);
+        // Alert.alert("This file can only be deleted from its original location.");
+        return;
       }
 
 if(FromLibrary){
+      let deletedAttachmentId = attachId;
       // -------- VIDEO ATTACHMENT --------
       if (isVideo(file_type)) {
         const vidResp = await deleteVideoAttachmentById(attachId);
@@ -125,7 +115,6 @@ if(FromLibrary){
         // For work order attachments, use the attachId directly since we already have it
         let attachmentDbId = attachId;
         if (!attachId) {
-          console.log('[AttachmentDelete] No attachId provided, falling back to query');
           let response = await getAttachmentId(
             referenceType,
             referenceId,
@@ -134,7 +123,6 @@ if(FromLibrary){
 
           // Fallback for work order attachments: if not found with current referenceId, try with work_order_id
           if (!response && referenceType === notesTagsTypes.work_order && work_order_id) {
-            console.log('[AttachmentDelete] getAttachmentId failed with referenceId, trying with work_order_id:', work_order_id);
             response = await getAttachmentId(
               referenceType,
               work_order_id,
@@ -143,15 +131,17 @@ if(FromLibrary){
           }
 
           attachmentDbId = MathTruncStringHandler(response?.id);
-          console.log('[AttachmentDelete] getAttachmentId result:', { attachmentDbId, response });
         } else {
           attachmentDbId = MathTruncStringHandler(attachId);
-          console.log('[AttachmentDelete] Using provided attachId:', attachmentDbId);
         }
+        deletedAttachmentId = attachmentDbId;
+        console.log('TEMPDBG_ATTACH_DELETE_TRACE resolved attachmentDbId=', attachmentDbId);
 
         const uuidNo = await generateUuidGlobal();
+        console.log('TEMPDBG_ATTACH_DELETE_TRACE before DeleteAttachmnetById, uuidNo=', uuidNo, 'isConnected=', isConnected);
 
         const apiResp = await DeleteAttachmnetById(isConnected, uuidNo, attachmentDbId);
+        console.log('TEMPDBG_ATTACH_DELETE_TRACE after DeleteAttachmnetById, apiResp=', JSON.stringify(apiResp));
 
         const dbDelResult = await DeleteAttachmentFromDb(
           attachmentDbId,
@@ -159,22 +149,31 @@ if(FromLibrary){
           referenceId,
           attachName
         );
+        console.log('TEMPDBG_ATTACH_DELETE_TRACE after DeleteAttachmentFromDb, dbDelResult=', dbDelResult);
         const [linkDel, transDel] = await Promise.all([
           DeleteAttachmentLinkFromDb(attachmentDbId),
           DeleteAttachmentsRecordInTransactionList(attachmentDbId),
         ]);
+        console.log('TEMPDBG_ATTACH_DELETE_TRACE after link/transaction delete, linkDel=', linkDel, 'transDel=', transDel);
       }
       if (referenceType === notesTagsTypes.work_order_step || referenceType === notesTagsTypes.work_order) {
         const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
         getWoStatsBasedOnId(MathTruncStringHandler(work_order_id), { attachment: true });
+        // Library.js's Gallery is derived from attachmentsById — without this, a delete
+        // performed here never shows up (even on this same device) until the store is
+        // repopulated some other way (app restart / full resync).
+        useWorkOrderListStore.getState().removeAttachmentById(MathTruncStringHandler(deletedAttachmentId));
       }
 
       // -------- COMMON CLEANUP --------
+      console.log('TEMPDBG_ATTACH_DELETE_TRACE before deleteAttachment callback, specificStepItem=', specificStepItem);
       if (specificStepItem == null) {
         await deleteAttachment(attachName, attachmentItem);
       }
+      console.log('TEMPDBG_ATTACH_DELETE_TRACE before TotalAttachmentsFilter');
 
       TotalAttachmentsFilter(attachName);
+      console.log('TEMPDBG_ATTACH_DELETE_TRACE done');
 }
 else {
     showingMessage = true;
@@ -182,8 +181,9 @@ else {
         return;
 }
 } catch (error) {
-      console.error('[DELETE] attachmentsDelete ERROR:', error);
+      console.error('TEMPDBG_ATTACH_DELETE_TRACE [DELETE] attachmentsDelete ERROR:', error, error?.message, error?.stack);
     } finally {
+      console.log('TEMPDBG_ATTACH_DELETE_TRACE finally, resetting attachDeleteProgress');
       setAttachDeleteProgress(false);
        if (!showingMessage) {
       AttachmentCloseModal();

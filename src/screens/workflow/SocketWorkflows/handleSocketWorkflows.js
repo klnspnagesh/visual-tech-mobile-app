@@ -598,6 +598,7 @@ async function handleSingleWorkOrderObject(record, sono, workorderAttachments, s
     //   });
     // }
   } else if (operation === 'DELETE' && tableName === 'attachment') {
+    console.log('TEMPDBG_DEL_SYNC handleSingleWorkOrderObject DELETE attachment branch hit, obj=', JSON.stringify(obj));
     const normalizedId = String(obj?.file_name);
     const refId = parseInt(obj?.reference_id);
     updateStepArray(refId, 'attachment_list', currentAttachments => {
