@@ -4,6 +4,7 @@ import {
   Text,
   Pressable,
   FlatList,
+  ScrollView,
   Keyboard,
   ActivityIndicator,
   Alert,
@@ -956,7 +957,7 @@ const GlobalSearch = ({navigation}) => {
       </View>
 
       {(hasHistory || hasRecentlyOpened) && (
-        <View style={styles.recentSection}>
+        <View style={[styles.recentSection, !searchResults && styles.recentSectionExpanded]}>
           <Pressable
             testID={global_search_test_ids.global_search_recent_toggle}
             accessible={true}
@@ -972,7 +973,10 @@ const GlobalSearch = ({navigation}) => {
             )}
           </Pressable>
           {isRecentSearchOpen && (
-            <>
+            <ScrollView
+              style={!searchResults && styles.recentScrollContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled">
               {hasHistory && (
                 <FlatList
                   data={recentData}
@@ -989,7 +993,7 @@ const GlobalSearch = ({navigation}) => {
                   {recentlyOpened.map(renderRecentOpenedCard)}
                 </View>
               )}
-            </>
+            </ScrollView>
           )}
         </View>
       )}
