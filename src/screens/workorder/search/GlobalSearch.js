@@ -128,6 +128,7 @@ const GlobalSearch = ({navigation}) => {
   const isConnected = useIsConnected();
   const searchDebounceRef = useRef(null);
   const loadingMoreRef = useRef(false);
+  const hasScrolledRef = useRef(false);
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
@@ -232,6 +233,7 @@ const GlobalSearch = ({navigation}) => {
       setHasMore(true);
       setIsRecentSearchOpen(false);
       setCollapsedSections(new Set());
+      hasScrolledRef.current = false;
       try {
         const payload = {
           SearchTerm: text,
@@ -304,7 +306,10 @@ const GlobalSearch = ({navigation}) => {
       hasSearchResults: !!searchResults,
       termLength: term.length,
     });
-    if (loadingMoreRef.current || !hasMore || !searchResults || term.length < 2) return;
+    
+    if (!hasScrolledRef.current) return;
+    hasScrolledRef.current = false;
+    if (loadingMoreRef.current || !hasMore || !searchResults || term.length < 3) return;
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
@@ -635,6 +640,24 @@ const GlobalSearch = ({navigation}) => {
     [navigation, canViewEquipmentDetails],
   );
 
+  const handleEquipmentNavigate = useCallback(
+    async item => {
+      const interfaceNumber = String(item.interface_number);
+      const equipmentRow = await new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM equipment WHERE interface_number = ? LIMIT 1',
+            [interfaceNumber],
+            (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
+            () => resolve(null),
+          );
+        });
+      });
+      if (equipmentRow) navigateToEquipment(equipmentRow);
+    },
+    [navigateToEquipment],
+  );
+
   const downloadContactToLocalDb = useCallback(async item => {
     await postContactGlobalSearch(item.interface_number);
     const getResp = await getContactDataOnSearch(item.interface_number);
@@ -832,10 +855,12 @@ const GlobalSearch = ({navigation}) => {
         return;
       }
       if (item._type === 'equipment') {
-        if (!getIsInDb(item)) {
-          recordRecentlyOpened(item);
-          await handleDownload(item);
+        recordRecentlyOpened(item);
+        if (getIsInDb(item)) {
+          await handleEquipmentNavigate(item);
+          return;
         }
+        await handleDownload(item);
         return;
       }
       if (item._type === 'contacts') {
@@ -851,7 +876,14 @@ const GlobalSearch = ({navigation}) => {
       }
       await handleDownload(item);
     },
-    [getIsInDb, recordRecentlyOpened, onlineWorkOrderPress, handleDownload, handleCustomerNavigate],
+    [
+      getIsInDb,
+      recordRecentlyOpened,
+      onlineWorkOrderPress,
+      handleDownload,
+      handleCustomerNavigate,
+      handleEquipmentNavigate,
+    ],
   );
 
   const renderItem = useCallback(
@@ -986,6 +1018,9 @@ const GlobalSearch = ({navigation}) => {
           contentContainerStyle={styles.resultsContainer}
           onEndReached={loadMoreResults}
           onEndReachedThreshold={0.5}
+          onMomentumScrollBegin={() => {
+            hasScrolledRef.current = true;
+          }}
           ListFooterComponent={
             loadingMore ? (
               <ActivityIndicator style={styles.loadMoreIndicator} size="small" color={Colors.blue7} />
