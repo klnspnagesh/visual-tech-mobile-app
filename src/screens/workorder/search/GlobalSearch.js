@@ -316,14 +316,10 @@ const GlobalSearch = ({navigation}) => {
       const nextPage = pageNumber + 1;
       const payload = {
         SearchTerm: term,
-        Type: selectedSearchTypes,
         SponsorId: String(loggedInSponsor),
         PageNo: String(nextPage),
         PageCount: String(PAGE_SIZE),
-        TagTerm: '',
-        FromDate: '',
-        ToDate: '',
-        Dates: [],
+        IsFromMobile: "1"
       };
       const res = await GlobalSearchAsync(payload);
       console.log(res,'asjdjasgdjhagsdh')

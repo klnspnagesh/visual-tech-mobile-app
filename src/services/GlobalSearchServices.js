@@ -16,14 +16,10 @@ export const GlobalSearchAsync = async inpObj => {
         },
         body: JSON.stringify({
           SearchTerm: inpObj.SearchTerm,
-          Type: inpObj.Type ?? '',
           SponsorId: inpObj.SponsorId ?? '',
           PageNo: inpObj.PageNo || 1,
           PageCount: inpObj?.PageCount || 5,
-          TagTerm: inpObj.TagTerm ?? '',
-          FromDate: inpObj.FromDate ?? '',
-          ToDate: inpObj.ToDate ?? '',
-          Dates: inpObj.Dates ?? [],
+          IsFromMobile: inpObj?.IsFromMobile || "1",
         }),
       },
     );
