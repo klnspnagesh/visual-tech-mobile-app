@@ -35,6 +35,21 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 
+// Confirmed via repeated on-device logcat traces: getAttachmentReferenceTypeById's
+// db.transaction() callback can be silently dropped by the native SQLite module under
+// heavy concurrent DB writes (observed consistently within seconds of an app cold-start,
+// while login sync is still writing) — neither its success nor error callback ever fires,
+// so the awaited promise never settles and the delete modal is stuck on "Deleting..."
+// forever with nothing to catch. There's no cancellation API for an in-flight
+// db.transaction(), so the only way to make this recoverable is to stop waiting on it.
+const DELETE_DB_CALL_TIMEOUT_MS = 15000;
+const withTimeout = (promise, label) => Promise.race([
+  promise,
+  new Promise((_, reject) =>
+    setTimeout(() => reject(new Error(`${label} timed out after ${DELETE_DB_CALL_TIMEOUT_MS}ms — the SQLite transaction callback never fired`)), DELETE_DB_CALL_TIMEOUT_MS)
+  ),
+]);
+
 const AttachmentDeleteModal = ({
   deleteModal,
   AttachmentCloseModal,
@@ -79,9 +94,10 @@ const AttachmentDeleteModal = ({
       // the attachment's own raw fields — so this correctly checks "is the link I'm
       // viewing this through the primary one," uniformly for every FromLibrary screen.
       // No special-casing by reference type: is_primary alone decides.
-      console.log('TEMPDBG_ATTACH_DELETE_TRACE start, attachId=', attachId, 'referenceType=', referenceType, 'referenceId=', referenceId, 'isConnected=', isConnected);
-      const isPrimary = await getAttachmentReferenceTypeById(attachId, referenceType, referenceId);
-      console.log('TEMPDBG_ATTACH_DELETE_TRACE after getAttachmentReferenceTypeById, isPrimary=', isPrimary);
+      const isPrimary = await withTimeout(
+        getAttachmentReferenceTypeById(attachId, referenceType, referenceId),
+        'getAttachmentReferenceTypeById'
+      );
 
       if (FromLibrary && !isPrimary) {
         showingMessage = true;
@@ -97,18 +113,19 @@ if(FromLibrary){
         const vidResp = await deleteVideoAttachmentById(attachId);
 
         if (vidResp) {
-          const dbDelResult = await DeleteAttachmentFromDb(
-            attachId,
-            referenceType,
-            referenceId,
-            attachName
+          const dbDelResult = await withTimeout(
+            DeleteAttachmentFromDb(attachId, referenceType, referenceId, attachName),
+            'DeleteAttachmentFromDb'
           );
         }
 
-        const [linkDel, transDel] = await Promise.all([
-          DeleteAttachmentLinkFromDb(attachId),
-          DeleteAttachmentsRecordInTransactionList(attachId),
-        ]);
+        const [linkDel, transDel] = await withTimeout(
+          Promise.all([
+            DeleteAttachmentLinkFromDb(attachId),
+            DeleteAttachmentsRecordInTransactionList(attachId),
+          ]),
+          'DeleteAttachmentLinkFromDb/DeleteAttachmentsRecordInTransactionList'
+        );
       }
       // -------- NORMAL ATTACHMENT --------
       else {
@@ -135,26 +152,22 @@ if(FromLibrary){
           attachmentDbId = MathTruncStringHandler(attachId);
         }
         deletedAttachmentId = attachmentDbId;
-        console.log('TEMPDBG_ATTACH_DELETE_TRACE resolved attachmentDbId=', attachmentDbId);
 
         const uuidNo = await generateUuidGlobal();
-        console.log('TEMPDBG_ATTACH_DELETE_TRACE before DeleteAttachmnetById, uuidNo=', uuidNo, 'isConnected=', isConnected);
 
         const apiResp = await DeleteAttachmnetById(isConnected, uuidNo, attachmentDbId);
-        console.log('TEMPDBG_ATTACH_DELETE_TRACE after DeleteAttachmnetById, apiResp=', JSON.stringify(apiResp));
 
-        const dbDelResult = await DeleteAttachmentFromDb(
-          attachmentDbId,
-          referenceType,
-          referenceId,
-          attachName
+        const dbDelResult = await withTimeout(
+          DeleteAttachmentFromDb(attachmentDbId, referenceType, referenceId, attachName),
+          'DeleteAttachmentFromDb'
         );
-        console.log('TEMPDBG_ATTACH_DELETE_TRACE after DeleteAttachmentFromDb, dbDelResult=', dbDelResult);
-        const [linkDel, transDel] = await Promise.all([
-          DeleteAttachmentLinkFromDb(attachmentDbId),
-          DeleteAttachmentsRecordInTransactionList(attachmentDbId),
-        ]);
-        console.log('TEMPDBG_ATTACH_DELETE_TRACE after link/transaction delete, linkDel=', linkDel, 'transDel=', transDel);
+        const [linkDel, transDel] = await withTimeout(
+          Promise.all([
+            DeleteAttachmentLinkFromDb(attachmentDbId),
+            DeleteAttachmentsRecordInTransactionList(attachmentDbId),
+          ]),
+          'DeleteAttachmentLinkFromDb/DeleteAttachmentsRecordInTransactionList'
+        );
       }
       if (referenceType === notesTagsTypes.work_order_step || referenceType === notesTagsTypes.work_order) {
         const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
@@ -166,14 +179,11 @@ if(FromLibrary){
       }
 
       // -------- COMMON CLEANUP --------
-      console.log('TEMPDBG_ATTACH_DELETE_TRACE before deleteAttachment callback, specificStepItem=', specificStepItem);
       if (specificStepItem == null) {
         await deleteAttachment(attachName, attachmentItem);
       }
-      console.log('TEMPDBG_ATTACH_DELETE_TRACE before TotalAttachmentsFilter');
 
       TotalAttachmentsFilter(attachName);
-      console.log('TEMPDBG_ATTACH_DELETE_TRACE done');
 }
 else {
     showingMessage = true;
@@ -181,9 +191,8 @@ else {
         return;
 }
 } catch (error) {
-      console.error('TEMPDBG_ATTACH_DELETE_TRACE [DELETE] attachmentsDelete ERROR:', error, error?.message, error?.stack);
+      console.error('[DELETE] attachmentsDelete ERROR:', error);
     } finally {
-      console.log('TEMPDBG_ATTACH_DELETE_TRACE finally, resetting attachDeleteProgress');
       setAttachDeleteProgress(false);
        if (!showingMessage) {
       AttachmentCloseModal();

@@ -497,11 +497,23 @@ export const useWorkOrderListStore = create(
 
     /**
      * Remove a single attachment (e.g. from a websocket delete event).
+     *
+     * attachmentsById is a sparse, session-scoped cache — it only holds whatever arrived
+     * via a live socket event during THIS app session, not the full DB-backed history. A
+     * receiving device very often never had the just-deleted id in here at all. Immer's
+     * `delete` on a key that isn't present is correctly detected as a no-op and keeps the
+     * SAME object reference (a real optimization, not a bug) — but Library.js's refresh
+     * effect only re-fires on an attachmentsById reference change, so that no-op silently
+     * dropped the delete notification entirely on any device where the store was sparse.
+     * Always reassigning a fresh object (regardless of whether the key existed) guarantees
+     * subscribers see a change and re-run their always-correct DB-backed refetch.
      */
     removeAttachmentById: (attachmentId) => {
       if (attachmentId == null) return;
       set((state) => {
-        delete state.attachmentsById[attachmentId];
+        const updated = { ...state.attachmentsById };
+        delete updated[attachmentId];
+        state.attachmentsById = updated;
       });
     },
 

@@ -1,6 +1,6 @@
  
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Image,
@@ -59,7 +59,13 @@ const Library = ({ route, navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [galleryViewMode, setGalleryViewMode] = useState('list');
   const [docsViewMode, setDocsViewMode] = useState('list');
-  const hasLoadedRef = useRef(false);
+  // State, not a ref: mutating a ref doesn't re-run effects, so a store update
+  // (e.g. a delete propagating from another device) landing in the brief window
+  // before getPreviousWorkorders' initial fetch finishes was silently dropped by
+  // the reactive effect below — with no automatic catch-up, since nothing about a
+  // ref change triggers a re-render. Real state re-fires that effect the instant
+  // this flips true, picking up whatever the store currently holds.
+  const [hasLoaded, setHasLoaded] = useState(false);
   const iconSizeValue = increaseIconSize(22, iconSize);
   const canDeleteMediaCenterAttachment = getRolePermission('workOrders.details.tabs.mediaCenter.delete');
  
@@ -120,7 +126,7 @@ const Library = ({ route, navigation }) => {
       const workOrderAttachments = await getWorkOrderAttachments(woId);
       const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
       setWorkorderAttachments(mergeAttachmentsById(workOrderAttachments, storeAttachments));
-      hasLoadedRef.current = true;
+      setHasLoaded(true);
     } catch (err) {
       console.error('[Library] Error fetching attachments:', err);
     }
@@ -148,8 +154,7 @@ const Library = ({ route, navigation }) => {
   // is still unresolved; don't re-try debouncing without a new theory.
   const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
   useEffect(() => {
-    console.log('TEMPDBG_LIBRARY_TRACE effect fired, hasLoaded=', hasLoadedRef.current, 'sono=', route?.params?.sono, 'attachmentsByIdKeys=', Object.keys(attachmentsById || {}).length);
-    if (!hasLoadedRef.current) return; // skip the pre-initial-load snapshot
+    if (!hasLoaded) return; // skip the pre-initial-load snapshot
     const woId = route?.params?.sono;
     if (!woId) return;
 
@@ -157,13 +162,9 @@ const Library = ({ route, navigation }) => {
       const dbAttachments = await getWorkOrderAttachments(woId);
       const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
       const merged = mergeAttachmentsById(dbAttachments, storeAttachments);
-      console.log('TEMPDBG_LIBRARY_TRACE woId=', woId,
-        'dbAttachments=', JSON.stringify(dbAttachments?.map(a => a?.id ?? a?.attachment_id)),
-        'storeAttachments=', JSON.stringify(storeAttachments?.map(a => a?.id ?? a?.attachment_id)),
-        'merged=', JSON.stringify(merged?.map(a => a?.id ?? a?.attachment_id)));
       setWorkorderAttachments(merged);
     })();
-  }, [attachmentsById, route?.params?.sono]);
+  }, [attachmentsById, route?.params?.sono, hasLoaded]);
 
   useEffect(() => {
     const listener = EventRegister.addEventListener(

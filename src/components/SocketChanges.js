@@ -14,19 +14,6 @@ import { queueAttachmentsForDownload } from '../services/AttachmentServices';
 import { unwrapDoubleEncodedSasUrl } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
-import { EventRegister } from 'react-native-event-listeners';
-
-// Library.js's Gallery only repaints from the reactive attachmentsById-driven effect while
-// the screen is the focused tab — a socket delete landing while a *different* tab is active
-// (or a same-millisecond DB round-trip race) can leave it visibly stale until the user leaves
-// and returns. Inserts already avoid this by firing this same event for instant optimistic
-// local-state updates (see DynamicHeader.js, AttachmentServices.js) — Library.js's own
-// listener already treats {local_id, _remove:true} as "filter this id/local_id out now",
-// so reusing it here gives deletes the same instant, focus-independent update as inserts.
-const emitInstantAttachmentRemoval = (attachId) => {
-  if (attachId == null) return;
-  EventRegister.emit('EventListener for Library add', { local_id: attachId, _remove: true });
-};
 
 // Manually insert attachment_link records (socketInsertBulkObjects doesn't handle UPDATE properly).
 // Shared by both wire shapes: a standalone `attachment_link` push, and the `attachment_link`
@@ -73,7 +60,6 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   if (!netState.isConnected) {
     return false; // or handle offline case as required
   }
-  console.log('TEMPDBG_DEL_SYNC SocketChangesFunction entry, data[0]?.tableName=', data?.[0]?.tableName, 'data[0]?.operation=', data?.[0]?.operation);
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
     if(data[0].tableName === 'attachment_link'){
       const linkObjects = data?.[0]?.objects ?? [];
@@ -89,7 +75,6 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
     );
     return socketData;
   } else {
-    console.log('TEMPDBG_DEL_SYNC SocketChangesFunction attachment-branch (treated as INSERT regardless of operation), operation=', data?.[0]?.operation);
     let attachments = data[0]?.objects ? data[0]?.objects : [];
 
     for (let rawAttachment of attachments) {
@@ -221,7 +206,6 @@ export const SocketDataDeleteFunction = async (
   }
 
   const {tableName, objects} = data;
-  console.log('TEMPDBG_DEL_SYNC SocketDataDeleteFunction entry, tableName=', tableName, 'objects=', JSON.stringify(objects));
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
   }
@@ -279,10 +263,8 @@ export const SocketDataDeleteFunction = async (
 // since the delete payload only carries a subset of the row's columns.
 export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
-  console.log('TEMPDBG_DEL_SYNC SocketArrayDeleteFunction entry, isConnected=', netState.isConnected);
 
   if (!netState.isConnected) {
-    console.log('TEMPDBG_DEL_SYNC SocketArrayDeleteFunction ABORTED — NetInfo reports not connected');
     return false;
   }
 
@@ -303,7 +285,6 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
               'DELETE FROM attachment WHERE id = ?',
               [attachId],
               (_, result) => {
-                console.log('TEMPDBG_DEL_SYNC attachment DELETE result, attachId=', attachId, 'rowsAffected=', result.rowsAffected);
                 if (result.rowsAffected > 0) {
                   anyDeleted = true;
                   if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
@@ -314,10 +295,7 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
                 }
                 resolve();
               },
-              (_, error) => {
-                console.error('TEMPDBG_DEL_SYNC attachment DELETE SQL error, attachId=', attachId, error);
-                resolve();
-              },
+              () => resolve(),
             );
           });
         });
@@ -332,14 +310,10 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
               'DELETE FROM attachment_link WHERE attachment_link_id = ?',
               [linkId],
               (_, result) => {
-                console.log('TEMPDBG_DEL_SYNC attachment_link DELETE result, linkId=', linkId, 'rowsAffected=', result.rowsAffected);
                 if (result.rowsAffected > 0) anyDeleted = true;
                 resolve();
               },
-              (_, error) => {
-                console.error('TEMPDBG_DEL_SYNC attachment_link DELETE SQL error, linkId=', linkId, error);
-                resolve();
-              },
+              () => resolve(),
             );
           });
         });
@@ -347,7 +321,6 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
     }
   }
 
-  console.log('TEMPDBG_DEL_SYNC SocketArrayDeleteFunction done, anyDeleted=', anyDeleted);
   if (anyDeleted) {
     await saveFlagForSocketRender({flag: true, data});
   }

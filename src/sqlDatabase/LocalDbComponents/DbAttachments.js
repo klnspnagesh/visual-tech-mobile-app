@@ -71,6 +71,16 @@ const selectAttachmentByfileName =
 //   WHERE al.reference_id = ? AND al.reference_type = ?
 // `;
 
+// reference_type/reference_id are bound as two EXTRA leading placeholders (every call
+// site already passes the same (id, type) pair twice, for the link-match and
+// attachment-fallback OR branches — so echo that same pair back a third time here)
+// rather than derived from the joined/grouped attachment_link rows. An attachment with
+// multiple links (e.g. work-order + customer) has DIFFERENT reference_type/reference_id
+// on each row; MAX()-ing each column independently picked its highest value from
+// whichever row happened to have it, silently pairing one link's type with a DIFFERENT
+// link's id — a combination that matches no real row and broke downstream isPrimary
+// checks (confirmed via device logs pairing a work-order reference_type with a
+// customer's reference_id). The caller already knows which single pair is correct.
 export const getAttachmentByWoId = `
   SELECT
     a.id,
@@ -79,8 +89,8 @@ export const getAttachmentByWoId = `
     a.thumbnail_url,
     a.file_name,
     a.file_type,
-    COALESCE(MAX(al.reference_type), a.reference_type) AS reference_type,
-    COALESCE(MAX(al.reference_id), a.reference_id) AS reference_id,
+    ? AS reference_type,
+    ? AS reference_id,
     a.created_date,
     a.work_order_id,
     MAX(al.is_primary) AS is_primary
@@ -396,10 +406,11 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           getAttachmentByWoId,
-          // getAttachmentByWoId has 4 placeholders (al.reference_id/type OR
-          // a.reference_id/type fallback) — bind the pair twice, same as every
-          // other call site of this shared query.
+          // getAttachmentByWoId now has 6 placeholders: the reference_type/reference_id
+          // echoed straight into the SELECT, then the same pair bound twice more for the
+          // al.reference_id/type OR a.reference_id/type WHERE fallback.
           [
+            notesTagsTypes.work_order_step, MathTruncStringHandler(work_order_step_id),
             MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
             MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
           ],
@@ -464,9 +475,9 @@ export const getStepInstructionAttachments = async (workflow_step_id) => {
         let attachmentArray = [];
         tx.executeSql(
           getAttachmentByWoId,
-          // getAttachmentByWoId has 4 placeholders — bind the pair twice, same
-          // as every other call site of this shared query.
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
           [
+            notesTagsTypes.work_flow_step, MathTruncStringHandler(workflow_step_id),
             MathTruncStringHandler(workflow_step_id), notesTagsTypes.work_flow_step,
             MathTruncStringHandler(workflow_step_id), notesTagsTypes.work_flow_step,
           ],
@@ -593,11 +604,9 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
         let attachmentArray = [];
 
         tx.executeSql(
-          // getAttachmentByWoId has 4 placeholders (al.reference_id/type OR
-          // a.reference_id/type fallback) — must bind the pair twice or the
-          // query silently/erroneously fails to match anything.
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
           getAttachmentByWoId,
-          [reference_id, reference_type, reference_id, reference_type],
+          [reference_type, reference_id, reference_id, reference_type, reference_id, reference_type],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -649,8 +658,13 @@ export const getAttachmentsByReferenceIdAndType = async (referenceId, referenceT
         let attachmentArray = [];
 
         tx.executeSql(
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
           getAttachmentByWoId,
-          [MathTruncStringHandler(referenceId), referenceType, MathTruncStringHandler(referenceId), referenceType],
+          [
+            referenceType, MathTruncStringHandler(referenceId),
+            MathTruncStringHandler(referenceId), referenceType,
+            MathTruncStringHandler(referenceId), referenceType,
+          ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -713,14 +727,15 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
         // most-recently-synced attachment if this query runs before its link row lands.
         // Matches the same fallback pattern already used by getAttachmentByWoId.
         //
-        // reference_type/reference_id must come from the MATCHED LINK (al.*), not the
-        // attachment's own raw a.reference_type/a.reference_id — an attachment can have
-        // several links (e.g. its primary is a workflow step, but it also links to this
-        // work order), and callers like AttachmentDeleteModal's isPrimary check need to
-        // know it was reached via the work-order link specifically, not its true home,
-        // or a non-primary attachment becomes deletable from the wrong screen with no
-        // warning. COALESCE falls back to the attachment's own field only when no link
-        // row exists yet (the batch-insert timing gap described above).
+        // reference_type/reference_id must reflect this query's own work-order link — not
+        // derived from the joined attachment_link rows via MAX(), which independently picks
+        // each column's highest value across ALL of an attachment's links (e.g. work-order
+        // + customer) and can pair one link's reference_type with a DIFFERENT link's
+        // reference_id, a combination matching no real row. Callers like
+        // AttachmentDeleteModal's isPrimary check need to know it was reached via the
+        // work-order link specifically, not its true home, or a non-primary attachment
+        // becomes deletable from the wrong screen with no warning — so just echo back the
+        // (work_order, work_order_id) pair this query is already scoped to.
         const query = `
           SELECT
             a.id,
@@ -731,8 +746,8 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
             a.file_type,
             a.created_date,
             a.work_order_id,
-            COALESCE(MAX(al.reference_type), a.reference_type) AS reference_type,
-            COALESCE(MAX(al.reference_id), a.reference_id) AS reference_id
+            ? AS reference_type,
+            ? AS reference_id
           FROM attachment a
           LEFT JOIN attachment_link al ON a.id = al.attachment_id
           WHERE (al.reference_id = ? AND al.reference_type = ?)
@@ -744,6 +759,7 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
         tx.executeSql(
           query,
           [
+            notesTagsTypes.work_order, MathTruncStringHandler(work_order_id),
             MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
             MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
           ],

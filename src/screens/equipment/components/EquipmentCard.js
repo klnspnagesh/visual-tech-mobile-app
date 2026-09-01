@@ -386,9 +386,12 @@ const EquipmentCard = ({
       db.transaction(tx => {
         tx.executeSql(
         getAttachmentByWoId,
-          // getAttachmentByWoId has 4 placeholders — bind the pair twice, same
-          // as every other call site of this shared query.
-          [EquipmentId, notesTagsTypes.equipment, EquipmentId, notesTagsTypes.equipment],
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
+          [
+            notesTagsTypes.equipment, EquipmentId,
+            EquipmentId, notesTagsTypes.equipment,
+            EquipmentId, notesTagsTypes.equipment,
+          ],
           (tx, selectResults) => {
             if (selectResults?.rows?.length > 0) {
               let items = [];

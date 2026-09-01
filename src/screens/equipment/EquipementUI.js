@@ -244,9 +244,10 @@ const EquipementUI = ({
           tx => {
             tx.executeSql(
 getAttachmentByWoId,
-              // getAttachmentByWoId has 4 placeholders — bind the pair twice,
-              // same as every other call site of this shared query.
+              // getAttachmentByWoId now has 6 placeholders — see its definition.
               [
+                notesTagsTypes.equipment,
+                MathTruncHandler(data?.equipObj?.equipment_id),
                 MathTruncHandler(data?.equipObj?.equipment_id),
                 notesTagsTypes.equipment,
                 MathTruncHandler(data?.equipObj?.equipment_id),

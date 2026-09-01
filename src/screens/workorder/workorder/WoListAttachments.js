@@ -180,7 +180,12 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
     db.transaction(tx => {
       tx.executeSql(
         getAttachmentByWoId,
-        [work_order_id, notesTagsTypes?.work_order, work_order_id, notesTagsTypes?.work_order],
+        // getAttachmentByWoId now has 6 placeholders — see its definition.
+        [
+          notesTagsTypes?.work_order, work_order_id,
+          work_order_id, notesTagsTypes?.work_order,
+          work_order_id, notesTagsTypes?.work_order,
+        ],
         async (_, results) => {
           try {
             const rows = [];
