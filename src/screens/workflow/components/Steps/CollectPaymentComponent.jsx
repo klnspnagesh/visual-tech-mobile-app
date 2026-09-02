@@ -46,7 +46,6 @@ const buildWostepNode = (stepId, stepsById, visited) => {
 };
 
 const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }) => {
-  console.log(item,'asjdjgshdjhasg',route)
   const { fontSize } = useFontSize();
   const [errorModal, setErrorModal] = useState({ visible: false, message: [] });
   const [sendPaymentModal, setSendPaymentModal] = useState(false);
