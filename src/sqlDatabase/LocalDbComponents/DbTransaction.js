@@ -5,6 +5,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import TransactionList from './TransactionList';
 import THeader from './THeader';
 import DynamicAccordion from './DynamicAccordion';
+import RecentLogsList from './RecentLogsList';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SortModal from './SortModal';
@@ -215,7 +216,9 @@ const handleSort = (key) => {
     </Text>
   </Pressable>
       </SortModal>
-      {loading ? (
+      {selectedOption.key === dropdownOptions[2].key ? (
+        <RecentLogsList />
+      ) : loading ? (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color={Colors.blue7} />
           <Text style={styles.loadingText}>Loading transactions...</Text>
