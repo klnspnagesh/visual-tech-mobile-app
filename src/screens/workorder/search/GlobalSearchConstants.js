@@ -36,7 +36,7 @@ export const API_ID_FIELD = {
   work_orders: 'interface_number',
   customers: 'interface_number',
   equipment: 'interface_number',
-  contacts: 'contact_id',
+  contacts: 'interface_number',
 };
 
 // Search API's "Type" value for each section, used to build the request's

@@ -750,6 +750,7 @@ const GlobalSearch = ({navigation}) => {
   const hasResults = loading || searchResults;
   const hasHistory = searchHistory.length > 0;
   const hasRecentlyOpened = recentlyOpened.length > 0;
+  const isRecentSectionVisible = isRecentSearchOpen && (hasHistory || hasRecentlyOpened);
 
   const downloadSuccessMessage = useMemo(() => {
     const label = DOWNLOAD_SUCCESS_LABEL[pendingDownloadResult?.type] ?? 'item';
@@ -903,9 +904,8 @@ const GlobalSearch = ({navigation}) => {
   );
 
   const renderRecentOpenedCard = useCallback(
-    item => (
+    ({item}) => (
       <GlobalSearchResultItem
-        key={item._key}
         item={item}
         highlightQuery=""
         isInDb={getIsInDb(item)}
@@ -915,6 +915,29 @@ const GlobalSearch = ({navigation}) => {
       />
     ),
     [getIsInDb, downloadingKeys, handleItemPress, handleDownloadPress],
+  );
+
+  const renderRecentSearchHeader = useCallback(
+    () => (
+      <>
+        {hasHistory && (
+          <FlatList
+            data={recentData}
+            keyExtractor={(_item, index) => `recent-${index}`}
+            renderItem={renderRecentChip}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.recentChipRow}
+          />
+        )}
+        {hasRecentlyOpened && (
+          <Text style={[styles.recentOpenedTitle, styles.recentOpenedSection]}>
+            Recently Viewed
+          </Text>
+        )}
+      </>
+    ),
+    [hasHistory, recentData, renderRecentChip, hasRecentlyOpened],
   );
 
   const ListEmpty = useCallback(
@@ -956,7 +979,7 @@ const GlobalSearch = ({navigation}) => {
       </View>
 
       {(hasHistory || hasRecentlyOpened) && (
-        <View style={styles.recentSection}>
+        <View style={[styles.recentSection, isRecentSearchOpen && styles.recentSectionExpanded]}>
           <Pressable
             testID={global_search_test_ids.global_search_recent_toggle}
             accessible={true}
@@ -972,54 +995,47 @@ const GlobalSearch = ({navigation}) => {
             )}
           </Pressable>
           {isRecentSearchOpen && (
-            <>
-              {hasHistory && (
-                <FlatList
-                  data={recentData}
-                  keyExtractor={(_item, index) => `recent-${index}`}
-                  renderItem={renderRecentChip}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.recentChipRow}
-                />
-              )}
-              {hasRecentlyOpened && (
-                <View style={styles.recentOpenedSection}>
-                  <Text style={styles.recentOpenedTitle}>Recently Viewed</Text>
-                  {recentlyOpened.map(renderRecentOpenedCard)}
-                </View>
-              )}
-            </>
+            <FlatList
+              data={recentlyOpened}
+              keyExtractor={item => item._key}
+              renderItem={renderRecentOpenedCard}
+              ListHeaderComponent={renderRecentSearchHeader}
+              style={styles.recentScrollContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled
+            />
           )}
         </View>
       )}
 
-      {loading ? (
-        <Loader />
-      ) : searchResults ? (
-        <FlatList
-          data={flatData}
-          keyExtractor={item => item._key}
-          renderItem={renderItem}
-          ListEmptyComponent={ListEmpty}
-          style={styles.scrollView}
-          contentContainerStyle={styles.resultsContainer}
-          onEndReached={loadMoreResults}
-          onEndReachedThreshold={0.5}
-          onMomentumScrollBegin={() => {
-            hasScrolledRef.current = true;
-          }}
-          ListFooterComponent={
-            loadingMore ? (
-              <ActivityIndicator style={styles.loadMoreIndicator} size="small" color={Colors.blue7} />
-            ) : null
-          }
-        />
-      ) : isRecentSearchOpen && (hasHistory || hasRecentlyOpened) ? null : (
-        <View style={[styles.emptyIllustration, {paddingBottom: keyboardHeight}]}>
-          <SearchEmptyIcon width={260} height={260} />
-        </View>
-      )}
+      {!isRecentSectionVisible &&
+        (loading ? (
+          <Loader />
+        ) : searchResults ? (
+          <FlatList
+            data={flatData}
+            keyExtractor={item => item._key}
+            renderItem={renderItem}
+            ListEmptyComponent={ListEmpty}
+            style={styles.scrollView}
+            contentContainerStyle={styles.resultsContainer}
+            onEndReached={loadMoreResults}
+            onEndReachedThreshold={0.5}
+            onMomentumScrollBegin={() => {
+              hasScrolledRef.current = true;
+            }}
+            ListFooterComponent={
+              loadingMore ? (
+                <ActivityIndicator style={styles.loadMoreIndicator} size="small" color={Colors.blue7} />
+              ) : null
+            }
+          />
+        ) : (
+          <View style={[styles.emptyIllustration, {paddingBottom: keyboardHeight}]}>
+            <SearchEmptyIcon width={260} height={260} />
+          </View>
+        ))}
 
       <GlobalSearchFilterModal
         visible={showFilter}

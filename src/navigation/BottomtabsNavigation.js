@@ -34,6 +34,9 @@ import Strings from '../utils/Strings';
 import {
   increaseIconSize,
   FlexProps,
+  FontsFamily,
+  FontsValues,
+  LettersSpacing,
 } from '../utils/Values';
 import {getCurrentTimeWithOffset, getUserFromStorageAsync} from '../services/LocalStorage';
 import {SubNavigation} from './SubNavigation';
@@ -70,6 +73,7 @@ import { clearAllTableData, clearAsyncStorageExceptMode } from '../sqlDatabase/L
 import { LogoutNavigation } from './SubNavigation';
 import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import LogOutIcon from '../assets/Images/logout-white.svg';
 
 const Tab = createBottomTabNavigator();
 
@@ -90,6 +94,8 @@ const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
           btnStyle={styles.returnLoginButton}
           textStyle={styles.returnLoginButtonText}
           onClick={onReturnToLogin}
+          SvgIcon={LogOutIcon}
+          iconStyle={styles.returnLoginIcon}
         />
       </>
     ) : (
@@ -509,20 +515,29 @@ const styles = StyleSheet.create({
   noAccessText: {
     textAlign: 'center',
     color: Colors.grey12,
-    fontSize: 14,
+    fontSize: FontsValues.SMALL,
+    fontFamily:FontsFamily.SOFIAPROREGULAR,
     marginBottom: 20,
   },
   returnLoginButton: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: Colors.blue7,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 6,
     minWidth: 160,
+    gap: 8,
+  },
+  returnLoginIcon: {
+    transform: [{scaleX: -1}],
   },
   returnLoginButtonText: {
     color: Colors.white,
     fontSize: 14,
     fontWeight: '600',
+    letterSpacing: LettersSpacing.EMWIDER,
     textAlign: 'center',
   },
   clockInToast: {
