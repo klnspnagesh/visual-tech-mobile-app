@@ -5,14 +5,21 @@ import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from "../utils/constan
 export const GlobalSearchAsync = async inpObj => {
   try {
     const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/GlobalSearch/Erp?search=${inpObj.search}&pageNumber=${inpObj.pageNumber || 1}&pageSize=${inpObj?.pageSize || 10}`,
+      Environment.middleWareUrl + `/Maintenance/GlobalSearch`,
       {
-        method: APIMETHODS.GET,
+        method: APIMETHODS.POST,
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${getToken()}`,
         },
+        body: JSON.stringify({
+          SearchTerm: inpObj.SearchTerm,
+          SponsorId: inpObj.SponsorId ?? '',
+          PageNo: inpObj.PageNo || 1,
+          PageCount: inpObj?.PageCount || 5,
+          IsFromMobile: inpObj?.IsFromMobile || "1",
+        }),
       },
     );
 
@@ -20,8 +27,7 @@ export const GlobalSearchAsync = async inpObj => {
         return { success: false };
       }
     const resJson = await response?.json();
-
-   return resJson;
+    return resJson;
   } catch (error) {
     console.error('[GlobalSearch] Network or unexpected error:', error);
     return {
@@ -32,7 +38,6 @@ export const GlobalSearchAsync = async inpObj => {
 };
 
 export const saveSearchHistoryAsync = async historyArray => {
-  console.log('[SearchHistory] Saving history:', JSON.stringify(historyArray));
   try {
     const response = await fetch(
       `${Environment.middleWareUrl}/user/settings/add/update`,
@@ -47,7 +52,6 @@ export const saveSearchHistoryAsync = async historyArray => {
       },
     );
     const rawText = await response?.text();
-    console.log(rawText,'akshdkjash')
     if (!rawText || !rawText.trim()) return {success: response.ok};
     return JSON.parse(rawText);
   } catch (error) {
@@ -57,7 +61,6 @@ export const saveSearchHistoryAsync = async historyArray => {
 };
 
 export const processTechData = async inpObj => {
-  console.log('uhfugbeufgbchegbfc', JSON.stringify(inpObj));
   try {
     const response = await fetch(
       `${Environment.middleWareUrl}/CommonData/ProcessTechData`,
@@ -72,7 +75,6 @@ export const processTechData = async inpObj => {
       },
     );
     const rawText = await response?.text();
-    console.log(rawText,'akshdkjash')
     if (!rawText || !rawText.trim()) return {success: response.ok};
     return JSON.parse(rawText);
   } catch (error) {

@@ -52,6 +52,8 @@ import ViewToggle from '../../../components/molecules/ViewToggle';
 import EquipmentWoCard from './EquipmentWoCard';
 import WoTableView from '../../../components/molecules/WoTableView';
 
+const SEARCH_DEBOUNCE_DELAY = 1200;
+
 const parseAssignments = assignments => {
   try {
     const parsed =
@@ -76,6 +78,8 @@ const EquipmentWorkFlows = ({
   const {fontSize} = useFontSize();
   const abortApiCall = useRef(false)
   const hasScrolledRef = useRef(false)
+  const searchDebounceRef = useRef(null)
+  const preSearchStateRef = useRef(null)
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
@@ -167,6 +171,9 @@ const EquipmentWorkFlows = ({
 
   useEffect(() => {
     getWorkFlows();
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    };
   }, [route?.params?.equipmentId]);
 
   const setCompleteWoFun = useCallback(
@@ -213,7 +220,53 @@ const EquipmentWorkFlows = ({
     };
   }, [setCompleteWoFun]);
 
+  const searchOnlineWorkflows = useCallback(async text => {
+    try {
+      const res = await getWorkordersByEquipment({
+        value: specificEquipmentI?.interface_number,
+        searchTerm: text,
+      });
+      setworkflows(res?.data?.length > 0 ? res.data : []);
+      // A search hit returns its full match set in one shot — no pagination.
+      abortApiCall.current = true;
+    } catch (error) {
+      console.error('searchOnlineWorkflows error', error);
+    }
+  }, [specificEquipmentI]);
+
   const searchFilterFunction = text => {
+    setSearch(text);
+
+    if (isConnected) {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+      if (!text) {
+        // Backspaced back to empty — restore what was on screen before the
+        // search started instead of re-hitting the API.
+        if (preSearchStateRef.current) {
+          const {data, pageNo, abort} = preSearchStateRef.current;
+          setworkflows(data);
+          setCustListPageNo(pageNo);
+          abortApiCall.current = abort;
+          preSearchStateRef.current = null;
+        }
+        return;
+      }
+
+      if (!preSearchStateRef.current) {
+        preSearchStateRef.current = {
+          data: workflows,
+          pageNo: custListPageNo,
+          abort: abortApiCall.current,
+        };
+      }
+
+      searchDebounceRef.current = setTimeout(() => {
+        searchOnlineWorkflows(text);
+      }, SEARCH_DEBOUNCE_DELAY);
+      return;
+    }
+
     const lowercaseText = text.toLowerCase();
     const searchResults = text
       ? [...workflowsFilter].filter(
@@ -225,7 +278,6 @@ const EquipmentWorkFlows = ({
         )
       : workflowsFilter;
     setworkflows(searchResults);
-    setSearch(text);
   };
 
   // Look up assignment + WO id from the store via interface_number
@@ -384,10 +436,10 @@ const EquipmentWorkFlows = ({
       if(isConnected) {
           isFromRefresh && setRefreshing(true);
           try {
-            const data = await getWorkordersByEquipment({value:specificEquipmentI?.interface_number, pageNo: isFromRefresh ? 1 : custListPageNo})
-             if (data?.length > 0) {
+            const res = await getWorkordersByEquipment({value:specificEquipmentI?.interface_number, pageNo: isFromRefresh ? 1 : custListPageNo})
+             if (res?.data?.length > 0) {
                 setCustListPageNo(prev => prev + 1);
-                const dataList = isFromRefresh ? data : [...onlineCustomerWorkOrders, ...data]
+                const dataList = isFromRefresh ? res.data : [...workflows, ...res.data]
                 setworkflows(dataList)
               } else {
                 abortApiCall.current = true
