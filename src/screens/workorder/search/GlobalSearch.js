@@ -31,6 +31,8 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import GlobalSearchFilterModal from './GlobalSearchFilterModal';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import SearchEmptyIcon from '../../../assets/Images/SearchEmpty.svg';
+import CheckRing from '../../../assets/Images/CheckRing.svg';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
@@ -116,6 +118,7 @@ const GlobalSearch = ({navigation}) => {
   const [collapsedSections, setCollapsedSections] = useState(() => new Set());
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
   const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
+  const [infoModal, setInfoModal] = useState({visible: false, message: ''});
   // {type: 'customers'|'workOrders'|'equipment', navigate: () => void} — set once
   // a download finishes, and only acted on if the user confirms the modal.
   const [pendingDownloadResult, setPendingDownloadResult] = useState(null);
@@ -397,7 +400,7 @@ const GlobalSearch = ({navigation}) => {
         assignments = [];
       }
       if (!assignments.length) {
-        Alert.alert('', 'No assignment found for this work order.');
+        setInfoModal({visible: true, message: 'No assignment found for this work order.'});
         return;
       }
 
@@ -724,6 +727,10 @@ const GlobalSearch = ({navigation}) => {
     setPendingDownloadResult(null);
   }, []);
 
+  const handleCloseInfoModal = useCallback(() => {
+    setInfoModal({visible: false, message: ''});
+  }, []);
+
   const handleSubmitSearch = useCallback(() => {
     const term = search.trim();
     if (!term) return;
@@ -1037,30 +1044,49 @@ const GlobalSearch = ({navigation}) => {
           </View>
         ))}
 
-      <GlobalSearchFilterModal
-        visible={showFilter}
-        onClose={handleCloseFilter}
-        activeFilters={activeFilters}
-        onToggleFilter={handleToggleFilter}
-        fontSize={fontSize}
-        dropdownTop={dropdownTop}
-      />
+      {showFilter && (
+        <GlobalSearchFilterModal
+          visible={showFilter}
+          onClose={handleCloseFilter}
+          activeFilters={activeFilters}
+          onToggleFilter={handleToggleFilter}
+          fontSize={fontSize}
+          dropdownTop={dropdownTop}
+        />
+      )}
 
-      <ShowMessageModal
-        messageModalVisible={downloadSuccessModal}
-        showMessage={downloadSuccessMessage}
-        multipleActions
-        primaryResponseButton="Yes"
-        secondaryResponseButton="No"
-        handleMessageModal={handleDownloadSuccessConfirm}
-        closeModal={handleCloseDownloadModal}
-      />
+      {downloadSuccessModal && (
+        <ShowMessageModal
+          messageModalVisible={downloadSuccessModal}
+          showMessage={downloadSuccessMessage}
+          multipleActions
+          primaryResponseButton="Yes"
+          secondaryResponseButton="No"
+          primaryButtonIcon={CheckRing}
+          secondaryButtonIcon={CloseRoundIcon}
+          handleMessageModal={handleDownloadSuccessConfirm}
+          closeModal={handleCloseDownloadModal}
+        />
+      )}
 
-      <GlobalSearchContactModal
-        visible={contactModalVisible}
-        onClose={() => setContactModalVisible(false)}
-        contactData={contactModalData}
-      />
+      {infoModal.visible && (
+        <ShowMessageModal
+          messageModalVisible={infoModal.visible}
+          showMessage={infoModal.message}
+          primaryResponseButton="OK"
+          primaryButtonIcon={CheckRing}
+          handleMessageModal={handleCloseInfoModal}
+          closeModal={handleCloseInfoModal}
+        />
+      )}
+
+      {contactModalVisible && (
+        <GlobalSearchContactModal
+          visible={contactModalVisible}
+          onClose={() => setContactModalVisible(false)}
+          contactData={contactModalData}
+        />
+      )}
     </View>
   );
 };
