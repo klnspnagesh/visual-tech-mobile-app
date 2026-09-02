@@ -94,7 +94,7 @@ const EquipmentWoCard = ({item, fontSize, isFetching, onPress}) => {
         </View>
       </TouchableHighlight>
 
-      <WoAssignmentsRow assignments={item.assignments} />
+      <WoAssignmentsRow assignments={item?.assignments} />
     </View>
   );
 };

@@ -94,7 +94,7 @@ const CustWoCard = ({item, fontSize, isFetching, custName, onPress}) => {
         </View>
       </TouchableHighlight>
 
-      <WoAssignmentsRow assignments={item.assignments} />
+      <WoAssignmentsRow assignments={item?.assignments} />
     </View>
   );
 };

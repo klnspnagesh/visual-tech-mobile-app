@@ -1,11 +1,17 @@
 import React from 'react';
 import {View, Text, ScrollView, StyleSheet} from 'react-native';
 import {Avatar} from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import moment from 'moment';
 import Colors from '../utils/Colors';
 import {FontsFamily, FontsValues} from '../utils/Values';
+import {BACKEND_TO_UI, ICONS} from '../utils/constants';
 import ThumbIcon from '../assets/Images/thumb_up_outline.svg';
+
+const getAssignmentStatusIcon = assignment_status => {
+  const uiLabel = BACKEND_TO_UI[assignment_status?.toUpperCase?.()];
+  return uiLabel ? ICONS[uiLabel] : undefined;
+};
 
 const getTechnicianInitials = (name, code) => {
   const source = name || code || '';
@@ -30,14 +36,8 @@ const formatAssignmentTime = stime => {
   return moment({hour}).format('h:mm A');
 };
 
-// Horizontal row of per-technician assignment cards for a work order card.
-// Rendered as a sibling of the card's tappable area (never nested inside a
-// Pressable/TouchableHighlight) — a horizontal ScrollView nested inside a
-// tappable ancestor has to win the touch responder away from it on every
-// drag, which is unreliable. As a sibling, drags here never contend with
-// the card's own tap gesture.
+
 const WoAssignmentsRow = ({assignments}) => {
-  console.log(assignments,'assignmentsassignmentsassignments')
   if (!assignments?.length) return null;
   return (
     <ScrollView
@@ -45,7 +45,9 @@ const WoAssignmentsRow = ({assignments}) => {
       nestedScrollEnabled
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}>
-      {assignments.map((assignment, i) => (
+      {assignments?.map((assignment, i) => {
+        const statusIconName = getAssignmentStatusIcon(assignment?.assign_status ?? assignment?.status);
+        return (
         <View key={assignment?.assignment_id ?? i} style={styles.card}>
           <View style={styles.headerRow}>
             <Avatar.Text
@@ -57,7 +59,13 @@ const WoAssignmentsRow = ({assignments}) => {
             <Text style={styles.tech} numberOfLines={1}>
         {assignment?.technician_name ?? assignment?.technician_code ?? '-'}
             </Text>
-               <ThumbIcon width={24} height={24} />
+   {statusIconName && (
+  <Icon
+    name={statusIconName}
+    size={22}
+    color={Colors.gray2}
+  />
+)}
           </View>
           <View style={styles.detailRow}>
             <Text style={styles.detail} numberOfLines={1}>
@@ -82,16 +90,13 @@ const WoAssignmentsRow = ({assignments}) => {
             </Text>
           )}
         </View>
-      ))}
+        );
+      })}
     </ScrollView>
   );
 };
 
-// Memoized so a parent card re-rendering (e.g. toggling its own fetching
-// spinner) doesn't re-render this row too, as long as its `assignments`
-// prop is the same reference — which it is in all three callers, since
-// each builds its work order list through a useMemo/state array that only
-// produces a new `assignments` array when the underlying data actually changes.
+
 export default React.memo(WoAssignmentsRow);
 
 const styles = StyleSheet.create({

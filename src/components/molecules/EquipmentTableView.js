@@ -35,12 +35,19 @@ import {equipment_test_ids} from '../../utils/AutomationTestId';
 const TYPE_WIDTH = isTablet() ? 220 : scale(150);
 const MODEL_WIDTH = isTablet() ? 130 : scale(95);
 const SERIAL_WIDTH = isTablet() ? 130 : scale(95);
-const ACTIONS_WIDTH = isTablet() ? 80 : scale(65);
+const TAGS_WIDTH = isTablet() ? 240 : scale(170);
+const ACTIONS_WIDTH = isTablet() ? 100 : scale(80);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 36 : 32;
 const CELL_GAP = 20;
 const TABLE_WIDTH =
-  TYPE_WIDTH + MODEL_WIDTH + SERIAL_WIDTH + ACTIONS_WIDTH + CELL_GAP * 3 + 20;
+  TYPE_WIDTH +
+  MODEL_WIDTH +
+  SERIAL_WIDTH +
+  TAGS_WIDTH +
+  ACTIONS_WIDTH +
+  CELL_GAP * 4 +
+  20;
 
 const mapTagRow = raw => ({
   color: raw?.color,
@@ -104,7 +111,7 @@ const EquipmentTableView = ({
 }) => {
   const headerScrollRef = React.useRef(null);
   const contentScrollRef = React.useRef(null);
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const [viewportWidth, setViewportWidth] = useState(0);
   const contentWidth = Math.max(TABLE_WIDTH, viewportWidth);
 
@@ -212,6 +219,9 @@ const EquipmentTableView = ({
               style={[styles.headerCell, styles.centerText, styles.cellSpaced, {width: ACTIONS_WIDTH}]}>
               Info
             </Text>
+            <Text style={[styles.headerCell, styles.cellSpaced, {width: TAGS_WIDTH}]}>
+              Tags
+            </Text>
           </View>
         </ScrollView>
       </View>
@@ -289,35 +299,37 @@ const EquipmentTableView = ({
                           )}
                         </Pressable>
                       </View>
+                      <View style={[styles.tagsCellWrap, styles.cellSpaced, {width: TAGS_WIDTH}]}>
+                        <DynamicTagRow
+                          tags={tags}
+                          expanded={!!expandedTags[equipId]}
+                          setExpanded={val =>
+                            setExpandedTags(prev => ({...prev, [equipId]: val}))
+                          }
+                          iconStyle={Workorderstyles.iconHorizontal}
+                          onLongPressTag={tag => handleTagLongPress(item, tag)}
+                          leadingComponent={
+                            canCreateTag ? (
+                              <Pressable
+                                testID={equipment_test_ids.equipment_add_tag}
+                                accessible={true}
+                                accessibilityLabel={equipment_test_ids.equipment_add_tag}
+                                onPress={() => setColorModalItem(item)}>
+                                <View style={styles.addTagView}>
+                                  <Text style={styles.tagText(fontSize)}>Add Tag</Text>
+                                  <Icon
+                                    name={Strings.ADDPLUS}
+                                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                                    color={'black'}
+                                  />
+                                </View>
+                              </Pressable>
+                            ) : null
+                          }
+                          instanceId={String(equipId)}
+                        />
+                      </View>
                     </View>
-                    <DynamicTagRow
-                      tags={tags}
-                      expanded={!!expandedTags[equipId]}
-                      setExpanded={val =>
-                        setExpandedTags(prev => ({...prev, [equipId]: val}))
-                      }
-                      iconStyle={Workorderstyles.iconHorizontal}
-                      onLongPressTag={tag => handleTagLongPress(item, tag)}
-                      leadingComponent={
-                        canCreateTag ? (
-                          <Pressable
-                            testID={equipment_test_ids.equipment_add_tag}
-                            accessible={true}
-                            accessibilityLabel={equipment_test_ids.equipment_add_tag}
-                            onPress={() => setColorModalItem(item)}>
-                            <View style={styles.addTagView}>
-                              <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-                              <Icon
-                                name={Strings.ADDPLUS}
-                                size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                                color={'black'}
-                              />
-                            </View>
-                          </Pressable>
-                        ) : null
-                      }
-                      instanceId={String(equipId)}
-                    />
                     {attachments.length > 0 && (
                       <View style={styles.imagesRow}>
                         {attachments.map((attachment, attIndex) => {
@@ -512,6 +524,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginLeft: 4,
   }),
+  tagsCellWrap: {
+    justifyContent: 'center',
+  },
   actionsCellWrap: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -220,6 +220,7 @@ const CustSettings = ({route, navigation}) => {
           wo.*,
           a.assignment_id,
           a.technician_code,
+          a.status AS assignment_status,
           a.scheduled AS sdate,
           a.scheduled_time AS stime,
           t.name AS technician_name
@@ -236,7 +237,14 @@ const CustSettings = ({route, navigation}) => {
           let custWoData = [];
           for (let i = 0; i < results.rows.length; i++) {
             const row = results.rows.item(i);
-            const {assignment_id, technician_code, sdate, stime, technician_name} = row;
+            const {
+              assignment_id,
+              technician_code,
+              assignment_status,
+              sdate,
+              stime,
+              technician_name,
+            } = row;
             custWoData.push({
               ...row,
               isFromApi: false,
@@ -245,7 +253,7 @@ const CustSettings = ({route, navigation}) => {
               // just also wraps the same assignment into the array shape WoAssignmentsRow expects.
               assignments:
                 assignment_id != null
-                  ? [{assignment_id, technician_code, sdate, stime, technician_name}]
+                  ? [{assignment_id, technician_code, assignment_status, sdate, stime, technician_name}]
                   : [],
             });
           }

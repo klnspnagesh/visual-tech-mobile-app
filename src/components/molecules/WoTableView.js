@@ -12,6 +12,7 @@ import moment from 'moment';
 import Colors from '../../utils/Colors';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import {scale, isTablet} from '../../utils/Responsive';
+import {TERMINAL_ASSIGNMENT_STATUSES} from '../../utils/constants';
 
 const NAME_WIDTH = isTablet() ? 220 : scale(160);
 const CUSTOMER_WIDTH = isTablet() ? 180 : scale(140);
@@ -19,7 +20,8 @@ const ADDRESS_WIDTH = isTablet() ? 240 : scale(200);
 const NUMBER_WIDTH = isTablet() ? 130 : scale(100);
 const STATUS_WIDTH = isTablet() ? 110 : scale(90);
 const DATE_WIDTH = isTablet() ? 110 : scale(100);
-const TECH_WIDTH = isTablet() ? 200 : scale(150);
+const ACTIVE_TECH_WIDTH = isTablet() ? 180 : scale(140);
+const INACTIVE_TECH_WIDTH = isTablet() ? 180 : scale(140);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 56 : 60;
 const CELL_GAP = 12;
@@ -30,12 +32,19 @@ const TABLE_WIDTH =
   NUMBER_WIDTH +
   STATUS_WIDTH +
   DATE_WIDTH +
-  TECH_WIDTH +
-  CELL_GAP * 2 +
+  ACTIVE_TECH_WIDTH +
+  INACTIVE_TECH_WIDTH +
+  CELL_GAP * 3 +
   20;
 
-const getTechnicianNames = assignments =>
+const isInactiveAssignment = assignment => {
+  const status = (assignment?.assign_status ?? assignment?.status ?? '').toUpperCase();
+  return TERMINAL_ASSIGNMENT_STATUSES.includes(status);
+};
+
+const getTechnicianNames = (assignments, inactive) =>
   (assignments || [])
+    .filter(assignment => isInactiveAssignment(assignment) === inactive)
     .map(assignment => assignment?.technician_name || assignment?.technician_code)
     .filter(Boolean);
 
@@ -90,8 +99,8 @@ const WoTableView = ({
           scrollEnabled={false}
           showsHorizontalScrollIndicator={false}>
           <View style={[styles.headerRowInner, {width: TABLE_WIDTH, height: HEADER_HEIGHT}]}>
-                  <Text style={[styles.headerCell, styles.centerText, {width: NUMBER_WIDTH}]}>
-              #
+            <Text style={[styles.headerCell, styles.centerText, {width: NUMBER_WIDTH}]}>
+              Work Order 
             </Text>
             <Text style={[styles.headerCell, {width: NAME_WIDTH}]}>Name</Text>
             <Text style={[styles.headerCell, styles.cellSpaced, {width: CUSTOMER_WIDTH}]}>
@@ -107,7 +116,10 @@ const WoTableView = ({
             <Text style={[styles.headerCell, styles.centerText, {width: DATE_WIDTH}]}>
               Date
             </Text>
-            <Text style={[styles.headerCell, {width: TECH_WIDTH}]}>Technician</Text>
+            <Text style={[styles.headerCell, styles.cellSpaced, {width: ACTIVE_TECH_WIDTH}]}>
+              Active
+            </Text>
+            <Text style={[styles.headerCell, {width: INACTIVE_TECH_WIDTH}]}>Inactive</Text>
           </View>
         </ScrollView>
       </View>
@@ -137,7 +149,8 @@ const WoTableView = ({
                 const isFetching = fetchingKeys?.has?.(getItemId(item));
                 const isLast = index === data.length - 1;
                 const testID = getTestId?.(item);
-                const technicianNames = getTechnicianNames(item.assignments);
+                const activeTechnicianNames = getTechnicianNames(item?.assignments, false);
+                const inactiveTechnicianNames = getTechnicianNames(item?.assignments, true);
                 return (
                   <Pressable
                     key={getRowKey(item, index)}
@@ -188,9 +201,25 @@ const WoTableView = ({
                         ? moment(item.work_order_date || item.created_date).format('MM/DD/YY')
                         : '-'}
                     </Text>
-                    <View style={[styles.techCellWrap, {width: TECH_WIDTH}]}>
-                      {technicianNames.length > 0 ? (
-                        technicianNames.map((name, techIndex) => (
+                    <View
+                      style={[
+                        styles.techCellWrap,
+                        styles.cellSpaced,
+                        {width: ACTIVE_TECH_WIDTH},
+                      ]}>
+                      {activeTechnicianNames.length > 0 ? (
+                        activeTechnicianNames.map((name, techIndex) => (
+                          <View key={`${name}-${techIndex}`} style={styles.techChip}>
+                            <Text style={styles.techChipText}>{name}</Text>
+                          </View>
+                        ))
+                      ) : (
+                        <Text style={styles.cell}>-</Text>
+                      )}
+                    </View>
+                    <View style={[styles.techCellWrap, {width: INACTIVE_TECH_WIDTH}]}>
+                      {inactiveTechnicianNames.length > 0 ? (
+                        inactiveTechnicianNames.map((name, techIndex) => (
                           <View key={`${name}-${techIndex}`} style={styles.techChip}>
                             <Text style={styles.techChipText}>{name}</Text>
                           </View>
