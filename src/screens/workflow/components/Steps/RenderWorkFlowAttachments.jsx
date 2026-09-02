@@ -97,8 +97,11 @@ const RenderWorkFlowAttachments = ({route,
 
           // If store has attachments too, merge them (store might have newer ones)
           if (storeAttachments && storeAttachments.length > 0) {
-            const dbIds = new Set(filteredDb.map(a => a.id));
-            const toAdd = storeAttachments.filter(a => !dbIds.has(a.id));
+            // filteredDb rows (from getAttachmentsByReferenceIdAndType) only ever carry
+            // attachment_id, never id — dedupe on attachment_id on both sides so an
+            // already-synced store attachment isn't appended a second time.
+            const dbIds = new Set(filteredDb.map(a => a.attachment_id));
+            const toAdd = storeAttachments.filter(a => !dbIds.has(a.attachment_id ?? a.id));
             const merged = [...filteredDb, ...toAdd];
             updateStep(item.workorder_step_id, { attachment_list: merged });
           } else {

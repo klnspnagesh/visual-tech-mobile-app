@@ -37,7 +37,6 @@ import { getWorkflowStepsWithAttachments } from '../../sqlDatabase/LocalDbCompon
 import { getStepInstructionAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import { EventRegister } from 'react-native-event-listeners';
 import DeviceInfo from 'react-native-device-info';
 import {FlatList, Platform, StatusBar, StyleSheet, View} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
@@ -248,8 +247,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   };
 
   const startBackgroundTask = async (resList) => {
-    EventRegister.emit('LASTWORKORDER', true);
-
     try {
       // fire and forget
       (async () => {
@@ -343,7 +340,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
             } catch { }
           }
         } finally {
-          EventRegister.emit('LASTWORKORDER', false);
         }
       })();
     } catch { }

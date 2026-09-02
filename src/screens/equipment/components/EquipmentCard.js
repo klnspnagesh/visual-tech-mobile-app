@@ -52,7 +52,7 @@ import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import { DeleteAttachmnetById, getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { DeleteAttachmnetById, getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
@@ -307,46 +307,26 @@ const EquipmentCard = ({
       setIsInMemoryBoard(flag);
     }, [item]);
 
+  // Attachments are matched via attachment_link (reference_id + reference_type), not the
+  // attachment's own raw fields — a single attachment can carry several links (e.g. its
+  // true home is a workflow step, but it also fans out to this equipment), and filtering
+  // on the attachment's own column alone silently missed any attachment reached only
+  // through a link. getAttachmentsByReferenceIdAndType is the same shared, link-aware
+  // query every other attachment list screen uses (Library.js, WoListAttachments.js,
+  // RenderWorkFlowAttachments.jsx) — read-only, doesn't touch insert/delete/socket/store.
   const getWoEquipmentAttachments = async (item) => {
     try {
-      db.transaction(tx => {
-        // Query by attachment's own reference_type (since attachment_link doesn't exist for equipment)
-        tx.executeSql(
-          `SELECT * FROM attachment WHERE reference_id = ? AND reference_type = ?
-           AND file_type NOT LIKE 'signature%' ORDER BY created_date ASC`,
-          [MathTruncHandler(item?.equipment_id), notesTagsTypes.equipment],
-          async (_, results) => {
-            try {
-              if (results.rows.length > 0) {
-                const woEqptAttachments = await Promise.all(
-                  Array.from({ length: results.rows.length }).map(
-                    async (_, i) => {
-                      const row = results.rows.item(i);
-                      const isLocalPath = row.path_url && !row.path_url.startsWith('http');
-
-                      return {
-                        local_file_path: isLocalPath ? row.path_url : null,
-                        original_file_path: row.original_path_url,
-                        attachment_name: row.file_name,
-                        file_type: row.file_type,
-                        thumbnail_url: row.thumbnail_url || row.original_path_url || row.path_url,
-                        attachment_id: row.id,
-                        reference_type: row.reference_type,
-                        reference_id: row.reference_id,
-                      };
-                    },
-                  ),
-                );
-                setGalleryAttachments(woEqptAttachments);
-              } else {
-                setGalleryAttachments([]);
-              }
-            } catch (error) { }
-          },
-          (_, _error) => { },
-        );
-      });
-    } catch (error) { }
+      const attachments = await getAttachmentsByReferenceIdAndType(
+        MathTruncHandler(item?.equipment_id),
+        notesTagsTypes.equipment,
+      );
+      const woEqptAttachments = (attachments || []).filter(
+        a => a?.file_type?.toLowerCase?.() !== 'signature'
+      );
+      setGalleryAttachments(woEqptAttachments);
+    } catch (error) {
+      setGalleryAttachments([]);
+    }
   }
 
   const deleteAttachmentsEquipment = EquipmentId => {

@@ -15,6 +15,40 @@ import { unwrapDoubleEncodedSasUrl } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 
+// Mirrors the INSERT-side "update the workflow store" block below (SocketChangesFunction,
+// ~line 143) but for removal — a step attachment deleted on another device would otherwise
+// keep showing in an already-open workflow step gallery, since RenderWorkFlowAttachments.jsx
+// renders from this store slice rather than re-querying the DB on every event.
+const removeAttachmentFromWorkflowStore = (referenceType, referenceId, attachmentId) => {
+  console.log('TEMPDBG_WF_DEL called', { referenceType, referenceId, attachmentId });
+  if (referenceType !== notesTagsTypes.work_order_step || referenceId == null || attachmentId == null) {
+    console.log('TEMPDBG_WF_DEL skipped: type/id guard', { referenceType, expected: notesTagsTypes.work_order_step });
+    return;
+  }
+  const { stepsById, updateStep } = useWorkflowDataStore.getState();
+  const step = stepsById[referenceId];
+  if (!step) {
+    console.log('TEMPDBG_WF_DEL skipped: step not loaded in store', { referenceId, knownStepIds: Object.keys(stepsById || {}) });
+    return;
+  }
+  const currentAttachments = step.attachment_list || [];
+  console.log('TEMPDBG_WF_DEL current list', currentAttachments.map(a => ({ id: a.id, attachment_id: a.attachment_id })));
+  // DB-sourced entries in this list (from RenderWorkFlowAttachments.jsx's initial
+  // getAttachmentsByReferenceIdAndType merge) carry attachment_id as a string (SQLite
+  // rows come back that way), while this socket payload's id is a number — String()
+  // both sides so "12345" and 12345 still match, same normalization mergeAttachmentsById
+  // already relies on elsewhere for this exact DB-string-vs-socket-number mismatch.
+  const targetId = String(attachmentId);
+  const filtered = currentAttachments.filter(
+    att => String(att.id) !== targetId && String(att.attachment_id) !== targetId
+  );
+  console.log('TEMPDBG_WF_DEL result', { before: currentAttachments.length, after: filtered.length, targetId });
+  if (filtered.length !== currentAttachments.length) {
+    updateStep(referenceId, { attachment_list: filtered });
+    console.log('TEMPDBG_WF_DEL updateStep called', { referenceId });
+  }
+};
+
 // Manually insert attachment_link records (socketInsertBulkObjects doesn't handle UPDATE properly).
 // Shared by both wire shapes: a standalone `attachment_link` push, and the `attachment_link`
 // element that rides along inside a combined `[attachment, attachment_link]` array — a new
@@ -104,8 +138,19 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         // re-sending a stale/duplicate UPDATE for an already-deleted attachment after a
         // relogin, and upserting unconditionally would resurrect it. Only a genuine INSERT
         // should ever create a row; skip UPDATEs that have nothing to update.
-        if (data[0]?.operation === 'UPDATE' && !(await attachmentExistsById(attachment?.id))) {
-          continue;
+        if (data[0]?.operation === 'UPDATE') {
+          let exists = await attachmentExistsById(attachment?.id);
+          if (!exists) {
+            // Socket events are dispatched as unserialized fire-and-forget async callbacks
+            // (see UseSocketInit.js), so a genuine INSERT for this same id sent just before
+            // this UPDATE can still be mid-write when the check above runs. Give it a brief
+            // window to land before concluding this is truly a stale/deleted-attachment update.
+            await new Promise(resolve => setTimeout(resolve, 300));
+            exists = await attachmentExistsById(attachment?.id);
+          }
+          if (!exists) {
+            continue;
+          }
         }
 
         // Show instantly with the signed remote URLs, then cache locally in the background
@@ -240,6 +285,7 @@ export const SocketDataDeleteFunction = async (
               // Equipment/customer attachments aren't in the work order store anyway
               if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
                 useWorkOrderListStore.getState().removeAttachmentById(obj.id);
+                removeAttachmentFromWorkflowStore(obj?.reference_type, obj?.reference_id, obj.id);
               } else if (obj?.reference_type === notesTagsTypes.equipment) {
                 // Trigger real-time refresh in EquipmentLibrary when equipment attachment deleted
                 useEquipmentAttachmentStore.getState().triggerSync();
@@ -279,44 +325,56 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
       for (const obj of objects) {
         const attachId = obj?.id ?? obj?.attachment_id;
         if (attachId == null) continue;
-        await new Promise(resolve => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'DELETE FROM attachment WHERE id = ?',
-              [attachId],
-              (_, result) => {
-                if (result.rowsAffected > 0) {
-                  anyDeleted = true;
-                  if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
-                    useWorkOrderListStore.getState().removeAttachmentById(attachId);
-                  } else if (obj?.reference_type === notesTagsTypes.equipment) {
-                    useEquipmentAttachmentStore.getState().triggerSync();
+        // Wrapped like insertAttachmentLinkRecords — if db.transaction throws
+        // synchronously for this item, don't let it abort the rest of the array
+        // (remaining attachment ids, and the whole attachment_link branch below).
+        try {
+          await new Promise((resolve, reject) => {
+            db.transaction(tx => {
+              tx.executeSql(
+                'DELETE FROM attachment WHERE id = ?',
+                [attachId],
+                (_, result) => {
+                  if (result.rowsAffected > 0) {
+                    anyDeleted = true;
+                    if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
+                      useWorkOrderListStore.getState().removeAttachmentById(attachId);
+                      removeAttachmentFromWorkflowStore(obj?.reference_type, obj?.reference_id, attachId);
+                    } else if (obj?.reference_type === notesTagsTypes.equipment) {
+                      useEquipmentAttachmentStore.getState().triggerSync();
+                    }
                   }
-                }
-                resolve();
-              },
-              () => resolve(),
-            );
+                  resolve();
+                },
+                (_, error) => reject(error),
+              );
+            });
           });
-        });
+        } catch (err) {
+          // Error deleting this attachment — continue with the rest of the array.
+        }
       }
     } else if (tableName === 'attachment_link') {
       for (const obj of objects) {
         const linkId = obj?.attachment_link_id;
         if (linkId == null) continue;
-        await new Promise(resolve => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'DELETE FROM attachment_link WHERE attachment_link_id = ?',
-              [linkId],
-              (_, result) => {
-                if (result.rowsAffected > 0) anyDeleted = true;
-                resolve();
-              },
-              () => resolve(),
-            );
+        try {
+          await new Promise((resolve, reject) => {
+            db.transaction(tx => {
+              tx.executeSql(
+                'DELETE FROM attachment_link WHERE attachment_link_id = ?',
+                [linkId],
+                (_, result) => {
+                  if (result.rowsAffected > 0) anyDeleted = true;
+                  resolve();
+                },
+                (_, error) => reject(error),
+              );
+            });
           });
-        });
+        } catch (err) {
+          // Error deleting this attachment_link — continue with the rest of the array.
+        }
       }
     }
   }

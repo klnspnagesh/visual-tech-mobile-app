@@ -17,7 +17,6 @@ import {
   NativeModules,
   SafeAreaView
 } from "react-native";
-import NetInfo from '@react-native-community/netinfo';
 
 import PagerView from "react-native-pager-view";
 import RNFS from "react-native-fs";
@@ -71,15 +70,7 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   const ispdf = isPdf(item?.file_type);
   const fileType = getFileCategory(item?.file_type);
   const [imageLoadError, setImageLoadError] = React.useState(null);
-  const [isOnline, setIsOnline] = React.useState(true);
   const pageKey = item?.id ?? index;
-
-  React.useEffect(() => {
-    const unsubscribe = NetInfo.addEventListener(state => {
-      setIsOnline(state.isConnected && state.isInternetReachable);
-    });
-    return unsubscribe;
-  }, []);
 
   if (!uri) {
     const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
@@ -503,8 +494,14 @@ export const WoListImageScreen = memo((props) => {
     if (!activeAttachment) return;
 
     // ✅ STEP 1: Try API/store data first (no DB wait needed)
-    if (activeAttachment?.reference_type && activeAttachment?.reference_id) {
-      fetchReferenceDataFromDb(activeAttachment.reference_id, activeAttachment.reference_type);
+    // Prefer home_reference_type/home_reference_id — the attachment's true home —
+    // over reference_type/reference_id, which reflects only the link the current
+    // screen matched it through (e.g. a customer screen showing an attachment
+    // that actually belongs to equipment, linked to the customer separately).
+    const displayRefType = activeAttachment?.home_reference_type ?? activeAttachment?.reference_type;
+    const displayRefId = activeAttachment?.home_reference_id ?? activeAttachment?.reference_id;
+    if (displayRefType && displayRefId) {
+      fetchReferenceDataFromDb(displayRefId, displayRefType);
       return;
     }
 

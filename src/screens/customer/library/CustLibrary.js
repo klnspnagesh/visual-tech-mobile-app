@@ -8,12 +8,11 @@ import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
 import {notesTagsTypes, PDF, PDFCOMVIEW} from '../../../utils/constants';
-import db from '../../../sqlDatabase/SqliteMainDb';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
-import { getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentDetailsByFilenameForCustomer, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
@@ -101,68 +100,36 @@ const CustLibrary = ({ route, navigation }) => {
     } catch (err) { }
   }, [navigation]);
 
-  const getCustomerAttachments = React.useCallback(() => {
+  // Attachments are matched via attachment_link (reference_id + reference_type), not the
+  // attachment's own raw fields — a single attachment can carry several links (e.g. its
+  // true home is a work order, but it also fans out to this customer).
+  // getAttachmentsByReferenceIdAndType is the same shared, link-aware query every other
+  // attachment list screen uses (Library.js, WoListAttachments.js, EquipmentCard.js,
+  // EquipmentLibrary.js, RenderWorkFlowAttachments.jsx) — read-only, doesn't touch
+  // insert/delete/socket/store.
+  const getCustomerAttachments = React.useCallback(async () => {
     setLoading(true);
-    db.transaction(tx => {
-      // LEFT JOIN with the customer filter inside ON so al.* is NULL when no
-      // matching link exists. WHERE keeps:
-      //   1. Attachments found via attachment_link (work-order → customer)
-      //   2. Attachments uploaded directly to customer that may not have a link yet
-      tx.executeSql(
-        `SELECT
-           a.id, a.path_url, a.original_path_url,a.thumbnail_url, a.file_name, a.file_type,
-           COALESCE(al.reference_type, a.reference_type) AS reference_type,
-           COALESCE(al.reference_id,   a.reference_id)   AS reference_id,
-           a.created_date, a.work_order_id,
-           MAX(al.is_primary) AS is_primary
-         FROM attachment a
-         LEFT JOIN attachment_link al
-           ON (CAST(a.id AS INTEGER) = al.attachment_id OR CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT))
-           AND al.reference_id   = ?
-           AND al.reference_type = ?
-         WHERE (al.attachment_id IS NOT NULL
-            OR (a.reference_id = ? AND a.reference_type = ?))
-         AND a.file_type NOT LIKE 'signature%'
-         GROUP BY a.id
-         ORDER BY a.created_date ASC`,
-        [route?.params?.custItem, notesTagsTypes.customer,
-         route?.params?.custItem, notesTagsTypes.customer],
-        async (_, resultSet) => {
-          const custAttachments = [];
-
-          for (let i = 0; i < resultSet.rows.length; i++) {
-            const rowItem = resultSet.rows.item(i);
-            const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
-
-            // Use original_path_url from DB (contains SAS tokens fetched during login sync)
-            const attachment = {
-              attachment_name: rowItem?.file_name,
-              attachment_type: rowItem?.file_type,
-              file_type: rowItem?.file_type,
-              id: rowItem?.id,
-              reference_type: rowItem?.reference_type,
-              reference_id: rowItem?.reference_id,
-              local_file_path: isLocalPath ? rowItem?.path_url : null,
-              original_file_path: rowItem?.original_path_url || rowItem?.path_url,
-              thumbnail_url: rowItem?.thumbnail_url || rowItem?.original_path_url || rowItem?.path_url,
-              workorder_id: rowItem?.work_order_id,
-              created_date: rowItem?.created_date,
-            };
-
-            custAttachments.push(attachment);
-          }
-
-          setGalleryAttachments(custAttachments);
-          setLoading(false);
-        },
-        (_, _error) => {
-          setLoading(false);
-        },
+    try {
+      const attachments = await getAttachmentsByReferenceIdAndType(
+        route?.params?.custItem,
+        notesTagsTypes.customer,
       );
-    },
-    (_, error) => {
+      const custAttachments = (attachments || [])
+        .filter(a => a?.file_type?.toLowerCase?.() !== 'signature')
+        .map(a => ({
+          ...a,
+          // Downstream list/key/dedup code in this screen keys off `id`/`workorder_id`,
+          // not the `attachment_id`/`work_order_id` fields the shared query returns.
+          id: a.attachment_id,
+          attachment_type: a.file_type,
+          workorder_id: a.work_order_id,
+        }));
+      setGalleryAttachments(custAttachments);
+    } catch (_error) {
+      setGalleryAttachments([]);
+    } finally {
       setLoading(false);
-    });
+    }
   }, [
     route?.params?.custItem,
     route?.params?.wonum,
@@ -269,6 +236,35 @@ const CustLibrary = ({ route, navigation }) => {
           if (targetsThisCustomer) {
             getCustomerAttachments();
           }
+        }
+
+        // An attachment deleted on another device fires the same saveFlagForSocketRender
+        // signal INSERT does (SocketArrayDeleteFunction), but this handler only ever acted
+        // on INSERT — leaving a deleted attachment showing here until a manual remount.
+        const deletedAttachmentEntry = workOrderData.find(
+          entry => entry?.operation === 'DELETE' && entry?.tableName === 'attachment'
+        );
+        if (deletedAttachmentEntry) {
+          const deletedObjs = deletedAttachmentEntry?.objects ?? [];
+          const targetsThisCustomer = deletedObjs.some(
+            obj =>
+              String(obj?.reference_id) === String(route?.params?.custItem) &&
+              Number(obj?.reference_type) === Number(notesTagsTypes.customer)
+          );
+          if (targetsThisCustomer) {
+            getCustomerAttachments();
+          }
+        }
+
+        const deletedLinkEntry = workOrderData.find(
+          entry => entry?.operation === 'DELETE' && entry?.tableName === 'attachment_link'
+        );
+        if (deletedLinkEntry) {
+          // attachment_link delete payloads only carry attachment_link_id, not
+          // reference_id/reference_type (unlike the insert payload above), so we can't
+          // tell locally whether this link targeted this customer — refetch to stay
+          // correct rather than risk dropping a still-valid attachment via a wrong guess.
+          getCustomerAttachments();
         }
       }
     },

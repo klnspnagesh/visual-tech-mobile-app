@@ -91,6 +91,8 @@ export const getAttachmentByWoId = `
     a.file_type,
     ? AS reference_type,
     ? AS reference_id,
+    a.reference_type AS home_reference_type,
+    a.reference_id AS home_reference_id,
     a.created_date,
     a.work_order_id,
     MAX(al.is_primary) AS is_primary
@@ -103,7 +105,13 @@ export const getAttachmentByWoId = `
     )
   WHERE (
     (al.reference_id = ? AND al.reference_type = ?)
-    OR (a.reference_id = ? AND a.reference_type = ?)
+    -- Fallback only for the race where this attachment's own link row hasn't synced
+    -- yet (LEFT JOIN found none at all — al.attachment_link_id IS NULL). Without that
+    -- guard, an attachment with an unrelated secondary link (e.g. also linked to a
+    -- customer) would keep that unrelated link's row in the result even when it
+    -- doesn't match this query, letting MAX(al.is_primary) pick up its is_primary
+    -- value instead of the link this query actually cares about.
+    OR (a.reference_id = ? AND a.reference_type = ? AND al.attachment_link_id IS NULL)
   )
   GROUP BY a.id
   ORDER BY a.created_date ASC, a.id ASC
@@ -690,6 +698,12 @@ export const getAttachmentsByReferenceIdAndType = async (referenceId, referenceT
                     attachment_id: id,
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
+                    // The attachment's true home (independent of which link this screen
+                    // matched it through) — for display only, e.g. WoListImageScreen's
+                    // footer. Never use these for the delete-location gate; that must stay
+                    // on reference_type/reference_id above.
+                    home_reference_type: attachment.home_reference_type,
+                    home_reference_id: attachment.home_reference_id,
                     created_date: attachment.created_date,
                     thumbnail: attachment.thumbnail_url || original_path_url || path_url,
                     work_order_id: attachment.work_order_id,
@@ -747,7 +761,9 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
             a.created_date,
             a.work_order_id,
             ? AS reference_type,
-            ? AS reference_id
+            ? AS reference_id,
+            a.reference_type AS home_reference_type,
+            a.reference_id AS home_reference_id
           FROM attachment a
           LEFT JOIN attachment_link al ON a.id = al.attachment_id
           WHERE (al.reference_id = ? AND al.reference_type = ?)
@@ -792,6 +808,12 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                     attachment_id: id,
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
+                    // The attachment's true home (independent of which link this screen
+                    // matched it through) — for display only, e.g. WoListImageScreen's
+                    // footer. Never use these for the delete-location gate; that must stay
+                    // on reference_type/reference_id above.
+                    home_reference_type: attachment.home_reference_type,
+                    home_reference_id: attachment.home_reference_id,
                     created_date: attachment.created_date,
                     thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     work_order_id: attachment.work_order_id,
@@ -1217,7 +1239,6 @@ export const getAttachmentId = (
           AND file_name = ?`,
         [reference_type, reference_id, attachment_name],
         async (innertx, results) => {
-          console.log('[getAttachmentId] Query result:', { reference_type, reference_id, attachment_name, found: results?.rows?.length });
           resolve(results?.rows?.item(0));
         },
         error => {
@@ -1412,13 +1433,6 @@ export const getAttachmentReferenceTypeById = async (attachmentId, referenceType
                 [MathTruncStringHandler(attachmentId)],
                 (_, detailRows) => {
                   const dbAttach = detailRows?.item(0);
-                  console.log('[getAttachmentReferenceTypeById] Checking attachment:', {
-                    passedRefType: referenceType,
-                    passedRefId: referenceId,
-                    dbRefType: dbAttach?.reference_type,
-                    dbRefId: dbAttach?.reference_id,
-                    matches: dbAttach?.reference_type === referenceType && dbAttach?.reference_id === referenceId,
-                  });
                   const matches = dbAttach?.reference_type === referenceType && dbAttach?.reference_id === referenceId;
                   resolve(matches ? true : false); // If attachment matches reference, allow delete
                 },

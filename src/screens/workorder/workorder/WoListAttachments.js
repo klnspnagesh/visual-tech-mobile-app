@@ -218,6 +218,12 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
                 id: row.id,
                 reference_type: row.reference_type,
                 reference_id: row.reference_id,
+                // The attachment's true home (independent of which link this screen
+                // matched it through) — for display only, e.g. WoListImageScreen's
+                // footer. Never use these for the delete-location gate; that must stay
+                // on reference_type/reference_id above.
+                home_reference_type: row.home_reference_type,
+                home_reference_id: row.home_reference_id,
                 technician_id: row.technician_id,
                 file_path: row.thumbnail_url || row.path_url, // Show thumbnail first
                 path_url: row.path_url, // For SAS fetch in gallery (online)

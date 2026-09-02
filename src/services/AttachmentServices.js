@@ -152,9 +152,7 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
     }
 
     // FAST: Fetch from API only (5 seconds)
-    const apiStartTime = Date.now();
     const response = await getAllAttachmentsByTechId(sponsorId);
-    const apiDuration = Date.now() - apiStartTime;
 
     const resultArr = Array.isArray(response) ? response : [];
     const attachmentData = resultArr.find(t => t.tableName === 'attachment')?.objects ?? [];
@@ -195,14 +193,10 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
     // START DOWNLOADS IMMEDIATELY with API URLs (don't wait for DB/SAS)
     // This is the key to fast download start: queue before background sync
     if (enrichedAttachments.length > 0) {
-      const queueStartTime = Date.now();
-
       // Queue downloads with current API URLs (may not have SAS yet)
       queueAttachmentsForDownload(enrichedAttachments).catch((err) => {
         // Error queuing downloads
       });
-
-      const queueDuration = Date.now() - queueStartTime;
 
       // THEN do DB + SAS in background (non-blocking, doesn't delay downloads)
       _syncToDbAndQueueDownloadsInBackground(enrichedAttachments, linkData).catch((err) => {
@@ -224,13 +218,10 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
  * Note: attachmentData already enriched with reference_id by caller
  */
 const _syncToDbAndQueueDownloadsInBackground = async (attachmentData, linkData) => {
-  const syncStartTime = Date.now();
   try {
     if (linkData.length > 0) {
       // Batch insert attachment links (faster than sequential)
-      const linksStartTime = Date.now();
-      const linksInserted = await batchInsertAttachmentLinks(linkData);
-      const linksDuration = Date.now() - linksStartTime;
+      await batchInsertAttachmentLinks(linkData);
     }
 
     if (attachmentData.length > 0) {
@@ -238,15 +229,11 @@ const _syncToDbAndQueueDownloadsInBackground = async (attachmentData, linkData) 
       const enrichedAttachments = attachmentData;
 
       // Batch insert enriched attachments (faster than sequential)
-      const insertStartTime = Date.now();
-      const inserted = await batchInsertAttachments(enrichedAttachments);
-      const insertDuration = Date.now() - insertStartTime;
+      await batchInsertAttachments(enrichedAttachments);
 
       // NOTE: Downloads already queued with API URLs in main sync
       // SAS URL caching will happen silently in background
     }
-
-    const totalDuration = Date.now() - syncStartTime;
   } catch (error) {
     // Background sync error
   }
@@ -335,11 +322,16 @@ export const queueAttachmentsForDownload = async (attachments) => {
     // Track active downloads for timeout detection - MUST BE DEFINED BEFORE QUEUEING
     const activeDownloads = new Map(); // id -> { startTime, filename }
 
-    // Check existing tasks
+    // Snapshot already-running native download tasks so a repeat sync call (e.g. a second
+    // syncAllAttachmentsAfterLogin invocation while the first call's downloads are still in
+    // flight — syncInProgress only guards the ~5s API fetch, not this background queueing)
+    // doesn't create a second task for the same attachment id.
+    let existingTaskIds = new Set();
     try {
       const existingTasks = await RNBackgroundDownloader.getExistingDownloadTasks();
+      existingTaskIds = new Set((existingTasks || []).map(t => t.id));
     } catch (err) {
-      // Could not get existing tasks
+      // Could not get existing tasks — proceed without the dedup guard
     }
 
     // Batch queue: only queue 100 at a time to stay under JobScheduler limit (150 max)
@@ -362,7 +354,11 @@ export const queueAttachmentsForDownload = async (attachments) => {
           // Use initialUrl (will be updated with SAS token in background)
           const downloadId = `attach_${attachment.id}_${type}`;
 
-          const hasSasToken = initialUrl?.includes('?sv=') || initialUrl?.includes('&sv=');
+          if (existingTaskIds.has(downloadId)) {
+            // Already queued/downloading from an earlier (still in-flight) sync call — skip.
+            continue;
+          }
+
           const config = {
             id: downloadId,
             url: initialUrl,  // Initial URL, SAS token will be added in background
@@ -398,24 +394,12 @@ export const queueAttachmentsForDownload = async (attachments) => {
                 }
               })
               .error((error) => {
-                let errorMsg = 'Unknown error';
-                if (error?.message) {
-                  errorMsg = error.message;
-                } else if (typeof error === 'string') {
-                  errorMsg = error;
-                } else if (error) {
-                  try {
-                    errorMsg = JSON.stringify(error);
-                  } catch (e) {
-                    errorMsg = String(error);
-                  }
-                }
                 activeDownloads.delete(downloadId); // Remove from tracking
               });
 
             if (typeof chainResult?.start === 'function') {
               try {
-                const startResult = await chainResult.start();
+                await chainResult.start();
                 totalQueued++;
               } catch (startErr) {
                 totalQueued++;
@@ -444,7 +428,6 @@ export const queueAttachmentsForDownload = async (attachments) => {
         const tasksRemaining = await RNBackgroundDownloader.getExistingDownloadTasks();
         const remaining = tasksRemaining?.length || 0;
         const now = Date.now();
-        const activeCount = activeDownloads.size;
 
         // Detect if task count is stuck
         if (remaining === lastTaskCount) {
