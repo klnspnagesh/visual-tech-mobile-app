@@ -206,7 +206,6 @@ const EquipmentInfo = ({route, navigation}) => {
   }, []);
 
   const getAdditionalFieldsFun = useCallback(async () => {
-  if (!data?.equipment_type) return;
 
   try {
     const original_fields = [];
@@ -297,13 +296,11 @@ const EquipmentInfo = ({route, navigation}) => {
       setClaimsLoading(true);
       try {
         const namesRes = await getSponsorWarrantyErpNames();
-        console.log('getSponsorWarrantyErpNames res:', namesRes);
 
         const warrantyErpName = Array.isArray(namesRes) ? namesRes[0] : namesRes;
         if (!warrantyErpName) return;
 
         const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber, warrantyErpName);
-        console.log('getEquipmentClaims res:', claimsRes);
         const claimsArray = Array.isArray(claimsRes) ? claimsRes : claimsRes ? [claimsRes] : [];
         setClaimsData(claimsArray);
         setClaimsNotFound(claimsArray.length === 0);

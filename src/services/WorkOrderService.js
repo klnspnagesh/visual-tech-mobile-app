@@ -486,11 +486,14 @@ export const getWoCaliculations = async (interfacenumber,column_values) => {
 };
 
 
-export const searchWorkordersBasedCustomerApi = async ({custInterfaceId, pageNo=1, pageSize=10}) => {
+export const searchWorkordersBasedCustomerApi = async ({custInterfaceId, pageNo=1, pageSize=10, searchTerm}) => {
   try {
+    const query = searchTerm
+      ? `custNo=${custInterfaceId}&Search=${encodeURIComponent(searchTerm)}`
+      : `custNo=${custInterfaceId}&pageNumber=${pageNo}&pageSize=${pageSize}`;
     const response = await fetch(
       Environment.middleWareUrl +
-      `/CommonData/WorkOrder/List/Customer?custNo=${custInterfaceId}&pageNumber=${pageNo}&pageSize=${pageSize}`,
+      `/CommonData/WorkOrder/List/Customer?${query}`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -598,7 +601,6 @@ export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
     }
 
     const responseData = await response.json(); // Parse response data
-    console.log(responseData, "fglefg dfgb bfdbfg ds fgbdfg")
     // return
     if (!responseData?.data) throw new Error('workorder list async returned no data');
 

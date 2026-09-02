@@ -44,6 +44,8 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
 
+const SEARCH_DEBOUNCE_DELAY = 1200;
+
 const parseAssignments = assignments => {
   try {
     const parsed =
@@ -67,6 +69,8 @@ const CustSettings = ({route, navigation}) => {
   const [fetchingKeys, setFetchingKeys] = useState(() => new Set());
 
   const abortApiCall = useRef(false)
+  const searchDebounceRef = useRef(null)
+  const preSearchStateRef = useRef(null)
   const isConnected = useIsConnected();
   const {getFlagForSocketRender} = useWebSocket();
   const {saveFlagForTabRender} = useTabData();
@@ -74,7 +78,50 @@ const CustSettings = ({route, navigation}) => {
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
+  const searchOnlineWorkOrders = useCallback(async text => {
+    try {
+      const data = await searchWorkordersBasedCustomerApi({custInterfaceId, searchTerm: text});
+      setOnlineCustomerWorkOrders(data?.length > 0 ? data : []);
+      // A search hit returns its full match set in one shot — no pagination.
+      abortApiCall.current = true;
+    } catch (error) {
+      console.error('searchOnlineWorkOrders error', error);
+    }
+  }, [custInterfaceId]);
+
   const searchFilterFunction = text => {
+    setSearch(text);
+
+    if (isConnected) {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+      if (!text) {
+        // Backspaced back to empty — restore what was on screen before the
+        // search started instead of re-hitting the API.
+        if (preSearchStateRef.current) {
+          const {data, pageNo, abort} = preSearchStateRef.current;
+          setOnlineCustomerWorkOrders(data);
+          setCustListPageNo(pageNo);
+          abortApiCall.current = abort;
+          preSearchStateRef.current = null;
+        }
+        return;
+      }
+
+      if (!preSearchStateRef.current) {
+        preSearchStateRef.current = {
+          data: onlineCustomerWorkOrders,
+          pageNo: custListPageNo,
+          abort: abortApiCall.current,
+        };
+      }
+
+      searchDebounceRef.current = setTimeout(() => {
+        searchOnlineWorkOrders(text);
+      }, SEARCH_DEBOUNCE_DELAY);
+      return;
+    }
+
     const lowercaseText = text.toLowerCase();
     const searchResults = text
       ? [...woListforFilter].filter(
@@ -86,13 +133,15 @@ const CustSettings = ({route, navigation}) => {
         )
       : woListforFilter;
     setcustomerWorkOrders(searchResults);
-    setSearch(text);
   };
 
   useEffect(()=>{
     if(isConnected) {
       getCustomerInterfacenumber()
     }
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    };
   },[])
 
   const getCustomerInterfacenumber = () => {
