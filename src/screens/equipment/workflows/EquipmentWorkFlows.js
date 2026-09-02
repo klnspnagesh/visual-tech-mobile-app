@@ -53,6 +53,8 @@ import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrder
 import { getEquipmentDataOnSearch } from '../../../services/GlobalSearchServices';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
+import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
+import CheckRing from '../../../assets/Images/CheckRing.svg';
 
 const SEARCH_DEBOUNCE_DELAY = 1200;
 
@@ -90,6 +92,8 @@ const EquipmentWorkFlows = ({
   const [custListPageNo, setCustListPageNo] = useState(1);
   const [specificEquipmentI, setSpecificEquipment] = useState(null);
   const [fetchingKeys, setFetchingKeys] = useState(() => new Set());
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
 
 
   function fetchEquipmentDetails(equipId) {
@@ -289,7 +293,8 @@ const EquipmentWorkFlows = ({
   const onlineWorkOrderPress = async (item) => {
     const assignments = Array.isArray(item?.assignments) ? item.assignments : [];
     if (!assignments.length) {
-      Alert.alert('', 'No assignment found for this work order.');
+      setShowMessage('No assignment found for this work order.');
+      setMessageModalVisible(true);
       return;
     }
     setFetchingKeys(prev => new Set(prev).add(item.interface_number));
@@ -621,6 +626,19 @@ const EquipmentWorkFlows = ({
         statusBarTranslucent
         onRequestClose={() => {}}
       />
+      {messageModalVisible && (
+        <ShowMessageModal
+          handleMessageModal={() => {
+            setMessageModalVisible(false);
+            setShowMessage('');
+          }}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+          primaryButtonIcon={CheckRing}
+        />
+      )}
             </>
   );
 };
