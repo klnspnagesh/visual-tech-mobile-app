@@ -498,10 +498,8 @@ const EquipmentWorkFlows = ({
         </View>
       ) : (
         <>
-          {currentWorkOrders?.length > 0 && (
             <View style={{marginTop: 8}}>
               <View style={styles.toolsRow}>
-                {workflowsFilter?.length > 2 && (
                   <View style={styles.searchWrapper}>
                     <Search
                       onChangeText={text => searchFilterFunction(text)}
@@ -517,7 +515,6 @@ const EquipmentWorkFlows = ({
                       isIconVisible={true}
                     />
                   </View>
-                )}
                 <ViewToggle
                   viewMode={viewMode}
                   onChangeMode={setViewMode}
@@ -528,7 +525,6 @@ const EquipmentWorkFlows = ({
                 />
               </View>
             </View>
-          )}
 
           {viewMode === 'grid' ? (
             <WoTableView

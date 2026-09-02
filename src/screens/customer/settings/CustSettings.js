@@ -473,7 +473,6 @@ const CustSettings = ({route, navigation}) => {
         <WorkOrderSkeleton />
       ) : (
         <>
-          {currentWorkOrders?.length > 0 && (
             <View style={{marginTop: 8}}>
               <View style={styles.toolsRow}>
                 <View style={styles.searchWrapper}>
@@ -508,7 +507,6 @@ const CustSettings = ({route, navigation}) => {
                 />
               </View>
             </View>
-          )}
 
           {viewMode === 'grid' ? (
             <WoTableView
