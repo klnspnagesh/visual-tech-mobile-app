@@ -104,8 +104,9 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
           sono,
           workorderAttachments,
           setWorkorderAttachments,
+          assignmentId,
         );
-      } 
+      }
 
       resetFlagForSocketRender();
     }
@@ -273,6 +274,7 @@ async function handleWorkOrderOperation(
   sono,
   workorderAttachments,
   setWorkorderAttachments,
+  assignmentId,
 ) {
   const updateStep = useWorkflowDataStore.getState().updateStep;
   const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
@@ -371,13 +373,32 @@ async function handleWorkOrderOperation(
     const stepId = record1?.objects[0]?.work_order_workflow_step_id;
 
     const obj = record1?.objects?.[0];
-    updateStep(stepId, step => {
-      const parsed = normalizeChoiceResult(obj?.choice_result);
+    const parsed = normalizeChoiceResult(obj?.choice_result);
+    const nestedStepIds = parsed?.wostepsids ?? [];
 
+    const { stepsById: currentStepsById } = useWorkflowDataStore.getState();
+    const hasUnknownNestedStep = nestedStepIds.some(
+      id => !currentStepsById[id] && !currentStepsById[Number(id)],
+    );
+    const workflowId = obj?.work_order_workflow_id;
+
+    if (hasUnknownNestedStep && workflowId) {
+      try {
+        const refreshed = await fetchSingleNormalizedWorkflow(sono, workflowId, assignmentId);
+        if (refreshed?.stepsById && Object.keys(refreshed.stepsById).length > 0) {
+          useWorkflowDataStore.getState().mergeWorkflowSteps(workflowId, refreshed);
+        }
+      } catch (err) {
+        console.error('Error refreshing workflow steps for socket update:', err);
+      }
+    }
+
+    updateStep(stepId, step => {
       step.content_note = obj?.content_note ?? "";
       step.choice_result = parsed?.choice_result ?? null;
       step.automation_work_flow_ids = parsed?.work_order_workflow_ids ?? [];
       step.automation_workflows_name = parsed?.workflows_name ?? [];
+      step.wostepsids = nestedStepIds;
       step.step_complete = Number(obj?.step_complete ?? 0);
     });
 

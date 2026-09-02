@@ -118,7 +118,6 @@ export const fetchRolePermissionsAsync = async (userId) => {
     // means it answered and this role is granted nothing - every check false.
     if (!res.ok) return null;
     const json = await res.json();  
-    console.log('fetchRolePermissionsAsync json:', json);
     return json?.data ?? {};
   } catch {
     return null;

@@ -61,6 +61,7 @@ import {
   PAGE_SIZE,
   SEARCH_DEBOUNCE_DELAY,
   DOWNLOAD_SUCCESS_LABEL,
+  API_TYPE_FIELD,
 } from './GlobalSearchConstants';
 import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
 import GlobalSearchHeader from './GlobalSearchHeader';
@@ -83,8 +84,8 @@ const normalizeWorkOrderItem = (item, recordIndex) => {
   return {
     ...item,
     assignments: Array.isArray(assignments) ? assignments : [],
-    _type: 'workOrders',
-    _key: `workOrders${recordIndex}`,
+    _type: 'work_orders',
+    _key: `work_orders${recordIndex}`,
   };
 };
 
@@ -105,9 +106,14 @@ const GlobalSearch = ({navigation}) => {
   // "All" checkbox being fully checked are the same state — deselecting
   // down to an empty array then genuinely means "show nothing".
   const [activeFilters, setActiveFilters] = useState(() => SECTIONS.map(s => s.key));
+  const selectedSearchTypes = useMemo(
+    () => activeFilters.map(key => API_TYPE_FIELD[key]).join(','),
+    [activeFilters],
+  );
   const [dropdownTop, setDropdownTop] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [localIdSets, setLocalIdSets] = useState({});
+  const [collapsedSections, setCollapsedSections] = useState(() => new Set());
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
   const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
   // {type: 'customers'|'workOrders'|'equipment', navigate: () => void} — set once
@@ -190,6 +196,24 @@ const GlobalSearch = ({navigation}) => {
     [],
   );
 
+  const toggleSection = useCallback(sectionKey => {
+    setCollapsedSections(prev => {
+      const next = new Set(prev);
+      if (next.has(sectionKey)) {
+        next.delete(sectionKey);
+      } else {
+        next.add(sectionKey);
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleAllSections = useCallback(() => {
+    setCollapsedSections(prev =>
+      prev.size < SECTIONS.length ? new Set(SECTIONS.map(s => s.key)) : new Set(),
+    );
+  }, []);
+
   const handleToggleFilter = useCallback(value => {
     if (value === 'all') {
       setActiveFilters(prev =>
@@ -208,12 +232,19 @@ const GlobalSearch = ({navigation}) => {
       setPageNumber(1);
       setHasMore(true);
       setIsRecentSearchOpen(false);
+      setCollapsedSections(new Set());
       hasScrolledRef.current = false;
       try {
         const payload = {
-          search: text,
-          pageNumber: '1',
-          pageSize: String(PAGE_SIZE),
+          SearchTerm: text,
+          Type: selectedSearchTypes,
+          SponsorId: String(loggedInSponsor),
+          PageNo: '1',
+          PageCount: String(PAGE_SIZE),
+          TagTerm: '',
+          FromDate: '',
+          ToDate: '',
+          Dates: []
         };
         const res = await GlobalSearchAsync(payload);
         const data = res ?? null;
@@ -231,7 +262,7 @@ const GlobalSearch = ({navigation}) => {
       setLoading(false);
       Keyboard.dismiss();
     },
-    [checkLocalPresence],
+    [checkLocalPresence, loggedInSponsor, selectedSearchTypes],
   );
 
   const addToSearchHistory = useCallback(
@@ -268,6 +299,7 @@ const GlobalSearch = ({navigation}) => {
 
   const loadMoreResults = useCallback(async () => {
     const term = search.trim();
+    
     if (!hasScrolledRef.current) return;
     hasScrolledRef.current = false;
     if (loadingMoreRef.current || !hasMore || !searchResults || term.length < 3) return;
@@ -276,9 +308,11 @@ const GlobalSearch = ({navigation}) => {
     try {
       const nextPage = pageNumber + 1;
       const payload = {
-        search: term,
-        pageNumber: String(nextPage),
-        pageSize: String(PAGE_SIZE),
+        SearchTerm: term,
+        SponsorId: String(loggedInSponsor),
+        PageNo: String(nextPage),
+        PageCount: String(PAGE_SIZE),
+        IsFromMobile: "1"
       };
       const res = await GlobalSearchAsync(payload);
       const newData = res ?? {};
@@ -306,21 +340,21 @@ const GlobalSearch = ({navigation}) => {
       loadingMoreRef.current = false;
       setLoadingMore(false);
     }
-  }, [search, hasMore, searchResults, pageNumber, checkLocalPresence]);
+  }, [search, hasMore, searchResults, pageNumber, checkLocalPresence, loggedInSponsor, selectedSearchTypes]);
 
   const handleNavigate = useCallback(
     async item => {
-      if (item._type !== 'workOrders') return;
+      if (item._type !== 'work_orders') return;
       const workorderPreferences = useAuthStore.getState().preferences.work_order;
       const {assignment, woRow, assignmentRow} = await fetchLocalWorkOrderAndAssignment(
-        item.work_order_id,
+        item.interface_number,
         item.assignments,
       );
 
       const navWoData = await fetchDetails(
         woRow?.work_order_id ?? item.work_order_id,
         woRow?.customer_id ?? item.customer_id,
-        woRow?.interface_number ?? item.work_order_id,
+        woRow?.interface_number ?? item.interface_number,
         '',
         assignmentRow?.assignment_id ?? assignment?.assignment_id,
         null,
@@ -330,7 +364,7 @@ const GlobalSearch = ({navigation}) => {
 
       const navParams = {
         sono: woRow?.work_order_id ?? item.work_order_id,
-        interfacenumber: woRow?.interface_number ?? item.work_order_id,
+        interfacenumber: woRow?.interface_number ?? item.interface_number,
         custNo: navWoData?.Customer?.id || woRow?.customer_id || item.customer_id,
         customerName: navWoData?.Customer?.name || '',
         // customerDesc: navWoData?.description || item.description || '',
@@ -374,7 +408,7 @@ const GlobalSearch = ({navigation}) => {
             TechCode: assignment.technician_code,
             TechDate: 'Today',
             SponsorId: loggedInSponsor,
-            WorkOrderNo: item.work_order_id,
+            WorkOrderNo: item.interface_number,
             rowid: assignment.assignment_id,
             Operation: '2',
           });
@@ -382,7 +416,7 @@ const GlobalSearch = ({navigation}) => {
 
         const firstAssignment = assignments[0];
         const listAsyncdata = await getTechDataApi(
-          item.work_order_id,
+          item.interface_number,
           firstAssignment.technician_code,
           firstAssignment.sdate,
         );
@@ -399,7 +433,7 @@ const GlobalSearch = ({navigation}) => {
           ({tableName}) => tableName === 'assignment',
         )?.objects;
 
-        await processWoAttachmentApi(item.work_order_id).catch(error =>
+        await processWoAttachmentApi(item.interface_number).catch(error =>
           console.error('[GlobalSearch] processWoAttachmentApi error:', error),
         );
 
@@ -732,21 +766,25 @@ const GlobalSearch = ({navigation}) => {
       if (!activeFilters.includes(key)) continue;
 
       const rows =
-        key === 'workOrders'
+        key === 'work_orders'
           ? records.map((item, i) => normalizeWorkOrderItem(item, i))
           : records.map((item, i) => ({...item, _type: key, _key: `${key}${i}`}));
 
+      const isCollapsed = collapsedSections.has(key);
       results.push({
         _type: 'section_header',
         _key: `header-${key}`,
         _sectionKey: key,
         label,
         count: rows.length,
+        isCollapsed,
       });
-      results.push(...rows);
+      if (!isCollapsed) {
+        results.push(...rows);
+      }
     }
     return results;
-  }, [searchResults, activeFilters]);
+  }, [searchResults, activeFilters, collapsedSections]);
 
   const recentData = useMemo(
     () => [...searchHistory].reverse(),
@@ -769,7 +807,7 @@ const GlobalSearch = ({navigation}) => {
 
   const handleDownloadPress = useCallback(
     item => {
-      if (item._type === 'workOrders') {
+      if (item._type === 'work_orders') {
         onlineWorkOrderPress(item);
         return;
       }
@@ -796,7 +834,7 @@ const GlobalSearch = ({navigation}) => {
 
   const handleItemPress = useCallback(
     async item => {
-      if (item._type === 'workOrders') {
+      if (item._type === 'work_orders') {
         // Previously navigated straight from local data via handleNavigate
         // when isInDb was true. Now we always hit the API so the work
         // order data (and its loader) stays consistent.
@@ -839,7 +877,12 @@ const GlobalSearch = ({navigation}) => {
   const renderItem = useCallback(
     ({item}) => {
       if (item._type === 'section_header') {
-        return <GlobalSearchResultItem item={item} />;
+        return (
+          <GlobalSearchResultItem
+            item={item}
+            onToggleSection={() => toggleSection(item._sectionKey)}
+          />
+        );
       }
 
       const isInDb = getIsInDb(item);
@@ -856,7 +899,7 @@ const GlobalSearch = ({navigation}) => {
         />
       );
     },
-    [highlightQuery, getIsInDb, downloadingKeys, handleItemPress, handleDownloadPress],
+    [highlightQuery, getIsInDb, downloadingKeys, handleItemPress, handleDownloadPress, toggleSection],
   );
 
   const renderRecentOpenedCard = useCallback(
@@ -890,6 +933,7 @@ const GlobalSearch = ({navigation}) => {
         onFilterPress={handleFilterPress}
         isFilterActive={activeFilters.length < SECTIONS.length}
         onLayout={handleHeaderLayout}
+        onTitlePress={toggleAllSections}
       />
 
       <View style={hasResults || hasHistory ? styles.searchTop : styles.searchCenter}>
