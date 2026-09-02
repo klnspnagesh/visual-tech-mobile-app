@@ -818,6 +818,7 @@ export const TransactionTable_Values = {
 export const dropdownOptions = [
   {key: 'all_tables', value: 'All Tables'},
   {key: 'transactions_only', value: 'Transactions Only'},
+  {key: 'recent_logs', value: 'Recent Logs'},
 ];
 
 export const fontContext_values = {
