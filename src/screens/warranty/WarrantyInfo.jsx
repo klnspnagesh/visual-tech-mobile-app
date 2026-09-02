@@ -138,7 +138,6 @@ const WarrantyInfo = ({ route, navigation }) => {
         if (!cancelled) setClaimResult(job);
       })
       .catch(pollError => {
-        console.log('WarrantyInfo poll error:', pollError?.message, pollError?.lastJob);
         if (!cancelled && pollError?.lastJob) setClaimResult(pollError.lastJob);
       });
 

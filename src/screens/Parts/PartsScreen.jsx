@@ -197,7 +197,6 @@ const PartsScreen = ({ navigation, route }) => {
           item.manufacturer_description?.trim() !== '' &&
           (whsCodes == null || whsCodes.includes(item.WhsCode)),
       );
-      console.log('rawRes length:', rawRes.length, 'filteredArray length:', filteredArray.length);
 
       // check against raw API count, not filtered — filtering can reduce < 20 even when more pages exist
       if (rawRes.length < 500) {

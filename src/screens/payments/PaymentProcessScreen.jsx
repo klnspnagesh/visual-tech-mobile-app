@@ -96,9 +96,7 @@ const PaymentProcessScreen = ({ navigation, route }) => {
     setSaving(true);
     try {
       const payload = buildCollectPaymentPayload();
-      console.log('Collect Payment Payload:', payload);
     const res=   await postAdditionalChargeFields(payload);
-    console.log('Collect Payment Response:', res);
       navigation.pop(2);
     } finally {
       setSaving(false);
