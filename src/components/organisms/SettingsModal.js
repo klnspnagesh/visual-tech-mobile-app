@@ -214,7 +214,6 @@ handleIsFromPinManager(true)
   const handleSyncToThirdParty = async () => {
     try {
      const res = await getTechWoRefreshAync();
-     console.log(res,'Testttt')
     } catch (error) {
       console.error('Sync to GE failed:', error);
     }
@@ -236,7 +235,6 @@ handleIsFromPinManager(true)
     setActiveWoLoading(true);
     try {
       const res = await getUsersActiveWo();
-      console.log(res, 'resres')
       setActiveWo(res?.data || {});
     } catch (err) {
       console.error('fetchActiveWo error:', err);

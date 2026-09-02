@@ -337,7 +337,6 @@ if (!beforeLockTime) {
   useEffect(() => {
     const setupSocket = async () => {
       const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
-      console.log(token,'akljsdklgjksdlgjsag')
       if (token) {
         initializeSocket(token);
       }

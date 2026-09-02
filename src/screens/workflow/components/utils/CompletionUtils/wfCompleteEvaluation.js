@@ -157,10 +157,9 @@ export const checkWorkflowStatusBeforeStepAction = async ({
         onConfirmProceed, // Pass callback to modal
       });
       return false;
-    } 
-    // else if (!parentWorkflow?.is_child_workflow) {
-    //   handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
-    // }
+    } else if (!parentWorkflow?.is_child_workflow) {
+      handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
+    }
   }
   return true; // ALLOW: Action can proceed
 };

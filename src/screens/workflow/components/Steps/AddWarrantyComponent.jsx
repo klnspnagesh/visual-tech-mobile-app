@@ -24,6 +24,7 @@ import Colors from '../../../../utils/Colors';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { getEquipmentClaimsBySerialNumber } from '../../../../services/EquipmentServices';
 import { getSponsorWarrantyErpNames } from '../../../../services/WarrantyService';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const { fontSize } = useFontSize();
@@ -88,6 +89,8 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   const hasWarrantyClaim = claimsList.length > 0;
   // ─────────────────────────────────────────────────────────────────────────
 
+  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
+
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
   // ─────────────────────────────────────────────────────────────────────────
@@ -125,6 +128,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
+    if (!canViewWarrantyDetails) return;
     SubNavigation({
       to: CREATEWARRANTY,
       navigation,
@@ -137,7 +141,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         linkedEquipment,
       },
     });
-  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment]);
+  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarrantyDetails]);
 
   const handleOpenAttachPicker = useCallback(() => {
     const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];

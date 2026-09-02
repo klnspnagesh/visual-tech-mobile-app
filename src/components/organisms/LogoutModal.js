@@ -42,6 +42,7 @@ import DynamicButton from '../DynamicButton';
 import { clearLicenseCache, removeAllLicenseKeys } from '../../screens/login/pinStore';
 import { clockInOut } from '../../services/StatusChangeService';
 import { setPendingClockOut } from '../../store/TimesheetClockInStore';
+import { clearGlobalSearchState } from '../../store/GlobalSearchStore';
 import { settings_modal_test_ids } from '../../utils/AutomationTestId';
 
 
@@ -78,7 +79,8 @@ const LogoutModal = ({
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
       await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-//  await removeAllLicenseKeys();   
+      clearGlobalSearchState();
+//  await removeAllLicenseKeys();
 
     // clearLicenseCache();
       handlePinVerification(false);

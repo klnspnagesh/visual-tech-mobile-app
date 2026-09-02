@@ -33,6 +33,7 @@ import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../utils/constants';
 import { ADDEQUIPMENT, CREATE_WARRANTY, WARRANTYINFO } from '../../utils/constants';
+import { getRolePermission } from '../../utils/rolePermissions';
 import {
   CUSTOMER_FIELDS,
   WARRANTY_TYPES,
@@ -78,6 +79,13 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const { sono, assignmentId, warrantyName } = route?.params ?? {};
   // TEMP: forcing Global to preview its field set — revert to warrantyNameParam when done testing.
   // const warrantyName = WARRANTY_TYPES.GLOBAL;
+
+  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
+  const canSaveWarranty = getRolePermission('warranty.details.actions.save');
+  const canAddWarrantyCustomer = getRolePermission('warranty.details.customer.add');
+  const canAddWarrantyEquipment = getRolePermission('warranty.details.equipment.add');
+  const canRemoveWarrantyEquipment = getRolePermission('warranty.details.equipment.remove');
+  const canEditWarrantyInfo = getRolePermission('warranty.details.warrantyInfo.edit');
 
   const infoFields = React.useMemo(() => getInfoFields(warrantyName), [warrantyName]);
 
@@ -185,6 +193,12 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     }
   }, [sono, interfacenumber, workComment, billComment]);
 
+  useEffect(() => {
+    if (!canViewWarrantyDetails) {
+      navigation.goBack();
+    }
+  }, [canViewWarrantyDetails]);
+
   const handleChange = (key, value) => setFormValues(prev => ({ ...prev, [key]: value }));
 
   const handleEquipSelection = equipment => {
@@ -198,6 +212,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   };
 
   const handleRemoveEquipment = () => {
+    if (!canRemoveWarrantyEquipment) return;
     setSelectedEquipment(null);
     setFormValues(prev => ({
       ...prev,
@@ -208,6 +223,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   };
 
   const HandleAddEquipment = () => {
+    if (!canAddWarrantyEquipment) return;
     SubNavigation({
       to: ADDEQUIPMENT,
       navigation: navigation,
@@ -344,7 +360,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const navigatedToWarrantyInfoRef = useRef(false);
 
   const handlePostClaims = async () => {
-    if (submittingClaim) return;
+    if (submittingClaim || !canSaveWarranty) return;
 
     const missing = getMissingRequiredFields();
     if (missing.length > 0) {
@@ -370,6 +386,10 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       setSubmittingClaim(false);
     }
   };
+
+  if (!canViewWarrantyDetails) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>
@@ -398,8 +418,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           <SectionHeader
             Icon={PersonsIcon}
             title="Customer"
-            showAdd
+            showAdd={canAddWarrantyCustomer}
             onAddPress={() => {
+              if (!canAddWarrantyCustomer) return;
               navigation.navigate('AllCustomers', {
                 getUserFromStorage: customer => {
                   const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
@@ -466,7 +487,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           <SectionHeader
             Icon={EquipmentIcon}
             title="Equipment"
-            showAdd
+            showAdd={canAddWarrantyEquipment}
             onAddPress={HandleAddEquipment}
             expanded={equipmentExpanded}
             onToggle={() => setEquipmentExpanded(v => !v)}
@@ -492,9 +513,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                     </Text>
                   ) : null}
                 </View>
-                <Pressable style={styles.equipCardRemove} onPress={handleRemoveEquipment}>
-                  <Icon name="trash" size={22} color={Colors.black2} />
-                </Pressable>
+                {canRemoveWarrantyEquipment && (
+                  <Pressable style={styles.equipCardRemove} onPress={handleRemoveEquipment}>
+                    <Icon name="trash" size={22} color={Colors.black2} />
+                  </Pressable>
+                )}
               </View>
             ) : (
               <View style={styles.equipmentEmptyCard}>
@@ -535,11 +558,16 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 isLabelRequired
+                isDisabled={!canEditWarrantyInfo}
               />
             ) : field.type === 'date' ? (
               <Pressable
                 key={field.key}
-                onPress={() => { setActiveDateField(field.key); setDatePickerVisible(true); }}
+                onPress={() => {
+                  if (!canEditWarrantyInfo) return;
+                  setActiveDateField(field.key);
+                  setDatePickerVisible(true);
+                }}
               >
                 <CustomTextInputField
                   label={field.label}
@@ -562,6 +590,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                 value={formValues[field.key] ?? ''}
                 onChangeText={val => handleChange(field.key, val)}
                 multiline={false}
+                editable={canEditWarrantyInfo}
               />
             )
           )}
@@ -618,21 +647,23 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         </View>
       </KeyboardAwareScrollView>
 
-      <Animated.View style={[styles.footer, { transform: [{ translateX: footerSlide }] }]}>
-        <Pressable
-          onPress={handlePostClaims}
-          disabled={submittingClaim}
-          style={({ pressed }) => [
-            styles.postClaimsButton,
-            (pressed || submittingClaim) && styles.postClaimsButtonPressed,
-          ]}
-          testID={create_warranty_screen_test_ids.post_claims_button}
-          accessible={true}
-          accessibilityLabel={create_warranty_screen_test_ids.post_claims_button}
-        >
-          <Text style={styles.postClaimsButtonText}>POST/claims</Text>
-        </Pressable>
-      </Animated.View>
+      {canSaveWarranty && (
+        <Animated.View style={[styles.footer, { transform: [{ translateX: footerSlide }] }]}>
+          <Pressable
+            onPress={handlePostClaims}
+            disabled={submittingClaim}
+            style={({ pressed }) => [
+              styles.postClaimsButton,
+              (pressed || submittingClaim) && styles.postClaimsButtonPressed,
+            ]}
+            testID={create_warranty_screen_test_ids.post_claims_button}
+            accessible={true}
+            accessibilityLabel={create_warranty_screen_test_ids.post_claims_button}
+          >
+            <Text style={styles.postClaimsButtonText}>POST/claims</Text>
+          </Pressable>
+        </Animated.View>
+      )}
 
       <DateTimePickerModal
         isVisible={datePickerVisible}

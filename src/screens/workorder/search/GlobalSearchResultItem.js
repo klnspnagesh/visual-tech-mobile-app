@@ -13,13 +13,18 @@ import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
 // All data fetching, download, and navigation logic stays in GlobalSearch.js;
 // this component only decides what to display and forwards taps via props.
 const GlobalSearchResultItem = React.memo(
-  ({item, highlightQuery, isInDb, isDownloading, onPress, onDownloadPress}) => {
+  ({item, highlightQuery, isInDb, isDownloading, onPress, onDownloadPress, onToggleSection}) => {
     if (item._type === 'section_header') {
       return (
-        <View style={styles.sectionHeader}>
+        <Pressable
+          testID={global_search_test_ids.global_search_section_header(item._sectionKey)}
+          accessible={true}
+          accessibilityLabel={`${item.label} section, ${item.isCollapsed ? 'collapsed' : 'expanded'}`}
+          style={styles.sectionHeader}
+          onPress={onToggleSection}>
           <Text style={styles.sectionLabel}>{item.label}</Text>
           <Text style={styles.sectionCount}>{item.count} results</Text>
-        </View>
+        </Pressable>
       );
     }
 
@@ -27,12 +32,12 @@ const GlobalSearchResultItem = React.memo(
     const ItemIcon = section?.Icon;
     let title = '';
     const lines = [];
-    if (item._type === 'workOrders') {
+    if (item._type === 'work_orders') {
       title = item.name;
       if (item.description) lines.push(item.description);
       if (item.status) lines.push(`Status: ${item.status}`);
       if (item.address) lines.push(item.address);
-      if (item.work_order_id) lines.push(item.work_order_id);
+      if (item.interface_number) lines.push(item.interface_number);
     } else if (item._type === 'contacts') {
       title = `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
       if (item?.telephone || item?.telephone_2) {
@@ -92,7 +97,7 @@ const GlobalSearchResultItem = React.memo(
               local existence), but still show the same loading spinner in this
               slot while that's in flight, for visual consistency with the
               other result types. */}
-          {(item._type === 'contacts' || item._type === 'workOrders' ? isDownloading : !isInDb) &&
+          {(item._type === 'contacts' || item._type === 'work_orders' ? isDownloading : !isInDb) &&
             (isDownloading ? (
               <View style={styles.downloadBtn}>
                 <ActivityIndicator size="small" color={Colors.blue7} />
@@ -110,7 +115,7 @@ const GlobalSearchResultItem = React.memo(
             ))}
         </Pressable>
 
-        {item._type === 'workOrders' && <WoAssignmentsRow assignments={item.assignments} />}
+        {item._type === 'work_orders' && <WoAssignmentsRow assignments={item.assignments} />}
       </View>
     );
   },

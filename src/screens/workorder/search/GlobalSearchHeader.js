@@ -8,7 +8,7 @@ import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
 
 const GlobalSearchHeader = React.memo(
-  ({navigation, onFilterPress, isFilterActive, onLayout}) => {
+  ({navigation, onFilterPress, isFilterActive, onLayout, onTitlePress}) => {
     const {fontSize} = useFontSize();
     return (
       <View style={styles.headerWrapper} onLayout={onLayout}>
@@ -21,7 +21,14 @@ const GlobalSearchHeader = React.memo(
             style={styles.backButton}>
             <ArrowIcon width={26} height={26} />
           </Pressable>
-          <Text style={styles.headerTitle(fontSize)}>Global Search</Text>
+          <Pressable
+            testID={global_search_test_ids.global_search_header_title}
+            accessible={true}
+            accessibilityLabel={global_search_test_ids.global_search_header_title}
+            style={styles.headerTitleWrapper}
+            onPress={onTitlePress}>
+            <Text style={styles.headerTitle(fontSize)}>Global Search</Text>
+          </Pressable>
           <Pressable
             testID={global_search_test_ids.global_search_filter_button}
             accessible={true}

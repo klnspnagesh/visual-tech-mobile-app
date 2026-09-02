@@ -8,13 +8,16 @@ import {
   Platform,
   ScrollView,
   Keyboard,
+  TouchableWithoutFeedback,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues, increaseFontSize, increaseIconSize } from '../../utils/Values';
-import { notesTagsTypes } from '../../utils/constants';
+import { notesTagsTypes, Varaitions } from '../../utils/constants';
+import { HandleModeChange } from '../../utils/OrientationChange';
 import { useFontSize } from '../FontSizeContext';
 import CustomTextInputField from '../CustomTextInputField';
 import DynamicButton from '../DynamicButton';
@@ -40,6 +43,7 @@ const CreateAssignmentScheduleModal = ({
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const insets = useSafeAreaInsets();
 
   const [time, setTime] = useState(new Date());
   const [date, setDate] = useState(new Date());
@@ -49,6 +53,9 @@ const CreateAssignmentScheduleModal = ({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [ettcError, setEttcError] = useState('');
+  const [modalReady, setModalReady] = useState(false);
+
+  const orientation = HandleModeChange();
 
   useEffect(() => {
     if (visible) {
@@ -118,134 +125,145 @@ const CreateAssignmentScheduleModal = ({
 
   return (
     <Modal
+      key={orientation}
       visible={visible}
       transparent
       animationType="fade"
       supportedOrientations={['portrait', 'landscape']}
       onRequestClose={handleCancel}
+      statusBarTranslucent
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.overlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
+        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', paddingTop: insets.top }}
       >
-        <View style={styles.container}>
-          {/* ===== Header ===== */}
-          <View style={styles.header}>
-            <Text style={[styles.headerTitle, { fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize) }]}>
-              Create Scheduled Assignment
-            </Text>
-            <Pressable onPress={handleCancel} hitSlop={10}>
-              <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          </View>
+        <View style={styles.overlay}>
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View style={StyleSheet.absoluteFillObject} />
+          </TouchableWithoutFeedback>
 
-          <ScrollView
-            style={styles.scrollArea}
-            contentContainerStyle={styles.body}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Time */}
-            <Pressable onPress={() => setPickerMode('time')}>
-              <CustomTextInputField
-                label="Time"
-                value={moment(time).format('h:mm A')}
-                onChangeText={() => {}}
-                editable={false}
-                multiline={false}
-                rightIconRequire
-                LogoComponent={() => <TimeLogIcon width={20} height={20} />}
-              />
-            </Pressable>
+          <View style={styles.centerWrapper} onLayout={() => setModalReady(true)}>
+            {modalReady && (
+              <View style={styles.container(orientation, modalReady)}>
+                {/* ===== Header ===== */}
+                <View style={styles.header}>
+                  <Text style={[styles.headerTitle, { fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize) }]}>
+                    Create Scheduled Assignment
+                  </Text>
+                  <Pressable onPress={handleCancel} hitSlop={10}>
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                  </Pressable>
+                </View>
 
-            {/* Date */}
-            <Pressable onPress={() => setPickerMode('date')}>
-              <CustomTextInputField
-                label="Date"
-                required
-                value={moment(date).format('MM/DD/YYYY')}
-                onChangeText={() => {}}
-                editable={false}
-                multiline={false}
-                rightIconRequire
-                LogoComponent={() => <CalendarIcon width={20} height={20} />}
-              />
-            </Pressable>
+                <ScrollView
+                  style={styles.scrollArea}
+                  contentContainerStyle={styles.body}
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={false}
+                >
+                  {/* Time */}
+                  <Pressable onPress={() => setPickerMode('time')}>
+                    <CustomTextInputField
+                      label="Time"
+                      value={moment(time).format('h:mm A')}
+                      onChangeText={() => {}}
+                      editable={false}
+                      multiline={false}
+                      rightIconRequire
+                      LogoComponent={() => <TimeLogIcon width={20} height={20} />}
+                    />
+                  </Pressable>
 
-          {/* ETTC */}
-            {!!ettcError && <Text style={styles.errorText}>{ettcError}</Text>}
-            <CustomTextInputField
-              label="ETTC"
-              value={ettc}
-              onChangeText={handleEttcChange}
-              multiline={false}
-              keyboardType="numeric"
-              errorBorder={!!ettcError}
-            />
+                  {/* Date */}
+                  <Pressable onPress={() => setPickerMode('date')}>
+                    <CustomTextInputField
+                      label="Date"
+                      required
+                      value={moment(date).format('MM/DD/YYYY')}
+                      onChangeText={() => {}}
+                      editable={false}
+                      multiline={false}
+                      rightIconRequire
+                      LogoComponent={() => <CalendarIcon width={20} height={20} />}
+                    />
+                  </Pressable>
 
-            {/* Work Order — not editable */}
-            <CustomTextInputField
-              label="Work Order"
-              value={workOrderNo}
-              onChangeText={() => {}}
-              editable={false}
-              isDisabled
-              multiline={false}
-            />
+                  {/* ETTC */}
+                  {!!ettcError && <Text style={styles.errorText}>{ettcError}</Text>}
+                  <CustomTextInputField
+                    label="ETTC"
+                    value={ettc}
+                    onChangeText={handleEttcChange}
+                    multiline={false}
+                    keyboardType="numeric"
+                    errorBorder={!!ettcError}
+                  />
 
-            {/* Status — dropdown disabled for now, shown as read-only */}
-            <CustomTextInputField
-              label="Status"
-              required
-              value={status}
-              onChangeText={() => {}}
-              editable={false}
-              isDisabled
-              multiline={false}
-            />
+                  {/* Work Order — not editable */}
+                  <CustomTextInputField
+                    label="Work Order"
+                    value={workOrderNo}
+                    onChangeText={() => {}}
+                    editable={false}
+                    isDisabled
+                    multiline={false}
+                  />
 
-            {/* Schedule Type — dropdown disabled for now, shown as read-only */}
-            <CustomTextInputField
-              label="Schedule Type"
-              value={scheduleType}
-              onChangeText={() => {}}
-              editable={false}
-              isDisabled
-              multiline={false}
-            />
+                  {/* Status — dropdown disabled for now, shown as read-only */}
+                  <CustomTextInputField
+                    label="Status"
+                    required
+                    value={status}
+                    onChangeText={() => {}}
+                    editable={false}
+                    isDisabled
+                    multiline={false}
+                  />
 
-            {/* Technicians — dropdown disabled for now, shown as read-only */}
-            <CustomTextInputField
-              label="Technicians"
-              required
-              value={technician}
-              onChangeText={() => {}}
-              editable={false}
-              isDisabled
-              multiline={false}
-            />
+                  {/* Schedule Type — dropdown disabled for now, shown as read-only */}
+                  <CustomTextInputField
+                    label="Schedule Type"
+                    value={scheduleType}
+                    onChangeText={() => {}}
+                    editable={false}
+                    isDisabled
+                    multiline={false}
+                  />
 
-          </ScrollView>
+                  {/* Technicians — dropdown disabled for now, shown as read-only */}
+                  <CustomTextInputField
+                    label="Technicians"
+                    required
+                    value={technician}
+                    onChangeText={() => {}}
+                    editable={false}
+                    isDisabled
+                    multiline={false}
+                  />
+                </ScrollView>
 
-          {!!saveError && <Text style={styles.errorText}>{saveError}</Text>}
+                {!!saveError && <Text style={styles.errorText}>{saveError}</Text>}
 
-          {/* ===== Footer ===== */}
-          <View style={styles.footer}>
-            <DynamicButton
-              title="Cancel"
-              Icon={CloseSVGIcon}
-              btnSizeValue={iconSizeValue}
-              onPress={handleCancel}
-              disabled={saving}
-            />
-            <DynamicButton
-              title="Save"
-              Icon={SaveSVGIcon}
-              btnSizeValue={iconSizeValue}
-              onPress={handleSave}
-              loading={saving}
-              disabled={saving}
-            />
+                {/* ===== Footer ===== */}
+                <View style={styles.footer}>
+                  <DynamicButton
+                    title="Cancel"
+                    Icon={CloseSVGIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={handleCancel}
+                    disabled={saving}
+                  />
+                  <DynamicButton
+                    title="Save"
+                    Icon={SaveSVGIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={handleSave}
+                    loading={saving}
+                    disabled={saving}
+                  />
+                </View>
+              </View>
+            )}
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -266,14 +284,21 @@ export default React.memo(CreateAssignmentScheduleModal);
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 12,
   },
-  container: {
+  centerWrapper: {
+    flex: 1,
     width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  container: (orientation, modalReady) => ({
+    width: orientation === Varaitions.LANDSCAPE ? '60%' : '100%',
     maxWidth: 480,
+    alignSelf: 'center',
     backgroundColor: Colors.white,
     borderRadius: 12,
     paddingVertical: 16,
@@ -281,7 +306,8 @@ const styles = StyleSheet.create({
     maxHeight: '60%',
     overflow: 'hidden',
     elevation: 12,
-  },
+    opacity: modalReady ? 1 : 0,
+  }),
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
