@@ -22,6 +22,11 @@ import { updateWoColumnsBasedOnNoteDelete } from './DbWorkOrderoffline';
 import { DeleteAttachmnetById } from './DbAttachments';
 import { deleteVideoAttachmentById } from '../../services/AttachmentServices';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {
+  deleteWorkorderWorkflowBasedOnId,
+  deleteWorkorderWorkflowBasedOnIdTag,
+  deleteRecentViewOnWorkorderWFById,
+} from './DbWorkFlows';
 
 
 const deleteAttachmentsFromServer = async (attachmentRows, isConnected) => {
@@ -307,6 +312,28 @@ export async function fetchBasicWorkflowIds(id) {
   } catch (error) {
     throw new Error(`Transaction failed: ${error.message}`);
   }
+}
+
+export async function deleteWorkflowsMissingFromServer(sono, serverWorkflowIds) {
+  const serverIdSet = new Set((serverWorkflowIds || []).map(String));
+  const localRows = await fetchBasicWorkflowIds(sono);
+
+  const idsToDelete = localRows
+    .map(row => row.work_order_workflow_id)
+    .filter(id => Number.isFinite(Number(id)))
+    .filter(id => !serverIdSet.has(String(id)));
+
+  for (const id of idsToDelete) {
+
+    await deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step).catch(() => {});
+    await deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono).catch(() => {});
+    await deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id).catch(() => {});
+    await deleteWorkorderWorkflowBasedOnId(id, 0, sono).catch(() => {});
+    await deleteWorkorderWorkflowBasedOnIdTag(id).catch(() => {});
+    await deleteRecentViewOnWorkorderWFById(id).catch(() => {});
+  }
+
+  return idsToDelete;
 }
 
 // Returns { childWfId (string) → parentWfId (string) } built from step choice_result.work_order_workflow_ids.
