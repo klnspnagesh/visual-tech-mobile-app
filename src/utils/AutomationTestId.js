@@ -280,6 +280,10 @@ export const reusable_component_test_ids = {
   multi_select_dropdown_item: (label, id) => `multi_select_dropdown_item_${String(label).replace(/\s+/g, '_').toLowerCase()}_${id}`,
   multi_select_dropdown_cancel: (label) => `multi_select_dropdown_cancel_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
   multi_select_dropdown_save: (label) => `multi_select_dropdown_save_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
+  signature_pad_container: 'signature_pad_container',
+  signature_canvas: 'signature_canvas',
+  signature_pad_dashed_border: 'signature_pad_dashed_border',
+  signature_close_button: 'signature_close_button',
 }
  
 export const workflows_test_ids = {
