@@ -688,6 +688,7 @@ export const local_db_test_ids = {
   sort_modal_backdrop: 'sort_modal_backdrop',
   transaction_list_toggle: (id) => `transaction_list_toggle_${id}`,
   transaction_list_share: (id) => `transaction_list_share_${id}`,
+  recent_logs_list_toggle: (id) => `recent_logs_list_toggle_${id}`,
 };
 
 export const global_search_test_ids = {

@@ -372,7 +372,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
         Strings.FORMATTEDLOGINDATE,
       );
       const res = await getModifiedWoByDate(0, TechncianDate);
-      await insertOrReplaceBulkObjects(res);
+      await insertOrReplaceBulkObjects(res?.data);
       // await Promise.all(
       //   allWoAssignAndWoIds?.map(async (item) => {
 

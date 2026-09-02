@@ -31,6 +31,8 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import GlobalSearchFilterModal from './GlobalSearchFilterModal';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import SearchEmptyIcon from '../../../assets/Images/SearchEmpty.svg';
+import CheckRing from '../../../assets/Images/CheckRing.svg';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
@@ -116,6 +118,7 @@ const GlobalSearch = ({navigation}) => {
   const [collapsedSections, setCollapsedSections] = useState(() => new Set());
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
   const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
+  const [infoModal, setInfoModal] = useState({visible: false, message: ''});
   // {type: 'customers'|'workOrders'|'equipment', navigate: () => void} — set once
   // a download finishes, and only acted on if the user confirms the modal.
   const [pendingDownloadResult, setPendingDownloadResult] = useState(null);
@@ -397,7 +400,7 @@ const GlobalSearch = ({navigation}) => {
         assignments = [];
       }
       if (!assignments.length) {
-        Alert.alert('', 'No assignment found for this work order.');
+        setInfoModal({visible: true, message: 'No assignment found for this work order.'});
         return;
       }
 
@@ -724,6 +727,10 @@ const GlobalSearch = ({navigation}) => {
     setPendingDownloadResult(null);
   }, []);
 
+  const handleCloseInfoModal = useCallback(() => {
+    setInfoModal({visible: false, message: ''});
+  }, []);
+
   const handleSubmitSearch = useCallback(() => {
     const term = search.trim();
     if (!term) return;
@@ -750,6 +757,7 @@ const GlobalSearch = ({navigation}) => {
   const hasResults = loading || searchResults;
   const hasHistory = searchHistory.length > 0;
   const hasRecentlyOpened = recentlyOpened.length > 0;
+  const isRecentSectionVisible = isRecentSearchOpen && (hasHistory || hasRecentlyOpened);
 
   const downloadSuccessMessage = useMemo(() => {
     const label = DOWNLOAD_SUCCESS_LABEL[pendingDownloadResult?.type] ?? 'item';
@@ -903,9 +911,8 @@ const GlobalSearch = ({navigation}) => {
   );
 
   const renderRecentOpenedCard = useCallback(
-    item => (
+    ({item}) => (
       <GlobalSearchResultItem
-        key={item._key}
         item={item}
         highlightQuery=""
         isInDb={getIsInDb(item)}
@@ -915,6 +922,29 @@ const GlobalSearch = ({navigation}) => {
       />
     ),
     [getIsInDb, downloadingKeys, handleItemPress, handleDownloadPress],
+  );
+
+  const renderRecentSearchHeader = useCallback(
+    () => (
+      <>
+        {hasHistory && (
+          <FlatList
+            data={recentData}
+            keyExtractor={(_item, index) => `recent-${index}`}
+            renderItem={renderRecentChip}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.recentChipRow}
+          />
+        )}
+        {hasRecentlyOpened && (
+          <Text style={[styles.recentOpenedTitle, styles.recentOpenedSection]}>
+            Recently Viewed
+          </Text>
+        )}
+      </>
+    ),
+    [hasHistory, recentData, renderRecentChip, hasRecentlyOpened],
   );
 
   const ListEmpty = useCallback(
@@ -956,7 +986,7 @@ const GlobalSearch = ({navigation}) => {
       </View>
 
       {(hasHistory || hasRecentlyOpened) && (
-        <View style={styles.recentSection}>
+        <View style={[styles.recentSection, isRecentSearchOpen && styles.recentSectionExpanded]}>
           <Pressable
             testID={global_search_test_ids.global_search_recent_toggle}
             accessible={true}
@@ -972,79 +1002,91 @@ const GlobalSearch = ({navigation}) => {
             )}
           </Pressable>
           {isRecentSearchOpen && (
-            <>
-              {hasHistory && (
-                <FlatList
-                  data={recentData}
-                  keyExtractor={(_item, index) => `recent-${index}`}
-                  renderItem={renderRecentChip}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.recentChipRow}
-                />
-              )}
-              {hasRecentlyOpened && (
-                <View style={styles.recentOpenedSection}>
-                  <Text style={styles.recentOpenedTitle}>Recently Viewed</Text>
-                  {recentlyOpened.map(renderRecentOpenedCard)}
-                </View>
-              )}
-            </>
+            <FlatList
+              data={recentlyOpened}
+              keyExtractor={item => item._key}
+              renderItem={renderRecentOpenedCard}
+              ListHeaderComponent={renderRecentSearchHeader}
+              style={styles.recentScrollContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled
+            />
           )}
         </View>
       )}
 
-      {loading ? (
-        <Loader />
-      ) : searchResults ? (
-        <FlatList
-          data={flatData}
-          keyExtractor={item => item._key}
-          renderItem={renderItem}
-          ListEmptyComponent={ListEmpty}
-          style={styles.scrollView}
-          contentContainerStyle={styles.resultsContainer}
-          onEndReached={loadMoreResults}
-          onEndReachedThreshold={0.5}
-          onMomentumScrollBegin={() => {
-            hasScrolledRef.current = true;
-          }}
-          ListFooterComponent={
-            loadingMore ? (
-              <ActivityIndicator style={styles.loadMoreIndicator} size="small" color={Colors.blue7} />
-            ) : null
-          }
+      {!isRecentSectionVisible &&
+        (loading ? (
+          <Loader />
+        ) : searchResults ? (
+          <FlatList
+            data={flatData}
+            keyExtractor={item => item._key}
+            renderItem={renderItem}
+            ListEmptyComponent={ListEmpty}
+            style={styles.scrollView}
+            contentContainerStyle={styles.resultsContainer}
+            onEndReached={loadMoreResults}
+            onEndReachedThreshold={0.5}
+            onMomentumScrollBegin={() => {
+              hasScrolledRef.current = true;
+            }}
+            ListFooterComponent={
+              loadingMore ? (
+                <ActivityIndicator style={styles.loadMoreIndicator} size="small" color={Colors.blue7} />
+              ) : null
+            }
+          />
+        ) : (
+          <View style={[styles.emptyIllustration, {paddingBottom: keyboardHeight}]}>
+            <SearchEmptyIcon width={260} height={260} />
+          </View>
+        ))}
+
+      {showFilter && (
+        <GlobalSearchFilterModal
+          visible={showFilter}
+          onClose={handleCloseFilter}
+          activeFilters={activeFilters}
+          onToggleFilter={handleToggleFilter}
+          fontSize={fontSize}
+          dropdownTop={dropdownTop}
         />
-      ) : isRecentSearchOpen && (hasHistory || hasRecentlyOpened) ? null : (
-        <View style={[styles.emptyIllustration, {paddingBottom: keyboardHeight}]}>
-          <SearchEmptyIcon width={260} height={260} />
-        </View>
       )}
 
-      <GlobalSearchFilterModal
-        visible={showFilter}
-        onClose={handleCloseFilter}
-        activeFilters={activeFilters}
-        onToggleFilter={handleToggleFilter}
-        fontSize={fontSize}
-        dropdownTop={dropdownTop}
-      />
+      {downloadSuccessModal && (
+        <ShowMessageModal
+          messageModalVisible={downloadSuccessModal}
+          showMessage={downloadSuccessMessage}
+          multipleActions
+          primaryResponseButton="Yes"
+          secondaryResponseButton="No"
+          primaryButtonIcon={CheckRing}
+          secondaryButtonIcon={CloseRoundIcon}
+          handleMessageModal={handleDownloadSuccessConfirm}
+          closeModal={handleCloseDownloadModal}
+        />
+      )}
 
-      <ShowMessageModal
-        messageModalVisible={downloadSuccessModal}
-        showMessage={downloadSuccessMessage}
-        multipleActions
-        primaryResponseButton="Yes"
-        secondaryResponseButton="No"
-        handleMessageModal={handleDownloadSuccessConfirm}
-        closeModal={handleCloseDownloadModal}
-      />
+      {infoModal.visible && (
+        <ShowMessageModal
+          messageModalVisible={infoModal.visible}
+          showMessage={infoModal.message}
+          primaryResponseButton="OK"
+          primaryButtonIcon={CheckRing}
+          handleMessageModal={handleCloseInfoModal}
+          closeModal={handleCloseInfoModal}
+        />
+      )}
 
-      <GlobalSearchContactModal
-        visible={contactModalVisible}
-        onClose={() => setContactModalVisible(false)}
-        contactData={contactModalData}
-      />
+      {contactModalVisible && (
+        <GlobalSearchContactModal
+          visible={contactModalVisible}
+          onClose={() => setContactModalVisible(false)}
+          contactData={contactModalData}
+        />
+      )}
     </View>
   );
 };

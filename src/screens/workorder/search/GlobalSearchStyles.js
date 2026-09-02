@@ -73,6 +73,12 @@ export const GlobalSearchStyles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: Colors.gray5,
   },
+  recentSectionExpanded: {
+    flex: 1,
+  },
+  recentScrollContent: {
+    flex: 1,
+  },
   recentHeaderRow: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
