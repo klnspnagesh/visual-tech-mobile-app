@@ -124,8 +124,26 @@ const Library = ({ route, navigation }) => {
       // live socket pushes) — merge it on top instead of trusting it alone, otherwise
       // a store that only has 1 recent attachment would hide the other 3 from DB.
       const workOrderAttachments = await getWorkOrderAttachments(woId);
-      const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
-      setWorkorderAttachments(mergeAttachmentsById(workOrderAttachments, storeAttachments));
+      let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+
+      // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
+      // to handle any stale store data that might still have wrong reference_type
+      storeAttachments = storeAttachments.filter(att =>
+        att.reference_type === notesTagsTypes.work_order ||
+        att.reference_type === notesTagsTypes.work_order_step
+      );
+
+      const merged = mergeAttachmentsById(workOrderAttachments, storeAttachments);
+
+      // Deduplicate at source (fixes iOS race condition where same data flows twice)
+      const deduped = Array.from(
+        new Map((merged || []).map(item => [
+          String(item?.id ?? item?.attachment_id),
+          item
+        ])).values()
+      );
+
+      setWorkorderAttachments(deduped);
       setHasLoaded(true);
     } catch (err) {
       console.error('[Library] Error fetching attachments:', err);
@@ -160,9 +178,26 @@ const Library = ({ route, navigation }) => {
 
     (async () => {
       const dbAttachments = await getWorkOrderAttachments(woId);
-      const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+      let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+
+      // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
+      // to handle any stale store data that might still have wrong reference_type
+      storeAttachments = storeAttachments.filter(att =>
+        att.reference_type === notesTagsTypes.work_order ||
+        att.reference_type === notesTagsTypes.work_order_step
+      );
+
       const merged = mergeAttachmentsById(dbAttachments, storeAttachments);
-      setWorkorderAttachments(merged);
+
+      // Deduplicate at source (fixes iOS race condition)
+      const deduped = Array.from(
+        new Map((merged || []).map(item => [
+          String(item?.id ?? item?.attachment_id),
+          item
+        ])).values()
+      );
+
+      setWorkorderAttachments(deduped);
     })();
   }, [attachmentsById, route?.params?.sono, hasLoaded]);
 
@@ -203,11 +238,29 @@ const Library = ({ route, navigation }) => {
   const mediaAttachments = useMemo(() => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
     const filtered = filterAttachmentsByType(validAttachments, "media");
-    return filtered.filter(item => item?.file_type?.toLowerCase() !== 'signature');
+    const noSignatures = filtered.filter(item => item?.file_type?.toLowerCase() !== 'signature');
+
+    // Deduplicate by id to ensure no duplicates in display (iOS-specific race condition fix)
+    const deduped = Array.from(
+      new Map(noSignatures.map(item => [
+        String(item?.id ?? item?.attachment_id),
+        item
+      ])).values()
+    );
+    return deduped;
   }, [workorderAttachments]);
   const documentAttachments = useMemo(() => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
-    return filterAttachmentsByType(validAttachments, "document");
+    const filtered = filterAttachmentsByType(validAttachments, "document");
+
+    // Deduplicate by id to ensure no duplicates in display (iOS-specific race condition fix)
+    const deduped = Array.from(
+      new Map(filtered.map(item => [
+        String(item?.id ?? item?.attachment_id),
+        item
+      ])).values()
+    );
+    return deduped;
   }, [workorderAttachments]);
  
   const handleImageIndex = useCallback(activeIndex => {

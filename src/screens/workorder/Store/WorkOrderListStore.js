@@ -519,13 +519,15 @@ export const useWorkOrderListStore = create(
 
     /**
      * Get attachments for a specific work order
+     * Only return attachments where reference_type is work_order (100) or work_order_step (102)
+     * to avoid equipment/customer/etc attachments that happen to have a work_order_id field.
      */
     getAttachmentsForWorkOrder: (workOrderId) => {
       const allAttachments = Object.values(useWorkOrderListStore.getState().attachmentsById);
       const filtered = allAttachments.filter(att =>
         att && (
           (att.reference_type === 100 && Number(att.reference_id) === Number(workOrderId)) ||
-          (att.work_order_id && Number(att.work_order_id) === Number(workOrderId))
+          (att.reference_type === 102 && Number(att.reference_id) === Number(workOrderId))
         )
       );
       return filtered;

@@ -55,6 +55,19 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
       
 
   const hadAttachmentsFromParams = React.useRef(false);
+  // Tracks whether DB or store has EVER reported real attachments for this work
+  // order. attachmentList (props, from the parent list item's embedded snapshot)
+  // is a static bootstrap value meant only to cover the window before DB/store
+  // have anything yet — once real data has been seen, DB+store both going back to
+  // 0 means everything was genuinely deleted, not "not loaded yet." Without this
+  // guard, PRIORITY 3 kept resurrecting a deleted attachment from that stale prop
+  // snapshot forever, since nothing ever invalidates it after a delete.
+  const hadRealAttachmentsOnce = React.useRef(false);
+  const trackedWorkOrderId = React.useRef(storedWoId || Number(woId));
+  if (trackedWorkOrderId.current !== (storedWoId || Number(woId))) {
+    trackedWorkOrderId.current = storedWoId || Number(woId);
+    hadRealAttachmentsOnce.current = false;
+  }
 
   const attachDeleteFlag = useWorkOrderListStore(
     state => state.woStatRenderFlagsById[storedWoId || Number(woId)]?.attachment
@@ -78,30 +91,57 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
     // the full DB history. Trusting it alone (PRIORITY 1 used to return early here)
     // drops every attachment the store hasn't seen yet. Merge it onto the DB/props
     // base instead.
-    const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(workOrderId) || [];
+    let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(workOrderId) || [];
+
+    // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
+    // to handle any stale store data that might still have wrong reference_type
+    storeAttachments = storeAttachments.filter(att =>
+      att.reference_type === notesTagsTypes.work_order ||
+      att.reference_type === notesTagsTypes.work_order_step
+    );
+
+    // Helper to deduplicate at source (fixes iOS race condition)
+    const deduplicateByIdAfter = (data) => {
+      return Array.from(
+        new Map((data || []).map(item => [
+          String(item?.id ?? item?.attachment_id),
+          item
+        ])).values()
+      );
+    };
 
     // PRIORITY 1: Fallback to DB (first load or offline — still gets both work order + step via attachment_link query)
     let localAttachments = await getAttachementsFromLocalDB(workOrderId);
     if (localAttachments && localAttachments.length > 0) {
+      hadRealAttachmentsOnce.current = true;
       const merged = mergeAttachmentsById(localAttachments, storeAttachments);
-      setwolistImages({ success: true, data: merged, reason: '' });
-      HandleAttachCount(merged.length);
+      const deduped = deduplicateByIdAfter(merged);
+      setwolistImages({ success: true, data: deduped, reason: '' });
+      HandleAttachCount(deduped.length);
       return;
     }
 
     // PRIORITY 2: No DB rows yet (e.g. very first attachment, before the DB insert
     // lands) — use whatever the store has directly.
     if (storeAttachments.length > 0) {
-      setwolistImages({ success: true, data: storeAttachments, reason: '' });
-      HandleAttachCount(storeAttachments.length);
+      hadRealAttachmentsOnce.current = true;
+      const deduped = deduplicateByIdAfter(storeAttachments);
+      setwolistImages({ success: true, data: deduped, reason: '' });
+      HandleAttachCount(deduped.length);
       return;
     }
 
-    // PRIORITY 3: Check if we have attachments from props
-    if (attachmentList.length > 0) {
+    // PRIORITY 3: Check if we have attachments from props. This is a cold-start
+    // bootstrap only — attachmentList is a static snapshot from the parent list
+    // item and is never invalidated after a delete, so once real DB/store data has
+    // been seen for this work order, DB+store both being empty means everything
+    // was genuinely deleted, not "not loaded yet." Falling through to this stale
+    // prop in that case resurrected deleted attachments indefinitely.
+    if (attachmentList.length > 0 && !hadRealAttachmentsOnce.current) {
       hadAttachmentsFromParams.current = true;
-      setwolistImages({ success: true, data: attachmentList, reason: '' });
-      HandleAttachCount(attachmentList.length);
+      const deduped = deduplicateByIdAfter(attachmentList);
+      setwolistImages({ success: true, data: deduped, reason: '' });
+      HandleAttachCount(deduped.length);
       return;
     }
 
@@ -283,7 +323,14 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
   React.useEffect(() => {
   if (wolistImages?.data?.length > 0) {
-    setGalleryAttachments(wolistImages.data);
+    // Deduplicate by id to ensure no duplicates make it to display (iOS-specific race condition fix)
+    const deduped = Array.from(
+      new Map((wolistImages.data || []).map(item => [
+        String(item?.id ?? item?.attachment_id),
+        item
+      ])).values()
+    );
+    setGalleryAttachments(deduped);
   }
 }, [wolistImages]);
 

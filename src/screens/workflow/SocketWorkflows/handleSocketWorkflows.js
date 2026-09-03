@@ -493,9 +493,17 @@ async function handleWorkOrderOperation(
         // with no timestamp, or duplicate if it ran with a stale snapshot.
         setWorkorderAttachments(prev => {
           const list = prev || [];
-          const newId = attachSocket[0]?.id ?? attachSocket[0]?.attachment_id;
+          // SQLite returns integer ids as floats in some queries (e.g. "46392.0"
+          // from getAttachmentDetailsByFilename here, vs a plain number/string
+          // elsewhere) — comparing raw String() values missed this as "not
+          // present" and appended a visual duplicate alongside the entry Library.js
+          // already added via its own DB+store merge for the same socket event.
+          // Strip the suffix before comparing, same normalization mergeAttachmentsById
+          // uses in AttachmentUtils.js.
+          const normalizeId = id => (id == null ? null : String(id).replace(/\.0+$/, ''));
+          const newId = normalizeId(attachSocket[0]?.id ?? attachSocket[0]?.attachment_id);
           const alreadyPresent = list.some(
-            item => String(item?.id ?? item?.attachment_id) === String(newId)
+            item => normalizeId(item?.id ?? item?.attachment_id) === newId
           );
           return alreadyPresent ? list : [...list, attachSocket[0]];
         });

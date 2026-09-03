@@ -27,18 +27,29 @@ export const unwrapDoubleEncodedSasUrl = (url) => {
 // entries on top of the existing (DB-sourced) base.
 export const mergeAttachmentsById = (base, updates) => {
   if (!Array.isArray(updates) || updates.length === 0) return base ?? [];
+
+  // Normalize IDs: strip ".0" suffix that SQLite adds, and stringify all
+  const normalizeId = (id) => {
+    if (id == null) return null;
+    const str = String(id);
+    // SQLite stores numbers as floats, so "46260.0" needs to be "46260"
+    return str.replace(/\.0+$/, '');
+  };
+
   const map = new Map();
   (base ?? []).forEach(item => {
     const id = item?.id ?? item?.attachment_id;
     // DB rows come back with id as a string (attachment.id is VARCHAR); socket/store
     // payloads carry it as a JSON number. Map keys are type-sensitive, so without
     // normalizing, "45695" and 45695 would be treated as different attachments —
-    // stringify so both sides always collide on the same key.
-    if (id != null) map.set(String(id), item);
+    // normalize and stringify so both sides always collide on the same key.
+    const normalizedId = normalizeId(id);
+    if (normalizedId != null) map.set(normalizedId, item);
   });
   updates.forEach(item => {
     const id = item?.id ?? item?.attachment_id;
-    if (id != null) map.set(String(id), item);
+    const normalizedId = normalizeId(id);
+    if (normalizedId != null) map.set(normalizedId, item);
   });
   return Array.from(map.values());
 };
