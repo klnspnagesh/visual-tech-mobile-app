@@ -92,6 +92,25 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const GRID_ITEM_WIDTH = THUMB_SIZE;
   const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
 
+  // Only the genuine first load for a given equipment should show the full-screen
+  // spinner. getWoEquipmentAttachments also re-runs on every live websocket sync
+  // (syncTrigger) — toggling `loading` there replaced the FlashList with <Loader/>
+  // on every sync, producing a visible flash each time a new attachment arrived.
+  // Library.js's live-sync effect never touches `loading` at all; mirror that here.
+  const hasLoadedOnceRef = React.useRef(false);
+  // "Latest wins" guard: getWoEquipmentAttachments fires on every live websocket
+  // sync (syncTrigger). Multiple overlapping calls can resolve out of order (e.g.
+  // under SQLite contention from a busy sync batch) — an older, slower call
+  // finishing after a newer one silently overwrote galleryAttachments with stale
+  // data, resurrecting an already-deleted attachment. Every call gets a ticket;
+  // only the result of the most-recently-started call is ever applied.
+  const eqFetchSeqRef = React.useRef(0);
+  const trackedEquipmentIdRef = React.useRef(route?.params?.equipmentId);
+  if (trackedEquipmentIdRef.current !== route?.params?.equipmentId) {
+    trackedEquipmentIdRef.current = route?.params?.equipmentId;
+    hasLoadedOnceRef.current = false;
+  }
+
   const showEquipLibraryHandle = useCallback(
     (newStatus) => {
       setGalleryExpanded(newStatus);
@@ -185,8 +204,16 @@ const EquipmentLibrary = ({ route, navigation }) => {
   // attachment list screen uses (Library.js, WoListAttachments.js, EquipmentCard.js,
   // RenderWorkFlowAttachments.jsx) — read-only, doesn't touch insert/delete/socket/store.
   const getWoEquipmentAttachments = React.useCallback(async () => {
-    setLoading(true);
+    // Only show the full-screen spinner on the genuine first load for this
+    // equipment — a live-sync-triggered refetch (via syncTrigger below) should
+    // update the list in place, same as Library.js's live-sync effect does.
+    const isFirstLoad = !hasLoadedOnceRef.current;
+    if (isFirstLoad) {
+      setLoading(true);
+      hasLoadedOnceRef.current = true;
+    }
     const equipmentId = MathTruncHandler(route.params.equipmentId);
+    const seq = ++eqFetchSeqRef.current;
 
     try {
       const attachments = await getAttachmentsByReferenceIdAndType(
@@ -203,11 +230,17 @@ const EquipmentLibrary = ({ route, navigation }) => {
           attachment_type: a.file_type,
           equipment_id: route.params.equipmentId,
         }));
+      // A newer call has since started — this result is stale, discard it rather
+      // than let it overwrite the newer (more correct) state.
+      if (seq !== eqFetchSeqRef.current) return;
       setGalleryAttachments(woEqptAttachments);
     } catch (_err) {
+      if (seq !== eqFetchSeqRef.current) return;
       setGalleryAttachments([]);
     } finally {
-      setLoading(false);
+      if (isFirstLoad) {
+        setLoading(false);
+      }
     }
   }, [route.params.equipmentId]);
 

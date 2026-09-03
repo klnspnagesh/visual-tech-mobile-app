@@ -33,6 +33,14 @@ const CustLibrary = ({ route, navigation }) => {
   const { iconSize } = useFontSize();
   const ContextData = WorkOrderUseContext();
   const { getFlagForSocketRender } = useWebSocket();
+  // "Latest wins" guard: getCustomerAttachments fires on every live socket event
+  // (delete, insert-fanout, ContextData.attachmentTableUpdate). Multiple overlapping
+  // calls can resolve out of order (e.g. under SQLite contention from a busy sync
+  // batch) — an older, slower call finishing after a newer one silently overwrote
+  // galleryAttachments with stale data, resurrecting an already-deleted attachment.
+  // Every call gets a ticket; only the result of the most-recently-started call is
+  // ever applied.
+  const custFetchSeqRef = React.useRef(0);
 
   const [GalleryExpanded, setGalleryExpanded] = useState(true);
   const [dExpanded, setdExpanded] = useState(true);
@@ -62,6 +70,19 @@ const CustLibrary = ({ route, navigation }) => {
 
   const GRID_ITEM_WIDTH = THUMB_SIZE;
   const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
+
+  // Only the genuine first load for a given customer should show the full-screen
+  // spinner. getCustomerAttachments also re-runs on every live websocket sync
+  // (ContextData.attachmentTableUpdate) — toggling `loading` there replaced the
+  // FlashList with <Loader/> on every sync, producing a visible flash each time a
+  // new attachment arrived. Library.js's live-sync effect never touches `loading`
+  // at all; mirror that here.
+  const hasLoadedOnceRef = React.useRef(false);
+  const trackedCustItemRef = React.useRef(route?.params?.custItem);
+  if (trackedCustItemRef.current !== route?.params?.custItem) {
+    trackedCustItemRef.current = route?.params?.custItem;
+    hasLoadedOnceRef.current = false;
+  }
 
   const showCustomerLibraryHandle = React.useCallback(
     async newStatus => {
@@ -108,7 +129,15 @@ const CustLibrary = ({ route, navigation }) => {
   // EquipmentLibrary.js, RenderWorkFlowAttachments.jsx) — read-only, doesn't touch
   // insert/delete/socket/store.
   const getCustomerAttachments = React.useCallback(async () => {
-    setLoading(true);
+    // Only show the full-screen spinner on the genuine first load for this
+    // customer — a live-sync-triggered refetch (via ContextData.attachmentTableUpdate)
+    // should update the list in place, same as Library.js's live-sync effect does.
+    const isFirstLoad = !hasLoadedOnceRef.current;
+    if (isFirstLoad) {
+      setLoading(true);
+      hasLoadedOnceRef.current = true;
+    }
+    const seq = ++custFetchSeqRef.current;
     try {
       const attachments = await getAttachmentsByReferenceIdAndType(
         route?.params?.custItem,
@@ -124,11 +153,17 @@ const CustLibrary = ({ route, navigation }) => {
           attachment_type: a.file_type,
           workorder_id: a.work_order_id,
         }));
+      // A newer call has since started — this result is stale, discard it rather
+      // than let it overwrite the newer (more correct) state.
+      if (seq !== custFetchSeqRef.current) return;
       setGalleryAttachments(custAttachments);
     } catch (_error) {
+      if (seq !== custFetchSeqRef.current) return;
       setGalleryAttachments([]);
     } finally {
-      setLoading(false);
+      if (isFirstLoad) {
+        setLoading(false);
+      }
     }
   }, [
     route?.params?.custItem,
@@ -194,6 +229,7 @@ const CustLibrary = ({ route, navigation }) => {
           firstEntry?.tableName === 'attachment'
         ) {
           const newNotes = workOrderData[0]?.objects[0];
+          const targetId = newNotes?.id ?? newNotes?.attachment_id;
           const attachSocket = await getAttachmentDetailsByFilenameForCustomer(
             newNotes?.reference_type,
             newNotes?.reference_id,
@@ -204,7 +240,13 @@ const CustLibrary = ({ route, navigation }) => {
           // one with full DB fields (created_date, thumbnail_url) and one without
           // (this query doesn't select them), producing a visible duplicate.
           setGalleryAttachments(prev => {
-            const incoming = attachSocket[0];
+            // getAttachmentDetailsByFilenameForCustomer returns every attachment for
+            // this customer, not just the one this event is about — attachSocket[0]
+            // (the oldest, per the query's ORDER BY) had no relation to targetId, so
+            // an unrelated attachment could get inserted/updated here instead of the
+            // one this INSERT event actually describes. Find the row matching this
+            // event's own id.
+            const incoming = attachSocket.find(a => String(a?.id) === String(targetId)) ?? null;
             if (!incoming) return prev;
             const existsIndex = prev.findIndex(item => item?.id === incoming?.id);
             if (existsIndex !== -1) {

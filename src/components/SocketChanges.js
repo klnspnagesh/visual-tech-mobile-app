@@ -15,6 +15,27 @@ import { unwrapDoubleEncodedSasUrl } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 
+// Session-scoped tombstone of attachment ids this device has seen deleted via
+// socket. A delayed/backlogged UPDATE event for an attachment can arrive AFTER
+// its DELETE event (socket events are fire-and-forget, unordered — see
+// UseSocketInit.js), and since insertAttachment unconditionally creates the row
+// if missing (see the UPDATE-fallback below), that stale UPDATE would otherwise
+// resurrect an attachment the user just deleted moments ago. Capped at a small
+// size (FIFO eviction) — this only needs to cover events still in flight around
+// the time of a delete, not a permanent record; a genuinely old stale UPDATE
+// (e.g. from a previous session) is already handled by a full resync on login.
+const recentlyDeletedAttachmentIds = new Set();
+const RECENTLY_DELETED_CAP = 200;
+const markAttachmentDeleted = (id) => {
+  if (id == null) return;
+  const key = String(id);
+  recentlyDeletedAttachmentIds.add(key);
+  if (recentlyDeletedAttachmentIds.size > RECENTLY_DELETED_CAP) {
+    recentlyDeletedAttachmentIds.delete(recentlyDeletedAttachmentIds.values().next().value);
+  }
+};
+const wasRecentlyDeleted = (id) => id != null && recentlyDeletedAttachmentIds.has(String(id));
+
 // Mirrors the INSERT-side "update the workflow store" block below (SocketChangesFunction,
 // ~line 143) but for removal — a step attachment deleted on another device would otherwise
 // keep showing in an already-open workflow step gallery, since RenderWorkFlowAttachments.jsx
@@ -133,23 +154,26 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           );
         }
       }else{
-        // An UPDATE for an attachment id not yet in the local DB used to be discarded,
-        // on the theory that it meant this device already deleted it (or the backend
-        // re-sent a stale/duplicate UPDATE for an already-deleted attachment after a
-        // relogin) — only a genuine INSERT was allowed to create a row. That silently
-        // and PERMANENTLY dropped legitimate attachments whose INSERT event was lost in
-        // transit under a rapid multi-file batch upload (observed: a burst of ~10 files
-        // lost 3 INSERT events outright, with only their UPDATE arriving — those
-        // attachments never appeared, with no way to recover them).
+        // An UPDATE for an attachment id not yet in the local DB used to be discarded
+        // outright, on the theory that it meant this device already deleted it — only
+        // a genuine INSERT was allowed to create a row. That silently and PERMANENTLY
+        // dropped legitimate attachments whose INSERT event was lost in transit under
+        // a rapid multi-file batch upload (observed: a burst of ~10 files lost 3 INSERT
+        // events outright, with only their UPDATE arriving — those attachments never
+        // appeared, with no way to recover them). So insertAttachment is now called
+        // unconditionally here (it already no-ops if the row exists) — whichever event,
+        // INSERT or UPDATE, arrives first creates the row from its own payload.
         //
-        // insertAttachment (DbAttachments.js) already no-ops if the row exists, so it's
-        // safe to call unconditionally here regardless of which event (INSERT or UPDATE)
-        // arrives first or whether the other one ever arrives at all — whichever gets
-        // here first creates the row from its own payload. The only tradeoff is the rare
-        // stale-duplicate-UPDATE case described above resurrecting an already-deleted
-        // attachment, which self-corrects on the next full resync (login, or any of the
-        // DB+store recompute effects in WoListAttachments.js/Library.js) — a transient
-        // cosmetic issue, not the permanent data loss this replaces.
+        // That alone reintroduced the original problem this discard was guarding
+        // against: a delayed/backlogged UPDATE for an attachment can arrive AFTER its
+        // DELETE (events are unordered fire-and-forget), and would resurrect an
+        // attachment the user just deleted. The tombstone check below restores that
+        // protection without bringing back the permanent-data-loss bug — skip the
+        // insert only for ids we've actually seen deleted this session; anything else
+        // (a genuinely lost INSERT) still falls through and gets created.
+        if (wasRecentlyDeleted(attachment?.id)) {
+          continue;
+        }
 
         // Show instantly with the signed remote URLs, then cache locally in the background
         // (queueAttachmentsForDownload skips the original download for videos — same as login sync).
@@ -279,6 +303,7 @@ export const SocketDataDeleteFunction = async (
         async (_, result) => {
           if (result.rowsAffected > 0) {
             if (tableName === 'attachment' && obj?.id != null) {
+              markAttachmentDeleted(obj.id);
               // Only remove from work order store if it's a work-order-related attachment
               // Equipment/customer attachments aren't in the work order store anyway
               if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
@@ -335,6 +360,7 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
                 (_, result) => {
                   if (result.rowsAffected > 0) {
                     anyDeleted = true;
+                    markAttachmentDeleted(attachId);
                     if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
                       useWorkOrderListStore.getState().removeAttachmentById(attachId);
                       removeAttachmentFromWorkflowStore(obj?.reference_type, obj?.reference_id, attachId);
