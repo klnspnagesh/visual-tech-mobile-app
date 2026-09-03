@@ -1,6 +1,6 @@
 ﻿import {getUserFromStorageAsync} from '../services/LocalStorage';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
-import {insertAttachment, updateSignatureAttachment, insertAttachmentLink, attachmentExistsById} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {insertAttachment, updateSignatureAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
@@ -133,25 +133,23 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           );
         }
       }else{
-        // An UPDATE for an attachment id that isn't in the local DB means this device
-        // already deleted it (or never synced it) — the backend has been observed
-        // re-sending a stale/duplicate UPDATE for an already-deleted attachment after a
-        // relogin, and upserting unconditionally would resurrect it. Only a genuine INSERT
-        // should ever create a row; skip UPDATEs that have nothing to update.
-        if (data[0]?.operation === 'UPDATE') {
-          let exists = await attachmentExistsById(attachment?.id);
-          if (!exists) {
-            // Socket events are dispatched as unserialized fire-and-forget async callbacks
-            // (see UseSocketInit.js), so a genuine INSERT for this same id sent just before
-            // this UPDATE can still be mid-write when the check above runs. Give it a brief
-            // window to land before concluding this is truly a stale/deleted-attachment update.
-            await new Promise(resolve => setTimeout(resolve, 300));
-            exists = await attachmentExistsById(attachment?.id);
-          }
-          if (!exists) {
-            continue;
-          }
-        }
+        // An UPDATE for an attachment id not yet in the local DB used to be discarded,
+        // on the theory that it meant this device already deleted it (or the backend
+        // re-sent a stale/duplicate UPDATE for an already-deleted attachment after a
+        // relogin) — only a genuine INSERT was allowed to create a row. That silently
+        // and PERMANENTLY dropped legitimate attachments whose INSERT event was lost in
+        // transit under a rapid multi-file batch upload (observed: a burst of ~10 files
+        // lost 3 INSERT events outright, with only their UPDATE arriving — those
+        // attachments never appeared, with no way to recover them).
+        //
+        // insertAttachment (DbAttachments.js) already no-ops if the row exists, so it's
+        // safe to call unconditionally here regardless of which event (INSERT or UPDATE)
+        // arrives first or whether the other one ever arrives at all — whichever gets
+        // here first creates the row from its own payload. The only tradeoff is the rare
+        // stale-duplicate-UPDATE case described above resurrecting an already-deleted
+        // attachment, which self-corrects on the next full resync (login, or any of the
+        // DB+store recompute effects in WoListAttachments.js/Library.js) — a transient
+        // cosmetic issue, not the permanent data loss this replaces.
 
         // Show instantly with the signed remote URLs, then cache locally in the background
         // (queueAttachmentsForDownload skips the original download for videos — same as login sync).
