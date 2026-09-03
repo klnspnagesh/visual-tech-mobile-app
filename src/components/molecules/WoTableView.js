@@ -9,10 +9,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import moment from 'moment';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import Colors from '../../utils/Colors';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import {scale, isTablet} from '../../utils/Responsive';
-import {TERMINAL_ASSIGNMENT_STATUSES} from '../../utils/constants';
+import {TERMINAL_ASSIGNMENT_STATUSES, BACKEND_TO_UI, ICONS} from '../../utils/constants';
 
 const NAME_WIDTH = isTablet() ? 220 : scale(160);
 const CUSTOMER_WIDTH = isTablet() ? 180 : scale(140);
@@ -42,11 +43,19 @@ const isInactiveAssignment = assignment => {
   return TERMINAL_ASSIGNMENT_STATUSES.includes(status);
 };
 
-const getTechnicianNames = (assignments, inactive) =>
+const getAssignmentStatusIcon = assignment_status => {
+  const uiLabel = BACKEND_TO_UI[assignment_status?.toUpperCase?.()];
+  return uiLabel ? ICONS[uiLabel] : undefined;
+};
+
+const getTechnicianEntries = (assignments, inactive) =>
   (assignments || [])
     .filter(assignment => isInactiveAssignment(assignment) === inactive)
-    .map(assignment => assignment?.technician_name || assignment?.technician_code)
-    .filter(Boolean);
+    .map(assignment => ({
+      name: assignment?.technician_name || assignment?.technician_code,
+      statusIconName: getAssignmentStatusIcon(assignment?.assign_status ?? assignment?.status),
+    }))
+    .filter(entry => Boolean(entry.name));
 
 const formatAddress = item =>
   [item.address, item.city, item.state, item.country, item.zip_code]
@@ -149,8 +158,8 @@ const WoTableView = ({
                 const isFetching = fetchingKeys?.has?.(getItemId(item));
                 const isLast = index === data.length - 1;
                 const testID = getTestId?.(item);
-                const activeTechnicianNames = getTechnicianNames(item?.assignments, false);
-                const inactiveTechnicianNames = getTechnicianNames(item?.assignments, true);
+                const activeTechnicianEntries = getTechnicianEntries(item?.assignments, false);
+                const inactiveTechnicianEntries = getTechnicianEntries(item?.assignments, true);
                 return (
                   <Pressable
                     key={getRowKey(item, index)}
@@ -165,7 +174,7 @@ const WoTableView = ({
                       style={[styles.cell, styles.centerText, {width: NUMBER_WIDTH}]}>
                       #{item.interface_number || item.work_order_id}
                     </Text>
-                    <Text numberOfLines={1} style={[styles.cell, {width: NAME_WIDTH}]}>
+                    <Text style={[styles.cell, {width: NAME_WIDTH}]}>
                       {item.name}
                     </Text>
                     <Text style={[styles.cell, styles.cellSpaced, {width: CUSTOMER_WIDTH}]}>
@@ -207,10 +216,18 @@ const WoTableView = ({
                         styles.cellSpaced,
                         {width: ACTIVE_TECH_WIDTH},
                       ]}>
-                      {activeTechnicianNames.length > 0 ? (
-                        activeTechnicianNames.map((name, techIndex) => (
+                      {activeTechnicianEntries.length > 0 ? (
+                        activeTechnicianEntries.map(({name, statusIconName}, techIndex) => (
                           <View key={`${name}-${techIndex}`} style={styles.techChip}>
                             <Text style={styles.techChipText}>{name}</Text>
+                            {statusIconName && (
+                              <Icon
+                                name={statusIconName}
+                                size={22}
+                                color={Colors.gray2}
+                                style={styles.techChipIcon}
+                              />
+                            )}
                           </View>
                         ))
                       ) : (
@@ -218,10 +235,18 @@ const WoTableView = ({
                       )}
                     </View>
                     <View style={[styles.techCellWrap, {width: INACTIVE_TECH_WIDTH}]}>
-                      {inactiveTechnicianNames.length > 0 ? (
-                        inactiveTechnicianNames.map((name, techIndex) => (
+                      {inactiveTechnicianEntries.length > 0 ? (
+                        inactiveTechnicianEntries.map(({name, statusIconName}, techIndex) => (
                           <View key={`${name}-${techIndex}`} style={styles.techChip}>
                             <Text style={styles.techChipText}>{name}</Text>
+                            {statusIconName && (
+                              <Icon
+                                name={statusIconName}
+                                size={22}
+                                color={Colors.gray2}
+                                style={styles.techChipIcon}
+                              />
+                            )}
                           </View>
                         ))
                       ) : (
@@ -313,6 +338,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   techChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.gray5 || '#ccc',
     borderRadius: 6,
@@ -322,6 +349,9 @@ const styles = StyleSheet.create({
   techChipText: {
     fontSize: 12,
     color: '#333',
+  },
+  techChipIcon: {
+    marginLeft: 4,
   },
   statusBadgeText: fontSize => ({
     color: '#fff',
