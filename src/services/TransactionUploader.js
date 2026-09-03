@@ -23,6 +23,11 @@ import {
 import { uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
 
+const isNetworkError = err => {
+  const msg = String(err?.message || err || '');
+  return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
+};
+
 export const uploadTransactions = async (
 ) => {
   
@@ -38,8 +43,8 @@ export const uploadTransactions = async (
     setIsOfflineSyncing(true);
     const failedTransactionIds = [];
     while (true) {
-      let transaction = await getTransactions(failedTransactionIds);
-      transaction = transaction[0] ? transaction[0] : null;
+      let transactionList = await getTransactions(failedTransactionIds);
+      let transaction = transactionList[0] ? transactionList[0] : null;
       if (!transaction) {
         break;
       }
@@ -63,9 +68,6 @@ export const uploadTransactions = async (
           fetchOptions,
         } = await buildPayload(transaction, getToken());
 
-        // console.log(transType,
-        //   clientUuid,
-        //   fetchOptions,'process 2')
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
@@ -82,7 +84,6 @@ export const uploadTransactions = async (
           );
         }
         const result = await response.json();
-        // console.log(result, 'result>>>>>>', transType);
         try{
 
         const baseData = result?.data ?? result ?? null;
@@ -97,7 +98,7 @@ export const uploadTransactions = async (
                 ...(result?.steps?.length && { steps: result.steps }),
               }
             : baseData;
-            
+
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
           clientUuid,
@@ -108,17 +109,23 @@ export const uploadTransactions = async (
           transaction?.transaction_data,
           transaction?.request_uri,
         );
-        console.log('process 3')
       }catch(err){
         // console.log(err,'transactionUploader_console')
+        console.error('Error occurred while processing transaction:', err);
       }
 
       } catch (err) {
-        GconsoleLog(
+        console.log(
           'Skipping transaction due to failure:',
           transaction.transaction_id,
           err,
         );
+
+        const netState = await NetInfo.fetch();
+        const networkDown = !netState.isConnected || netState.isInternetReachable === false || isNetworkError(err);
+        if (networkDown) {
+          break;
+        }
 
         // Leave the transaction in the queue for the next sync attempt, but
         // don't retry it in this run so one bad transaction can't block
@@ -134,8 +141,6 @@ export const uploadTransactions = async (
 
     // resetAllWorkOrdersFromStore();
     // await fetchOpenWoList()
-    // console.log('process finally')
-    
     setIsOfflineSyncing(false);
     // transactionProcessFunctionComplete?.();
     // EventRegister.emit('check-sync-status');

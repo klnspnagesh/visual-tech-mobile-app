@@ -471,10 +471,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       isAddOrRemoveText: hasAutomation,
     });
 
+    const stepWorkflowId = MathTruncStringHandler(choiceStepItem.work_order_workflow_id);
+    const resolvedStepWorkflowId = stepWorkflowId === '0'
+      ? MathTruncStringHandler(item.parent_work_order_workflow_id)
+      : stepWorkflowId;
+
     await UpdateWorkorderstep({
       workorder_step_id: choiceStepItem.workorder_step_id,
       workorder_id: sono,
-      workorder_workflow_id: choiceStepItem.work_order_workflow_id,
+      workorder_workflow_id: resolvedStepWorkflowId,
       content_note: choiceStepItem.content_note || '',
       choice_result: choiceStepItem.choice_result || null,
       uuid_id: uuidNo,
