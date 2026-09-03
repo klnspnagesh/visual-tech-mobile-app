@@ -493,7 +493,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10}}
+                      style={{paddingLeft: 10, color: Colors.black}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -684,7 +684,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10}}
+                      style={{paddingLeft: 10, color: Colors.black}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -883,7 +883,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10}}
+                      style={{paddingLeft: 10, color: Colors.black}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1090,7 +1090,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10}}
+                      style={{paddingLeft: 10, color: Colors.black}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
