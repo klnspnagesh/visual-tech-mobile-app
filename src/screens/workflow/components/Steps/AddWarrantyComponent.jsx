@@ -1,6 +1,6 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet, Alert } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { ContentTypes, CREATEWARRANTY, notesTagsTypes } from '../../../../utils/constants';
+import { ContentTypes, CREATEWARRANTY, PDFCOMVIEW, notesTagsTypes } from '../../../../utils/constants';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import WarrantyIcon from '../../../../assets/Images/AddWarranty.svg';
@@ -25,6 +25,11 @@ import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { getEquipmentClaimsBySerialNumber } from '../../../../services/EquipmentServices';
 import { getSponsorWarrantyErpNames } from '../../../../services/WarrantyService';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { getCustomerIdByWOId, getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
+import { generateAoSmithWarrantyPdf } from '../../../warranty/AoSmithWarrantyPdf';
+import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+
+const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const { fontSize } = useFontSize();
@@ -45,6 +50,9 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const isConnected = useIsConnected();
 
+  // A.O. Smith warranties don't have claims in the ERP — skip the claims fetch/display entirely.
+  const isAoSmith = normalizeWarrantyName(item?.warranty) === 'aosmith';
+
   // ── Warranty claims for the linked equipment ──────────────────────────────
   const [claimsData, setClaimsData] = useState(null);
   const [claimsNotFound, setClaimsNotFound] = useState(false);
@@ -52,7 +60,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
   useEffect(() => {
     const serialNumber = linkedEquipment?.serial_number;
-    if (!isConnected || !serialNumber) return;
+    if (!isConnected || !serialNumber || isAoSmith) return;
     let cancelled = false;
 
     const fetchEquipmentClaims = async () => {
@@ -79,7 +87,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     fetchEquipmentClaims();
 
     return () => { cancelled = true; };
-  }, [linkedEquipment?.serial_number, isConnected]);
+  }, [linkedEquipment?.serial_number, isConnected, isAoSmith]);
 
   const claimsList = useMemo(() => {
     if (!claimsData) return [];
@@ -93,6 +101,92 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // ── A.O. Smith: inline claim-summary form (no CreateWarrantyScreen, no backend claim) ──
+  const [aoSmithForm, setAoSmithForm] = useState({
+    serial: '', model: '',
+    ownerName: '', ownerPhone: '', ownerEmail: '', ownerAddress: '',
+    failureDate: '',
+  });
+  const [generatingAoSmithPdf, setGeneratingAoSmithPdf] = useState(false);
+  // Problem/Complaint and Corrective Action come from the work order itself — same fields
+  // CreateWarrantyScreen reads as customerDesc / billComment.
+  const aoSmithReason = useWorkOrderListStore(state => state.workOrdersById[assignmentId]?.description);
+  const aoSmithCorrectiveAction = useWorkOrderListStore(state => state.workOrdersById[assignmentId]?.bill_comment);
+
+  // Servicer/submitter is the work order's primary contact — same derivation CreateWarrantyScreen uses.
+  const woAssignments = useWorkOrderListStore(state => state.assignments);
+  const contactsById = useWorkOrderListStore(state => state.contactsById);
+  const primaryContact = useMemo(() => {
+    const assignment = Object.values(woAssignments).find(a => String(a.woId) === String(sono));
+    return assignment?.contactId ? (contactsById[assignment.contactId] ?? {}) : {};
+  }, [woAssignments, contactsById, sono]);
+
+  useEffect(() => {
+    if (!isAoSmith || !linkedEquipment) return;
+    setAoSmithForm(prev => ({
+      ...prev,
+      serial: prev.serial || linkedEquipment.serial_number || '',
+      model: prev.model || linkedEquipment.model_number || '',
+    }));
+  }, [isAoSmith, linkedEquipment]);
+
+  useEffect(() => {
+    if (!isAoSmith || !sono) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const customerId = await getCustomerIdByWOId(sono);
+        if (!customerId) return;
+        const customer = await getCustDeatils(customerId);
+        if (!customer || cancelled) return;
+        const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
+        setAoSmithForm(prev => ({
+          ...prev,
+          ownerName: prev.ownerName || customer.name || '',
+          ownerPhone: prev.ownerPhone || customer.telephone || '',
+          ownerEmail: prev.ownerEmail || customer.email || '',
+          ownerAddress: prev.ownerAddress || addrParts.join(', '),
+        }));
+      } catch (_) {}
+    })();
+    return () => { cancelled = true; };
+  }, [isAoSmith, sono]);
+
+  const handleGenerateAoSmithPdf = useCallback(async () => {
+    if (generatingAoSmithPdf) return;
+    setGeneratingAoSmithPdf(true);
+    try {
+      const filePath = await generateAoSmithWarrantyPdf({
+        unit: { serial: aoSmithForm.serial, model: aoSmithForm.model },
+        owner: {
+          name: aoSmithForm.ownerName,
+          phone: aoSmithForm.ownerPhone,
+          email: aoSmithForm.ownerEmail,
+          address: aoSmithForm.ownerAddress,
+        },
+        service: {
+          failureDate: aoSmithForm.failureDate,
+          reason: aoSmithReason || '',
+          correctiveAction: aoSmithCorrectiveAction || '',
+        },
+        servicer: {
+          name: primaryContact.name || `${primaryContact.first_name ?? ''} ${primaryContact.last_name ?? ''}`.trim() || '',
+          email: primaryContact.email || '',
+        },
+      });
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation,
+        params: { fileName: 'AOSmithWarrantyClaimSummary', title: 'A.O.Smith Warranty Claim Summary', filePath, action: 'view' },
+      });
+    } catch (_) {
+      Alert.alert('Error', 'Failed to generate warranty PDF.');
+    } finally {
+      setGeneratingAoSmithPdf(false);
+    }
+  }, [aoSmithForm, aoSmithReason, aoSmithCorrectiveAction, primaryContact, navigation, generatingAoSmithPdf]);
   // ─────────────────────────────────────────────────────────────────────────
 
   const handleCheckbox = useCallback(async (item) => {
@@ -129,6 +223,10 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
     if (!canViewWarrantyDetails) return;
+    if (isAoSmith) {
+      handleGenerateAoSmithPdf();
+      return;
+    }
     SubNavigation({
       to: CREATEWARRANTY,
       navigation,
@@ -141,7 +239,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         linkedEquipment,
       },
     });
-  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarrantyDetails]);
+  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarrantyDetails, isAoSmith, handleGenerateAoSmithPdf]);
 
   const handleOpenAttachPicker = useCallback(() => {
     const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
@@ -180,7 +278,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         onOpenAttachPicker={handleOpenAttachPicker}
         onAddWarranty={handleAddWarranty}
         hasWarrantyClaim={hasWarrantyClaim}
-        isWarrantyClaimLoading={claimsLoading}
+        isWarrantyClaimLoading={claimsLoading || (isAoSmith && generatingAoSmithPdf)}
       />
 {expanded && <>
       <SignatureAttachmentCard
@@ -191,13 +289,15 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
       <StepInstruction item={item} />
 
-      <EquipmentWarrantyClaims
-        claimsList={claimsList}
-        claimsNotFound={claimsNotFound}
-        isLoading={claimsLoading}
-        fontSize={fontSize}
-        hideHeader
-      />
+      {!isAoSmith && (
+        <EquipmentWarrantyClaims
+          claimsList={claimsList}
+          claimsNotFound={claimsNotFound}
+          isLoading={claimsLoading}
+          fontSize={fontSize}
+          hideHeader
+        />
+      )}
 
       {/* <View>
         <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>

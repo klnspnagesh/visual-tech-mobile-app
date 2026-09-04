@@ -19,11 +19,13 @@ import CalendarIcon from '../../assets/Images/calendarFilled.svg';
 import LockIcon from '../../assets/Images/lock_main.svg';
 import AddIcon from '../../assets/Images/AddIcon.svg';
 import RegistryIcon from '../../assets/Images/CartFilled.svg';
+import SaveIcon from '../../assets/Images/save.svg';
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
 import { dynamic_screen_header_test_ids, create_warranty_screen_test_ids } from '../../utils/AutomationTestId';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
+import DynamicButton from '../../components/DynamicButton';
 import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
@@ -649,19 +651,16 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
       {canSaveWarranty && (
         <Animated.View style={[styles.footer, { transform: [{ translateX: footerSlide }] }]}>
-          <Pressable
+          <DynamicButton
+            title="Save"
+            Icon={SaveIcon}
             onPress={handlePostClaims}
-            disabled={submittingClaim}
-            style={({ pressed }) => [
-              styles.postClaimsButton,
-              (pressed || submittingClaim) && styles.postClaimsButtonPressed,
-            ]}
+            loading={submittingClaim}
+            style={styles.postClaimsButton}
+            textStyle={styles.postClaimsButtonText}
+            iconStyle={styles.postClaimsButtonIcon}
             testID={create_warranty_screen_test_ids.post_claims_button}
-            accessible={true}
-            accessibilityLabel={create_warranty_screen_test_ids.post_claims_button}
-          >
-            <Text style={styles.postClaimsButtonText}>POST/claims</Text>
-          </Pressable>
+          />
         </Animated.View>
       )}
 
@@ -834,20 +833,20 @@ export const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   postClaimsButton: {
-    backgroundColor: Colors.blue7,
+    width: '100%',
+    borderWidth: 1,
     borderRadius: 8,
+    height: undefined,
     paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  postClaimsButtonPressed: {
-    opacity: 0.75,
   },
   postClaimsButtonText: {
-    color: Colors.white,
     fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
+    // marginRight: 8,
+  },
+  postClaimsButtonIcon: {
+    marginLeft: 1,
   },
   claimResultBadge: {
     borderRadius: 12,

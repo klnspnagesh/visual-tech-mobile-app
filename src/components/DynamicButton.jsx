@@ -16,6 +16,8 @@ const DynamicButton = ({
   onPress,
   btnSizeValue = 20,
   style = {},
+  textStyle,
+  iconStyle,
   loading = false,
   disabled = false,
 
@@ -38,13 +40,14 @@ const DynamicButton = ({
         <Text
           style={[
             styles.buttonText,
+            textStyle,
             loading && { opacity: 0 },
           ]}
         >
           {title}
         </Text>
         {Icon && !loading && (
-          <Icon width={btnSizeValue} height={btnSizeValue} />
+          <Icon width={btnSizeValue} height={btnSizeValue} style={iconStyle} />
         )}
       </View>
       {loading && (
@@ -82,7 +85,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-    marginRight: 6,
+    marginRight: 8,
   },
  loader: {
   position: 'absolute',

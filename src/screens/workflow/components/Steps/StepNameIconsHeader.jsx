@@ -55,9 +55,11 @@ const StepNameIconsHeader = ({
         )}
         {isAddWarranty && canViewWarrantyDetails && (
           isWarrantyClaimLoading ? (
-            <ActivityIndicator size="small" color={Colors.blue7} style={{ marginTop: 4 }} />
+            <View style={[styles.paymentIcon, styles.warrantyIconSize]}>
+              <ActivityIndicator size="small" color={Colors.blue7} />
+            </View>
           ) : hasWarrantyClaim ? (
-            <WarrantyClaimedIcon width={24} height={24} style={{ marginTop: 4 }} />
+            <WarrantyClaimedIcon width={24} height={24} style={[styles.paymentIcon, { marginTop: 4 }]} />
           ) : (
             <Pressable
               onPress={onAddWarranty}
@@ -106,4 +108,5 @@ const styles = StyleSheet.create({
     },
     hitSlop: { top: 10, bottom: 10, left: 5, right: 5 },
     paymentIcon: { marginRight: 12 },
+    warrantyIconSize: { width: 24, height: 24, justifyContent: 'center', alignItems: 'center' },
 })
