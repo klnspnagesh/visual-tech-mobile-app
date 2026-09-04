@@ -19,12 +19,10 @@ export const unwrapDoubleEncodedSasUrl = (url) => {
   return url.slice(match.index).replace(/^(https?)%3[Aa]/i, '$1:');
 };
 
-// iOS stores the attachment id column as a float (SQLite REAL), so an id that
-// round-trips through an iOS device's local DB comes back as "46260.0" instead
-// of "46260" — every id comparison across the attachment sync path (merges,
-// dedup, the SocketChanges.js delete tombstone) must normalize through this
-// before using an id as a Map/Set key, or an Android-formatted id and an
-// iOS-formatted id for the same attachment silently fail to match.
+// iOS's SQLite bridge stores an id round-tripped through its local DB as a float,
+// so it reads back as "46260.0" instead of "46260" — every id comparison across
+// the attachment sync path must normalize through this or an Android-formatted
+// id silently fails to match its iOS-formatted counterpart.
 export const normalizeId = (id) => {
   if (id == null) return null;
   const str = String(id);

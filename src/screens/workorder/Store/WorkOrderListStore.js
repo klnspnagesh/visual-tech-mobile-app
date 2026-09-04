@@ -4,6 +4,7 @@ import { shallow } from 'zustand/shallow';
 import { normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { normalizeId } from '../../../components/molecules/AttachmentUtils';
 
 
 export const useWorkOrderListStore = create(
@@ -472,7 +473,8 @@ export const useWorkOrderListStore = create(
       set((state) => {
         if (Array.isArray(attachments)) {
           attachments.forEach(att => {
-            state.attachmentsById[att.id] = att;
+            const key = normalizeId(att?.id);
+            if (key != null) state.attachmentsById[key] = att;
           });
         }
       });
@@ -489,9 +491,10 @@ export const useWorkOrderListStore = create(
      * reading attachmentsById/getAttachmentsForWorkOrder reflect it instantly.
      */
     upsertAttachment: (attachment) => {
-      if (attachment?.id == null) return;
+      const key = normalizeId(attachment?.id);
+      if (key == null) return;
       set((state) => {
-        state.attachmentsById[attachment.id] = attachment;
+        state.attachmentsById[key] = attachment;
       });
     },
 
@@ -509,10 +512,11 @@ export const useWorkOrderListStore = create(
      * subscribers see a change and re-run their always-correct DB-backed refetch.
      */
     removeAttachmentById: (attachmentId) => {
-      if (attachmentId == null) return;
+      const key = normalizeId(attachmentId);
+      if (key == null) return;
       set((state) => {
         const updated = { ...state.attachmentsById };
-        delete updated[attachmentId];
+        delete updated[key];
         state.attachmentsById = updated;
       });
     },

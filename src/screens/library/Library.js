@@ -177,27 +177,31 @@ const Library = ({ route, navigation }) => {
     if (!woId) return;
 
     (async () => {
-      const dbAttachments = await getWorkOrderAttachments(woId);
-      let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+      try {
+        const dbAttachments = await getWorkOrderAttachments(woId);
+        let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
 
-      // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
-      // to handle any stale store data that might still have wrong reference_type
-      storeAttachments = storeAttachments.filter(att =>
-        att.reference_type === notesTagsTypes.work_order ||
-        att.reference_type === notesTagsTypes.work_order_step
-      );
+        // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
+        // to handle any stale store data that might still have wrong reference_type
+        storeAttachments = storeAttachments.filter(att =>
+          att.reference_type === notesTagsTypes.work_order ||
+          att.reference_type === notesTagsTypes.work_order_step
+        );
 
-      const merged = mergeAttachmentsById(dbAttachments, storeAttachments);
+        const merged = mergeAttachmentsById(dbAttachments, storeAttachments);
 
-      // Deduplicate at source (fixes iOS race condition)
-      const deduped = Array.from(
-        new Map((merged || []).map(item => [
-          String(item?.id ?? item?.attachment_id),
-          item
-        ])).values()
-      );
+        // Deduplicate at source (fixes iOS race condition)
+        const deduped = Array.from(
+          new Map((merged || []).map(item => [
+            String(item?.id ?? item?.attachment_id),
+            item
+          ])).values()
+        );
 
-      setWorkorderAttachments(deduped);
+        setWorkorderAttachments(deduped);
+      } catch (err) {
+        console.error('[Library] Error re-syncing attachments from store update:', err);
+      }
     })();
   }, [attachmentsById, route?.params?.sono, hasLoaded]);
 

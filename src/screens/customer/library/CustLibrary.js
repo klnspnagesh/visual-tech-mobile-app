@@ -18,7 +18,7 @@ import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isDoc, isPdf, isText } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { filterAttachmentsByType } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, normalizeId } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
 import DocFilled from '../../../assets/Images/docImg.png';
@@ -138,12 +138,6 @@ const CustLibrary = ({ route, navigation }) => {
       hasLoadedOnceRef.current = true;
     }
     const seq = ++custFetchSeqRef.current;
-    console.log('TEMPDBG_ATTACH_RACE CustLibrary getCustomerAttachments start', {
-      seq,
-      isFirstLoad,
-      custItem: route?.params?.custItem,
-      ts: Date.now(),
-    });
     try {
       const attachments = await getAttachmentsByReferenceIdAndType(
         route?.params?.custItem,
@@ -159,13 +153,6 @@ const CustLibrary = ({ route, navigation }) => {
           attachment_type: a.file_type,
           workorder_id: a.work_order_id,
         }));
-      console.log('TEMPDBG_ATTACH_RACE CustLibrary getCustomerAttachments result', {
-        seq,
-        currentSeq: custFetchSeqRef.current,
-        stale: seq !== custFetchSeqRef.current,
-        ids: custAttachments.map(a => String(a.id)),
-        ts: Date.now(),
-      });
       // A newer call has since started — this result is stale, discard it rather
       // than let it overwrite the newer (more correct) state.
       if (seq !== custFetchSeqRef.current) return;
@@ -235,33 +222,26 @@ const CustLibrary = ({ route, navigation }) => {
 
   const setSocketUpdate = React.useCallback(
     async (_fetchFlag, workOrderData) => {
+      // SocketDataDeleteFunction (single-link deletes) sends a plain {tableName,
+      // objects} object here, not an array like every other socket path — normalize
+      // it so the array-shaped handling below also reacts to it.
+      if (workOrderData && !Array.isArray(workOrderData)) {
+        workOrderData = [workOrderData];
+      }
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
-        console.log('TEMPDBG_ATTACH_RACE CustLibrary setSocketUpdate received', {
-          custItem: route?.params?.custItem,
-          entries: workOrderData.map(e => ({
-            operation: e?.operation,
-            tableName: e?.tableName,
-            ids: (e?.objects ?? []).map(o => String(o?.id ?? o?.attachment_id ?? o?.attachment_link_id)),
-          })),
-          ts: Date.now(),
-        });
         if (
           firstEntry?.operation === 'INSERT' &&
           firstEntry?.tableName === 'attachment'
         ) {
           const newNotes = workOrderData[0]?.objects[0];
           const targetId = newNotes?.id ?? newNotes?.attachment_id;
+          // normalizeId, not String(): a DB-read id can come back ".0"-suffixed on iOS.
+          const targetIdKey = normalizeId(targetId);
           const attachSocket = await getAttachmentDetailsByFilenameForCustomer(
             newNotes?.reference_type,
             newNotes?.reference_id,
           );
-          console.log('TEMPDBG_ATTACH_RACE CustLibrary INSERT-branch lookup', {
-            targetId: String(targetId),
-            foundIds: attachSocket.map(a => String(a?.id)),
-            matched: attachSocket.some(a => String(a?.id) === String(targetId)),
-            ts: Date.now(),
-          });
           // Dedup by id — getCustomerAttachments (triggered separately by
           // ContextData.attachmentTableUpdate) can reload the same attachment from
           // DB around the same time; without this check both survive side by side,
@@ -274,9 +254,9 @@ const CustLibrary = ({ route, navigation }) => {
             // an unrelated attachment could get inserted/updated here instead of the
             // one this INSERT event actually describes. Find the row matching this
             // event's own id.
-            const incoming = attachSocket.find(a => String(a?.id) === String(targetId)) ?? null;
+            const incoming = attachSocket.find(a => normalizeId(a?.id) === targetIdKey) ?? null;
             if (!incoming) return prev;
-            const existsIndex = prev.findIndex(item => item?.id === incoming?.id);
+            const existsIndex = prev.findIndex(item => normalizeId(item?.id) === normalizeId(incoming?.id));
             if (existsIndex !== -1) {
               const updated = [...prev];
               updated[existsIndex] = incoming;
@@ -304,7 +284,6 @@ const CustLibrary = ({ route, navigation }) => {
               Number(link?.reference_type) === Number(notesTagsTypes.customer)
           );
           if (targetsThisCustomer) {
-            console.log('TEMPDBG_ATTACH_RACE CustLibrary refetch trigger: link INSERT fanout', { ts: Date.now() });
             getCustomerAttachments();
           }
         }
@@ -323,10 +302,6 @@ const CustLibrary = ({ route, navigation }) => {
               Number(obj?.reference_type) === Number(notesTagsTypes.customer)
           );
           if (targetsThisCustomer) {
-            console.log('TEMPDBG_ATTACH_RACE CustLibrary refetch trigger: attachment DELETE', {
-              deletedIds: deletedObjs.map(o => String(o?.id ?? o?.attachment_id)),
-              ts: Date.now(),
-            });
             getCustomerAttachments();
           }
         }
@@ -339,7 +314,6 @@ const CustLibrary = ({ route, navigation }) => {
           // reference_id/reference_type (unlike the insert payload above), so we can't
           // tell locally whether this link targeted this customer — refetch to stay
           // correct rather than risk dropping a still-valid attachment via a wrong guess.
-          console.log('TEMPDBG_ATTACH_RACE CustLibrary refetch trigger: link DELETE', { ts: Date.now() });
           getCustomerAttachments();
         }
       }

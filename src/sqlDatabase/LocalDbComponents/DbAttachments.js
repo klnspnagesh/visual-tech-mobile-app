@@ -16,6 +16,7 @@ import {insertTransactionFromObject, priorityValc} from './CommonTransaction';
 import Environment from '../../config/Environment';
 import {Alert} from 'react-native';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { normalizeId } from '../../components/molecules/AttachmentUtils';
 import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
@@ -1433,7 +1434,13 @@ export const getAttachmentReferenceTypeById = async (attachmentId, referenceType
                 [MathTruncStringHandler(attachmentId)],
                 (_, detailRows) => {
                   const dbAttach = detailRows?.item(0);
-                  const matches = dbAttach?.reference_type === referenceType && dbAttach?.reference_id === referenceId;
+                  // Strict === between dbAttach's raw SQLite values and the caller's always
+                  // failed here (type mismatch, plus reference_id's iOS ".0"-suffix quirk —
+                  // see normalizeId in AttachmentUtils.js), incorrectly blocking a legitimate
+                  // delete for an attachment whose link hasn't synced yet.
+                  const matches =
+                    String(dbAttach?.reference_type) === String(referenceType) &&
+                    normalizeId(dbAttach?.reference_id) === normalizeId(referenceId);
                   resolve(matches ? true : false); // If attachment matches reference, allow delete
                 },
                 (_, error) => {
