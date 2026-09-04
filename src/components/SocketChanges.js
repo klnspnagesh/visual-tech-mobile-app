@@ -11,7 +11,7 @@ import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { queueAttachmentsForDownload } from '../services/AttachmentServices';
-import { unwrapDoubleEncodedSasUrl } from './molecules/AttachmentUtils';
+import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 
@@ -27,14 +27,22 @@ import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentA
 const recentlyDeletedAttachmentIds = new Set();
 const RECENTLY_DELETED_CAP = 200;
 const markAttachmentDeleted = (id) => {
-  if (id == null) return;
-  const key = String(id);
+  const key = normalizeId(id);
+  if (key == null) return;
   recentlyDeletedAttachmentIds.add(key);
+  console.log('TEMPDBG_ATTACH_RACE tombstone marked', { id: key, ts: Date.now() });
   if (recentlyDeletedAttachmentIds.size > RECENTLY_DELETED_CAP) {
     recentlyDeletedAttachmentIds.delete(recentlyDeletedAttachmentIds.values().next().value);
   }
 };
-const wasRecentlyDeleted = (id) => id != null && recentlyDeletedAttachmentIds.has(String(id));
+// normalizeId strips the ".0" suffix iOS's float-typed id column round-trips
+// onto an id (see AttachmentUtils.js) — without it, a delete recorded from one
+// platform's id formatting silently fails to match a delayed re-broadcast
+// carrying the other platform's formatting for the same attachment.
+const wasRecentlyDeleted = (id) => {
+  const key = normalizeId(id);
+  return key != null && recentlyDeletedAttachmentIds.has(key);
+};
 
 // Mirrors the INSERT-side "update the workflow store" block below (SocketChangesFunction,
 // ~line 143) but for removal — a step attachment deleted on another device would otherwise
@@ -119,6 +127,12 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
     if(data[0].tableName === 'attachment_link'){
       const linkObjects = data?.[0]?.objects ?? [];
       if(linkObjects.length > 0) {
+        console.log('TEMPDBG_ATTACH_RACE attachment_link insert (standalone)', {
+          operation: data[0]?.operation,
+          ids: linkObjects.map(l => String(l?.attachment_id)),
+          refs: linkObjects.map(l => ({ reference_type: l?.reference_type, reference_id: l?.reference_id })),
+          ts: Date.now(),
+        });
         await insertAttachmentLinkRecords(linkObjects);
         await saveFlagForSocketRender({ flag: true, data });
         return true;
@@ -140,6 +154,15 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
       };
       const thumbnailUrl = attachment?.thumbnail_url ?? null;
       const originalUrl = unwrapDoubleEncodedSasUrl(attachment?.attachmentsas ?? attachment?.original_path_url ?? null);
+
+      console.log('TEMPDBG_ATTACH_RACE attachment event received', {
+        id: attachment?.id != null ? String(attachment.id) : null,
+        operation: data[0]?.operation,
+        file_type: attachment?.file_type,
+        reference_type: attachment?.reference_type,
+        reference_id: attachment?.reference_id,
+        ts: Date.now(),
+      });
 
       if(attachment?.file_type === 'Signature' && data[0]?.operation === 'UPDATE'){
         const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
@@ -171,12 +194,24 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         // protection without bringing back the permanent-data-loss bug — skip the
         // insert only for ids we've actually seen deleted this session; anything else
         // (a genuinely lost INSERT) still falls through and gets created.
-        if (wasRecentlyDeleted(attachment?.id)) {
+        const tombstoned = wasRecentlyDeleted(attachment?.id);
+        console.log('TEMPDBG_ATTACH_RACE tombstone check', {
+          id: attachment?.id != null ? String(attachment.id) : null,
+          operation: data[0]?.operation,
+          tombstoned,
+          ts: Date.now(),
+        });
+        if (tombstoned) {
           continue;
         }
 
         // Show instantly with the signed remote URLs, then cache locally in the background
         // (queueAttachmentsForDownload skips the original download for videos — same as login sync).
+        console.log('TEMPDBG_ATTACH_RACE insertAttachment start', {
+          id: attachment?.id != null ? String(attachment.id) : null,
+          operation: data[0]?.operation,
+          ts: Date.now(),
+        });
         try {
           await insertAttachment(
             attachment,
@@ -184,6 +219,10 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
             originalUrl,
             thumbnailUrl,
           );
+          console.log('TEMPDBG_ATTACH_RACE insertAttachment done', {
+            id: attachment?.id != null ? String(attachment.id) : null,
+            ts: Date.now(),
+          });
         } catch (err) {
           // DB insert failed
         }
@@ -251,9 +290,20 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
     for (const linkEntry of linkEntries) {
       const linkObjects = linkEntry?.objects ?? [];
       if (linkObjects.length > 0) {
+        console.log('TEMPDBG_ATTACH_RACE attachment_link insert (fanout)', {
+          operation: linkEntry?.operation,
+          ids: linkObjects.map(l => String(l?.attachment_id)),
+          refs: linkObjects.map(l => ({ reference_type: l?.reference_type, reference_id: l?.reference_id })),
+          ts: Date.now(),
+        });
         await insertAttachmentLinkRecords(linkObjects);
       }
     }
+    console.log('TEMPDBG_ATTACH_RACE saveFlagForSocketRender (attachment branch)', {
+      operation: data[0]?.operation,
+      ids: attachments.map(a => String(a?.id ?? a?.attachment_id)),
+      ts: Date.now(),
+    });
     await saveFlagForSocketRender({
       flag: true,
       data: data,
@@ -296,6 +346,10 @@ export const SocketDataDeleteFunction = async (
 
     const conditions = conditionStrings.join(' AND ');
 
+    if (tableName === 'attachment' && obj?.id != null) {
+      console.log('TEMPDBG_ATTACH_RACE delete received (single)', { id: String(obj.id), ts: Date.now() });
+    }
+
     db.transaction(tx => {
       tx.executeSql(
         `DELETE FROM ${tableName} WHERE ${conditions}`,
@@ -303,6 +357,7 @@ export const SocketDataDeleteFunction = async (
         async (_, result) => {
           if (result.rowsAffected > 0) {
             if (tableName === 'attachment' && obj?.id != null) {
+              console.log('TEMPDBG_ATTACH_RACE delete committed (single)', { id: String(obj.id), rowsAffected: result.rowsAffected, ts: Date.now() });
               markAttachmentDeleted(obj.id);
               // Only remove from work order store if it's a work-order-related attachment
               // Equipment/customer attachments aren't in the work order store anyway
@@ -348,6 +403,7 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
       for (const obj of objects) {
         const attachId = obj?.id ?? obj?.attachment_id;
         if (attachId == null) continue;
+        console.log('TEMPDBG_ATTACH_RACE delete received (array)', { id: String(attachId), ts: Date.now() });
         // Wrapped like insertAttachmentLinkRecords — if db.transaction throws
         // synchronously for this item, don't let it abort the rest of the array
         // (remaining attachment ids, and the whole attachment_link branch below).
@@ -360,6 +416,7 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
                 (_, result) => {
                   if (result.rowsAffected > 0) {
                     anyDeleted = true;
+                    console.log('TEMPDBG_ATTACH_RACE delete committed (array)', { id: String(attachId), rowsAffected: result.rowsAffected, ts: Date.now() });
                     markAttachmentDeleted(attachId);
                     if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
                       useWorkOrderListStore.getState().removeAttachmentById(attachId);

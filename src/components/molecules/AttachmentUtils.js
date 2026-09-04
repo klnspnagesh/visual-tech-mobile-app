@@ -19,6 +19,18 @@ export const unwrapDoubleEncodedSasUrl = (url) => {
   return url.slice(match.index).replace(/^(https?)%3[Aa]/i, '$1:');
 };
 
+// iOS stores the attachment id column as a float (SQLite REAL), so an id that
+// round-trips through an iOS device's local DB comes back as "46260.0" instead
+// of "46260" — every id comparison across the attachment sync path (merges,
+// dedup, the SocketChanges.js delete tombstone) must normalize through this
+// before using an id as a Map/Set key, or an Android-formatted id and an
+// iOS-formatted id for the same attachment silently fail to match.
+export const normalizeId = (id) => {
+  if (id == null) return null;
+  const str = String(id);
+  return str.replace(/\.0+$/, '');
+};
+
 // useWorkOrderListStore's attachmentsById is a partial, incrementally-built cache —
 // it only reflects whatever arrived via this session's login-sync or live socket
 // pushes, never a full mirror of the DB. Treating "store non-empty" as "store
@@ -27,14 +39,6 @@ export const unwrapDoubleEncodedSasUrl = (url) => {
 // entries on top of the existing (DB-sourced) base.
 export const mergeAttachmentsById = (base, updates) => {
   if (!Array.isArray(updates) || updates.length === 0) return base ?? [];
-
-  // Normalize IDs: strip ".0" suffix that SQLite adds, and stringify all
-  const normalizeId = (id) => {
-    if (id == null) return null;
-    const str = String(id);
-    // SQLite stores numbers as floats, so "46260.0" needs to be "46260"
-    return str.replace(/\.0+$/, '');
-  };
 
   const map = new Map();
   (base ?? []).forEach(item => {
