@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, Modal, StyleSheet, ScrollView,} from 'react-native';
+import {View, Text, Modal, StyleSheet, ScrollView, ActivityIndicator,} from 'react-native';
 
 
 import CustomButton from '../../../components/atoms/CustomButton';
@@ -30,6 +30,7 @@ const ShowMessageModal = ({
     secondaryButtonIcon,
     primaryButtonImageUrl,
     secondaryButtonImageUrl,
+    isLoading,
 }) => {
   const {fontSize} = useFontSize();
 
@@ -49,11 +50,15 @@ const ShowMessageModal = ({
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={styles.modalView}>
                 <View style={styles.contentView}>
+                  {isLoading && (
+                    <ActivityIndicator size="large" color={Colors.blue7} style={styles.loadingIndicator} />
+                  )}
                   <ScrollView style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
                     <Text style={styles.message(fontSize)}>
                       {showMessage}
                     </Text>
                   </ScrollView>
+                  {!isLoading && (
                   <View style={[styles.buttonRow, multipleActions && styles.buttonRowMultiple]}>
                   {multipleActions &&
                     <View style={[styles.customButtonView, styles.customButtonViewMultiple]}>
@@ -82,6 +87,7 @@ const ShowMessageModal = ({
                     />
                   </View>
                   </View>
+                  )}
                 </View>
               </View>
             </View>
@@ -150,6 +156,9 @@ const styles = StyleSheet.create({
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
         color: Colors.black3,
     }),
+    loadingIndicator: {
+        marginBottom: 10,
+    },
   modalView: {
     backgroundColor: Colors.white,
     width: '97%',

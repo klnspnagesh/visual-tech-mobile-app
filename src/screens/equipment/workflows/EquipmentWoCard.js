@@ -1,6 +1,5 @@
 import React from 'react';
 import {View, Text, TouchableHighlight, StyleSheet} from 'react-native';
-import {ActivityIndicator} from 'react-native-paper';
 import moment from 'moment';
 import Colors from '../../../utils/Colors';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
@@ -53,13 +52,6 @@ const EquipmentWoCard = ({item, fontSize, isFetching, onPress}) => {
                   <Text style={styles.statusBadgeText(fontSize)}>{item.status}</Text>
                 </View>
               ) : null}
-              {isFetching && (
-                <ActivityIndicator
-                  size="small"
-                  color={Colors.blue7}
-                  style={styles.statusLoader}
-                />
-              )}
             </View>
           </View>
 
@@ -126,11 +118,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 5,
     backgroundColor: Colors.blue7 || '#007AFF',
-  },
-  statusLoader: {
-    position: 'absolute',
-    top: 26,
-    right: 0,
   },
   statusBadgeText: fontSize => ({
     color: '#fff',

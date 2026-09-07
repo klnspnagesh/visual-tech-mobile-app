@@ -6,15 +6,12 @@ import {
   Alert,
   StyleSheet,
   RefreshControl,
-  Modal,
 } from 'react-native';
 import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
 import Colors from '../../../utils/Colors';
 import {
   FontsFamily,
-  FontsValues,
   SearchDimensions,
-  increaseFontSize,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import {
@@ -567,11 +564,10 @@ const EquipmentWorkFlows = ({
 
 
     </View>
-      <Modal
-        visible={fetchingKeys.size > 0}
-        transparent
-        statusBarTranslucent
-        onRequestClose={() => {}}
+      <ShowMessageModal
+        messageModalVisible={fetchingKeys.size > 0}
+        showMessage="Fetching data..."
+        isLoading
       />
       {messageModalVisible && (
         <ShowMessageModal
@@ -593,27 +589,6 @@ const EquipmentWorkFlows = ({
 export default EquipmentWorkFlows;
 
 const styles = StyleSheet.create({
-  modalBackdrop: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.2)',
-  },
-  modalCard: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#cfcfcf',
-    width: scale(220),
-    paddingVertical: scale(24),
-    paddingHorizontal: scale(16),
-    borderRadius: 8,
-  },
-  modalText: fontSize => ({
-    marginTop: scale(12),
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.black,
-  }),
   toolsRow: {
     flexDirection: 'row',
     alignItems: 'center',

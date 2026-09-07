@@ -5,7 +5,6 @@ import {
   FlatList,
   StyleSheet,
   RefreshControl,
-  Modal,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
 import {
@@ -42,6 +41,7 @@ import { customer_test_ids } from '../../../utils/AutomationTestId';
 import ViewToggle from '../../../components/molecules/ViewToggle';
 import CustWoCard from './CustWoCard';
 import WoTableView from '../../../components/molecules/WoTableView';
+import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
 const SEARCH_DEBOUNCE_DELAY = 1200;
 
@@ -545,11 +545,10 @@ const CustSettings = ({route, navigation}) => {
         </>
       )}
 
-      <Modal
-        visible={fetchingKeys.size > 0}
-        transparent
-        statusBarTranslucent
-        onRequestClose={() => {}}
+      <ShowMessageModal
+        messageModalVisible={fetchingKeys.size > 0}
+        showMessage="Fetching data..."
+        isLoading
       />
     </View>
   );
@@ -558,20 +557,6 @@ const CustSettings = ({route, navigation}) => {
 export default CustSettings;
 
 const styles = StyleSheet.create({
-  loaderBackdrop: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.2)',
-  },
-  loaderCard: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#cfcfcf',
-    width: 300,
-    height: 200,
-    borderRadius: 8,
-  },
   noResultsText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     textAlign: 'center',

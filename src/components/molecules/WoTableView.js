@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Pressable,
   RefreshControl,
-  ActivityIndicator,
 } from 'react-native';
 import moment from 'moment';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -195,13 +194,6 @@ const WoTableView = ({
                       ) : (
                         <Text style={styles.cell}>-</Text>
                       )}
-                      {isFetching && (
-                        <ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                          style={styles.statusLoader}
-                        />
-                      )}
                     </View>
                     <Text
                       numberOfLines={1}
@@ -328,9 +320,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 5,
     backgroundColor: Colors.blue7 || '#007AFF',
-  },
-  statusLoader: {
-    marginTop: 4,
   },
   techCellWrap: {
     flexDirection: 'row',
