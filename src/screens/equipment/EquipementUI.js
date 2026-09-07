@@ -1161,53 +1161,79 @@ if (aiWarrantyDate) {
         if (matchedEquipType) {
           setEquipType(matchedEquipType);
           aiEquipmentTypeMatched = true;
+          setEquipNote(matchedEquipType?.equipment_description)
+          await setAddFieldsDynamic(matchedEquipType?.equipment_code);
         }
       }
 
       // Match Model Number from equipModels array
+      let modalsResponse = []
       if (aiModelNumber) {
         const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(aiModelNumber)}`
-        const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
+        modalsResponse = await getEquipmentModelNumers(dynamicUrl);
 
         if (modalsResponse?.length > 0) {
           setModelNumber(modalsResponse[0]);
           // Also update equipment type and manufacturer from the matched model
-          // if (modalsResponse[0]?.equip_type) {
-          //   const equiTypeFromModel = backupEquipTypeArr?.find(
-          //     it => it?.equipment_code === modalsResponse[0]?.equip_type
-          //   );
-          //     setEquipType(equiTypeFromModel || {});
-          // }
+          if (modalsResponse[0]?.equip_type) {
+            const equiTypeFromModel = backupEquipTypeArr?.find(
+              it => it?.equipment_code === modalsResponse[0]?.equip_type
+            );
+            if (equiTypeFromModel) {
+              setEquipType(equiTypeFromModel);
+              aiEquipmentTypeMatched = true;
+              setEquipNote(equiTypeFromModel?.equipment_description || modalsResponse[0]?.equip_type_desc)
+              await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
+            }
+          }
           if (modalsResponse[0]?.brand) {
             const manfCodeFromModel = backupManfacturerArr?.find(
               it => it?.manufacturer_code === modalsResponse[0]?.brand
             );
+            if(manfCodeFromModel){
               setManfactureID(manfCodeFromModel || {});
+              aiManufacturerMatched = true;
+            }
           }
-            // setEquipNote(matchedModel?.equip_type_desc || '');
+          const newEquipTypeArr = backupEquipTypeArr?.filter(
+            item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+          );
+          setEquipTypeArr(newEquipTypeArr);
+
+          const newManfArr = backupManfacturerArr?.filter(
+            item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+          );
+          setManfArr(newManfArr);
+
+          !newEquipTypeArr?.length && setEquipTypeArr([]);
+          !newManfArr?.length && setManfArr([]);
         }else{
           setModelNumber({
             model: aiModelNumber,
             category: 'manual'
           });
-          setScanEquipErrors(prev => ({
-            ...prev,
-            model: `Model number "${aiModelNumber}" was not found. Please select a valid model number or validate this is correct prior to saving.`,
-            ...(!aiEquipmentTypeMatched && {
-              equipment_type: `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
-            }),
-            ...(!aiManufacturerMatched && {
-              manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
-            }),
-          }));
-          if (!aiEquipmentTypeMatched) {
-            setEquipType({});
-          }
-          if (!aiManufacturerMatched) {
-            setManfactureID({});
-          } 
-          setEquipNote('');
         }
+      }
+
+      setScanEquipErrors(prev => ({
+        ...prev,
+        ...(aiModelNumber && modalsResponse?.length <= 0 && {
+          model: `Model number "${aiModelNumber}" was not found. Please select a valid model number or validate this is correct prior to saving.`,
+        }),
+        ...(aiEquipmentType && !aiEquipmentTypeMatched && {
+          equipment_type: `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
+        }),
+        ...(aiManufacturer && !aiManufacturerMatched && {
+          manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
+        }),
+      }));
+
+      if (aiEquipmentType && !aiEquipmentTypeMatched) {
+        setEquipType({});
+        setEquipNote('');
+      }
+      if (aiManufacturer && !aiManufacturerMatched) {
+        setManfactureID({});
       }
 
       let EquipmentImage = await getUserFromStorageAsync(
