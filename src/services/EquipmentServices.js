@@ -936,14 +936,19 @@ export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedE
   await createWorkflowEquipFun(woWorkflowId, selectedEquipment, sono, assignmentId);
 };
 
-export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10,}) => {
+export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10, searchTerm}) => {
   try {
 
-    const apiObj = {
-      InterfaceNumber : value, 
-      pageNo: pageNo,
-      pageSize: pageSize,     
-    };
+    const apiObj = searchTerm
+      ? {
+          InterfaceNumber: value,
+          Search: searchTerm,
+        }
+      : {
+          InterfaceNumber : value,
+          pageNo: pageNo,
+          pageSize: pageSize,
+        };
     const response = await fetch(
       `${Environment.middleWareUrl}/CommonData/GetWorkordersByEquipment`,
       {
@@ -1007,7 +1012,6 @@ export const getEquipmentClaimsBySerialNumber = async (serialNumber, warrantyNam
   try {
      const baseUrl = Environment.middleWareUrl
      const url = baseUrl + `${getVendorPrefix(warrantyName)}/claims/${serialNumber}`;
-     console.log('getEquipmentClaimsBySerialNumber URL:', url);
     const response = await fetch(url,
 
       {
@@ -1021,21 +1025,14 @@ export const getEquipmentClaimsBySerialNumber = async (serialNumber, warrantyNam
     );
     if (!response.ok) {
       const errorText = await response.text();
-      console.log(
-        'getEquipmentClaimsBySerialNumber error response:',
-        response.status,
-        errorText,
-      );
       throw new Error(
         `Failed to fetch claims: ${response.status} ${errorText}`,
       );
     }
 
     const resJson = await response.json();
-    console.log('getEquipmentClaimsBySerialNumber response:', resJson);
     return resJson;
   } catch (error) {
-    console.log('getEquipmentClaimsBySerialNumber failed:', error);
     throw error;
   }
 };

@@ -672,6 +672,7 @@ export const charts_test_ids = {
 };
 
 export const local_db_test_ids = {
+  db_transaction_search: 'db_transaction_search',
   db_transaction_sort_button: 'db_transaction_sort_button',
   db_transaction_sort_by_id: 'db_transaction_sort_by_id',
   db_transaction_sort_by_type: 'db_transaction_sort_by_type',
@@ -688,15 +689,20 @@ export const local_db_test_ids = {
   sort_modal_backdrop: 'sort_modal_backdrop',
   transaction_list_toggle: (id) => `transaction_list_toggle_${id}`,
   transaction_list_share: (id) => `transaction_list_share_${id}`,
+  recent_logs_list_toggle: (id) => `recent_logs_list_toggle_${id}`,
+  recent_logs_list_sort_button: 'recent_logs_list_sort_button',
 };
 
 export const global_search_test_ids = {
   global_search_back_button: 'global_search_back_button',
   global_search_filter_button: 'global_search_filter_button',
   global_search_filter_backdrop: 'global_search_filter_backdrop',
+  global_search_header_title: 'global_search_header_title',
   global_search_filter_option: (value) => `global_search_filter_option_${value}`,
   global_search_recent_chip: (index) => `global_search_recent_chip_${index}`,
+  global_search_recent_toggle: 'global_search_recent_toggle',
   global_search_result_item: (key) => `global_search_result_item_${key}`,
+  global_search_section_header: (sectionKey) => `global_search_section_header_${sectionKey}`,
   global_search_result_download: (key) => `global_search_result_download_${key}`,
   global_search_contact_modal_close: 'global_search_contact_modal_close',
   global_search_contact_modal_close_button: 'global_search_contact_modal_close_button',

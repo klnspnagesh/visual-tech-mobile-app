@@ -168,7 +168,6 @@ export const getRegistryDataAync = async (interfaceNumber) => {
         throw new Error('Failed to fetch registry');
       }
       const resJson = await response.json();
-      console.log(resJson,'agjkdagjkasgjksagjksdj')
       return resJson;
     } else {
 

@@ -2999,7 +2999,6 @@ const UpdateWorkorderWorkflowCompleteInOffline = async (clientUuId, wowfId) => {
                   woWorkflowid: wowfId,
                 };
                 transaction_data = JSON.stringify(Updatedtransaction_data);
-console.log(Updatedtransaction_data, 'Updatedtransaction_dataUpdatedtransaction_dataUpdatedtransaction_data>>>');
                 await updatedTransactionListForDependentEndPointWorkflowComplete(
                   requestUrl,
                   clientId,

@@ -343,8 +343,9 @@ useEffect(() => {
       <Text
         style={{
           fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
-          fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+           fontFamily: FontsFamily.SOFIAPROMEDIUM,
           color: Colors.black,
+          letterSpacing: 0.5,
         }}>
         {'Remove from Memory Board'}
       </Text>
@@ -357,8 +358,9 @@ useEffect(() => {
       <Text
         style={{
           fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
-          fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+          fontFamily: FontsFamily.SOFIAPROMEDIUM,
           color: Colors.black,
+          letterSpacing: 0.5,
         }}>
         {'Save'}
       </Text>
@@ -375,8 +377,9 @@ useEffect(() => {
       <Text
         style={{
           fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
-          fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+          fontFamily: FontsFamily.SOFIAPROMEDIUM,
           color: Colors.black,
+          letterSpacing: 0.5,
         }}>
         {'Cancel'}
       </Text>
@@ -493,7 +496,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10}}
+                      style={{paddingLeft: 10, color: Colors.black}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -573,6 +576,7 @@ useEffect(() => {
                               <ClipboardIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
+                                style={{marginLeft: 4}}
                               />
                             </View>
                           </Pressable>
@@ -684,7 +688,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10}}
+                      style={{paddingLeft: 10, color: Colors.black}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -883,7 +887,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10}}
+                      style={{paddingLeft: 10, color: Colors.black}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1090,7 +1094,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10}}
+                      style={{paddingLeft: 10, color: Colors.black}}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1234,8 +1238,9 @@ const styles = StyleSheet.create({
   },
   nameView: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
+    letterSpacing: 0.5,
   }),
   headertext: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),

@@ -22,6 +22,15 @@ import FileViewer from 'react-native-file-viewer';
 import Orientation from 'react-native-orientation-locker';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
 
+const TransactionTextData = ({labelName, labelValue}) => {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.labelText}>{labelName} : </Text>
+      <Text style={styles.valueText}>{labelValue}</Text>
+    </View>
+  );
+};
+
 export default function TransactionList({item}) {
   const {fontSize} = useFontSize();
   const [expanded, setExpanded] = useState(false);
@@ -274,32 +283,18 @@ const requestStoragePermission = async () => {
           </View>
         </View>
 
-        <View style={styles.row}>
-          <Text style={styles.labelText}>Request Url : </Text>
-          <Text style={styles.valueText}>
-            {
-              item?.request_uri?.split(
-                'https://vtapi-dev.azurewebsites.net/',
-              )[1]
-            }
-          </Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.labelText}>Status : </Text>
-          <Text style={styles.valueText}>
-            {item?.server_sync === 1 ? '200' : '500'}
-          </Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.labelText}>Client Id : </Text>
-          <Text style={styles.valueText}>{item?.client_id}</Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.labelText}>Table Name : </Text>
-          <Text style={styles.valueText}>{item?.table_name}</Text>
-        </View>
+        <TransactionTextData
+          labelName={'Request Url'}
+          labelValue={
+            item?.request_uri?.split('https://vtapi-dev.azurewebsites.net/')[1]
+          }
+        />
+        <TransactionTextData
+          labelName={'Status'}
+          labelValue={item?.server_sync === 1 ? '200' : '500'}
+        />
+        <TransactionTextData labelName={'Client Id'} labelValue={item?.client_id} />
+        <TransactionTextData labelName={'Table Name'} labelValue={item?.table_name} />
       </Pressable>
       {expanded && (
         <View style={{marginTop: 10, flex: 1}}>
@@ -355,7 +350,8 @@ const styles = StyleSheet.create({
   containerView: {borderWidth: 1,
       borderColor: '#e7dcdc',
       borderRadius: 8,
-      marginTop: 10,
+      marginBottom:'10',
+      // marginTop: 10,
       backgroundColor: '#fff',
       elevation: 1,
       padding: 8,}

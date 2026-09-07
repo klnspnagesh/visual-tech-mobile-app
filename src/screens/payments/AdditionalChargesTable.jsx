@@ -28,7 +28,6 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
     getAdditionalChargeFields(interfacenumber)
       .then(data => {
         const list = buildChargesList(data);
-        console.log(list,'listlistlist')
         setCharges(list);
         onChargesChange?.(list);
         onDataLoaded?.(data);
