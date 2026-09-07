@@ -682,6 +682,7 @@ export const charts_test_ids = {
 };
 
 export const local_db_test_ids = {
+  db_transaction_search: 'db_transaction_search',
   db_transaction_sort_button: 'db_transaction_sort_button',
   db_transaction_sort_by_id: 'db_transaction_sort_by_id',
   db_transaction_sort_by_type: 'db_transaction_sort_by_type',
@@ -699,6 +700,7 @@ export const local_db_test_ids = {
   transaction_list_toggle: (id) => `transaction_list_toggle_${id}`,
   transaction_list_share: (id) => `transaction_list_share_${id}`,
   recent_logs_list_toggle: (id) => `recent_logs_list_toggle_${id}`,
+  recent_logs_list_sort_button: 'recent_logs_list_sort_button',
 };
 
 export const global_search_test_ids = {

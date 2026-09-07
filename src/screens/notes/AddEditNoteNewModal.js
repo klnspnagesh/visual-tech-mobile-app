@@ -873,6 +873,8 @@ const AddEditNoteNewModal = React.memo(({
                     style={{
                       color: 'black',
                       margin: 8,
+                      flex: 1,
+                      textAlignVertical: 'top',
                     }}
                     ref={noteRef}
                   />
