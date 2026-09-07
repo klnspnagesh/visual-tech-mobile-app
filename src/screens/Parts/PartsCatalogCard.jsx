@@ -48,6 +48,7 @@ const PartsCatalogCard = ({
   sectionId,
   readOnly,
   isWoCompleted,
+  isReadOnly,
 }) => {
  
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
@@ -80,7 +81,7 @@ const PartsCatalogCard = ({
     });
  
   const handleIncrementGuarded = (item) => {
-    if (stock != null && value + 1 > stock) {
+    if (!isReadOnly && stock != null && value + 1 > stock) {
       warnAndProceed(() => handleIncrement(item));
       return;
     }
@@ -88,7 +89,7 @@ const PartsCatalogCard = ({
   };
  
   const handleAddPressGuarded = (item) => {
-    if (stock != null && stock < 1) {
+    if (!isReadOnly && stock != null && stock < 1) {
       warnAndProceed(() => handleAddPress(item));
       return;
     }
@@ -97,7 +98,7 @@ const PartsCatalogCard = ({
  
   const handleManualChangeGuarded = (item, text) => {
     const num = Number(text);
-    if (stock != null && num > stock) {
+    if (!isReadOnly && stock != null && num > stock) {
       warnAndProceed(() => handleManualChange(item, text));
       return;
     }
