@@ -293,11 +293,11 @@ const DynamicHeader = ({
           p => setUploadProgress(batchBase + batchShare * p),
         );
         if (result?.attachmentRecord) {
-          const {attachmentRecord, sasUrl} = result;
+          const {attachmentRecord, sasUrl, localPath} = result;
           EventRegister.emit('EventListener for Library add', {
             ...attachmentRecord,
             file_path: attachmentRecord?.path_url,
-            original_file_path: sasUrl,
+            original_file_path: localPath || sasUrl,
             id: attachmentRecord?.attachment_id,
           });
           if (
@@ -418,11 +418,11 @@ const DynamicHeader = ({
         },
       );
 
-      const { attachmentRecord, sasUrl } = result;
+      const { attachmentRecord, sasUrl, localPath } = result;
       EventRegister.emit('EventListener for Library add', {
         ...attachmentRecord,
         file_path:          attachmentRecord?.path_url,
-        original_file_path: sasUrl,
+        original_file_path: localPath || sasUrl,
         id:                 attachmentRecord?.attachment_id,
       });
 
@@ -502,11 +502,11 @@ const DynamicHeader = ({
         p => setUploadProgress(batchBase + batchShare * p),
       );
       if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
+        const { attachmentRecord, sasUrl, localPath } = result;
         EventRegister.emit('EventListener for Library add', {
           ...attachmentRecord,
           file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
+          original_file_path: localPath || sasUrl,
           id: attachmentRecord?.attachment_id,
           local_id,
         });

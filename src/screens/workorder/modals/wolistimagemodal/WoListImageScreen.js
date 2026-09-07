@@ -72,7 +72,14 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   const [imageLoadError, setImageLoadError] = React.useState(null);
   const pageKey = item?.id ?? index;
 
-  if (!uri) {
+  // Video/audio go to VideoComponent, which resolves its own source from FOUR
+  // fields (original_file_path, file_path, original_path_url, path_url) and owns
+  // the retry UI. This gate only looks at two of them, so a clip that is playable
+  // via file_path/path_url alone was blocked here with an "Invalid Image path"
+  // message that is both wrong for a video and offers no way to retry.
+  const isPlayableMedia = isVideo(item?.file_type) || isAudio(item?.file_type);
+
+  if (!uri && !isPlayableMedia) {
     const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>

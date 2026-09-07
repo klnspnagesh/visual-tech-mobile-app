@@ -10,7 +10,7 @@ import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponen
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
-import { queueAttachmentsForDownload } from '../services/AttachmentServices';
+import { cacheAttachmentsLocally } from '../services/AttachmentServices';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
@@ -207,8 +207,11 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           continue;
         }
 
-        // Show instantly with the signed remote URLs, then cache locally in the background
-        // (queueAttachmentsForDownload skips the original download for videos — same as login sync).
+        // Show instantly with the signed remote URLs, then cache locally in the
+        // background through cacheAttachmentsLocally — the same entry point the
+        // login sync and the upload path use. It caches the original of EVERY
+        // attachment type (videos included) off `attachmentsas`, so an attachment
+        // that syncs in is available offline without being opened.
         try {
           await insertAttachment(
             attachment,
@@ -230,9 +233,11 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         if (attachment?.reference_type === notesTagsTypes.work_order || attachment?.reference_type === notesTagsTypes.work_order_step) {
           useWorkOrderListStore.getState().upsertAttachment(storeUpdateData);
         }
-        queueAttachmentsForDownload([
-          { ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl },
-        ]).catch(() => {});
+        cacheAttachmentsLocally(
+          [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
+        ).catch(err =>
+          console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
+        );
 
         if (attachment?.reference_type === notesTagsTypes.work_order_step || attachment?.reference_type === notesTagsTypes.work_order) {
           const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;

@@ -41,7 +41,7 @@ import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { clearLicenseCache, getAuthToken, getPassCodePin, removeAllLicenseKeys, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { setPrefrences, setRolePermissions, setToken, useLoginDetailsStore } from '../../store/globalStore';
+import { setPrefrences, setRolePermissions, setToken, useLoginDetailsStore, useRolePermissionsStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
@@ -200,8 +200,21 @@ const EnterPassCode = ({ navigation }) => {
     try {
       const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
       const rolePerms = await fetchRolePermissionsAsync(userId);
+      console.log('[RolePermissions] fetch for user_id:', userId);
+      console.log(
+        '[RolePermissions] api payload:',
+        JSON.stringify(rolePerms, null, 2)
+      );
       setRolePermissions(rolePerms);
+      const stored = useRolePermissionsStore.getState();
+      console.log(
+        '[RolePermissions] in store (loaded:',
+        stored?.rolePermissionsLoaded,
+        '):',
+        JSON.stringify(stored?.rolePermissions, null, 2)
+      );
     } catch (error) {
+      console.log('[RolePermissions] fetch failed:', error?.message ?? error);
       console.error(error);
       // Still record that the attempt finished - permission-gated navigators
       // show a loader until it is, and a null payload keeps whatever was

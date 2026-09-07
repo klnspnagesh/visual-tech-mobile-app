@@ -1,4 +1,5 @@
 
+import { AppState } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, Req_Failed_Status, tableName, transactionType } from "../utils/constants";
@@ -15,7 +16,7 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
@@ -23,8 +24,8 @@ import { getFormattedDate } from './AuthService';
 import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from './LocalDeviceStorage';
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { unwrapDoubleEncodedSasUrl } from '../components/molecules/AttachmentUtils';
+import { unwrapDoubleEncodedSasUrl, normalizeId } from '../components/molecules/AttachmentUtils';
+import useAttachmentDownloadStore from '../store/AttachmentDownloadStore';
 let RNBackgroundDownloader = null;
 try {
   const module = require('@kesha-antonov/react-native-background-downloader');
@@ -63,6 +64,335 @@ export const sanitizeDisplayName = name => {
     .replace(/[ .]+$/, '')
     .trim()
     .slice(0, 60);
+};
+
+/**
+ * Point attachment rows at files that are already on this device.
+ *
+ * The background downloader finishes natively, but the JS `.done()` callback that
+ * records the local path is not guaranteed to run — a task that outlives the JS
+ * context (which in practice means a video, because it is big enough to still be
+ * running when the app is backgrounded) completes with the file written to disk
+ * and the DB still holding the remote SAS url. Observed exactly: attachment 46682,
+ * 12,159,543 bytes on disk at 18:41, row still pointing at Azure.
+ *
+ * So instead of trusting the callback, this reconciles ground truth: for every row
+ * whose path is not already local, look for the canonical file and record it if it
+ * is there. Cheap (a stat per candidate), idempotent, and it repairs the whole
+ * historical backlog on first run.
+ */
+// Per-session retry budget, keyed by normalized attachment id. Session-scoped on
+// purpose: a fresh launch is allowed to try again, since the cause may have been
+// no connectivity rather than a bad blob.
+const downloadRetryAttempts = new Map();
+const MAX_DOWNLOAD_RETRIES = 3;
+
+export const reconcileCachedAttachments = async () => {
+  const isLocal = v =>
+    typeof v === 'string' && (v.startsWith('file://') || (v.startsWith('/') && !v.startsWith('//')));
+
+  const rows = await new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT id, file_name, original_path_url, thumbnail_url FROM attachment',
+        [],
+        (_, results) => {
+          const out = [];
+          for (let i = 0; i < results.rows.length; i++) out.push(results.rows.item(i));
+          resolve(out);
+        },
+        () => resolve([]),
+      );
+    });
+  });
+
+  let originalsRecorded = 0;
+  let thumbnailsRecorded = 0;
+  const stillMissing = [];
+
+  for (const row of rows) {
+    if (row?.id == null) continue;
+
+    if (!isLocal(row.original_path_url)) {
+      const candidate = localAttachmentPath(row.id, row.file_name);
+      if (await RNFS.exists(candidate).catch(() => false)) {
+        await updateAttachmentLocalPath(row.id, candidate);
+        originalsRecorded++;
+      } else if (typeof row.original_path_url === 'string' && row.original_path_url.startsWith('http')) {
+        // Remote, and nothing on disk: this attachment's download either failed
+        // or never ran. Nothing retries a failed download — the queue only fires
+        // on login, a socket push, or an upload — so without this a single
+        // transient failure left the attachment stranded on its SAS url forever.
+        stillMissing.push(row);
+      }
+    }
+
+    if (!isLocal(row.thumbnail_url) && row.thumbnail_url) {
+      const candidate = localThumbnailPath(row.id, row.file_name);
+      if (await RNFS.exists(candidate).catch(() => false)) {
+        await updateAttachmentThumbnailPath(row.id, candidate);
+        thumbnailsRecorded++;
+      }
+    }
+  }
+
+  // Re-queue what is still missing, capped per session so a permanently broken
+  // item (deleted blob, 404) cannot spin forever on every foreground.
+  const retryable = stillMissing.filter(row => {
+    const key = normalizeId(row.id);
+    const attempts = downloadRetryAttempts.get(key) ?? 0;
+    if (attempts >= MAX_DOWNLOAD_RETRIES) return false;
+    downloadRetryAttempts.set(key, attempts + 1);
+    return true;
+  });
+
+  if (retryable.length > 0) {
+    cacheAttachmentsLocally(retryable).catch(err =>
+      console.warn('[AttachmentCache] retry queue failed', err?.message || String(err)),
+    );
+  }
+
+  return {
+    scanned: rows.length,
+    originalsRecorded,
+    thumbnailsRecorded,
+    stillMissing: stillMissing.length,
+    reQueued: retryable.length,
+  };
+};
+
+/**
+ * Run reconcileCachedAttachments at startup and whenever the app returns to the
+ * foreground.
+ *
+ * The foreground pass is the important one: a video download typically finishes
+ * while the user is elsewhere (that is the whole point of a background
+ * downloader), and that is exactly when its completion callback is most likely to
+ * be lost. Reconciling on return means the row is pointing at the local file by
+ * the time the user can tap the attachment.
+ */
+let reconcileSubscription = null;
+export const startAttachmentCacheReconciler = () => {
+  if (reconcileSubscription) return;
+
+  const run = trigger =>
+    reconcileCachedAttachments().catch(err =>
+      console.warn(`[AttachmentCache] reconcile (${trigger}) failed`, err?.message || String(err)),
+    );
+
+  reconcileSubscription = AppState.addEventListener('change', state => {
+    if (state === 'active') run('foreground');
+  });
+
+  // Startup pass, delayed so the DB is open.
+  setTimeout(() => run('startup'), 5000);
+};
+
+/**
+ * THE single entry point for getting attachments onto local storage.
+ *
+ * All three moments an attachment can reach this device go through here, so there
+ * is one mechanism to reason about and one place to instrument:
+ *
+ *   1. login sync   — syncAllAttachmentsAfterLogin
+ *   2. live sync in — SocketChanges (work order, step, equipment, customer)
+ *   3. upload out   — _uploadAttachmentToBlob / _uploadToBlobDirect
+ *
+ * It performs the same enrichment the login sync always did — `attachmentsas` is
+ * the SAS-signed original the API returns, and it is what the downloader must be
+ * given — then hands off to the background downloader.
+ */
+export const cacheAttachmentsLocally = async attachments => {
+  const list = Array.isArray(attachments) ? attachments : [attachments];
+  if (list.length === 0) return;
+
+  const enriched = list.filter(Boolean).map(attachment => ({
+    ...attachment,
+    original_path_url: unwrapDoubleEncodedSasUrl(
+      attachment?.attachmentsas ?? attachment?.original_path_url ?? null,
+    ) ?? attachment?.original_path_url,
+  }));
+
+  return queueAttachmentsForDownload(enriched);
+};
+
+/**
+ * Guarantee a just-uploaded attachment ends up cached locally.
+ *
+ * First choice is copying the bytes we already have on device (free, instant).
+ * If that is impossible — a gallery pick can be an asset URI with no path the
+ * filesystem APIs can copy, even though the upload streamed it fine — fall back
+ * to pulling it back down from `attachmentsas` through the normal background
+ * queue, so "uploaded" and "synced" both end in the same place.
+ */
+const ensureUploadedAttachmentCached = async ({
+  attachmentRecord,
+  sasUrl,
+  thumbnailUrl,
+  fileName,
+  sourceUri,
+  moveSource = false,
+}) => {
+  const attachmentId = attachmentRecord?.attachment_id;
+  if (!attachmentId) {
+    console.warn('[AttachmentCache] upload returned no attachment_id — cannot cache', {
+      fileName,
+    });
+    return null;
+  }
+
+  const localPath = await cacheUploadedAttachmentLocally({
+    attachmentId,
+    fileName,
+    sourceUri,
+    moveSource,
+  });
+
+  if (!localPath) {
+    console.warn(
+      '[AttachmentCache] could not copy the uploaded file — falling back to a background download',
+      { attachmentId, fileName, sourceUri },
+    );
+  }
+
+  // Always run the attachment through the normal queue afterwards. It is
+  // idempotent and does two jobs here:
+  //   - the ORIGINAL: skipped (and its local path re-recorded) when the copy
+  //     above succeeded, downloaded from `attachmentsas` when it did not;
+  //   - the THUMBNAIL: the upload path never had a local copy of it, so without
+  //     this an uploaded image's grid thumbnail stayed remote and broke offline
+  //     even though its original was cached.
+  cacheAttachmentsLocally(
+    [
+      {
+        ...attachmentRecord,
+        id: attachmentId,
+        file_name: fileName,
+        filename: fileName,
+        attachmentsas: sasUrl,
+        original_path_url: localPath || sasUrl,
+        thumbnail_url: thumbnailUrl ?? attachmentRecord?.thumbnail_url ?? null,
+      },
+    ],
+  ).catch(err =>
+    console.warn('[AttachmentCache] post-upload cache request failed', err?.message || String(err)),
+  );
+
+  return localPath;
+};
+
+/**
+ * Canonical on-device location for an attachment's ORIGINAL file.
+ *
+ * Upload and background download both write here, so a file cached by one path is
+ * recognised by the other — queueAttachmentsForDownload skips the network entirely
+ * when this path already exists, which is what makes "cache on upload" and "cache
+ * on sync" two halves of one mechanism instead of two competing ones.
+ */
+export const localAttachmentPath = (attachmentId, fileName) => {
+  const raw = String(fileName || `attachment_${attachmentId}`);
+
+  // Sanitize the BASE name and re-attach the extension. sanitizeDisplayName
+  // truncates at 60 chars, which on a long file name would otherwise eat the
+  // extension — survivable for an image, but a local .mp4 that lost its suffix
+  // is a video AVFoundation may refuse to open.
+  const extMatch = raw.match(/\.[A-Za-z0-9]{1,6}$/);
+  const ext = extMatch ? extMatch[0].toLowerCase() : '';
+  const base = ext ? raw.slice(0, -ext.length) : raw;
+  const safeBase = sanitizeDisplayName(base) || `attachment_${attachmentId}`;
+
+  return `${RNFS.DocumentDirectoryPath}/${attachmentId}_${safeBase}${ext}`;
+};
+
+/**
+ * Canonical on-device location for an attachment's THUMBNAIL.
+ *
+ * Deliberately keeps the original's full name (extension included), because that
+ * is the shape already written to disk by earlier builds — changing it would
+ * orphan every thumbnail currently cached. It is shared with
+ * reconcileCachedAttachments so the download queue and the reconciler can never
+ * disagree about where a thumbnail lives.
+ */
+export const localThumbnailPath = (attachmentId, fileName) =>
+  `${RNFS.DocumentDirectoryPath}/${attachmentId}_thumb_${sanitizeDisplayName(
+    fileName || `attachment_${attachmentId}`,
+  )}`;
+
+/**
+ * The URL to fetch an attachment's original from.
+ *
+ * `attachmentsas` is the SAS-signed original URL the API returns and is always
+ * preferred. `original_path_url` is only usable while it is still an http URL —
+ * once the file has been cached it holds a LOCAL path, and handing that to the
+ * downloader as a "url" silently produces a dead task. A URL with no `?sv=`
+ * token is unauthenticated and Azure answers 403, so callers log that case.
+ */
+export const resolveAttachmentDownloadUrl = attachment => {
+  const candidates = [
+    unwrapDoubleEncodedSasUrl(attachment?.attachmentsas ?? null),
+    attachment?.original_path_url,
+    attachment?.path_url,
+  ];
+  return candidates.find(u => typeof u === 'string' && u.startsWith('http')) ?? null;
+};
+
+/**
+ * Put a just-uploaded file into the local cache and record it on the attachment
+ * row, so the attachment is viewable offline immediately after upload without
+ * downloading back the bytes we just sent.
+ *
+ * `moveSource` is for a temp file we own (a compression output); anything the
+ * user still owns (a camera capture, a gallery pick) is copied, never moved.
+ */
+const cacheUploadedAttachmentLocally = async ({
+  attachmentId,
+  fileName,
+  sourceUri,
+  moveSource = false,
+}) => {
+  if (!attachmentId || !sourceUri) {
+    console.warn('[AttachmentCache] cannot cache upload — missing id or source', {
+      attachmentId,
+      sourceUri,
+    });
+    return null;
+  }
+
+  const srcPath = sourceUri.startsWith('file://') ? sourceUri.slice(7) : sourceUri;
+  const destPath = localAttachmentPath(attachmentId, fileName);
+
+  try {
+    if (srcPath === destPath) return destPath;
+    if (await RNFS.exists(destPath)) {
+      await updateAttachmentLocalPath(attachmentId, destPath);
+      return destPath;
+    }
+
+    // Do NOT gate on RNFS.exists(srcPath). A gallery pick can arrive as an asset
+    // URI with no path RNFS can stat, even though the upload just read it fine —
+    // uploadFileToAzureBlob reads it through ReactNativeBlobUtil.wrap. Attempt the
+    // copy and fall back to the same library that could read it.
+    try {
+      if (moveSource) {
+        await RNFS.moveFile(srcPath, destPath);
+      } else {
+        await RNFS.copyFile(srcPath, destPath);
+      }
+    } catch (rnfsErr) {
+      await ReactNativeBlobUtil.fs.cp(srcPath, destPath);
+    }
+
+    await updateAttachmentLocalPath(attachmentId, destPath);
+    return destPath;
+  } catch (err) {
+    console.warn('[AttachmentCache] could not cache uploaded file locally', {
+      attachmentId,
+      fileName,
+      sourceUri,
+      error: err?.message || String(err),
+    });
+    return null;
+  }
 };
 
 // Returns a compact timestamp with milliseconds: YYYYMMDD_HHmmssSSS
@@ -151,6 +481,20 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
       return { success: false, attachments: [] };
     }
 
+    // Collapse duplicate rows left by earlier syncs before inserting anything —
+    // a duplicate holding the remote URL shadows the row that points at the
+    // downloaded local file (see dedupeAttachmentRows). Cheap, and a no-op once
+    // the backlog is clean.
+    await dedupeAttachmentRows().catch(err =>
+      console.warn('[AttachmentDedupe] failed', err?.message || String(err)),
+    );
+
+    // Adopt any file already sitting on disk whose row still points at Azure —
+    // downloads whose completion callback was lost (see reconcileCachedAttachments).
+    await reconcileCachedAttachments().catch(err =>
+      console.warn('[AttachmentCache] reconcile failed', err?.message || String(err)),
+    );
+
     // FAST: Fetch from API only (5 seconds)
     const response = await getAllAttachmentsByTechId(sponsorId);
 
@@ -193,9 +537,9 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
     // START DOWNLOADS IMMEDIATELY with API URLs (don't wait for DB/SAS)
     // This is the key to fast download start: queue before background sync
     if (enrichedAttachments.length > 0) {
-      // Queue downloads with current API URLs (may not have SAS yet)
-      queueAttachmentsForDownload(enrichedAttachments).catch((err) => {
-        // Error queuing downloads
+      // Same entry point the upload and live-sync paths use.
+      cacheAttachmentsLocally(enrichedAttachments).catch(err => {
+        console.warn('[AttachmentDownload] login-sync cache request failed', err?.message || String(err));
       });
 
       // THEN do DB + SAS in background (non-blocking, doesn't delay downloads)
@@ -250,10 +594,16 @@ const _syncToDbAndQueueDownloadsInBackground = async (attachmentData, linkData) 
 export const queueAttachmentsForDownload = async (attachments) => {
   try {
     if (!RNBackgroundDownloader) {
+      console.warn(
+        '[AttachmentDownload] native background-downloader module unavailable — NOTHING will be cached for offline use',
+      );
       return;
     }
 
     if (typeof RNBackgroundDownloader.createDownloadTask !== 'function') {
+      console.warn(
+        '[AttachmentDownload] background-downloader has no createDownloadTask — NOTHING will be cached for offline use',
+      );
       return;
     }
 
@@ -261,21 +611,26 @@ export const queueAttachmentsForDownload = async (attachments) => {
       return;
     }
 
+
     const downloadQueue = [];
 
-    // Build queue for thumbnails + images (but NOT video originals)
-    // Strategy: Download thumbnails + images in background for offline
-    // Videos too large for background sync - download on-demand when user clicks
+    // Build the queue for thumbnails + ORIGINALS of every attachment type.
+    // Videos used to be excluded here ("too large for background sync — download
+    // on-demand when the user clicks"), but no on-demand download was ever
+    // implemented: tapping a video only fetches a streaming SAS URL. The result
+    // was that videos were never available offline at all. Every type is now
+    // cached, and the stalled-progress timeout below is what keeps a large video
+    // from being mistaken for a hung download.
     for (const attachment of attachments) {
-      if (!attachment.path_url && !attachment.original_path_url) continue;
+      const originalUrl = resolveAttachmentDownloadUrl(attachment);
+      if (!originalUrl && !attachment.thumbnail_url) continue;
 
       const filename = attachment.filename || attachment.file_name || `attachment_${attachment.id}`;
-      const sanitized = sanitizeDisplayName(filename);
 
       // Queue THUMBNAIL download if available (all files - images & videos)
       if (attachment.thumbnail_url) {
-        const thumbnailFilename = `${attachment.id}_thumb_${sanitized}`;
-        const thumbnailLocalPath = `${RNFS.DocumentDirectoryPath}/${thumbnailFilename}`;
+        const thumbnailLocalPath = localThumbnailPath(attachment.id, filename);
+        const thumbnailFilename = thumbnailLocalPath.split('/').pop();
 
         const thumbExists = await RNFS.exists(thumbnailLocalPath).catch(() => false);
         if (!thumbExists) {
@@ -290,24 +645,33 @@ export const queueAttachmentsForDownload = async (attachments) => {
         }
       }
 
-      // Queue ORIGINAL download (skip for videos - too large for background sync)
-      const isVideoFile = isVideo(attachment.file_type);
-      if (!isVideoFile) {
-        const originalFilename = `${attachment.id}_${sanitized}`;
-        const originalLocalPath = `${RNFS.DocumentDirectoryPath}/${originalFilename}`;
+      // Queue the ORIGINAL — for every file type, videos included.
+      if (originalUrl) {
+        const originalLocalPath = localAttachmentPath(attachment.id, filename);
+        const originalFilename = originalLocalPath.split('/').pop();
 
         const fileExists = await RNFS.exists(originalLocalPath).catch(() => false);
         if (fileExists) {
+          // Already on disk — from an earlier sync, or written straight to this
+          // path by the upload that created the attachment. Just make sure the
+          // row points at it (this is also what repairs rows left behind by the
+          // id-matching bug described in attachmentIdMatchVariants).
           await updateAttachmentLocalPath(attachment.id, originalLocalPath).catch(() => {});
           continue;
         }
 
-        // Prefer SAS URL (authenticated) over plain path_url
-        // original_path_url should be set with SAS token by the time we get here
-        const initialUrl = attachment.original_path_url || attachment.path_url;
+        if (!originalUrl.includes('?sv=')) {
+          // No SAS token — Azure will answer 403 and the file will never arrive.
+          console.warn('[AttachmentDownload] queueing an UNAUTHENTICATED original url', {
+            attachmentId: attachment.id,
+            filename,
+            url: originalUrl,
+          });
+        }
+
         downloadQueue.push({
           attachment,
-          initialUrl,
+          initialUrl: originalUrl,
           filename: originalFilename,
           localPath: originalLocalPath,
           type: 'original', // Mark as original for later DB update
@@ -319,8 +683,16 @@ export const queueAttachmentsForDownload = async (attachments) => {
       return;
     }
 
-    // Track active downloads for timeout detection - MUST BE DEFINED BEFORE QUEUEING
-    const activeDownloads = new Map(); // id -> { startTime, filename }
+    // Track active downloads for STALL detection - MUST BE DEFINED BEFORE QUEUEING.
+    // Keyed by id -> { startTime, lastProgressAt, percent, expectedBytes, filename }
+    const activeDownloads = new Map();
+
+    // A download is only considered dead when it stops making progress. The old
+    // rule cancelled on total elapsed time (30s once 1-2 tasks were left), which
+    // is fine for a thumbnail and fatal for a video: a perfectly healthy 80 MB
+    // download on a slow link was killed at the 30s mark, which is part of why
+    // videos never made it to disk.
+    const STALL_TIMEOUT_MS = 90 * 1000;
 
     // Snapshot already-running native download tasks so a repeat sync call (e.g. a second
     // syncAllAttachmentsAfterLogin invocation while the first call's downloads are still in
@@ -361,7 +733,10 @@ export const queueAttachmentsForDownload = async (attachments) => {
 
           const config = {
             id: downloadId,
-            url: initialUrl,  // Initial URL, SAS token will be added in background
+            // Literal spaces must be percent-encoded before the URL reaches
+            // NSURLSession — downloadAttachmentToCache does the same thing for the
+            // same reason, and every attachment name here contains spaces.
+            url: initialUrl.replace(/ /g, '%20'),
             destination: localPath,
           };
 
@@ -369,13 +744,48 @@ export const queueAttachmentsForDownload = async (attachments) => {
 
           if (downloadTask && typeof downloadTask.begin === 'function') {
             const chainResult = downloadTask
-              .begin((_expectedBytes) => {
-                // Download started
-                activeDownloads.set(downloadId, { startTime: Date.now(), filename: `${filename} (${type})` });
+              // This library hands its handlers an OBJECT, not a number:
+              // begin({ expectedBytes, headers }) and
+              // progress({ bytesDownloaded, bytesTotal }). Treating the argument
+              // as a percentage produced NaN% on the thumbnail badge, and the
+              // pre-existing `percent % 25` check was silently always false.
+              .begin(({ expectedBytes } = {}) => {
+                const startedAt = Date.now();
+                activeDownloads.set(downloadId, {
+                  startTime: startedAt,
+                  lastProgressAt: startedAt,
+                  percent: 0,
+                  expectedBytes,
+                  filename: `${filename} (${type})`,
+                });
+                // Only originals drive the UI: a thumbnail completes in one tick
+                // and would just make the bar flash.
+                if (type === 'original') {
+                  useAttachmentDownloadStore
+                    .getState()
+                    .startDownload(attachment.id, expectedBytes);
+                }
               })
-              .progress((percent) => {
-                if (percent % 25 === 0) {
-                  // Progress update
+              .progress(({ bytesDownloaded, bytesTotal } = {}) => {
+                // Every tick counts as liveness, so a big file that is genuinely
+                // transferring is never mistaken for a hung task.
+                const total = Number(bytesTotal);
+                const written = Number(bytesDownloaded);
+                const pct =
+                  Number.isFinite(total) && total > 0 && Number.isFinite(written)
+                    ? (written / total) * 100
+                    : null;
+
+                const info = activeDownloads.get(downloadId);
+                if (info) {
+                  info.lastProgressAt = Date.now();
+                  if (pct != null) info.percent = pct;
+                  if (Number.isFinite(total) && total > 0) info.expectedBytes = total;
+                }
+                // A tick with no usable total still proves liveness above, but must
+                // not reach the UI — that is what rendered as NaN%.
+                if (type === 'original' && pct != null) {
+                  useAttachmentDownloadStore.getState().setProgress(attachment.id, pct);
                 }
               })
               .done(async () => {
@@ -390,11 +800,41 @@ export const queueAttachmentsForDownload = async (attachments) => {
                     await updateAttachmentLocalPath(attachment.id, localPath);
                   }
                 } catch (dbErr) {
-                  // Error updating DB
+                  console.warn('[AttachmentDownload] DB update after download failed', {
+                    attachmentId: attachment.id,
+                    type,
+                    error: dbErr?.message || String(dbErr),
+                  });
+                } finally {
+                  if (type === 'original') {
+                    useAttachmentDownloadStore.getState().finishDownload(attachment.id);
+                  }
                 }
               })
               .error((error) => {
                 activeDownloads.delete(downloadId); // Remove from tracking
+                if (type === 'original') {
+                  useAttachmentDownloadStore.getState().failDownload(attachment.id);
+                }
+                // A failed download is the difference between an attachment that
+                // works offline and one that shows an error, so it must not be
+                // swallowed. The reconcile pass will re-queue this attachment, so
+                // one failure is not terminal.
+                //
+                // The error is unpacked rather than stringified: the native module
+                // hands back a plain object, so `error.message` is undefined and
+                // String(error) collapses to the useless '[object Object]'.
+                // The handler receives { error, errorCode } — not an Error — so
+                // `.message` is undefined and String() collapses to
+                // '[object Object]'. Read the documented fields.
+                console.warn('[AttachmentDownload] failed', {
+                  attachmentId: attachment.id,
+                  type,
+                  filename,
+                  hasSasToken: !!initialUrl?.includes('?sv='),
+                  errorCode: error?.errorCode,
+                  error: error?.error ?? error?.message ?? String(error),
+                });
               });
 
             if (typeof chainResult?.start === 'function') {
@@ -437,22 +877,23 @@ export const queueAttachmentsForDownload = async (attachments) => {
         }
         lastTaskCount = remaining;
 
-        // Check for stuck downloads - use aggressive timeout for final batches
-        // Near end (1-2 tasks left): timeout 30s, Middle (3-5): 60s, Early (6+): 2min
-        let TIMEOUT_MS = 2 * 60 * 1000; // Default 2 minutes for early batches
-        if (remaining === 1 || remaining === 2) {
-          TIMEOUT_MS = 30 * 1000; // 30 seconds for last files
-        } else if (remaining >= 3 && remaining <= 5) {
-          TIMEOUT_MS = 60 * 1000; // 60 seconds for near-end files
-        }
-
-        // Check timeout for ALL remaining downloads (not just 1-2)
+        // Cancel only downloads that have STALLED — no progress callback for
+        // STALL_TIMEOUT_MS — regardless of how long the transfer has been running
+        // or how many tasks are left.
         for (const [id, info] of activeDownloads.entries()) {
-          const elapsed = now - info.startTime;
-          if (elapsed > TIMEOUT_MS) {
+          const sinceProgress = now - (info.lastProgressAt ?? info.startTime);
+          if (sinceProgress > STALL_TIMEOUT_MS) {
             stuckWarningCount++;
 
-            // Auto-skip stuck files immediately
+            console.warn('[AttachmentDownload] cancelling STALLED download', {
+              downloadId: id,
+              filename: info.filename,
+              percent: info.percent,
+              expectedBytes: info.expectedBytes,
+              stalledForMs: sinceProgress,
+              elapsedMs: now - info.startTime,
+            });
+
             activeDownloads.delete(id);
             try {
               if (RNBackgroundDownloader.cancelDownloadTask) {
@@ -529,14 +970,20 @@ export const queueAttachmentsForDownload = async (attachments) => {
  */
 const updateAttachmentLocalPath = async (attachmentId, localPath) => {
   try {
-    const truncatedId = MathTruncHandler(attachmentId);
-    await new Promise((resolve, reject) => {
+    // MathTruncHandler used to be applied here, which silently matched 0 rows for
+    // every id the iOS bridge stored as '<id>.0' — the download finished, the file
+    // sat in Documents, but the DB kept pointing at the Azure URL, so the
+    // attachment was unavailable offline. See attachmentIdMatchVariants.
+    const idVariants = attachmentIdMatchVariants(attachmentId);
+    if (idVariants.length === 0) return;
+
+    const result = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `UPDATE attachment SET original_path_url = ? WHERE id = ?`,
-          [localPath, truncatedId],
-          (_, result) => {
-            resolve(result);
+          `UPDATE attachment SET original_path_url = ? WHERE id IN (${attachmentIdPlaceholders(idVariants)})`,
+          [localPath, ...idVariants],
+          (_, res) => {
+            resolve(res);
           },
           (_, error) => {
             reject(error);
@@ -544,21 +991,37 @@ const updateAttachmentLocalPath = async (attachmentId, localPath) => {
         );
       });
     });
+
+    if (!result?.rowsAffected) {
+      // Loud on purpose: a downloaded file that never gets recorded is invisible
+      // until the user goes offline and sees a broken attachment.
+      console.warn(
+        '[AttachmentDownload] local path NOT recorded — no attachment row matched',
+        { attachmentId, idVariants, localPath },
+      );
+    }
   } catch (error) {
-    // Error updating local path
+    console.warn('[AttachmentDownload] failed to record local path', {
+      attachmentId,
+      localPath,
+      error: error?.message || String(error),
+    });
   }
 };
 
 const updateAttachmentThumbnailPath = async (attachmentId, thumbnailPath) => {
   try {
-    const truncatedId = MathTruncHandler(attachmentId);
-    await new Promise((resolve, reject) => {
+    // Same '<id>.0' mismatch as updateAttachmentLocalPath above.
+    const idVariants = attachmentIdMatchVariants(attachmentId);
+    if (idVariants.length === 0) return;
+
+    const result = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `UPDATE attachment SET thumbnail_url = ? WHERE id = ?`,
-          [thumbnailPath, truncatedId],
-          (_, result) => {
-            resolve(result);
+          `UPDATE attachment SET thumbnail_url = ? WHERE id IN (${attachmentIdPlaceholders(idVariants)})`,
+          [thumbnailPath, ...idVariants],
+          (_, res) => {
+            resolve(res);
           },
           (_, error) => {
             reject(error);
@@ -566,8 +1029,19 @@ const updateAttachmentThumbnailPath = async (attachmentId, thumbnailPath) => {
         );
       });
     });
+
+    if (!result?.rowsAffected) {
+      console.warn(
+        '[AttachmentDownload] thumbnail path NOT recorded — no attachment row matched',
+        { attachmentId, idVariants, thumbnailPath },
+      );
+    }
   } catch (error) {
-    // Error updating thumbnail path
+    console.warn('[AttachmentDownload] failed to record thumbnail path', {
+      attachmentId,
+      thumbnailPath,
+      error: error?.message || String(error),
+    });
   }
 };
 
@@ -1003,6 +1477,19 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         .catch(e => {});
     }
 
+    // Same local cache as the online path — an attachment captured offline must
+    // stay viewable offline after its queued upload finally goes through
+    // (updateAttachmentByUuid above just overwrote original_path_url with the SAS
+    // URL, so this restores the local path).
+    await ensureUploadedAttachmentCached({
+      attachmentRecord,
+      sasUrl,
+      thumbnailUrl,
+      fileName: recordToSave?.file_name || recordToSave?.filename || fileName,
+      sourceUri: uploadUri,
+      moveSource: false,
+    });
+
 
     // If the server returned no attachment_link records, build a minimal one so the
     // getAttachmentByWoId JOIN query can find this record after reload.
@@ -1208,28 +1695,36 @@ try {
       reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
     };
 
-    // For videos: instead of deleting the compressed file (done in finally),
-    // move it to DocumentDirectory so VideoComponent can play it instantly
-    // from local storage rather than streaming from Azure on every open.
-    let localVideoPath = null;
-    if (isVideo && compressedUri) {
-      const srcPath = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
-      const destName = `video_${attachmentRecord?.attachment_id || uuid}.mp4`;
-      const destPath = `${RNFS.DocumentDirectoryPath}/${destName}`;
-      try {
-        await RNFS.moveFile(srcPath, destPath);
-        localVideoPath = `file://${destPath}`;
-        compressedUri = null; // already moved — skip deletion in finally
-      } catch (moveErr) {
-        // Could not persist local video copy
-        // compressedUri stays set → finally block will clean it up
-      }
-    }
+    // Keep a local copy of exactly what we just uploaded, for EVERY attachment
+    // type. This used to run only for `isVideo && compressedUri` — i.e. only
+    // videos over the 30 MB compression threshold — which is why one video in a
+    // work order would be available offline while its smaller siblings, and every
+    // image and document, were remote-only.
+    //
+    // `uploadUri` is the exact byte stream that went to Azure (the compressed
+    // output when one was produced), so the cached file matches the server copy.
+    // A compression temp is ours to move; the user's own capture/pick is copied.
+    const uploadedFileName = recordToSave?.file_name || recordToSave?.filename || fileName;
+    let localCopyPath = null;
+    const movingCompressedTemp = !!compressedUri && uploadUri === compressedUri;
 
-    // Store local path as original_path_url so VideoComponent reads locally;
-    // fall back to Azure SAS URL if local copy could not be persisted.
-    await insertAttachment(recordToSave, recordToSave.path_url, localVideoPath || sasUrl, thumbnailUrl)
+    // Insert first: cacheUploadedAttachmentLocally records the local path with an
+    // UPDATE, so the row has to exist. path_url keeps the blob URL and
+    // original_path_url keeps the SAS URL, so a lost local file still streams.
+    await insertAttachment(recordToSave, recordToSave.path_url, sasUrl, thumbnailUrl)
       .catch(e => {});
+
+    localCopyPath = await ensureUploadedAttachmentCached({
+      attachmentRecord,
+      sasUrl,
+      thumbnailUrl,
+      fileName: uploadedFileName,
+      sourceUri: uploadUri,
+      moveSource: movingCompressedTemp,
+    });
+    if (localCopyPath && movingCompressedTemp) {
+      compressedUri = null; // moved, not copied — nothing left for finally to delete
+    }
 
     const linksToSave =
       Array.isArray(attachmentlinkRecords) && attachmentlinkRecords.length > 0
@@ -1254,7 +1749,7 @@ try {
     }
 
     onProgress?.(100);
-    return { attachmentRecord, sasUrl, attachmentlinkRecords };
+    return { attachmentRecord, sasUrl, attachmentlinkRecords, localPath: localCopyPath };
   } finally {
     if (compressedUri && compressedUri !== localUri) {
       const p = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;

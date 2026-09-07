@@ -82,6 +82,44 @@ const selectAttachmentByfileName =
 // link's id — a combination that matches no real row and broke downstream isPrimary
 // checks (confirmed via device logs pairing a work-order reference_type with a
 // customer's reference_id). The caller already knows which single pair is correct.
+/**
+ * Every form an attachment id can take in the `attachment.id` / `attachment_link.attachment_id`
+ * columns, for use in a `WHERE ... IN (...)` match.
+ *
+ * Those columns are VARCHAR (TEXT affinity), and on iOS the API's integer ids reach the
+ * SQLite bridge as doubles, so a row inserted by insertAttachment stores the id as the
+ * TEXT '46628.0' — while a truncated id (MathTruncHandler) binds as the integer 46628.
+ * SQLite applies the column's TEXT affinity to the bound value, so '46628' is compared
+ * against '46628.0' and matches NOTHING: the statement silently affects 0 rows. That is
+ * why downloaded attachments never got their local path recorded (see
+ * updateAttachmentLocalPath) and stayed unavailable offline.
+ *
+ * A numeric CAST comparison is NOT a safe fix here: optimistic, not-yet-uploaded rows use
+ * UUID ids, and CAST('a1b2-c3d4' AS REAL) is 0.0 for every non-numeric id, so unrelated
+ * rows would collide. Matching the exact candidate strings keeps the comparison exact.
+ */
+export const attachmentIdMatchVariants = id => {
+  if (id === null || id === undefined || id === '') return [];
+
+  const raw = String(id);
+  const variants = new Set([raw]);
+
+  // Only expand a plain digit string. Number() would also accept things like
+  // '123e4', and a UUID that happens to parse would then be widened into numeric
+  // forms belonging to a different attachment.
+  if (/^\d+(\.\d+)?$/.test(raw)) {
+    const truncated = Math.trunc(Number(raw));
+    variants.add(String(truncated));   // '46628'  — bound as an integer elsewhere
+    variants.add(`${truncated}.0`);    // '46628.0' — what the iOS bridge actually stored
+  }
+
+  return Array.from(variants);
+};
+
+/** `IN (?, ?, ...)` placeholder list for attachmentIdMatchVariants. */
+export const attachmentIdPlaceholders = variants =>
+  variants.map(() => '?').join(', ');
+
 export const getAttachmentByWoId = `
   SELECT
     a.id,
@@ -937,13 +975,44 @@ export const insertAttachment = async (
 
   return new Promise((resolve, reject) => {
     try {
-      const selectQuery =
-        'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ? AND reference_id = ? ;';
-      const selectValues = [
-        attachmentData.work_order_id,
-        attachmentData.filename || attachmentData.file_name,
-        attachmentData.reference_id,
-      ];
+      // Dedup by server id whenever we have one — that is the only exact key, and
+      // it must be matched in every stored form ('46628' and '46628.0'; see
+      // attachmentIdMatchVariants). The work_order_id/reference_id fallback below
+      // suffers the same TEXT-vs-number mismatch, so it is also matched by
+      // variants — otherwise this check reports "not present" for a row that IS
+      // present and every sync appends a duplicate.
+      // Both keys are checked, ORed together. The id is the exact key but only
+      // exists once the server has one — a row inserted optimistically offline
+      // carries a uuid instead, and matching on id alone would let the later
+      // server insert duplicate it (which the work_order/file_name/reference
+      // triple used to catch). The triple stays for that case.
+      const dedupeIdVariants = attachmentIdMatchVariants(
+        attachmentData?.id ?? attachmentData?.attachment_id,
+      );
+      const woVariants = attachmentIdMatchVariants(attachmentData.work_order_id);
+      const refVariants = attachmentIdMatchVariants(attachmentData.reference_id);
+      const dedupeFileName = attachmentData.filename || attachmentData.file_name;
+
+      const clauses = [];
+      const selectValues = [];
+
+      if (dedupeIdVariants.length > 0) {
+        clauses.push(`id IN (${attachmentIdPlaceholders(dedupeIdVariants)})`);
+        selectValues.push(...dedupeIdVariants);
+      }
+      if (woVariants.length > 0 && refVariants.length > 0 && dedupeFileName) {
+        clauses.push(
+          `(work_order_id IN (${attachmentIdPlaceholders(woVariants)})` +
+            ` AND file_name = ?` +
+            ` AND reference_id IN (${attachmentIdPlaceholders(refVariants)}))`,
+        );
+        selectValues.push(...woVariants, dedupeFileName, ...refVariants);
+      }
+
+      // Nothing identifiable to dedupe on — fall through to the insert.
+      const selectQuery = clauses.length > 0
+        ? `SELECT COUNT(*) AS count FROM attachment WHERE ${clauses.join(' OR ')};`
+        : 'SELECT 0 AS count;';
 
       db.transaction(
         tx => {
@@ -1021,9 +1090,14 @@ export const insertAttachment = async (
 export const attachmentExistsById = (id) => {
   return new Promise((resolve) => {
     db.transaction(tx => {
+      const idVariants = attachmentIdMatchVariants(id);
+      if (idVariants.length === 0) {
+        resolve(false);
+        return;
+      }
       tx.executeSql(
-        'SELECT COUNT(*) AS count FROM attachment WHERE id = ?',
-        [id],
+        `SELECT COUNT(*) AS count FROM attachment WHERE id IN (${attachmentIdPlaceholders(idVariants)})`,
+        idVariants,
         (_, results) => resolve((results.rows.item(0)?.count || 0) > 0),
         () => resolve(false),
       );
@@ -1467,8 +1541,10 @@ export const updateAttachmentSasUrl = async (attachmentId, sasUrl) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'UPDATE attachment SET original_path_url = ? WHERE id = ?',
-        [sasUrl, MathTruncHandler(attachmentId)],
+        `UPDATE attachment SET original_path_url = ? WHERE id IN (${attachmentIdPlaceholders(
+          attachmentIdMatchVariants(attachmentId),
+        )})`,
+        [sasUrl, ...attachmentIdMatchVariants(attachmentId)],
         (_, result) => resolve(result),
         (_, error) => reject(error)
       );
@@ -1534,6 +1610,118 @@ export const batchInsertAttachmentLinks = async (links) => {
  * Batch insert attachments in a single transaction for speed
  * Used after login to sync 900+ attachments quickly
  */
+/**
+ * Collapse duplicate `attachment` rows created before the id-matching fix.
+ *
+ * Every login sync used to append a second row per attachment (its existence
+ * check compared the number 46628 against the stored TEXT '46628.0' and never
+ * matched). `getAttachmentByWoId` hides that with `GROUP BY a.id`, which resolves
+ * to an ARBITRARY row of the group — so a freshly re-inserted row holding the
+ * remote SAS URL would shadow the row whose original_path_url had already been
+ * pointed at a downloaded local file. The file was on disk; the app just stopped
+ * seeing it.
+ *
+ * Rows are merged rather than simply pruned: the local original_path_url and
+ * thumbnail_url are salvaged from whichever duplicate holds them and written onto
+ * the surviving row, so already-downloaded files are not orphaned. Only the local
+ * cache is touched — anything dropped here re-syncs from the server.
+ */
+export const dedupeAttachmentRows = async () => {
+  const isLocal = v =>
+    typeof v === 'string' && (v.startsWith('file://') || (v.startsWith('/') && !v.startsWith('//')));
+  const hasSas = v => typeof v === 'string' && v.includes('?sv=');
+  const normalize = v => {
+    const raw = String(v ?? '');
+    return /^\d+\.0$/.test(raw) ? raw.slice(0, -2) : raw;
+  };
+
+  const rows = await new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT rowid, id, path_url, original_path_url, thumbnail_url FROM attachment',
+        [],
+        (_, results) => {
+          const out = [];
+          for (let i = 0; i < results.rows.length; i++) out.push(results.rows.item(i));
+          resolve(out);
+        },
+        () => resolve([]),
+      );
+    });
+  });
+
+  const groups = new Map();
+  rows.forEach(row => {
+    const key = normalize(row.id);
+    if (!key) return;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  });
+
+  const merges = [];
+  const rowidsToDelete = [];
+
+  groups.forEach(group => {
+    if (group.length < 2) return;
+
+    // Prefer to keep the row that already points at a local original.
+    const keep =
+      group.find(r => isLocal(r.original_path_url)) ??
+      group.reduce((a, b) => (b.rowid > a.rowid ? b : a));
+
+    const pick = (field, prefer) =>
+      group.find(r => prefer(r[field]))?.[field] ?? keep[field];
+
+    merges.push({
+      rowid: keep.rowid,
+      original_path_url:
+        group.find(r => isLocal(r.original_path_url))?.original_path_url ??
+        pick('original_path_url', hasSas),
+      thumbnail_url:
+        group.find(r => isLocal(r.thumbnail_url))?.thumbnail_url ??
+        pick('thumbnail_url', v => !!v),
+      path_url: keep.path_url ?? pick('path_url', v => !!v),
+    });
+
+    group.forEach(r => {
+      if (r.rowid !== keep.rowid) rowidsToDelete.push(r.rowid);
+    });
+  });
+
+  if (rowidsToDelete.length === 0) {
+    return { groups: groups.size, duplicatesRemoved: 0 };
+  }
+
+  await new Promise(resolve => {
+    db.transaction(
+      tx => {
+        merges.forEach(m => {
+          tx.executeSql(
+            'UPDATE attachment SET original_path_url = ?, thumbnail_url = ?, path_url = ? WHERE rowid = ?',
+            [m.original_path_url ?? null, m.thumbnail_url ?? null, m.path_url ?? null, m.rowid],
+            () => {},
+            () => true,
+          );
+        });
+        // Chunked so a very large backlog cannot exceed SQLite's variable limit.
+        for (let i = 0; i < rowidsToDelete.length; i += 200) {
+          const chunk = rowidsToDelete.slice(i, i + 200);
+          tx.executeSql(
+            `DELETE FROM attachment WHERE rowid IN (${chunk.map(() => '?').join(', ')})`,
+            chunk,
+            () => {},
+            () => true,
+          );
+        }
+      },
+      () => resolve(),
+      () => resolve(),
+    );
+  });
+
+  return { groups: groups.size, duplicatesRemoved: rowidsToDelete.length };
+};
+
 export const batchInsertAttachments = async (attachments) => {
   return new Promise((resolve, reject) => {
     if (!Array.isArray(attachments) || attachments.length === 0) {
@@ -1562,9 +1750,19 @@ export const batchInsertAttachments = async (attachments) => {
           return;
         }
 
+        // The id has to be matched in every stored form: `id` is a TEXT column and
+        // the iOS bridge writes the API's integer ids as '46628.0', while `id` here
+        // is the number 46628. A bare `id = ?` never matched, so this check always
+        // reported "not present" and the login sync inserted a SECOND row for every
+        // already-synced attachment. Those duplicates are then collapsed by
+        // `GROUP BY a.id` in getAttachmentByWoId, which resolves to an arbitrary row
+        // of the group — so a freshly re-inserted row carrying the remote SAS URL
+        // would shadow the row whose original_path_url had already been pointed at
+        // the downloaded local file.
+        const idVariants = attachmentIdMatchVariants(id);
         tx.executeSql(
-          'SELECT COUNT(*) AS count FROM attachment WHERE id = ?',
-          [id],
+          `SELECT COUNT(*) AS count FROM attachment WHERE id IN (${attachmentIdPlaceholders(idVariants)})`,
+          idVariants,
           (_, results) => {
             const count = results.rows.item(0)?.count || 0;
             if (count > 0) {
