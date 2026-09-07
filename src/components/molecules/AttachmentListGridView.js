@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { FontsFamily } from '../../utils/Values';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { resolveImageSource } from './AttachmentUtils';
+import { resolveImageSource, buildEditedImageSource, AttachmentImage } from './AttachmentUtils';
+import { PICK_MEDIA } from '../../utils/constants';
 
 const formatAttachmentDate = (dateStr) => {
   if (!dateStr) return '';
@@ -17,11 +18,21 @@ const formatAttachmentDate = (dateStr) => {
 };
 
 export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logTag, testID }) => {
-  const fileType = getFileCategory(item?.file_type);
-  if (!fileType) return null;
+  // A freshly live-synced attachment (socket echo, arrives mid-session while this
+  // screen is open) can land here before its file_type is populated/recognized.
+  // Returning null for that row still leaves its FlashList-reserved height in
+  // place (overrideItemLayout sizes every row the same regardless of content),
+  // which is what showed up as a blank white gap. Falling back to IMAGE keeps
+  // the row rendering — resolveImageSource's IMAGE branch already tries every
+  // available thumbnail/local-path field, so this degrades gracefully instead
+  // of vanishing.
+  const fileType = getFileCategory(item?.file_type) || PICK_MEDIA.IMAGE;
 
   const imageSource = resolveImageSource(item, fileType, logTag);
   const isSignature = item?.file_type?.toLowerCase() === 'signature';
+  // Bust the cache for recently edited attachments (remote only — a file:// URI
+  // with the `cache` prop renders blank on iOS).
+  const source = buildEditedImageSource(imageSource, item?.editTime);
 
   return (
     <>
@@ -31,8 +42,8 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
         onPress={onPress}
         onLongPress={onLongPress}
         style={styles.listRow}>
-          <Image
-            source={imageSource}
+          <AttachmentImage
+            source={source}
             resizeMode={isSignature ? 'contain' : 'cover'}
             style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
           />
@@ -61,11 +72,16 @@ export const AttachmentGridThumb = ({
   delayLongPress,
   testID,
 }) => {
-  const fileType = getFileCategory(item?.file_type);
-  if (!fileType) return null;
+  // See AttachmentListItem above for why this falls back to IMAGE instead of
+  // bailing out — an unrecognized/missing file_type must never make the row
+  // disappear while its grid cell space stays reserved.
+  const fileType = getFileCategory(item?.file_type) || PICK_MEDIA.IMAGE;
 
   const imageSource = resolveImageSource(item, fileType, logTag);
   const isSignature = item?.file_type?.toLowerCase() === 'signature';
+  // Bust the cache for recently edited attachments (remote only — a file:// URI
+  // with the `cache` prop renders blank on iOS).
+  const source = buildEditedImageSource(imageSource, item?.editTime);
 
   return (
     <Pressable
@@ -77,8 +93,8 @@ export const AttachmentGridThumb = ({
       style={wrapperStyle}
     >
       <View style={showFileName ? styles.gridItemWithLabel : styles.gridItem}>
-        <Image
-          source={imageSource}
+        <AttachmentImage
+          source={source}
           resizeMode={isSignature ? 'contain' : 'cover'}
           style={[styles.thumb, { height: itemSize, width: itemSize }]}
         />

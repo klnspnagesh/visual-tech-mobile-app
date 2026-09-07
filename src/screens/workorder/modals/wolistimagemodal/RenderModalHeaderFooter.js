@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
-import CloseRoundIcon from '../../../../assets/Images/CloseRound.svg';
+import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import WoIcon from '../../../../assets/Images/ImagePath.svg';
 import Colors from '../../../../utils/Colors';
@@ -16,10 +16,13 @@ import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 
 
 export const RenderModalHeaderFooter = React.memo(
-  ({ onBack, onDelete, onDownload, onClose,workOrderAttachments,screenName, fileName}) => (
+  ({ onBack, onDelete, onDownload, onEdit, onRename, workOrderAttachments, screenName, fileName }) => (
     <View style={styles.headerContainer}>
-      {/* LEFT */}
-      <View style={styles.left}>
+      {/* LEFT — flex:1, same as RIGHT below, so both sides reserve equal width
+          and the title is centred on the actual screen, not just centred in
+          whatever space happens to be left over (which shifted it left before,
+          since the icon cluster is wider than the back arrow). */}
+      <View style={styles.side}>
         <Pressable
           testID={wo_list_image_test_ids.wo_image_header_back}
           accessible={true}
@@ -31,44 +34,45 @@ export const RenderModalHeaderFooter = React.memo(
       </View>
 
       {/* CENTER */}
-      <View style={styles.center}>
-        <Text style={styles.title} numberOfLines={1}>{fileName}</Text>
+      <View style={styles.center} pointerEvents="box-none">
+        <Pressable onPress={onRename} disabled={!onRename} style={styles.titlePressable} hitSlop={8}>
+          <Text style={[styles.title, !!onRename && styles.titleTappable]} numberOfLines={1}>
+            {fileName}
+          </Text>
+        </Pressable>
       </View>
 
       {/* RIGHT */}
-      <View style={styles.right}>
+      <View style={[styles.side, styles.right]}>
         {screenName !== 'ReportBugPreview' && screenName !== 'StepInstruction' && (
           <>
+            {typeof onEdit === 'function' && (
+              <Pressable style={styles.iconPadding} onPress={onEdit}>
+                <EditPencilIcon width={20} height={20} />
+              </Pressable>
+            )}
             {screenName !== 'FileRoom' && (
               <Pressable
                 testID={wo_list_image_test_ids.wo_image_header_delete}
                 accessible={true}
                 accessibilityLabel={wo_list_image_test_ids.wo_image_header_delete}
                 style={styles.iconPadding}
-                onPress={()=>onDelete()}>
+                onPress={() => onDelete()}>
                 <DeleteIcon width={20} height={20} />
               </Pressable>
             )}
-           {typeof onDownload === 'function' && (
-            <Pressable
-              testID={wo_list_image_test_ids.wo_image_header_download}
-              accessible={true}
-              accessibilityLabel={wo_list_image_test_ids.wo_image_header_download}
-              style={styles.iconPadding}
-              onPress={onDownload}>
-              <DownloadIcon width={20} height={20} />
-            </Pressable>
-           )}
+            {typeof onDownload === 'function' && (
+              <Pressable
+                testID={wo_list_image_test_ids.wo_image_header_download}
+                accessible={true}
+                accessibilityLabel={wo_list_image_test_ids.wo_image_header_download}
+                style={styles.iconPadding}
+                onPress={onDownload}>
+                <DownloadIcon width={20} height={20} />
+              </Pressable>
+            )}
           </>
         )}
-        <Pressable
-          testID={wo_list_image_test_ids.wo_image_header_close}
-          accessible={true}
-          accessibilityLabel={wo_list_image_test_ids.wo_image_header_close}
-          style={styles.iconPadding}
-          onPress={onClose}>
-          <CloseRoundIcon width={20} height={20} />
-        </Pressable>
       </View>
     </View>
   )
@@ -219,25 +223,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  left: {
+  // LEFT and RIGHT share the same flex value so they always reserve equal
+  // width — that's what pins the title to the true screen centre regardless
+  // of the back arrow being narrower than the icon cluster (or how many
+  // icons are shown). Any unused width just becomes blank space on the
+  // lighter side rather than letting the title drift off-centre.
+  side: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingLeft: 5,
   },
   center: {
-    flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: 8,
+    flex: 2,
+    // Gap on both sides so the title never touches the back arrow or the
+    // right-side icons, however many of them are shown.
+    paddingHorizontal: 10,
   },
   right: {
-    flexDirection: 'row',
+    justifyContent: 'flex-end',
   },
   iconPadding: {
     padding: 6,
+  },
+  titlePressable: {
+    width: '100%',
   },
   title: {
     fontSize: 16,
     fontWeight: '600',
     color: Colors.black,
+    textAlign: 'center',
   },
+  titleTappable: {},
   footer: { flexDirection: 'row', padding: 10,marginBottom:10},
   footerItem: {
     // width: 'auto',

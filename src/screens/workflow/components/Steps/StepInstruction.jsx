@@ -7,7 +7,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import { useNavigation } from '@react-navigation/native';
 import FileViewer from 'react-native-file-viewer';
 import { getFileCategory, isDoc, isText } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { resolveImageSource } from '../../../../components/molecules/AttachmentUtils';
+import { resolveImageSource, AttachmentImage } from '../../../../components/molecules/AttachmentUtils';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { PDFCOMVIEW } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
@@ -95,7 +95,7 @@ const StepInstruction = ({ item }) => {
                 accessible={true}
                 accessibilityLabel={workflows_test_ids.workflow_step_instruction_attachment(item?.workorder_step_id, att.attachment_id ?? index)}
                 onPress={() => navigateToAttachment(att, index)}>
-                <Image
+                <AttachmentImage
                   source={source}
                   style={{
                     height: increaseIconSize(IconSizes.SIZE44, iconSize),

@@ -88,7 +88,7 @@ import { uploadDataplate } from '../../services/AIServices';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useAuthStore } from '../../store/globalStore';
-import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { resolveImageSource, AttachmentImage } from '../../components/molecules/AttachmentUtils';
 import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getRolePermission } from '../../utils/rolePermissions';
 
@@ -2449,7 +2449,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
 
-                        <Image
+                        <AttachmentImage
                           source={resolveImageSource(data, getFileCategory(data?.file_type))}
                           style={styles.excelandText(iconSize)}
                           resizeMode="cover"
@@ -2484,7 +2484,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                                 onLongPress={() =>
                                   HandleAttachmentDeleteModal(it)
                                 }>
-                                <Image
+                                <AttachmentImage
                                   source={resolveImageSource(it, getFileCategory(it?.file_type))}
                                   style={styles.excelandText(iconSize)}
                                   resizeMode="cover"

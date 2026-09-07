@@ -13,6 +13,7 @@ import {
   AppState,
 } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
+import { EventRegister } from 'react-native-event-listeners';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '../../../utils/constants';
@@ -32,7 +33,7 @@ import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkO
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource, AttachmentImage } from '../../../components/molecules/AttachmentUtils';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -334,6 +335,37 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
   }
 }, [wolistImages]);
 
+  // Immediately reflect attachment edits (local or WebSocket-triggered) without
+  // waiting for the flag+refetch cycle.
+  React.useEffect(() => {
+    const listener = EventRegister.addEventListener(
+      'EventListener for Library add',
+      (updated) => {
+        if (!updated) return;
+        const updatedId   = updated?.attachment_id ?? updated?.id;
+        const updatedName = updated?.attachment_name ?? updated?.file_name ?? updated?.filename;
+        if (!updatedId && !updatedName) return;
+        setwolistImages(prev => {
+          if (!prev?.data?.length) return prev;
+          const idx = prev.data.findIndex(item => {
+            const itemId   = item?.attachment_id ?? item?.id;
+            const itemName = item?.attachment_name ?? item?.file_name ?? item?.filename;
+            return (
+              (updatedId   && itemId   && String(itemId)   === String(updatedId)) ||
+              (updatedName && itemName && itemName          === updatedName)
+            );
+          });
+          if (idx < 0) return prev;
+          const newData = [...prev.data];
+          const merged = { ...newData[idx], ...updated };
+          newData[idx] = merged;
+          return { ...prev, data: newData };
+        });
+      }
+    );
+    return () => EventRegister.removeEventListener(listener);
+  }, []);
+
 const getIndexFromMaster = (attachment) => {
   return galleryAttachments.findIndex(a => 
     a?.id?.toString() === attachment?.id?.toString() ||
@@ -626,7 +658,7 @@ const numRows = Math.ceil(
         onLongPress={() => HandleAttachmentDeleteModal(it, true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth, marginRight: index === rowItems.length - 1 ? 0 : dynamicGap }}>
-        <Image
+        <AttachmentImage
           source={imageSource}
           style={styles.excelandText(iconSize)}
           resizeMode={isSignature ? 'contain' : 'cover'}

@@ -2,6 +2,7 @@ import {View, Image} from 'react-native';
 import React, {useState, useEffect, useCallback} from 'react';
 import {AttachmentViewStyle} from './AttachmentViewStyle';
 import {useFontSize} from '../../../../../components/FontSizeContext';
+import {AttachmentImage} from '../../../../../components/molecules/AttachmentUtils';
 
 const PDF_LOGO = require('../../../../../assets/Images/Pdflogo.png');
 const VIDEO_LOGO = require('../../../../../assets/Images/Videologo.png');
@@ -22,7 +23,7 @@ const AttachmentView = ({item}) => {
   return (
     <View>
       {item.media.contentType.startsWith('image/') ? (
-        <Image
+        <AttachmentImage
           source={{uri: mediaUrl}}
           style={AttachmentViewStyle.imageStyle(iconSize)}
         />

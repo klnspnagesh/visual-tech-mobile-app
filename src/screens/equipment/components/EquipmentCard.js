@@ -74,7 +74,7 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { resolveImageSource, AttachmentImage } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
@@ -893,7 +893,7 @@ const renderAttachmentItem = useCallback(
           onLongPress={handleLongPress}
           delayLongPress={300}
         >
-          <Image
+          <AttachmentImage
             source={imageSource}
             style={styles.excelandText(iconSize)}
             resizeMode="cover"

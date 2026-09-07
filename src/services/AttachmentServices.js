@@ -2,7 +2,9 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, Req_Failed_Status, tableName, transactionType } from "../utils/constants";
-import { Image, Video } from 'react-native-compressor';
+import { Video } from 'react-native-compressor';
+import ImageResizer from 'react-native-image-resizer';
+import { Image, Platform } from 'react-native';
 import { generateUuidGlobal } from './Uuid';
 import { getTransactionIdFun, insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { UpdateTransactionFun } from './DbInteractor';
@@ -15,7 +17,7 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, updateAttachmentUrlsById } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
@@ -55,7 +57,7 @@ try {
 }
 
 // Strip only NTFS-illegal chars — preserve spaces so the display name reads naturally.
-// Do NOT replace spaces with underscores; underscores are reserved for the _YYYYMMDD suffix.
+// Do NOT replace spaces with underscores; underscores are reserved for the _N incremental suffix.
 export const sanitizeDisplayName = name => {
   if (!name) return '';
   return String(name)
@@ -72,6 +74,69 @@ export const getFileTimestamp = () => {
   const p3 = n => String(n).padStart(3, '0');
   return `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}${p3(d.getMilliseconds())}`;
 };
+
+// Returns the next incremental suffix (1-based) for a given entity + base name.
+// Counts existing DB rows whose filename starts with `fileBase_` for the same reference.
+//
+// A work order and its customer are treated as one counting scope — a WO is
+// commonly named after its customer (e.g. "Benz, Rose"), so a photo added from
+// the work order screen (reference_type=work_order) and one added moments later
+// from that customer's own library (reference_type=customer) end up with the
+// SAME base name but were, before this fix, counted against completely
+// different (reference_type, reference_id) pairs — each independently starting
+// back at _1 instead of continuing _2, _3, etc.
+const getNextSuffixForBase = (fileBase, referenceId, referenceType) =>
+  new Promise(resolve => {
+    const pattern = `${fileBase}_%`;
+    const fallbackCount = (tx) =>
+      tx.executeSql(
+        `SELECT COUNT(*) AS cnt FROM attachment
+         WHERE reference_type = ?
+           AND (reference_id = ? OR CAST(reference_id AS TEXT) = CAST(? AS TEXT))
+           AND (file_name LIKE ? OR filename LIKE ?)`,
+        [referenceType, String(referenceId), String(referenceId), pattern, pattern],
+        (_, rs) => resolve((rs.rows.item(0)?.cnt ?? 0) + 1),
+        () => { resolve(1); return true; }
+      );
+
+    db.transaction(tx => {
+      const countAcrossCustomer = (customerId) => {
+        tx.executeSql(
+          `SELECT COUNT(*) AS cnt FROM attachment
+           WHERE (file_name LIKE ? OR filename LIKE ?)
+             AND (
+               (reference_type = ? AND reference_id = ?)
+               OR (reference_type = ? AND reference_id IN (
+                 SELECT work_order_id FROM work_order WHERE customer_id = ?
+               ))
+             )`,
+          [pattern, pattern, notesTagsTypes.customer, customerId, notesTagsTypes.work_order, customerId],
+          (_, rs) => resolve((rs.rows.item(0)?.cnt ?? 0) + 1),
+          () => fallbackCount(tx)
+        );
+      };
+
+      if (Number(referenceType) === notesTagsTypes.customer) {
+        countAcrossCustomer(referenceId);
+      } else if (Number(referenceType) === notesTagsTypes.work_order) {
+        tx.executeSql(
+          'SELECT customer_id FROM work_order WHERE work_order_id = ?',
+          [referenceId],
+          (_, rs) => {
+            const customerId = rs.rows.length ? rs.rows.item(0).customer_id : null;
+            if (customerId != null) {
+              countAcrossCustomer(customerId);
+            } else {
+              fallbackCount(tx);
+            }
+          },
+          () => fallbackCount(tx)
+        );
+      } else {
+        fallbackCount(tx);
+      }
+    });
+  });
 
 export const insertAttachmentLinks = async (links) => {
   if (!Array.isArray(links)) return;
@@ -615,8 +680,19 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
         // Error downloading thumbnail
       }
 
-      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath).catch(() => {});
-      const result = { ...normalized, path_url: sasUrl, original_path_url: localFilePath, thumbnail_url: localThumbnailPath };
+      // Store the REMOTE thumbnail URL (not the local cached file) so list screens
+      // (Library/CustLibrary) load thumbnails via iOS NSURLCache, which refreshes on
+      // edit. A local file:// thumbnail is cached by PATH in the iOS decode cache and
+      // goes stale after an edit (shows the old image until app restart). This mirrors
+      // what WoListAttachments already does deliberately. Fall back to the original
+      // (localFilePath) when the server provides no thumbnail.
+      const thumbForDb = thumbnailUrl ?? localFilePath;
+      // Persist the stable blob path (attachment.path_url), not the freshly-minted,
+      // time-limited sasUrl — a later server-side op keyed on path_url (e.g. rename)
+      // sends whatever's in this column, and an expired SAS gets rejected as
+      // "Blob not found". sasUrl is only needed transiently to download the file above.
+      await insertAttachment(normalized, attachment.path_url, localFilePath, thumbForDb).catch(() => {});
+      const result = { ...normalized, path_url: attachment.path_url, original_path_url: localFilePath, thumbnail_url: thumbForDb };
       onItemReady?.(result);
       return result;
     }),
@@ -649,7 +725,12 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
     }
 
     const sasUrl = unwrapDoubleEncodedSasUrl(await response.text());
-    return sasUrl;
+    // iOS <Image>/NSURLSession re-percent-encodes any URL containing a literal space,
+    // which double-encodes existing %XX sequences (e.g. %2C → %252C) and breaks the
+    // Azure SAS signature (403 AuthenticationFailed). Pre-encoding literal spaces to
+    // %20 leaves the URL fully-encoded so iOS passes it through untouched.
+    // (Same guard as uploadFileToAzureBlob.)
+    return sasUrl.replace(/ /g, '%20');
   } catch (error) {
     return '';
   }
@@ -698,6 +779,7 @@ export const uploadFileToAzureBlob = async (filePath, uploadUrl, onProgress) => 
 
   if (status !== 201) {
     const text = typeof resp?.text === 'function' ? await resp.text() : '';
+    console.error('[TEMP DEBUG uploadFileToAzureBlob] status=', status, 'url=', safeUrl, 'rawUploadUrl=', uploadUrl);
     throw new Error(`Upload failed [${status}]: ${text}`);
   }
 };
@@ -707,7 +789,7 @@ export const uploadFileToAzureBlob = async (filePath, uploadUrl, onProgress) => 
  * Pass the same `idempotencyKey` (uuid) on retry so the server returns the
  * same URL rather than creating a duplicate entry.
  */
-export const postMediaAttachByUrl = async (fileName, idempotencyKey) => {
+export const postMediaAttachByUrl = async (fileName, idempotencyKey, referenceType, referenceId, attachmentId) => {
   try {
     const sasResponse = await fetch(
       Environment.middleWareUrl + `/Attachment/Upload/Url`,
@@ -719,12 +801,26 @@ export const postMediaAttachByUrl = async (fileName, idempotencyKey) => {
           Authorization: `Bearer ${getToken()}`,
           ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
         },
-        body: JSON.stringify({ file_name: fileName }),
+        body: JSON.stringify({
+          file_name: fileName,
+          reference_type: referenceType ?? 0,
+          reference_id: referenceId ?? 0,
+          attachment_id: attachmentId ?? 0,
+        }),
       }
     );
 
-    const responseData = await sasResponse.json();
-    if (!sasResponse.ok) throw new Error('Failed to get upload URL');
+    let responseData = await sasResponse.json();
+    if (typeof responseData === 'string') {
+      try { responseData = JSON.parse(responseData); } catch (_) {}
+    }
+    if (!sasResponse.ok || !responseData?.upload_url) {
+      const err = new Error(responseData?.reason || 'Failed to get upload URL');
+      if (String(responseData?.reason ?? '').toLowerCase().includes('already exists')) {
+        err.code = 'FILENAME_EXISTS';
+      }
+      throw err;
+    }
     return responseData;
   } catch (error) {
     throw error;
@@ -748,11 +844,22 @@ export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => 
       },
       body: JSON.stringify(attachmentData),
     });
+    // response.json() throws a raw "Unexpected end of input" SyntaxError when the
+    // server returns an empty body (e.g. a gateway/timeout hiccup) — read as text
+    // first so that case surfaces a clear, catchable error instead of a parser
+    // exception bubbling straight up to the UI as "Rename failed: JSON Parse error...".
+    const rawText = await response.text();
     if (!response.ok) {
-      const text = await response.text().catch(() => '');
-      throw new Error(`AddAttachmentMobile failed [${response.status}]: ${text}`);
+      throw new Error(`AddAttachmentMobile failed [${response.status}]: ${rawText}`);
     }
-    return await response.json();
+    if (!rawText) {
+      throw new Error(`Server returned an empty response (status ${response.status})`);
+    }
+    try {
+      return JSON.parse(rawText);
+    } catch (parseErr) {
+      throw new Error(`Server returned an invalid response (status ${response.status})`);
+    }
   } catch (fetchError) {
     throw fetchError;
   }
@@ -780,6 +887,64 @@ const MIME_BY_EXT = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 
+const limitImageDimensions = async (imageUri) => {
+  try {
+    const cleanUri = imageUri.startsWith('file://') ? imageUri : `file://${imageUri}`;
+    const filePath = cleanUri.replace('file://', '');
+    // Image.getSize / ImageResizer parse the argument as a URL, so a literal '#'
+    // (fragment separator) or space truncates the path → "Failed to getSize".
+    // Encode them for those native calls; keep the RAW cleanUri as the return value
+    // so callers that strip file:// get the real on-disk path.
+    const encodedUri = cleanUri.replace(/ /g, '%20').replace(/#/g, '%23');
+
+    // Get actual dimensions to check limits and determine orientation
+    const { width, height } = await new Promise((resolve, reject) =>
+      Image.getSize(encodedUri, (w, h) => resolve({ width: w, height: h }), reject)
+    );
+    const longSide = Math.max(width, height);
+    const shortSide = Math.min(width, height);
+
+    // Skip re-encoding entirely if already within limits
+    if (shortSide <= 1500 && longSide <= 2000) {
+      return cleanUri;
+    }
+
+    // Swap maxWidth/maxHeight based on orientation so landscape photos aren't
+    // over-shrunk — a landscape 4000×3000 should become 2000×1500, not 1500×1125
+    const isPortrait = height >= width;
+    const maxW = isPortrait ? 1500 : 2000;
+    const maxH = isPortrait ? 2000 : 1500;
+
+    // Preserve input format — avoid converting JPEG to PNG (slow, no quality gain)
+    const ext = filePath.split('.').pop()?.toLowerCase();
+    const outputFormat = ext === 'png' ? 'PNG' : 'JPEG';
+
+    // Use ImageResizer instead of react-native-compressor here.
+    // react-native-compressor's ImageCompressor.manualCompressHandler raises an
+    // uncaught Objective-C NSException on iOS for some capture-only images, which
+    // propagates across the TurboModule queue and calls abort() (SIGABRT) — a
+    // native crash that a JS try/catch CANNOT intercept. ImageResizer is already
+    // used successfully in the capture path (CameraModal) and rejects its promise
+    // on failure instead of aborting, so the catch below can actually handle it.
+    const resized = await ImageResizer.createResizedImage(
+      encodedUri,
+      maxW,
+      maxH,
+      outputFormat,
+      90,       // quality
+      0,        // rotation
+    );
+    const resizedUri = resized?.uri || (resized?.path ? `file://${resized.path}` : cleanUri);
+
+    return resizedUri;
+  } catch (err) {
+    // ImageResizer rejects (rather than aborting) on failure, so this block now
+    // actually runs — fall back to the original image instead of crashing.
+    console.warn('⚠️ Dimension limit failed:', err?.message);
+    return imageUri;
+  }
+};
+
 // Saves a local-only attachment record and queues the upload via the Transactions table.
 // Returns the same shape as uploadMediaToBlob so callers can show the item immediately.
 const _buildPendingRecord = async (localUri, meta) => {
@@ -789,12 +954,15 @@ const _buildPendingRecord = async (localUri, meta) => {
   const mime    = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
   const ext     = MIME_BY_EXT[rawExt] ? rawExt : (Object.entries(MIME_BY_EXT).find(([, v]) => v === mime)?.[0] ?? 'bin');
   const fileBase = sanitizeDisplayName(meta.display_name) || String(meta.reference_id);
-  const timestamp = getFileTimestamp();
+  const dbSuffix = await getNextSuffixForBase(fileBase, meta.reference_id, meta.reference_type);
+  const suffix = dbSuffix != null && meta?.starting_suffix != null
+    ? Math.max(dbSuffix, meta.starting_suffix)
+    : dbSuffix;
   const fileName = meta?.file_name
     ? meta.file_name
     : isVideo
-      ? `${fileBase}_${timestamp}.mp4`
-      : `${fileBase}_${timestamp}.${ext}`;
+      ? `${fileBase}_${suffix}.mp4`
+      : `${fileBase}_${suffix}.${ext}`;
 
   // Copy to persistent storage — temp camera files in /cache are cleared by Android
   // when the app is backgrounded, so we need a stable path for the retry upload.
@@ -886,7 +1054,18 @@ const _buildPendingRecord = async (localUri, meta) => {
 const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = null) => {
   const isVideo = meta.is_video === true;
   let compressedUri;
+  let dimensionLimitedUri = localUri; // Default to original
+
   try {
+    // ── 0. Limit Image Dimensions ─────────────────────────────────────────
+    // Ensure all images are ≤ 1500×2000 for consistent performance
+    if (!isVideo) {
+      const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
+      if (isImage) {
+        dimensionLimitedUri = await limitImageDimensions(localUri);
+      }
+    }
+
     // ── 1. Compress ───────────────────────────────────────────────────────
     if (isVideo) {
       try {
@@ -900,22 +1079,10 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         // File missing or unreadable — skip compression; the upload step will surface the real error.
       }
     } else {
-      const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
-      if (isImage) {
-        try {
-          const cleanPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
-          const fileExists = await RNFS.exists(cleanPath);
-          if (fileExists) {
-            const compressInput = localUri.startsWith('file://') ? localUri : `file://${localUri}`;
-            compressedUri = await Image.compress(compressInput, { compressionMethod: 'manual', quality: imagequality.CompressQuality });
-          }
-        } catch (compressErr) {
-          // Image compression failed, uploading original
-        }
-      }
+      // limitImageDimensions already capped size — upload the file as-is, no additional compression
     }
 
-    const uploadUri = compressedUri ?? localUri;
+    const uploadUri = compressedUri ?? dimensionLimitedUri;
 
     // ── 2. UUID + filename ────────────────────────────────────────────────
     const uuid   = meta.uuid_uuid ?? await generateUuidGlobal();
@@ -924,14 +1091,56 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     const mime   = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
     // Always prefer the stored filename from the pending record so the retry path
     // uses the same name that was generated (and shown to the user) during offline capture.
+    const _ftBase = sanitizeDisplayName(meta.display_name) || String(meta.reference_id);
+    const _ftSuffix = meta?.file_name ? null : await getNextSuffixForBase(_ftBase, meta.reference_id, meta.reference_type);
     const fileName = meta?.file_name
       ?? (isVideo
-        ? `${sanitizeDisplayName(meta.display_name) || String(meta.reference_id)}_${getFileTimestamp()}.mp4`
-        : `${sanitizeDisplayName(meta.display_name) || String(meta.reference_id)}_${getFileTimestamp()}.${ext}`);
-    // ── 3. SAS upload URL ─────────────────────────────────────────────────
-    const sasData = await postMediaAttachByUrl(fileName, uuid);
+        ? `${_ftBase}_${_ftSuffix}.mp4`
+        : `${_ftBase}_${_ftSuffix}.${ext}`);
+    // ── 3. SAS upload URL (silent retry on filename conflict) ─────────────
+    // Refresh the starting filename from the current DB count so offline-captured
+    // stale names (e.g. _1 when DB now has 21 rows) don't waste retries from _1.
+    let currentFileName = fileName;
+    if (meta?.file_name) {
+      const dotIdx = fileName.lastIndexOf('.');
+      const nameNoExt = dotIdx > 0 ? fileName.slice(0, dotIdx) : fileName;
+      const fileExt   = dotIdx > 0 ? fileName.slice(dotIdx)    : '';
+      const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+      if (suffixMatch) {
+        const freshSuffix = await getNextSuffixForBase(suffixMatch[1], meta.reference_id, meta.reference_type);
+        const staleSuffix = parseInt(suffixMatch[2], 10);
+        const startSuffix = Math.max(staleSuffix, freshSuffix);
+        currentFileName = `${suffixMatch[1]}_${startSuffix}${fileExt}`;
+        console.log('[sync] stale:', fileName, '→ refreshed to:', currentFileName, '(staleSuffix:', staleSuffix, 'freshSuffix:', freshSuffix, ')');
+      }
+    }
+    let sasData;
+    let silentRetries = 0;
+    while (true) {
+      try {
+        console.log('[sync] uploading:', currentFileName, '(attempt', silentRetries, ')');
+        sasData = await postMediaAttachByUrl(currentFileName, uuid, meta.reference_type, MathTruncStringHandler(meta.reference_id), 0);
+        console.log('[sync] success:', currentFileName);
+        break;
+      } catch (err) {
+        if (err.code === 'FILENAME_EXISTS' && silentRetries < 20) {
+          silentRetries++;
+          const attempted = err.attemptedFileName || currentFileName;
+          const dotIdx = attempted.lastIndexOf('.');
+          const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+          const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+          const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+          currentFileName = suffixMatch
+            ? `${suffixMatch[1]}_${parseInt(suffixMatch[2]) + 1}${fileExt}`
+            : `${nameNoExt}_2${fileExt}`;
+          console.log('[sync] conflict, retrying with:', currentFileName);
+        } else {
+          console.error('[sync] failed after', silentRetries, 'retries. err.code:', err.code, 'message:', err.message);
+          throw err;
+        }
+      }
+    }
     const { upload_url, blob_url, filename } = sasData;
-    if (!upload_url) throw new Error('No upload URL returned from server');
 
     // ── 4. Upload to Azure (0 → 90%) ─────────────────────────────────────
     const filePath = uploadUri.startsWith('file://') ? uploadUri.slice(7) : uploadUri;
@@ -1038,7 +1247,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
 
 // Unified upload function for media and video
 const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {}) => {
-  const { isVideo = false, maxSizeMB = 1500, onSpeed = null, onCompressionProgress = null } = options;
+  const { isVideo = false, maxSizeMB = 1500, onSpeed = null, onCompressionProgress = null, skipDbInsert = false } = options;
   const cleanOriginal = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
 
   if (isVideo) {
@@ -1049,8 +1258,17 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     }
   }
 
+  let dimensionLimitedUri = localUri;
   let compressedUri = null;
   try {
+    // ── 0. Limit Image Dimensions ─────────────────────────────────────────
+    if (!isVideo) {
+      const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
+      if (isImage) {
+        dimensionLimitedUri = await limitImageDimensions(localUri);
+      }
+    }
+
     if (isVideo) {
       const stat = await RNFS.stat(cleanOriginal);
       const fileSizeMB = stat.size / (1024 * 1024);
@@ -1062,12 +1280,9 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
         );
       }
     } else {
-      const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
-      if (isImage) {
-        compressedUri = await Image.compress(localUri, { compressionMethod: 'manual', quality: imagequality.CompressQuality });
-      }
+      // limitImageDimensions already capped size — upload the file as-is, no additional compression
     }
-    const uploadUri = compressedUri ?? localUri;
+    const uploadUri = compressedUri ?? dimensionLimitedUri;
     const cleanUpload = uploadUri.startsWith('file://') ? uploadUri.slice(7) : uploadUri;
 
     const uuid = meta.uuid_uuid ?? await generateUuidGlobal();
@@ -1077,12 +1292,15 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     const ext = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
     const mime = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
     const fileBase = sanitizeDisplayName(meta.display_name) || String(meta.reference_id);
-    const timestamp = getFileTimestamp();
+    const dbSuffix = meta?.file_name ? null : await getNextSuffixForBase(fileBase, meta.reference_id, meta.reference_type);
+    const suffix = dbSuffix != null && meta?.starting_suffix != null
+      ? Math.max(dbSuffix, meta.starting_suffix)
+      : dbSuffix;
     const fileName = meta?.file_name
       ? meta.file_name
       : isVideo
-        ? `${fileBase}_${timestamp}.mp4`
-        : `${fileBase}_${timestamp}.${ext}`;
+        ? `${fileBase}_${suffix}.mp4`
+        : `${fileBase}_${suffix}.${ext}`;
     // ── UUID + Transaction Sync ─────────────────────────────
 const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
@@ -1134,8 +1352,9 @@ try {
 } catch (e) {
   // UUID TransactionId Update Error
 }
-    const { upload_url, blob_url, filename } = await postMediaAttachByUrl(fileName, uuid);
-    if (!upload_url) throw new Error('No upload URL returned from server');
+    const sasData = await postMediaAttachByUrl(fileName, uuid, meta.reference_type, MathTruncStringHandler(meta.reference_id), meta.attachment_id ?? 0)
+      .catch(err => { if (err.code === 'FILENAME_EXISTS') err.attemptedFileName = fileName; throw err; });
+    const { upload_url, blob_url, filename } = sasData;
 
     let speedLastWritten = 0;
     let speedLastTime = Date.now();
@@ -1157,12 +1376,24 @@ try {
     const regData = {
       file_type: mime,
       filename,
-      work_order_id: MathTruncStringHandler(meta.work_order_id ?? meta.reference_id),
-      reference_id: MathTruncStringHandler(meta.reference_id),
+      // Server expects STRING ids here — sending a numeric id made the edit
+      // register throw a backend NullReference on iOS while Android (strings)
+      // succeeded. MathTruncStringHandler returns a number on iOS (needed for
+      // local SQLite), so String()-wrap only for this server payload.
+      work_order_id: String(MathTruncStringHandler(meta.work_order_id ?? meta.reference_id)),
+      reference_id: String(MathTruncStringHandler(meta.reference_id)),
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
       created_date: `${new Date()}`,
-      attachment_id: 0,
+      // Was hardcoded to 0 — always telling the server "this is a brand-new
+      // attachment" even when updateAttachmentImage passed a real existing
+      // attachment_id to update in place. That's why every edit created a
+      // fresh duplicate attachment server-side instead of replacing the
+      // original. meta.attachment_id is already correctly threaded through
+      // to the SAS/upload-url step above; it just never reached this final
+      // registration call. Genuine new uploads never set meta.attachment_id,
+      // so this still defaults to 0 for them.
+      attachment_id: meta.attachment_id ?? 0,
       path_url: blob_url,
       device_local_db_id: '2',
       action: APIMETHODS.POST,
@@ -1228,29 +1459,31 @@ try {
 
     // Store local path as original_path_url so VideoComponent reads locally;
     // fall back to Azure SAS URL if local copy could not be persisted.
-    await insertAttachment(recordToSave, recordToSave.path_url, localVideoPath || sasUrl, thumbnailUrl)
-      .catch(e => {});
+    if (!skipDbInsert) {
+      await insertAttachment(recordToSave, recordToSave.path_url, localVideoPath || sasUrl, thumbnailUrl)
+        .catch(e => console.error('[_uploadAttachmentToBlob] insertAttachment:', e));
 
-    const linksToSave =
-      Array.isArray(attachmentlinkRecords) && attachmentlinkRecords.length > 0
-        ? attachmentlinkRecords
-        : [{
-            attachment_id: attachmentRecord?.attachment_id,
-            reference_id: MathTruncStringHandler(meta.reference_id),
-            reference_type: meta.reference_type,
-            is_primary: 1,
-            sponsor_id: attachmentRecord?.sponsor_id,
-            created_by: attachmentRecord?.created_by,
-            created_date: attachmentRecord?.created_date ?? `${new Date()}`,
-            attachment_link_id: null,
-          }];
-    if(!(meta?.signature_exists || meta?.pdf_exists)){
-      await insertAttachmentLinks(linksToSave)
-        .catch(e => {});
-    }
-    if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
-      const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
-      getWoStatsBasedOnId(MathTruncStringHandler(attachmentRecord?.work_order_id), { attachment: true });
+      const linksToSave =
+        Array.isArray(attachmentlinkRecords) && attachmentlinkRecords.length > 0
+          ? attachmentlinkRecords
+          : [{
+              attachment_id: attachmentRecord?.attachment_id,
+              reference_id: MathTruncStringHandler(meta.reference_id),
+              reference_type: meta.reference_type,
+              is_primary: 1,
+              sponsor_id: attachmentRecord?.sponsor_id,
+              created_by: attachmentRecord?.created_by,
+              created_date: attachmentRecord?.created_date ?? `${new Date()}`,
+              attachment_link_id: null,
+            }];
+      if (!(meta?.signature_exists || meta?.pdf_exists)) {
+        await insertAttachmentLinks(linksToSave)
+          .catch(e => console.error('[_uploadAttachmentToBlob] insertAttachmentLinks:', e));
+      }
+      if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
+        const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
+        getWoStatsBasedOnId(MathTruncStringHandler(attachmentRecord?.work_order_id), { attachment: true });
+      }
     }
 
     onProgress?.(100);
@@ -1276,6 +1509,277 @@ export const uploadVideoToBlob = async (videoPath, meta, { onProgress, onSpeed, 
 };
 
 /**
+ * Rename an existing attachment — no re-upload, just updates filename on the
+ * server record and in local DB, following the same pattern as updateAttachmentImage.
+ */
+export const renameAttachment = async (oldAttachment, newFileName) => {
+  const attachmentId = String(MathTruncStringHandler(oldAttachment?.id || oldAttachment?.attachment_id || ''));
+  const { isConnected } = await NetInfo.fetch();
+
+  const updateLocalFileName = () =>
+    new Promise((resolve, reject) =>
+      db.transaction(tx =>
+        tx.executeSql(
+          'UPDATE attachment SET file_name = ? WHERE id = ?',
+          [newFileName, MathTruncStringHandler(attachmentId)],
+          (_, r) => {
+            console.log('[renameAttachment] DB rows updated:', r.rowsAffected);
+            resolve(r);
+          },
+          (_, e) => { console.warn('[renameAttachment] DB update failed:', e); reject(e); return true; },
+        )
+      )
+    );
+
+  if (isConnected) {
+    const renamePayload = {
+      file_type:          oldAttachment.file_type,
+      filename:           newFileName,
+      file_name:          newFileName,
+      // Customer/Equipment library screens build their attachment objects with a
+      // `workorder_id` field (no underscore) instead of `work_order_id`, so reading
+      // the latter here was always undefined for those screens — MathTruncStringHandler
+      // passes undefined through untouched, and String(undefined) sends the literal
+      // string "undefined" to the server, which the backend rejects with a 400.
+      // Fall back the same way the upload/registration payload already does
+      // (meta.work_order_id ?? meta.reference_id).
+      work_order_id:      String(MathTruncStringHandler(
+                             oldAttachment.work_order_id ?? oldAttachment.workorder_id ?? oldAttachment.reference_id
+                           )),
+      reference_id:       String(MathTruncStringHandler(oldAttachment.reference_id)),
+      reference_type:     oldAttachment.reference_type,
+      uuid_uuid:          await generateUuidGlobal(),
+      attachment_id:      MathTruncStringHandler(attachmentId),
+      path_url:           oldAttachment.path_url || oldAttachment.file_path || oldAttachment.original_file_path || oldAttachment.original_path_url,
+      device_local_db_id: '2',
+      action:             APIMETHODS.POST,
+    };
+    const res = await postMediaAttachForBlob(renamePayload);
+    if (!res?.success) throw new Error(res?.message || 'Failed to rename attachment');
+    await updateLocalFileName();
+  } else {
+    await updateLocalFileName();
+    const uuid = await generateUuidGlobal();
+    await insertTransactionFromObject({
+      table_name:       tableName.attachment,
+      transaction_type: transactionType.TYPE_EDIT_ATTACHMENT,
+      server_sync:      false,
+      client_id:        uuid,
+      request_uri:      `${Environment.middleWareUrl}/Attachment/AddAttachmentMobile`,
+      transaction_data: JSON.stringify({
+        is_rename:      true,
+        attachment_id:  MathTruncStringHandler(attachmentId),
+        file_name:      newFileName,
+        file_type:      oldAttachment.file_type,
+        path_url:       oldAttachment.path_url || oldAttachment.file_path || oldAttachment.original_file_path || oldAttachment.original_path_url,
+        work_order_id:  MathTruncStringHandler(oldAttachment.work_order_id),
+        reference_id:   MathTruncStringHandler(oldAttachment.reference_id),
+        reference_type: oldAttachment.reference_type,
+      }),
+      priority: priorityValc(transactionType.TYPE_EDIT_ATTACHMENT),
+    }).catch(e => console.warn('[renameAttachment] queue transaction failed:', e));
+  }
+
+  const updatedRecord = {
+    ...oldAttachment,
+    id:              attachmentId,
+    attachment_id:   attachmentId,
+    attachment_name: newFileName,
+    file_name:       newFileName,
+    filename:        newFileName,
+  };
+
+  EventRegister.emit('EventListener for Library add', updatedRecord);
+
+  if (oldAttachment.reference_type === notesTagsTypes.work_order_step) {
+    const stepId = MathTruncStringHandler(oldAttachment.reference_id);
+    const { stepsById, updateStep } = useWorkflowDataStore.getState();
+    const curList = stepsById[stepId]?.attachment_list ?? [];
+    const newList = curList.map(att =>
+      String(att?.attachment_id ?? att?.id) === attachmentId
+        ? { ...att, ...updatedRecord }
+        : att
+    );
+    updateStep(stepId, { attachment_list: newList });
+  }
+
+  return updatedRecord;
+};
+
+/**
+ * Replace an already-uploaded image with an edited version.
+ *
+ * Online:  Uploads the edited file using the SAME filename so the server
+ *          updates the existing attachment record. Local DB is updated after
+ *          a successful server response — nothing is changed if the upload fails.
+ *
+ * Offline: Copies the edited file to DocumentDirectory, updates the local DB
+ *          record immediately, and queues a TYPE_EDIT_ATTACHMENT transaction
+ *          so the upload runs automatically when connectivity is restored.
+ */
+export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onProgress) => {
+  const { isConnected } = await NetInfo.fetch();
+
+  // Strip any trailing ".0" (ids arrive as floats like "43820.0" on iOS) so the
+  // DB WHERE id = ? matches and the server doesn't get a malformed id.
+  const attachmentId = String(MathTruncStringHandler(oldAttachment?.id || oldAttachment?.attachment_id || ''));
+  const fileName     = oldAttachment?.file_name || oldAttachment?.attachment_name || oldAttachment?.filename || '';
+
+  if (isConnected) {
+    // ── Online path ─────────────────────────────────────────────────────────
+    // Upload with same filename → server replaces existing blob + record.
+    // skipDbInsert = true so we do NOT insert a new local row; we update the
+    // existing one below only after the server confirms success.
+    const uploadMeta = {
+      work_order_id:  MathTruncStringHandler(oldAttachment.work_order_id),
+      reference_id:   MathTruncStringHandler(oldAttachment.reference_id),
+      reference_type: oldAttachment.reference_type,
+      attachment_id:  MathTruncStringHandler(attachmentId),
+      display_name:   fileName,
+      uuid_uuid:      await generateUuidGlobal(),
+      file_name:      fileName,   // same filename → server updates existing record
+      file_type:      oldAttachment.file_type,
+    };
+    const { attachmentRecord, sasUrl } = await _uploadAttachmentToBlob(
+      editedLocalPath,
+      uploadMeta,
+      onProgress,
+      { skipDbInsert: true },
+    );
+
+    const newSasUrl    = sasUrl ?? attachmentRecord.path_url;
+    // Show the edited image everywhere: if the server hasn't produced a fresh
+    // thumbnail yet, use the edited original so the list doesn't fall back to the
+    // stale old thumbnail.
+    const newThumbnail = attachmentRecord.thumbnail_url ?? newSasUrl;
+
+    // Server confirmed → update local DB in-place (path + thumbnail).
+    await updateAttachmentUrlsById(
+      attachmentId,
+      attachmentRecord.path_url,
+      newSasUrl,
+      newThumbnail,
+    ).catch(e => console.warn('[updateAttachmentImage online] DB update:', e));
+
+    // Remove the stale cached image + thumbnail so the next load fetches ONLY the
+    // edited version (downloadAttachmentToCache re-downloads when the file is gone).
+    const _ninepackDir = `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
+    await RNFS.unlink(`${_ninepackDir}/${fileName}`).catch(() => {});
+    await RNFS.unlink(`${_ninepackDir}/thumb_${fileName}`).catch(() => {});
+
+    const updatedRecord = {
+      ...oldAttachment,
+      id:                 attachmentId,
+      attachment_id:      String(attachmentRecord.attachment_id ?? attachmentId),
+      file_path:          attachmentRecord.path_url,
+      path_url:           attachmentRecord.path_url,
+      original_file_path: newSasUrl,
+      original_path_url:  newSasUrl,
+      thumbnail_url:      newThumbnail,
+      attachment_name:    fileName,
+      file_name:          fileName,
+      editTime:           String(Date.now()),
+    };
+
+    EventRegister.emit('EventListener for Library add', updatedRecord);
+
+    // Keep WorkflowDataStore in sync so RenderWorkFlowAttachments re-renders immediately
+    if (oldAttachment.reference_type === notesTagsTypes.work_order_step) {
+      const stepId = MathTruncStringHandler(oldAttachment.reference_id);
+      const { stepsById, updateStep } = useWorkflowDataStore.getState();
+      const curList = stepsById[stepId]?.attachment_list ?? [];
+      const newList = curList.map(att =>
+        String(att?.attachment_id ?? att?.id) === attachmentId ||
+        (att?.attachment_name ?? att?.file_name) === fileName
+          ? { ...att, ...updatedRecord }
+          : att
+      );
+      updateStep(stepId, { attachment_list: newList });
+    }
+
+    return updatedRecord;
+  }
+
+  // ── Offline path ───────────────────────────────────────────────────────────
+  // Persist the edited file locally using the SAME filename so it overwrites the
+  // previous pending copy if the user edits again before going online.
+  const cleanPath  = editedLocalPath.startsWith('file://') ? editedLocalPath.slice(7) : editedLocalPath;
+  const destPath   = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+  await RNFS.copyFile(cleanPath, destPath)
+    .catch(e => console.warn('[updateAttachmentImage offline] copy failed:', e));
+  const persistedUri = `file://${destPath}`;
+
+  // Remove the stale cached image + thumbnail so only the edited version is shown.
+  const _offlineNinepackDir = `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
+  await RNFS.unlink(`${_offlineNinepackDir}/${fileName}`).catch(() => {});
+  await RNFS.unlink(`${_offlineNinepackDir}/thumb_${fileName}`).catch(() => {});
+
+  // Update local DB immediately so the UI shows the edited image. Set the
+  // thumbnail to the local edited file too — passing null would make
+  // updateAttachmentUrlsById's COALESCE keep the STALE old thumbnail, so
+  // Library/CustLibrary (which prefer thumbnail_url) would show the pre-edit image.
+  await updateAttachmentUrlsById(attachmentId, persistedUri, persistedUri, persistedUri)
+    .catch(e => console.warn('[updateAttachmentImage offline] DB update:', e));
+
+  // Queue for automatic sync when connectivity is restored
+  const uuid = await generateUuidGlobal();
+  await insertTransactionFromObject({
+    table_name:       tableName.attachment,
+    transaction_type: transactionType.TYPE_EDIT_ATTACHMENT,
+    server_sync:      false,
+    client_id:        uuid,
+    request_uri:      `${Environment.middleWareUrl}/Attachment/AddAttachmentMobile`,
+    transaction_data: JSON.stringify({
+      local_uri:              persistedUri,
+      is_edit:                true,
+      existing_attachment_id: attachmentId,
+      filename:               fileName,
+      file_type:              oldAttachment.file_type,
+      work_order_id:          MathTruncStringHandler(oldAttachment.work_order_id),
+      reference_id:           MathTruncStringHandler(oldAttachment.reference_id),
+      reference_type:         oldAttachment.reference_type,
+      uuid_uuid:              uuid,
+      is_video:               false,
+      device_local_db_id:     2,
+      action:                 APIMETHODS.POST,
+    }),
+    priority: priorityValc(transactionType.TYPE_EDIT_ATTACHMENT),
+  }).catch(e => console.warn('[updateAttachmentImage offline] queue transaction:', e));
+
+  const offlineRecord = {
+    ...oldAttachment,
+    id:                 attachmentId,
+    attachment_id:      attachmentId,
+    file_path:          persistedUri,
+    path_url:           persistedUri,
+    original_file_path: persistedUri,
+    original_path_url:  persistedUri,
+    // Override the stale (remote) thumbnail so Library/CustLibrary show the edit.
+    thumbnail_url:      persistedUri,
+    attachment_name:    fileName,
+    file_name:          fileName,
+    editTime:           String(Date.now()),
+  };
+
+  EventRegister.emit('EventListener for Library add', offlineRecord);
+
+  if (oldAttachment.reference_type === notesTagsTypes.work_order_step) {
+    const stepId = MathTruncStringHandler(oldAttachment.reference_id);
+    const { stepsById, updateStep } = useWorkflowDataStore.getState();
+    const curList = stepsById[stepId]?.attachment_list ?? [];
+    const newList = curList.map(att =>
+      String(att?.attachment_id ?? att?.id) === attachmentId ||
+      (att?.attachment_name ?? att?.file_name) === fileName
+        ? { ...att, ...offlineRecord }
+        : att
+    );
+    updateStep(stepId, { attachment_list: newList });
+  }
+
+  return offlineRecord;
+};
+
+/**
  * Called by TransactionUploader when it finds a pending blob attachment
  * (transaction_data contains a local_uri). Performs the full SAS upload flow
  * and marks the Transactions row as synced upon success.
@@ -1285,6 +1789,70 @@ export const uploadPendingBlobAttachment = async (transaction) => {
     const jsonData = JSON.parse(transaction.transaction_data);
     const localUri = jsonData.local_uri;
     const uuid = jsonData.uuid_uuid;
+
+    // ── Offline-edit sync path ─────────────────────────────────────────────
+    // When an image was edited offline the transaction carries is_edit: true
+    // and the existing server attachment_id. Upload with the same filename so
+    // the server replaces the record, then update the local DB row in-place.
+    if (jsonData.is_edit === true) {
+      const existingId = String(jsonData.existing_attachment_id);
+      const editMeta = {
+        uuid_uuid:      await generateUuidGlobal(),
+        is_video:       false,
+        reference_id:   jsonData.reference_id,
+        reference_type: jsonData.reference_type,
+        work_order_id:  jsonData.work_order_id,
+        file_name:      jsonData.filename,
+        file_type:      jsonData.file_type ?? null,
+      };
+      const result = await _uploadAttachmentToBlob(localUri, editMeta, null, { skipDbInsert: true });
+      if (!result?.attachmentRecord) throw new Error('uploadPendingBlobAttachment(edit): upload returned no record');
+
+      await updateAttachmentUrlsById(
+        existingId,
+        result.attachmentRecord.path_url,
+        result.sasUrl ?? result.attachmentRecord.path_url,
+        result.attachmentRecord.thumbnail_url ?? null,
+      ).catch(e => console.warn('[uploadPendingBlobAttachment edit] DB update:', e));
+
+      // Notify mounted screens that the offline-edited image is now synced
+      const syncedRecord = {
+        id:                 existingId,
+        attachment_id:      existingId,
+        file_path:          result.attachmentRecord.path_url,
+        path_url:           result.attachmentRecord.path_url,
+        original_file_path: result.sasUrl ?? result.attachmentRecord.path_url,
+        original_path_url:  result.sasUrl ?? result.attachmentRecord.path_url,
+        thumbnail_url:      result.attachmentRecord.thumbnail_url ?? null,
+        file_name:          jsonData.filename,
+        attachment_name:    jsonData.filename,
+        file_type:          jsonData.file_type,
+        reference_type:     jsonData.reference_type,
+        reference_id:       jsonData.reference_id,
+        editTime:           String(Date.now()),
+      };
+      EventRegister.emit('EventListener for Library add', syncedRecord);
+      if (
+        jsonData.reference_type === notesTagsTypes.work_order ||
+        jsonData.reference_type === notesTagsTypes.work_order_step
+      ) {
+        const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
+        getWoStatsBasedOnId(MathTruncStringHandler(jsonData.work_order_id), { attachment: true });
+      }
+
+      await UpdateTransactionFun(transaction.transaction_id, JSON.stringify(result), result.attachmentRecord?.attachment_id ?? 0, 0, null);
+
+      // Clean up the locally persisted copy
+      try {
+        const cleanPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
+        if (cleanPath.startsWith(RNFS.DocumentDirectoryPath)) {
+          await RNFS.unlink(cleanPath).catch(() => {});
+        }
+      } catch (_) {}
+      return;
+    }
+
+    // ── Original new-upload sync path ──────────────────────────────────────
     const meta = {
       uuid_uuid:      uuid,
       is_video:       jsonData.is_video === true,

@@ -32,6 +32,7 @@ import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
 import {uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
+import AttachmentRenameModal from '../../screens/workorder/modals/wolistimagemodal/AttachmentRenameModal';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import useEquipmentAttachmentStore from '../../screens/equipment/library/EquipmentAttachmentStore';
@@ -104,6 +105,12 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
+  const [filenameConflict, setFilenameConflict] = React.useState({ visible: false, name: '' });
+  const filenameConflictCallbackRef = useRef(null);
+  const promptFilenameConflict = (attemptedName) => new Promise((resolve, reject) => {
+    filenameConflictCallbackRef.current = { resolve, reject };
+    setFilenameConflict({ visible: true, name: attemptedName });
+  });
 
 
   const isConnected = useIsConnected();
@@ -423,22 +430,46 @@ const handleimgChange = async (
     setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
     setIsVideoUploading(true);
     setUploadProgress(0);
+    let batchSuffix = 0;
     for (let i = 0; i < photoArray.length; i++) {
       const photo = photoArray[i];
       const batchBase = (i / photoArray.length) * 100;
       const batchShare = 1 / photoArray.length;
       setUploadProgress(batchBase);
+      batchSuffix++;
       try {
-        const result = await uploadMediaToBlob(
-          photo.path,
-          {
-            reference_id: route?.params?.equipmentId,
-            reference_type: notesTagsTypes.equipment,
-            work_order_id: route?.params?.sono,
-            display_name: route?.params?.equipObj?.note,
-          },
-          p => setUploadProgress(batchBase + batchShare * p),
-        );
+        let uploadMeta = {
+          reference_id: route?.params?.equipmentId,
+          reference_type: notesTagsTypes.equipment,
+          work_order_id: route?.params?.sono,
+          display_name: route?.params?.equipObj?.note,
+          starting_suffix: batchSuffix,
+        };
+        let result;
+        let silentRetries = 0;
+        while (true) {
+          try {
+            result = await uploadMediaToBlob(photo.path, uploadMeta, p => setUploadProgress(batchBase + batchShare * p));
+            break;
+          } catch (uploadErr) {
+            if (uploadErr.code !== 'FILENAME_EXISTS') throw uploadErr;
+            if (silentRetries < 20) {
+              silentRetries++;
+              const attempted = uploadErr.attemptedFileName || uploadMeta.file_name || '';
+              const dotIdx = attempted.lastIndexOf('.');
+              const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+              const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+              const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+              const autoName = suffixMatch ? `${suffixMatch[1]}_${parseInt(suffixMatch[2]) + 1}${fileExt}` : `${nameNoExt}_2${fileExt}`;
+              batchSuffix++;
+              uploadMeta = { ...uploadMeta, file_name: autoName, starting_suffix: undefined };
+            } else {
+              silentRetries = 0;
+              const newName = await promptFilenameConflict(uploadErr.attemptedFileName || uploadMeta.file_name || '');
+              uploadMeta = { ...uploadMeta, file_name: newName, starting_suffix: undefined };
+            }
+          }
+        }
         if (result?.attachmentRecord) {
           const {attachmentRecord, sasUrl} = result;
           const local_id = Date.now().toString();
@@ -452,7 +483,9 @@ const handleimgChange = async (
           });
         }
       } catch (photoError) {
-        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        if (photoError?.message !== 'cancelled') {
+          console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        }
       }
     }
     resetLoadingStates();
@@ -726,6 +759,20 @@ const handleimgChange = async (
   mediaLabel={uploadMediaLabel}
   compressionProgress={compressionProgress}
 />
+      <AttachmentRenameModal
+        visible={filenameConflict.visible}
+        currentName={filenameConflict.name}
+        onClose={() => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.reject?.(new Error('cancelled'));
+          filenameConflictCallbackRef.current = null;
+        }}
+        onSave={(newName) => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.resolve?.(newName);
+          filenameConflictCallbackRef.current = null;
+        }}
+      />
     </View>
   );
 };

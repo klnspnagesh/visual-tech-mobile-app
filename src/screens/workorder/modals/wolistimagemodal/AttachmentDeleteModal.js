@@ -60,6 +60,7 @@ const AttachmentDeleteModal = ({
   attachType,
   contactProfileDelete,
   FromLibrary,
+  isStepOriginView,
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
     const [messageModalVisible, setMessageModalVisible] = React.useState(false);
@@ -98,8 +99,17 @@ const AttachmentDeleteModal = ({
         getAttachmentReferenceTypeById(attachId, referenceType, referenceId),
         'getAttachmentReferenceTypeById'
       );
+      // Step attachments must only be deletable from the workflow step page, never
+      // from Library — check this directly instead of relying on is_primary alone,
+      // since Library's copy now carries the attachment's TRUE reference_type.
+      // `FromLibrary` is hardcoded true by every screen that renders this modal
+      // (Library, CustLibrary, EquipmentLibrary, and the step's own attachment view),
+      // so it can't distinguish "opened from Library" from "opened from the step
+      // page" — only `isStepOriginView` (set solely by the step's own view) can.
+      const isStepAttachment = referenceType === notesTagsTypes.work_order_step;
+      const blockAsStepAttachment = isStepAttachment && !isStepOriginView;
 
-      if (FromLibrary && !isPrimary) {
+      if (FromLibrary && (!isPrimary || blockAsStepAttachment)) {
         showingMessage = true;
         setMessageModalVisible(true);
         // Alert.alert("This file can only be deleted from its original location.");

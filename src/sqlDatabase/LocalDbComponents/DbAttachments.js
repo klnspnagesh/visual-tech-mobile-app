@@ -937,13 +937,17 @@ export const insertAttachment = async (
 
   return new Promise((resolve, reject) => {
     try {
-      const selectQuery =
-        'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ? AND reference_id = ? ;';
-      const selectValues = [
-        attachmentData.work_order_id,
-        attachmentData.filename || attachmentData.file_name,
-        attachmentData.reference_id,
-      ];
+      // Dedupe by id (the stable, server-assigned identity for this physical file),
+      // not file_name. Matching on file_name meant a renamed attachment — new
+      // file_name, same id, synced down from another device — looked like a brand
+      // new row: the SELECT found nothing, so it either fell through to a plain
+      // INSERT (the `attachment` table has no PRIMARY KEY/UNIQUE constraint on id,
+      // so that silently created a duplicate row with the same id) while the
+      // original stale-named row was left untouched, which is why a rename made on
+      // one device never showed up after syncing on another.
+      const attachmentId = attachmentData?.id || attachmentData?.attachment_id;
+      const selectQuery = 'SELECT COUNT(*) AS count FROM attachment WHERE id = ? ;';
+      const selectValues = [attachmentId];
 
       db.transaction(
         tx => {
@@ -951,13 +955,41 @@ export const insertAttachment = async (
             selectQuery,
             selectValues,
             (tx, results) => {
-              if (results.rows.length > 0) {
-                const count = results.rows.item(0).count;
+              const exists = results.rows.length > 0 && results.rows.item(0).count > 0;
 
-                if (count > 0) {
+              if (exists) {
+                // Row already present locally — refresh it in place so a rename (or
+                // any other field change) made elsewhere lands here on next sync,
+                // instead of being skipped or duplicated.
+                const updateQuery = `
+                  UPDATE attachment SET
+                    path_url = ?,
+                    original_path_url = ?,
+                    thumbnail_url = COALESCE(?, thumbnail_url),
+                    file_name = ?,
+                    file_type = ?,
+                    work_order_id = ?,
+                    reference_id = ?,
+                    reference_type = ?
+                  WHERE id = ?;
+                `;
+                const updateValues = [
+                  path_url,
+                  original_path_url,
+                  thumbnail_url,
+                  attachmentData?.filename || attachmentData?.file_name,
+                  attachmentData?.file_type,
+                  attachmentData?.work_order_id,
+                  attachmentData?.reference_id,
+                  attachmentData?.reference_type,
+                  attachmentId,
+                ];
+                tx.executeSql(updateQuery, updateValues, () => {
                   resolve(true);
-                  return;
-                }
+                }, error => {
+                  reject(error);
+                });
+                return;
               }
 
               const insertQuery = `
@@ -976,7 +1008,7 @@ export const insertAttachment = async (
               `;
 
               const values = [
-                attachmentData?.id || attachmentData?.attachment_id,
+                attachmentId,
                 path_url,
                 original_path_url,
                 thumbnail_url,
@@ -1011,6 +1043,22 @@ export const insertAttachment = async (
     } catch (error) {
       reject(error);
     }
+  });
+};
+
+export const updateAttachmentUrlsById = async (attachmentId, pathUrl, originalPathUrl, thumbnailUrl = null) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE attachment SET path_url = ?, original_path_url = ?, thumbnail_url = COALESCE(?, thumbnail_url) WHERE id = ?',
+        // Bind the id as a NUMBER on iOS (MathTruncHandler) — a string param does
+        // not match a numeric id column on iOS SQLite, so String() here silently
+        // updated 0 rows and the edit never persisted. UUID ids stay strings.
+        [pathUrl, originalPathUrl, thumbnailUrl, MathTruncHandler(attachmentId)],
+        (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+    });
   });
 };
 

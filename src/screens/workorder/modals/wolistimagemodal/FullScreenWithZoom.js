@@ -5,15 +5,17 @@ import {
   StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
+  Image,
 } from "react-native";
 import Icon from 'react-native-vector-icons/Ionicons';
- 
+import FastImage from '@d11/react-native-fast-image';
+
 import {
   Gesture,
   GestureDetector,
   GestureHandlerRootView,
 } from "react-native-gesture-handler";
- 
+
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -24,9 +26,32 @@ import Animated, {
 } from "react-native-reanimated";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
 
+// FastImage's own native cache (SDWebImage/Glide) loads/decodes remote images
+// much faster than the core Image component's — same fix as WoListImageScreen.
+const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
+
 const FullScreenWithZoom = ({ route, navigation }) => {
-  const { uri } = route.params;
+  const { uri: rawUri } = route.params;
+  // iOS <Image>/NSURLSession re-percent-encodes URLs containing a literal space,
+  // which double-encodes existing %XX sequences (e.g. %2C → %252C) and breaks the
+  // Azure SAS signature (403). Pre-encode literal spaces so iOS leaves the URL alone.
+  // Also encode a literal '#': it's the URI fragment separator, so a filename like
+  // "TARGET STORE #1437.jpg" truncates the path → blank image (iOS + Android).
+  const uri = (rawUri || '').replace(/ /g, '%20').replace(/#/g, '%23');
+  const isRemote = uri.startsWith('http');
   const { width, height } = useWindowDimensions();
+
+  useEffect(() => {
+    // The caller (WoListImageScreen) already appends a stable, edit-time-based
+    // cache-bust key to this uri, so it's safe to warm the SAME cache entry
+    // that screen just populated instead of re-fetching under a fresh key —
+    // that's what made zooming into a photo just viewed feel slow again.
+    if (isRemote) {
+      FastImage.preload([{ uri }]);
+    } else {
+      Image.prefetch(uri).catch(() => {});
+    }
+  }, [uri, isRemote]);
  
   const scale = useSharedValue(1);
   const translateX = useSharedValue(0);
@@ -140,15 +165,24 @@ const FullScreenWithZoom = ({ route, navigation }) => {
 <GestureHandlerRootView style={{ flex: 1 }}>
 <View style={styles.container}>
 <GestureDetector gesture={composed}>
-<Animated.Image
-            source={{ uri }}
-            style={[
-              styles.image,
-              imageStyle,
-            ]}
-            resizeMode="contain"
-          />
- 
+{isRemote ? (
+  <AnimatedFastImage
+    source={{
+      uri,
+      priority: FastImage.priority.high,
+      cache: FastImage.cacheControl.immutable,
+    }}
+    style={[styles.image, imageStyle]}
+    resizeMode={FastImage.resizeMode.contain}
+  />
+) : (
+  <Animated.Image
+    source={{ uri }}
+    style={[styles.image, imageStyle]}
+    resizeMode="contain"
+    progressiveRenderingEnabled={false} // Load full image at once
+  />
+)}
         </GestureDetector>
  
         <TouchableOpacity

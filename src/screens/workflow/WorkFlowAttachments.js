@@ -20,7 +20,7 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { PDFCOMVIEW } from '../../utils/constants';
 import { getFileCategory, isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { resolveImageSource, AttachmentImage } from '../../components/molecules/AttachmentUtils';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { gateStepAction } from './components/utils/CompletionUtils/wfCompleteEvaluation';
@@ -155,7 +155,7 @@ const WorkFlowAttachments = ({
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
         workOrderAttachments: galleryAttachments?.data,
-        Index: index,                         
+        Index: index,
         handleImageIndex: handleImageIndex,
         // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
         // AttachmentCloseModal: AttachmentCloseModal,
@@ -170,7 +170,8 @@ const WorkFlowAttachments = ({
         customerNum: { CustNo },
         handleImage: { isWfModalOpen },
         ImageModal: { closeModal },
-        FromLibrary : true
+        FromLibrary : true,
+        isStepOriginView: true
       });
         }
    
@@ -292,7 +293,7 @@ const WorkFlowAttachments = ({
       onPress={() => NavigateToImage(it, index)}
       onLongPress={() => HandleAttachmentDeleteModal(it)}
     >
-      <Image
+      <AttachmentImage
         source={imageSource}
         style={styles.imgStyle(iconSize)}
         resizeMode={isSignature ? 'contain' : 'cover'}
@@ -346,7 +347,7 @@ const WorkFlowAttachments = ({
       }
       onLongPress={() => HandleAttachmentDeleteModal(it)}
     >
-      <Image
+      <AttachmentImage
         source={imageSource}
         style={styles.imgStyle(iconSize)}
         resizeMode={isSignature ? 'contain' : 'cover'}
@@ -405,6 +406,7 @@ const WorkFlowAttachments = ({
           }
           deleteAttachment={deleteAttachment}
           FromLibrary = {true}
+          isStepOriginView
         />
       )}
 

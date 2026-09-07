@@ -1,11 +1,49 @@
 
+import React from 'react';
 import RNFS from 'react-native-fs';
-import { Platform } from 'react-native';
+import { Image, Platform } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { DOCUMENT_TYPES, PDF, PDFCOMVIEW, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
 import { SubNavigation } from "../../navigation/SubNavigation";
 import Colors from '../../utils/Colors';
 import { alignProps } from '../../utils/Values';
+
+const FAST_RESIZE_MODE = {
+  cover: FastImage.resizeMode.cover,
+  contain: FastImage.resizeMode.contain,
+  stretch: FastImage.resizeMode.stretch,
+  center: FastImage.resizeMode.center,
+};
+
+// Renders an attachment thumbnail/grid image. Remote (http/https) sources go
+// through FastImage — its native cache (SDWebImage/Glide) loads and decodes
+// remote images far faster than the core Image component, which is what made
+// a freshly-synced attachment's first render slow. Local file:// sources keep
+// the plain Image component: FastImage's `cache`/priority controls are
+// network-only and blank a file:// image on iOS, and local reads are already
+// fast without it.
+export const AttachmentImage = ({ source, style, resizeMode = 'cover', ...rest }) => {
+  const uri = source?.uri;
+  const isRemote = typeof uri === 'string' && (uri.startsWith('http://') || uri.startsWith('https://'));
+
+  if (isRemote) {
+    return (
+      <FastImage
+        source={{
+          uri,
+          priority: FastImage.priority.high,
+          cache: FastImage.cacheControl.immutable,
+        }}
+        style={style}
+        resizeMode={FAST_RESIZE_MODE[resizeMode] ?? FastImage.resizeMode.cover}
+        {...rest}
+      />
+    );
+  }
+
+  return <Image source={source} style={style} resizeMode={resizeMode} {...rest} />;
+};
 
 // Backend occasionally double-wraps the SAS URL for attachments uploaded from the
 // web app: containerBaseUrl + "/" + <percent-encoded full blob URL> + "?sv=...".
@@ -108,7 +146,7 @@ export const getThumbnailSource = (item, fileType) => {
       return { uri: `data:${item?.file_type};base64,${t}` };
     }
     const uri = _resolveUri(item);
-    return uri ? { uri } : undefined;
+    return uri ? { uri: rebuildIosContainerPath(uri) } : undefined;
   }
 };
 
@@ -175,34 +213,92 @@ export const filterAttachmentsByType = (attachments, type) => {
 // from a previous install point to the old UUID and are unreadable by the current app.
 const _docDirPrefix = Platform.OS === 'ios' ? RNFS.DocumentDirectoryPath : null;
 
-const isStaleLocalPath = path => {
-  if (!path || !_docDirPrefix) return false;
-  if (path.startsWith('http') || path.startsWith('file://') || path.startsWith('data:')) return false;
-  return (
-    path.startsWith('/var/mobile/Containers/Data/Application/') &&
-    !path.startsWith(_docDirPrefix)
-  );
+// iOS moves the app's Data container to a new UUID path across launches/updates,
+// so any ABSOLUTE path we persisted (e.g. …/Application/<old-UUID>/Documents/
+// ninepack/x.jpg) is stale on the next launch — even though the file still lives
+// under the CURRENT container's Documents dir. Rebuild the Documents-relative
+// tail onto the live DocumentDirectoryPath so the file resolves again. Remote
+// URLs, data URIs and Android paths (stable) are returned untouched.
+const _IOS_DOCS_MARKER = '/Documents/';
+export const rebuildIosContainerPath = path => {
+  if (Platform.OS !== 'ios' || !path) return path;
+  if (path.startsWith('http') || path.startsWith('data:')) return path;
+
+  const hasScheme = path.startsWith('file://');
+  const bare = hasScheme ? path.slice('file://'.length) : path;
+
+  const idx = bare.indexOf(_IOS_DOCS_MARKER);
+  if (idx === -1) return path;
+
+  const rel = bare.slice(idx + _IOS_DOCS_MARKER.length);
+  const rebuilt = `${_docDirPrefix}/${rel}`;
+  if (rebuilt === bare) return path; // already pointing at the current container
+
+  return hasScheme ? `file://${rebuilt}` : rebuilt;
 };
 
 const imageSourceCache = new Map();
 
+// Encode URI-structural chars that break local file:// path resolution.
+// A literal '#' is the fragment separator, so a filename like
+// "TARGET STORE #1437_...jpg" makes both iOS and Android truncate the path to
+// ".../TARGET STORE " → ENOENT / blank image. Spaces need encoding too (a bare
+// space makes iOS URLWithString: return nil). Remote URLs are already encoded by
+// the server (e.g. the '#' arrives as '%231437'), so this is for LOCAL paths only.
+const encodeLocalUriChars = uri => uri.replace(/ /g, '%20').replace(/#/g, '%23');
+
 const normalizeUri = uri => {
   if (!uri) return null;
 
-  // Encode literal spaces so iOS NSURLSession doesn't reject the URL
-  // (a bare space in a path causes URLWithString: to return nil, breaking Image loads)
-  const safe = uri.replace(/ /g, '%20');
+  // Remap stale iOS container paths onto the live Documents dir before anything else
+  uri = rebuildIosContainerPath(uri);
 
   if (
-    safe.startsWith('http://') ||
-    safe.startsWith('https://') ||
-    safe.startsWith('file://') ||
-    safe.startsWith('data:')
+    uri.startsWith('http://') ||
+    uri.startsWith('https://') ||
+    uri.startsWith('data:')
   ) {
-    return safe;
+    // Remote/data URI — only spaces need fixing; the server already encoded the rest.
+    return uri.replace(/ /g, '%20');
   }
 
-  return `file://${safe}`;
+  // Local path (with or without file:// scheme) — encode spaces AND '#'.
+  const withScheme = uri.startsWith('file://') ? uri : `file://${uri}`;
+  return encodeLocalUriChars(withScheme);
+};
+
+// iOS only honors the <Image> `source.cache` control and a `?query` cache-buster
+// on its NETWORK image pipeline. Applying either to a file:// URI makes
+// NSURLSession fail to resolve the path and <Image> renders a blank/white frame
+// — this is why edited attachments went blank on iOS while Android (which ignores
+// both) kept working. Remote images are cache-busted by changing the URI key;
+// local files are always read fresh from disk, so they need neither.
+export const buildCacheBustedUri = (uri, cacheKey) => {
+  if (!uri) return uri;
+  // Remap stale iOS container paths onto the live Documents dir first
+  const remapped = rebuildIosContainerPath(uri);
+  if (remapped.startsWith('http://') || remapped.startsWith('https://')) {
+    const safe = remapped.replace(/ /g, '%20');
+    if (!cacheKey) return safe;
+    return `${safe}${safe.includes('?') ? '&' : '?'}t=${cacheKey}`;
+  }
+  // Local file:// path — encode spaces AND '#'. A literal '#' truncates the path
+  // at the fragment separator on iOS/Android → ENOENT / blank image. No `?t=`
+  // cache-buster on file:// (a query on a file path blanks the image on iOS).
+  return encodeLocalUriChars(remapped);
+};
+
+// Build an <Image> source for a (possibly edited) attachment. For edited remote
+// images we bust the cache via the URI key + `cache: 'reload'`; for edited local
+// files we return the plain source — setting `cache`/`?query` on a file:// URI
+// blanks the image on iOS (see buildCacheBustedUri).
+export const buildEditedImageSource = (imageSource, editTime) => {
+  if (!editTime || !imageSource?.uri) return imageSource;
+  const { uri } = imageSource;
+  if (uri.startsWith('http://') || uri.startsWith('https://')) {
+    return { ...imageSource, uri: buildCacheBustedUri(uri, editTime), cache: 'reload' };
+  }
+  return imageSource;
 };
 
 export const resolveImageSource = (
@@ -255,8 +351,9 @@ export const resolveImageSource = (
     branch = 'path_url';
   }
 
-  // Original fallback (mapped field name) — skip if pointing to a stale iOS container UUID
-  else if (attachment?.original_file_path && !isStaleLocalPath(attachment.original_file_path)) {
+  // Original fallback (mapped field name). A stale iOS container path is no longer
+  // skipped — normalizeUri() rebuilds it onto the live Documents dir.
+  else if (attachment?.original_file_path) {
     uri = attachment.original_file_path;
     branch = 'original_file_path';
   }

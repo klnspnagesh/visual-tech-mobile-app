@@ -38,6 +38,14 @@ export const storeLocalDeviceAttachments = async (
   }
 };
  
+export const clearAttachmentCache = async (fileName) => {
+  if (!fileName) return;
+  const baseDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
+  const ninepackDir = `${baseDir}/ninepack`;
+  await RNFS.unlink(`${ninepackDir}/${fileName}`).catch(() => {});
+  await RNFS.unlink(`${ninepackDir}/thumb_${fileName}`).catch(() => {});
+};
+
 export const downloadThumbnailAttachmentToCache = async (thumbSasUrl, fileName) => {
   const baseDir =
     Platform.OS === 'android'
