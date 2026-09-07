@@ -50,14 +50,14 @@ const ShowMessageModal = ({
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={styles.modalView}>
                 <View style={styles.contentView}>
-                  {isLoading && (
-                    <ActivityIndicator size="large" color={Colors.blue7} style={styles.loadingIndicator} />
-                  )}
-                  <ScrollView style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
+                            <View style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
                     <Text style={styles.message(fontSize)}>
                       {showMessage}
                     </Text>
-                  </ScrollView>
+                  </View>
+                  {isLoading && (
+                    <ActivityIndicator size="large" color={Colors.blue7} style={styles.loadingIndicator} />
+                  )}
                   {!isLoading && (
                   <View style={[styles.buttonRow, multipleActions && styles.buttonRowMultiple]}>
                   {multipleActions &&
@@ -151,12 +151,13 @@ const styles = StyleSheet.create({
     // textTransform: alignProps.UPPERCASE,
   }),
     message: fontSize => ({
-        textAlign: 'center',
-        fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-        color: Colors.black3,
+        textAlign: 'left',
+        // fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+        // fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        // color: Colors.black3,
     }),
     loadingIndicator: {
+        alignSelf: 'center',
         marginBottom: 10,
     },
   modalView: {
