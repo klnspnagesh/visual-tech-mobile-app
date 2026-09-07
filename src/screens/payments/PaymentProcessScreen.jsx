@@ -12,6 +12,7 @@ import CreditCardIcon from '../../assets/Images/Creditcard.svg';
 import { PAYMENT_PROCESS_SCREEN, getRoundedDate } from '../../utils/constants';
 import { postAdditionalChargeFields } from '../../services/PaymentService';
 import PaymentMethodsCard from './PaymentMethodsCard';
+import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 
 // Backend PayMethod codes — only 'Credit Card' (2) is confirmed from prior
 // usage; Cash/Check/On Account are best-guess and should be corrected here
@@ -129,6 +130,8 @@ const PaymentProcessScreen = ({ navigation, route }) => {
           loading={saving}
         />
       </View>
+
+      <KeyboardDoneOverlay/>
     </SafeAreaView>
   );
 };
