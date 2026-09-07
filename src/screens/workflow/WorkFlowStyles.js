@@ -284,7 +284,7 @@ export const WorkFlowStyles = StyleSheet.create({
   dropdownStatusTxt: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 0.5,
   }),
   dropDownSubView: {
@@ -680,7 +680,8 @@ export const WorkFlowStyles = StyleSheet.create({
   galleryView: {
     flexDirection: FlexProps.DIRECTIONROW,
     height: 33,
-    width: (WINDOWWIDTH * 40) / 100,
+    // width: (WINDOWWIDTH * 0) / 100,
+    paddingHorizontal:10,
     backgroundColor: Colors.bgColor,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -691,7 +692,7 @@ export const WorkFlowStyles = StyleSheet.create({
   galleryText: fontSize => ({
     color: Colors.black,
     letterSpacing: 0.5,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     textAlign: alignProps.ITEMSCENTER,
   }),
