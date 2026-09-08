@@ -46,13 +46,15 @@ function WorkflowFooterSection({
             }
             style={styles.flexIconRow}
           >
-            <Image
-              source={require("../../../../../assets/Images/UnFilledDoc.png")}
-              style={styles.UnFilledDoc(iconSize)}
-            />
+
             <Text style={WorkFlowStyles.dropdownStatusTxt(fontSize)}>
               Update Work Order Status
             </Text>
+
+              <Image
+              source={require("../../../../../assets/Images/UnFilledDoc.png")}
+              style={styles.UnFilledDoc(iconSize)}
+            />
           </Pressable>
         </View>
       </View>
@@ -84,6 +86,7 @@ const styles = StyleSheet.create({
   UnFilledDoc: iconSize => ({
     height: increaseIconSize(17, iconSize),
     width: increaseIconSize(13, iconSize),
+    marginLeft: 8,
     marginRight: 5,
     resizeMode: 'contain',
   }),

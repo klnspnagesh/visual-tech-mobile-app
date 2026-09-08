@@ -43,8 +43,9 @@ export const uploadTransactions = async (
     setIsOfflineSyncing(true);
     const failedTransactionIds = [];
     while (true) {
-      let transactionList = await getTransactions(failedTransactionIds);
-      let transaction = transactionList[0] ? transactionList[0] : null;
+      let transaction = await getTransactions(failedTransactionIds);
+      transaction = transaction[0] ? transaction[0] : null;
+      // console.log(transaction,`process 1 ${transaction.transaction_id}`)
       if (!transaction) {
         break;
       }
@@ -68,6 +69,9 @@ export const uploadTransactions = async (
           fetchOptions,
         } = await buildPayload(transaction, getToken());
 
+        // console.log(transType,
+        //   clientUuid,
+        //   fetchOptions,`process 2 ${transaction.transaction_id}`)
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
@@ -84,6 +88,7 @@ export const uploadTransactions = async (
           );
         }
         const result = await response.json();
+        // console.log(result, `process 3 ${transaction.transaction_id}`);
         try{
 
         const baseData = result?.data ?? result ?? null;
@@ -109,6 +114,7 @@ export const uploadTransactions = async (
           transaction?.transaction_data,
           transaction?.request_uri,
         );
+        // console.log(`process 4 ${transaction.transaction_id}`)
       }catch(err){
         // console.log(err,'transactionUploader_console')
         console.error('Error occurred while processing transaction:', err);

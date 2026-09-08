@@ -157,7 +157,7 @@ export const EquipmentStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  mainElseView: {paddingHorizontal: 5,},
+  mainElseView: {paddingHorizontal: 5, flex: 1},
   eqCardStyles: orientation => ({
     height: 'auto',
     borderWidth: 1,
