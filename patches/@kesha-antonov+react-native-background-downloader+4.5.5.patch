@@ -1,0 +1,1337 @@
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/AndroidManifest.xml b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/AndroidManifest.xml
+index 6b9a9e4..c249495 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/AndroidManifest.xml
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/AndroidManifest.xml
+@@ -2,25 +2,23 @@
+           package="com.eko">
+ 
+   <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
+-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+   <uses-permission android:name="android.permission.WAKE_LOCK" />
+-  <!-- Required for User-Initiated Data Transfer (UIDT) jobs on Android 14+ -->
+-  <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+   <!-- Required for jobs with connectivity constraints -->
+   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+ 
+   <application>
+-    <!-- Foreground service for background downloads (Android < 14) -->
++    <!-- Download service (Android < 14).
++         Not a foreground service: a foreground service must post a notification, and this
++         library does not show any. It is bound by the module, which keeps it alive while
++         the app is running. -->
+     <service
+       android:name=".ResumableDownloadService"
+       android:enabled="true"
+-      android:exported="false"
+-      android:foregroundServiceType="dataSync" />
++      android:exported="false" />
+ 
+-    <!-- UIDT JobService for background downloads (Android 14+) -->
+-    <!-- User-Initiated Data Transfer jobs are not affected by App Standby Buckets -->
+-    <!-- and can run for extended periods, making them ideal for large file downloads -->
++    <!-- JobService for background downloads (Android 14+).
++         These are ordinary jobs, deliberately not user-initiated data transfer (UIDT) jobs:
++         UIDT requires a notification for every job that cannot be hidden. -->
+     <service
+       android:name=".UIDTDownloadJobService"
+       android:permission="android.permission.BIND_JOB_SERVICE"
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/DownloadConstants.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/DownloadConstants.kt
+index 25c303f..ecd1a62 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/DownloadConstants.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/DownloadConstants.kt
+@@ -84,6 +84,13 @@ object DownloadConstants {
+     /** Notification channel ID for foreground service */
+     const val NOTIFICATION_CHANNEL_ID = "resumable_download_channel"
+ 
++    /**
++     * Notification channel ID for the silent foreground service notification used when
++     * showNotificationsEnabled is false. A separate channel is required because Android
++     * ignores importance changes made to an already-created channel.
++     */
++    const val NOTIFICATION_CHANNEL_SILENT_ID = "resumable_download_channel_silent"
++
+     /** Notification ID for foreground service */
+     const val NOTIFICATION_ID = 9999
+ 
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/Downloader.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/Downloader.kt
+index 10a8a24..5a45bee 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/Downloader.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/Downloader.kt
+@@ -349,18 +349,15 @@ class Downloader(private val context: Context, private val storageManager: com.e
+       RNBackgroundDownloaderModuleImpl.logW(TAG, "UIDT scheduling failed, falling back to foreground service")
+     }
+ 
+-    // On Android < 14 or if UIDT fails, use foreground service
+-    // First, ensure the service is started as a foreground service
+-    // Use a no-op action to just wake up the service
++    // On Android < 14 or if job scheduling fails, use the download service.
++    // startService, not startForegroundService: the service no longer runs in the foreground
++    // because that would oblige it to post a notification. It is also bound (BIND_AUTO_CREATE),
++    // which is what keeps it alive while the app is running.
+     val startIntent = Intent(context, ResumableDownloadService::class.java)
+-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+-      try {
+-        context.startForegroundService(startIntent)
+-      } catch (e: Exception) {
+-        RNBackgroundDownloaderModuleImpl.logW(TAG, "Could not start foreground service: ${e.message}")
+-      }
+-    } else {
++    try {
+       context.startService(startIntent)
++    } catch (e: Exception) {
++      RNBackgroundDownloaderModuleImpl.logW(TAG, "Could not start download service: ${e.message}")
+     }
+ 
+     // Now use the direct service call path
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/RNBackgroundDownloaderModuleImpl.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/RNBackgroundDownloaderModuleImpl.kt
+index e956bdc..11b03a6 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/RNBackgroundDownloaderModuleImpl.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/RNBackgroundDownloaderModuleImpl.kt
+@@ -1,5 +1,7 @@
+ package com.eko
+ 
++import com.eko.uidt.DownloadNotificationCleanup
++
+ import android.app.DownloadManager
+ import android.content.BroadcastReceiver
+ import android.content.Context
+@@ -327,6 +329,11 @@ class RNBackgroundDownloaderModuleImpl(private val reactContext: ReactApplicatio
+     // Note: We don't clean up paused notifications here because they should remain visible
+     // showing that downloads are paused. They will be cancelled when download is resumed or stopped.
+ 
++    // This library no longer posts download notifications. Earlier versions did, and a job
++    // stopped by the system left its notification behind with nothing to cancel it, so clear
++    // any that survived the update.
++    DownloadNotificationCleanup.cancelAll(reactContext)
++
+     // Load persisted upload configs (for app restart recovery)
+     synchronized(sharedLock) {
+       val persistedUploads = storageManager.loadUploadConfigs()
+@@ -346,22 +353,6 @@ class RNBackgroundDownloaderModuleImpl(private val reactContext: ReactApplicatio
+   }
+ 
+   fun invalidate() {
+-    // Cancel all download notifications when app is closed
+-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+-      // Cancel notifications for all known downloads
+-      synchronized(sharedLock) {
+-        for ((_, config) in downloadIdToConfig) {
+-          UIDTDownloadJobService.cancelNotification(reactContext, config.id)
+-        }
+-      }
+-      // Also cancel notifications for paused downloads
+-      val pausedDownloads = downloader.getAllPausedDownloads()
+-      for ((configId, _) in pausedDownloads) {
+-        UIDTDownloadJobService.cancelNotification(reactContext, configId)
+-      }
+-      logD(NAME, "Cancelled all download notifications on invalidate")
+-    }
+-
+     unregisterDownloadReceiver()
+     downloader.unbindService()
+   }
+@@ -957,11 +948,6 @@ class RNBackgroundDownloaderModuleImpl(private val reactContext: ReactApplicatio
+       // Stop progress tracking
+       stopTaskProgress(configId)
+ 
+-      // Cancel any detached paused notification (Android 14+)
+-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+-        UIDTDownloadJobService.cancelNotification(reactContext, configId)
+-      }
+-
+       // Cancel resumable download if active
+       downloader.cancelResumable(configId)
+ 
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/ResumableDownloadService.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/ResumableDownloadService.kt
+index b393d81..ad4ba99 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/ResumableDownloadService.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/ResumableDownloadService.kt
+@@ -1,8 +1,5 @@
+ package com.eko
+ 
+-import android.app.Notification
+-import android.app.NotificationChannel
+-import android.app.NotificationManager
+ import android.app.Service
+ import android.content.Context
+ import android.content.Intent
+@@ -10,14 +7,18 @@ import android.os.Binder
+ import android.os.Build
+ import android.os.IBinder
+ import android.os.PowerManager
+-import androidx.core.app.NotificationCompat
+ import java.util.concurrent.ConcurrentHashMap
+ import java.util.concurrent.ExecutorService
+ import java.util.concurrent.Executors
+ 
+ /**
+- * A foreground service that manages resumable downloads in the background.
+- * This ensures downloads continue even when the app is in the background or the screen is off.
++ * A bound service that manages resumable downloads.
++ *
++ * This used to be a dataSync foreground service. A foreground service is obliged to post a
++ * notification, so it is now an ordinary bound service instead: nothing is shown to the user.
++ * The trade-off is that Android may stop it once the app leaves the foreground, so downloads
++ * on Android 13 and below can be interrupted - the byte offset is persisted and the transfer
++ * resumes from where it stopped.
+  */
+ class ResumableDownloadService : Service() {
+ 
+@@ -25,9 +26,6 @@ class ResumableDownloadService : Service() {
+     private const val TAG = "ResumableDownloadSvc"
+     private const val WAKELOCK_TAG = "ResumableDownloadService::WakeLock"
+ 
+-    // Notification group for grouping all download notifications together
+-    private const val NOTIFICATION_GROUP_KEY = "com.eko.DOWNLOAD_GROUP"
+-
+     // Action constants for Intent
+     const val ACTION_START_DOWNLOAD = "com.eko.action.START_DOWNLOAD"
+     const val ACTION_PAUSE_DOWNLOAD = "com.eko.action.PAUSE_DOWNLOAD"
+@@ -100,7 +98,6 @@ class ResumableDownloadService : Service() {
+       override fun onBegin(id: String, expectedBytes: Long, headers: Map<String, String>) {
+         if (isValid()) {
+           listener?.onBegin(id, expectedBytes, headers)
+-          updateNotification()
+         } else {
+           logStale("onBegin")
+         }
+@@ -166,7 +163,6 @@ class ResumableDownloadService : Service() {
+   override fun onCreate() {
+     super.onCreate()
+     RNBackgroundDownloaderModuleImpl.logD(TAG, "Service created")
+-    createNotificationChannel()
+   }
+ 
+   /**
+@@ -260,8 +256,6 @@ class ResumableDownloadService : Service() {
+   ) {
+     RNBackgroundDownloaderModuleImpl.logD(TAG, "Starting download: $id from byte $startByte")
+ 
+-    // Start foreground service if not already
+-    startForegroundWithNotification()
+     acquireWakeLock()
+ 
+     // Increment generation counter for this download ID
+@@ -291,10 +285,7 @@ class ResumableDownloadService : Service() {
+   fun pauseDownload(id: String): Boolean {
+     RNBackgroundDownloaderModuleImpl.logD(TAG, "Pausing download: $id")
+     val result = resumableDownloader.pause(id)
+-    if (result) {
+-      updateNotification()
+-      // Don't stop service - keep it alive for potential resume
+-    }
++    // Don't stop service - keep it alive for potential resume
+     return result
+   }
+ 
+@@ -310,8 +301,6 @@ class ResumableDownloadService : Service() {
+     // Create a validating listener wrapper (don't cleanup since job already exists)
+     val serviceListener = createValidatingListener(id, sessionToken, generation, cleanupOnTerminal = false)
+ 
+-    // Make sure service is in foreground
+-    startForegroundWithNotification()
+     acquireWakeLock()
+ 
+     return resumableDownloader.resume(id, serviceListener)
+@@ -329,69 +318,6 @@ class ResumableDownloadService : Service() {
+ 
+   fun getState(id: String) = resumableDownloader.getState(id)
+ 
+-  private fun startForegroundWithNotification() {
+-    val notification = createNotification()
+-    try {
+-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+-        startForeground(DownloadConstants.NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+-      } else {
+-        startForeground(DownloadConstants.NOTIFICATION_ID, notification)
+-      }
+-    } catch (e: Exception) {
+-      RNBackgroundDownloaderModuleImpl.logE(TAG, "Failed to start foreground service: ${e.message}")
+-    }
+-  }
+-
+-  private fun createNotificationChannel() {
+-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+-      val name = "Background Downloads"
+-      val descriptionText = "Shows download progress for background downloads"
+-      val importance = NotificationManager.IMPORTANCE_LOW
+-      val channel = NotificationChannel(DownloadConstants.NOTIFICATION_CHANNEL_ID, name, importance).apply {
+-        description = descriptionText
+-        setShowBadge(false)
+-      }
+-
+-      val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-      notificationManager.createNotificationChannel(channel)
+-    }
+-  }
+-
+-  private fun createNotification(): Notification {
+-    val activeCount = activeDownloads.size
+-    val pausedCount = activeDownloads.keys.count { resumableDownloader.isPaused(it) }
+-    val runningCount = activeCount - pausedCount
+-
+-    val contentText = when {
+-      runningCount > 0 && pausedCount > 0 -> "$runningCount downloading, $pausedCount paused"
+-      runningCount > 0 -> "$runningCount download${if (runningCount > 1) "s" else ""} in progress"
+-      pausedCount > 0 -> "$pausedCount download${if (pausedCount > 1) "s" else ""} paused"
+-      else -> "Download service running"
+-    }
+-
+-    // Use download icon when actively downloading, pause icon when all paused
+-    val icon = if (runningCount > 0) {
+-      android.R.drawable.stat_sys_download
+-    } else {
+-      android.R.drawable.stat_sys_download_done
+-    }
+-
+-    return NotificationCompat.Builder(this, DownloadConstants.NOTIFICATION_CHANNEL_ID)
+-      .setContentTitle("Background Download")
+-      .setContentText(contentText)
+-      .setSmallIcon(icon)
+-      .setPriority(NotificationCompat.PRIORITY_LOW)
+-      .setOngoing(true)
+-      .setGroup(NOTIFICATION_GROUP_KEY)
+-      .setGroupSummary(true)
+-      .build()
+-  }
+-
+-  private fun updateNotification() {
+-    val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-    notificationManager.notify(DownloadConstants.NOTIFICATION_ID, createNotification())
+-  }
+-
+   private fun acquireWakeLock() {
+     if (wakeLock == null) {
+       val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+@@ -424,11 +350,9 @@ class ResumableDownloadService : Service() {
+     if (!hasActiveDownloads && !hasPausedInResumable) {
+       RNBackgroundDownloaderModuleImpl.logD(TAG, "No active downloads, stopping service")
+       releaseWakeLock()
+-      stopForeground(STOP_FOREGROUND_REMOVE)
+       stopSelf()
+     } else {
+       RNBackgroundDownloaderModuleImpl.logD(TAG, "Service has active downloads, keeping alive")
+-      updateNotification()
+     }
+   }
+ }
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/UIDTDownloadJobService.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/UIDTDownloadJobService.kt
+index d78a623..21f19f1 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/UIDTDownloadJobService.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/UIDTDownloadJobService.kt
+@@ -6,14 +6,12 @@ import android.content.Context
+ import android.os.Build
+ import android.os.PowerManager
+ import androidx.annotation.RequiresApi
++import com.eko.uidt.DownloadNotificationCleanup
+ import com.eko.uidt.JobState
+-import com.eko.uidt.NotificationGroupingMode
+ import com.eko.uidt.UIDTConstants
+ import com.eko.uidt.UIDTJobInfo
+ import com.eko.uidt.UIDTJobManager
+ import com.eko.uidt.UIDTJobRegistry
+-import com.eko.uidt.UIDTNotificationManager
+-import com.eko.utils.ProgressUtils
+ import org.json.JSONObject
+ 
+ /**
+@@ -31,7 +29,6 @@ import org.json.JSONObject
+  * This class handles only the JobService lifecycle. Job management, notifications,
+  * and state are delegated to:
+  * - [UIDTJobManager] - Job scheduling, cancellation, pause/resume
+- * - [UIDTNotificationManager] - Notification creation and updates
+  * - [UIDTJobRegistry] - Active job state tracking
+  *
+  * @see <a href="https://developer.android.com/develop/background-work/background-tasks/uidt">UIDT Documentation</a>
+@@ -104,9 +101,9 @@ class UIDTDownloadJobService : JobService() {
+         fun isNotificationsEnabled(): Boolean = UIDTJobManager.isNotificationsEnabled()
+ 
+         /**
+-         * Cancel notification for a specific download.
++         * Clear download notifications left behind by versions of this library that posted them.
+          */
+-        fun cancelNotification(context: Context, configId: String) = UIDTNotificationManager.cancelNotification(context, configId)
++        fun cancelLegacyNotifications(context: Context) = DownloadNotificationCleanup.cancelAll(context)
+ 
+         /**
+          * Returns a snapshot of all currently active UIDT jobs.
+@@ -128,7 +125,6 @@ class UIDTDownloadJobService : JobService() {
+         super.onCreate()
+         UIDTJobRegistry.serviceInstance = this
+         RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "UIDTDownloadJobService created")
+-        UIDTNotificationManager.createNotificationChannels(this)
+     }
+ 
+     override fun onDestroy() {
+@@ -196,12 +192,8 @@ class UIDTDownloadJobService : JobService() {
+         }
+         RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "onStartJob: configId=$configId, startByte=$startByte, headers=${headers.size}")
+ 
+-        // Create notification for UIDT job (required)
+-        val notificationId = UIDTNotificationManager.getNotificationIdForConfig(configId)
+-        val notification = UIDTNotificationManager.createDownloadNotification(this, configId, groupId, groupName)
+-
+-        // Set the notification for this job (required for UIDT)
+-        setNotification(params, notificationId, notification, JOB_END_NOTIFICATION_POLICY_DETACH)
++        // No setNotification() call: these are ordinary jobs, not user-initiated ones, so the
++        // system does not require a notification and this library no longer posts any.
+ 
+         // Acquire wake lock
+         acquireWakeLock()
+@@ -215,10 +207,8 @@ class UIDTDownloadJobService : JobService() {
+         }
+ 
+         // Store job state BEFORE updating summary (so count includes this job)
+-        UIDTJobRegistry.activeJobs[configId] = JobState(params, resumableDownloader, notificationId, groupId, groupName)
++        UIDTJobRegistry.activeJobs[configId] = JobState(params, resumableDownloader, groupId, groupName)
+ 
+-        // Update summary notification if grouping enabled (now includes new job in count)
+-        UIDTNotificationManager.updateSummaryNotificationForGroup(this, groupId, groupName)
+ 
+         // Create listener that will notify completion
+         val jobListener = createJobListener(configId, params, groupId, groupName)
+@@ -288,12 +278,10 @@ class UIDTDownloadJobService : JobService() {
+             override fun onBegin(id: String, expectedBytes: Long, headers: Map<String, String>) {
+                 RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "UIDT download begin: $id, expectedBytes: $expectedBytes")
+ 
+-                // Update notification with size info
++                // Store total bytes for progress tracking
+                 val jobState = UIDTJobRegistry.activeJobs[id]
+                 if (jobState != null) {
+-                    // Store total bytes for summary progress calculation
+                     jobState.bytesTotal = expectedBytes
+-                    UIDTNotificationManager.updateProgressNotification(this@UIDTDownloadJobService, jobState, 0, expectedBytes)
+                 }
+ 
+                 // Notify external listener
+@@ -309,46 +297,6 @@ class UIDTDownloadJobService : JobService() {
+                         jobState.bytesTotal = bytesTotal
+                     }
+ 
+-                    // Check if download is paused - don't update notification with progress
+-                    val isPaused = jobState.resumableDownloader.isPaused(id)
+-                    if (isPaused) {
+-                        // Still notify external listener for state tracking, but don't update notification
+-                        UIDTJobRegistry.downloadListener?.onProgress(id, bytesDownloaded, bytesTotal)
+-                        return
+-                    }
+-
+-                    val config = UIDTJobRegistry.notificationConfig
+-                    val isSummaryOnlyMode = config.mode == NotificationGroupingMode.SUMMARY_ONLY
+-
+-                    if (bytesTotal > 0) {
+-                        val progress = ProgressUtils.calculateProgress(bytesDownloaded, bytesTotal)
+-                        val currentTime = System.currentTimeMillis()
+-
+-                        val shouldUpdate = ProgressUtils.shouldUpdateProgress(
+-                            progress,
+-                            jobState.lastNotifiedProgress,
+-                            currentTime,
+-                            jobState.lastNotificationUpdateTime,
+-                            config.updateInterval
+-                        )
+-
+-                        if (shouldUpdate) {
+-                            jobState.lastNotifiedProgress = progress
+-                            jobState.lastNotificationUpdateTime = currentTime
+-
+-                            if (isSummaryOnlyMode && config.groupingEnabled && jobState.groupId.isNotEmpty()) {
+-                                // In summaryOnly mode, update only the summary notification
+-                                UIDTNotificationManager.updateSummaryNotificationForGroup(
+-                                    this@UIDTDownloadJobService, jobState.groupId, jobState.groupName
+-                                )
+-                            } else {
+-                                // Update individual notification
+-                                UIDTNotificationManager.updateProgressNotification(
+-                                    this@UIDTDownloadJobService, jobState, bytesDownloaded, bytesTotal
+-                                )
+-                            }
+-                        }
+-                    }
+                 }
+ 
+                 // Notify external listener (always - JS handles its own throttling)
+@@ -359,9 +307,8 @@ class UIDTDownloadJobService : JobService() {
+                 RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "UIDT download complete: $id, groupId=$groupId")
+ 
+                 val jobState = UIDTJobRegistry.activeJobs[id]
+-                val notificationId = jobState?.notificationId
+ 
+-                RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "onComplete: notificationId=$notificationId, jobState groupId=${jobState?.groupId}")
++                RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "onComplete: jobState groupId=${jobState?.groupId}")
+ 
+                 // Clean up - remove from activeJobs first
+                 UIDTJobRegistry.activeJobs.remove(id)
+@@ -376,24 +323,11 @@ class UIDTDownloadJobService : JobService() {
+                     // Mark group as finalized FIRST to prevent race conditions
+                     // where delayed progress callbacks might recreate the notification
+                     UIDTJobRegistry.markGroupFinalized(groupId)
+-                    // Last job in group - cancel summary notification
+-                    UIDTNotificationManager.cancelSummaryNotification(this@UIDTDownloadJobService, groupId)
+                 } else if (groupId.isEmpty()) {
+                     RNBackgroundDownloaderModuleImpl.logW(UIDTConstants.TAG, "groupId is empty in onComplete for $id")
+-                } else {
+-                    // Update summary notification for this group (update count/progress)
+-                    UIDTNotificationManager.updateSummaryNotificationForGroup(this@UIDTDownloadJobService, groupId, groupName)
+-                }
+-
+-                // Use setNotification with REMOVE policy to tell Android to remove the UIDT-controlled notification
+-                // This is required because UIDT notifications are managed by the system, not NotificationManager
+-                if (notificationId != null) {
+-                    val emptyNotification = UIDTNotificationManager.createEmptyNotification(this@UIDTDownloadJobService)
+-                    setNotification(params, notificationId, emptyNotification, JOB_END_NOTIFICATION_POLICY_REMOVE)
+-                    RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Set REMOVE policy for notification $notificationId")
+                 }
+ 
+-                // Signal job completion - this triggers the REMOVE policy
++                // Signal job completion
+                 jobFinished(params, false)
+ 
+                 // Clear persisted resume state - no longer needed after successful completion
+@@ -407,7 +341,6 @@ class UIDTDownloadJobService : JobService() {
+                 RNBackgroundDownloaderModuleImpl.logE(UIDTConstants.TAG, "UIDT download error: $id - $error ($errorCode)")
+ 
+                 val jobState = UIDTJobRegistry.activeJobs[id]
+-                val notificationId = jobState?.notificationId
+ 
+                 // Clean up - remove from activeJobs first
+                 UIDTJobRegistry.activeJobs.remove(id)
+@@ -420,21 +353,9 @@ class UIDTDownloadJobService : JobService() {
+                 if (remainingInGroup == 0 && groupId.isNotEmpty()) {
+                     // Mark group as finalized FIRST to prevent race conditions
+                     UIDTJobRegistry.markGroupFinalized(groupId)
+-                    // Last job in group - cancel summary notification
+-                    UIDTNotificationManager.cancelSummaryNotification(this@UIDTDownloadJobService, groupId)
+-                } else {
+-                    // Update summary notification for this group (update count/progress)
+-                    UIDTNotificationManager.updateSummaryNotificationForGroup(this@UIDTDownloadJobService, groupId, groupName)
+-                }
+-
+-                // Use setNotification with REMOVE policy to tell Android to remove the UIDT-controlled notification
+-                if (notificationId != null) {
+-                    val emptyNotification = UIDTNotificationManager.createEmptyNotification(this@UIDTDownloadJobService)
+-                    setNotification(params, notificationId, emptyNotification, JOB_END_NOTIFICATION_POLICY_REMOVE)
+-                    RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Set REMOVE policy for notification $notificationId (error)")
+                 }
+ 
+-                // Signal job completion with no reschedule - this triggers the REMOVE policy
++                // Signal job completion with no reschedule
+                 jobFinished(params, false)
+ 
+                 // Clear persisted resume state - no longer needed after failure
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/DownloadNotificationCleanup.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/DownloadNotificationCleanup.kt
+new file mode 100644
+index 0000000..c515b2b
+--- /dev/null
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/DownloadNotificationCleanup.kt
+@@ -0,0 +1,67 @@
++package com.eko.uidt
++
++import android.app.NotificationManager
++import android.content.Context
++import android.os.Build
++import com.eko.DownloadConstants
++import com.eko.RNBackgroundDownloaderModuleImpl
++
++/**
++ * Removes download notifications and notification channels left behind by earlier versions
++ * of this library.
++ *
++ * This library no longer posts any notification for a download. Builds before this one did:
++ * UIDT jobs (Android 14+) attached a notification to every job, and the pre-14 foreground
++ * service posted a progress notification. Those could be orphaned in the shade - a job
++ * stopped by the system left its notification detached with nothing left to cancel it - and
++ * they survive an app update, so they are swept once at startup.
++ *
++ * This object only ever cancels. Nothing here posts a notification.
++ */
++object DownloadNotificationCleanup {
++
++    private const val TAG = "DownloadNotifCleanup"
++
++    /** Every channel any previous version of this library created. */
++    private val LEGACY_CHANNEL_IDS = listOf(
++        UIDTConstants.NOTIFICATION_CHANNEL_ID,
++        UIDTConstants.NOTIFICATION_CHANNEL_SILENT_ID,
++        UIDTConstants.NOTIFICATION_CHANNEL_ULTRA_SILENT_ID,
++        DownloadConstants.NOTIFICATION_CHANNEL_ID,
++        DownloadConstants.NOTIFICATION_CHANNEL_SILENT_ID
++    )
++
++    /**
++     * Cancel every download notification this library ever posted and delete its channels,
++     * so they also stop appearing under the app's notification settings.
++     *
++     * Matching is by our own channel IDs, so notifications posted by the host app - push
++     * messages and the like - are left untouched.
++     */
++    fun cancelAll(context: Context) {
++        val notificationManager =
++            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
++
++        try {
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
++                for (active in notificationManager.activeNotifications) {
++                    val channelId = active.notification?.channelId ?: continue
++                    if (channelId in LEGACY_CHANNEL_IDS) {
++                        notificationManager.cancel(active.id)
++                        RNBackgroundDownloaderModuleImpl.logD(TAG, "Cancelled leftover download notification ${active.id}")
++                    }
++                }
++
++                for (channelId in LEGACY_CHANNEL_IDS) {
++                    notificationManager.deleteNotificationChannel(channelId)
++                }
++            } else {
++                // Pre-O there are no channels to match on; the only notification this library
++                // posted was the foreground service one, at a fixed ID.
++                notificationManager.cancel(DownloadConstants.NOTIFICATION_ID)
++            }
++        } catch (e: Exception) {
++            RNBackgroundDownloaderModuleImpl.logW(TAG, "Failed to clear legacy download notifications: ${e.message}")
++        }
++    }
++}
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt
+index 9cdc7f0..9be2ab5 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt
+@@ -64,6 +64,23 @@ object UIDTJobManager {
+         // Create unique job ID from config ID
+         val jobId = UIDTConstants.JOB_ID_BASE + (configId.hashCode() and 0x7FFFFFFF) % 10000
+ 
++        // Stay under the system's per-app job cap. Returning false here is not a failure: the
++        // caller falls back to the download service, which has no such limit. Checked before
++        // any state is persisted below so nothing is left behind for a job that never exists.
++        val pendingJobCount = try {
++            jobScheduler.allPendingJobs.size
++        } catch (e: Exception) {
++            RNBackgroundDownloaderModuleImpl.logW(UIDTConstants.TAG, "Could not read pending job count: ${e.message}")
++            0
++        }
++        if (pendingJobCount >= UIDTConstants.MAX_SCHEDULED_JOBS) {
++            RNBackgroundDownloaderModuleImpl.logD(
++                UIDTConstants.TAG,
++                "$pendingJobCount jobs already scheduled, using download service for $configId instead"
++            )
++            return false
++        }
++
+         // Store headers for later retrieval (PersistableBundle can't store Map<String, String>)
+         UIDTJobRegistry.pendingHeaders[configId] = headers
+         // Also persist to disk so headers survive process death and are available
+@@ -90,9 +107,14 @@ object UIDTJobManager {
+             .removeCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+             .build()
+ 
+-        // Build the job with UIDT flag
++        // Deliberately NOT a user-initiated (UIDT) job. setUserInitiated(true) obliges the
++        // service to call setNotification() for every job and shows that notification for as
++        // long as the transfer runs, which cannot be suppressed. An ordinary job needs no
++        // notification. The trade-off is that it is subject to App Standby buckets and to
++        // roughly ten-minute execution windows, so a long download can be stopped mid-way -
++        // onStopJob persists the byte offset and returns true to reschedule, so it resumes
++        // where it left off rather than starting over.
+         val jobInfo = JobInfo.Builder(jobId, ComponentName(context, UIDTDownloadJobService::class.java))
+-            .setUserInitiated(true)
+             .setRequiredNetwork(networkRequest)
+             .setExtras(extras)
+             // Estimate network bytes for better scheduling (use 100MB as default estimate)
+@@ -102,14 +124,23 @@ object UIDTJobManager {
+             )
+             .build()
+ 
+-        val result = jobScheduler.schedule(jobInfo)
++        // schedule() throws rather than returning an error code when the app is over the job
++        // cap, so a raced or miscounted schedule must not be allowed to take the app down -
++        // the caller falls back to the download service on false.
++        val result = try {
++            jobScheduler.schedule(jobInfo)
++        } catch (e: Exception) {
++            RNBackgroundDownloaderModuleImpl.logE(UIDTConstants.TAG, "Could not schedule job for $configId: ${e.message}")
++            JobScheduler.RESULT_FAILURE
++        }
+         val success = result == JobScheduler.RESULT_SUCCESS
+ 
+         if (success) {
+-            RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Scheduled UIDT job for $configId (jobId=$jobId)")
++            RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Scheduled download job for $configId (jobId=$jobId)")
+         } else {
+-            RNBackgroundDownloaderModuleImpl.logE(UIDTConstants.TAG, "Failed to schedule UIDT job for $configId")
++            RNBackgroundDownloaderModuleImpl.logW(UIDTConstants.TAG, "Falling back to download service for $configId")
+             UIDTJobRegistry.pendingHeaders.remove(configId)
++            UIDTJobRegistry.clearResumeState(context, configId)
+         }
+ 
+         return success
+@@ -132,24 +163,11 @@ object UIDTJobManager {
+             jobState.resumableDownloader.cancel(configId)
+             RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Cancelled ResumableDownloader for $configId")
+ 
+-            // Use setNotification with REMOVE policy to properly dismiss the notification
+             val service = UIDTJobRegistry.serviceInstance
+             if (service != null) {
+-                RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Using setNotification with REMOVE policy for $configId")
+-                val emptyNotification = UIDTNotificationManager.createEmptyNotification(context)
+-                service.setNotification(
+-                    jobState.params,
+-                    jobState.notificationId,
+-                    emptyNotification,
+-                    JobService.JOB_END_NOTIFICATION_POLICY_REMOVE
+-                )
+                 RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Calling jobFinished for $configId")
+                 service.jobFinished(jobState.params, false)
+             }
+-
+-            // Also cancel via NotificationManager as a fallback
+-            UIDTNotificationManager.cancelNotification(context, jobState.notificationId)
+-            RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Cancelled notification ${jobState.notificationId} for $configId")
+         }
+ 
+         val jobScheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
+@@ -161,21 +179,15 @@ object UIDTJobManager {
+         // Clear persisted resume state so stale headers/bytes don't affect future downloads
+         UIDTJobRegistry.clearResumeState(context, configId)
+ 
+-        // Update summary notification if grouping was enabled
+-        if (jobState != null && config.groupingEnabled && jobState.groupId.isNotEmpty()) {
+-            UIDTNotificationManager.updateSummaryNotification(context, jobState.groupId, jobState.groupName)
+-        }
+-
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Cancelled UIDT job for $configId")
++        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Cancelled download job for $configId")
+     }
+ 
+     /**
+-     * Pause an active UIDT download.
+-     * This will pause the download, cancel the UIDT job, but keep a detached notification showing paused state.
+-     * The download state is persisted and can be resumed later by creating a new UIDT job.
++     * Pause an active download and end its job.
++     * The download state is persisted and can be resumed later by creating a new job.
+      */
+     fun pauseJob(context: Context, configId: String): Boolean {
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "pauseJob called: configId=$configId, showNotificationsEnabled=${config.showNotificationsEnabled}")
++        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "pauseJob called: configId=$configId")
+         val jobState = UIDTJobRegistry.activeJobs[configId] ?: return false
+ 
+         // First pause the actual download (this saves state to disk)
+@@ -183,15 +195,7 @@ object UIDTJobManager {
+         RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "pauseJob: pause result=$result")
+ 
+         if (result) {
+-            // Get progress before removing job state
+-            val downloadState = jobState.resumableDownloader.getState(configId)
+-            val bytesDownloaded = downloadState?.bytesDownloaded?.get() ?: 0L
+-            val bytesTotal = downloadState?.bytesTotal ?: -1L
+-            val progress = ProgressUtils.calculateProgress(bytesDownloaded, bytesTotal)
+-            val groupName = jobState.groupName
+-            val notificationId = UIDTNotificationManager.getNotificationIdForConfig(configId)
+-
+-            // Call jobFinished to properly end the UIDT job
++            // Call jobFinished to properly end the job
+             // Note: jobFinished(params, false) is sufficient - no need for jobScheduler.cancel()
+             // since wantsReschedule=false tells the system the job is complete and should not be rescheduled
+             val service = UIDTJobRegistry.serviceInstance
+@@ -203,29 +207,19 @@ object UIDTJobManager {
+             // Remove from activeJobs - will create new job on resume
+             UIDTJobRegistry.activeJobs.remove(configId)
+ 
+-            // Show detached paused notification (not tied to UIDT job)
+-            if (config.showNotificationsEnabled) {
+-                UIDTNotificationManager.showPausedNotification(context, configId, notificationId, progress, groupName)
+-            }
++            // A paused download used to leave a "Paused" notification on screen here.
++            // This library no longer posts notifications.
+         }
+         return result
+     }
+ 
+     /**
+-     * Resume a paused UIDT download.
++     * Resume a paused download.
+      */
+     fun resumeJob(context: Context, configId: String, listener: ResumableDownloader.DownloadListener): Boolean {
+         val jobState = UIDTJobRegistry.activeJobs[configId] ?: return false
+         UIDTJobRegistry.downloadListener = listener
+ 
+-        // Reset notification timing to allow immediate updates after resume
+-        jobState.lastNotificationUpdateTime = 0L
+-
+-        // Update notification to show resuming/downloading state
+-        if (config.showNotificationsEnabled) {
+-            UIDTNotificationManager.updateResumedNotification(context, jobState)
+-        }
+-
+         return jobState.resumableDownloader.resume(configId, listener)
+     }
+ 
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobState.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobState.kt
+index 1e0b834..fea259d 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobState.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobState.kt
+@@ -13,11 +13,8 @@ import java.util.concurrent.ConcurrentHashMap
+ data class JobState(
+     val params: JobParameters,
+     val resumableDownloader: ResumableDownloader,
+-    var notificationId: Int,
+     val groupId: String = "",
+     val groupName: String = "",
+-    var lastNotifiedProgress: Int = -1,
+-    var lastNotificationUpdateTime: Long = 0,
+     // Track download progress for summary notification
+     @Volatile var bytesDownloaded: Long = 0L,
+     @Volatile var bytesTotal: Long = -1L
+@@ -86,6 +83,17 @@ object UIDTConstants {
+     // Job ID base - we add hash of config ID to make unique job IDs
+     const val JOB_ID_BASE = 10000
+ 
++    /**
++     * Ceiling on how many jobs this library will keep scheduled at once.
++     *
++     * The system throws IllegalStateException ("Apps may not schedule more than 150 distinct
++     * jobs") past its own per-app cap, and that cap counts every job the app schedules, not
++     * just ours. Downloads are ordinary jobs rather than user-initiated ones, so they can sit
++     * pending instead of starting at once and a large batch reaches the cap easily. Anything
++     * over this goes to the download service instead.
++     */
++    const val MAX_SCHEDULED_JOBS = 90
++
+     // PersistableBundle keys
+     const val KEY_DOWNLOAD_ID = "download_id"
+     const val KEY_URL = "url"
+@@ -111,6 +119,11 @@ object UIDTConstants {
+ 
+     // Base for individual notification IDs
+     const val NOTIFICATION_ID_BASE = 20000
++
++    // Group key and summary ID used to collapse the blank notifications posted when
++    // showNotificationsEnabled is false, so N parallel downloads take one row, not N.
++    const val SILENT_GROUP_KEY = "com.eko.DOWNLOAD_GROUP_SILENT"
++    const val SILENT_SUMMARY_NOTIFICATION_ID = 19998
+ }
+ 
+ /**
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt
+deleted file mode 100644
+index 0401372..0000000
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt
++++ /dev/null
+@@ -1,517 +0,0 @@
+-package com.eko.uidt
+-
+-import android.app.Notification
+-import android.app.NotificationChannel
+-import android.app.NotificationManager
+-import android.app.job.JobService
+-import android.content.Context
+-import android.os.Build
+-import androidx.annotation.RequiresApi
+-import androidx.core.app.NotificationCompat
+-import com.eko.RNBackgroundDownloaderModuleImpl
+-import com.eko.UIDTDownloadJobService
+-import com.eko.utils.ProgressUtils
+-
+-/**
+- * Manages all notification-related operations for UIDT downloads.
+- * Handles creation, updating, and removal of download notifications.
+- */
+-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+-object UIDTNotificationManager {
+-
+-    private val config: NotificationConfig
+-        get() = UIDTJobRegistry.notificationConfig
+-
+-    /**
+-     * Generate a stable notification ID for a configId.
+-     * This ensures the same download always uses the same notification ID,
+-     * even across app restarts.
+-     */
+-    fun getNotificationIdForConfig(configId: String): Int {
+-        return UIDTConstants.NOTIFICATION_ID_BASE + (configId.hashCode() and 0x7FFFFFFF) % 100000
+-    }
+-
+-    /**
+-     * Create notification channels for UIDT jobs.
+-     * Must be called before showing any notifications (typically in service onCreate).
+-     */
+-    fun createNotificationChannels(context: Context) {
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-
+-            // Create channel for visible notifications (IMPORTANCE_LOW)
+-            val visibleChannel = NotificationChannel(
+-                UIDTConstants.NOTIFICATION_CHANNEL_ID,
+-                "Background Downloads",
+-                NotificationManager.IMPORTANCE_LOW
+-            ).apply {
+-                description = "Shows progress for background downloads"
+-                setShowBadge(false)
+-            }
+-            notificationManager.createNotificationChannel(visibleChannel)
+-
+-            // Create channel for silent/hidden notifications (IMPORTANCE_MIN)
+-            val silentChannel = NotificationChannel(
+-                UIDTConstants.NOTIFICATION_CHANNEL_SILENT_ID,
+-                "Background Downloads (Silent)",
+-                NotificationManager.IMPORTANCE_MIN
+-            ).apply {
+-                description = "Silent notifications for background downloads"
+-                setShowBadge(false)
+-            }
+-            notificationManager.createNotificationChannel(silentChannel)
+-
+-            // Create ultra-silent channel for summaryOnly mode (IMPORTANCE_MIN, no alert)
+-            val ultraSilentChannel = NotificationChannel(
+-                UIDTConstants.NOTIFICATION_CHANNEL_ULTRA_SILENT_ID,
+-                "Background Downloads (Grouped)",
+-                NotificationManager.IMPORTANCE_MIN
+-            ).apply {
+-                description = "Ultra-silent notifications for grouped background downloads"
+-                setShowBadge(false)
+-                enableLights(false)
+-                enableVibration(false)
+-                setSound(null, null)
+-            }
+-            notificationManager.createNotificationChannel(ultraSilentChannel)
+-        }
+-    }
+-
+-    /**
+-     * Create the initial notification for a download.
+-     */
+-    fun createDownloadNotification(
+-        context: Context,
+-        configId: String,
+-        groupId: String = "",
+-        groupName: String = ""
+-    ): Notification {
+-        val isSummaryOnlyMode = config.mode == NotificationGroupingMode.SUMMARY_ONLY
+-
+-        // Determine channel based on mode and settings
+-        val channelId = when {
+-            !config.showNotificationsEnabled -> UIDTConstants.NOTIFICATION_CHANNEL_SILENT_ID
+-            isSummaryOnlyMode && config.groupingEnabled && groupId.isNotEmpty() -> UIDTConstants.NOTIFICATION_CHANNEL_ULTRA_SILENT_ID
+-            else -> UIDTConstants.NOTIFICATION_CHANNEL_ID
+-        }
+-
+-        // When notifications are disabled, create minimal silent notification
+-        // (UIDT jobs require a notification, but we can minimize its visibility)
+-        if (!config.showNotificationsEnabled) {
+-            return NotificationCompat.Builder(context, channelId)
+-                .setContentTitle("")
+-                .setContentText("")
+-                .setSmallIcon(android.R.drawable.stat_sys_download)
+-                .setPriority(NotificationCompat.PRIORITY_MIN)
+-                .setOngoing(true)
+-                .setSilent(true)
+-                .build()
+-        }
+-
+-        // In summaryOnly mode with grouping, create minimal individual notifications
+-        if (isSummaryOnlyMode && config.groupingEnabled && groupId.isNotEmpty()) {
+-            val groupKey = "${UIDTConstants.NOTIFICATION_GROUP_KEY}_$groupId"
+-            return NotificationCompat.Builder(context, channelId)
+-                .setContentTitle("")
+-                .setContentText("")
+-                .setSmallIcon(android.R.drawable.stat_sys_download)
+-                .setPriority(NotificationCompat.PRIORITY_MIN)
+-                .setOngoing(true)
+-                .setSilent(true)
+-                .setGroup(groupKey)
+-                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
+-                .build()
+-        }
+-
+-        val title = if (config.groupingEnabled && groupName.isNotEmpty()) {
+-            groupName
+-        } else {
+-            config.getText("downloadTitle")
+-        }
+-        val startingText = config.getText("downloadStarting")
+-
+-        val builder = NotificationCompat.Builder(context, channelId)
+-            .setContentTitle(title)
+-            .setContentText(startingText)
+-            .setSmallIcon(android.R.drawable.stat_sys_download)
+-            .setPriority(NotificationCompat.PRIORITY_LOW)
+-            .setOngoing(true)
+-            .setOnlyAlertOnce(true)
+-            .setShowWhen(false)
+-            .setProgress(0, 0, true)
+-
+-        // Apply grouping when enabled and groupId is provided
+-        if (config.groupingEnabled && groupId.isNotEmpty()) {
+-            val groupKey = "${UIDTConstants.NOTIFICATION_GROUP_KEY}_$groupId"
+-            builder.setGroup(groupKey)
+-        }
+-
+-        return builder.build()
+-    }
+-
+-    /**
+-     * Update notification with download progress.
+-     */
+-    fun updateProgressNotification(
+-        context: Context,
+-        jobState: JobState,
+-        bytesDownloaded: Long,
+-        bytesTotal: Long
+-    ) {
+-        if (!config.showNotificationsEnabled) return
+-
+-        val isSummaryOnlyMode = config.mode == NotificationGroupingMode.SUMMARY_ONLY
+-
+-        // In summaryOnly mode, skip updating individual notifications - only update summary
+-        if (isSummaryOnlyMode && config.groupingEnabled && jobState.groupId.isNotEmpty()) {
+-            // Update group progress tracking
+-            UIDTJobRegistry.updateGroupProgress(jobState.groupId, "", bytesDownloaded, bytesTotal)
+-            // Update the summary notification with aggregate progress
+-            updateSummaryNotificationWithProgress(context, jobState.groupId, jobState.groupName)
+-            return
+-        }
+-
+-        val progress = ProgressUtils.calculateProgress(bytesDownloaded, bytesTotal)
+-
+-        val title = if (config.groupingEnabled && jobState.groupName.isNotEmpty()) {
+-            jobState.groupName
+-        } else {
+-            config.getText("downloadTitle")
+-        }
+-
+-        val progressText = config.getText("downloadProgress", "progress" to progress)
+-
+-        val builder = NotificationCompat.Builder(context, UIDTConstants.NOTIFICATION_CHANNEL_ID)
+-            .setContentTitle(title)
+-            .setContentText(progressText)
+-            .setSmallIcon(android.R.drawable.stat_sys_download)
+-            .setPriority(NotificationCompat.PRIORITY_LOW)
+-            .setOngoing(true)
+-            .setOnlyAlertOnce(true)
+-            .setShowWhen(false)
+-            .setProgress(100, progress, bytesTotal <= 0)
+-
+-        // Apply grouping when enabled
+-        if (config.groupingEnabled && jobState.groupId.isNotEmpty()) {
+-            val groupKey = "${UIDTConstants.NOTIFICATION_GROUP_KEY}_${jobState.groupId}"
+-            builder.setGroup(groupKey)
+-        }
+-
+-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-        notificationManager.notify(jobState.notificationId, builder.build())
+-    }
+-
+-    /**
+-     * Show a detached notification for paused downloads.
+-     * This notification is not tied to a UIDT job and will persist until cancelled.
+-     */
+-    fun showPausedNotification(
+-        context: Context,
+-        configId: String,
+-        notificationId: Int,
+-        progress: Int,
+-        groupName: String
+-    ) {
+-        val title = if (config.groupingEnabled && groupName.isNotEmpty()) {
+-            groupName
+-        } else {
+-            config.getText("downloadTitle")
+-        }
+-
+-        val notification = NotificationCompat.Builder(context, UIDTConstants.NOTIFICATION_CHANNEL_ID)
+-            .setContentTitle(title)
+-            .setContentText(config.getText("downloadPaused"))
+-            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+-            .setPriority(NotificationCompat.PRIORITY_LOW)
+-            .setOngoing(false) // Not ongoing - user can swipe to dismiss
+-            .setOnlyAlertOnce(true)
+-            .setShowWhen(false)
+-            .setProgress(100, progress, false)
+-            .build()
+-
+-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-        notificationManager.notify(notificationId, notification)
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Showed paused notification $notificationId for $configId with progress $progress%")
+-    }
+-
+-    /**
+-     * Update notification to show resumed/downloading state.
+-     */
+-    fun updateResumedNotification(context: Context, jobState: JobState) {
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "updateResumedNotification called for notificationId=${jobState.notificationId}")
+-
+-        val configId = jobState.params.extras.getString(UIDTConstants.KEY_DOWNLOAD_ID) ?: ""
+-        val downloadState = jobState.resumableDownloader.getState(configId)
+-        val bytesDownloaded = downloadState?.bytesDownloaded?.get() ?: 0L
+-        val bytesTotal = downloadState?.bytesTotal ?: -1L
+-        val progress = ProgressUtils.calculateProgress(bytesDownloaded, bytesTotal)
+-
+-        // Update tracking state so next onProgress knows current state
+-        jobState.lastNotifiedProgress = progress
+-
+-        val title = if (config.groupingEnabled && jobState.groupName.isNotEmpty()) {
+-            jobState.groupName
+-        } else {
+-            config.getText("downloadTitle")
+-        }
+-
+-        val builder = NotificationCompat.Builder(context, UIDTConstants.NOTIFICATION_CHANNEL_ID)
+-            .setContentTitle(title)
+-            .setContentText(config.getText("downloadProgress", "progress" to progress))
+-            .setSmallIcon(android.R.drawable.stat_sys_download)
+-            .setPriority(NotificationCompat.PRIORITY_LOW)
+-            .setOngoing(true)
+-            .setOnlyAlertOnce(true)
+-            .setShowWhen(false)
+-            .setProgress(100, progress, bytesTotal <= 0)
+-
+-        val notification = builder.build()
+-
+-        val service = UIDTJobRegistry.serviceInstance
+-        if (service != null) {
+-            service.setNotification(
+-                jobState.params,
+-                jobState.notificationId,
+-                notification,
+-                JobService.JOB_END_NOTIFICATION_POLICY_DETACH
+-            )
+-            RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Resumed notification updated via setNotification")
+-        } else {
+-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-            notificationManager.notify(jobState.notificationId, notification)
+-            RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Resumed notification updated via notificationManager (fallback)")
+-        }
+-    }
+-
+-    /**
+-     * Update the summary notification for a download group.
+-     * Automatically chooses between regular and progress-based summary
+-     * depending on the notification mode.
+-     */
+-    fun updateSummaryNotificationForGroup(context: Context, groupId: String, groupName: String) {
+-        if (!config.groupingEnabled || groupId.isEmpty() || !config.showNotificationsEnabled) return
+-        // Skip if group is finalized (all downloads complete) to prevent race conditions
+-        if (UIDTJobRegistry.isGroupFinalized(groupId)) {
+-            RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Skipping summary update for finalized group: $groupId")
+-            return
+-        }
+-
+-        if (config.mode == NotificationGroupingMode.SUMMARY_ONLY) {
+-            updateSummaryNotificationWithProgress(context, groupId, groupName)
+-        } else {
+-            updateSummaryNotification(context, groupId, groupName)
+-        }
+-    }
+-
+-    /**
+-     * Update the summary notification for a download group.
+-     */
+-    fun updateSummaryNotification(context: Context, groupId: String, groupName: String) {
+-        if (!config.groupingEnabled || groupId.isEmpty() || !config.showNotificationsEnabled) return
+-        // Skip if group is finalized (all downloads complete) to prevent race conditions
+-        if (UIDTJobRegistry.isGroupFinalized(groupId)) {
+-            RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Skipping summary update for finalized group: $groupId")
+-            return
+-        }
+-
+-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-
+-        // Count active downloads for this specific group
+-        val groupDownloads = UIDTJobRegistry.activeJobs.values.count { it.groupId == groupId }
+-        val summaryNotificationId = UIDTConstants.SUMMARY_NOTIFICATION_ID + groupId.hashCode()
+-
+-        if (groupDownloads == 0) {
+-            // Remove summary for this group when no active downloads
+-            notificationManager.cancel(summaryNotificationId)
+-            UIDTJobRegistry.clearGroupProgress(groupId)
+-            return
+-        }
+-
+-        val groupKey = "${UIDTConstants.NOTIFICATION_GROUP_KEY}_$groupId"
+-        val title = groupName.ifEmpty { config.getText("groupTitle") }
+-        val text = config.getText("groupText", "count" to groupDownloads)
+-
+-        val summaryNotification = NotificationCompat.Builder(context, UIDTConstants.NOTIFICATION_CHANNEL_ID)
+-            .setContentTitle(title)
+-            .setContentText(text)
+-            .setSmallIcon(android.R.drawable.stat_sys_download)
+-            .setPriority(NotificationCompat.PRIORITY_LOW)
+-            .setGroup(groupKey)
+-            .setGroupSummary(true)
+-            .setOngoing(true)
+-            .setOnlyAlertOnce(true)
+-            .setShowWhen(false)
+-            .build()
+-
+-        notificationManager.notify(summaryNotificationId, summaryNotification)
+-    }
+-
+-    /**
+-     * Update the summary notification with aggregate progress (for summaryOnly mode).
+-     */
+-    fun updateSummaryNotificationWithProgress(context: Context, groupId: String, groupName: String) {
+-        if (!config.groupingEnabled || groupId.isEmpty() || !config.showNotificationsEnabled) return
+-        if (config.mode != NotificationGroupingMode.SUMMARY_ONLY) return
+-        // Skip if group is finalized (all downloads complete) to prevent race conditions
+-        if (UIDTJobRegistry.isGroupFinalized(groupId)) {
+-            RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Skipping summary progress update for finalized group: $groupId")
+-            return
+-        }
+-
+-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-
+-        // Get all active jobs for this group and calculate aggregate progress
+-        val groupJobs = UIDTJobRegistry.activeJobs.entries.filter { it.value.groupId == groupId }
+-        val groupDownloads = groupJobs.size
+-        val summaryNotificationId = UIDTConstants.SUMMARY_NOTIFICATION_ID + groupId.hashCode()
+-
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "updateSummaryNotificationWithProgress: groupId=$groupId, groupDownloads=$groupDownloads")
+-
+-        if (groupDownloads == 0) {
+-            // Remove summary for this group when no active downloads
+-            RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Cancelling summary notification $summaryNotificationId for empty group $groupId")
+-            notificationManager.cancel(summaryNotificationId)
+-            UIDTJobRegistry.clearGroupProgress(groupId)
+-            return
+-        }
+-
+-        // Calculate aggregate progress from all active jobs in the group
+-        var totalBytesDownloaded = 0L
+-        var totalBytesTotal = 0L
+-        var hasKnownTotal = false
+-
+-        for ((_, jobState) in groupJobs) {
+-            // Use JobState's tracked progress (updated on every progress callback)
+-            totalBytesDownloaded += jobState.bytesDownloaded
+-            if (jobState.bytesTotal > 0) {
+-                totalBytesTotal += jobState.bytesTotal
+-                hasKnownTotal = true
+-            }
+-        }
+-
+-        val groupKey = "${UIDTConstants.NOTIFICATION_GROUP_KEY}_$groupId"
+-        val title = groupName.ifEmpty { config.getText("groupTitle") }
+-
+-        // Calculate progress percentage
+-        val progress = if (hasKnownTotal && totalBytesTotal > 0) {
+-            ((totalBytesDownloaded * 100) / totalBytesTotal).toInt().coerceIn(0, 100)
+-        } else {
+-            0
+-        }
+-        val indeterminate = !hasKnownTotal || totalBytesTotal <= 0
+-
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Summary progress: downloaded=$totalBytesDownloaded, total=$totalBytesTotal, progress=$progress%, indeterminate=$indeterminate")
+-
+-        // Build progress text
+-        val text = if (hasKnownTotal && totalBytesTotal > 0) {
+-            "$progress% - $groupDownloads file${if (groupDownloads != 1) "s" else ""}"
+-        } else {
+-            config.getText("groupText", "count" to groupDownloads)
+-        }
+-
+-        // Create a standalone progress notification (NOT part of the group)
+-        // This ensures progress bar is visible in collapsed view
+-        val progressNotification = NotificationCompat.Builder(context, UIDTConstants.NOTIFICATION_CHANNEL_ID)
+-            .setContentTitle(title)
+-            .setContentText(text)
+-            .setSmallIcon(android.R.drawable.stat_sys_download)
+-            .setPriority(NotificationCompat.PRIORITY_LOW)
+-            // Don't set group - this notification stands alone with full progress visibility
+-            .setOngoing(true)
+-            .setOnlyAlertOnce(true)
+-            .setShowWhen(false)
+-            .setProgress(100, progress, indeterminate)
+-            .build()
+-
+-        notificationManager.notify(summaryNotificationId, progressNotification)
+-
+-        // Create a hidden group summary to collapse all individual UIDT notifications
+-        // This prevents individual notifications from cluttering the notification shade
+-        val hiddenGroupSummaryId = summaryNotificationId + 1
+-        val hiddenGroupSummary = NotificationCompat.Builder(context, UIDTConstants.NOTIFICATION_CHANNEL_ULTRA_SILENT_ID)
+-            .setContentTitle("")
+-            .setContentText("")
+-            .setSmallIcon(android.R.drawable.stat_sys_download)
+-            .setPriority(NotificationCompat.PRIORITY_MIN)
+-            .setGroup(groupKey)
+-            .setGroupSummary(true)
+-            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
+-            .setSilent(true)
+-            .setOngoing(true)
+-            .setVisibility(NotificationCompat.VISIBILITY_SECRET)
+-            .build()
+-
+-        notificationManager.notify(hiddenGroupSummaryId, hiddenGroupSummary)
+-    }
+-
+-    /**
+-     * Cancel notification for a specific download.
+-     */
+-    fun cancelNotification(context: Context, configId: String) {
+-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-        val notificationId = getNotificationIdForConfig(configId)
+-        notificationManager.cancel(notificationId)
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Cancelled notification $notificationId for $configId")
+-    }
+-
+-    /**
+-     * Cancel notification by ID.
+-     */
+-    fun cancelNotification(context: Context, notificationId: Int) {
+-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-        notificationManager.cancel(notificationId)
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Cancelled notification by ID: $notificationId")
+-    }
+-
+-    /**
+-     * Cancel summary notification for a group.
+-     * Also cancels all notifications in the group to prevent Android from auto-recreating the summary.
+-     */
+-    fun cancelSummaryNotification(context: Context, groupId: String) {
+-        if (groupId.isEmpty()) return
+-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-        val summaryNotificationId = UIDTConstants.SUMMARY_NOTIFICATION_ID + groupId.hashCode()
+-
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "cancelSummaryNotification called for group '$groupId', hashCode=${groupId.hashCode()}, summaryNotificationId=$summaryNotificationId")
+-
+-        // Also cancel the hidden group summary
+-        val hiddenGroupSummaryId = summaryNotificationId + 1
+-        notificationManager.cancel(hiddenGroupSummaryId)
+-
+-        // First, cancel all active status bar notifications to ensure the group is completely removed
+-        // This prevents Android from auto-recreating a group summary from orphaned child notifications
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+-            val groupKey = "${UIDTConstants.NOTIFICATION_GROUP_KEY}_$groupId"
+-            try {
+-                val activeNotifications = notificationManager.activeNotifications
+-                RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Found ${activeNotifications.size} active notifications")
+-                for (notification in activeNotifications) {
+-                    val notifGroup = notification.notification?.group
+-                    RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Active notification id=${notification.id}, group=$notifGroup, target=$groupKey")
+-                    if (notifGroup == groupKey) {
+-                        notificationManager.cancel(notification.id)
+-                        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Cancelled orphaned group notification: ${notification.id}")
+-                    }
+-                }
+-            } catch (e: Exception) {
+-                RNBackgroundDownloaderModuleImpl.logW(UIDTConstants.TAG, "Failed to cancel orphaned notifications: ${e.message}")
+-            }
+-        }
+-
+-        // Then cancel the summary notification
+-        notificationManager.cancel(summaryNotificationId)
+-        UIDTJobRegistry.clearGroupProgress(groupId)
+-        RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Cancelled summary notification $summaryNotificationId for group $groupId")
+-    }
+-
+-    /**
+-     * Create an empty notification for removal purposes.
+-     */
+-    fun createEmptyNotification(context: Context): Notification {
+-        return NotificationCompat.Builder(context, UIDTConstants.NOTIFICATION_CHANNEL_SILENT_ID)
+-            .setContentTitle("")
+-            .setContentText("")
+-            .setSmallIcon(android.R.drawable.stat_sys_download)
+-            .build()
+-    }
+-}

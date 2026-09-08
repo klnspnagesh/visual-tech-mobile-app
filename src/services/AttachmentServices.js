@@ -35,14 +35,15 @@ try {
   if (typeof RNBackgroundDownloader.setConfig === 'function') {
     try {
       RNBackgroundDownloader.setConfig({
-        enableLogging: true,
-        maxConcurrentDownloads: 5,
-        allowedInMetered: true,
-        allowedInRoaming: true,
-        // Hide notification when downloads complete
-        notificationTitle: '',
-        notificationDescription: '',
-        showNotification: false,
+        // `enableLogging` was never a key this library reads, so logs were in fact off.
+        // Keep them off in release rather than switching verbose native logging on.
+        isLogsEnabled: __DEV__,
+        maxParallelDownloads: 5,
+        allowsCellularAccess: true,
+        // Android requires a notification for both the UIDT job (14+) and the dataSync
+        // foreground service (<14), so it cannot be removed outright. false makes every
+        // one of them blank, silent and IMPORTANCE_MIN — see the patch on this package.
+        showNotificationsEnabled: false,
       });
     } catch (err) {
       // setConfig error
@@ -694,6 +695,23 @@ export const queueAttachmentsForDownload = async (attachments) => {
     // videos never made it to disk.
     const STALL_TIMEOUT_MS = 90 * 1000;
 
+    // Last time ANY download made observable headway - began, ticked, finished or failed.
+    // A scheduled download that has not started yet is deliberately absent from
+    // activeDownloads (that map is filled by the begin handler), so a lull is normal:
+    // downloads are plain JobScheduler jobs now rather than user-initiated ones, and the
+    // scheduler runs only a handful at a time and leaves the rest queued for as long as it
+    // likes. Waiting is not failing, so the batch-level abort in the monitor keys off real
+    // inactivity rather than off a task count that legitimately sits still while jobs wait.
+    // Declared above queueNextBatch because its handlers close over noteActivity and can
+    // fire during the first await of it.
+    let lastActivityAt = Date.now();
+    const noteActivity = () => {
+      lastActivityAt = Date.now();
+    };
+
+    // Give up on a batch only after this long with nothing whatsoever happening.
+    const IDLE_ABORT_MS = 5 * 60 * 1000;
+
     // Snapshot already-running native download tasks so a repeat sync call (e.g. a second
     // syncAllAttachmentsAfterLogin invocation while the first call's downloads are still in
     // flight — syncInProgress only guards the ~5s API fetch, not this background queueing)
@@ -706,9 +724,14 @@ export const queueAttachmentsForDownload = async (attachments) => {
       // Could not get existing tasks — proceed without the dedup guard
     }
 
-    // Batch queue: only queue 100 at a time to stay under JobScheduler limit (150 max)
-    // As downloads complete, we'll queue more
-    const BATCH_SIZE = 100;
+    // Batch queue: stay well under the JobScheduler per-app limit (150 max).
+    // 100 was cutting it too fine. Downloads are no longer user-initiated jobs — that job type
+    // requires a notification, see the patch on the background-downloader package — so they can
+    // sit pending instead of starting immediately, and a batch of 100 stacked up past the cap
+    // and crashed with "Apps may not schedule more than 150 distinct jobs". The cap also counts
+    // jobs scheduled by everything else in the app, not just downloads.
+    // As downloads complete, we'll queue more.
+    const BATCH_SIZE = 40;
     let batchIndex = 0;
     let totalQueued = 0;
 
@@ -751,6 +774,7 @@ export const queueAttachmentsForDownload = async (attachments) => {
               // pre-existing `percent % 25` check was silently always false.
               .begin(({ expectedBytes } = {}) => {
                 const startedAt = Date.now();
+                noteActivity();
                 activeDownloads.set(downloadId, {
                   startTime: startedAt,
                   lastProgressAt: startedAt,
@@ -776,6 +800,7 @@ export const queueAttachmentsForDownload = async (attachments) => {
                     ? (written / total) * 100
                     : null;
 
+                noteActivity();
                 const info = activeDownloads.get(downloadId);
                 if (info) {
                   info.lastProgressAt = Date.now();
@@ -789,6 +814,7 @@ export const queueAttachmentsForDownload = async (attachments) => {
                 }
               })
               .done(async () => {
+                noteActivity();
                 activeDownloads.delete(downloadId); // Remove from tracking
                 // Update DB with local file path after successful download
                 try {
@@ -812,6 +838,7 @@ export const queueAttachmentsForDownload = async (attachments) => {
                 }
               })
               .error((error) => {
+                noteActivity();
                 activeDownloads.delete(downloadId); // Remove from tracking
                 if (type === 'original') {
                   useAttachmentDownloadStore.getState().failDownload(attachment.id);
@@ -861,21 +888,11 @@ export const queueAttachmentsForDownload = async (attachments) => {
 
     // Monitor and queue next batches as downloads complete
     let stuckWarningCount = 0;
-    let lastTaskCount = 0;
-    let taskCountUnchanged = 0;
     const monitorInterval = setInterval(async () => {
       try {
         const tasksRemaining = await RNBackgroundDownloader.getExistingDownloadTasks();
         const remaining = tasksRemaining?.length || 0;
         const now = Date.now();
-
-        // Detect if task count is stuck
-        if (remaining === lastTaskCount) {
-          taskCountUnchanged++;
-        } else {
-          taskCountUnchanged = 0;
-        }
-        lastTaskCount = remaining;
 
         // Cancel only downloads that have STALLED — no progress callback for
         // STALL_TIMEOUT_MS — regardless of how long the transfer has been running
@@ -906,8 +923,15 @@ export const queueAttachmentsForDownload = async (attachments) => {
           }
         }
 
-        // If stuck count increases for 5+ cycles, assume true stuck batch and clear all active downloads
-        if (taskCountUnchanged > 5 && activeDownloads.size === 0 && remaining > 0) {
+        // Give up on the batch only when nothing at all has happened for IDLE_ABORT_MS.
+        // The previous rule fired after ~5 monitor cycles of an unchanged task count with
+        // nothing started, which a queue of ordinary JobScheduler jobs hits routinely while
+        // waiting its turn — that would cancel a perfectly healthy sync half a minute in.
+        if (now - lastActivityAt > IDLE_ABORT_MS && activeDownloads.size === 0 && remaining > 0) {
+          console.warn('[AttachmentDownload] no download activity for', {
+            idleMs: now - lastActivityAt,
+            tasksRemaining: remaining,
+          });
           clearInterval(monitorInterval);
           // Try to cancel all remaining tasks
           try {
@@ -928,9 +952,12 @@ export const queueAttachmentsForDownload = async (attachments) => {
           }
         }
 
-        // If less than 50 tasks active OR we just skipped a stuck file, queue next batch
+        // Queue the next batch only once the current one has largely drained. The old
+        // threshold of 50 sat above BATCH_SIZE, so a new batch went out on almost every
+        // cycle and scheduled jobs piled back up towards the system's per-app cap.
+        const QUEUE_NEXT_BELOW = 15;
         const needsMoreBatches = batchIndex * BATCH_SIZE < downloadQueue.length;
-        if ((remaining < 50 || stuckWarningCount > 0) && needsMoreBatches) {
+        if ((remaining < QUEUE_NEXT_BELOW || stuckWarningCount > 0) && needsMoreBatches) {
           if (stuckWarningCount > 0) {
             stuckWarningCount = 0;
           }
