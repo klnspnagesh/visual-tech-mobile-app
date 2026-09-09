@@ -61,7 +61,8 @@ const useRegistryStore = create((set) => ({
       return { RegistrycartCounter: restored };
     }
     if (payload?.type === 'BULK_DATA') {
-      return { RegistrycartCounter: { ...state.RegistrycartCounter, ...payload.data } };
+      // return { RegistrycartCounter: { ...state.RegistrycartCounter, ...payload.data } };
+      return { RegistrycartCounter: { ...payload.data } };
     }
     return {};
   }),
