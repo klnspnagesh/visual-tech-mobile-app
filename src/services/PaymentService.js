@@ -33,6 +33,5 @@ export const postAdditionalChargeFields = async (requestBody) => {
     throw new Error('Failed to fetch additional charge fields');
   }
   const data = await response.json();
-  console.log('yrgdyfhgbdrhgfbchrdfc', data);
   return data;
 };

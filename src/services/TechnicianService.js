@@ -83,7 +83,6 @@ export const getTechWoRefreshAync = async () => {
         throw new Error('Failed to fetch contacts');
       }
       const resJson = await response.json();
-      console.log(resJson,'TechWoAsync')
 
       return resJson;
     } else {

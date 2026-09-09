@@ -31,7 +31,6 @@ const useWorkOrderDetailsStore = create((set, get) => ({
   setShowHideFields: (fields) => set({ showHideFields: fields }),
 
   setAllCollapsesState: (isCollapsed) => {
-    console.log('🔴 Store: setAllCollapsesState called with:', isCollapsed);
     return set({ collapseStates: {
       [Strings.WODETAILSDETAILS]: isCollapsed,
       [Strings.WODETAILSCONTACTS]: isCollapsed,

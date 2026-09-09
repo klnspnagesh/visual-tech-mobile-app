@@ -246,7 +246,6 @@ const Login = ({ navigation }) => {
           // Store API attachments in Zustand for instant display (with online URLs)
           if (result?.success && Array.isArray(result.attachments)) {
             useWorkOrderListStore.getState().setAttachmentsFromApi(result.attachments);
-            console.log('[LOGIN] Stored', result.attachments.length, 'attachments in store for instant display');
           }
         }
       });

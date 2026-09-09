@@ -130,7 +130,6 @@ export const getLoggedInStatusForClockIn = async (techId) => {
 };
 
 export const isCurrentTimeWithinSchedule = (schedule) => {
-  console.log(schedule, 'frihgbhrfg>>>>>>');
   if (!schedule?.autoClockInEnabled) return false;
 
   const dayName = moment().format('dddd').toLowerCase();
