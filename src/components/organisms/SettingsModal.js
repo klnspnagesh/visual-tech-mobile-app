@@ -64,6 +64,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import { getTechWoRefreshAync } from '../../services/TechnicianService';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { useAuthStore } from '../../store/globalStore';
+import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 
 
 
@@ -86,7 +87,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [activeWo, setActiveWo] = useState({});
   const [activeWoLoading, setActiveWoLoading] = useState(false);
   const [clockText, setClockText] = useState('');
-  const [clockActionLoading, setClockActionLoading] = useState(false);
+  const clockActionLoading = useTimesheetClockInStore(s => s.clockActionInProgress);
+  const setClockActionLoading = useTimesheetClockInStore(s => s.setClockActionInProgress);
   const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
   const isConnected = useIsConnected();
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
@@ -257,11 +259,11 @@ handleIsFromPinManager(true)
     setClockActionLoading(true);
     try {
       await clockInOut(clockText);
-      // showToast('Clock Out time has been recorded.');
+      showToast(clockText === 'Clock In' ? 'Clock in time has been recorded.' : 'Clock out time has been recorded.');
       await Promise.all([fetchActiveWo(), fetchClockText()]);
     } catch (err) {
       console.error('Clock out error:', err);
-      // showToast('Failed to clock out.');
+      showToast(clockText === 'Clock In' ? 'Failed to clock in.' : 'Failed to clock out.');
     } finally {
       setClockActionLoading(false);
     }
