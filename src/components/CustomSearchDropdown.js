@@ -152,7 +152,11 @@ const CustomSearchDropdown = forwardRef(
         const filtered = dropdownList?.filter(item => {
           const nameMatch = item[dropdownNameLabel] != null && item[dropdownNameLabel].toString().toLowerCase().includes(lowerText);
           const descriptionMatch = item[dropDownDescription] != null && item[dropDownDescription].toString().toLowerCase().includes(lowerText);
-          return nameMatch || descriptionMatch;
+          const combinedText = item[dropDownDescription]
+            ? `${item[dropdownNameLabel]} - ${item[dropDownDescription]}`.toLowerCase()
+            : `${item[dropdownNameLabel]}`.toLowerCase();
+          const combinedMatch = combinedText.includes(lowerText);
+          return nameMatch || descriptionMatch || combinedMatch;
         });
         setFilteredData(filtered ?? []);
       } else {
@@ -177,9 +181,13 @@ const CustomSearchDropdown = forwardRef(
 
     const itemSelectHandler = item => {
       onItemSelect(item);
-      const baseName = getDisplayValue ? getDisplayValue(item) : item[dropdownNameLabel];
-      const desc = item[dropDownDescription];
-      setTextInput(desc ? `${baseName} - ${desc}` : `${baseName}`);
+      if (getDisplayValue) {
+        setTextInput(getDisplayValue(item) ?? '');
+      } else {
+        const baseName = item[dropdownNameLabel];
+        const desc = item[dropDownDescription];
+        setTextInput(desc ? `${baseName} - ${desc}` : `${baseName}`);
+      }
       setActiveDropdownId(null);
       onDropDownActive(null);
       textInputRef.current?.blur();

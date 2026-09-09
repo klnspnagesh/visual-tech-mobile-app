@@ -8,6 +8,7 @@ import { getMapsFromLatitudeLongitude, getMapsFromAddress } from './MapUtil';
 import { scale } from '../../utils/Responsive';
 import { FontsFamily, FontsValues } from '../../utils/Values';
 import { molecules_common_test_ids } from '../../utils/AutomationTestId';
+import DirectionsIcon from '../../assets/Images/MapsGoIcon.svg';
 
 const MAP_TYPES = [
   { label: 'Standard', value: 'standard' },
@@ -326,7 +327,13 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
             disabled={searching}>
             {searching
               ? <ActivityIndicator color="#fff" size="small" />
-              : <Text style={styles.searchBtnTxt}>Go</Text>}
+              : (
+                <View style={styles.searchBtnContent}>
+                  <Text style={styles.searchBtnTxt}>Go</Text>
+                  <DirectionsIcon width={24} height={24} fill="#fff" />
+                </View>
+              )
+              }
           </TouchableOpacity>
         </View>
 
@@ -373,8 +380,8 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
             {saving
               ? <ActivityIndicator color="#fff" size="small" />
               : <View style={styles.saveRow}>
+                  <Text style={styles.saveTxt}>Save</Text>
                   <Icon name="save" size={22} style={styles.saveIcon} color="#fff" />
-                  <Text style={styles.saveTxt}>save</Text>
                 </View>}
           </TouchableOpacity>
         </View>
@@ -400,6 +407,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center', minWidth: 48,
   },
   searchBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  searchBtnContent: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   closeBtn: {
     position: 'absolute', top: 8, right: 16,
     backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20,

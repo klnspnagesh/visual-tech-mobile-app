@@ -4,6 +4,7 @@ export const work_order_test_ids = {
   work_order_name_input: 'work_order_name_text_input',
   work_order_work_comment: 'work_order_work_comment_text_input',
   work_order_bill_comment: 'work_order_bill_comment_text_input',
+  work_order_email: 'work_order_email_text_input',
   all_customer_search_input: 'all_customer_search_text_input',
   all_customer_search_button: 'all_customer_search_button',
   create_work_order_save: 'work_order_save_button',
