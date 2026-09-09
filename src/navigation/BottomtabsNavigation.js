@@ -52,6 +52,7 @@ import {
   memoryBoardDeleteFunction,
   SocketChangesFunction,
   SocketDataDeleteFunction,
+  SocketArrayDeleteFunction,
 } from '../components/SocketChanges';
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
@@ -61,7 +62,7 @@ import {
 } from '../services/AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { syncAttachmentsForCustomers, processStepInstructionAttachments } from '../services/AttachmentServices';
+// Attachments are now synced after login - no need for individual sync calls
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
@@ -173,6 +174,15 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       }else{
         await SocketDataDeleteFunction(data, saveFlagForSocketRender);
       }
+    } else if (
+      Array.isArray(data) &&
+      data[0]?.operation === 'DELETE' &&
+      (data[0]?.tableName === 'attachment' || data[0]?.tableName === 'attachment_link')
+    ) {
+      // Bundled fan-out delete, e.g. [{tableName:'attachment', operation:'DELETE', ...},
+      // {tableName:'attachment_link', operation:'DELETE', ...}] — the delete-side counterpart
+      // of the insert fan-out shape handled by SocketChangesFunction's attachment_link scan.
+      await SocketArrayDeleteFunction(data, saveFlagForSocketRender);
     } else if (
       data[0].length > 0 && // Ensure the nested array has data
       data[0][0]?.tableName === 'work_order_workflow'
@@ -321,11 +331,8 @@ if (!beforeLockTime) {
               source: 'appstate_sync',
             }],
           });
-          await syncAttachmentsForCustomers(res?.data);
-          try {
-            const stepList = await getWorkflowStepsWithAttachments();
-            processStepInstructionAttachments(stepList);
-          } catch {}
+          // Attachments already synced after login via syncAllAttachmentsAfterLogin
+          // No need for individual sync calls on app state change
           await fetchOpenWoList();
         }
       } catch (error) {

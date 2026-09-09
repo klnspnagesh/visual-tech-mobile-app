@@ -35,6 +35,21 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 
+// Confirmed via repeated on-device logcat traces: getAttachmentReferenceTypeById's
+// db.transaction() callback can be silently dropped by the native SQLite module under
+// heavy concurrent DB writes (observed consistently within seconds of an app cold-start,
+// while login sync is still writing) — neither its success nor error callback ever fires,
+// so the awaited promise never settles and the delete modal is stuck on "Deleting..."
+// forever with nothing to catch. There's no cancellation API for an in-flight
+// db.transaction(), so the only way to make this recoverable is to stop waiting on it.
+const DELETE_DB_CALL_TIMEOUT_MS = 15000;
+const withTimeout = (promise, label) => Promise.race([
+  promise,
+  new Promise((_, reject) =>
+    setTimeout(() => reject(new Error(`${label} timed out after ${DELETE_DB_CALL_TIMEOUT_MS}ms — the SQLite transaction callback never fired`)), DELETE_DB_CALL_TIMEOUT_MS)
+  ),
+]);
+
 const AttachmentDeleteModal = ({
   deleteModal,
   AttachmentCloseModal,
@@ -74,60 +89,93 @@ const AttachmentDeleteModal = ({
       const referenceId = reference_id;
       const attachName = attachment_name ?? file_name ?? filename;
 
-      const isPrimary = await getAttachmentReferenceTypeById(attachId, referenceType, referenceId);
+      // getWorkOrderAttachments (and every other per-screen attachment query) reports
+      // reference_type/reference_id from the LINK that matched this screen's query, not
+      // the attachment's own raw fields — so this correctly checks "is the link I'm
+      // viewing this through the primary one," uniformly for every FromLibrary screen.
+      // No special-casing by reference type: is_primary alone decides.
+      const isPrimary = await withTimeout(
+        getAttachmentReferenceTypeById(attachId, referenceType, referenceId),
+        'getAttachmentReferenceTypeById'
+      );
 
-if(FromLibrary){
-    if (!isPrimary) {
+      if (FromLibrary && !isPrimary) {
         showingMessage = true;
         setMessageModalVisible(true);
         // Alert.alert("This file can only be deleted from its original location.");
         return;
       }
+
+if(FromLibrary){
+      let deletedAttachmentId = attachId;
       // -------- VIDEO ATTACHMENT --------
       if (isVideo(file_type)) {
         const vidResp = await deleteVideoAttachmentById(attachId);
 
         if (vidResp) {
-          const dbDelResult = await DeleteAttachmentFromDb(
-            attachId,
+          const dbDelResult = await withTimeout(
+            DeleteAttachmentFromDb(attachId, referenceType, referenceId, attachName),
+            'DeleteAttachmentFromDb'
+          );
+        }
+
+        const [linkDel, transDel] = await withTimeout(
+          Promise.all([
+            DeleteAttachmentLinkFromDb(attachId),
+            DeleteAttachmentsRecordInTransactionList(attachId),
+          ]),
+          'DeleteAttachmentLinkFromDb/DeleteAttachmentsRecordInTransactionList'
+        );
+      }
+      // -------- NORMAL ATTACHMENT --------
+      else {
+        // For work order attachments, use the attachId directly since we already have it
+        let attachmentDbId = attachId;
+        if (!attachId) {
+          let response = await getAttachmentId(
             referenceType,
             referenceId,
             attachName
           );
-        }
 
-        const [linkDel, transDel] = await Promise.all([
-          DeleteAttachmentLinkFromDb(attachId),
-          DeleteAttachmentsRecordInTransactionList(attachId),
-        ]);
-      }
-      // -------- NORMAL ATTACHMENT --------
-      else {
-        const response = await getAttachmentId(
-          referenceType,
-          referenceId,
-          attachName
-        );
-        const attachmentDbId = MathTruncStringHandler(response?.id);
+          // Fallback for work order attachments: if not found with current referenceId, try with work_order_id
+          if (!response && referenceType === notesTagsTypes.work_order && work_order_id) {
+            response = await getAttachmentId(
+              referenceType,
+              work_order_id,
+              attachName
+            );
+          }
+
+          attachmentDbId = MathTruncStringHandler(response?.id);
+        } else {
+          attachmentDbId = MathTruncStringHandler(attachId);
+        }
+        deletedAttachmentId = attachmentDbId;
 
         const uuidNo = await generateUuidGlobal();
 
         const apiResp = await DeleteAttachmnetById(isConnected, uuidNo, attachmentDbId);
 
-        const dbDelResult = await DeleteAttachmentFromDb(
-          attachmentDbId,
-          referenceType,
-          referenceId,
-          attachName
+        const dbDelResult = await withTimeout(
+          DeleteAttachmentFromDb(attachmentDbId, referenceType, referenceId, attachName),
+          'DeleteAttachmentFromDb'
         );
-        const [linkDel, transDel] = await Promise.all([
-          DeleteAttachmentLinkFromDb(attachmentDbId),
-          DeleteAttachmentsRecordInTransactionList(attachmentDbId),
-        ]);
+        const [linkDel, transDel] = await withTimeout(
+          Promise.all([
+            DeleteAttachmentLinkFromDb(attachmentDbId),
+            DeleteAttachmentsRecordInTransactionList(attachmentDbId),
+          ]),
+          'DeleteAttachmentLinkFromDb/DeleteAttachmentsRecordInTransactionList'
+        );
       }
       if (referenceType === notesTagsTypes.work_order_step || referenceType === notesTagsTypes.work_order) {
         const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
         getWoStatsBasedOnId(MathTruncStringHandler(work_order_id), { attachment: true });
+        // Library.js's Gallery is derived from attachmentsById — without this, a delete
+        // performed here never shows up (even on this same device) until the store is
+        // repopulated some other way (app restart / full resync).
+        useWorkOrderListStore.getState().removeAttachmentById(MathTruncStringHandler(deletedAttachmentId));
       }
 
       // -------- COMMON CLEANUP --------

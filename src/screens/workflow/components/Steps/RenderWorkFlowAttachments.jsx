@@ -4,6 +4,7 @@ import { WorkFlowStyles } from '../../WorkFlowStyles';
 import WorkFlowAttachments from '../../WorkFlowAttachments';
 import { checkStepRules } from '../../CheckStepRules';
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
+import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {
@@ -80,11 +81,47 @@ const RenderWorkFlowAttachments = ({route,
   // ─────────────────────────────────────────────────────────────────────────
  const expanded   = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   useEffect(() => {
-    const { stepsById, updateStep } = useWorkflowDataStore.getState();
-    if (!stepsById[item.workorder_step_id]?.attachment_list) {
-      const filteredAttachments = filterOutSignatures(item?.attachment_list ?? []);
-      updateStep(item.workorder_step_id, { attachment_list: filteredAttachments });
-    }
+    const initializeAttachments = async () => {
+      const { stepsById, updateStep } = useWorkflowDataStore.getState();
+      const storeAttachments = stepsById[item.workorder_step_id]?.attachment_list;
+
+      // Fetch fresh attachments from DB (includes synced attachments)
+      try {
+        const dbAttachments = await getAttachmentsByReferenceIdAndType(
+          item.workorder_step_id,
+          notesTagsTypes.work_order_step
+        );
+
+        if (dbAttachments && dbAttachments.length > 0) {
+          const filteredDb = filterOutSignatures(dbAttachments);
+
+          // If store has attachments too, merge them (store might have newer ones)
+          if (storeAttachments && storeAttachments.length > 0) {
+            // filteredDb rows (from getAttachmentsByReferenceIdAndType) only ever carry
+            // attachment_id, never id — dedupe on attachment_id on both sides so an
+            // already-synced store attachment isn't appended a second time.
+            const dbIds = new Set(filteredDb.map(a => a.attachment_id));
+            const toAdd = storeAttachments.filter(a => !dbIds.has(a.attachment_id ?? a.id));
+            const merged = [...filteredDb, ...toAdd];
+            updateStep(item.workorder_step_id, { attachment_list: merged });
+          } else {
+            // Only DB attachments
+            updateStep(item.workorder_step_id, { attachment_list: filteredDb });
+          }
+          return;
+        }
+      } catch (err) {
+        console.error('[RenderWorkFlowAttachments] DB query failed:', err);
+      }
+
+      // Fallback: if DB is empty or failed, use store or props
+      if (!storeAttachments) {
+        const filteredAttachments = filterOutSignatures(item?.attachment_list ?? []);
+        updateStep(item.workorder_step_id, { attachment_list: filteredAttachments });
+      }
+    };
+
+    initializeAttachments();
   }, []);
 
   // ── Stable handlers using refs — never recreated ──────────────────────────
@@ -184,11 +221,11 @@ const RenderWorkFlowAttachments = ({route,
         };
         uploadMediaToBlob(localUri, meta, null).then(result => {
           if (!result) return;
-          const { attachmentRecord, sasUrl } = result;
+          const { attachmentRecord, sasUrl, localPath } = result;
           const serverObj = Object.assign({}, attachmentRecord, {
             id:                 attachmentRecord?.attachment_id,
             file_path:          attachmentRecord?.path_url,
-            original_file_path: sasUrl,
+            original_file_path: localPath || sasUrl,
             thumbnail_url:
   attachmentRecord?.thumbnail_url ||
   sasUrl ||
@@ -244,13 +281,13 @@ const RenderWorkFlowAttachments = ({route,
             }
             return;
           }
-          const { attachmentRecord, sasUrl } = result;
+          const { attachmentRecord, sasUrl, localPath } = result;
           const serverObj = Object.assign({}, attachmentRecord, {
             id:                 attachmentRecord?.attachment_id,
             file_path:          attachmentRecord?.path_url,
-            original_file_path: sasUrl,
+            original_file_path: localPath || sasUrl,
             thumbnail_url:      null,
-            local_file_path:    localUri,
+            local_file_path:    localPath || localUri,
             attachment_name:    attachmentRecord?.file_name,
           });
           const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
@@ -392,11 +429,11 @@ const PostAttachmentMedia = async (data, _type) => {
         setWorkorderAttachments(prev => prev.filter(att => att?.id !== uuid));
         return;
       }
-      const { attachmentRecord, sasUrl } = result;
+      const { attachmentRecord, sasUrl, localPath } = result;
       const serverObj = Object.assign({}, attachmentRecord, {
         id:                 attachmentRecord?.attachment_id,
         file_path:          attachmentRecord?.path_url,
-        original_file_path: sasUrl,
+        original_file_path: localPath || sasUrl,
         thumbnail_url:      null,
         local_file_path:    resolvedUri,
         attachment_name:    attachmentRecord?.file_name,
@@ -552,7 +589,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       },
     );
 
-    const { attachmentRecord, sasUrl } = result;
+    const { attachmentRecord, sasUrl, localPath } = result;
 
     if (
       attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
@@ -567,7 +604,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
     handlenoteImageFun(
       Object.assign({}, attachmentRecord, {
         file_path:          attachmentRecord?.path_url,
-        original_file_path: sasUrl,
+        original_file_path: localPath || sasUrl,
         thumbnail_url: null,
         attachment_name:    attachmentRecord?.file_name,
       }),

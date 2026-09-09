@@ -82,7 +82,6 @@ const Header = ({
   const [details, setDetails] = useState(null);
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
-  const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
   const [techAvatar, setTechAvatar] = useState('');
   const getIsWriting = useSyncLoader();
   const [isFilterLoading, setIsFilterLoading] = useState(false);
@@ -102,17 +101,6 @@ const Header = ({
     setDetails(data);
   }, [isFocused, data]);
 
-  useEffect(() => {
-    const showInst = EventRegister.addEventListener(
-      'LASTWORKORDER',
-      newStatus => {
-        setBgDwonloadLoader(newStatus);
-      },
-    );
-    return () => {
-      EventRegister.removeEventListener(showInst);
-    };
-  }, []);
 
 
  

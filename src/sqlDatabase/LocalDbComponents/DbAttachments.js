@@ -5,6 +5,7 @@ import {
   APIMETHODS,
   CONTENT_TYPE,
   ContentTypes,
+  DELETE_REQUEST_TIMEOUT_MS,
   notesTagsTypes,
   tableName,
   transactionType,
@@ -15,12 +16,17 @@ import {insertTransactionFromObject, priorityValc} from './CommonTransaction';
 import Environment from '../../config/Environment';
 import {Alert} from 'react-native';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { normalizeId } from '../../components/molecules/AttachmentUtils';
 import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { getToken } from '../../store/globalStore';
+
+// login sync already stores the API's signed SAS url (near-permanent expiry) in
+// original_path_url — reuse it instead of re-fetching a SAS url over the network
+const hasSasToken = url => !!url && (url.includes('?sv=') || url.includes('&sv='));
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -66,6 +72,54 @@ const selectAttachmentByfileName =
 //   WHERE al.reference_id = ? AND al.reference_type = ?
 // `;
 
+// reference_type/reference_id are bound as two EXTRA leading placeholders (every call
+// site already passes the same (id, type) pair twice, for the link-match and
+// attachment-fallback OR branches — so echo that same pair back a third time here)
+// rather than derived from the joined/grouped attachment_link rows. An attachment with
+// multiple links (e.g. work-order + customer) has DIFFERENT reference_type/reference_id
+// on each row; MAX()-ing each column independently picked its highest value from
+// whichever row happened to have it, silently pairing one link's type with a DIFFERENT
+// link's id — a combination that matches no real row and broke downstream isPrimary
+// checks (confirmed via device logs pairing a work-order reference_type with a
+// customer's reference_id). The caller already knows which single pair is correct.
+/**
+ * Every form an attachment id can take in the `attachment.id` / `attachment_link.attachment_id`
+ * columns, for use in a `WHERE ... IN (...)` match.
+ *
+ * Those columns are VARCHAR (TEXT affinity), and on iOS the API's integer ids reach the
+ * SQLite bridge as doubles, so a row inserted by insertAttachment stores the id as the
+ * TEXT '46628.0' — while a truncated id (MathTruncHandler) binds as the integer 46628.
+ * SQLite applies the column's TEXT affinity to the bound value, so '46628' is compared
+ * against '46628.0' and matches NOTHING: the statement silently affects 0 rows. That is
+ * why downloaded attachments never got their local path recorded (see
+ * updateAttachmentLocalPath) and stayed unavailable offline.
+ *
+ * A numeric CAST comparison is NOT a safe fix here: optimistic, not-yet-uploaded rows use
+ * UUID ids, and CAST('a1b2-c3d4' AS REAL) is 0.0 for every non-numeric id, so unrelated
+ * rows would collide. Matching the exact candidate strings keeps the comparison exact.
+ */
+export const attachmentIdMatchVariants = id => {
+  if (id === null || id === undefined || id === '') return [];
+
+  const raw = String(id);
+  const variants = new Set([raw]);
+
+  // Only expand a plain digit string. Number() would also accept things like
+  // '123e4', and a UUID that happens to parse would then be widened into numeric
+  // forms belonging to a different attachment.
+  if (/^\d+(\.\d+)?$/.test(raw)) {
+    const truncated = Math.trunc(Number(raw));
+    variants.add(String(truncated));   // '46628'  — bound as an integer elsewhere
+    variants.add(`${truncated}.0`);    // '46628.0' — what the iOS bridge actually stored
+  }
+
+  return Array.from(variants);
+};
+
+/** `IN (?, ?, ...)` placeholder list for attachmentIdMatchVariants. */
+export const attachmentIdPlaceholders = variants =>
+  variants.map(() => '?').join(', ');
+
 export const getAttachmentByWoId = `
   SELECT
     a.id,
@@ -74,8 +128,10 @@ export const getAttachmentByWoId = `
     a.thumbnail_url,
     a.file_name,
     a.file_type,
-    MAX(al.reference_type) AS reference_type,
-    MAX(al.reference_id) AS reference_id,
+    ? AS reference_type,
+    ? AS reference_id,
+    a.reference_type AS home_reference_type,
+    a.reference_id AS home_reference_id,
     a.created_date,
     a.work_order_id,
     MAX(al.is_primary) AS is_primary
@@ -86,10 +142,18 @@ export const getAttachmentByWoId = `
       CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
       OR a.id = al.attachment_id
     )
-  WHERE al.reference_id = ?
-   AND al.reference_type = ?
+  WHERE (
+    (al.reference_id = ? AND al.reference_type = ?)
+    -- Fallback only for the race where this attachment's own link row hasn't synced
+    -- yet (LEFT JOIN found none at all — al.attachment_link_id IS NULL). Without that
+    -- guard, an attachment with an unrelated secondary link (e.g. also linked to a
+    -- customer) would keep that unrelated link's row in the result even when it
+    -- doesn't match this query, letting MAX(al.is_primary) pick up its is_primary
+    -- value instead of the link this query actually cares about.
+    OR (a.reference_id = ? AND a.reference_type = ? AND al.attachment_link_id IS NULL)
+  )
   GROUP BY a.id
-  ORDER BY al.attachment_link_id ASC
+  ORDER BY a.created_date ASC, a.id ASC
 `;
 
 const countstar = 'count(*)';
@@ -389,7 +453,14 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step],
+          // getAttachmentByWoId now has 6 placeholders: the reference_type/reference_id
+          // echoed straight into the SELECT, then the same pair bound twice more for the
+          // al.reference_id/type OR a.reference_id/type WHERE fallback.
+          [
+            notesTagsTypes.work_order_step, MathTruncStringHandler(work_order_step_id),
+            MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
+            MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
+          ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -403,7 +474,9 @@ export const getAttachmentDetails = async (
                 let sasUrl = null;
 
                 if (isVideoFile && !isLocalPath) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  sasUrl = hasSasToken(attachment.original_path_url)
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if (!sasUrl) {
                     sasUrl = attachment.original_path_url || null;
                   }
@@ -449,7 +522,12 @@ export const getStepInstructionAttachments = async (workflow_step_id) => {
         let attachmentArray = [];
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncStringHandler(workflow_step_id), notesTagsTypes.work_flow_step],
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
+          [
+            notesTagsTypes.work_flow_step, MathTruncStringHandler(workflow_step_id),
+            MathTruncStringHandler(workflow_step_id), notesTagsTypes.work_flow_step,
+            MathTruncStringHandler(workflow_step_id), notesTagsTypes.work_flow_step,
+          ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -459,7 +537,9 @@ export const getStepInstructionAttachments = async (workflow_step_id) => {
                 const isLocalPath = path_url && !path_url.startsWith('http');
                 let sasUrl = null;
                 if (isVideoFile && !isLocalPath) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  sasUrl = hasSasToken(attachment.original_path_url)
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if (!sasUrl) sasUrl = attachment.original_path_url || null;
                   if (!sasUrl) continue;
                 }
@@ -522,7 +602,9 @@ export const getAttachmentDetailsByFilename = async (
 
                 let sasUrl = null;
                 if (isVideoFile && !isLocalPath) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  sasUrl = hasSasToken(attachment.original_path_url)
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if (!sasUrl) {
                     sasUrl = attachment.original_path_url || null;
                   }
@@ -569,15 +651,16 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
         let attachmentArray = [];
 
         tx.executeSql(
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
           getAttachmentByWoId,
-          [reference_id, reference_type],
+          [reference_type, reference_id, reference_id, reference_type, reference_id, reference_type],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 const attachment = results.rows.item(i);
                 if (attachment.path_url !== null) {
                   attachmentArray.push({
-                    attachment_name: attachment.filename,
+                    attachment_name: attachment.file_name,
                     attachment_type: attachment.file_type,
                     company_id: attachment.sponsor_id,
                     customer_id: attachment.reference_id,
@@ -587,9 +670,83 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
                     technician_id: attachment.technician_id,
                     file_path: attachment.path_url,
                     original_file_path: attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
                     workorder_id: attachment.work_order_id,
                     workorder_step_id: attachment.workorder_step_id,
                     workorder_workflow_id: attachment.workorder_workflow_id,
+                    created_date: attachment.created_date,
+                  });
+                }
+              }
+            }
+
+            resolve(attachmentArray);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
+/**
+ * Get attachments by reference ID and type from local DB (new approach)
+ * Used to replace individual API calls per reference type
+ */
+export const getAttachmentsByReferenceIdAndType = async (referenceId, referenceType) => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        let attachmentArray = [];
+
+        tx.executeSql(
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
+          getAttachmentByWoId,
+          [
+            referenceType, MathTruncStringHandler(referenceId),
+            MathTruncStringHandler(referenceId), referenceType,
+            MathTruncStringHandler(referenceId), referenceType,
+          ],
+          async (txsel, results) => {
+            if (results.rows.length > 0) {
+              for (let i = 0; i < results.rows.length; i++) {
+                const attachment = results.rows.item(i);
+                const { file_type, path_url, original_path_url, id } = attachment;
+                const isVideoFile = isVideo(file_type);
+                const isLocalPath = path_url && !path_url.startsWith('http');
+
+                let sasUrl = original_path_url;
+                if (isVideoFile && isConnected && !hasSasToken(original_path_url)) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id).catch(() => original_path_url);
+                }
+
+                if (path_url !== null) {
+                  attachmentArray.push({
+                    file_path: isLocalPath ? path_url : original_path_url,
+                    original_file_path: sasUrl || original_path_url,
+                    original_path_url: original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
+                    attachment_name: attachment.file_name,
+                    file_name: attachment.file_name,
+                    file_type: file_type,
+                    attachment_id: id,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
+                    // The attachment's true home (independent of which link this screen
+                    // matched it through) — for display only, e.g. WoListImageScreen's
+                    // footer. Never use these for the delete-location gate; that must stay
+                    // on reference_type/reference_id above.
+                    home_reference_type: attachment.home_reference_type,
+                    home_reference_id: attachment.home_reference_id,
+                    created_date: attachment.created_date,
+                    thumbnail: attachment.thumbnail_url || original_path_url || path_url,
+                    work_order_id: attachment.work_order_id,
+                    ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
                   });
                 }
               }
@@ -615,9 +772,52 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
       db.transaction(tx => {
         let attachmentArray = [];
 
+        // Query attachments through attachment_link (the source of truth for references),
+        // but LEFT JOIN with a fallback onto the attachment row's own reference_id/
+        // reference_type — right after login, attachment_link rows are batch-inserted
+        // in a separate background step from the attachment rows themselves
+        // (_syncToDbAndQueueDownloadsInBackground), so a strict INNER JOIN can miss the
+        // most-recently-synced attachment if this query runs before its link row lands.
+        // Matches the same fallback pattern already used by getAttachmentByWoId.
+        //
+        // reference_type/reference_id must reflect this query's own work-order link — not
+        // derived from the joined attachment_link rows via MAX(), which independently picks
+        // each column's highest value across ALL of an attachment's links (e.g. work-order
+        // + customer) and can pair one link's reference_type with a DIFFERENT link's
+        // reference_id, a combination matching no real row. Callers like
+        // AttachmentDeleteModal's isPrimary check need to know it was reached via the
+        // work-order link specifically, not its true home, or a non-primary attachment
+        // becomes deletable from the wrong screen with no warning — so just echo back the
+        // (work_order, work_order_id) pair this query is already scoped to.
+        const query = `
+          SELECT
+            a.id,
+            a.path_url,
+            a.original_path_url,
+            a.thumbnail_url,
+            a.file_name,
+            a.file_type,
+            a.created_date,
+            a.work_order_id,
+            ? AS reference_type,
+            ? AS reference_id,
+            a.reference_type AS home_reference_type,
+            a.reference_id AS home_reference_id
+          FROM attachment a
+          LEFT JOIN attachment_link al ON a.id = al.attachment_id
+          WHERE (al.reference_id = ? AND al.reference_type = ?)
+             OR (a.reference_id = ? AND a.reference_type = ?)
+          GROUP BY a.id
+          ORDER BY a.created_date ASC, a.id ASC
+        `;
+
         tx.executeSql(
-          getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
+          query,
+          [
+            notesTagsTypes.work_order, MathTruncStringHandler(work_order_id),
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+          ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -628,7 +828,9 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
 
                 let sasUrl = null;
                 if (isVideoFile) {
-                  sasUrl = !isConnected ? attachment.original_path_url : await getAttachmentSasUrlByPathUrl(path_url, id);
+                  sasUrl = (!isConnected || hasSasToken(attachment.original_path_url))
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if(!sasUrl) continue;
                 }
 
@@ -638,6 +840,80 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                     original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
                     // Expose the raw DB value so VideoComponent can prefer a local
                     // cached copy (file:// or /path) over the remote SAS URL.
+                    original_path_url: attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
+                    attachment_name: attachment.file_name,
+                    file_type: file_type,
+                    attachment_id: id,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
+                    // The attachment's true home (independent of which link this screen
+                    // matched it through) — for display only, e.g. WoListImageScreen's
+                    // footer. Never use these for the delete-location gate; that must stay
+                    // on reference_type/reference_id above.
+                    home_reference_type: attachment.home_reference_type,
+                    home_reference_id: attachment.home_reference_id,
+                    created_date: attachment.created_date,
+                    thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
+                    work_order_id: attachment.work_order_id,
+                    ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
+                  });
+                }
+              }
+            }
+
+            resolve(attachmentArray);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
+// Get all step attachments for a work order (queries DB directly)
+export const getStepAttachmentsForWorkOrder = async (work_order_id) => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        let attachmentArray = [];
+
+        // Query step attachments (reference_type = 102) linked to this work order
+        const query = `
+          SELECT DISTINCT a.* FROM attachment a
+          JOIN attachment_link al ON a.id = al.attachment_id
+          WHERE al.reference_type = ? AND a.work_order_id = ?
+          ORDER BY a.created_date ASC, a.id ASC
+        `;
+
+        tx.executeSql(
+          query,
+          [notesTagsTypes.work_order_step, MathTruncStringHandler(work_order_id)],
+          async (txsel, results) => {
+            if (results.rows.length > 0) {
+              for (let i = 0; i < results.rows.length; i++) {
+                const attachment = results.rows.item(i);
+                const { file_type, path_url, id } = attachment;
+                const isVideoFile = isVideo(attachment.file_type);
+                const isLocalPath = path_url && !path_url.startsWith('http');
+
+                let sasUrl = null;
+                if (isVideoFile) {
+                  sasUrl = (!isConnected || hasSasToken(attachment.original_path_url))
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if(!sasUrl) continue;
+                }
+
+                if (path_url !== null) {
+                  attachmentArray.push({
+                    file_path: path_url,
+                    original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
                     original_path_url: attachment.original_path_url,
                     thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
@@ -697,72 +973,136 @@ export const insertAttachment = async (
     }
   }
 
-  try {
-    const selectQuery =
-      'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ? AND reference_id = ? ;';
-    const selectValues = [
-      attachmentData.work_order_id,
-      attachmentData.filename || attachmentData.file_name,
-      attachmentData.reference_id,
-    ];
+  return new Promise((resolve, reject) => {
+    try {
+      // Dedup by server id whenever we have one — that is the only exact key, and
+      // it must be matched in every stored form ('46628' and '46628.0'; see
+      // attachmentIdMatchVariants). The work_order_id/reference_id fallback below
+      // suffers the same TEXT-vs-number mismatch, so it is also matched by
+      // variants — otherwise this check reports "not present" for a row that IS
+      // present and every sync appends a duplicate.
+      // Both keys are checked, ORed together. The id is the exact key but only
+      // exists once the server has one — a row inserted optimistically offline
+      // carries a uuid instead, and matching on id alone would let the later
+      // server insert duplicate it (which the work_order/file_name/reference
+      // triple used to catch). The triple stays for that case.
+      const dedupeIdVariants = attachmentIdMatchVariants(
+        attachmentData?.id ?? attachmentData?.attachment_id,
+      );
+      const woVariants = attachmentIdMatchVariants(attachmentData.work_order_id);
+      const refVariants = attachmentIdMatchVariants(attachmentData.reference_id);
+      const dedupeFileName = attachmentData.filename || attachmentData.file_name;
 
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          selectQuery,
-          selectValues,
-          (tx, results) => {
-            if (results.rows.length > 0) {
-              const count = results.rows.item(0).count;
+      const clauses = [];
+      const selectValues = [];
 
-              if (count > 0) {
-                return;
+      if (dedupeIdVariants.length > 0) {
+        clauses.push(`id IN (${attachmentIdPlaceholders(dedupeIdVariants)})`);
+        selectValues.push(...dedupeIdVariants);
+      }
+      if (woVariants.length > 0 && refVariants.length > 0 && dedupeFileName) {
+        clauses.push(
+          `(work_order_id IN (${attachmentIdPlaceholders(woVariants)})` +
+            ` AND file_name = ?` +
+            ` AND reference_id IN (${attachmentIdPlaceholders(refVariants)}))`,
+        );
+        selectValues.push(...woVariants, dedupeFileName, ...refVariants);
+      }
+
+      // Nothing identifiable to dedupe on — fall through to the insert.
+      const selectQuery = clauses.length > 0
+        ? `SELECT COUNT(*) AS count FROM attachment WHERE ${clauses.join(' OR ')};`
+        : 'SELECT 0 AS count;';
+
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            selectQuery,
+            selectValues,
+            (tx, results) => {
+              if (results.rows.length > 0) {
+                const count = results.rows.item(0).count;
+
+                if (count > 0) {
+                  resolve(true);
+                  return;
+                }
               }
-            }
 
-            const insertQuery = `
-              INSERT INTO attachment (
-                id,
+              const insertQuery = `
+                INSERT INTO attachment (
+                  id,
+                  path_url,
+                  original_path_url,
+                  thumbnail_url,
+                  file_name,
+                  file_type,
+                  work_order_id,
+                  reference_id,
+                  reference_type,
+                  created_date
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+              `;
+
+              const values = [
+                attachmentData?.id || attachmentData?.attachment_id,
                 path_url,
                 original_path_url,
                 thumbnail_url,
-                type,
-                file_name,
-                file_type,
-                work_order_id,
-                reference_id,
-                reference_type,
-                created_date
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-            `;
+                attachmentData?.filename || attachmentData?.file_name,
+                attachmentData?.file_type,
+                attachmentData?.work_order_id,
+                attachmentData?.reference_id,
+                attachmentData?.reference_type,
+                attachmentData?.created_date,
+              ];
 
-            const values = [
-              attachmentData?.attachment_id,
-              path_url,
-              original_path_url,
-              thumbnail_url,
-              attachmentData?.file_type,
-              attachmentData?.filename || attachmentData?.file_name,
-              attachmentData?.file_type,
-              attachmentData?.work_order_id,
-              attachmentData?.reference_id,
-              attachmentData?.reference_type,
-              attachmentData?.created_date,
-            ];
+              tx.executeSql(
+                insertQuery,
+                values,
+                () => {
+                  resolve(true);
+                },
+                error => {
+                  reject(error);
+                },
+              );
+            },
+            error => {
+              reject(error);
+            },
+          );
+        },
+        txError => {
+          reject(txError);
+        },
+      );
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
 
-            tx.executeSql(
-              insertQuery,
-              values,
-              () => {},
-              error => {},
-            );
-          },
-          error => {},
-        );
-      },
-      txError => {},
-    );
-  } catch (error) {}
+// An UPDATE-operation socket event should never create a row — if the attachment isn't
+// present locally, it means this device already deleted it (or never synced it), and
+// blindly upserting on every incoming event would resurrect a deleted attachment when the
+// backend re-sends a stale/duplicate UPDATE for it (observed after a relogin).
+export const attachmentExistsById = (id) => {
+  return new Promise((resolve) => {
+    db.transaction(tx => {
+      const idVariants = attachmentIdMatchVariants(id);
+      if (idVariants.length === 0) {
+        resolve(false);
+        return;
+      }
+      tx.executeSql(
+        `SELECT COUNT(*) AS count FROM attachment WHERE id IN (${attachmentIdPlaceholders(idVariants)})`,
+        idVariants,
+        (_, results) => resolve((results.rows.item(0)?.count || 0) > 0),
+        () => resolve(false),
+      );
+    });
+  });
 };
 
 export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, originalPathUrl) => {
@@ -931,7 +1271,7 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
         Accept: ACCEPT,
         Authorization: `Bearer ${getToken()}`,
       };
-      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
+      const res = await ReactNativeBlobUtil.config({timeout: DELETE_REQUEST_TIMEOUT_MS}).fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
@@ -969,14 +1309,17 @@ export const getAttachmentId = (
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM attachment
-          WHERE reference_type = ? 
+          WHERE reference_type = ?
           AND reference_id = ?
           AND file_name = ?`,
         [reference_type, reference_id, attachment_name],
         async (innertx, results) => {
-          resolve(results.rows.item(0));
+          resolve(results?.rows?.item(0));
         },
-        error => ({}),
+        error => {
+          console.error('[getAttachmentId] Query error:', { reference_type, reference_id, attachment_name, error });
+          resolve(null); // Resolve with null instead of hanging
+        },
       );
     });
   });
@@ -1157,7 +1500,31 @@ export const getAttachmentReferenceTypeById = async (attachmentId, referenceType
            'SELECT is_primary FROM attachment_link WHERE attachment_id = ? AND reference_type = ? AND reference_id = ?',
            [MathTruncStringHandler(attachmentId), referenceType, referenceId],
            (_, {rows}) => {
-            resolve(rows?.item(0)?.is_primary);
+            const isPrimary = rows?.item(0)?.is_primary;
+            // If attachment_link doesn't exist yet (newly synced), check if the attachment itself matches the reference
+            if (isPrimary === undefined && referenceType !== undefined && referenceId !== undefined) {
+              tx.executeSql(
+                'SELECT id, reference_type, reference_id FROM attachment WHERE id = ?',
+                [MathTruncStringHandler(attachmentId)],
+                (_, detailRows) => {
+                  const dbAttach = detailRows?.item(0);
+                  // Strict === between dbAttach's raw SQLite values and the caller's always
+                  // failed here (type mismatch, plus reference_id's iOS ".0"-suffix quirk —
+                  // see normalizeId in AttachmentUtils.js), incorrectly blocking a legitimate
+                  // delete for an attachment whose link hasn't synced yet.
+                  const matches =
+                    String(dbAttach?.reference_type) === String(referenceType) &&
+                    normalizeId(dbAttach?.reference_id) === normalizeId(referenceId);
+                  resolve(matches ? true : false); // If attachment matches reference, allow delete
+                },
+                (_, error) => {
+                  console.error('[getAttachmentReferenceTypeById] fallback query error:', error);
+                  resolve(false);
+                },
+              );
+            } else {
+              resolve(isPrimary);
+            }
            },
            (_, error) => {
              reject(error);
@@ -1165,6 +1532,304 @@ export const getAttachmentReferenceTypeById = async (attachmentId, referenceType
          );
        });
      });
+};
+
+/**
+ * Update attachment with cached SAS URL (for offline viewing)
+ */
+export const updateAttachmentSasUrl = async (attachmentId, sasUrl) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `UPDATE attachment SET original_path_url = ? WHERE id IN (${attachmentIdPlaceholders(
+          attachmentIdMatchVariants(attachmentId),
+        )})`,
+        [sasUrl, ...attachmentIdMatchVariants(attachmentId)],
+        (_, result) => resolve(result),
+        (_, error) => reject(error)
+      );
+    });
+  });
+};
+
+/**
+ * Batch insert attachment links in a single transaction for speed
+ */
+export const batchInsertAttachmentLinks = async (links) => {
+  return new Promise((resolve, reject) => {
+    if (!Array.isArray(links) || links.length === 0) {
+      resolve(0);
+      return;
+    }
+
+    let inserted = 0;
+    db.transaction(tx => {
+      links.forEach(link => {
+        try {
+          const insertQuery = `
+            INSERT OR IGNORE INTO attachment_link (
+              attachment_link_id,
+              sponsor_id,
+              reference_id,
+              reference_type,
+              attachment_id,
+              is_primary,
+              created_by,
+              created_date
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          `;
+
+          const values = [
+            link?.attachment_link_id,
+            link?.sponsor_id,
+            link?.reference_id,
+            link?.reference_type,
+            link?.attachment_id,
+            link?.is_primary || link?.primary,
+            link?.created_by,
+            link?.created_date,
+          ];
+
+          tx.executeSql(insertQuery, values, (_, result) => {
+            inserted += result?.rowsAffected || 1;
+          });
+        } catch (err) {
+          console.error('[BATCH] Error preparing link insert for', link?.attachment_link_id);
+        }
+      });
+    }, (error) => {
+      reject(error);
+    }, () => {
+      // Transaction success callback
+      resolve(inserted);
+    });
+  });
+};
+
+/**
+ * Batch insert attachments in a single transaction for speed
+ * Used after login to sync 900+ attachments quickly
+ */
+/**
+ * Collapse duplicate `attachment` rows created before the id-matching fix.
+ *
+ * Every login sync used to append a second row per attachment (its existence
+ * check compared the number 46628 against the stored TEXT '46628.0' and never
+ * matched). `getAttachmentByWoId` hides that with `GROUP BY a.id`, which resolves
+ * to an ARBITRARY row of the group — so a freshly re-inserted row holding the
+ * remote SAS URL would shadow the row whose original_path_url had already been
+ * pointed at a downloaded local file. The file was on disk; the app just stopped
+ * seeing it.
+ *
+ * Rows are merged rather than simply pruned: the local original_path_url and
+ * thumbnail_url are salvaged from whichever duplicate holds them and written onto
+ * the surviving row, so already-downloaded files are not orphaned. Only the local
+ * cache is touched — anything dropped here re-syncs from the server.
+ */
+export const dedupeAttachmentRows = async () => {
+  const isLocal = v =>
+    typeof v === 'string' && (v.startsWith('file://') || (v.startsWith('/') && !v.startsWith('//')));
+  const hasSas = v => typeof v === 'string' && v.includes('?sv=');
+  const normalize = v => {
+    const raw = String(v ?? '');
+    return /^\d+\.0$/.test(raw) ? raw.slice(0, -2) : raw;
+  };
+
+  const rows = await new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT rowid, id, path_url, original_path_url, thumbnail_url FROM attachment',
+        [],
+        (_, results) => {
+          const out = [];
+          for (let i = 0; i < results.rows.length; i++) out.push(results.rows.item(i));
+          resolve(out);
+        },
+        () => resolve([]),
+      );
+    });
+  });
+
+  const groups = new Map();
+  rows.forEach(row => {
+    const key = normalize(row.id);
+    if (!key) return;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  });
+
+  const merges = [];
+  const rowidsToDelete = [];
+
+  groups.forEach(group => {
+    if (group.length < 2) return;
+
+    // Prefer to keep the row that already points at a local original.
+    const keep =
+      group.find(r => isLocal(r.original_path_url)) ??
+      group.reduce((a, b) => (b.rowid > a.rowid ? b : a));
+
+    const pick = (field, prefer) =>
+      group.find(r => prefer(r[field]))?.[field] ?? keep[field];
+
+    merges.push({
+      rowid: keep.rowid,
+      original_path_url:
+        group.find(r => isLocal(r.original_path_url))?.original_path_url ??
+        pick('original_path_url', hasSas),
+      thumbnail_url:
+        group.find(r => isLocal(r.thumbnail_url))?.thumbnail_url ??
+        pick('thumbnail_url', v => !!v),
+      path_url: keep.path_url ?? pick('path_url', v => !!v),
+    });
+
+    group.forEach(r => {
+      if (r.rowid !== keep.rowid) rowidsToDelete.push(r.rowid);
+    });
+  });
+
+  if (rowidsToDelete.length === 0) {
+    return { groups: groups.size, duplicatesRemoved: 0 };
+  }
+
+  await new Promise(resolve => {
+    db.transaction(
+      tx => {
+        merges.forEach(m => {
+          tx.executeSql(
+            'UPDATE attachment SET original_path_url = ?, thumbnail_url = ?, path_url = ? WHERE rowid = ?',
+            [m.original_path_url ?? null, m.thumbnail_url ?? null, m.path_url ?? null, m.rowid],
+            () => {},
+            () => true,
+          );
+        });
+        // Chunked so a very large backlog cannot exceed SQLite's variable limit.
+        for (let i = 0; i < rowidsToDelete.length; i += 200) {
+          const chunk = rowidsToDelete.slice(i, i + 200);
+          tx.executeSql(
+            `DELETE FROM attachment WHERE rowid IN (${chunk.map(() => '?').join(', ')})`,
+            chunk,
+            () => {},
+            () => true,
+          );
+        }
+      },
+      () => resolve(),
+      () => resolve(),
+    );
+  });
+
+  return { groups: groups.size, duplicatesRemoved: rowidsToDelete.length };
+};
+
+export const batchInsertAttachments = async (attachments) => {
+  return new Promise((resolve, reject) => {
+    if (!Array.isArray(attachments) || attachments.length === 0) {
+      resolve(0);
+      return;
+    }
+
+    let inserted = 0;
+
+    // `INSERT OR IGNORE` only dedupes on a PRIMARY KEY/UNIQUE conflict, but the
+    // `attachment` table declares `id` as a plain (non-unique) column — so on
+    // every login this silently re-inserted every already-synced attachment as
+    // a full duplicate row instead of skipping it. Do the same explicit
+    // existence check `insertAttachment` already does for the single-row path,
+    // chained sequentially (not via .forEach, which fired every INSERT in
+    // parallel with no way to skip individually) so each attachment's
+    // SELECT-then-INSERT pair completes before the next one starts.
+    db.transaction(tx => {
+      const processNext = (index) => {
+        if (index >= attachments.length) return;
+        const att = attachments[index];
+        const id = att?.id ?? att?.attachment_id;
+
+        if (id == null) {
+          processNext(index + 1);
+          return;
+        }
+
+        // The id has to be matched in every stored form: `id` is a TEXT column and
+        // the iOS bridge writes the API's integer ids as '46628.0', while `id` here
+        // is the number 46628. A bare `id = ?` never matched, so this check always
+        // reported "not present" and the login sync inserted a SECOND row for every
+        // already-synced attachment. Those duplicates are then collapsed by
+        // `GROUP BY a.id` in getAttachmentByWoId, which resolves to an arbitrary row
+        // of the group — so a freshly re-inserted row carrying the remote SAS URL
+        // would shadow the row whose original_path_url had already been pointed at
+        // the downloaded local file.
+        const idVariants = attachmentIdMatchVariants(id);
+        tx.executeSql(
+          `SELECT COUNT(*) AS count FROM attachment WHERE id IN (${attachmentIdPlaceholders(idVariants)})`,
+          idVariants,
+          (_, results) => {
+            const count = results.rows.item(0)?.count || 0;
+            if (count > 0) {
+              processNext(index + 1);
+              return;
+            }
+
+            const insertQuery = `
+              INSERT INTO attachment (
+                id,
+                path_url,
+                original_path_url,
+                thumbnail_url,
+                type,
+                file_name,
+                file_type,
+                work_order_id,
+                reference_id,
+                reference_type,
+                created_date
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `;
+
+            const values = [
+              id,
+              att.path_url,
+              att.original_path_url,
+              att.thumbnail_url,
+              att?.file_type,
+              att?.filename || att?.file_name,
+              att?.file_type,
+              att?.work_order_id,
+              att?.reference_id,
+              att?.reference_type,
+              att?.created_date,
+            ];
+
+            tx.executeSql(
+              insertQuery,
+              values,
+              (_, result) => {
+                inserted += result?.rowsAffected || 1;
+                processNext(index + 1);
+              },
+              (_, error) => {
+                console.error('[BATCH] Error inserting attachment', id, error);
+                processNext(index + 1);
+                return false;
+              },
+            );
+          },
+          (_, error) => {
+            console.error('[BATCH] Error checking existence for attachment', id, error);
+            processNext(index + 1);
+            return false;
+          },
+        );
+      };
+
+      processNext(0);
+    }, (error) => {
+      reject(error);
+    }, () => {
+      // Transaction success callback — return inserted count
+      resolve(inserted);
+    });
+  });
 };
 
 export default insertattachmentlistFn;

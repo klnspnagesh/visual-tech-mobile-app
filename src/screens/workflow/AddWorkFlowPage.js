@@ -104,7 +104,7 @@ import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { processStepInstructionAttachments } from '../../services/AttachmentServices';
+// Attachments are now synced after login - no need for individual sync calls
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import EquipmentSelectionModal from '../equipment/modals/EquipmentSelectionModal';
 import { addEquipmentForNewWorkorderWorkflows, updateEquipmentForExistedWorkorderWorkflows } from '../../services/EquipmentServices';
@@ -587,9 +587,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                       }
                     }
                   }
-                  if (newStepIds.length > 0) {
-                    await processStepInstructionAttachments(newStepIds);
-                  }
+                  // Attachments already synced after login - no need for additional sync
                 } catch {}
                 resolve({ newWorkflowIds, hasErrors, response });
               } else {

@@ -3,6 +3,7 @@ import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import { FontsFamily } from '../../utils/Values';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { resolveImageSource } from './AttachmentUtils';
+import AttachmentDownloadBadge from './AttachmentDownloadBadge';
 
 const formatAttachmentDate = (dateStr) => {
   if (!dateStr) return '';
@@ -31,11 +32,15 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
         onPress={onPress}
         onLongPress={onLongPress}
         style={styles.listRow}>
-          <Image
-            source={imageSource}
-            resizeMode={isSignature ? 'contain' : 'cover'}
-            style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
-          />
+          <View>
+            <Image
+              source={imageSource}
+              resizeMode={isSignature ? 'contain' : 'cover'}
+              style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
+            />
+            {/* Background download progress; renders nothing when idle. */}
+            <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
+          </View>
           <View style={styles.listInfo}>
             <Text style={styles.listFileName} numberOfLines={2}>
               {item?.attachment_name || item?.file_name}
@@ -77,11 +82,15 @@ export const AttachmentGridThumb = ({
       style={wrapperStyle}
     >
       <View style={showFileName ? styles.gridItemWithLabel : styles.gridItem}>
-        <Image
-          source={imageSource}
-          resizeMode={isSignature ? 'contain' : 'cover'}
-          style={[styles.thumb, { height: itemSize, width: itemSize }]}
-        />
+        <View>
+          <Image
+            source={imageSource}
+            resizeMode={isSignature ? 'contain' : 'cover'}
+            style={[styles.thumb, { height: itemSize, width: itemSize }]}
+          />
+          {/* Background download progress; renders nothing when idle. */}
+          <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
+        </View>
         {showFileName && (
           <Text numberOfLines={1} style={[styles.fileName, { width: itemSize }]}>
             {item.attachment_name || item.file_name}

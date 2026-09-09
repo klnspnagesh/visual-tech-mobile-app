@@ -16,6 +16,8 @@ import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync} from '../../services/AuthService';
+import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import {
   removeUserFromStorageAsync,
@@ -208,7 +210,7 @@ const Login = ({ navigation }) => {
   const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
 
     try {
-       UserData(userId, sponsorId);
+       await UserData(userId, sponsorId);
        insertWorkFlowFolders();
        insertWorkFlowlistFn();
        localdbStepSummary();
@@ -223,8 +225,8 @@ const Login = ({ navigation }) => {
         // localdbMultiplePdfs(1);
         localdbMultiplePdfs(2);
       })
-      await Promise.all([   
-        localdbMultiplePdfs(1),           
+      await Promise.all([
+        localdbMultiplePdfs(1),
         localdbAllTechnicians(),
         localdbStepChoice(undefined),
         downloadPreferences(),
@@ -236,6 +238,19 @@ const Login = ({ navigation }) => {
         // initializeLicenses(),
         // initComPDF(),
       ]);
+
+      // Fetch and sync all attachments for sponsor (background task)
+      InteractionManager.runAfterInteractions(async () => {
+        if (sponsorId) {
+          const result = await syncAllAttachmentsAfterLogin(sponsorId).catch(() => ({ success: false, attachments: [] }));
+          // Store API attachments in Zustand for instant display (with online URLs)
+          if (result?.success && Array.isArray(result.attachments)) {
+            useWorkOrderListStore.getState().setAttachmentsFromApi(result.attachments);
+            console.log('[LOGIN] Stored', result.attachments.length, 'attachments in store for instant display');
+          }
+        }
+      });
+
       initComPDF(); // background — no await needed
     } catch (err) {
       throw err;

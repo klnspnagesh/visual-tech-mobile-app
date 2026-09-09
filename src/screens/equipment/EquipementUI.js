@@ -244,7 +244,12 @@ const EquipementUI = ({
           tx => {
             tx.executeSql(
 getAttachmentByWoId,
+              // getAttachmentByWoId now has 6 placeholders — see its definition.
               [
+                notesTagsTypes.equipment,
+                MathTruncHandler(data?.equipObj?.equipment_id),
+                MathTruncHandler(data?.equipObj?.equipment_id),
+                notesTagsTypes.equipment,
                 MathTruncHandler(data?.equipObj?.equipment_id),
                 notesTagsTypes.equipment,
               ],
@@ -264,6 +269,12 @@ getAttachmentByWoId,
                       id: rowItem?.id,
                       reference_type: rowItem?.reference_type,
                       reference_id: rowItem?.reference_id,
+                      // The attachment's true home (independent of which link this screen
+                      // matched it through) — for display only, e.g. WoListImageScreen's
+                      // footer. Never use these for the delete-location gate; that must stay
+                      // on reference_type/reference_id above.
+                      home_reference_type: rowItem?.home_reference_type,
+                      home_reference_id: rowItem?.home_reference_id,
                       technician_id: rowItem?.technician_id,
                       thumbnail: rowItem?.thumbnail_url || rowItem?.original_path_url || rowItem?.path_url,
                       file_path: rowItem?.path_url,
