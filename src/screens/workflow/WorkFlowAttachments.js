@@ -20,7 +20,7 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { PDFCOMVIEW } from '../../utils/constants';
 import { getFileCategory, isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { resolveImageSource, AttachmentImage } from '../../components/molecules/AttachmentUtils';
+import { resolveImageSource, buildEditedImageSource, AttachmentImage } from '../../components/molecules/AttachmentUtils';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { gateStepAction } from './components/utils/CompletionUtils/wfCompleteEvaluation';
@@ -281,7 +281,11 @@ const WorkFlowAttachments = ({
       <View style={styles.rowFirst}>
     {firstRow?.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
-  const imageSource = resolveImageSource(it, fileType);
+  // buildEditedImageSource cache-busts an in-place-edited ninepack file (same
+  // path/filename before and after — see feedback_ninepack_filename_stability) so
+  // Android's native image cache doesn't keep serving the pre-edit bitmap. Without
+  // this wrap, resolveImageSource alone never picks up an edit here.
+  const imageSource = buildEditedImageSource(resolveImageSource(it, fileType), it?.editTime);
   const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (
@@ -333,7 +337,7 @@ const WorkFlowAttachments = ({
             <View key={rowIndex} style={styles.rowWrap}>
               {rowItems.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
-  const imageSource = resolveImageSource(it, fileType);
+  const imageSource = buildEditedImageSource(resolveImageSource(it, fileType), it?.editTime);
   const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (

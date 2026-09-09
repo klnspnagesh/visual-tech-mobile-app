@@ -33,7 +33,7 @@ import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkO
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource, AttachmentImage } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource, buildEditedImageSource, AttachmentImage } from '../../../components/molecules/AttachmentUtils';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -638,7 +638,12 @@ const numRows = Math.ceil(
   const renderAttachment = (it, index, globalIndex, rowItems) => {
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
-    const imageSource = resolveImageSource(it, fileType);
+    // buildEditedImageSource cache-busts an in-place-edited ninepack file (same
+    // path/filename before and after — see feedback_ninepack_filename_stability) so
+    // Android's native image cache doesn't keep serving the pre-edit bitmap. The
+    // 'EventListener for Library add' listener above already patches editTime into
+    // wolistImages on edit — this is what actually uses it.
+    const imageSource = buildEditedImageSource(resolveImageSource(it, fileType), it?.editTime);
     const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
     const attachmentKey = it?.id || index;

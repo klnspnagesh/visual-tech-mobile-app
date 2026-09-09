@@ -100,10 +100,24 @@ const RenderWorkFlowAttachments = ({route,
             // filteredDb rows (from getAttachmentsByReferenceIdAndType) only ever carry
             // attachment_id, never id — dedupe on attachment_id on both sides so an
             // already-synced store attachment isn't appended a second time.
+            const storeById = new Map(
+              storeAttachments.map(a => [String(a.attachment_id ?? a.id), a])
+            );
+            // For an id present in BOTH, prefer the store's copy — it may carry
+            // editTime from a just-completed local edit (updateAttachmentImage
+            // stamps it there via updateStep), which filteredDb (a plain DB read)
+            // never has. Keeping filteredDb here on every remount of this component
+            // silently dropped that editTime, defeating buildEditedImageSource's
+            // cache-bust past Android's stale native image cache for an in-place
+            // ninepack edit (same path/filename before and after — see
+            // feedback_ninepack_filename_stability).
+            const merged = filteredDb.map(dbItem => {
+              const storeItem = storeById.get(String(dbItem.attachment_id));
+              return storeItem ? { ...dbItem, ...storeItem } : dbItem;
+            });
             const dbIds = new Set(filteredDb.map(a => a.attachment_id));
             const toAdd = storeAttachments.filter(a => !dbIds.has(a.attachment_id ?? a.id));
-            const merged = [...filteredDb, ...toAdd];
-            updateStep(item.workorder_step_id, { attachment_list: merged });
+            updateStep(item.workorder_step_id, { attachment_list: [...merged, ...toAdd] });
           } else {
             // Only DB attachments
             updateStep(item.workorder_step_id, { attachment_list: filteredDb });

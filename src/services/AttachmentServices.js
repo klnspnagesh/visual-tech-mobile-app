@@ -87,31 +87,41 @@ export const getFileTimestamp = () => {
 // back at _1 instead of continuing _2, _3, etc.
 const getNextSuffixForBase = (fileBase, referenceId, referenceType) =>
   new Promise(resolve => {
+    let settled = false;
+    const safeResolve = (v) => {
+      if (settled) return;
+      settled = true;
+      resolve(v);
+    };
     const pattern = `${fileBase}_%`;
+    // The attachment table only has a file_name column (no separate filename
+    // column) — querying a nonexistent `filename` column throws a SQLITE_ERROR
+    // that aborts the whole transaction, which used to leave this promise
+    // (and the upload it blocks) hanging forever with no timeout or reject.
     const fallbackCount = (tx) =>
       tx.executeSql(
         `SELECT COUNT(*) AS cnt FROM attachment
          WHERE reference_type = ?
            AND (reference_id = ? OR CAST(reference_id AS TEXT) = CAST(? AS TEXT))
-           AND (file_name LIKE ? OR filename LIKE ?)`,
-        [referenceType, String(referenceId), String(referenceId), pattern, pattern],
-        (_, rs) => resolve((rs.rows.item(0)?.cnt ?? 0) + 1),
-        () => { resolve(1); return true; }
+           AND file_name LIKE ?`,
+        [referenceType, String(referenceId), String(referenceId), pattern],
+        (_, rs) => safeResolve((rs.rows.item(0)?.cnt ?? 0) + 1),
+        () => { safeResolve(1); return true; }
       );
 
     db.transaction(tx => {
       const countAcrossCustomer = (customerId) => {
         tx.executeSql(
           `SELECT COUNT(*) AS cnt FROM attachment
-           WHERE (file_name LIKE ? OR filename LIKE ?)
+           WHERE file_name LIKE ?
              AND (
                (reference_type = ? AND reference_id = ?)
                OR (reference_type = ? AND reference_id IN (
                  SELECT work_order_id FROM work_order WHERE customer_id = ?
                ))
              )`,
-          [pattern, pattern, notesTagsTypes.customer, customerId, notesTagsTypes.work_order, customerId],
-          (_, rs) => resolve((rs.rows.item(0)?.cnt ?? 0) + 1),
+          [pattern, notesTagsTypes.customer, customerId, notesTagsTypes.work_order, customerId],
+          (_, rs) => safeResolve((rs.rows.item(0)?.cnt ?? 0) + 1),
           () => fallbackCount(tx)
         );
       };
@@ -135,7 +145,10 @@ const getNextSuffixForBase = (fileBase, referenceId, referenceType) =>
       } else {
         fallbackCount(tx);
       }
-    });
+    }, () => safeResolve(1));
+
+    // Last-resort safety net: never leave the upload hanging forever on this lookup.
+    setTimeout(() => safeResolve(1), 10000);
   });
 
 export const insertAttachmentLinks = async (links) => {
@@ -312,7 +325,14 @@ const _syncToDbAndQueueDownloadsInBackground = async (attachmentData, linkData) 
  * Exported so other real-time sync paths (e.g. socket attachment updates) can reuse the
  * same instant-remote-then-local-download flow as the login sync.
  */
-export const queueAttachmentsForDownload = async (attachments) => {
+// forceRefresh: an existing file at this attachment's path means "already have it"
+// for a brand-new attachment, but that's the WRONG read for an edited one — the
+// path doesn't change when only the content does, so the exists-check would
+// silently keep serving the pre-edit bytes forever. Callers that know this is an
+// UPDATE (an edit, not a first-time insert) pass forceRefresh: true to skip that
+// shortcut and always re-fetch.
+export const queueAttachmentsForDownload = async (attachments, options = {}) => {
+  const { forceRefresh = false, skipOriginal = false } = options;
   try {
     if (!RNBackgroundDownloader) {
       return;
@@ -328,6 +348,15 @@ export const queueAttachmentsForDownload = async (attachments) => {
 
     const downloadQueue = [];
 
+    // Every attachment file on this app lives in one place — the ninepack folder
+    // (ExternalDirectoryPath on Android) — never the internal DocumentDirectoryPath
+    // root this queue used to write to. Keeping the attachment_id prefix already
+    // used here (${attachment.id}_...) avoids the collision bug the plain-filename
+    // ninepack cache (LocalDeviceStorage.js) has, since two attachments on
+    // different work orders can legitimately share a file_name.
+    const ninepackDir = `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
+    await RNFS.mkdir(ninepackDir).catch(() => {});
+
     // Build queue for thumbnails + images (but NOT video originals)
     // Strategy: Download thumbnails + images in background for offline
     // Videos too large for background sync - download on-demand when user clicks
@@ -340,10 +369,11 @@ export const queueAttachmentsForDownload = async (attachments) => {
       // Queue THUMBNAIL download if available (all files - images & videos)
       if (attachment.thumbnail_url) {
         const thumbnailFilename = `${attachment.id}_thumb_${sanitized}`;
-        const thumbnailLocalPath = `${RNFS.DocumentDirectoryPath}/${thumbnailFilename}`;
+        const thumbnailLocalPath = `${ninepackDir}/${thumbnailFilename}`;
 
-        const thumbExists = await RNFS.exists(thumbnailLocalPath).catch(() => false);
+        const thumbExists = !forceRefresh && await RNFS.exists(thumbnailLocalPath).catch(() => false);
         if (!thumbExists) {
+          if (forceRefresh) await RNFS.unlink(thumbnailLocalPath).catch(() => {});
           const thumbUrl = attachment.thumbnail_url;
           downloadQueue.push({
             attachment,
@@ -356,20 +386,29 @@ export const queueAttachmentsForDownload = async (attachments) => {
       }
 
       // Queue ORIGINAL download (skip for videos - too large for background sync)
+      // skipOriginal: caller already has the correct bytes on disk for the original
+      // (e.g. updateAttachmentImage just wrote the freshly-edited file straight into
+      // ninepack via cacheOriginalToNinepack) and only wants this queue to refresh the
+      // thumbnail. Re-fetching the original here too was actively harmful: forceRefresh
+      // unlinks it first, and re-downloading the same blob moments after it was just
+      // uploaded/edited reliably 409-conflicts (still finalizing) — the file we just
+      // wrote correctly would end up deleted with nothing to replace it.
       const isVideoFile = isVideo(attachment.file_type);
-      if (!isVideoFile) {
+      if (!isVideoFile && !skipOriginal) {
         const originalFilename = `${attachment.id}_${sanitized}`;
-        const originalLocalPath = `${RNFS.DocumentDirectoryPath}/${originalFilename}`;
+        const originalLocalPath = `${ninepackDir}/${originalFilename}`;
 
-        const fileExists = await RNFS.exists(originalLocalPath).catch(() => false);
+        const fileExists = !forceRefresh && await RNFS.exists(originalLocalPath).catch(() => false);
         if (fileExists) {
           await updateAttachmentLocalPath(attachment.id, originalLocalPath).catch(() => {});
           continue;
         }
+        if (forceRefresh) await RNFS.unlink(originalLocalPath).catch(() => {});
 
         // Prefer SAS URL (authenticated) over plain path_url
         // original_path_url should be set with SAS token by the time we get here
         const initialUrl = attachment.original_path_url || attachment.path_url;
+        console.log('[TEMPDBG-DL] queueing original', { id: attachment.id, initialUrl, originalLocalPath, forceRefresh });
         downloadQueue.push({
           attachment,
           initialUrl,
@@ -391,10 +430,17 @@ export const queueAttachmentsForDownload = async (attachments) => {
     // syncAllAttachmentsAfterLogin invocation while the first call's downloads are still in
     // flight — syncInProgress only guards the ~5s API fetch, not this background queueing)
     // doesn't create a second task for the same attachment id.
-    let existingTaskIds = new Set();
+    // On Android, getExistingDownloadTasks() also returns tasks whose native DownloadManager
+    // entry is STATUS_SUCCESSFUL (already completed) — that entry is never cleared just
+    // because the JS side finished handling it, so a plain id-based Set here would keep
+    // reporting "existing" for attach_<id>_original FOREVER after its very first successful
+    // download, permanently blocking every later forceRefresh re-download of an edited
+    // attachment whose id doesn't change. Keep the task objects (not just ids) so a
+    // forceRefresh item can explicitly stop/clear its stale entry below instead of skipping.
+    let existingTasksById = new Map();
     try {
       const existingTasks = await RNBackgroundDownloader.getExistingDownloadTasks();
-      existingTaskIds = new Set((existingTasks || []).map(t => t.id));
+      existingTasksById = new Map((existingTasks || []).map(t => [t.id, t]));
     } catch (err) {
       // Could not get existing tasks — proceed without the dedup guard
     }
@@ -413,15 +459,40 @@ export const queueAttachmentsForDownload = async (attachments) => {
         return;
       }
 
-      for (let i = start; i < end; i++) {
-        const { attachment, initialUrl, filename, localPath, type } = downloadQueue[i];
+      // A re-fetch of the ORIGINAL right after an edit (forceRefresh) can hit the blob
+      // storage while it's still finalizing the just-uploaded edited version and get a
+      // transient HTTP 409 (confirmed on-device — see TEMPDBG-DL logs) even though the
+      // blob is readable a moment later. Retry once after a short delay before giving
+      // up, instead of leaving the attachment's original permanently missing (the
+      // forceRefresh unlink already removed whatever was there before this attempt).
+      const startDownloadTask = async (item, attempt = 0) => {
+        const { attachment, initialUrl, filename, localPath, type } = item;
         try {
-          // Use initialUrl (will be updated with SAS token in background)
-          const downloadId = `attach_${attachment.id}_${type}`;
+          // A retry reuses the SAME logical download but must not reuse the same
+          // native task id — the library persists per-id resumable state (byte
+          // range/ETag), and reusing it right after a 409 is exactly the kind of
+          // stale-state collision this is trying to avoid.
+          const downloadId = attempt === 0
+            ? `attach_${attachment.id}_${type}`
+            : `attach_${attachment.id}_${type}_retry${attempt}_${Date.now()}`;
 
-          if (existingTaskIds.has(downloadId)) {
-            // Already queued/downloading from an earlier (still in-flight) sync call — skip.
-            continue;
+          if (attempt === 0) {
+            const staleTask = existingTasksById.get(downloadId);
+            if (staleTask) {
+              if (!forceRefresh) {
+                // Already queued/downloading from an earlier (still in-flight) sync call — skip.
+                console.log('[TEMPDBG-DL] skip: stale existing task, not forceRefresh', { downloadId });
+                return;
+              }
+              // forceRefresh means this is a re-fetch of an EDITED attachment — the stale
+              // entry here is almost always Android's DownloadManager still remembering
+              // last time's now-completed download under this same id (it never clears
+              // that on its own), which would otherwise block this id from ever queueing
+              // again. Clear it so the fresh task below can actually be created.
+              console.log('[TEMPDBG-DL] clearing stale task before forceRefresh re-queue', { downloadId });
+              await staleTask.stop?.().catch(() => {});
+              existingTasksById.delete(downloadId);
+            }
           }
 
           const config = {
@@ -430,12 +501,15 @@ export const queueAttachmentsForDownload = async (attachments) => {
             destination: localPath,
           };
 
+          console.log('[TEMPDBG-DL] createDownloadTask', { downloadId, type, attempt, url: initialUrl, localPath });
           const downloadTask = RNBackgroundDownloader.createDownloadTask(config);
+          console.log('[TEMPDBG-DL] createDownloadTask result', { downloadId, hasTask: !!downloadTask, hasBegin: typeof downloadTask?.begin });
 
           if (downloadTask && typeof downloadTask.begin === 'function') {
             const chainResult = downloadTask
               .begin((_expectedBytes) => {
                 // Download started
+                console.log('[TEMPDBG-DL] begin', { downloadId, expectedBytes: _expectedBytes });
                 activeDownloads.set(downloadId, { startTime: Date.now(), filename: `${filename} (${type})` });
               })
               .progress((percent) => {
@@ -444,6 +518,7 @@ export const queueAttachmentsForDownload = async (attachments) => {
                 }
               })
               .done(async () => {
+                console.log('[TEMPDBG-DL] done', { downloadId, type });
                 activeDownloads.delete(downloadId); // Remove from tracking
                 // Update DB with local file path after successful download
                 try {
@@ -454,19 +529,26 @@ export const queueAttachmentsForDownload = async (attachments) => {
                     // Update original path
                     await updateAttachmentLocalPath(attachment.id, localPath);
                   }
+                  notifyLocalAttachmentCached(attachment, attachment.id);
                 } catch (dbErr) {
-                  // Error updating DB
+                  console.log('[TEMPDBG-DL] done handler DB update failed', { downloadId, error: dbErr?.message });
                 }
               })
               .error((error) => {
+                console.log('[TEMPDBG-DL] error', { downloadId, type, error: error?.message ?? error, errorCode: error?.errorCode });
                 activeDownloads.delete(downloadId); // Remove from tracking
+                if (type === 'original' && attempt < 1) {
+                  setTimeout(() => { startDownloadTask(item, attempt + 1); }, 2000);
+                }
               });
 
             if (typeof chainResult?.start === 'function') {
               try {
                 await chainResult.start();
+                console.log('[TEMPDBG-DL] start ok', { downloadId });
                 totalQueued++;
               } catch (startErr) {
+                console.log('[TEMPDBG-DL] start threw', { downloadId, error: startErr?.message });
                 totalQueued++;
               }
             } else {
@@ -474,8 +556,12 @@ export const queueAttachmentsForDownload = async (attachments) => {
             }
           }
         } catch (error) {
-          // Error queuing item
+          console.log('[TEMPDBG-DL] queueing item threw', { error: error?.message });
         }
+      };
+
+      for (let i = start; i < end; i++) {
+        await startDownloadTask(downloadQueue[i]);
       }
 
       batchIndex++;
@@ -636,7 +722,78 @@ const updateAttachmentThumbnailPath = async (attachmentId, thumbnailPath) => {
   }
 };
 
-export const originalWoDownLoadAttachments = async (inputList, _woId, onItemReady) => {
+// A background download for this attachment (original or thumbnail) just finished
+// and the DB row was updated to point at the local ninepack file — tell any open
+// screen (Library.js, WoListAttachments.js, etc. all listen on this channel) so it
+// swaps from the remote SAS URL to the local copy instead of waiting for an
+// unrelated refetch. Original and thumbnail downloads finish independently and out
+// of order, so this re-reads the CURRENT row from DB rather than trusting whichever
+// of the two just completed — spreading a stale copy of the other field here would
+// silently undo whatever the other download already wrote.
+const notifyLocalAttachmentCached = (attachment, attachmentId) => {
+  const truncatedId = MathTruncHandler(attachmentId);
+  db.transaction(tx => {
+    tx.executeSql(
+      `SELECT path_url, original_path_url, thumbnail_url, file_name FROM attachment WHERE id = ?`,
+      [truncatedId],
+      (_, rs) => {
+        if (rs.rows.length === 0) return;
+        const row = rs.rows.item(0);
+        EventRegister.emit('EventListener for Library add', {
+          ...attachment,
+          id: attachmentId,
+          attachment_id: attachmentId,
+          attachment_name: row.file_name,
+          file_name: row.file_name,
+          file_path: row.path_url,
+          original_file_path: row.original_path_url,
+          original_path_url: row.original_path_url,
+          thumbnail_url: row.thumbnail_url,
+          // A synced-then-downloaded edit lands at the SAME ninepack path as the
+          // pre-edit file this device may have already cached (id/filename don't
+          // change on edit — see feedback_ninepack_filename_stability), so
+          // Library.js's thumbnail (buildEditedImageSource) needs a fresh cache-bust
+          // key here or it keeps showing the stale bitmap forever despite the new
+          // bytes now being on disk.
+          editTime: String(Date.now()),
+        });
+      },
+      () => true,
+    );
+  });
+};
+
+// After an online upload or edit succeeds, the app already has the exact bytes
+// that were just sent to Azure sitting on disk — copying that straight into
+// ninepack is a plain filesystem copy, not a re-download of what we just
+// uploaded. Same attachment_id-prefixed key as queueAttachmentsForDownload uses,
+// so both paths agree on where a given attachment's file lives. Videos are
+// intentionally excluded here too, matching queueAttachmentsForDownload's
+// existing policy (too large to keep a second local copy of).
+const cacheOriginalToNinepack = async (localUri, attachmentId, fileName) => {
+  try {
+    const ninepackDir = `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
+    await RNFS.mkdir(ninepackDir).catch(() => {});
+    const destPath = `${ninepackDir}/${attachmentId}_${fileName}`;
+    const srcPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
+    // An edit re-caches into the SAME path a previous upload/download already used.
+    // iOS's copyFile throws if the destination already exists (unlike Android, which
+    // just overwrites) — unlink first so a re-edit doesn't silently fail to update.
+    await RNFS.unlink(destPath).catch(() => {});
+    await RNFS.copyFile(srcPath, destPath);
+    return destPath;
+  } catch (e) {
+    return null;
+  }
+};
+
+// forceRefresh: pass true from an explicit user "get me the latest" action (Library.js's
+// pull-to-refresh) so a since-edited attachment's stale cached file actually gets
+// replaced instead of the exists-check assuming it's still current. Left false (default)
+// for the login-time bulk-sync callers, where re-downloading everything unconditionally
+// every login would defeat the point of caching at all.
+export const originalWoDownLoadAttachments = async (inputList, _woId, onItemReady, options = {}) => {
+  const { forceRefresh = false } = options;
   const settled = await Promise.allSettled(
     inputList.map(async attachment => {
       const attachmentId = attachment.attachment_id ?? attachment.id;
@@ -662,7 +819,7 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
       let localFilePath;
       try {
         const filename = attachment.filename || attachment.file_name;
-        localFilePath = await downloadAttachmentToCache(sasUrl, filename);
+        localFilePath = await downloadAttachmentToCache(sasUrl, filename, attachmentId, forceRefresh);
       } catch (e) {
         localFilePath = sasUrl;
       }
@@ -674,6 +831,8 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
           localThumbnailPath = await downloadThumbnailAttachmentToCache(
             thumbnailUrl,
             `thumb_${attachment.filename || attachment.file_name}`,
+            attachmentId,
+            forceRefresh,
           );
         }
       } catch (e) {
@@ -1484,6 +1643,25 @@ try {
         const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
         getWoStatsBasedOnId(MathTruncStringHandler(attachmentRecord?.work_order_id), { attachment: true });
       }
+
+      // We already have the exact bytes we just uploaded sitting on disk (cleanUpload) —
+      // copy them straight into ninepack instead of leaving this device to fall back to
+      // the remote SAS URL like every other device does. Images only, matching
+      // queueAttachmentsForDownload's existing video exclusion (too large to double-cache).
+      if (!isVideo && attachmentRecord?.attachment_id) {
+        const persistedFileName = recordToSave.file_name || recordToSave.filename || fileName;
+        const localNinepackPath = await cacheOriginalToNinepack(cleanUpload, attachmentRecord.attachment_id, persistedFileName);
+        if (localNinepackPath) {
+          await updateAttachmentUrlsById(attachmentRecord.attachment_id, recordToSave.path_url, localNinepackPath, null)
+            .catch(e => console.warn('[_uploadAttachmentToBlob] ninepack path update:', e));
+          notifyLocalAttachmentCached(recordToSave, attachmentRecord.attachment_id);
+        }
+        // Thumbnail is server-generated — no local bytes to copy, so let the existing
+        // background-downloader queue fetch it. It will see the original already exists
+        // at the path above and skip re-downloading that half.
+        queueAttachmentsForDownload([{ ...recordToSave, id: attachmentRecord.attachment_id, thumbnail_url: thumbnailUrl }])
+          .catch(() => {});
+      }
     }
 
     onProgress?.(100);
@@ -1648,24 +1826,47 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
     );
 
     const newSasUrl    = sasUrl ?? attachmentRecord.path_url;
+
+    // We already have the freshly-edited bytes on disk (editedLocalPath) — write them
+    // straight into ninepack instead of leaving this device (and every other device)
+    // to keep serving the pre-edit copy that's already cached at this same path.
+    // cacheOriginalToNinepack unlinks any existing file at that path first, so this
+    // correctly overwrites rather than silently failing (iOS) or leaving stale bytes.
+    const localNinepackPath = await cacheOriginalToNinepack(editedLocalPath, attachmentId, fileName);
+    const newOriginalPath = localNinepackPath ?? newSasUrl;
     // Show the edited image everywhere: if the server hasn't produced a fresh
     // thumbnail yet, use the edited original so the list doesn't fall back to the
     // stale old thumbnail.
-    const newThumbnail = attachmentRecord.thumbnail_url ?? newSasUrl;
+    const newThumbnail = attachmentRecord.thumbnail_url ?? newOriginalPath;
 
     // Server confirmed → update local DB in-place (path + thumbnail).
     await updateAttachmentUrlsById(
       attachmentId,
       attachmentRecord.path_url,
-      newSasUrl,
+      newOriginalPath,
       newThumbnail,
     ).catch(e => console.warn('[updateAttachmentImage online] DB update:', e));
 
-    // Remove the stale cached image + thumbnail so the next load fetches ONLY the
-    // edited version (downloadAttachmentToCache re-downloads when the file is gone).
+    // Remove the legacy plain-filename cache entry from before ninepack was keyed
+    // by attachment_id — no longer written to, just cleaning up an orphaned file.
     const _ninepackDir = `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
     await RNFS.unlink(`${_ninepackDir}/${fileName}`).catch(() => {});
     await RNFS.unlink(`${_ninepackDir}/thumb_${fileName}`).catch(() => {});
+
+    // Thumbnail is server-generated — no local bytes to copy. forceRefresh:true
+    // because a stale thumbnail from BEFORE this edit may already sit at the same
+    // path; without it the exists-check would wrongly keep the old one.
+    // skipOriginal:true — cacheOriginalToNinepack (above) already wrote the correct
+    // edited bytes for the original on THIS device; re-queueing it here too used to
+    // force-unlink that just-written file and then fail to re-fetch it (the blob is
+    // still finalizing right after this same edit's upload, reliably 409s), leaving
+    // the original permanently missing while only the thumbnail came back.
+    if (localNinepackPath) {
+      queueAttachmentsForDownload(
+        [{ ...attachmentRecord, id: attachmentId, file_name: fileName, thumbnail_url: attachmentRecord.thumbnail_url }],
+        { forceRefresh: true, skipOriginal: true },
+      ).catch(() => {});
+    }
 
     const updatedRecord = {
       ...oldAttachment,
@@ -1673,8 +1874,8 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
       attachment_id:      String(attachmentRecord.attachment_id ?? attachmentId),
       file_path:          attachmentRecord.path_url,
       path_url:           attachmentRecord.path_url,
-      original_file_path: newSasUrl,
-      original_path_url:  newSasUrl,
+      original_file_path: newOriginalPath,
+      original_path_url:  newOriginalPath,
       thumbnail_url:      newThumbnail,
       attachment_name:    fileName,
       file_name:          fileName,
@@ -1682,6 +1883,17 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
     };
 
     EventRegister.emit('EventListener for Library add', updatedRecord);
+
+    // Persist editTime into the Zustand store too, not just the one-shot event above —
+    // Library.js's own listener patches editTime straight into its local component state,
+    // which is why the edit shows correctly right away in that same screen instance. But
+    // a fresh remount (navigate away and back) rebuilds its list from DB (no editTime
+    // column) merged with this store — without upsertAttachment here, that rebuilt item
+    // has no cache-bust key, and the ninepack file keeps the exact same path/filename
+    // (see feedback_ninepack_filename_stability), so Android's native image cache (Fresco)
+    // serves the stale pre-edit bitmap for that same URI. Mirrors what SocketChanges.js
+    // already does for remote-device edits via upsertAttachment.
+    useWorkOrderListStore.getState().upsertAttachment(updatedRecord);
 
     // Keep WorkflowDataStore in sync so RenderWorkFlowAttachments re-renders immediately
     if (oldAttachment.reference_type === notesTagsTypes.work_order_step) {
@@ -1763,6 +1975,11 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
 
   EventRegister.emit('EventListener for Library add', offlineRecord);
 
+  // See the matching comment in the online branch above — persists editTime so a
+  // fresh Library.js remount still cache-busts past Fresco's stale bitmap for this
+  // unchanged ninepack path/filename.
+  useWorkOrderListStore.getState().upsertAttachment(offlineRecord);
+
   if (oldAttachment.reference_type === notesTagsTypes.work_order_step) {
     const stepId = MathTruncStringHandler(oldAttachment.reference_id);
     const { stepsById, updateStep } = useWorkflowDataStore.getState();
@@ -1832,6 +2049,9 @@ export const uploadPendingBlobAttachment = async (transaction) => {
         editTime:           String(Date.now()),
       };
       EventRegister.emit('EventListener for Library add', syncedRecord);
+      // See the matching comment in updateAttachmentImage above — persists editTime so a
+      // fresh Library.js remount still cache-busts past Fresco's stale bitmap.
+      useWorkOrderListStore.getState().upsertAttachment(syncedRecord);
       if (
         jsonData.reference_type === notesTagsTypes.work_order ||
         jsonData.reference_type === notesTagsTypes.work_order_step

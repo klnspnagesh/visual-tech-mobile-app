@@ -224,15 +224,26 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           ...attachment,
           original_path_url: originalUrl,
           thumbnail_url: thumbnailUrl,
+          // An UPDATE can point at the SAME thumbnail/original path this device
+          // already cached from before the edit (id/filename don't change on edit
+          // — see feedback_ninepack_filename_stability), so Library.js's thumbnail
+          // (buildEditedImageSource) needs a fresh cache-bust key to notice the
+          // content actually changed instead of trusting its already-cached bitmap.
+          editTime: data[0]?.operation === 'UPDATE' ? String(Date.now()) : attachment?.editTime,
         };
         // Only add work-order-related attachments to the work order store
         // Equipment/customer attachments should NOT be in the work order store
         if (attachment?.reference_type === notesTagsTypes.work_order || attachment?.reference_type === notesTagsTypes.work_order_step) {
           useWorkOrderListStore.getState().upsertAttachment(storeUpdateData);
         }
-        queueAttachmentsForDownload([
-          { ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl },
-        ]).catch(() => {});
+        // An UPDATE means this attachment was edited on another device — its cached
+        // file (if this device already had one from before) sits at the exact same
+        // path, since the id/filename don't change on edit. forceRefresh:true so the
+        // exists-check doesn't mistake that stale pre-edit copy for "already have it."
+        queueAttachmentsForDownload(
+          [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
+          { forceRefresh: data[0]?.operation === 'UPDATE' },
+        ).catch(() => {});
 
         if (attachment?.reference_type === notesTagsTypes.work_order_step || attachment?.reference_type === notesTagsTypes.work_order) {
           const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;

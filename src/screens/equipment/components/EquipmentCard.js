@@ -66,6 +66,7 @@ import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
+import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
@@ -74,7 +75,7 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { resolveImageSource, AttachmentImage } from '../../../components/molecules/AttachmentUtils';
+import { resolveImageSource, buildEditedImageSource, AttachmentImage } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
@@ -328,6 +329,30 @@ const EquipmentCard = ({
       setGalleryAttachments([]);
     }
   }
+
+  // Immediately reflect a local photo edit (editTime, updated path) without waiting
+  // for the next focus-triggered DB refetch — same mechanism Library.js uses for its
+  // own local state. updateAttachmentImage emits this event with editTime set so
+  // buildEditedImageSource (in renderAttachmentItem above) can cache-bust past
+  // Android's stale native image cache for this unchanged ninepack path/filename.
+  useEffect(() => {
+    const listener = EventRegister.addEventListener(
+      'EventListener for Library add',
+      updated => {
+        if (!updated) return;
+        const updatedId = updated?.attachment_id ?? updated?.id;
+        if (updatedId == null) return;
+        setGalleryAttachments(prev => {
+          const idx = prev.findIndex(a => String(a?.attachment_id ?? a?.id) === String(updatedId));
+          if (idx < 0) return prev;
+          const next = [...prev];
+          next[idx] = { ...next[idx], ...updated };
+          return next;
+        });
+      },
+    );
+    return () => EventRegister.removeEventListener(listener);
+  }, []);
 
   const deleteAttachmentsEquipment = EquipmentId => {
     return new Promise((resolve, reject) => {
@@ -882,7 +907,10 @@ const renderAttachmentItem = useCallback(
       HandleAttachmentDeleteModal(item, true);
     };
 
-    const imageSource = resolveImageSource(item, fileType);
+    // buildEditedImageSource cache-busts an in-place-edited ninepack file (same
+    // path/filename before and after — see feedback_ninepack_filename_stability) so
+    // Android's native image cache doesn't keep serving the pre-edit bitmap.
+    const imageSource = buildEditedImageSource(resolveImageSource(item, fileType), item?.editTime);
     return (
       <View style={{paddingVertical:3}}>
         <Pressable

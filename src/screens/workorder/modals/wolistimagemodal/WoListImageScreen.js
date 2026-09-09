@@ -100,6 +100,13 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   const fileType = getFileCategory(item?.file_type);
   const [imageLoadError, setImageLoadError] = React.useState(null);
   const [isLoading, setIsLoading] = React.useState(false);
+  // item.editTime isn't a real DB column — it's only set on the in-memory object
+  // right after an edit, so it's lost the moment a screen re-fetches this
+  // attachment fresh from the database (e.g. navigating away and back). The
+  // file's own on-disk mtime is the only cache-busting signal that survives
+  // that, since it's read straight from the file itself every time — see the
+  // effect below.
+  const [localMtime, setLocalMtime] = React.useState(null);
   const pageKey = item?.id ?? index;
 
   if (!uri) {
@@ -115,8 +122,39 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
     );
   }
 
-  // Stable cache-bust key: changes only when the item is edited, never on re-render
-  const cacheKey = item?.editTime || item?.created_date || item?.id || item?.attachment_id || '0';
+  const isUriRemote = uri.startsWith('http');
+
+  // Read the real mtime for a local file so the cache key is accurate regardless
+  // of how this screen got its data. Falls back to editTime/created_date only for
+  // the brief moment before this resolves.
+  // Editing in place never changes `uri` itself (same ninepack path/filename by
+  // design — see feedback_ninepack_filename_stability), so on a screen instance
+  // that stays mounted across the edit (no navigation away/back, no app restart)
+  // an effect keyed on `uri` alone would never re-fire and localMtime would stay
+  // frozen at its pre-edit value forever. item.editTime changes on every edit
+  // even though uri doesn't, so include it here to force a re-stat.
+  React.useEffect(() => {
+    if (isUriRemote) { setLocalMtime(null); return; }
+    let cancelled = false;
+    const cleanPath = toRnfsPath(uri.startsWith('file://') ? uri.slice(7) : uri);
+    console.log('[TEMPDBG-IMGERR] stat start', { uri, cleanPath });
+    RNFS.stat(cleanPath).then(stat => {
+      if (cancelled) return;
+      const mtime = stat?.mtime instanceof Date ? stat.mtime.getTime() : stat?.mtime;
+      console.log('[TEMPDBG-IMGERR] stat success', { cleanPath, mtimeRaw: stat?.mtime, mtime });
+      setLocalMtime(mtime ?? null);
+    }).catch((e) => {
+      console.log('[TEMPDBG-IMGERR] stat failed', { cleanPath, error: e?.message });
+      if (!cancelled) setLocalMtime(null);
+    });
+    return () => { cancelled = true; };
+  }, [uri, isUriRemote, item?.editTime]);
+
+  // Stable cache-bust key: for a remote URL this only changes when the item is
+  // edited; for a local file the real mtime takes priority once known.
+  const cacheKey = (!isUriRemote && localMtime != null)
+    ? localMtime
+    : (item?.editTime || item?.created_date || item?.id || item?.attachment_id || '0');
   // buildCacheBustedUri pre-encodes literal spaces (so iOS/NSURLSession doesn't
   // double-encode SAS signatures → 403) and only appends the `?t=` cache-buster
   // to remote URIs — a `?query` on a file:// path makes iOS treat it as part of
@@ -172,9 +210,10 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
 
   const handleImageError = React.useCallback((err) => {
     const errorStr = err?.nativeEvent?.error?.toString() || '';
+    console.log('[TEMPDBG-IMGERR] load failed', { imageUri, isRemote, errorStr });
     setImageLoadError(errorStr);
     setIsLoading(false);
-  }, [item?.id, item?.original_file_path]);
+  }, [item?.id, item?.original_file_path, imageUri, isRemote]);
 
   if (imageLoadError && isImg) {
     const isRemoteUrl = item?.original_file_path?.startsWith('https://');

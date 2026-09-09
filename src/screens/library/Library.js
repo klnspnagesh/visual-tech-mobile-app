@@ -464,7 +464,10 @@ const overrideItemLayout = useCallback(
         .map(a => ({ ...a, work_order_id: MathTruncStringHandler(woId) }));
       const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
-      const newUpdatedAttachments = await originalWoDownLoadAttachments(attachments, woId);
+      // forceRefresh: this is an explicit "get me the latest" pull-to-refresh — an
+      // attachment edited elsewhere since we last cached it must actually be
+      // re-fetched here, not skipped because a (now stale) file already exists.
+      const newUpdatedAttachments = await originalWoDownLoadAttachments(attachments, woId, undefined, { forceRefresh: true });
       await insertAttachmentLinks(links);
       setWorkorderAttachments(newUpdatedAttachments);
     } catch (error) {

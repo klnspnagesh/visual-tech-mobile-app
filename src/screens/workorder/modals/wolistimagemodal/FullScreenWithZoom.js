@@ -32,12 +32,18 @@ const AnimatedFastImage = Animated.createAnimatedComponent(FastImage);
 
 const FullScreenWithZoom = ({ route, navigation }) => {
   const { uri: rawUri } = route.params;
-  // iOS <Image>/NSURLSession re-percent-encodes URLs containing a literal space,
-  // which double-encodes existing %XX sequences (e.g. %2C → %252C) and breaks the
-  // Azure SAS signature (403). Pre-encode literal spaces so iOS leaves the URL alone.
-  // Also encode a literal '#': it's the URI fragment separator, so a filename like
-  // "TARGET STORE #1437.jpg" truncates the path → blank image (iOS + Android).
-  const uri = (rawUri || '').replace(/ /g, '%20').replace(/#/g, '%23');
+  // The only caller (WoListImageScreen) already fully prepares this URI via
+  // buildCacheBustedUri: literal spaces and any '#' that's genuinely part of the
+  // filename are already percent-encoded, and for a local file:// path it appends
+  // its OWN single trailing '#<editTime>' fragment on top of that (so an
+  // already-mounted Image showing this exact photo actually reloads after an
+  // edit instead of assuming "same URI, nothing changed" — see
+  // buildCacheBustedUri for why). Blindly re-escaping '#' here would turn that
+  // intentional fragment into a literal filename character the file loader can't
+  // find → blank screen (this broke exactly that way once already). Pass it
+  // through as-is; re-encoding spaces is still a harmless no-op since they're
+  // already encoded.
+  const uri = (rawUri || '').replace(/ /g, '%20');
   const isRemote = uri.startsWith('http');
   const { width, height } = useWindowDimensions();
 

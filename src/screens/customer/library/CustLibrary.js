@@ -215,6 +215,34 @@ const CustLibrary = ({ route, navigation }) => {
     };
   }, []);
 
+  // Immediately reflect a local photo edit (editTime, updated path) without waiting
+  // for the next attachmentTableUpdate-driven DB refetch — same mechanism Library.js
+  // uses for its own local state. updateAttachmentImage emits this event (a
+  // DIFFERENT name from 'EventListener for Customer Library add' above, which is
+  // never fired by an edit), with editTime set so buildEditedImageSource (inside
+  // AttachmentListGridView, via AttachmentRenderItem) can cache-bust past Android's
+  // stale native image cache for this unchanged ninepack path/filename.
+  useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'EventListener for Library add',
+      updated => {
+        if (!updated) return;
+        const updatedId = updated?.attachment_id ?? updated?.id;
+        if (updatedId == null) return;
+        setGalleryAttachments(prev => {
+          const idx = prev.findIndex(a => normalizeId(a?.id) === normalizeId(updatedId));
+          if (idx < 0) return prev;
+          const next = [...prev];
+          next[idx] = { ...next[idx], ...updated };
+          return next;
+        });
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, []);
+
   useEffect(() => {
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
     setSocketUpdate(fetchFlag, workOrderData);

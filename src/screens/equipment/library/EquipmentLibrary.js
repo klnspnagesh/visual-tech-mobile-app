@@ -254,6 +254,31 @@ const EquipmentLibrary = ({ route, navigation }) => {
     getWoEquipmentAttachments();
   }, [syncTrigger]);
 
+  // Immediately reflect a local photo edit (editTime, updated path) without waiting
+  // for the next syncTrigger-driven DB refetch — same mechanism Library.js uses.
+  // useEquipmentAttachmentStore's galleryAttachments is persistent across this
+  // screen's remounts, so patching editTime in here (rather than only a one-shot
+  // local state update) lets buildEditedImageSource (in AttachmentListGridView, via
+  // AttachmentRenderItem) keep cache-busting past Android's stale native image
+  // cache even after navigating away and back.
+  React.useEffect(() => {
+    const listener = EventRegister.addEventListener(
+      'EventListener for Library add',
+      updated => {
+        if (!updated) return;
+        const updatedId = updated?.attachment_id ?? updated?.id;
+        if (updatedId == null) return;
+        const current = useEquipmentAttachmentStore.getState().galleryAttachments;
+        const idx = current.findIndex(a => String(a?.attachment_id ?? a?.id) === String(updatedId));
+        if (idx < 0) return;
+        const next = [...current];
+        next[idx] = { ...next[idx], ...updated };
+        setGalleryAttachments(next);
+      },
+    );
+    return () => EventRegister.removeEventListener(listener);
+  }, []);
+
   const mediaAttachments = useMemo(() => {
     return filterAttachmentsByType(galleryAttachments, "media");
   }, [galleryAttachments]);

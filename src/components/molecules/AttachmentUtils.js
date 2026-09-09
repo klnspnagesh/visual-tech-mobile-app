@@ -282,23 +282,42 @@ export const buildCacheBustedUri = (uri, cacheKey) => {
     if (!cacheKey) return safe;
     return `${safe}${safe.includes('?') ? '&' : '?'}t=${cacheKey}`;
   }
-  // Local file:// path — encode spaces AND '#'. A literal '#' truncates the path
-  // at the fragment separator on iOS/Android → ENOENT / blank image. No `?t=`
-  // cache-buster on file:// (a query on a file path blanks the image on iOS).
-  return encodeLocalUriChars(remapped);
+  // Local file:// path — encode spaces AND '#' from the REAL path first (a literal
+  // '#' inside the actual filename truncates the path early → ENOENT / blank image).
+  const encoded = encodeLocalUriChars(remapped);
+  if (!cacheKey) return encoded;
+  // ninepack now caches an edited attachment's file back into the exact SAME path
+  // (the filename must never change — see [[feedback_ninepack_filename_stability]]),
+  // so an already-mounted <Image> showing this exact photo when the edit lands has
+  // no signal to reload. A '#fragment' does NOT fix this — confirmed on-device that
+  // Android's native image cache (Fresco) still serves the pre-edit bitmap even after
+  // a full app restart, because a fragment is defined by the URL spec as not part of
+  // the resource identity, so Fresco's cache key ignores it. A '?query', unlike a
+  // fragment, IS treated as identifying a different resource by Fresco (and is the
+  // standard fix for this exact "local file cache never invalidates" issue) — but
+  // this codebase has a separately-confirmed iOS bug where a '?query' on a file://
+  // URI blanks the image (NSURLSession). So: query-bust on Android only, where it's
+  // verified to work; leave iOS exactly as before (no bust) until that's verified
+  // on a real device too.
+  if (Platform.OS === 'android') {
+    return `${encoded}${encoded.includes('?') ? '&' : '?'}v=${cacheKey}`;
+  }
+  return encoded;
 };
 
 // Build an <Image> source for a (possibly edited) attachment. For edited remote
 // images we bust the cache via the URI key + `cache: 'reload'`; for edited local
-// files we return the plain source — setting `cache`/`?query` on a file:// URI
-// blanks the image on iOS (see buildCacheBustedUri).
+// files buildCacheBustedUri appends a harmless '#' fragment instead (no `cache`/
+// `?query` control — those blank a file:// image on iOS) — needed now that an
+// edited attachment's ninepack file gets overwritten in place rather than
+// downloaded to a fresh path (see buildCacheBustedUri).
 export const buildEditedImageSource = (imageSource, editTime) => {
   if (!editTime || !imageSource?.uri) return imageSource;
   const { uri } = imageSource;
   if (uri.startsWith('http://') || uri.startsWith('https://')) {
     return { ...imageSource, uri: buildCacheBustedUri(uri, editTime), cache: 'reload' };
   }
-  return imageSource;
+  return { ...imageSource, uri: buildCacheBustedUri(uri, editTime) };
 };
 
 export const resolveImageSource = (
