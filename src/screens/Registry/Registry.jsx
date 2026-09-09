@@ -175,12 +175,24 @@ const prepopulateCart = (apiData) => {
   };
 
   const handleCartResponse = (response) => {
-   if(response?.length > 0) {
-        setProductData(response);
-        prepopulateCart(response)
+   // if(response?.length > 0) {
+   //      setProductData(response);
+   //      prepopulateCart(response)
+   //    } else {
+   //      setProductData([]);
+   //      RegistryHandleBulkDataCartCounter({type:"RESET_CART"})
+   //      handleBulkDataCartCounter({ type: 'RESET_CART' });
+   //    }
+   const cartItems = (response || []).filter(item => {
+     const isSerialTracked = partsCostMethod.includes(String(item?.cost_method ?? ''));
+     return isSerialTracked || (item?.line_item_count || 0) > 0;
+   });
+   if(cartItems.length > 0) {
+        setProductData(cartItems);
+        prepopulateCart(cartItems)
       } else {
         setProductData([]);
-        RegistryHandleBulkDataCartCounter({type:"RESET_CART"})
+        RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:{}})
         handleBulkDataCartCounter({ type: 'RESET_CART' });
       }
   }
