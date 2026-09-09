@@ -654,6 +654,8 @@ export const createworkorderUI_keys = {
   Reason_Placeholder: 'Please enter a Reason.',
   Work_Comment_Placeholder:'Please enter Work Comment',
   Bill_Comment_Placeholder:'Please enter Bill Comment',
+  Email: 'Email',
+  Email_Placeholder: 'Please enter Email.',
   Technician_Placeholder: 'Please select Technician.',
   Time_Placeholder: 'Please select Time.',
   Work_Order: 'Work Order',
@@ -1175,6 +1177,7 @@ export const ORIGINALWOMASTERFIELDS = {
   CUSTOMERCITY:'city',
   CUSTOMERZIPCODE:'zip_code',
   CONTACT:'contact_id',
+  EMAIL:'email_id',
   //billcomment
 };
 
