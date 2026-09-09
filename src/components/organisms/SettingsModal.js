@@ -618,7 +618,7 @@ handleIsFromPinManager(true)
                 testID={settings_modal_test_ids.settings_modal_sync_offline}
                 accessible={true}
                 accessibilityLabel={settings_modal_test_ids.settings_modal_sync_offline}
-                style={styles.syncBtn(transData.length > 0 ? '#ffcccb' : '#ffffff')}
+                style={styles.syncBtn(transData.length > 0 ? '#ffcccb' : '#ffffff', 1.2)}
                 onPress={() => {
                   handleSyncOfflineTransactionsButtonClick();
                   handleSyncInProgress();
@@ -626,13 +626,15 @@ handleIsFromPinManager(true)
               >
                 <CustomText
                   txtStyle={styles.innerTextView(fontSize)}
+                  numberOfLines={1}
                   text="Sync Offline"
                 />
               </Pressable>
             ) : (
-              <Pressable disabled style={styles.syncBtn('#ffffff')}>
+              <Pressable disabled style={styles.syncBtn('#ffffff', 1.2)}>
                 <CustomText
                   txtStyle={styles.innerTextView(fontSize)}
+                  numberOfLines={1}
                   text="Sync in Progression"
                 />
                 <ActivityIndicator size="small" style={{marginLeft: 6}} />
@@ -642,11 +644,12 @@ handleIsFromPinManager(true)
               testID={settings_modal_test_ids.settings_modal_sync_third_party}
               accessible={true}
               accessibilityLabel={settings_modal_test_ids.settings_modal_sync_third_party}
-              style={styles.syncBtn('#ffffff')}
+              style={styles.syncBtn('#ffffff', 0.8)}
               onPress={handleSyncToThirdParty}
             >
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
+                numberOfLines={1}
                 text="Sync 3rd Party"
               />
             </Pressable>
@@ -892,8 +895,8 @@ const styles = StyleSheet.create({
     gap: moderateScale(6),
     marginTop: moderateScale(4),
   },
-  syncBtn: bgColor => ({
-    flex: 1,
+  syncBtn: (bgColor, flexValue = 1) => ({
+    flex: flexValue,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

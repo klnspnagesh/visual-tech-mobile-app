@@ -27,6 +27,7 @@ import { HandleModeChange } from '../utils/OrientationChange';
 import { Varaitions } from '../utils/constants';
 import { Dimensions } from 'react-native';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
+import DynamicButton from './DynamicButton';
 
 const { width, height: screenHeight } = Dimensions.get('screen');
 const IS_TABLET = Math.min(width, screenHeight) >= 768; // iPads & Android tablets
@@ -348,11 +349,11 @@ const MultiSelectDropDown = forwardRef(
 
             {!hideActions && (
               <View style={styles.bottomFixedContainer}>
-                <Pressable
+                <DynamicButton
                   testID={reusable_component_test_ids.multi_select_dropdown_cancel(dropDownLabel)}
-                  accessible={true}
-                  accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_cancel(dropDownLabel)}
-                  style={[styles.bottomButton]}
+                  title={Strings.CANCEL}
+                  Icon={CloseMainIcon}
+                  btnSizeValue={iconSizeValue}
                   onPress={() => {
                     setSelectedItems(savedSelectedItems);
                     setTextInput(
@@ -364,18 +365,13 @@ const MultiSelectDropDown = forwardRef(
                     onDropDownActive(null);
                     Keyboard.dismiss();
                   }}
-                >
-                  <View style={styles.iconStyle}>
-                    <Text style={styles.bottomButtonText}>Cancel</Text>
-                    <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
-                  </View>
-                </Pressable>
+                />
 
-                <Pressable
+                <DynamicButton
                   testID={reusable_component_test_ids.multi_select_dropdown_save(dropDownLabel)}
-                  accessible={true}
-                  accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_save(dropDownLabel)}
-                  style={[styles.bottomButton]}
+                  title={Strings.SAVE}
+                  Icon={SaveIcon}
+                  btnSizeValue={iconSizeValue}
                   onPress={() => {
                     setSavedSelectedItems(selectedItems);
                     setTextInput(selectedItems.map(i => i[dropdownNameLabel]).join(', '));
@@ -385,12 +381,7 @@ const MultiSelectDropDown = forwardRef(
                     onDropDownActive(null);
                     Keyboard.dismiss();
                   }}
-                >
-                  <View style={styles.iconStyle}>
-                    <Text style={styles.bottomButtonText}>Save</Text>
-                    <SaveIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
-                  </View>
-                </Pressable>
+                />
               </View>
             )}
           </View>
@@ -408,8 +399,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
   }),
   labelDrpDown:{ color: 'black', fontFamily: FontsFamily.SOFIAPRO },
-  iconStyle: { flexDirection: 'row' },
-  saveClose: { marginLeft: 4 },
   dropdownLabelStyle: (fontSize) => ({
     fontFamily: FontsFamily.SOFIAPRO,
     letterSpacing: 0.5,
@@ -470,22 +459,6 @@ dropdownWrapper:
       position: 'relative',
     };
   },
-  bottomButton: {
-    flex: 1,
-    marginHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderBottomWidth: 3,
-    borderColor: Colors.gray4
-  },
-
-  bottomButtonText: {
-    color: 'black',
-    fontWeight: '600',
-    fontSize: 15,
-  },
   dropdownList: {
     flexGrow: 1,
   },
@@ -507,6 +480,7 @@ dropdownWrapper:
     backgroundColor: 'white',
     paddingVertical: 10,
     alignItems: 'center',
+    gap: 12,
     zIndex: 10,
   },
 DescriptionText:{color:Colors.INGRAY, fontSize: 11},
