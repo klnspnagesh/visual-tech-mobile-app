@@ -1737,8 +1737,10 @@ const dropdownErrorModalScroll = (fieldRef) => {
             : '',
           equipment_type: equipType?.equipment_code && !existedEquipType
             ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`
-            : ''
-
+            : '',
+          manufacturer: equipType?.equipment_code && !existedEquipType
+            ? `Manufacturer "${item?.manufacturer_code}" does not match the selected Equipment Type.`
+            : '',
         }));
 
         updateEquipmentType(modalsResponse, newEquipTypeArr, equipmentType)
@@ -1806,7 +1808,10 @@ const dropdownErrorModalScroll = (fieldRef) => {
             : '',
           manufacturer: manufactureID?.manufacturer_code && !existedManufacturerType
             ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`
-            : ''
+            : '',
+          equipment_type: manufactureID?.manufacturer_code && !existedManufacturerType
+            ? `Equipment Type "${item?.equipment_code}" does not match the selected Manufacturer.`
+            : '',
         }));
 
         updateManufacturerId(modalsResponse, newManfArr, manfCode)
@@ -1868,6 +1873,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
           equipment_type: equipType?.equipment_code
             ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`
             : '',
+          manufacturer: equipType?.equipment_code
+            ? `Manufacturer "${item?.manufacturer_code}" does not match the selected Equipment Type.`
+            : '',
         }));
       } else {
         setManfactureID(manufactureID || {});
@@ -1883,6 +1891,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
             : '',
           manufacturer: manufactureID?.manufacturer_code
             ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`
+            : '',
+          equipment_type: manufactureID?.manufacturer_code
+            ? `Equipment Type "${item?.equipment_code}" does not match the selected Manufacturer.`
             : '',
         }));
       }
@@ -2011,7 +2022,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
         manufacturer: manfMismatch
           ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Model Number.`
           : '',
-        model: '',
+        model: (manfMismatch || eqipTypeMismatch)
+          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && 'Equipment Type'].filter(Boolean).join(' and ')}.`
+          : '',
       }));
     } else {
       setEquipTypeArr([]);
@@ -2030,7 +2043,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
         manufacturer: manfMismatch
           ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Model Number.`
           : '',
-        model: '',
+        model: (manfMismatch || eqipTypeMismatch)
+          ? `Model Number "${item?.model}" does not match the selected ${[manfMismatch && 'Manufacturer', eqipTypeMismatch && 'Equipment Type'].filter(Boolean).join(' and ')}.`
+          : '',
       }));
     }
   }
