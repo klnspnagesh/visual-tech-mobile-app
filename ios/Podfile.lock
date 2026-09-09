@@ -1872,14 +1872,15 @@ PODS:
     - React-RCTFBReactNativeSpec
     - ReactCommon/turbomodule/core
     - SocketRocket
-  - react-native-background-downloader (4.5.5):
+  - react-native-background-downloader (4.6.2):
     - boost
     - DoubleConversion
     - fast_float (= 8.0.0)
     - fmt
     - glog
     - hermes-engine
-    - MMKV (>= 1.2.0)
+    - "MMKV (!= 2.4.1, >= 1.2.0)"
+    - "MMKVCore (!= 2.4.1)"
     - RCT-Folly
     - RCT-Folly/Fabric
     - RCTRequired
@@ -4016,7 +4017,7 @@ SPEC CHECKSUMS:
   React-logger: 01db4a8607e72545ea3136912b7e50b7cb5937b6
   React-Mapbuffer: 2de9233f37ebcc6ffaa929556c543c3383ce3faf
   React-microtasksnativemodule: 05a7506ff934b7170daa9250ef883859d6f0f67c
-  react-native-background-downloader: ba070271b206922bfddcc924e06a62f8dd3830d2
+  react-native-background-downloader: e486a2a63f59018c0bd7de67b8874a6150fbb2fc
   react-native-blob-util: 99a831ae7374e8d9ce818e0c9eb8d49d2e98722c
   react-native-cameraroll: cceb09c488fc555f843546d84b34d763facd3740
   react-native-compdfkit-pdf: 50af4ed1c62d210b3d8f27154643e32fd1b04066

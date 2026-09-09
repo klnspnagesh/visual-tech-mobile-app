@@ -35,14 +35,18 @@ try {
   if (typeof RNBackgroundDownloader.setConfig === 'function') {
     try {
       RNBackgroundDownloader.setConfig({
-        enableLogging: true,
+        isLogsEnabled: true,
         maxConcurrentDownloads: 5,
         allowedInMetered: true,
         allowedInRoaming: true,
-        // Hide notification when downloads complete
-        notificationTitle: '',
-        notificationDescription: '',
-        showNotification: false,
+        // Zero download notifications is a hard product requirement. These three
+        // keys are what 4.6.2 actually reads (the pre-4.6 `showNotification` /
+        // `notificationTitle` keys are ignored), and the native patch in
+        // patches/@kesha-antonov+react-native-background-downloader+4.6.2.patch
+        // keys its remaining guards off them. Do not flip these on.
+        showNotificationsEnabled: false,
+        showCompletionNotification: false,
+        showCancelAction: false,
       });
     } catch (err) {
       // setConfig error
