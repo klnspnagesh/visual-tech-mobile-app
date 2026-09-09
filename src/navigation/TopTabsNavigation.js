@@ -346,7 +346,7 @@ const renderScene = useCallback(
           content = <LibraryComponent params={params} navigation={navigation} />;
           break;
         case 'registry':
-          content = <Registry route={{ params }} navigation={navigation} />;
+          content = <Registry route={{ params }} navigation={navigation} isReadOnly={laburStatusHalt} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         default:
           return null;

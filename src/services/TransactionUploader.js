@@ -40,6 +40,7 @@ export const uploadTransactions = async (
     while (true) {
       let transaction = await getTransactions(failedTransactionIds);
       transaction = transaction[0] ? transaction[0] : null;
+      // console.log(transaction,`process 1 ${transaction.transaction_id}`)
       if (!transaction) {
         break;
       }
@@ -65,7 +66,7 @@ export const uploadTransactions = async (
 
         // console.log(transType,
         //   clientUuid,
-        //   fetchOptions,'process 2')
+        //   fetchOptions,`process 2 ${transaction.transaction_id}`)
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
@@ -82,7 +83,7 @@ export const uploadTransactions = async (
           );
         }
         const result = await response.json();
-        // console.log(result, 'result>>>>>>', transType);
+        // console.log(result, `process 3 ${transaction.transaction_id}`);
         try{
 
         const baseData = result?.data ?? result ?? null;
@@ -108,7 +109,7 @@ export const uploadTransactions = async (
           transaction?.transaction_data,
           transaction?.request_uri,
         );
-        console.log('process 3')
+        // console.log(`process 4 ${transaction.transaction_id}`)
       }catch(err){
         // console.log(err,'transactionUploader_console')
       }

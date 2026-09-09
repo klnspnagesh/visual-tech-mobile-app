@@ -60,6 +60,9 @@ import { scale } from '../../utils/Responsive';
 import AddIcon from '../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
+import ViewToggle from '../../components/molecules/ViewToggle';
+import EquipmentTableView from '../../components/molecules/EquipmentTableView';
+import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
@@ -69,6 +72,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const canCreateEquipmentTag = getRolePermission('equipment.list.tags.create');
   const canDeleteEquipmentTag = getRolePermission('equipment.list.tags.delete');
   const canDeleteEquipmentRecord = getRolePermission('equipment.list.delete');
+  const canViewEquipmentDetails = getRolePermission('equipment.details.view');
+  const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachments);
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -108,6 +113,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {cusEquipmentPosition, setCustomerEquipmentPosition} =
     useWorkflowContext();
   const [custNameFromdb, setcustNameFromdb] = useState('');
+  const [viewMode, setViewMode] = useState('list');
  const isConnected = useIsConnected();
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -377,6 +383,57 @@ const closeSyncErrorModal = () => {
   }
 };
 
+  const handleEquipmentRowPress = useCallback(
+    item => {
+      if (!canViewEquipmentDetails) return;
+      clearAttachments();
+      const newBuildRoute = route?.params?.params?.route
+        ? route?.params?.params?.route
+        : route?.params;
+      const mBoardProps = {
+        sono: WoData?.WorkOrderDetails?.id,
+        interfacenumber: WoData?.WorkOrderDetails?.interfacenumber,
+        custNo: WoData?.WorkOrderDetails?.Customer?.id,
+        customerName: WoData?.WorkOrderDetails?.Customer?.name,
+        customerDesc: WoData?.WorkOrderDetails?.description,
+        WoData: WoData,
+      };
+      SubNavigation({
+        to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+        navigation,
+        params: {
+          equipmentName: item?.equipment_type,
+          equipmentId: item?.equipment_id,
+          id: uId,
+          route: newBuildRoute,
+          equipObj: item,
+          editable: false,
+          pageName:
+            route?.params?.pageName === 'equipment'
+              ? route?.params?.pageName
+              : pageName || route?.pageName,
+          from_screen: route?.params?.from_screen,
+          sono: woId || route?.params?.sono,
+          mBoardProps,
+          custName: route?.params?.custName
+            ? route?.params?.custName
+            : route?.params?.customerName,
+          custNo: route?.params?.custNo
+            ? route?.params?.custNo
+            : route?.params?.custItem,
+          interfacenumber: route?.params?.interfacenumber
+            ? route?.params?.interfacenumber
+            : route?.params?.route?.params?.interfacenumber
+              ? route?.params?.route?.params?.interfacenumber
+              : route?.params?.interface_number
+                ? route?.params?.interface_number
+                : null,
+          screen: Strings.EQUIPMENT_INFO,
+        },
+      });
+    },
+    [canViewEquipmentDetails, clearAttachments, route, navigation, uId, woId, pageName, WoData],
+  );
 
   return (
     <View style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
@@ -463,27 +520,37 @@ const closeSyncErrorModal = () => {
       )}
 
       {canViewEquipmentList && woListforFilter?.length > 0 && (
-        <View style={{width: '100%',marginTop:8}}>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={search}
-            width={'98%'}
-            height={SearchDimensions.HEIGHT}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            elevation={5}
-            backgroundColor={Colors.white}
-            inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
-              height: 42,
-              marginTop: 2,
-            }}
-            borderBottomWidth={4}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
+        <View style={styles.toolsRow}>
+          <View style={styles.searchWrapper}>
+            <Search
+              onChangeText={text => searchFilterFunction(text)}
+              placeholder={Strings.SEARCH}
+              value={search}
+              width={'98%'}
+              height={SearchDimensions.HEIGHT}
+              borderWidth={1}
+              borderColor={Colors.gray4}
+              elevation={5}
+              backgroundColor={Colors.white}
+              inputStyle={{
+                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                fontSize: 15,
+                height: 42,
+                marginTop: 2,
+              }}
+              borderBottomWidth={4}
+              borderBottomColor={Colors.shadowColor}
+              isIconVisible={true}
 
+            />
+          </View>
+          <ViewToggle
+            viewMode={viewMode}
+            onChangeMode={setViewMode}
+            listTestID={equipment_test_ids.equipment_list_view_toggle_list}
+            gridTestID={equipment_test_ids.equipment_list_view_toggle_grid}
+            toggleBtnStyle={styles.viewToggleBtn}
+            iconSize={20}
           />
         </View>
       )}
@@ -499,7 +566,30 @@ const closeSyncErrorModal = () => {
           <WorkOrderSkeleton />
         ) : !canViewEquipmentList ? null : (
           <View style={EquipmentStyles.mainElseView}>
-            {dynamicHeader ? (
+            {viewMode === 'grid' ? (
+              <EquipmentTableView
+                data={workOrderList}
+                fontSize={fontSize}
+                iconSize={iconSize}
+                onPress={handleEquipmentRowPress}
+                emptyText={Strings.NOEQUIPMENTS}
+                getTestId={item => equipment_test_ids.equipment_list_table_row(item?.equipment_id)}
+                navigation={navigation}
+                route={route}
+                woId={woId}
+                pageName={pageName || route?.params?.pageName}
+                mBoardProps={{
+                  sono: WoData?.WorkOrderDetails?.id,
+                  interfacenumber: WoData?.WorkOrderDetails?.interfacenumber,
+                  custNo: WoData?.WorkOrderDetails?.Customer?.id,
+                  customerName: WoData?.WorkOrderDetails?.Customer?.name,
+                  customerDesc: WoData?.WorkOrderDetails?.description,
+                  WoData: WoData,
+                }}
+                canCreateTag={canCreateEquipmentTag}
+                canDeleteTag={canDeleteEquipmentTag}
+              />
+            ) : dynamicHeader ? (
               <View>
                 {workOrderList?.length > 0 ? (
                   <ScrollView
@@ -711,5 +801,19 @@ const styles = StyleSheet.create({
      justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal:scale(4),
+  },
+  toolsRow: {
+    width: '100%',
+    marginTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: scale(6),
+  },
+  searchWrapper: {
+    flex: 1,
+  },
+  viewToggleBtn: {
+    width: 40,
+    height: 36,
   },
 });
