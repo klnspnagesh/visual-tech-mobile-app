@@ -231,9 +231,17 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           // content actually changed instead of trusting its already-cached bitmap.
           editTime: data[0]?.operation === 'UPDATE' ? String(Date.now()) : attachment?.editTime,
         };
-        // Only add work-order-related attachments to the work order store
-        // Equipment/customer attachments should NOT be in the work order store
-        if (attachment?.reference_type === notesTagsTypes.work_order || attachment?.reference_type === notesTagsTypes.work_order_step) {
+        // attachmentsById is a generic id-keyed cache, not actually work-order-scoped —
+        // getAttachmentsForWorkOrder/getAttachmentsForCustomer each filter it by their
+        // own reference_type on read. Customer attachments need to land here too: unlike
+        // work orders (Library.js) and equipment (its own triggerSync+refetch),
+        // CustLibrary.js has no other way to learn a remote-device edit's editTime — its
+        // own attachmentTableUpdate-driven refetch is a plain DB read with no such column.
+        if (
+          attachment?.reference_type === notesTagsTypes.work_order ||
+          attachment?.reference_type === notesTagsTypes.work_order_step ||
+          attachment?.reference_type === notesTagsTypes.customer
+        ) {
           useWorkOrderListStore.getState().upsertAttachment(storeUpdateData);
         }
         // An UPDATE means this attachment was edited on another device — its cached
@@ -279,6 +287,25 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
                   created_date: attachment.created_date,
                 };
                 updateStep(attachment.reference_id, { attachment_list: [...currentAttachments, attachmentForStep] });
+              } else if (data[0]?.operation === 'UPDATE') {
+                // An edit on another device updates this EXISTING step attachment in place
+                // (same path/filename — see feedback_ninepack_filename_stability), but this
+                // branch previously did nothing for an already-known id, silently dropping
+                // the new thumbnail/original path AND editTime. Patch it in so
+                // buildEditedImageSource (WorkFlowAttachments.js) can bust Android's stale
+                // native image cache once the file itself re-downloads.
+                const updatedAttachments = currentAttachments.map(att => {
+                  const attIdKey = normalizeId(att.id ?? att.attachment_id);
+                  if (attIdKey !== incomingIdKey) return att;
+                  return {
+                    ...att,
+                    path_url: attachment.path_url,
+                    thumbnail_url: attachment.thumbnail_url,
+                    original_path_url: originalUrl,
+                    editTime: storeUpdateData.editTime,
+                  };
+                });
+                updateStep(attachment.reference_id, { attachment_list: updatedAttachments });
               }
             } else {
               // Step not loaded — RenderWorkFlowAttachments will fetch from DB when step renders

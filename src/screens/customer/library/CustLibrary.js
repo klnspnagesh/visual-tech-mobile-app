@@ -18,7 +18,8 @@ import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isDoc, isPdf, isText } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { filterAttachmentsByType, normalizeId } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, mergeAttachmentsById, normalizeId } from '../../../components/molecules/AttachmentUtils';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
 import DocFilled from '../../../assets/Images/docImg.png';
@@ -153,10 +154,19 @@ const CustLibrary = ({ route, navigation }) => {
           attachment_type: a.file_type,
           workorder_id: a.work_order_id,
         }));
+      // DB has no editTime column, so a local or remote-synced edit's cache-bust key
+      // would otherwise be lost on every refetch. useWorkOrderListStore.attachmentsById
+      // (a generic id-keyed cache, not actually work-order-scoped) gets upserted with
+      // editTime by updateAttachmentImage (local edit) and SocketChanges.js (remote
+      // edit) for customer-referenced attachments too — merge it on top here exactly
+      // like Library.js does for work orders, so buildEditedImageSource can bust
+      // Android's stale native image cache for an edited customer attachment.
+      const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForCustomer(route?.params?.custItem);
+      const merged = mergeAttachmentsById(custAttachments, storeAttachments);
       // A newer call has since started — this result is stale, discard it rather
       // than let it overwrite the newer (more correct) state.
       if (seq !== custFetchSeqRef.current) return;
-      setGalleryAttachments(custAttachments);
+      setGalleryAttachments(merged);
     } catch (_error) {
       if (seq !== custFetchSeqRef.current) return;
       setGalleryAttachments([]);
@@ -170,6 +180,13 @@ const CustLibrary = ({ route, navigation }) => {
     route?.params?.wonum,
     ContextData.attachmentTableUpdate,
   ]);
+
+  // Re-derive when the store changes (local edit completion or a remote-device edit
+  // arriving via socket) — same pattern as Library.js's attachmentsById subscription.
+  const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
+  useEffect(() => {
+    getCustomerAttachments();
+  }, [attachmentsById, getCustomerAttachments]);
 
   useEffect(() => {
     const showInst = EventRegister.addEventListener(
@@ -207,34 +224,6 @@ const CustLibrary = ({ route, navigation }) => {
             }
           }
           return [...prevState, newStatus];
-        });
-      },
-    );
-    return () => {
-      EventRegister.removeEventListener(showInst);
-    };
-  }, []);
-
-  // Immediately reflect a local photo edit (editTime, updated path) without waiting
-  // for the next attachmentTableUpdate-driven DB refetch — same mechanism Library.js
-  // uses for its own local state. updateAttachmentImage emits this event (a
-  // DIFFERENT name from 'EventListener for Customer Library add' above, which is
-  // never fired by an edit), with editTime set so buildEditedImageSource (inside
-  // AttachmentListGridView, via AttachmentRenderItem) can cache-bust past Android's
-  // stale native image cache for this unchanged ninepack path/filename.
-  useEffect(() => {
-    const showInst = EventRegister.addEventListener(
-      'EventListener for Library add',
-      updated => {
-        if (!updated) return;
-        const updatedId = updated?.attachment_id ?? updated?.id;
-        if (updatedId == null) return;
-        setGalleryAttachments(prev => {
-          const idx = prev.findIndex(a => normalizeId(a?.id) === normalizeId(updatedId));
-          if (idx < 0) return prev;
-          const next = [...prev];
-          next[idx] = { ...next[idx], ...updated };
-          return next;
         });
       },
     );
