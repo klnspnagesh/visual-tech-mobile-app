@@ -343,6 +343,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
                 reference_type: EqImageInpObj.reference_type,
                 work_order_id:  EqImageInpObj.work_order_id,
                 uuid_uuid:      EqImageInpObj.uuid_uuid,
+                is_dataplate: "1",
               },
             );
           }
