@@ -420,7 +420,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
 
       await UpdateNotesForStepsInOffline();
-      await UpdateStepCompleteForStepsInOffline();  
+      // await UpdateStepCompleteForStepsInOffline();  
       await UpdateWorkorderWorkflowCompleteInOffline(clientId, data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id);
       const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
       getWoStatsBasedOnId(MathTruncStringHandler(data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_id), { workflow: true });
@@ -2124,10 +2124,6 @@ const UpdateWork_Order_WorkflowDependency = async (client_id, workflowData) => {
         client_id,
         data?.WoWorkflow?.work_order_workflow_id,
       );
-      const stepCompleteData = await getUnsyncStepComplete(
-        client_id,
-        data?.WoWorkflow?.work_order_workflow_id,
-      );
       const TagData = await getUnsyncTagData(
         client_id,
         data?.WoWorkflow?.work_order_workflow_id,
@@ -2277,127 +2273,77 @@ const UpdateTransactionDataFunFor_Work_Flow_Step_Attachment = (
 };
 
 const UpdateWorkFlowAfterServerDataSync = async workflowData => {
-  // Sequentially fetch unsynced data for each workflowData entry
-  const results = [];
-  for (const data of workflowData) {
-    const unsyncedData = await getWorkFlowUnsyncData(
-      data?.WoWorkflow?.workflow_id,
-    );
-    results.push(unsyncedData);
-  }
 
-  const FlatData = results.flat(3); // Flatten the results array
-
-  // Create a map to eliminate duplicates based on uuid_id and update with workflow data
   const uuidMap = new Map();
 
-  FlatData.forEach((item, index) => {
-    const uuidKey = String(item.uuid_id); // Ensure uuid_id is treated as a string
+  for (const workflow of workflowData) {
+    const unsyncedData = await getWorkFlowUnsyncData(
+      workflow?.WoWorkflow?.workflow_id,
+    );
 
-    // Only add if not already in the map
-    if (!uuidMap.has(uuidKey)) {
-      uuidMap.set(uuidKey, {...item});
-    }
+    for (const item of unsyncedData) {
+      const uuidKey = String(item.uuid_id);
+      if (uuidMap.has(uuidKey)) continue;
 
-    // Ensure that each workflow_id gets the right work_order_workflow_id from workflowData
-    const workflow = workflowData[index]; // Use the same index to match workflowData and FlatData
-
-    if (workflow) {
-      const currentItem = uuidMap.get(uuidKey);
-
-      // Update currentItem with the work_order_workflow_id and other necessary fields
-      currentItem.work_order_workflow_id =
-        workflow?.WoWorkflow?.work_order_workflow_id;
-      currentItem.workflow_id = workflow?.WoWorkflow?.workflow_id; // Update workflow_id too
-
-      // If you need other fields, you can add them here:
-      currentItem.created_by = workflow?.WoWorkflow?.created_by;
-      currentItem.created_date = workflow?.WoWorkflow?.created_date;
-      currentItem.equipment_id = workflow?.WoWorkflow?.equipment_id;
-      currentItem.exchangeId = true;
-      currentItem.label_workflow = workflow?.WoWorkflow?.label_workflow;
-      currentItem.modified_by = workflow?.WoWorkflow?.modified_by;
-      currentItem.modified_date = workflow?.WoWorkflow?.modified_date;
-      currentItem.note = workflow?.WoWorkflow?.note;
-      currentItem.sponsor_id = workflow?.WoWorkflow?.sponsor_id;
-      currentItem.work_order_id = workflow?.WoWorkflow?.work_order_id;
-      uuidMap.set(uuidKey, currentItem);
-    } else {
-    }
-  });
-
-  // Remove items with exchangeId = 0
-  for (const [key, value] of uuidMap.entries()) {
-    if (value.exchangeId === 0) {
-      uuidMap.delete(key);
+      uuidMap.set(uuidKey, {
+        ...item,
+        work_order_workflow_id: workflow?.WoWorkflow?.work_order_workflow_id,
+        workflow_id: workflow?.WoWorkflow?.workflow_id,
+        created_by: workflow?.WoWorkflow?.created_by,
+        created_date: workflow?.WoWorkflow?.created_date,
+        equipment_id: workflow?.WoWorkflow?.equipment_id,
+        exchangeId: true,
+        label_workflow: workflow?.WoWorkflow?.label_workflow,
+        modified_by: workflow?.WoWorkflow?.modified_by,
+        modified_date: workflow?.WoWorkflow?.modified_date,
+        note: workflow?.WoWorkflow?.note,
+        sponsor_id: workflow?.WoWorkflow?.sponsor_id,
+        work_order_id: workflow?.WoWorkflow?.work_order_id,
+      });
     }
   }
 
-  const uniqueResults = Array.from(uuidMap.values());
-
-  await UpdateWorkFlowFunction(uniqueResults);
+  await UpdateWorkFlowFunction(Array.from(uuidMap.values()));
 };
 
 const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
-  // Fetch unsynced data for all workflow steps in parallel
-  const results = await Promise.all(
-    workflowData.map(async data => {
-      return Promise.all(
-        (data?.Steps || []).map(async stepData => {
-          return await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id);
-        }),
-      );
-    }),
-  );
-
-  // Flatten the results array to avoid nested arrays
-  const flattenedResults = results.flat(3);
-
-  // Create a Set to track unique work_order_workflow_step_id values
   const uniqueIds = new Set();
+  const updates = [];
 
-  // Filter out repeated entries based on work_order_workflow_step_id
-  const filteredResults = flattenedResults.filter(item => {
-    if (uniqueIds.has(item.work_order_workflow_step_id)) {
-      return false; // Skip this item as it's a duplicate
-    } else {
-      uniqueIds.add(item.work_order_workflow_step_id); // Add to the Set if it's unique
-      return true;
-    }
-  });
+  for (const data of workflowData) {
+    for (const stepData of data?.Steps || []) {
+      const [localRow] = await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id);
+      if (!localRow || uniqueIds.has(localRow.work_order_workflow_step_id)) continue;
+      uniqueIds.add(localRow.work_order_workflow_step_id);
 
-  // Map each result item back to the corresponding workflowData step based on index
-  filteredResults.forEach(async (item, index) => {
-    // Get the corresponding workflowData step from the same index
-    const workflow = workflowData.flatMap(data => data.Steps || [])[index];
+      updates.push({
+        ...localRow,
+        work_order_workflow_step_id: stepData?.work_order_workflow_step_id,
+        sponsor_id: stepData?.sponsor_id,
+        work_order_id: stepData?.work_order_id,
+        workflow_step_id: stepData?.workflow_step_id,
+        content_note: stepData?.content_note,
+        workflow_id: stepData?.workflow_id,
+        line_number: stepData?.line_number,
+        work_order_workflow_id: stepData?.work_order_workflow_id,
+        created_by: stepData?.created_by,
+        created_date: stepData?.created_date,
+        modified_by: stepData?.modified_by,
+        modified_date: stepData?.modified_date,
+        step_icon_id: stepData?.step_icon_id,
+        choice_result: stepData?.choice_result,
+        attachment_id_list: stepData?.attachment_id_list,
+        exchangeId: true,
+      });
 
-    if (workflow) {
-      item.work_order_workflow_step_id = workflow?.work_order_workflow_step_id;
-      item.sponsor_id = workflow?.sponsor_id;
-      item.work_order_id = workflow?.work_order_id;
-      item.workflow_step_id = workflow?.workflow_step_id;
-      item.content_note = workflow?.content_note;
-      item.workflow_id = workflow?.workflow_id;
-      item.line_number = workflow?.line_number;
-      item.work_order_workflow_id = workflow?.work_order_workflow_id;
-      item.created_by = workflow?.created_by;
-      item.created_date = workflow?.created_date;
-      item.modified_by = workflow?.modified_by;
-      item.modified_date = workflow?.modified_date;
-      // item.step_complete = workflow?.step_complete;
-      // item.step_complete = workflow?.step_complete;
-      item.step_icon_id = workflow?.step_icon_id;
-      item.choice_result = workflow?.choice_result;
-      item.attachment_id_list = workflow?.attachment_id_list;
-      item.exchangeId = true;
       await updateReferenceIdWithServerIdInAttachmentLink(
-        item?.uuid_id,
-        workflow?.work_order_workflow_step_id,
+        localRow?.uuid_id,
+        stepData?.work_order_workflow_step_id,
       );
     }
-  });
+  }
 
-  await UpdateWorkFlowStepsFunction(filteredResults);
+  await UpdateWorkFlowStepsFunction(updates);
 };
 
 const getWorkFlowUnsyncData = workflowId => {
@@ -2641,64 +2587,6 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
           } catch (error) {
             reject(error);
           }
-        },
-        (_, error) => {
-          reject(error);
-        },
-      );
-    });
-  });
-};
-
-const getUnsyncStepComplete = async (clientUuid, serverId) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        "SELECT * FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete')",
-        [],
-        async (_, {rows}) => {
-          const data = await rows.raw();
-
-          for (let transData of data) {
-            let requestUrl = transData?.request_uri;
-            let clientId = transData?.client_id;
-            let transaction_data;
-
-            if (transData?.transaction_data) {
-              let json;
-              try {
-                json = JSON.parse(transData?.transaction_data);
-              } catch (error) {
-                continue; // Skip this iteration
-              }
-
-              const referenceId = json?.workorder_workflow_id;
-              const setpId = await getStepIdBasedOnReferenceIdWorkflow(
-                referenceId,
-              );
-
-              if (setpId && setpId[0]?.work_order_workflow_id) {
-                let Updatedtransaction_data = {
-                  ...json, // Use the parsed JSON object
-                  workorder_workflow_id: setpId[0].work_order_workflow_id,
-                };
-
-                transaction_data = JSON.stringify(Updatedtransaction_data);
-
-                await updatedTransactionListForDependentEndPointStepsComplete(
-                  requestUrl,
-                  clientId,
-                  transaction_data,
-                  transData?.transaction_id,
-                );
-              } else {
-                continue; // Skip this iteration
-              }
-            } else {
-            }
-          }
-
-          resolve(data); // Resolve the Promise with the data if needed
         },
         (_, error) => {
           reject(error);

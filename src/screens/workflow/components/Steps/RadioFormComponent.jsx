@@ -117,10 +117,16 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         await completeStepLevel({ ...stepUpdate, step_complete: stepComplete });
       }
       if (isSyncApi && !stepUpdate.automation_work_flow_ids?.length && !skipStep) {
+
+        const stepWorkflowId = MathTruncStringHandler(stepUpdate.work_order_workflow_id);
+        const resolvedStepWorkflowId = stepWorkflowId === '0'
+          ? MathTruncStringHandler(stepUpdate.parent_work_order_workflow_id)
+          : stepWorkflowId;
+
         const choiceObj = await UpdateWorkorderstep({
           workorder_step_id: stepUpdate.workorder_step_id,
           workorder_id: sono,
-          workorder_workflow_id: stepUpdate.work_order_workflow_id,
+          workorder_workflow_id: resolvedStepWorkflowId,
           content_note: contentNote,
           choice_result: choiceResult,
           uuid_id: uuidNO,
@@ -269,10 +275,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const updateReqStatusForYesOrNo = async (stepItem) => {
     if (!isConnected) { return; }
   const uuidNo = await generateUuiduuidv4();
+
+    const stepWorkflowId = MathTruncHandler(stepItem?.work_order_workflow_id);
+    const resolvedStepWorkflowId = stepWorkflowId === 0
+      ? MathTruncHandler(stepItem?.parent_work_order_workflow_id)
+      : stepWorkflowId;
     return UpdateWorkorderstep({
       workorder_step_id: MathTruncHandler(stepItem?.workorder_step_id),
       workorder_id: MathTruncHandler(sono),
-      workorder_workflow_id: MathTruncHandler(stepItem?.work_order_workflow_id),
+      workorder_workflow_id: resolvedStepWorkflowId,
       content_note: stepItem?.content_note || '',
       choice_result: stepItem?.choice_result || null,
       uuid_id: uuidNo,

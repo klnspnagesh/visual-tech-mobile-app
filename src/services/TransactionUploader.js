@@ -45,7 +45,7 @@ export const uploadTransactions = async (
     while (true) {
       let transaction = await getTransactions(failedTransactionIds);
       transaction = transaction[0] ? transaction[0] : null;
-      // console.log(transaction,`process 1 ${transaction.transaction_id}`)
+      // console.log(transaction,`process 1` )
       if (!transaction) {
         break;
       }
@@ -88,7 +88,7 @@ export const uploadTransactions = async (
           );
         }
         const result = await response.json();
-        // console.log(result, `process 3 ${transaction.transaction_id}`);
+        // console.log(result, `process 3 `);
         try{
 
         const baseData = result?.data ?? result ?? null;
