@@ -5,6 +5,8 @@ export const useTimesheetClockInStore = create((set) => ({
   setPendingClockIn: (value) => set({ pendingClockIn: value }),
   pendingClockOut: false,
   setPendingClockOut: (value) => set({ pendingClockOut: value }),
+  clockActionInProgress: false,
+  setClockActionInProgress: (value) => set({ clockActionInProgress: value }),
 }));
 
 export const setPendingClockIn = (value) => {

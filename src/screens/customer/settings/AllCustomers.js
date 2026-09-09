@@ -122,7 +122,6 @@ useEffect(() => {
 
   const customerExistorNot = async item => {
     if (!item || !item.customer_id) {
-      console.warn('Invalid customer or customer_id');
       return;
     }
     return new Promise(resolve => {

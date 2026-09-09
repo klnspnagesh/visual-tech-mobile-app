@@ -1657,6 +1657,9 @@ try {
       path_url: blob_url,
       device_local_db_id: '2',
       action: APIMETHODS.POST,
+      ...(meta.reference_type === notesTagsTypes.equipment && meta?.is_dataplate
+        ? { is_dataplate: meta.is_dataplate }
+        : {}),
     };
     const res = await postMediaAttachForBlob(regData, uuid);
     if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');

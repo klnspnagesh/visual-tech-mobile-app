@@ -20,7 +20,7 @@ import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
-import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId, deleteAttachmentsBasedOnWorkOrderWorkflowId, deleteNotesBasedOnWorkOrderWorkflowId, updateWorkflowResponseId, deleteAttachmentsBasedOnStepIds, deleteNotesBasedOnStepIds, deleteWorkOrderStepsByIds } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId, deleteAttachmentsBasedOnWorkOrderWorkflowId, deleteNotesBasedOnWorkOrderWorkflowId, updateWorkflowResponseId, deleteAttachmentsBasedOnStepIds, deleteNotesBasedOnStepIds, resetWorkOrderStepsByIds } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
@@ -117,10 +117,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         await completeStepLevel({ ...stepUpdate, step_complete: stepComplete });
       }
       if (isSyncApi && !stepUpdate.automation_work_flow_ids?.length && !skipStep) {
+        const stepWorkflowId = MathTruncStringHandler(stepUpdate.work_order_workflow_id);
+        const resolvedStepWorkflowId = stepWorkflowId === '0'
+          ? MathTruncStringHandler(stepUpdate.parent_work_order_workflow_id)
+          : stepWorkflowId;
+
         const choiceObj = await UpdateWorkorderstep({
           workorder_step_id: stepUpdate.workorder_step_id,
           workorder_id: sono,
-          workorder_workflow_id: stepUpdate.work_order_workflow_id,
+          workorder_workflow_id: resolvedStepWorkflowId,
           content_note: contentNote,
           choice_result: choiceResult,
           uuid_id: uuidNO,
@@ -145,6 +150,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const deleteOldWorkflows = async (directIds, uuidNo, wostepsIds = []) => {
 
     const allWostepsIds = new Set(wostepsIds.map(String));
+
+    const safeToResetIds = new Set(wostepsIds.map(String));
     let wostepsQueue = [...wostepsIds.map(String)];
     while (wostepsQueue.length > 0) {
       const nextWostepsQueue = [];
@@ -158,6 +165,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
             allWostepsIds.add(nestedStr);
             nextWostepsQueue.push(nestedStr);
           }
+          safeToResetIds.add(nestedStr);
         }
 
         if (step.type === ContentTypes.CREATESERIES) {
@@ -168,6 +176,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
               allWostepsIds.add(childStr);
               nextWostepsQueue.push(childStr);
             }
+            safeToResetIds.add(childStr);
           }
         }
 
@@ -188,12 +197,13 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       wostepsQueue = nextWostepsQueue;
     }
     const allWostepsIdsArr = [...allWostepsIds];
+    const safeToResetIdsArr = [...safeToResetIds];
 
     const wostepsPromise = allWostepsIdsArr.length > 0
       ? Promise.all([
           deleteAttachmentsBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step),
           deleteNotesBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step, sono),
-          // deleteWorkOrderStepsByIds(allWostepsIdsArr),
+          resetWorkOrderStepsByIds(safeToResetIdsArr),
         ]).catch(() => {})
       : Promise.resolve();
 
@@ -269,10 +279,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const updateReqStatusForYesOrNo = async (stepItem) => {
     if (!isConnected) { return; }
   const uuidNo = await generateUuiduuidv4();
+
+    const stepWorkflowId = MathTruncHandler(stepItem?.work_order_workflow_id);
+    const resolvedStepWorkflowId = stepWorkflowId === 0
+      ? MathTruncHandler(stepItem?.parent_work_order_workflow_id)
+      : stepWorkflowId;
     return UpdateWorkorderstep({
       workorder_step_id: MathTruncHandler(stepItem?.workorder_step_id),
       workorder_id: MathTruncHandler(sono),
-      workorder_workflow_id: MathTruncHandler(stepItem?.work_order_workflow_id),
+      workorder_workflow_id: resolvedStepWorkflowId,
       content_note: stepItem?.content_note || '',
       choice_result: stepItem?.choice_result || null,
       uuid_id: uuidNo,
@@ -471,10 +486,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       isAddOrRemoveText: hasAutomation,
     });
 
+    const stepWorkflowId = MathTruncStringHandler(choiceStepItem.work_order_workflow_id);
+    const resolvedStepWorkflowId = stepWorkflowId === '0'
+      ? MathTruncStringHandler(item.parent_work_order_workflow_id)
+      : stepWorkflowId;
+
     await UpdateWorkorderstep({
       workorder_step_id: choiceStepItem.workorder_step_id,
       workorder_id: sono,
-      workorder_workflow_id: choiceStepItem.work_order_workflow_id,
+      workorder_workflow_id: resolvedStepWorkflowId,
       content_note: choiceStepItem.content_note || '',
       choice_result: choiceStepItem.choice_result || null,
       uuid_id: uuidNo,

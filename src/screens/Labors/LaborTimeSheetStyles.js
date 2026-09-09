@@ -168,7 +168,6 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   floatingBottom: {
-    width: "60%",
     paddingVertical: 12,
     paddingHorizontal: 16,
     backgroundColor: Colors.blue7,
