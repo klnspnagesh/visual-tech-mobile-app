@@ -225,10 +225,16 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
           step_complete: stepComplete,
         });
 
+
+        const stepWorkflowId = MathTruncHandler(stepUpdate.work_order_workflow_id);
+        const resolvedStepWorkflowId = stepWorkflowId == 0
+          ? MathTruncHandler(stepUpdate.parent_work_order_workflow_id)
+          : stepWorkflowId;
+
         UpdateWorkorderstepsInput({
           workorder_step_id: MathTruncHandler(stepUpdate.workorder_step_id),
           workorder_id: sono,
-          workorder_workflow_id: MathTruncHandler(stepUpdate.work_order_workflow_id),
+          workorder_workflow_id: resolvedStepWorkflowId,
           content_note: addInput,
           choice_result: '',
           uuid_id: uuidNO,

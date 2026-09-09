@@ -193,6 +193,50 @@ export const pruneTechnicianCodesInPendingTransactions = async (clientId, remain
   }
 };
 
+
+export const deleteSupersededStepCompleteTransactions = async (workorderStepId, excludeClientId) => {
+  if (workorderStepId == null) { return; }
+  const targetId = String(workorderStepId);
+
+  const rows = await new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT transaction_id, client_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN (?, ?)',
+        [tableName.step_complete, tableName.automation_step_complete],
+        (_, { rows: r }) => resolve(r.raw()),
+        (_, error) => reject(error),
+      );
+    });
+  });
+
+  const staleTransactionIds = rows
+    .filter(row => row.client_id !== excludeClientId)
+    .filter(row => {
+      try {
+
+        const json = JSON.parse(row.transaction_data);
+        const stepId = json?.workorder_step_id ?? json?.wostepId;
+        return String(stepId) === targetId;
+      } catch {
+        return false;
+      }
+    })
+    .map(row => row.transaction_id);
+
+  if (staleTransactionIds.length === 0) { return; }
+
+  await Promise.all(staleTransactionIds.map(transactionId => new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'DELETE FROM Transactions WHERE transaction_id = ?',
+        [transactionId],
+        () => resolve(),
+        (_, error) => reject(error),
+      );
+    });
+  })));
+};
+
 export const updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted = async (
   work_order_workflow_id,
 ) => {
