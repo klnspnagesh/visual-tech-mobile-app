@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
 import useInputFocusScroll from '../../Hooks/useInputFocusScroll';
 import { payments_test_ids } from '../../utils/AutomationTestId';
+import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
 
 const BalanceChargeTable = ({
   previousAmount = '0.00',
@@ -53,7 +54,13 @@ const BalanceChargeTable = ({
                   style={styles.amountInput}
                   value={currentAmount}
                   onChangeText={onCurrentAmountChange}
-                  onFocus={handleFocus}
+                  onFocus={() => {
+                    handleFocus();
+                    if (Platform.OS === 'ios') showKeyboardDone();
+                  }}
+                  onBlur={() => {
+                    if (Platform.OS === 'ios') hideKeyboardDone();
+                  }}
                   placeholder="Input Value"
                   placeholderTextColor={Colors.gray3}
                   keyboardType="decimal-pad"

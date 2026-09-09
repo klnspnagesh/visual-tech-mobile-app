@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
 import { getAdditionalChargeFields } from '../../services/PaymentService';
 import { payments_test_ids } from '../../utils/AutomationTestId';
+import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
 
 const buildChargesList = data =>
   Array.from({ length: 10 }, (_, i) => {
@@ -55,21 +56,27 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
         {loading ? (
           <ActivityIndicator style={styles.loader} size="small" color={Colors.blue7} />
         ) : null}
-        {charges.filter(item => item.label !== '').map(item => (
-          <View key={item.id} style={styles.chargeRow}>
-            <Text style={[styles.chargeLabel, styles.colDesc]}>{item.label}</Text>
+        {charges?.filter(item => item?.label !== '').map(item => (
+          <View key={item?.id} style={styles.chargeRow}>
+            <Text style={[styles.chargeLabel, styles.colDesc]}>{item?.label}</Text>
             <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
               <Text style={styles.dollarSign}>$</Text>
-              {readOnly || item.label === 'Total Labor' ? (
-                <Text style={[styles.amountInput, styles.readOnlyAmount]}>{item.amount}</Text>
+              {readOnly || item?.label === 'Total Labor' ? (
+                <Text style={[styles.amountInput, styles.readOnlyAmount]}>{item?.amount}</Text>
               ) : (
                 <TextInput
                   testID={payments_test_ids.additional_charge_amount_input(item?.id)}
                     accessible={true}
                     accessibilityLabel={payments_test_ids.additional_charge_amount_input(item?.id)}
                   style={styles.amountInput}
-                  value={item.amount}
-                  onChangeText={val => updateAmount(item.id, val)}
+                  value={item?.amount}
+                  onChangeText={val => updateAmount(item?.id, val)}
+                  onFocus={() => {
+                    if (Platform.OS === 'ios') showKeyboardDone();
+                  }}
+                  onBlur={() => {
+                    if (Platform.OS === 'ios') hideKeyboardDone();
+                  }}
                   placeholder="Input Value"
                   placeholderTextColor={Colors.gray3}
                   keyboardType="decimal-pad"
@@ -90,7 +97,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.gray5,
     marginHorizontal: 14,
-    // marginTop: 10,
     borderRadius: 6,
     overflow: 'hidden',
   },
