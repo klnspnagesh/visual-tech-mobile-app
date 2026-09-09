@@ -16,6 +16,7 @@ import Strings from '../../utils/Strings';
 import AdditionalChargesTable from './AdditionalChargesTable';
 import BalanceChargeTable from './BalanceChargeTable';
 import TotalChargesTable from './TotalChargesTable';
+import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 
 const EditPaymentScreen = ({ navigation, route }) => {
   const customerName = route?.params?.customerName ?? 'Authorized Commercial Equipment';
@@ -189,6 +190,8 @@ const EditPaymentScreen = ({ navigation, route }) => {
           loading={loading}
         />
       </View>
+
+      <KeyboardDoneOverlay/>
     </SafeAreaView>
   );
 };
