@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
-  Image,
   RefreshControl,
   useWindowDimensions,
 } from 'react-native';
@@ -19,8 +18,8 @@ import {
   notesTagsTypes,
 } from '../../utils/constants';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import ImageFilled from '../../assets/Images/Galleryimg.png';
-import DocFilled from '../../assets/Images/docImg.png';
+import GalleryIcon from '../../assets/Images/Gallery.svg';
+import FileIcon from '../../assets/Images/File.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
@@ -484,20 +483,8 @@ const overrideItemLayout = useCallback(
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => (
-        <Image
-          source={ImageFilled}
-          resizeMode="contain"
-          style={LibraryStyles.forwardIcon(iconSize)}
-        />
-      )}
-      renderDocsIcon={() => (
-        <Image
-          source={DocFilled}
-          resizeMode="contain"
-          style={LibraryStyles.forwardIconDocs(iconSize)}
-        />
-      )}
+      renderGalleryIcon={() => <GalleryIcon width={25} height={25} />}
+      renderDocsIcon={() => <FileIcon width={25} height={25} style={{ marginLeft: -6 }} />}
       gridItemWidth={GRID_ITEM_WIDTH}
       gridColumns={GRID_COLUMNS}
       thumbSize={THUMB_SIZE}

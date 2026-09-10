@@ -49,5 +49,8 @@ const styles = StyleSheet.create({
     color: '#000',
     letterSpacing: 0.2,
     marginLeft: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
   },
 });

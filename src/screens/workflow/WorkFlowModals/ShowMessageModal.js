@@ -31,6 +31,7 @@ const ShowMessageModal = ({
     primaryButtonImageUrl,
     secondaryButtonImageUrl,
     isLoading,
+    centerMessage,
 }) => {
   const {fontSize} = useFontSize();
 
@@ -51,7 +52,7 @@ const ShowMessageModal = ({
               <View style={styles.modalView}>
                 <View style={styles.contentView}>
                             <View style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
-                    <Text style={styles.message(fontSize)}>
+                    <Text style={[styles.message(fontSize), centerMessage && styles.messageCentered]}>
                       {showMessage}
                     </Text>
                   </View>
@@ -152,10 +153,13 @@ const styles = StyleSheet.create({
   }),
     message: fontSize => ({
         textAlign: 'left',
-        // fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-        // fontFamily: FontsFamily.SOFIAPROMEDIUM,
-        // color: Colors.black3,
+        fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        color: Colors.black3,
     }),
+    messageCentered: {
+        textAlign: 'center',
+    },
     loadingIndicator: {
         alignSelf: 'center',
         marginBottom: 10,

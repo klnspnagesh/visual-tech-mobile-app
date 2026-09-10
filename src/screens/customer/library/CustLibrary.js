@@ -538,7 +538,7 @@ const CustLibrary = ({ route, navigation }) => {
         <Image
           source={DocFilled}
           resizeMode="contain"
-          style={LibraryStyles.forwardIconDocs(iconSize)}
+          style={[LibraryStyles.forwardIcon(iconSize), { marginLeft: 0 }]}
         />
       )}
       gridItemWidth={GRID_ITEM_WIDTH}
