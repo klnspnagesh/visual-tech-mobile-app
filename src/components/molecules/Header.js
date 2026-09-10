@@ -49,6 +49,7 @@ import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { hasAnyAssignmentsForTech } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const Header = ({
   IconWidth,
@@ -67,7 +68,7 @@ const Header = ({
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
-
+  const [woListLenth, setWoListLenth] = useState(0);
   const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
   const filterOpen = assignmentFilterMode === 'open';
   const IsConnected = useIsConnected();
@@ -83,6 +84,11 @@ const Header = ({
   useEffect(() => {
     if (isFocused){
       setIsFilterLoading(false);
+      const fetchAssignmentsCount = async () => {
+        const workOrderList = await hasAnyAssignmentsForTech();
+        setWoListLenth(workOrderList);
+      };
+    fetchAssignmentsCount();
     }
   }, [isFocused]);
 
@@ -187,7 +193,7 @@ const Header = ({
           </View>
         )}
 
-        {createWOEnable && (
+        {createWOEnable && canCreateWorkOrder && (
           <Pressable
           style={styles.touchWrapper}
           testID={work_order_test_ids.work_order_creation}

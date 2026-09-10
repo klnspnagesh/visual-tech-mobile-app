@@ -20,6 +20,8 @@ import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync} from '../../services/AuthService';
+import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import {
   saveUserInLocalStorageAsync,
@@ -79,7 +81,7 @@ import { getNotesTypes } from '../../services/NotesService';
 import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
-import { getLoggedInStatusForClockIn } from '../../services/StatusChangeService';
+import { getLoggedInStatusForClockIn, isCurrentTimeWithinSchedule } from '../../services/StatusChangeService';
 
 const Login = ({ navigation }) => {
 
@@ -115,7 +117,7 @@ const Login = ({ navigation }) => {
     clockOutTimerRef.current = setTimeout(() => {
       setShowClockOutToast(false);
       setPendingClockOutFlag(false);
-    }, 30000);
+    }, 10000);
 
     return () => clearTimeout(clockOutTimerRef.current);
   }, [pendingClockOut, setPendingClockOutFlag]);
@@ -245,7 +247,7 @@ const Login = ({ navigation }) => {
   const onLoginSuccessApiHandlers = useCallback(async (userId, sponsorId) => {
 
     try {
-       UserData(userId, sponsorId);
+       await UserData(userId, sponsorId);
        insertWorkFlowFolders();
        insertWorkFlowlistFn();
        localdbStepSummary();
@@ -260,8 +262,8 @@ const Login = ({ navigation }) => {
         // localdbMultiplePdfs(1);
         localdbMultiplePdfs(2);
       })
-      await Promise.all([   
-        localdbMultiplePdfs(1),           
+      await Promise.all([
+        localdbMultiplePdfs(1),
         localdbAllTechnicians(),
         localdbStepChoice(undefined),
         downloadPreferences(),
@@ -273,6 +275,18 @@ const Login = ({ navigation }) => {
         // initializeLicenses(),
         // initComPDF(),
       ]);
+
+      // Fetch and sync all attachments for sponsor (background task)
+      InteractionManager.runAfterInteractions(async () => {
+        if (sponsorId) {
+          const result = await syncAllAttachmentsAfterLogin(sponsorId).catch(() => ({ success: false, attachments: [] }));
+          // Store API attachments in Zustand for instant display (with online URLs)
+          if (result?.success && Array.isArray(result.attachments)) {
+            useWorkOrderListStore.getState().setAttachmentsFromApi(result.attachments);
+          }
+        }
+      });
+
       initComPDF(); // background — no await needed
     } catch (err) {
       throw err;
@@ -358,8 +372,9 @@ const Login = ({ navigation }) => {
     const hasWorkOrders = await createTable(userId, sponsorId);
     const loginStatus = await getLoggedInStatusForClockIn(responseData?.techid);
     const isLoggedIn = loginStatus?.data?.is_logged_in
-    if (hasWorkOrders && isLoggedIn === false) {
-      setPendingClockIn(true);
+    const schedule = responseData?.user_setting?.setting_data?.schedule;
+    if (isLoggedIn === false && isCurrentTimeWithinSchedule(schedule)){
+            setPendingClockIn(true);
     }
     triggerStoreLogin()
     

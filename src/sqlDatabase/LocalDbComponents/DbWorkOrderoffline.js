@@ -426,7 +426,12 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
         tx.executeSql(
            getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
+          [
+            notesTagsTypes.work_order, MathTruncStringHandler(work_order_id),
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+          ],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -719,6 +724,57 @@ ORDER BY scheduled, scheduled_time;
     return results;
   } catch (error) {
     throw error;
+  }
+}
+
+export async function hasAnyAssignmentsForTech() {
+  try {
+    const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
+    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+
+    const technicianDate = getDateRelativeToToday(viewLimit);
+    const presentDateRange = getDateRange(technicianDate);
+    const windowStartDate = shiftDateString(presentDateRange.startDate, -1);
+
+    const sql = `
+      SELECT COUNT(*) AS cnt FROM (
+        SELECT assignment_id FROM assignment
+        WHERE technician_code = ?
+          AND sponsor_id = ?
+          AND scheduled BETWEEN ? AND ?
+
+        UNION ALL
+
+        SELECT assignment_id FROM assignment
+        WHERE reference_type = 120
+          AND CAST(work_order_id AS INTEGER) = 0
+          AND technician_code = ?
+          AND sponsor_id = ?
+          AND date(scheduled) BETWEEN date(?) AND date(?)
+      )
+    `;
+
+    const params = [
+      Tech_Id, loggedInSponsor, windowStartDate, presentDateRange.endDate,
+      Tech_Id, loggedInSponsor, windowStartDate, presentDateRange.endDate,
+    ];
+
+    const count = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          sql,
+          params,
+          (_, results) => resolve(results.rows.item(0)?.cnt || 0),
+          error => reject(error),
+        );
+      });
+    });
+
+    return count || 0;
+  } catch (error) {
+    console.error('Error in hasAnyAssignmentsForTech:', error);
+    return 0;
   }
 }
 

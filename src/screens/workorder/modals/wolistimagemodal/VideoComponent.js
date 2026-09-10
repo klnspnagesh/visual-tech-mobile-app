@@ -36,7 +36,18 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import Loader from "../../../../utils/Loader";
 import VideoLoader from "./VideoLoader";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
+import { normalizeMediaUri } from "../../../../utils/MediaUri";
+import useIsConnected from "../../../../components/atoms/useIsConnected";
+import useAttachmentDownloadStore, {
+  selectDownloadProgress,
+} from "../../../../store/AttachmentDownloadStore";
  
+// A still-image path can never play. WoListAttachments maps `file_path` to
+// thumbnail_url, so without this filter the post-failure fallback picked the
+// .jpeg thumbnail and AVFoundation reported -11828 "media format is not
+// supported" instead of trying the real video URL further down the list.
+const IMAGE_PATH_RE = /\.(jpe?g|png|gif|webp|heic|heif|bmp)(\?|#|$)/i;
+
 const formatTime = (t) => {
   if (isNaN(t) || t < 0) return "0:00";
   const m = Math.floor(t / 60);
@@ -221,7 +232,7 @@ const source = useMemo(() => {
     activeObject?.file_path?.trim(),
     activeObject?.original_path_url?.trim(),
     activeObject?.path_url?.trim(),
-  ].filter(Boolean);
+  ].filter(Boolean).filter(p => !IMAGE_PATH_RE.test(p));
 
   const localPath = candidates.find(p =>
     p.startsWith("file://") ||
@@ -234,14 +245,9 @@ const source = useMemo(() => {
   let uri = (!localFailed && localPath) ? localPath : (remotePath || localPath || candidates[0]);
   if (!uri) return null;
 
-  if (Platform.OS === "android") {
-    uri = uri.replace(/^file:\/+/, "file://");
-    uri = uri.replace(/^content:\/+/, "content://");
-    if (uri.startsWith("/") && !uri.startsWith("file://"))
-      uri = `file://${uri}`;
-  }
-
-  return { uri };
+  // Adds the file:// scheme, escapes literal spaces and repairs stale iOS
+  // container paths — without this AVFoundation fails with -1102.
+  return { uri: normalizeMediaUri(uri) };
 }, [activeObject, sourceReady, localFailed]);
 
 useEffect(() => {
@@ -252,6 +258,15 @@ useEffect(() => {
   }
 }, [source]);
  
+  // A remote source with no connectivity can never produce a frame, so detect it
+  // up front rather than letting the player fail silently.
+  const isConnected = useIsConnected();
+  const downloadProgress = useAttachmentDownloadStore(
+    selectDownloadProgress(activeObject?.id ?? activeObject?.attachment_id),
+  );
+  const sourceIsRemote = !!source?.uri && source.uri.startsWith('http');
+  const notAvailableOffline = sourceIsRemote && isConnected === false;
+
   const retryVideo = useCallback(() => {
     setHasError(false);
     setIsLoading(true);
@@ -562,9 +577,30 @@ useEffect(() => {
         ]}
         onTouchStart={resetControlsTimeout}
       >
-        {(isLoading || hasError) && (
+        {(isLoading || hasError || notAvailableOffline) && (
           <View style={styles.overlay}>
-            {hasError ? (
+            {notAvailableOffline ? (
+              // Offline with only a remote url to play from. Left alone, ExoPlayer
+              // just initialises against an unreachable URL and paints an empty
+              // surface — a blank screen that looks identical to a broken video.
+              // Say what is actually happening instead.
+              <View style={styles.errorContent}>
+                <Icon name="cloud-offline" size={60} color="#ff9500" />
+                <Text style={[styles.errorText, styles.offlineTitleText]}>
+                  {downloadProgress
+                    ? Number.isFinite(Number(downloadProgress.percent))
+                      ? `Not available offline yet — downloading ${Math.round(
+                          Number(downloadProgress.percent),
+                        )}%`
+                      : 'Not available offline yet — downloading'
+                    : 'Not available offline yet'}
+                </Text>
+                <Text style={styles.offlineHintText}>
+                  This video has not finished downloading to this device.
+                  Reconnect to play it now, or wait for the download to finish.
+                </Text>
+              </View>
+            ) : hasError ? (
               <View style={styles.errorContent}>
                 <Icon
                   name="alert-circle"
@@ -928,6 +964,19 @@ const styles = StyleSheet.create({
     color: "#ff3b30",
     fontSize: 18,
     marginTop: 10,
+  },
+  offlineTitleText: {
+    color: "#ff9500",
+    textAlign: "center",
+    paddingHorizontal: 16,
+  },
+  offlineHintText: {
+    color: "#e5e5e5",
+    fontSize: 13,
+    marginTop: 8,
+    textAlign: "center",
+    paddingHorizontal: 24,
+    lineHeight: 18,
   },
   retryButton: {
     backgroundColor: "#ff3b30",

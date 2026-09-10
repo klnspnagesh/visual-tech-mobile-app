@@ -7,6 +7,95 @@ import { SubNavigation } from "../../navigation/SubNavigation";
 import Colors from '../../utils/Colors';
 import { alignProps } from '../../utils/Values';
 
+// Backend occasionally double-wraps the SAS URL for attachments uploaded from the
+// web app: containerBaseUrl + "/" + <percent-encoded full blob URL> + "?sv=...".
+// Azure 404s on that composite path since no such blob exists. Strip the bogus
+// outer prefix and recover the real signed URL (only the scheme's ":" is
+// percent-encoded inline — https%3A// — so only that needs undoing).
+export const unwrapDoubleEncodedSasUrl = (url) => {
+  if (!url || typeof url !== 'string') return url;
+  const match = url.match(/https?%3[Aa]\/\//);
+  if (!match) return url;
+  return url.slice(match.index).replace(/^(https?)%3[Aa]/i, '$1:');
+};
+
+// iOS's SQLite bridge stores an id round-tripped through its local DB as a float,
+// so it reads back as "46260.0" instead of "46260" — every id comparison across
+// the attachment sync path must normalize through this or an Android-formatted
+// id silently fails to match its iOS-formatted counterpart.
+export const normalizeId = (id) => {
+  if (id == null) return null;
+  const str = String(id);
+  return str.replace(/\.0+$/, '');
+};
+
+// useWorkOrderListStore's attachmentsById is a partial, incrementally-built cache —
+// it only reflects whatever arrived via this session's login-sync or live socket
+// pushes, never a full mirror of the DB. Treating "store non-empty" as "store
+// complete" and replacing a DB-loaded list with it drops every attachment the
+// store hasn't seen yet. Merge by id instead so the store only ever adds/refreshes
+// entries on top of the existing (DB-sourced) base.
+const isLocalFilePath = value =>
+  typeof value === 'string' &&
+  (value.startsWith('file://') || (value.startsWith('/') && !value.startsWith('//')));
+
+// Fields that can hold either a cached local path or a remote (SAS) URL.
+const ATTACHMENT_PATH_FIELDS = [
+  'original_file_path',
+  'original_path_url',
+  'file_path',
+  'thumbnail_url',
+  'local_file_path',
+];
+
+/**
+ * Combine a DB-sourced attachment with a store-sourced one.
+ *
+ * The store entry wins on freshness (it is what a socket push or a just-finished
+ * upload produced), but it is built from the API payload and therefore carries
+ * REMOTE urls. The DB row is the only place that knows the file has since been
+ * downloaded to this device. Replacing the row with the store entry — which is
+ * what this used to do — discarded that local path on every list render, so an
+ * attachment whose file was sitting on disk still tried to stream and failed as
+ * soon as the device went offline. A local path is never overwritten by a remote
+ * url; everything else takes the store's newer value.
+ */
+const mergeAttachmentPair = (base, update) => {
+  if (!base) return update;
+  if (!update) return base;
+
+  const merged = { ...base, ...update };
+  ATTACHMENT_PATH_FIELDS.forEach(field => {
+    if (isLocalFilePath(base[field]) && !isLocalFilePath(update[field])) {
+      merged[field] = base[field];
+    }
+  });
+  return merged;
+};
+
+export const mergeAttachmentsById = (base, updates) => {
+  if (!Array.isArray(updates) || updates.length === 0) return base ?? [];
+
+  const map = new Map();
+  (base ?? []).forEach(item => {
+    const id = item?.id ?? item?.attachment_id;
+    // DB rows come back with id as a string (attachment.id is VARCHAR); socket/store
+    // payloads carry it as a JSON number. Map keys are type-sensitive, so without
+    // normalizing, "45695" and 45695 would be treated as different attachments —
+    // normalize and stringify so both sides always collide on the same key.
+    const normalizedId = normalizeId(id);
+    if (normalizedId != null) map.set(normalizedId, item);
+  });
+  updates.forEach(item => {
+    const id = item?.id ?? item?.attachment_id;
+    const normalizedId = normalizeId(id);
+    if (normalizedId != null) {
+      map.set(normalizedId, mergeAttachmentPair(map.get(normalizedId), item));
+    }
+  });
+  return Array.from(map.values());
+};
+
 export const attachmentScreenBase = {
   mainView: { flex: 1, backgroundColor: Colors.INWHITE },
   bottomLine: { height: 10 },

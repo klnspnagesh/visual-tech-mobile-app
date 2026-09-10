@@ -1,0 +1,186 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
+import Colors from '../../utils/Colors';
+import { FontsFamily, FontsValues } from '../../utils/Values';
+import { getAdditionalChargeFields } from '../../services/PaymentService';
+import { payments_test_ids } from '../../utils/AutomationTestId';
+import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
+
+const buildChargesList = data =>
+  Array.from({ length: 10 }, (_, i) => {
+    const n = i + 1;
+    return {
+      id: String(n),
+      label: data?.[`AddDesc${n}`] ?? '',
+      amount: data?.[`AddCharge${n}`] != null ? String(data[`AddCharge${n}`]) : '',
+    };
+  });
+
+const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesChange, onDataLoaded }) => {
+  const [loading, setLoading] = useState(true);
+  const [charges, setCharges] = useState([]);
+
+  useEffect(() => {
+    if (!interfacenumber) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    getAdditionalChargeFields(interfacenumber)
+      .then(data => {
+        const list = buildChargesList(data);
+        setCharges(list);
+        onChargesChange?.(list);
+        onDataLoaded?.(data);
+      })
+      .catch(err => console.log('getAdditionalChargeFields error:', err))
+      .finally(() => setLoading(false));
+  }, [interfacenumber]);
+
+  const updateAmount = (id, value) => {
+    setCharges(prev => {
+      const next = prev.map(c => (c.id === id ? { ...c, amount: value } : c));
+      onChargesChange?.(next);
+      return next;
+    });
+  };
+
+  return (
+    <View style={styles.table}>
+      <View style={styles.tableHeader}>
+        <Text style={[styles.tableHeaderLeft, styles.colDesc]}>Additional Charges</Text>
+        <Text style={[styles.tableHeaderRight, styles.colAmount]}>Amount</Text>
+      </View>
+
+      <View style={styles.scrollWrapper}>
+        {loading ? (
+          <ActivityIndicator style={styles.loader} size="small" color={Colors.blue7} />
+        ) : null}
+        {charges?.filter(item => item?.label !== '').map(item => (
+          <View key={item?.id} style={styles.chargeRow}>
+            <Text style={[styles.chargeLabel, styles.colDesc]}>{item?.label}</Text>
+            <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
+              <Text style={styles.dollarSign}>$</Text>
+              {readOnly || item?.label === 'Total Labor' ? (
+                <Text style={[styles.amountInput, styles.readOnlyAmount]}>{item?.amount}</Text>
+              ) : (
+                <TextInput
+                  testID={payments_test_ids.additional_charge_amount_input(item?.id)}
+                    accessible={true}
+                    accessibilityLabel={payments_test_ids.additional_charge_amount_input(item?.id)}
+                  style={styles.amountInput}
+                  value={item?.amount}
+                  onChangeText={val => updateAmount(item?.id, val)}
+                  onFocus={() => {
+                    if (Platform.OS === 'ios') showKeyboardDone();
+                  }}
+                  onBlur={() => {
+                    if (Platform.OS === 'ios') hideKeyboardDone();
+                  }}
+                  placeholder="Input Value"
+                  placeholderTextColor={Colors.gray3}
+                  keyboardType="decimal-pad"
+                />
+              )}
+            </View>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+export default AdditionalChargesTable;
+
+const styles = StyleSheet.create({
+  table: {
+    borderWidth: 2,
+    borderColor: Colors.gray5,
+    marginHorizontal: 14,
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+  tableHeader: {
+    flexDirection: 'row',
+    backgroundColor: Colors.gray6_5,
+    borderBottomWidth: 1,
+    borderColor: Colors.gray5,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+  },
+  tableHeaderLeft: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    paddingVertical: 8,
+  },
+  tableHeaderRight: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    paddingVertical: 8,
+    textAlign: 'right',
+  },
+  colDesc: {
+    flex: 1,
+    paddingLeft: 14,
+    paddingRight: 8,
+  },
+  colAmount: {
+    width: 130,
+    paddingRight: 14,
+    paddingLeft: 8,
+  },
+  scrollWrapper: {
+    minHeight: 60,
+    overflow: 'hidden',
+  },
+  chargeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+    paddingVertical: 6,
+  },
+  chargeLabel: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  amountInputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  dollarSign: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    marginRight: 4,
+  },
+  amountInputOffset: {
+    marginRight: 20,
+  },
+  amountInput: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    flex: 1,
+    padding: 0,
+  },
+  readOnlyAmount: {
+    color: Colors.black3,
+  },
+  loader: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+  },
+});

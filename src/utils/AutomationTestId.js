@@ -4,11 +4,15 @@ export const work_order_test_ids = {
   work_order_name_input: 'work_order_name_text_input',
   work_order_work_comment: 'work_order_work_comment_text_input',
   work_order_bill_comment: 'work_order_bill_comment_text_input',
+  work_order_email: 'work_order_email_text_input',
   all_customer_search_input: 'all_customer_search_text_input',
   all_customer_search_button: 'all_customer_search_button',
   create_work_order_save: 'work_order_save_button',
   work_order_edit: 'work_order_edit_button',
   work_order_list_search_input: 'work_order_list_search_input',
+  work_order_list_view_toggle_list: 'work_order_list_view_toggle_list',
+  work_order_list_view_toggle_grid: 'work_order_list_view_toggle_grid',
+  work_order_list_table_row: (id) => `work_order_list_table_row_${id}`,
   work_order_details_memory_board: 'work_order_details_memory_board_button',
   work_order_details_blue_memory_board: 'work_order_details_memory_board_button_blue',
   work_order_tag_add_button: 'work_order_tag_add_button',
@@ -187,6 +191,11 @@ export const equipment_test_ids = {
   equipment_header_title_toggle: 'equipment_header_title_toggle',
   equipment_header_add_icon: 'equipment_header_add_icon',
   equipment_header_share: 'equipment_header_share',
+  equipment_workflow_view_toggle_list: 'equipment_workflow_view_toggle_list',
+  equipment_workflow_view_toggle_grid: 'equipment_workflow_view_toggle_grid',
+  equipment_list_view_toggle_list: 'equipment_list_view_toggle_list',
+  equipment_list_view_toggle_grid: 'equipment_list_view_toggle_grid',
+  equipment_list_table_row: (id) => `equipment_list_table_row_${id}`,
 }
  
  
@@ -224,6 +233,8 @@ export const customer_test_ids = {
   customer_creation_cancel: 'customer_creation_cancel',
   customer_creation_save: 'customer_creation_save',
   customer_settings_wo_card: (id) => `customer_settings_wo_card_${id}`,
+  customer_settings_view_toggle_list: 'customer_settings_view_toggle_list',
+  customer_settings_view_toggle_grid: 'customer_settings_view_toggle_grid',
   customer_edit_additional_date_field: (fieldId) => `customer_edit_additional_date_field_${fieldId}`,
   customer_edit_location_icon: 'customer_edit_location_icon',
   customer_edit_address_field: 'customer_edit_address_field',
@@ -548,6 +559,7 @@ export const registry_test_ids = {
   registry_cart_header: 'registry_cart_header',
   registry_save: 'registry_save',
   registry_add_parts: 'registry_add_parts',
+  registry_collect_payment: 'registry_collect_payment',
 };
 
 export const parts_cancel_discard_modal_test_ids = {
@@ -561,6 +573,13 @@ export const dynamic_screen_header_test_ids = {
   barcode_button: 'dynamic_screen_header_barcode_button',
   cart_button: 'dynamic_screen_header_cart_button',
   save_button: 'dynamic_screen_header_save_button',
+  edit_button: 'dynamic_screen_header_edit_button',
+};
+
+export const create_warranty_screen_test_ids = {
+  post_claims_button: 'create_warranty_screen_post_claims_button',
+  section_header: title => `create_warranty_screen_section_header_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
+  section_header_add_button: title => `create_warranty_screen_section_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
 };
 
 export const workflow_modal_test_ids = {
@@ -664,6 +683,7 @@ export const charts_test_ids = {
 };
 
 export const local_db_test_ids = {
+  db_transaction_search: 'db_transaction_search',
   db_transaction_sort_button: 'db_transaction_sort_button',
   db_transaction_sort_by_id: 'db_transaction_sort_by_id',
   db_transaction_sort_by_type: 'db_transaction_sort_by_type',
@@ -680,15 +700,20 @@ export const local_db_test_ids = {
   sort_modal_backdrop: 'sort_modal_backdrop',
   transaction_list_toggle: (id) => `transaction_list_toggle_${id}`,
   transaction_list_share: (id) => `transaction_list_share_${id}`,
+  recent_logs_list_toggle: (id) => `recent_logs_list_toggle_${id}`,
+  recent_logs_list_sort_button: 'recent_logs_list_sort_button',
 };
 
 export const global_search_test_ids = {
   global_search_back_button: 'global_search_back_button',
   global_search_filter_button: 'global_search_filter_button',
   global_search_filter_backdrop: 'global_search_filter_backdrop',
+  global_search_header_title: 'global_search_header_title',
   global_search_filter_option: (value) => `global_search_filter_option_${value}`,
   global_search_recent_chip: (index) => `global_search_recent_chip_${index}`,
+  global_search_recent_toggle: 'global_search_recent_toggle',
   global_search_result_item: (key) => `global_search_result_item_${key}`,
+  global_search_section_header: (sectionKey) => `global_search_section_header_${sectionKey}`,
   global_search_result_download: (key) => `global_search_result_download_${key}`,
   global_search_contact_modal_close: 'global_search_contact_modal_close',
   global_search_contact_modal_close_button: 'global_search_contact_modal_close_button',
@@ -776,6 +801,7 @@ export const settings_modal_test_ids = {
   text_manager_save_button: 'text_manager_save_button',
   settings_modal_close: 'settings_modal_close_icon',
   settings_modal_clock_in_out: 'settings_modal_clock_in_out',
+  settings_modal_active_work_order: 'settings_modal_active_work_order',
   settings_modal_lunch_icon: 'settings_modal_lunch_icon',
   settings_modal_change_password: 'settings_modal_change_password',
   settings_modal_time_log: 'settings_modal_time_log',
@@ -802,6 +828,35 @@ export const molecules_common_test_ids = {
   so_status_modal_backdrop: 'so_status_modal_backdrop',
   so_status_modal_no: 'so_status_modal_no_button',
   so_status_modal_yes: 'so_status_modal_yes_button',
+};
+
+export const payments_test_ids = {
+  go_to_payment_button: 'go_to_payment_button',
+  additional_charge_amount_input: (id) => `additional_charge_amount_input_${id}`,
+  balance_current_amount_input: 'balance_current_amount_input',
+  collect_payment_button: 'collect_payment_button',
+  payment_process_modal_close: 'payment_process_modal_close_icon',
+  payment_methods_apply_multiple_toggle: 'payment_methods_apply_multiple_toggle',
+  payment_methods_apply_multiple_icon: 'payment_methods_apply_multiple_icon',
+  payment_methods_header_toggle: 'payment_methods_header_toggle',
+  payment_methods_change_button: 'payment_methods_change_button',
+  payment_methods_radio_option: (option) => `payment_methods_radio_option_${String(option).replace(/\s+/g, '_').toLowerCase()}`,
+  payment_methods_set_default_toggle: 'payment_methods_set_default_toggle',
+  payment_methods_card_edit_icon: 'payment_methods_card_edit_icon',
+  payment_methods_card_add_icon: 'payment_methods_card_add_icon',
+  payment_methods_name_on_card_input: 'payment_methods_name_on_card_input',
+  payment_methods_card_number_input: 'payment_methods_card_number_input',
+  payment_methods_cvc_input: 'payment_methods_cvc_input',
+  payment_methods_expiration_input: 'payment_methods_expiration_input',
+  payment_methods_billing_address_input: 'payment_methods_billing_address_input',
+  payment_methods_pm_dropdown: (index) => `payment_methods_pm_dropdown_${index}`,
+  payment_methods_pm_amount_input: (index) => `payment_methods_pm_amount_input_${index}`,
+  payment_methods_pm_remove: (index) => `payment_methods_pm_remove_${index}`,
+  payment_methods_add_method_button: 'payment_methods_add_method_button',
+  payment_methods_picker_overlay: 'payment_methods_picker_overlay',
+  payment_methods_picker_option: (option) => `payment_methods_picker_option_${String(option).replace(/\s+/g, '_').toLowerCase()}`,
+  payment_methods_card_form_cancel_button: 'payment_methods_card_form_cancel_button',
+  payment_methods_card_form_save_button: 'payment_methods_card_form_save_button',
 };
 
 export const cart_counter_test_ids = {

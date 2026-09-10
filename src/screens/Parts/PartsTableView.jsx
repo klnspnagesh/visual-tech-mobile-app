@@ -15,7 +15,7 @@ import CartItemCounter from '../../components/CartItemCounter';
 import { FontsFamily } from '../../utils/Values';
 import { partsCostMethod } from '../../utils/constants';
 import Colors from '../../utils/Colors';
-import { getRolePermission } from '../../utils/rolePermissions';
+import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 
 const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
@@ -27,8 +27,8 @@ const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 50 : 60;
 
-const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey }) => {
-  const canEditCart = getRolePermission('parts.cart.edit');
+const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey, isWoCompleted }) => {
+  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
   return (
     <View
       style={[
@@ -77,9 +77,12 @@ const PartsTableView = ({
   onEditCost,
   loadMore,
   loadingMore,
+  isWoCompleted,
 }) => {
-  const canEditCart = getRolePermission('parts.cart.edit');
-  const canViewPartsDetails = getRolePermission('parts.details.view');
+  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
+  // Reactive - this view is memoized, so a getState() read would hold the
+  // pre-fetch value for the life of the mount. See PartsCatalogCard.
+  const canViewPartsDetails = useRolePermission('parts.details.view');
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
   // scrollAreaWidth = container inner width minus the sticky cart column
@@ -386,6 +389,7 @@ const PartsTableView = ({
                         floatingStyle={styles.counterFloating}
                         vertical
                         disable
+                        isWoCompleted={isWoCompleted}
                       />
                     </View>
                     {isExpanded && item.data.map((serialItem, si) => {
@@ -405,6 +409,7 @@ const PartsTableView = ({
                           onSerialCheck={onSerialCheck}
                           item={item}
                           serialDataKey={serialDataKey}
+                          isWoCompleted={isWoCompleted}
                         />
                       );
                     })}
@@ -440,6 +445,7 @@ const PartsTableView = ({
                     costMethod={item.cost_method}
                     description={item.description}
                     disable={partsCostMethod.includes(item?.cost_method)}
+                    isWoCompleted={isWoCompleted}
                   />
                 </View>
               );

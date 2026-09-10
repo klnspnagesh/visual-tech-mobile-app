@@ -1,6 +1,6 @@
 ﻿import React, {useState, useEffect, useRef} from 'react';
 import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
-import {ComPDFKit, CPDFReaderView, CPDFThemeMode, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
+import {ComPDFKit, CPDFAnnotationType, CPDFConfigTool, CPDFReaderView, CPDFThemeMode, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {PDFDocument} from 'pdf-lib';
 import Share from 'react-native-share';
@@ -1291,10 +1291,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
     : ComPDFKit.getDefaultConfig({
       modeConfig: {
         initialViewMode: '',
-        availableViewModes: []
+        availableViewModes: [CPDFViewMode.VIEWER, CPDFViewMode.ANNOTATIONS]
       },
       toolbarConfig: {
-        annotationToolbarVisible: false, // hide annotation toolbar
+        annotationToolbarVisible: true, // hide annotation toolbar
         showInkToggleButton: false,
         toolbarLeftItems: [],
         toolbarRightItems: ['search', 'menu'],
@@ -1323,9 +1323,16 @@ MathTruncHandler(inputitem?.workorder_step_id),
         availableTools: [],
       },
       annotationsConfig: {
-        availableTypes: [],   // disable annotation editing
-        availableTools: [],
-      },
+        availableTypes: [
+          CPDFAnnotationType.INK,
+          CPDFAnnotationType.INK_ERASER,
+        ],
+        availableTools: [
+          CPDFConfigTool.SETTING,
+          CPDFConfigTool.UNDO,
+          CPDFConfigTool.REDO,
+        ]
+      }
     })
 
   const checkIfPdfModified = async () => {

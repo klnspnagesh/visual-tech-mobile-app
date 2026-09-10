@@ -112,7 +112,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               accessibilityLabel={parts_test_ids.parts_filter_modal_close}
               onPress={onClose}
               hitSlop={8}>
-              <CloseIcon width={scale(24)} height={scale(24)} />
+              <CloseIcon width={24} height={24} />
             </Pressable>
           </View>
 
@@ -139,7 +139,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               <ActivityIndicator
                 size="small"
                 color="#4c7bd9"
-                style={{ marginVertical: scale(8) }}
+                // style={{ marginVertical: scale(8) }}
               />
             ) : (
               <MultiSelectDropDown
@@ -159,7 +159,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               />
             )}
 
-            <View style={{ height: scale(10) }} />
+            <View style={{ height: scale(5) }} />
 
             <CustomTextInputField
               label="Part Number"
@@ -169,7 +169,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               multiline={false}
             />
 
-            <View style={{ height: scale(20) }} />
+            <View style={{ height: scale(10) }} />
           </ScrollView>
 
           {/* Footer */}
@@ -225,17 +225,17 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderTopLeftRadius: scale(16),
     borderTopRightRadius: scale(16),
-    padding: scale(16),
+    padding: scale(10),
     maxHeight: '85%',
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: scale(12),
+    // marginBottom: scale(12),
   },
   title: {
-      fontSize: responsiveFont(13),
+      fontSize: FontsValues.MEDIUM,
     fontWeight: '600',
   },
   sectionHeaderRow: {

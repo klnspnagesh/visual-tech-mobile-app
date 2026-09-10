@@ -18,7 +18,7 @@ import SerialCatalogCard from './SerialCatalogCard';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
-import { getRolePermission } from '../../utils/rolePermissions';
+import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 
 
  
@@ -47,11 +47,16 @@ const PartsCatalogCard = ({
   section,
   sectionId,
   readOnly,
+  isWoCompleted,
+  isReadOnly,
 }) => {
  
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
   const canEditCart = getRolePermission('parts.cart.edit');
-  const canViewPartsDetails = getRolePermission('parts.details.view');
+  // Reactive read: the card can outlive the permissions landing (rehydrate +
+  // post-login fetch both resolve after first paint), and a getState() read
+  // would keep showing the info icon from the previous session's value.
+  const canViewPartsDetails = useRolePermission('parts.details.view');
 
   const itemType = product?.part_number;
   const category = product?.manufacturer_description;
@@ -79,7 +84,7 @@ const PartsCatalogCard = ({
     });
  
   const handleIncrementGuarded = (item) => {
-    if (stock != null && value + 1 > stock) {
+    if (!isReadOnly && stock != null && value + 1 > stock) {
       warnAndProceed(() => handleIncrement(item));
       return;
     }
@@ -87,7 +92,7 @@ const PartsCatalogCard = ({
   };
  
   const handleAddPressGuarded = (item) => {
-    if (stock != null && stock < 1) {
+    if (!isReadOnly && stock != null && stock < 1) {
       warnAndProceed(() => handleAddPress(item));
       return;
     }
@@ -96,7 +101,7 @@ const PartsCatalogCard = ({
  
   const handleManualChangeGuarded = (item, text) => {
     const num = Number(text);
-    if (stock != null && num > stock) {
+    if (!isReadOnly && stock != null && num > stock) {
       warnAndProceed(() => handleManualChange(item, text));
       return;
     }
@@ -128,25 +133,26 @@ const PartsCatalogCard = ({
    
  
         {/*  CAMERA ICON TOP RIGHT */}
-        <View style={styles.cameraIconWrapper}>
-        <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
-          {canViewPartsDetails &&
-            <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
-              <Icon name="information-circle-outline" size={29} color={"#222"} />
-            </Pressable>
-          }
-          {product?.cost_method === "4" && canEditCart &&
-            <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
-              <BarCodeIcon
-                width={24}
-                height={24}
-                style={{ marginTop:3}}
-              />
-            </Pressable>
-          }
-        </View>
-       
-        </View>
+        {!readOnly && (
+          <View style={styles.cameraIconWrapper}>
+            <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
+              {canViewPartsDetails && (
+                <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
+                  <Icon name="information-circle-outline" size={29} color={"#222"} />
+                </Pressable>
+              )}
+              {product?.cost_method === "4" &&
+                <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
+                  <BarCodeIcon
+                    width={24}
+                    height={24}
+                    style={{ marginTop:3}}
+                  />
+                </Pressable>
+              }
+            </View>
+          </View>
+        )}
  
         {/* TOP ROW : IMAGE + DETAILS */}
         <View style={{ flexDirection: 'row' }}>
@@ -226,6 +232,7 @@ const PartsCatalogCard = ({
                   item={product}
                   value={value}
                   disable={isCostMethod}
+                  isWoCompleted={isWoCompleted}
                   editingPartNumber={editingPartNumber}
                   setEditingPartNumber={setEditingPartNumber}
                 />
@@ -265,6 +272,7 @@ const PartsCatalogCard = ({
                 onChangeText={(cost) => onEditCost(cost, item, section)}
                 costMethod={section?.cost_method}
                 costErrorMsg={partSerialChecksApiData?.[serialKey]?.[item?.serialNo]?.errorMsg}
+                isWoCompleted={isWoCompleted}
               />
             );
           })}
@@ -368,6 +376,33 @@ const styles = StyleSheet.create({
     fontSize:isTablet() ? responsiveFont(10) : responsiveFont(16),
   },
   NetPriceView: { flexDirection: 'row', alignItems: 'center'},
+  readOnlyQtyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    height: '100%',
+    paddingRight: 5,
+    gap: 6,
+  },
+  readOnlyQtyLabel: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: 12,
+    color: Colors.gray6,
+  },
+  readOnlyQtyBadge: {
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    minWidth: 36,
+    alignItems: 'center',
+  },
+  readOnlyQtyText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 13,
+    color: Colors.black3,
+  },
   qtyBadge: {
     borderWidth: 1,
     borderColor: Colors.blue7,

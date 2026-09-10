@@ -204,14 +204,15 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
               disabled={statusData?.complete_status == 1}
               style={styles.mb1}>
               <View style={WorkFlowStyles.galleryView}>
-                <Icon
-                  name={'add'}
-                  size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                  style={WorkFlowStyles.manual}
-                />
-                <Text style={WorkFlowStyles.galleryText(fontSize)}>
+              
+                <Text style={styles.eqptTxt}>
                   Add Equipment
                 </Text>
+                  <Icon
+                  name={'add'}
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  style={styles.ml3}
+                />
               </View>
             </Pressable>
           </View>
@@ -222,6 +223,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
         navigation={navigation}
         route={route}
         sono={sono}
+        assignmentId={assignmentId}
         completeStepLevel={completeStepLevel}
         item={item}
       />
@@ -243,4 +245,9 @@ export default React.memo(WorkFlowCreateEquipmentComponent);
 const styles = StyleSheet.create({
   ml3: { marginLeft: 3 },
   mb1: { marginBottom: 1 },
+    eqptTxt: {
+    color: 'black',
+    letterSpacing: 0.5,
+    fontSize: 14,
+  },
 });

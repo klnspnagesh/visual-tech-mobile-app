@@ -294,6 +294,7 @@ export const ContentTypes = {
   CREATESERIES: 'Create Series',
   CHECKBOX: 'Check Box',
   SIGNATURE:"Signature",
+  COLLECTPAYMENT:'Collect Payment',
   ADDWARRENTY:'Add Warranty'
 };
 
@@ -391,6 +392,9 @@ export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
 export const PARTSSCREEN = 'Parts Screen';
 export const LABORSCREEN = 'Labor Screen';
+export const APPLY_COLLECT_PAYMENTS = 'Apply & Collect Payments';
+export const PAYMENT_PROCESS_SCREEN = 'Collect Payment';
+export const EDIT_PAYMENT = 'Edit Payment';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
@@ -485,6 +489,7 @@ export const ChatScreen_Values = {
 export const Job = 'Job #000234';
 export const Telephone_Link = 'tel:1234567890';
 export const FULL_UPLOAD_TIMEOUT_MS = 600_000;           // 10 min for single-PUT
+export const DELETE_REQUEST_TIMEOUT_MS = 30_000;          // small metadata-only request, unlike uploads
 export const Communications_Values = {
   neutralButton_label: 'Clear',
   neutralButton_textColor: 'green',
@@ -649,6 +654,8 @@ export const createworkorderUI_keys = {
   Reason_Placeholder: 'Please enter a Reason.',
   Work_Comment_Placeholder:'Please enter Work Comment',
   Bill_Comment_Placeholder:'Please enter Bill Comment',
+  Email: 'Email',
+  Email_Placeholder: 'Please enter Email.',
   Technician_Placeholder: 'Please select Technician.',
   Time_Placeholder: 'Please select Time.',
   Work_Order: 'Work Order',
@@ -813,6 +820,7 @@ export const TransactionTable_Values = {
 export const dropdownOptions = [
   {key: 'all_tables', value: 'All Tables'},
   {key: 'transactions_only', value: 'Transactions Only'},
+  {key: 'recent_logs', value: 'Recent Logs'},
 ];
 
 export const fontContext_values = {
@@ -1005,6 +1013,8 @@ export const transactionType = {
   UPDATE_CUSTOMER_PRIMARY_CONTACT :'update customer primary contact',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
   TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
+  TYPE_ADD_AUTOMATION_STEP_COMPLETE: 'Add automation step complete',
+  TYPE_ADD_WORKFLOW_COMPLETE: 'Add_workflow_complete',
   TYPE_DELETE_NOTES: 'Notes Delete',
   TYPE_DELETE_TAG: 'Tag Delete',
   TYPE_DELETE_WORKFLOW: 'Workflow Delete',
@@ -1060,6 +1070,7 @@ export const tableName = {
   work_order_workflow_steps: 'work_order_workflow_steps',
   attachment: 'attachment',
   step_complete: 'step complete',
+  automation_step_complete: 'automation step complete',
   workflow_complete: 'workflow_complete',
   memory_board_note: 'Memory Board Note',
   note_delete: 'Notes Delete',
@@ -1166,6 +1177,7 @@ export const ORIGINALWOMASTERFIELDS = {
   CUSTOMERCITY:'city',
   CUSTOMERZIPCODE:'zip_code',
   CONTACT:'contact_id',
+  EMAIL:'email_id',
   //billcomment
 };
 
@@ -1354,6 +1366,7 @@ export const getRoundedDDHHMM = () => {
 
 };
 
+ export const getRoundedDate = () => moment().format("MM/DD/YYYY");
  export const getRoundedHHMM = () => moment().format("YYYY-MM-DD HH:mm:ss") + "+0000";
  
  

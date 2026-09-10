@@ -4,6 +4,7 @@ import { shallow } from 'zustand/shallow';
 import { normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { normalizeId } from '../../../components/molecules/AttachmentUtils';
 
 
 export const useWorkOrderListStore = create(
@@ -19,6 +20,7 @@ export const useWorkOrderListStore = create(
     notesById: {},
     techniciansById: {},
     tagsById: {},
+    attachmentsById: {}, // API attachments with online URLs (for instant display after login)
     woStatRenderFlagsById: {},
     // maps offline UUID assignment_id string → real server assignment_id number after sync
     forwardedAssignmentIds: {},
@@ -464,10 +466,82 @@ export const useWorkOrderListStore = create(
     },
 
     /**
+     * Store API attachments (with online URLs) for instant display after login
+     * Syncs to DB in background; DB data overwrites this once downloads complete
+     */
+    setAttachmentsFromApi: (attachments) => {
+      set((state) => {
+        if (Array.isArray(attachments)) {
+          attachments.forEach(att => {
+            const key = normalizeId(att?.id);
+            if (key != null) state.attachmentsById[key] = att;
+          });
+        }
+      });
+    },
+
+    clearAttachments: () => {
+      set((state) => {
+        state.attachmentsById = {};
+      });
+    },
+
+    /**
+     * Insert/update a single attachment (e.g. from a websocket event) so screens
+     * reading attachmentsById/getAttachmentsForWorkOrder reflect it instantly.
+     */
+    upsertAttachment: (attachment) => {
+      const key = normalizeId(attachment?.id);
+      if (key == null) return;
+      set((state) => {
+        state.attachmentsById[key] = attachment;
+      });
+    },
+
+    /**
+     * Remove a single attachment (e.g. from a websocket delete event).
+     *
+     * attachmentsById is a sparse, session-scoped cache — it only holds whatever arrived
+     * via a live socket event during THIS app session, not the full DB-backed history. A
+     * receiving device very often never had the just-deleted id in here at all. Immer's
+     * `delete` on a key that isn't present is correctly detected as a no-op and keeps the
+     * SAME object reference (a real optimization, not a bug) — but Library.js's refresh
+     * effect only re-fires on an attachmentsById reference change, so that no-op silently
+     * dropped the delete notification entirely on any device where the store was sparse.
+     * Always reassigning a fresh object (regardless of whether the key existed) guarantees
+     * subscribers see a change and re-run their always-correct DB-backed refetch.
+     */
+    removeAttachmentById: (attachmentId) => {
+      const key = normalizeId(attachmentId);
+      if (key == null) return;
+      set((state) => {
+        const updated = { ...state.attachmentsById };
+        delete updated[key];
+        state.attachmentsById = updated;
+      });
+    },
+
+    /**
+     * Get attachments for a specific work order
+     * Only return attachments where reference_type is work_order (100) or work_order_step (102)
+     * to avoid equipment/customer/etc attachments that happen to have a work_order_id field.
+     */
+    getAttachmentsForWorkOrder: (workOrderId) => {
+      const allAttachments = Object.values(useWorkOrderListStore.getState().attachmentsById);
+      const filtered = allAttachments.filter(att =>
+        att && (
+          (att.reference_type === 100 && Number(att.reference_id) === Number(workOrderId)) ||
+          (att.reference_type === 102 && Number(att.reference_id) === Number(workOrderId))
+        )
+      );
+      return filtered;
+    },
+
+    /**
      * Reset everything
      */
     resetAllWorkOrdersFromStore: () => {
-      useWorkOrderDetailsStore.getState().clearDetailsData(); 
+      useWorkOrderDetailsStore.getState().clearDetailsData();
       set((state) => {
         state.assignments = {};
         state.workOrdersById = {};
@@ -477,6 +551,7 @@ export const useWorkOrderListStore = create(
         state.notesById = {};
         state.techniciansById = {};
         state.tagsById = {};
+        state.attachmentsById = {};
         state.allWoAssignAndWoIds = [];
         state.allWoAssignAndWoIdsMaster = [];
         state.woStatRenderFlagsById = {};

@@ -9,6 +9,7 @@ import {
   getRoundedDDHHMM,
 } from '../utils/constants';
 import {
+  deleteSupersededStepCompleteTransactions,
   hasAlphabets,
   insertTransactionFromObject,
   priorityValc,
@@ -87,7 +88,7 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 
-export const UpdateWorkorderstep = async inpObj => {
+export const UpdateWorkorderstep = async (inpObj, isAutomationTrigger = false) => {
   try {
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
@@ -104,7 +105,7 @@ export const UpdateWorkorderstep = async inpObj => {
       uuid: inpObj?.uuid_id
     };
     const transaction_object = {
-      table_name: tableName?.step_complete,
+      table_name: isAutomationTrigger ? tableName?.automation_step_complete : tableName?.step_complete,
       transaction_type: transactionType.TYPE_ADD,
       server_sync: false,
       client_id: inpObj?.uuid_id,
@@ -112,6 +113,8 @@ export const UpdateWorkorderstep = async inpObj => {
       transaction_data: JSON.stringify(UpdatedObject),
       priority: priorityValc(transactionType.TYPE_ADD),
     }
+
+    await deleteSupersededStepCompleteTransactions(UpdatedObject.workorder_step_id, inpObj?.uuid_id);
 
     if(!isConnected){
       await insertTransactionFromObject(transaction_object);

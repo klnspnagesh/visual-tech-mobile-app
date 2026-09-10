@@ -14,6 +14,7 @@
   "dependencies": {
     "@compdfkit_pdf_sdk/react_native": "^3.0.1",
     "@d11/react-native-fast-image": "^8.13.0",
+    "@kesha-antonov/react-native-background-downloader": "^4.6.2",
     "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-native-camera-roll/camera-roll": "^7.9.0",
     "@react-native-clipboard/clipboard": "^1.15.0",
@@ -78,7 +79,7 @@
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "^4.26.2",
     "react-native-shake": "^6.7.0",
-    "react-native-share": "^12.2.5",
+    "react-native-share": "^12.3.1",
     "react-native-shimmer-placeholder": "^2.0.9",
     "react-native-signature-canvas": "^5.0.1",
     "react-native-simple-radio-button": "^2.7.4",

@@ -46,6 +46,8 @@ import {
   LABORTIMESHEET,
   EDITLABORTIMESHEET,
   GLOBALSEARCH,
+  APPLY_COLLECT_PAYMENTS,
+  EDIT_PAYMENT,
 } from '../utils/constants';
 import EditLabourTimeScreen from '../screens/Labors/EditLabourTimeScreen';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
@@ -91,6 +93,9 @@ import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
+import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
+import EditPaymentScreen from '../screens/payments/EditPaymentScreen';
+import { getPassCodePin } from '../screens/login/pinStore';
 import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
 import  { WoListImageScreen } from '../screens/workorder/modals/wolistimagemodal/WoListImageScreen';
@@ -165,7 +170,6 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={Strings.EQUIPMENT_NOTES} component={EquipmentNotes} />
       <ProtectedStack.Screen name={Strings.CREATE_WORKORDER} component={CreateWorkOrderScreen} />
       <ProtectedStack.Screen name={Strings.CURRENT_MEMBER} component={CurrentMembers} />
-      <ProtectedStack.Screen name={Strings.CUSTOMER_EDIT} component={CustomerEditScreen} />
       <ProtectedStack.Screen name={Strings.CREATE_WORKORDER_UI} component={CreateWorkOrderUi} />
       <ProtectedStack.Screen name={Strings.CUSTOMER_CONTACT} component={CustomerContact} />
       <ProtectedStack.Screen name={Strings.ALL_CUSTOMERS} component={AllCustomers} />
@@ -182,6 +186,8 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={GLOBALSEARCH} component={GlobalSearch} />
       <ProtectedStack.Screen name={CREATEWARRANTY} component={CreateWarrantyScreen} />
       <ProtectedStack.Screen name={WARRANTYINFO} component={WarrantyInfo} />
+      <ProtectedStack.Screen name={APPLY_COLLECT_PAYMENTS} component={ApplyAndCollectPayments} />
+      <ProtectedStack.Screen name={EDIT_PAYMENT} component={EditPaymentScreen} />
 
       
     </ProtectedStack.Navigator>
@@ -191,7 +197,6 @@ const ProtectedStackLayout = () => {
 /**
  * 3. Global Controller
  */
-
 const Navigation = () => {
   
   const navigationRef = useRef(null);

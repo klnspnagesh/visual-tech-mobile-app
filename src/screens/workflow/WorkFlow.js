@@ -24,6 +24,7 @@ import {
 } from '../../services/LocalStorage';
 import {
   countByServiceOrderId,
+  deleteWorkflowsMissingFromServer,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { workorderListAsync } from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
@@ -124,11 +125,18 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      const workFlowRes = await workorderListAsync();
-      // await deleteWorkflowsOnRefresh(workFlowRes);
+      const workFlowRes = await workorderListAsync(route?.params?.interfacenumber ?? route?.params?.woObject?.interface_number ?? '');
+      
+
+      const serverWorkflowIds = (workFlowRes?.data || [])
+        .find(t => t.tableName === 'work_order_workflow')
+        ?.objects?.map(wf => wf.work_order_workflow_id) ?? [];
+      await deleteWorkflowsMissingFromServer(sono, serverWorkflowIds);
+
       await insertOrReplaceBulkObjects(workFlowRes?.data);
       await getWoResponse();
     } catch (error) {
+      console.error('Error in onRefresh:', error);
     } finally {
       setRefreshing(false);
     }
@@ -168,6 +176,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         navigation={navigation}
         assignmentId={assignmentId}
         customerId={route?.params?.custNo}
+        interfacenumber={route?.params?.interfacenumber ?? route?.params?.woObject?.interface_number ?? ''}
       />
     </KeyboardAvoidingView>
     <KeyboardDoneOverlay/>

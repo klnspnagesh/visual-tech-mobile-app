@@ -57,17 +57,17 @@ PODS:
     - libavif/core
     - libdav1d (>= 0.6.0)
   - libdav1d (1.2.0)
-  - libwebp (1.6.0):
-    - libwebp/demux (= 1.6.0)
-    - libwebp/mux (= 1.6.0)
-    - libwebp/sharpyuv (= 1.6.0)
-    - libwebp/webp (= 1.6.0)
-  - libwebp/demux (1.6.0):
+  - libwebp (1.5.0):
+    - libwebp/demux (= 1.5.0)
+    - libwebp/mux (= 1.5.0)
+    - libwebp/sharpyuv (= 1.5.0)
+    - libwebp/webp (= 1.5.0)
+  - libwebp/demux (1.5.0):
     - libwebp/webp
-  - libwebp/mux (1.6.0):
+  - libwebp/mux (1.5.0):
     - libwebp/demux
-  - libwebp/sharpyuv (1.6.0)
-  - libwebp/webp (1.6.0):
+  - libwebp/sharpyuv (1.5.0)
+  - libwebp/webp (1.5.0):
     - libwebp/sharpyuv
   - MMKVCore (2.4.0)
   - NitroMmkv (4.3.2):
@@ -1870,6 +1870,36 @@ PODS:
     - React-RCTFBReactNativeSpec
     - ReactCommon/turbomodule/core
     - SocketRocket
+  - react-native-background-downloader (4.6.2):
+    - boost
+    - DoubleConversion
+    - fast_float (= 8.0.0)
+    - fmt
+    - glog
+    - hermes-engine
+    - "MMKV (!= 2.4.1, >= 1.2.0)"
+    - "MMKVCore (!= 2.4.1)"
+    - RCT-Folly
+    - RCT-Folly/Fabric
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - SocketRocket
+    - Yoga
   - react-native-blob-util (0.24.7):
     - boost
     - DoubleConversion
@@ -3419,7 +3449,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - RNShare (12.2.5):
+  - RNShare (12.3.1):
     - boost
     - DoubleConversion
     - fast_float (= 8.0.0)
@@ -3605,6 +3635,7 @@ DEPENDENCIES:
   - React-logger (from `../node_modules/react-native/ReactCommon/logger`)
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
+  - "react-native-background-downloader (from `../node_modules/@kesha-antonov/react-native-background-downloader`)"
   - react-native-blob-util (from `../node_modules/react-native-blob-util`)
   - "react-native-cameraroll (from `../node_modules/@react-native-camera-roll/camera-roll`)"
   - "react-native-compdfkit-pdf (from `../node_modules/@compdfkit_pdf_sdk/react_native`)"
@@ -3786,6 +3817,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon"
   React-microtasksnativemodule:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/microtasks"
+  react-native-background-downloader:
+    :path: "../node_modules/@kesha-antonov/react-native-background-downloader"
   react-native-blob-util:
     :path: "../node_modules/react-native-blob-util"
   react-native-cameraroll:
@@ -3980,6 +4013,7 @@ SPEC CHECKSUMS:
   React-logger: 01db4a8607e72545ea3136912b7e50b7cb5937b6
   React-Mapbuffer: 2de9233f37ebcc6ffaa929556c543c3383ce3faf
   React-microtasksnativemodule: 05a7506ff934b7170daa9250ef883859d6f0f67c
+  react-native-background-downloader: e486a2a63f59018c0bd7de67b8874a6150fbb2fc
   react-native-blob-util: 99a831ae7374e8d9ce818e0c9eb8d49d2e98722c
   react-native-cameraroll: cceb09c488fc555f843546d84b34d763facd3740
   react-native-compdfkit-pdf: 50af4ed1c62d210b3d8f27154643e32fd1b04066
@@ -4046,7 +4080,7 @@ SPEC CHECKSUMS:
   RNQrGenerator: af2f0888eb81b8ff99517a3929d6399444dcc56d
   RNReanimated: fffa4472378a816428098a5689c23046f6b3d1b1
   RNScreens: 0b9605f5215ccf545354fb56f2dd4bcd971591b1
-  RNShare: d9a6b62b44e595d052acf82f68c2b9b8d2a63774
+  RNShare: 78a3a4956d8bd810999b2fb381858b06f3687a65
   RNSVG: 728b05683b6991db8f9f53a879f746339ee5eb30
   RNVectorIcons: 15787fddaf47db145a8cc9a2ef4ff980819b94f7
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf

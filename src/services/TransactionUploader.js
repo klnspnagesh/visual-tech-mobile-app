@@ -18,10 +18,15 @@ import Strings from '../utils/Strings';
 import {
   DeleteTransactionTransactionUploader,
   getTransactions,
-  updateMobileClientOnSuccessfulServerRequest,
+    updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
 import { uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
+
+const isNetworkError = err => {
+  const msg = String(err?.message || err || '');
+  return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
+};
 
 export const uploadTransactions = async (
 ) => {
@@ -36,9 +41,11 @@ export const uploadTransactions = async (
       return;
     }
     setIsOfflineSyncing(true);
+    const failedTransactionIds = [];
     while (true) {
-      let transaction = await getTransactions();
+      let transaction = await getTransactions(failedTransactionIds);
       transaction = transaction[0] ? transaction[0] : null;
+      // console.log(transaction,`process 1` )
       if (!transaction) {
         break;
       }
@@ -62,7 +69,9 @@ export const uploadTransactions = async (
           fetchOptions,
         } = await buildPayload(transaction, getToken());
 
-        
+        // console.log(transType,
+        //   clientUuid,
+        //   fetchOptions,`process 2 ${transaction.transaction_id}`)
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
@@ -79,13 +88,22 @@ export const uploadTransactions = async (
           );
         }
         const result = await response.json();
+        // console.log(result, `process 3 `);
         try{
 
         const baseData = result?.data ?? result ?? null;
+        const isStepComplete =
+          transType === transactionType?.TYPE_ADD_STEP_COMPLETE ||
+          transType === transactionType?.TYPE_ADD_AUTOMATION_STEP_COMPLETE;
         const dataToPass =
-          transType === transactionType?.TYPE_ADD_STEP_COMPLETE && result?.workflow_response?.length
-            ? { ...baseData, workflow_response: result.workflow_response, updated_workflows: result.updated_workflows }
+          isStepComplete && (result?.workflow_response?.length || result?.steps?.length)
+            ? {
+                ...baseData,
+                ...(result?.workflow_response?.length && { workflow_response: result.workflow_response, updated_workflows: result.updated_workflows }),
+                ...(result?.steps?.length && { steps: result.steps }),
+              }
             : baseData;
+
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
           clientUuid,
@@ -96,23 +114,39 @@ export const uploadTransactions = async (
           transaction?.transaction_data,
           transaction?.request_uri,
         );
+        // console.log(`process 4 ${transaction.transaction_id}`)
       }catch(err){
-        console.log(err,'transactionUploader_console')
+        // console.log(err,'transactionUploader_console')
+        console.error('Error occurred while processing transaction:', err);
       }
 
       } catch (err) {
-        break; // stop entire sync on failure
+        console.log(
+          'Skipping transaction due to failure:',
+          transaction.transaction_id,
+          err,
+        );
+
+        const netState = await NetInfo.fetch();
+        const networkDown = !netState.isConnected || netState.isInternetReachable === false || isNetworkError(err);
+        if (networkDown) {
+          break;
+        }
+
+        // Leave the transaction in the queue for the next sync attempt, but
+        // don't retry it in this run so one bad transaction can't block
+        // (or infinite-loop) the rest of the queue.
+        failedTransactionIds.push(transaction.transaction_id);
       }
     }
 
   } catch (error) {
     GconsoleLog('Sync error:', error);
+    console.error('Sync error:', error);
   } finally {
 
     // resetAllWorkOrdersFromStore();
     // await fetchOpenWoList()
-
-    
     setIsOfflineSyncing(false);
     // transactionProcessFunctionComplete?.();
     // EventRegister.emit('check-sync-status');
@@ -237,7 +271,10 @@ const buildPayload = async (transaction, token) => {
         ? transactionType?.TYPE_ADD_ATTACHMENT
         : transactionType?.TYPE_EDIT_ATTACHMENT;
 
-  } else if (transaction.table_name === tableName?.step_complete || transaction.table_name === tableName?.workflow_complete) {
+  } else if (transaction.table_name === tableName?.automation_step_complete) {
+    bodyData = jsonData;
+    transType = transactionType?.TYPE_ADD_AUTOMATION_STEP_COMPLETE;
+  } else if (transaction.table_name === tableName?.step_complete) {
 
     bodyData = jsonData;
 
@@ -246,7 +283,14 @@ const buildPayload = async (transaction, token) => {
         ? transactionType?.TYPE_ADD_STEP_COMPLETE
         : transactionType?.TYPE_Edit_STEP_COMPLETE;
 
-  }else if (transaction.table_name === tableName?.work_order_workflow_note) {
+  } else if (transaction.table_name === tableName?.workflow_complete) {
+
+    bodyData = jsonData;
+
+    transType = transactionType?.TYPE_ADD_WORKFLOW_COMPLETE;
+
+  }
+  else if (transaction.table_name === tableName?.work_order_workflow_note) {
 
     bodyData = jsonData;
 

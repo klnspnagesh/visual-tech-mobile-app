@@ -16,7 +16,7 @@ import {global_search_test_ids} from '../../../utils/AutomationTestId';
 
 const FILTER_OPTIONS = [
   {label: 'All', value: 'all', Icon: ListIcon},
-  {label: 'Work Orders', value: 'workOrders', Icon: ClipboardIcon},
+  {label: 'Work Orders', value: 'work_orders', Icon: ClipboardIcon},
   {label: 'Customers', value: 'customers', Icon: CustomerIcon},
   {label: 'Contacts', value: 'contacts', Icon: ContactIcon},
   {label: 'Equipment', value: 'equipment', Icon: EquipmentIcon},

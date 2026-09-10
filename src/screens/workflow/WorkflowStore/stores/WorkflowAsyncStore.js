@@ -14,6 +14,29 @@ import {
 import { buildLineNumberMap, isNonEmptyArray, isNonEmptyObject, toFiniteNumber } from './StoreHelpers';
 import { workflowCmpltStatus } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
+// Automation workflows can nest automation workflows (Yes/No → WF → Yes/No → WF → …).
+// A single pass only reveals the DIRECT children of whatever steps are already loaded —
+// once fetched, a child's own steps may reveal a further level. Loop, re-reading the
+// store's live stepsById each pass (batchUpdateWorkflows merges into it), until a pass
+// finds nothing new so arbitrarily deep chains resolve instead of just one level.
+const fetchAutomationChildrenDeep = async (sono, assignmentId) => {
+  const seen = new Set();
+  for (;;) {
+    const { stepsById } = useWorkflowDataStore.getState();
+    const nextIds = new Set();
+    for (const step of Object.values(stepsById)) {
+      for (const id of (step.automation_work_flow_ids || [])) {
+        if (id != null && !seen.has(String(id))) { nextIds.add(String(id)); }
+      }
+    }
+    if (nextIds.size === 0) { break; }
+    nextIds.forEach((id) => seen.add(id));
+    await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
+      sono, newWorkflowIds: [], childWorkflowIds: [...nextIds], assignmentId,
+    });
+  }
+};
+
 const useWorkflowAsyncStore = create(() => ({
 
   // ───────────────────────────
@@ -32,24 +55,10 @@ const useWorkflowAsyncStore = create(() => ({
       setData.setWorkflows({ workflows, stepsById, stepsByWorkflowId });
       setUI.initExpandedSteps(Object.keys(stepsById));
 
-      // Collect all automation workflow IDs from loaded steps.
-      // These were excluded from getWoWorkFlow (response_workflow_id IS NULL filter)
-      // so they're absent from workflowsById. Register them via batchUpdateWorkflows
-      // as childWorkflowIds so NestedWorkflowSection can find them without a render loop.
-      const automationWfIdSet = new Set();
-      for (const step of Object.values(stepsById)) {
-        for (const id of (step.automation_work_flow_ids || [])) {
-          if (id != null) { automationWfIdSet.add(String(id)); }
-        }
-      }
-      if (automationWfIdSet.size > 0) {
-        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
-          sono,
-          newWorkflowIds: [],
-          childWorkflowIds: [...automationWfIdSet],
-          assignmentId,
-        });
-      }
+      // Automation workflows excluded from getWoWorkFlow (response_workflow_id IS NULL
+      // filter) are absent from workflowsById — walk the chain to register every nested
+      // level, not just the direct children of these top-level steps.
+      await fetchAutomationChildrenDeep(sono, assignmentId);
     } catch (err) {
       console.error("fetchWorkflows error", err);
     } finally {
@@ -101,6 +110,7 @@ const useWorkflowAsyncStore = create(() => ({
             } else {
               // child workflows: not a top-level section but need to be in workflowsById
               // so SectionHeaderItems can find the workflow name/data
+              workflows[0].is_child_workflow = true;
               mergedChildWF.push(workflows[0]);
             }
           }
@@ -308,8 +318,6 @@ const useWorkflowAsyncStore = create(() => ({
 
       if (!childIds.length) return;
 
-      const childIdSet = new Set(childIds.map(String));
-
       dataStore.setState(
         produce(draft => {
           const parent = draft.stepsById[parentStepId];
@@ -318,25 +326,24 @@ const useWorkflowAsyncStore = create(() => ({
           parent.childrenIds = childIds;
           Object.assign(draft.stepsById, newSteps);
 
-          // Filter the Series node's children in the workflow tree so the UI
-          // shows only the incomplete/required children that loadSeriesChildren
-          // returned — without deleting step data from stepsById (which would
-          // cause WorkFlowSteps to return null and break other renderers).
           const wfNodes = draft.stepsByWorkflowId[String(workflowId)]
                        ?? draft.stepsByWorkflowId[workflowId];
           if (Array.isArray(wfNodes)) {
-            const filterSeriesNode = (nodes) => {
+            const rebuildSeriesNode = (nodes) => {
               for (const node of nodes) {
                 if (String(node.id) === String(parentStepId)) {
-                  node.children = (node.children || []).filter(
-                    child => childIdSet.has(String(child.id))
+                  const existingById = new Map(
+                    (node.children || []).map(child => [String(child.id), child])
+                  );
+                  node.children = childIds.map(
+                    id => existingById.get(String(id)) ?? { id, children: [] }
                   );
                   return;
                 }
-                filterSeriesNode(node.children || []);
+                rebuildSeriesNode(node.children || []);
               }
             };
-            filterSeriesNode(wfNodes);
+            rebuildSeriesNode(wfNodes);
           }
         })
       );
@@ -377,20 +384,7 @@ const useWorkflowAsyncStore = create(() => ({
 
       useWorkflowUIStore.getState().setRemainingTree(workflowId, filteredNodes);
 
-      const automationIds = new Set();
-      for (const step of Object.values(newSteps || {})) {
-        for (const wfId of (step.automation_work_flow_ids || [])) {
-          if (wfId != null) { automationIds.add(String(wfId)); }
-        }
-      }
-      if (automationIds.size > 0) {
-        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
-          sono,
-          newWorkflowIds: [],
-          childWorkflowIds: [...automationIds],
-          assignmentId,
-        });
-      }
+      await fetchAutomationChildrenDeep(sono, assignmentId);
     } catch (e) {
       console.error('loadIncompleteWorkflowSteps error', e);
     }
@@ -413,20 +407,7 @@ const useWorkflowAsyncStore = create(() => ({
       setData.setWorkflows(res);
 
       // Register automation child workflows — same as fetchWorkflows
-      const automationIds = new Set();
-      for (const step of Object.values(res.stepsById)) {
-        for (const wfId of (step.automation_work_flow_ids || [])) {
-          if (wfId != null) { automationIds.add(String(wfId)); }
-        }
-      }
-      if (automationIds.size > 0) {
-        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
-          sono,
-          newWorkflowIds: [],
-          childWorkflowIds: [...automationIds],
-          assignmentId,
-        });
-      }
+      await fetchAutomationChildrenDeep(sono, assignmentId);
     } finally {
       setUI.setLoading(false);
       setUI.setInitialLoading(false);
@@ -451,20 +432,7 @@ const useWorkflowAsyncStore = create(() => ({
 
       // Register automation child workflows so NestedWorkflowSection can find them —
       // same pattern as fetchWorkflows and fetchIncompleteWorkflowsSteps.
-      const automationIds = new Set();
-      for (const step of Object.values(res.stepsById || {})) {
-        for (const wfId of (step.automation_work_flow_ids || [])) {
-          if (wfId != null) { automationIds.add(String(wfId)); }
-        }
-      }
-      if (automationIds.size > 0) {
-        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
-          sono,
-          newWorkflowIds: [],
-          childWorkflowIds: [...automationIds],
-          assignmentId,
-        });
-      }
+      await fetchAutomationChildrenDeep(sono, assignmentId);
     } finally {
       setUI.setLoading(false);
       setUI.setInitialLoading(false);

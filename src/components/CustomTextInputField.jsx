@@ -136,11 +136,13 @@ const styles = StyleSheet.create({
         marginRight: 12,
     },
     inputText: {
-      paddingLeft: 8
+      paddingLeft: 8,
+       color: Colors.black,
     },
     workflowInputText: {
       minHeight: 28,
       paddingVertical: 4,
+     color: Colors.black,
     },
     textContainer: {
         flex: 1,

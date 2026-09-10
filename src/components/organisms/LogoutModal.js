@@ -34,12 +34,15 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import LogoutIcon from '../../assets/Images/logout.svg';
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import CheckRingIcon from '../../assets/Images/CheckRing.svg';
 import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import {CommonActions, useNavigation} from '@react-navigation/native';
 import DynamicButton from '../DynamicButton';
 import { useGlobalSessionStore } from '../../store/globalStore';
 import { clockInOut } from '../../services/StatusChangeService';
 import { setPendingClockOut } from '../../store/TimesheetClockInStore';
+import { clearGlobalSearchState } from '../../store/GlobalSearchStore';
 import { settings_modal_test_ids } from '../../utils/AutomationTestId';
 
 
@@ -49,6 +52,7 @@ const LogoutModal = ({
   when,
   visible,
   handleSettingsModal,
+  isclockedIn,
 }) => {
   const naviga = useNavigation();
   const {fontSize, iconSize} = useFontSize();
@@ -66,7 +70,8 @@ const LogoutModal = ({
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
       await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-//  await removeAllLicenseKeys();   
+      clearGlobalSearchState();
+//  await removeAllLicenseKeys();
 
     // clearLicenseCache();
       lockPasscode();
@@ -100,6 +105,33 @@ const LogoutModal = ({
     }
   };
 
+  const closeModal = () => {
+    handlePswdModal();
+    handleCloseLogoutModal();
+  }
+
+  const hadleLogout = async () => {
+    await logoutFun(false);
+    handleSettingsModal?.();
+    handleShowResetPin();
+  }
+
+  const handleLeftButton = async () => {
+    if(isclockedIn){
+      hadleLogout();
+    } else {
+      closeModal();
+    }
+  }
+
+  const handleRightButton = async () => {
+    if(isclockedIn){
+      handleClockOutPress();
+    } else {
+      hadleLogout();
+    }
+  }
+
   return (
     <View>
       <Modal
@@ -123,10 +155,7 @@ const LogoutModal = ({
                     text={Strings.LOGOUT}
                   />
                   <Pressable
-                    onPress={() => {
-                      handlePswdModal();
-                      handleCloseLogoutModal();
-                    }}
+                    onPress={closeModal}
                     disabled={clockOutLoading}
                     hitSlop={styles.closeHitSlop}
                     style={styles.closeButton}>
@@ -137,30 +166,30 @@ const LogoutModal = ({
                 <View style={styles.logoutView}>
                   <CustomText
                     txtStyle={styles.SubtitleLogout(fontSize)}
-                    text={'Would you like to clock out before logging out?'}
+                    text={
+                      isclockedIn
+                      ? 'Would you like to clock out before logging out?'
+                      : 'Are you sure you want to logout?'
+                    }
                   />
                 </View>
                 <View style={styles.buttonsView}>
 
                   <DynamicButton
-                    title={'Logout'}
-                    Icon={LogoutIcon}
+                    title={isclockedIn ? 'Logout' : 'Cancel'}
+                    Icon={isclockedIn ? LogoutIcon : CloseMainIcon}
                     testID={settings_modal_test_ids.logout_modal_logout_button}
                     btnSizeValue={iconSizeValue}
                     disabled={clockOutLoading}
-                    onPress={async () => {
-                      await logoutFun(false);
-                      handleSettingsModal?.();
-                      // handleShowResetPin();
-                    }}
+                    onPress={handleLeftButton}
                   />
                   <DynamicButton
-                    title="Clock Out"
-                    Icon={TimeLogIcon}
+                    title={isclockedIn ? "Clock Out" : 'Confirm'}
+                    Icon={isclockedIn ? TimeLogIcon : CheckRingIcon}
                     testID={settings_modal_test_ids.logout_modal_clockout_button}
                     btnSizeValue={iconSizeValue}
                     loading={clockOutLoading}
-                    onPress={handleClockOutPress}
+                    onPress={handleRightButton}
                   />
                 </View>
               </View>

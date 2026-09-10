@@ -1,14 +1,21 @@
 import useLabourStore from "../../../../components/TopDetailLabour/LabourStore";
-import { fetchIsManualFromLabourDb, fetchAssignmentStatusFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../services/StatusChangeService";
+import { fetchAssignmentStatusFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../services/StatusChangeService";
+import { getIsManualWorkflow } from "../../../../utils/rolePermissions";
 import { generateUUID } from "../../../../services/uuidOperations";
 import { upsertTimeSheet } from "../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import { getRoundedHHMM, notesTagsTypes } from "../../../../utils/constants";
 import useWorkflowDataStore from "../../WorkflowStore/stores/WorkflowDataStore";
 
-export const handleTimerClickEvent = async ({workflowId, sono, assignmentId, is_manual}) => {
+export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) => {
 
   const {workflowsById, updateWorkflow} = useWorkflowDataStore.getState();
-  const isWfStarted = workflowsById[workflowId]?.is_started_workflow;
+  const targetWorkflow = workflowsById[workflowId];
+
+  if (targetWorkflow?.is_child_workflow) {
+    return; // Nested/automation child workflows don't run their own timer or status-change call
+  }
+
+  const isWfStarted = targetWorkflow?.is_started_workflow;
 
   if (isWfStarted) {
     return; // Timer already started for this workflow, do nothing on click
@@ -55,7 +62,7 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId, is_
     //   );
     // }
 
-    const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+    const isManual = getIsManualWorkflow();
     // Second API call: transition to link
     const linkApiBody = {
       workorder_id: sono,
@@ -63,7 +70,7 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId, is_
       ...(assignStatus !== 'STARTED' && { status: 'Started' }),
       LunchStatus: "",
       DepartStatus: "",
-      is_manual:  isManual || is_manual || false,
+      is_manual:  isManual,
       starttime: roundTime,
       stoptime: null,
       reference_id: workflowId,

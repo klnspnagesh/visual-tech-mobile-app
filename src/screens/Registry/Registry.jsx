@@ -11,6 +11,9 @@ import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentPro
 import CartIcon from '../../assets/Images/CartFilled.svg';
 import ListIcon from '../../assets/Images/RowView.svg';
 import GridIcon from '../../assets/Images/TableView.svg';
+import QrIcon from '../../assets/Images/QrCode.svg';
+import CollectPaymentIcon from '../../assets/Images/InvoiceFilled.svg';
+import IncurredExpensesQRModal from '../payments/PaymentModals/IncurredExpensesQRModal';
 import { useFontSize } from '../../components/FontSizeContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import AddCartItemModal from '../../Models/AddCartModal';
@@ -21,7 +24,7 @@ import {addPartToCartApi, getRegistryDataAync } from '../../services/PartsServic
 import useRegistryStore from '../../store/RegistryStore';
 import usePartsStore from '../../store/PartsStore';
 import {useIsFocused } from '@react-navigation/native';
-import { notesTagsTypes, partsCostMethod, PARTSSCREEN } from '../../utils/constants';
+import { notesTagsTypes, partsCostMethod, PARTSSCREEN, APPLY_COLLECT_PAYMENTS, completedStatus } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets//Images/parts_add.svg';
 import PartsCancelDiscardModal from '../Parts/modal/PartsCancelDiscardModal';
@@ -31,11 +34,12 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { registry_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const Registry = ({ navigation, route }) => {
+const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
   const canAddToCart = getRolePermission('parts.cart.add');
   const canSaveCart = getRolePermission('parts.cart.save');
+  const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -51,6 +55,7 @@ const Registry = ({ navigation, route }) => {
   const [disableSave, setDisableSave] = useState(false);
   const [hideSaveIcon, setHideSaveIcon] = useState(false)
   const [navWarningModalVisible, setNavWarningModalVisible] = useState(false);
+  const [qrModalVisible, setQrModalVisible] = useState(false);
   const viewMode = partsViewMode;
   const setViewMode = setPartsViewMode;
 
@@ -114,6 +119,7 @@ const Registry = ({ navigation, route }) => {
   }
 
   const toggleAddCartModal = () => {
+    if (isReadOnly) return onReadOnlyPress?.();
     if (hideSaveIcon) {
       navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: route?.params, navigation });
       setNavWarningModalVisible(true);
@@ -142,12 +148,6 @@ const prepopulateCart = (apiData) => {
     return acc;
   }, {});
   RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart});
-
-  // Reset to empty so the save payload only includes serials the user
-  // explicitly checks/unchecks in this session. Pre-existing matched serials
-  // must NOT be included — re-sending them causes the API to reject or
-  // double-count them. Display state comes from productData (item.matched),
-  // not from this store, so nothing breaks visually.
   RegistrySetPartSerialChecksApiData({});
 };
 
@@ -169,12 +169,16 @@ const prepopulateCart = (apiData) => {
   };
 
   const handleCartResponse = (response) => {
-   if(response?.length > 0) {
-        setProductData(response);
-        prepopulateCart(response)
+   const cartItems = (response || []).filter(item => {
+     const isSerialTracked = partsCostMethod.includes(String(item?.cost_method ?? ''));
+     return isSerialTracked || (item?.line_item_count || 0) > 0;
+   });
+   if(cartItems.length > 0) {
+        setProductData(cartItems);
+        prepopulateCart(cartItems)
       } else {
         setProductData([]);
-        RegistryHandleBulkDataCartCounter({type:"RESET_CART"})
+        RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:{}})
         handleBulkDataCartCounter({ type: 'RESET_CART' });
       }
   }
@@ -204,6 +208,7 @@ const prepopulateCart = (apiData) => {
   };
 
  const handleSave = async () => {
+  if (isReadOnly) return onReadOnlyPress?.();
   if(disableSave) return
   try {
     setSaveLoading(true)
@@ -355,7 +360,49 @@ useEffect(() => {
 
   return (
     <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
+         <View style={styles.header}>
+          <View>
+  <Text style={styles.headerTitle}>
+          $ Incurred Expenses
+          </Text>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', alignItems: 'center'}}>
+            {/* <Pressable onPress={() => setQrModalVisible(true)} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
+              <QrIcon
+                width={iconSizeValue}
+                height={iconSizeValue}
+              />
+            </Pressable> */}
+            {!isWoCompleted && (
+              <Pressable
+                testID={registry_test_ids.registry_collect_payment}
+                accessible={true}
+                accessibilityLabel={registry_test_ids.registry_collect_payment}
+                onPress={() => {
+                  if (isReadOnly) return onReadOnlyPress?.();
+                  navigation.navigate(APPLY_COLLECT_PAYMENTS, {
+                    woObject: route?.params?.woObject,
+                    customerName: route?.params?.customerName,
+                    custNo: route?.params?.custNo,
+                  });
+                }} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
+                <CollectPaymentIcon
+                  width={iconSizeValue}
+                  height={iconSizeValue}
+                />
+              </Pressable>
+            )}
+            {/* <View style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
+              <CollectPaymentIcon
+                width={iconSizeValue}
+                height={iconSizeValue}
+              />
+            </View> */}
+          </View>
+      
+      </View>
     <View style={styles.header}>
+   
       <Pressable
         testID={registry_test_ids.registry_cart_header}
         accessible={true}
@@ -404,7 +451,9 @@ useEffect(() => {
         onRefresh={onRefresh}
         isRefresh={isRefresh}
         setDisableSave={setDisableSave}
-        viewMode={viewMode} 
+        viewMode={viewMode}
+        isReadOnly={isReadOnly}
+        onReadOnlyPress={onReadOnlyPress}
         />
 
       
@@ -436,6 +485,12 @@ useEffect(() => {
           />
         )}
 
+        <IncurredExpensesQRModal
+          visible={qrModalVisible}
+          onClose={() => setQrModalVisible(false)}
+          workOrderName={route?.params?.sono}
+        />
+
     </View>
   );
 };
@@ -455,7 +510,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal:8,
-    marginTop:4,
+    marginTop:5,
   },
   headerLeft: {
     flexDirection: FlexProps.DIRECTIONROW,

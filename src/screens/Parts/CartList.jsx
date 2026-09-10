@@ -5,7 +5,7 @@ import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
+import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
@@ -16,9 +16,10 @@ import PartsTableView from './PartsTableView';
 import { getRolePermission } from '../../utils/rolePermissions';
 
 
-const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode }) => {
+const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode, isReadOnly, onReadOnlyPress }) => {
     const navigation = useNavigation();
     const route = useRoute()
+    const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
     const [partDelLoader, setPartDelLoader] = useState(false);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
@@ -44,13 +45,17 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     }, [])
 
 
-    const handleIncrement = (item) =>
+    const handleIncrement = (item) => {
+        if (isReadOnly) return onReadOnlyPress?.();
         RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode });
+    };
 
-    const handleDecrement = (item) =>
-        RegistrycartCounter[item.line_item_id]?.count === 1
+    const handleDecrement = (item) => {
+        if (isReadOnly) return onReadOnlyPress?.();
+        return RegistrycartCounter[item.line_item_id]?.count === 1
             ? deleteApiCallHandler(item)
             : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode });
+    };
 
     const deleteApiCallHandler = async (item) => {
         if (!getRolePermission('parts.cart.edit') || !getRolePermission('parts.cart.remove')) return;
@@ -89,7 +94,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         return updatedData;
     }
 
-    const handleAddPress = (item) =>
+    const handleAddPress = (item) => {
+        if (isReadOnly) return onReadOnlyPress?.();
         RegistrySetCartCounter({
             lineItemId: item.line_item_id,
             operation: 'ADD',
@@ -98,8 +104,10 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             costMethod: String(item.cost_method ?? ''),
             whscode: item?.WhsCode,
         });
+    };
 
     const handleManualChange = (item, inputValue) => {
+        if (isReadOnly) return onReadOnlyPress?.();
         if (inputValue === '' || inputValue === '0') {
             return RegistrySetCartCounter({
                 lineItemId: item.line_item_id,
@@ -161,6 +169,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     };
 
     const handleSerialCheck = (item, partNumber, costMethod, _description, whscode) => {
+        if (isReadOnly) return onReadOnlyPress?.();
         const strCostMethod = String(costMethod ?? '');
         const isUnchecking = item.matched === true || item.matched === 1;
         if (isUnchecking) {
@@ -261,6 +270,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     };
 
     const onDeletePress = (item) => {
+        if (isReadOnly) return onReadOnlyPress?.();
         setDeleteItem(item);
         setPartsDeleteModal(true);
     };
@@ -280,7 +290,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const navigateToPartsDetails = (partObj) => {
         SubNavigation({
               to: PARTSDETAILS,
-              params: partObj,
+              params: { ...partObj, partslogo },
               navigation
             });
     }
@@ -293,7 +303,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     }
 
    const handleEditCost = (cost, item, section) => {
-        
+        if (isReadOnly) return onReadOnlyPress?.();
         const totalCost = Number(item?.cost) + Number(item?.old_edit_cost)
         let errorMessage = "";
         
@@ -394,6 +404,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                         onEditCost={handleEditCost}
                         section={section}
                         sectionId={section?.line_item_id}
+                        isWoCompleted={isWoCompleted}
+                        isReadOnly={isReadOnly}
                     />
                 )}
                 renderItem={() => null}
@@ -432,6 +444,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                             partSerialChecksApiData={RegistrypartSerialChecksApiData}
                             onEditCost={handleEditCost}
                             screenName={screenName}
+                            isWoCompleted={isWoCompleted}
                         />
   )
           )}

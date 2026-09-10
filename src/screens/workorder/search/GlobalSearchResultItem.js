@@ -6,19 +6,25 @@ import HighlightText from './HighlightText';
 import {SECTIONS} from './GlobalSearchConstants';
 import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
+import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
 
 // Renders one row of the global search results list — either a section
 // header (Work Orders / Contacts / Customers / Equipment) or a result row.
 // All data fetching, download, and navigation logic stays in GlobalSearch.js;
 // this component only decides what to display and forwards taps via props.
 const GlobalSearchResultItem = React.memo(
-  ({item, highlightQuery, isInDb, isDownloading, onPress, onDownloadPress}) => {
+  ({item, highlightQuery, isInDb, isDownloading, onPress, onDownloadPress, onToggleSection}) => {
     if (item._type === 'section_header') {
       return (
-        <View style={styles.sectionHeader}>
+        <Pressable
+          testID={global_search_test_ids.global_search_section_header(item._sectionKey)}
+          accessible={true}
+          accessibilityLabel={`${item.label} section, ${item.isCollapsed ? 'collapsed' : 'expanded'}`}
+          style={styles.sectionHeader}
+          onPress={onToggleSection}>
           <Text style={styles.sectionLabel}>{item.label}</Text>
           <Text style={styles.sectionCount}>{item.count} results</Text>
-        </View>
+        </Pressable>
       );
     }
 
@@ -26,12 +32,12 @@ const GlobalSearchResultItem = React.memo(
     const ItemIcon = section?.Icon;
     let title = '';
     const lines = [];
-    if (item._type === 'workOrders') {
+    if (item._type === 'work_orders') {
       title = item.name;
       if (item.description) lines.push(item.description);
       if (item.status) lines.push(`Status: ${item.status}`);
       if (item.address) lines.push(item.address);
-      if (item.work_order_id) lines.push(item.work_order_id);
+      if (item.interface_number) lines.push(item.interface_number);
     } else if (item._type === 'contacts') {
       title = `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
       if (item?.telephone || item?.telephone_2) {
@@ -60,51 +66,57 @@ const GlobalSearchResultItem = React.memo(
     }
 
     return (
-      <Pressable
-        testID={global_search_test_ids.global_search_result_item(item?._key)}
-        accessible={true}
-        accessibilityLabel={global_search_test_ids.global_search_result_item(item?._key)}
-        style={styles.resultRow}
-        disabled={isDownloading}
-        onPress={onPress}>
-        <View style={styles.resultContent}>
-          <View style={styles.resultTitleRow}>
-            {ItemIcon && <ItemIcon width={20} height={20} />}
-            <HighlightText
-              style={styles.resultTitle}
-              text={title}
-              highlight={highlightQuery}
-            />
-          </View>
-          {lines.map((line, i) => (
-            <HighlightText
-              key={i}
-              style={styles.resultDetail}
-              text={line}
-              highlight={highlightQuery}
-            />
-          ))}
-        </View>
-        {/* Contacts always re-download on tap (no persistent download icon),
-            but still show the same loading spinner in this slot while that's
-            in flight, for visual consistency with the other result types. */}
-        {(item._type === 'contacts' ? isDownloading : !isInDb) &&
-          (isDownloading ? (
-            <View style={styles.downloadBtn}>
-              <ActivityIndicator size="small" color={Colors.blue7} />
+      <View style={styles.resultCard}>
+        <Pressable
+          testID={global_search_test_ids.global_search_result_item(item?._key)}
+          accessible={true}
+          accessibilityLabel={global_search_test_ids.global_search_result_item(item?._key)}
+          style={styles.resultRow}
+          disabled={isDownloading}
+          onPress={onPress}>
+          <View style={styles.resultContent}>
+            <View style={styles.resultTitleRow}>
+              {ItemIcon && <ItemIcon width={20} height={20} />}
+              <HighlightText
+                style={styles.resultTitle}
+                text={title}
+                highlight={highlightQuery}
+              />
             </View>
-          ) : (
-            <Pressable
-              testID={global_search_test_ids.global_search_result_download(item?._key)}
-              accessible={true}
-              accessibilityLabel={global_search_test_ids.global_search_result_download(item?._key)}
-              style={styles.downloadBtn}
-              onPress={onDownloadPress}
-              hitSlop={8}>
-              <DownloadIcon width={22} height={22} color={Colors.blue7} />
-            </Pressable>
-          ))}
-      </Pressable>
+            {lines.map((line, i) => (
+              <HighlightText
+                key={i}
+                style={styles.resultDetail}
+                text={line}
+                highlight={highlightQuery}
+              />
+            ))}
+          </View>
+          {/* Contacts and work orders always hit the API on tap (no persistent
+              download icon — work orders always re-fetch rather than checking
+              local existence), but still show the same loading spinner in this
+              slot while that's in flight, for visual consistency with the
+              other result types. */}
+          {(item._type === 'contacts' || item._type === 'work_orders' ? isDownloading : !isInDb) &&
+            (isDownloading ? (
+              <View style={styles.downloadBtn}>
+                <ActivityIndicator size="small" color={Colors.blue7} />
+              </View>
+            ) : (
+              <Pressable
+                testID={global_search_test_ids.global_search_result_download(item?._key)}
+                accessible={true}
+                accessibilityLabel={global_search_test_ids.global_search_result_download(item?._key)}
+                style={styles.downloadBtn}
+                onPress={onDownloadPress}
+                hitSlop={8}>
+                <DownloadIcon width={22} height={22} color={Colors.blue7} />
+              </Pressable>
+            ))}
+        </Pressable>
+
+        {item._type === 'work_orders' && <WoAssignmentsRow assignments={item.assignments} />}
+      </View>
     );
   },
 );

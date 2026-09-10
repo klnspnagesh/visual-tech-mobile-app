@@ -101,9 +101,10 @@ export const loginAsync = async (username, password, companyId, uuidNo, inpObj, 
 
 
 export const fetchRolePermissionsAsync = async (userId) => {
+  const url = `${Environment.middleWareUrl}/Maintenance/user/role_permissions/fetch?user_id=${userId}`;
   try {
     const res = await fetch(
-      `${Environment.middleWareUrl}/Maintenance/user/role_permissions/fetch?user_id=${userId}`,
+      url,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -113,11 +114,17 @@ export const fetchRolePermissionsAsync = async (userId) => {
         },
       },
     );
-    if (!res.ok) return {};
-    const json = await res.json();
+    // Read the body as text first so the raw response is loggable even when it
+    // is an error page or malformed JSON.
+    const body = await res.text();
+    // null vs {} is meaningful to the caller: null means the API never
+    // answered (offline, HTTP error) so the cached permissions stand, while {}
+    // means it answered and this role is granted nothing - every check false.
+    if (!res.ok) return null;
+    const json = body ? JSON.parse(body) : null;
     return json?.data ?? {};
-  } catch {
-    return {};
+  } catch (err) {
+    return null;
   }
 };
 
@@ -374,7 +381,7 @@ export const workorderListAsync = async workOrderNum => {
 //   const month = pad(now.getMonth() + 1); // Months are 0-based
 //   const day = pad(now.getDate());
 
-function getFormattedDate() {
+export function getFormattedDate() {
   const date = new Date();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');

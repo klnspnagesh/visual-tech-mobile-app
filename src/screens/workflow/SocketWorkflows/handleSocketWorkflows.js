@@ -28,7 +28,12 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
     workOrderData[0]?.tableName !== 'work_order_equipment' &&
     workOrderData[0]?.tableName !== 'contact'
   ) {
-    const workOrderId = workOrderData?.[0]?.[0]?.work_order_id || workOrderData?.[0]?.work_order_id ;
+    // Flat attachment/attachment_link events are a single record `{tableName, operation, objects}`
+    // with no work_order_id of its own — it only lives inside objects[0]. The first two forms below
+    // are for the nested work_order_workflow batch shapes handled further down this function.
+    const workOrderId = workOrderData?.[0]?.[0]?.work_order_id
+      || workOrderData?.[0]?.work_order_id
+      || workOrderData?.[0]?.objects?.[0]?.work_order_id;
     if (parseInt(workOrderId) !== parseInt(sono) && workOrderData[0]?.tableName !== 'equipment') return;
 
     if (workOrderData.length > 0) {
@@ -99,8 +104,9 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
           sono,
           workorderAttachments,
           setWorkorderAttachments,
+          assignmentId,
         );
-      } 
+      }
 
       resetFlagForSocketRender();
     }
@@ -110,7 +116,7 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
     const workOrderId = Number(workOrderData?.work_order_id);
     if (workOrderId !== Number(sono)) return;
 
-    await handleSingleWorkOrderObject(workOrderData, sono );
+    await handleSingleWorkOrderObject(workOrderData, sono, workorderAttachments, setWorkorderAttachments);
 
     resetFlagForSocketRender();
   }
@@ -268,6 +274,7 @@ async function handleWorkOrderOperation(
   sono,
   workorderAttachments,
   setWorkorderAttachments,
+  assignmentId,
 ) {
   const updateStep = useWorkflowDataStore.getState().updateStep;
   const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
@@ -366,13 +373,32 @@ async function handleWorkOrderOperation(
     const stepId = record1?.objects[0]?.work_order_workflow_step_id;
 
     const obj = record1?.objects?.[0];
-    updateStep(stepId, step => {
-      const parsed = normalizeChoiceResult(obj?.choice_result);
+    const parsed = normalizeChoiceResult(obj?.choice_result);
+    const nestedStepIds = parsed?.wostepsids ?? [];
 
+    const { stepsById: currentStepsById } = useWorkflowDataStore.getState();
+    const hasUnknownNestedStep = nestedStepIds.some(
+      id => !currentStepsById[id] && !currentStepsById[Number(id)],
+    );
+    const workflowId = obj?.work_order_workflow_id;
+
+    if (hasUnknownNestedStep && workflowId) {
+      try {
+        const refreshed = await fetchSingleNormalizedWorkflow(sono, workflowId, assignmentId);
+        if (refreshed?.stepsById && Object.keys(refreshed.stepsById).length > 0) {
+          useWorkflowDataStore.getState().mergeWorkflowSteps(workflowId, refreshed);
+        }
+      } catch (err) {
+        console.error('Error refreshing workflow steps for socket update:', err);
+      }
+    }
+
+    updateStep(stepId, step => {
       step.content_note = obj?.content_note ?? "";
       step.choice_result = parsed?.choice_result ?? null;
       step.automation_work_flow_ids = parsed?.work_order_workflow_ids ?? [];
       step.automation_workflows_name = parsed?.workflows_name ?? [];
+      step.wostepsids = nestedStepIds;
       step.step_complete = Number(obj?.step_complete ?? 0);
     });
 
@@ -442,36 +468,65 @@ async function handleWorkOrderOperation(
     const refId = record1?.objects[0]?.reference_id;
     const refType = record1?.objects[0]?.reference_type;
     const newAttachment = record1?.objects[0];
+    // Payload now sends file_name (no more filename) — keep both for safety
+    const newAttachmentFileName = newAttachment?.filename || newAttachment?.file_name;
 
     const attachSocket = await getAttachmentDetailsByFilename(
       sono,
       '',
       newAttachment.reference_id,
-      newAttachment.filename,
+      newAttachmentFileName,
       refType,
     );
 
-    if(record1?.work_order_id == sono) {
-      setWorkorderAttachments([...workorderAttachments, attachSocket[0]])
+    if (attachSocket?.[0]) {
+      // record1 is the wrapping {tableName, operation, objects} record and never carries
+      // work_order_id itself — it only lives on the attachment object inside objects[0].
+      if(newAttachment?.work_order_id == sono) {
+        // Read the CURRENT workorderAttachments at dispatch time (not the stale
+        // closure captured when this async handler started), and only ADD if
+        // this id isn't already present. Library.js reacts to the same socket
+        // event independently (via the Zustand store) with its own DB+store
+        // merge that has the complete row (incl. created_date) — this
+        // getAttachmentDetailsByFilename fetch is missing created_date, so if
+        // it ran second and unconditionally overwrote, the row would render
+        // with no timestamp, or duplicate if it ran with a stale snapshot.
+        setWorkorderAttachments(prev => {
+          const list = prev || [];
+          // SQLite returns integer ids as floats in some queries (e.g. "46392.0"
+          // from getAttachmentDetailsByFilename here, vs a plain number/string
+          // elsewhere) — comparing raw String() values missed this as "not
+          // present" and appended a visual duplicate alongside the entry Library.js
+          // already added via its own DB+store merge for the same socket event.
+          // Strip the suffix before comparing, same normalization mergeAttachmentsById
+          // uses in AttachmentUtils.js.
+          const normalizeId = id => (id == null ? null : String(id).replace(/\.0+$/, ''));
+          const newId = normalizeId(attachSocket[0]?.id ?? attachSocket[0]?.attachment_id);
+          const alreadyPresent = list.some(
+            item => normalizeId(item?.id ?? item?.attachment_id) === newId
+          );
+          return alreadyPresent ? list : [...list, attachSocket[0]];
+        });
+      }
+
+      updateStep(refId, step => {
+        const existing = Array.isArray(step.attachment_list)
+          ? step.attachment_list
+          : [];
+
+        const newOnes = attachSocket.filter(att =>
+          !existing.some(e => (e.filename || e.attachment_name) === (att.filename || att.attachment_name))
+        );
+
+        // nothing new → return same reference (prevents re-render)
+        if (newOnes.length === 0) return step;
+
+        return {
+          ...step,
+          attachment_list: [...existing, ...newOnes],
+        };
+      });
     }
-
-    updateStep(refId, step => {
-      const existing = Array.isArray(step.attachment_list)
-        ? step.attachment_list
-        : [];
-
-      const newOnes = attachSocket.filter(att =>
-        !existing.some(e => (e.filename || e.attachment_name) === att.filename)
-      );
-
-      // nothing new → return same reference (prevents re-render)
-      if (newOnes.length === 0) return step;
-
-      return {
-        ...step,
-        attachment_list: [...existing, ...newOnes],
-      };
-    });
   } else if (record1?.operation === 'INSERT' && record1?.tableName === 'tag') {
     const refId = record1?.objects[0]?.reference_id;
     const newTagData = record1?.objects[0];
@@ -511,9 +566,10 @@ async function handleWorkOrderOperation(
         sono,
         '',
         newAttachment.reference_id,
-        newAttachment.filename,
+        newAttachment?.filename || newAttachment?.file_name,
         notesTagsTypes.work_order_step,
       );
+      if (!attachSocket?.[0]) return;
       updateStep(refId, step => {
         const existing = Array.isArray(step.attachment_list)
           ? step.attachment_list
@@ -533,7 +589,7 @@ async function handleWorkOrderOperation(
   }
 }
 
-async function handleSingleWorkOrderObject(record, sono, setworkodrDetailsTags) {
+async function handleSingleWorkOrderObject(record, sono, workorderAttachments, setWorkorderAttachments) {
   const deleteWorkflow = useWorkflowDataStore.getState().deleteWorkflow;
   const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
   const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;
@@ -582,6 +638,18 @@ async function handleSingleWorkOrderObject(record, sono, setworkodrDetailsTags) 
           ),
       );
     });
+    if (typeof setWorkorderAttachments === 'function') {
+      setWorkorderAttachments(prev =>
+        (prev || []).filter(
+          att =>
+            !(
+              String(att?.attachment_name) === normalizedId ||
+              String(att?.filename) === normalizedId ||
+              (obj?.id != null && String(att?.id) === String(obj.id))
+            ),
+        ),
+      );
+    }
   } else if (operation === 'DELETE' && tableName === 'work_order_equipment') {
     const equipId = obj?.equipment_id;
 
