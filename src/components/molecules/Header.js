@@ -60,7 +60,6 @@ const Header = ({
   textSize,
   navigation,
   isSearch,
-  woListLenth,
   getAssaignmentViaOpen
 }) => {
   const { iconSize} = useFontSize();

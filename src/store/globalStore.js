@@ -226,7 +226,6 @@ export const useGlobalSessionStore = create(
       setNewPasscode: () => set({ isPasscodeVerified: false, isChangePasscode:false,isSetPasscode:false}),
 
       logout: async(message) => {
-        Alert.alert("logout", JSON.stringify(message))
         set({ 
           isLoggedIn: false, 
           isPasscodeVerified: false,

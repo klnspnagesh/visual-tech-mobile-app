@@ -9,7 +9,6 @@ import {
   ScrollView,
   Platform,
   Pressable,
-  Pressable,
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
 import LoginHeader from '../../components/organisms/LoginHeader';

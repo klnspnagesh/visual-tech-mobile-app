@@ -105,10 +105,6 @@ const LogoutModal = ({
     }
   };
 
-  const closeModal = () => {
-    handlePswdModal();
-    handleCloseLogoutModal();
-  }
 
   const hadleLogout = async () => {
     await logoutFun(false);
@@ -120,7 +116,7 @@ const LogoutModal = ({
     if(isclockedIn){
       hadleLogout();
     } else {
-      closeModal();
+     handlePswdModal()
     }
   }
 
@@ -155,7 +151,7 @@ const LogoutModal = ({
                     text={Strings.LOGOUT}
                   />
                   <Pressable
-                    onPress={closeModal}
+                    onPress={handlePswdModal}
                     disabled={clockOutLoading}
                     hitSlop={styles.closeHitSlop}
                     style={styles.closeButton}>

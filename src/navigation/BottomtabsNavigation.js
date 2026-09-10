@@ -104,42 +104,6 @@ const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
     )}
   </View>
 );
-const handleBIcon = (focused, tabName, iconSize) => {
-  const iconSizeValue = increaseIconSize(25, iconSize);
-  switch(tabName) {
-    case WORK_ORDER:
-      return focused ? (
-        <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
-      ) : (
-        <ClipBoardOutlineIcon width={iconSizeValue} height={iconSizeValue} />
-      );
-    case COMMUNICATION:
-      return focused ? (
-        <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-      ) : (
-        <ChatOutlineIcon width={iconSizeValue} height={iconSizeValue} />
-      );
-    case MEDIA_FILE:
-      return focused ? (
-        <FileIcon
-          width={iconSizeValue}
-          height={iconSizeValue}
-        />
-      ) : (
-        <FileOutlineIcon
-          width={iconSizeValue}
-          height={iconSizeValue}
-        />
-      );
-    default:
-      return focused ? (
-        <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
-      ) : (
-        <ClipBoardOutlineIcon width={iconSizeValue} height={iconSizeValue} />
-      );
-  }
-
-};
 const BottomtabsNavigation = ({navigation, _route}) => {
 
   const {isCommunicationTabEnable, handleResetAppContext} = UseAppContext();
@@ -161,7 +125,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     canViewFileRoom;
 
   const {saveFlagForSocketRender} = useWebSocket();
-
+  const {iconSize} = useFontSize()
+  const dynamicSize = increaseIconSize(25, iconSize);
+  const iconSizeValue = {width: dynamicSize, height: dynamicSize}
   const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
     let socketData = false;
     if (typeof data === 'object' && data?.operation === 'DELETE') {
@@ -392,15 +358,14 @@ if (!beforeLockTime) {
         name={Strings.WORKORDERS}
         component={Workorder}
         options={{
-          tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER),
+          tabBarIcon: ({focused}) => focused ? <ClipBoardIcon {...iconSizeValue} /> : <ClipBoardOutlineIcon {...iconSizeValue} />,
         }}
       />)}
           {isCommunicationTabEnable && canViewCommunication && ( <Tab.Screen
             name={Strings.COMMUNICATION}
             component={Communication}
             options={{
-              tabBarIcon: ({focused}) =>
-                handleBIcon(focused, COMMUNICATION),
+              tabBarIcon: ({focused}) => focused ? <ChatIcon {...iconSizeValue} /> : <ChatOutlineIcon {...iconSizeValue} />,
             }}
           />
         )}
@@ -409,7 +374,7 @@ if (!beforeLockTime) {
           name={Strings.MEDIACENTER}
           component={Mediacenter}
           options={{
-            tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE),
+            tabBarIcon: ({focused}) => focused ? <FileIcon {...iconSizeValue} /> : <FileOutlineIcon {...iconSizeValue} />,
           }}
         />
           )}
