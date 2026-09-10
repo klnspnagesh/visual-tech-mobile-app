@@ -56,6 +56,9 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
         {loading ? (
           <ActivityIndicator style={styles.loader} size="small" color={Colors.blue7} />
         ) : null}
+        {!loading && charges?.filter(item => item?.label !== '').length === 0 ? (
+          <Text style={styles.emptyText}>No additional charges configured.</Text>
+        ) : null}
         {charges?.filter(item => item?.label !== '').map(item => (
           <View key={item?.id} style={styles.chargeRow}>
             <Text style={[styles.chargeLabel, styles.colDesc]}>{item?.label}</Text>
@@ -182,5 +185,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 1,
+  },
+  emptyText: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.gray3,
+    textAlign: 'center',
+    paddingVertical: 14,
   },
 });
