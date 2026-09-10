@@ -32,7 +32,7 @@ export const updateOfflineStatus = (workOrderId, newStatus, assignmentId) => {
         // Update assignment
         tx.executeSql(
           updateAssignmentSql,
-          [newStatus, MathTruncStringHandler(workOrderId), assignmentId],
+          [newStatus, MathTruncStringHandler(workOrderId), MathTruncStringHandler(assignmentId)],
           (_, results) => {
             if (results?.rowsAffected > 0) {
               assignmentStatusUpdated = true;
