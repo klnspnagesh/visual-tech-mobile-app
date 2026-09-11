@@ -41,13 +41,13 @@ import FileViewer from 'react-native-file-viewer';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { filterAttachmentsByType } from '../../../components/molecules/AttachmentUtils';
-import LibraryStyles from '../../library/LibraryStyles';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 import { scale } from '../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
 import { EventRegister } from 'react-native-event-listeners';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
+import AttachmentSectionHeader from '../../../components/molecules/AttachmentSectionHeader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
@@ -485,12 +485,12 @@ const EquipmentLibrary = ({ route, navigation }) => {
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={25} height={25} />}
+      renderGalleryIcon={() => <GalleryIcon width={25} height={25} style={{ marginLeft: 2 }} />}
       renderDocsIcon={() => (
         <Image
           source={DocFilled}
           resizeMode="contain"
-          style={LibraryStyles.forwardIconDocs(iconSize)}
+          style={{ width: 25, height: 25 }}
         />
       )}
       gridItemWidth={GRID_ITEM_WIDTH}
@@ -525,30 +525,24 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const ManualsFooter = useMemo(() => (
     <View>
-      <View style={[EquipmentLibraryStyles.mainIconTxt, { justifyContent: 'space-between' }]}>
-        <Pressable
-          testID={equipment_test_ids.equipment_library_manuals_toggle}
-          accessible={true}
-          accessibilityLabel={equipment_test_ids.equipment_library_manuals_toggle}
-          onPress={() => setManualsExpanded(prev => !prev)}>
-          <View style={EquipmentLibraryStyles.iconTxt}>
-            <AnchorIcon width={25} height={25} />
-            <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
-              {Strings.MANUALS}
-            </Text>
-          </View>
-        </Pressable>
-        <Pressable
-          testID={equipment_test_ids.equipment_library_ai_manuals_retry}
-          accessible={true}
-          accessibilityLabel={equipment_test_ids.equipment_library_ai_manuals_retry}
-          onPress={loadAiManuals}
-          style={[styles.retryButton, { opacity: manualsLoading ? 0.5 : 1 }]}
-          disabled={manualsLoading || manualPressed}
-        >
-          <MoleculeIcon width={24} height={24} />
-        </Pressable>
-      </View>
+      <AttachmentSectionHeader
+        testID={equipment_test_ids.equipment_library_manuals_toggle}
+        onPress={() => setManualsExpanded(prev => !prev)}
+        renderIcon={() => <AnchorIcon width={25} height={25} />}
+        title={Strings.MANUALS}
+        rightContent={
+          <Pressable
+            testID={equipment_test_ids.equipment_library_ai_manuals_retry}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_library_ai_manuals_retry}
+            onPress={loadAiManuals}
+            style={[styles.retryButton, { opacity: manualsLoading ? 0.5 : 1 }]}
+            disabled={manualsLoading || manualPressed}
+          >
+            <MoleculeIcon width={24} height={24} />
+          </Pressable>
+        }
+      />
 
       {ManualsExpanded && (
         <View style={{ padding: scale(4) }}>

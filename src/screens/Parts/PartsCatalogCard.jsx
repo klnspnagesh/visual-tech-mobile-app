@@ -113,6 +113,7 @@ const PartsCatalogCard = ({
       <ShowMessageModal
         messageModalVisible={stockModal.visible}
         showMessage={stockModal.message}
+        centerMessage={true}
         multipleActions={true}
         primaryResponseButton="Continue"
         secondaryResponseButton="Cancel"

@@ -863,6 +863,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           mode={filterPickerMode}
           is24Hour={false}
           date={filterPickerMode === "time" ? filterTime || new Date() : filterDate || new Date()}
+          maximumDate={filterPickerMode === "time" ? undefined : new Date()}
           onCancel={() => setFilterPickerVisible(false)}
           onConfirm={handleFilterConfirm}
           modalPropsIOS={styles.modalPropsIOS}
