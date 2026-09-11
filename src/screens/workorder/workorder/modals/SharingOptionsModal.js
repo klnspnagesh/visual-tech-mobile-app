@@ -1,4 +1,5 @@
 import {
+  AppState,
   Image,
   Modal,
   Platform,
@@ -8,8 +9,9 @@ import {
   TouchableWithoutFeedback,
   View,
   useWindowDimensions,
+  NativeModules,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   alignProps,
   FontsFamily,
@@ -29,11 +31,13 @@ import Workorderstyles from '../WorkorderStyles';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
-import Orientation from 'react-native-orientation-locker';
 import DynamicButton from '../../../../components/DynamicButton';
 import ShareIcon from '../../../../assets/Images/share.svg';
 import QrIcon from '../../../../assets/Images/QrCode.svg';
+import { HandleModeChange } from '../../../../utils/OrientationChange';
 
+const ROTATION_DEBOUNCE_MS = 400;
+const { ShareOverlayModule } = NativeModules;
 
 const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
   const { width, height } = useWindowDimensions();
@@ -42,6 +46,45 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
 
 
   const modalWidth = isLandscape ? width * 0.6 : width * 0.9;
+
+  const orientation = HandleModeChange();
+  const prevOrientationRef = useRef(orientation);
+  const [modalDisplayed, setModalDisplayed] = useState(true);
+  const quickShareActiveRef = useRef(false);
+
+  // Share.share()'s promise resolves as soon as the native sheet is launched, not when
+  // it closes, so we can't rely on it to know the flow ended. AppState returning to
+  // 'active' is the best available signal that the user has left the native share sheet
+  // (by completing the share, cancelling, or us force-dismissing it below).
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') {
+        quickShareActiveRef.current = false;
+      }
+    });
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (prevOrientationRef.current === orientation) return;
+    prevOrientationRef.current = orientation;
+
+    const wasQuickShareActive = quickShareActiveRef.current;
+
+    if (wasQuickShareActive) {
+      ShareOverlayModule?.dismissSystemShareSheet?.();
+      const timer = setTimeout(() => {
+        handleQuickShare();
+      }, ROTATION_DEBOUNCE_MS);
+      return () => clearTimeout(timer);
+    }
+
+    if (!visible) return;
+
+    setModalDisplayed(false);
+    const timer = setTimeout(() => setModalDisplayed(true), ROTATION_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [orientation, visible]);
 
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
@@ -78,21 +121,8 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
 
 
 const handleQuickShare = async () => {
-  Orientation.getOrientation(async (orientation) => {
-    if (orientation.includes('LANDSCAPE')) {
-      Orientation.lockToLandscape();
-    } else {
-      Orientation.lockToPortrait();
-    }
-
-    try {
-      await shareFun(item,custId);
-    } finally {
-      setTimeout(() => {
-        Orientation.unlockAllOrientations();
-      }, 1500);
-    }
-  });
+  quickShareActiveRef.current = true;
+  await shareFun(item, custId);
 };
 
   return (
@@ -101,7 +131,7 @@ const handleQuickShare = async () => {
       animationType={ModalPositions.FADE}
       transparent={true}
       propagateSwipe={true}
-      visible={visible}
+      visible={visible && modalDisplayed}
       hardwareAccelerated={true}
       statusBarTranslucent={true}
       // onRequestClose={close}
