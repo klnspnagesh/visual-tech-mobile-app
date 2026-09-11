@@ -1,9 +1,9 @@
 import Foundation
 import UIKit
 
-// Android relaunches its Activity with FLAG_ACTIVITY_CLEAR_TOP to dismiss the native
-// share sheet on rotation; the closest iOS equivalent is dismissing the presented
-// UIActivityViewController directly, since we hold a real reference to it here.
+// Unlike Android, whose chooser Activity gets torn down and needs relaunching on
+// rotation, UIActivityViewController survives rotation on its own - there's no native
+// dismiss/relaunch needed here, only a way for JS to check whether it's up.
 @objc(ShareOverlayModule)
 class ShareOverlayModule: NSObject {
 
@@ -12,14 +12,16 @@ class ShareOverlayModule: NSObject {
     return true
   }
 
-  @objc(dismissSystemShareSheet)
-  func dismissSystemShareSheet() {
+  // JS can't observe UIActivityViewController's presentation state on its own (it's
+  // presented in-process, so AppState never leaves 'active'); expose the real native
+  // state instead of guessing from JS-side flags.
+  @objc(isShareSheetPresented:reject:)
+  func isShareSheetPresented(
+    _ resolve: @escaping RCTPromiseResolveBlock,
+    reject: @escaping RCTPromiseRejectBlock
+  ) {
     DispatchQueue.main.async {
-      guard let topController = ShareOverlayModule.topMostViewController(),
-            topController is UIActivityViewController else {
-        return
-      }
-      topController.dismiss(animated: false, completion: nil)
+      resolve(ShareOverlayModule.topMostViewController() is UIActivityViewController)
     }
   }
 

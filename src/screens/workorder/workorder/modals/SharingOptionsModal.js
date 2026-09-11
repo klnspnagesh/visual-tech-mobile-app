@@ -52,10 +52,11 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
   const [modalDisplayed, setModalDisplayed] = useState(true);
   const quickShareActiveRef = useRef(false);
 
-  // Share.share()'s promise resolves as soon as the native sheet is launched, not when
-  // it closes, so we can't rely on it to know the flow ended. AppState returning to
-  // 'active' is the best available signal that the user has left the native share sheet
-  // (by completing the share, cancelling, or us force-dismissing it below).
+  // On Android, dismissSystemShareSheet relaunches the Activity, which genuinely takes
+  // the app through background/foreground, so AppState 'active' is a reliable signal
+  // that the share chooser closed. On iOS the share sheet is presented in-process, so
+  // AppState never leaves 'active' while it's up - we ask the native module directly
+  // instead of trusting a JS-side flag there.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextState => {
       if (nextState === 'active') {
@@ -65,25 +66,55 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
     return () => subscription.remove();
   }, []);
 
+  const isQuickShareActive = async () => {
+    if (Platform.OS === 'ios' && ShareOverlayModule?.isShareSheetPresented) {
+      try {
+        return await ShareOverlayModule.isShareSheetPresented();
+      } catch (e) {
+        return false;
+      }
+    }
+    return quickShareActiveRef.current;
+  };
+
   useEffect(() => {
     if (prevOrientationRef.current === orientation) return;
     prevOrientationRef.current = orientation;
 
-    const wasQuickShareActive = quickShareActiveRef.current;
+    let cancelled = false;
+    let timer;
 
-    if (wasQuickShareActive) {
-      ShareOverlayModule?.dismissSystemShareSheet?.();
-      const timer = setTimeout(() => {
-        handleQuickShare();
+    (async () => {
+      const wasQuickShareActive = await isQuickShareActive();
+      if (cancelled) return;
+
+      if (wasQuickShareActive) {
+        // Android's chooser is a separate Activity that gets torn down when the host
+        // Activity is recreated on rotation, so it has to be explicitly relaunched.
+        // UIActivityViewController survives rotation on iOS by itself; forcing a
+        // dismiss + relaunch there just races with UIKit's own rotation handling and
+        // stacks a duplicate sheet on top instead of replacing it, so leave it alone.
+        if (Platform.OS === 'android') {
+          ShareOverlayModule?.dismissSystemShareSheet?.();
+          timer = setTimeout(() => {
+            if (!cancelled) handleQuickShare();
+          }, ROTATION_DEBOUNCE_MS);
+        }
+        return;
+      }
+
+      if (!visible) return;
+
+      setModalDisplayed(false);
+      timer = setTimeout(() => {
+        if (!cancelled) setModalDisplayed(true);
       }, ROTATION_DEBOUNCE_MS);
-      return () => clearTimeout(timer);
-    }
+    })();
 
-    if (!visible) return;
-
-    setModalDisplayed(false);
-    const timer = setTimeout(() => setModalDisplayed(true), ROTATION_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [orientation, visible]);
 
   const [qrModal, setQRModal] = useState(false);
