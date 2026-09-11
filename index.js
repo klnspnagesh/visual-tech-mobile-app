@@ -10,6 +10,10 @@ import 'react-native-reanimated';
 import {enableScreens} from 'react-native-screens';
 import { NetworkProvider } from './src/components/atoms/useIsConnected';
 import { OrientationProvider } from './src/utils/OrientationChange';
+// Adopts attachment files already on disk whose DB row still points at Azure —
+// a background download can finish without its JS completion callback surviving.
+import { startAttachmentCacheReconciler } from './src/services/AttachmentServices';
+startAttachmentCacheReconciler();
 // Function to request permissions
 const requestPermissions = async () => {
   if (Platform.OS === 'android') {

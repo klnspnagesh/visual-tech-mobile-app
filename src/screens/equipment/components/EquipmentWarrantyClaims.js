@@ -48,63 +48,72 @@ const EquipmentWarrantyClaims = ({
   const isCollapsed = !hideHeader && collapseStates?.warranty;
 
   return (
-    <View style={{paddingHorizontal: 5, marginTop: 8}}>
+    <View style={{marginTop: 8}}>
       {!hideHeader && (
         <Pressable
           onPress={() => {
             setCollapseState('warranty', !collapseStates.warranty);
           }}>
-          <View style={styles.addViewStyle}>
-            <WarrantyIcon width={iconSizeValue} height={iconSizeValue} />
-            <Text style={styles.addTextStyles(fontSize)}>
-              {/* {`Warranty (${claimsList.length})`} */}
-              {`Warranty`}
-            </Text>
+          <View
+            style={{
+              flexDirection: FlexProps.DIRECTIONROW,
+              justifyContent: JustifyContentProps.SPACEBETWEEN,
+            }}>
+            <View style={styles.addViewStyle}>
+              <WarrantyIcon width={iconSizeValue} height={iconSizeValue} />
+              <Text style={styles.addTextStyles(fontSize)}>
+                {/* {`Warranty (${claimsList.length})`} */}
+                {`Warranty`}
+              </Text>
+            </View>
+            <View style={{width: iconSizeValue, marginRight: 10, marginTop: 10}} />
           </View>
         </Pressable>
       )}
       {!isCollapsed && (
-        isLoading ? (
+        <View style={{paddingHorizontal: 5}}>
+          {isLoading ? (
             <View style={styles.loadingContainer}>
-            <ActivityIndicator
-              size="small"
-              color={Colors.blue7}
-            />
- 
-            <Text style={styles.emptyText(fontSize)}>
-              Fetching warranty claims, this may take a moment...
-            </Text>
- 
-          </View>
-        ) : claimsList.length ? (
-          claimsList.map((claim, index) => {
-            const status = claim?.claim?.status;
-            const statusColors = getStatusPillColors(status);
-            return (
-              <View key={index} style={styles.claimResultCard}>
-                <View style={styles.claimHeaderRow}>
-           
-                  {!!status && (
-                    <View style={[styles.statusPill, {borderWidth: statusColors.borderWidth, borderColor: statusColors.borderColor, borderRadius: statusColors.borderRadius}]}>
-                      <Text style={styles.statusPillText(fontSize, statusColors.text)}>{status}</Text>
-                    </View>
-                  )}
-                </View>
+              <ActivityIndicator
+                size="small"
+                color={Colors.blue7}
+              />
 
-                       <Text style={styles.claimTitle(fontSize)} numberOfLines={1}>
+              <Text style={styles.emptyText(fontSize)}>
+                Fetching warranty claims, this may take a moment...
+              </Text>
+
+            </View>
+          ) : claimsList.length ? (
+            claimsList.map((claim, index) => {
+              const status = claim?.claim?.status;
+              const statusColors = getStatusPillColors(status);
+              return (
+                <View key={index} style={styles.claimResultCard}>
+                  <View style={styles.claimHeaderRow}>
+
+                    {!!status && (
+                      <View style={[styles.statusPill, {borderWidth: statusColors.borderWidth, borderColor: statusColors.borderColor, borderRadius: statusColors.borderRadius}]}>
+                        <Text style={styles.statusPillText(fontSize, statusColors.text)}>{status}</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <Text style={styles.claimTitle(fontSize)} numberOfLines={1}>
                     {claim?.claim?.claimNumber}
                   </Text>
-                {CLAIM_DETAIL_FIELDS.map(({label, getValue}) => (
-                  <Text key={label} style={styles.claimDetailLine(fontSize)}>
-                    {label}: {String(getValue(claim) ?? '')}
-                  </Text>
-                ))}
-              </View>
-            );
-          })
-        ) : (
-          <Text style={styles.emptyText(fontSize)}>Claims not found</Text>
-        )
+                  {CLAIM_DETAIL_FIELDS.map(({label, getValue}) => (
+                    <Text key={label} style={styles.claimDetailLine(fontSize)}>
+                      {label}: {String(getValue(claim) ?? '')}
+                    </Text>
+                  ))}
+                </View>
+              );
+            })
+          ) : (
+            <Text style={styles.emptyText(fontSize)}>Claims not found</Text>
+          )}
+        </View>
       )}
     </View>
   );
@@ -121,7 +130,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray6,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: 4,
   }),
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,

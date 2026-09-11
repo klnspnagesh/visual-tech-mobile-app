@@ -41,7 +41,7 @@ import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { clearLicenseCache, getAuthToken, getPassCodePin, removeAllLicenseKeys, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { setPrefrences, setRolePermissions, setToken, useLoginDetailsStore } from '../../store/globalStore';
+import { setPrefrences, setRolePermissions, setToken, useLoginDetailsStore, useRolePermissionsStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
@@ -201,6 +201,7 @@ const EnterPassCode = ({ navigation }) => {
       const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
       const rolePerms = await fetchRolePermissionsAsync(userId);
       setRolePermissions(rolePerms);
+      const stored = useRolePermissionsStore.getState();
     } catch (error) {
       console.error(error);
       // Still record that the attempt finished - permission-gated navigators

@@ -66,6 +66,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     borderRadius: 6,
     backgroundColor: "#fafafa",
     justifyContent: "center",
+    width: 78,
   },
 
   timeColFlagged: {
@@ -168,7 +169,6 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   floatingBottom: {
-    width: "60%",
     paddingVertical: 12,
     paddingHorizontal: 16,
     backgroundColor: Colors.blue7,

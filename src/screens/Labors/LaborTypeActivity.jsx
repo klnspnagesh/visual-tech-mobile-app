@@ -60,7 +60,7 @@ function LaborTypeActivity({
         <View style={styles.timeLogWOCol}>
           <Text style={styles.woLinkText}>
             {/clock/i.test(section.activity || '')
-              ? "Unknown"
+              ? ""
               : /unknown/i.test(section.activity || '')
               ? " "
               : section.activity_code || section.activity || ''}

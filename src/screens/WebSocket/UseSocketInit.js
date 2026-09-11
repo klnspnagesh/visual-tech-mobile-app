@@ -12,6 +12,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const useSocketInit = onUpdateEvent => {
+ 
   // ✅ Converted to custom hook
   const socketRef = useRef(null);
   const initializeSocket = useCallback(

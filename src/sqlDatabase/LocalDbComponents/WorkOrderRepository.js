@@ -1,13 +1,13 @@
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import db from '../SqliteMainDb';
 
-export const updateOfflineStatus = (workOrderId, newStatus) => {
+export const updateOfflineStatus = (workOrderId, newStatus, assignmentId) => {
   return new Promise((resolve, reject) => {
     const updateWorkOrderSql =
       'UPDATE work_order SET status = ? WHERE work_order_id = ?';
 
     const updateAssignmentSql =
-      'UPDATE assignment SET status = ? WHERE work_order_id = ?';
+      'UPDATE assignment SET status = ? WHERE work_order_id = ? AND assignment_id = ?';
 
     let woStatusUpdated = false;
     let assignmentStatusUpdated = false;
@@ -32,7 +32,7 @@ export const updateOfflineStatus = (workOrderId, newStatus) => {
         // Update assignment
         tx.executeSql(
           updateAssignmentSql,
-          [newStatus, MathTruncStringHandler(workOrderId)],
+          [newStatus, MathTruncStringHandler(workOrderId), MathTruncStringHandler(assignmentId)],
           (_, results) => {
             if (results?.rowsAffected > 0) {
               assignmentStatusUpdated = true;

@@ -34,7 +34,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { registry_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const Registry = ({ navigation, route }) => {
+const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
   const canAddToCart = getRolePermission('parts.cart.add');
@@ -119,6 +119,7 @@ const Registry = ({ navigation, route }) => {
   }
 
   const toggleAddCartModal = () => {
+    if (isReadOnly) return onReadOnlyPress?.();
     if (hideSaveIcon) {
       navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: route?.params, navigation });
       setNavWarningModalVisible(true);
@@ -147,12 +148,6 @@ const prepopulateCart = (apiData) => {
     return acc;
   }, {});
   RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart});
-
-  // Reset to empty so the save payload only includes serials the user
-  // explicitly checks/unchecks in this session. Pre-existing matched serials
-  // must NOT be included — re-sending them causes the API to reject or
-  // double-count them. Display state comes from productData (item.matched),
-  // not from this store, so nothing breaks visually.
   RegistrySetPartSerialChecksApiData({});
 };
 
@@ -174,12 +169,16 @@ const prepopulateCart = (apiData) => {
   };
 
   const handleCartResponse = (response) => {
-   if(response?.length > 0) {
-        setProductData(response);
-        prepopulateCart(response)
+   const cartItems = (response || []).filter(item => {
+     const isSerialTracked = partsCostMethod.includes(String(item?.cost_method ?? ''));
+     return isSerialTracked || (item?.line_item_count || 0) > 0;
+   });
+   if(cartItems.length > 0) {
+        setProductData(cartItems);
+        prepopulateCart(cartItems)
       } else {
         setProductData([]);
-        RegistryHandleBulkDataCartCounter({type:"RESET_CART"})
+        RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:{}})
         handleBulkDataCartCounter({ type: 'RESET_CART' });
       }
   }
@@ -209,6 +208,7 @@ const prepopulateCart = (apiData) => {
   };
 
  const handleSave = async () => {
+  if (isReadOnly) return onReadOnlyPress?.();
   if(disableSave) return
   try {
     setSaveLoading(true)
@@ -378,11 +378,14 @@ useEffect(() => {
                 testID={registry_test_ids.registry_collect_payment}
                 accessible={true}
                 accessibilityLabel={registry_test_ids.registry_collect_payment}
-                onPress={() => navigation.navigate(APPLY_COLLECT_PAYMENTS, {
-                woObject: route?.params?.woObject,
-                customerName: route?.params?.customerName,
-                custNo: route?.params?.custNo,
-              })} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
+                onPress={() => {
+                  if (isReadOnly) return onReadOnlyPress?.();
+                  navigation.navigate(APPLY_COLLECT_PAYMENTS, {
+                    woObject: route?.params?.woObject,
+                    customerName: route?.params?.customerName,
+                    custNo: route?.params?.custNo,
+                  });
+                }} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
                 <CollectPaymentIcon
                   width={iconSizeValue}
                   height={iconSizeValue}
@@ -448,7 +451,9 @@ useEffect(() => {
         onRefresh={onRefresh}
         isRefresh={isRefresh}
         setDisableSave={setDisableSave}
-        viewMode={viewMode} 
+        viewMode={viewMode}
+        isReadOnly={isReadOnly}
+        onReadOnlyPress={onReadOnlyPress}
         />
 
       

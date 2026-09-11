@@ -25,7 +25,12 @@ export const normalizeMediaUri = uri => {
 
   if (out.startsWith('http') || out.startsWith('data:')) return out.replace(/ /g, '%20');
 
-  out = out.replace(/^file:\/+/, 'file://');
+  // A local file URL has an EMPTY authority, so an absolute path keeps its own
+  // leading slash: file:// + /var/... = file:///var/... Collapsing to two
+  // slashes made AVFoundation read "var" as the host and the file as
+  // /mobile/... — it fails with -11800 / -17913 even though the file is there.
+  // Normalizing to three slashes also repairs any already-mangled value.
+  out = out.replace(/^file:\/+/, 'file:///');
   out = out.replace(/^content:\/+/, 'content://');
   if (out.startsWith('/')) out = `file://${out}`;
 

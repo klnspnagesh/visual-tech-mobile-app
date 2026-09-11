@@ -10,6 +10,7 @@ import {
   PixelRatio,
   InteractionManager,
   ActivityIndicator,
+  AppState,
 } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
@@ -18,9 +19,7 @@ import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '.
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
-  getWoAttachmentsWithLinks,
-  insertAttachmentLinks,
-  originalWoDownLoadAttachments,
+  getAttachmentSasUrlByPathUrl,
 } from '../../../services/AttachmentServices';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
@@ -32,20 +31,21 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import { getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
+import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
+import AttachmentDownloadBadge from '../../../components/molecules/AttachmentDownloadBadge';
 
 const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
   // Get the real work_order_id — woId prop may be assignment_id in some callers
   const storedWoId = useWorkOrderListStore(state => state.assignments[assignId]?.woId);
-  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  // Subscribe to store attachments (auto re-render when store updates)
+  const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
   const [wolistImages, setwolistImages] = React.useState([]);
   const [showAll, setShowAll] = React.useState(false);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
@@ -56,6 +56,19 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
       
 
   const hadAttachmentsFromParams = React.useRef(false);
+  // Tracks whether DB or store has EVER reported real attachments for this work
+  // order. attachmentList (props, from the parent list item's embedded snapshot)
+  // is a static bootstrap value meant only to cover the window before DB/store
+  // have anything yet — once real data has been seen, DB+store both going back to
+  // 0 means everything was genuinely deleted, not "not loaded yet." Without this
+  // guard, PRIORITY 3 kept resurrecting a deleted attachment from that stale prop
+  // snapshot forever, since nothing ever invalidates it after a delete.
+  const hadRealAttachmentsOnce = React.useRef(false);
+  const trackedWorkOrderId = React.useRef(storedWoId || Number(woId));
+  if (trackedWorkOrderId.current !== (storedWoId || Number(woId))) {
+    trackedWorkOrderId.current = storedWoId || Number(woId);
+    hadRealAttachmentsOnce.current = false;
+  }
 
   const attachDeleteFlag = useWorkOrderListStore(
     state => state.woStatRenderFlagsById[storedWoId || Number(woId)]?.attachment
@@ -67,96 +80,140 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
   };
 
   const getAttachemetnsList = React.useCallback(async() => {
-    if (attachDeleteFlag) {
-      const workOrderId = storedWoId || Number(woId);
-      if (workOrderId) {
-        const freshList = await getAttachementsFromLocalDB(workOrderId);
-        const list = filterOutSignatures(freshList || []);
-        setwolistImages({ success: true, data: list, reason: '' });
-        HandleAttachCount(list.length);
-      }
+    const workOrderId = storedWoId || Number(woId);
+
+    if (!workOrderId || workOrderId === 0) {
       return;
     }
-    if (attachmentList.length > 0) {
-      hadAttachmentsFromParams.current = true;
-      const filtered = filterOutSignatures(attachmentList);
-      setwolistImages({ success: true, data: filtered, reason: '' });
-    } else if (!isConnected) {
-      // Offline
-      const workOrderId = storedWoId || Number(woId);
-      if (workOrderId && workOrderId !== 0) {
-        const localAttachments = await getAttachementsFromLocalDB(workOrderId);
-        const filtered = filterOutSignatures(localAttachments);
-        setwolistImages({ success: true, data: filtered, reason: '' });
-      }
-    } else if (hadAttachmentsFromParams.current) {
-      // Previously loaded from params but list is now empty — preserve existing state
-    } else {
-      const workOrderId = storedWoId || Number(woId);
-      if (workOrderId && workOrderId !== 0) {
-        InteractionManager.runAfterInteractions(() => {
-          fetchImagesapi(workOrderId);
-        });
-      }
+
+    // SocketChanges updates the store immediately with real-time attachments (work
+    // order + step), but attachmentsById is only a partial cache — it reflects
+    // whatever arrived via this session's login-sync or live socket pushes, never
+    // the full DB history. Trusting it alone (PRIORITY 1 used to return early here)
+    // drops every attachment the store hasn't seen yet. Merge it onto the DB/props
+    // base instead.
+    let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(workOrderId) || [];
+
+    // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
+    // to handle any stale store data that might still have wrong reference_type
+    storeAttachments = storeAttachments.filter(att =>
+      att.reference_type === notesTagsTypes.work_order ||
+      att.reference_type === notesTagsTypes.work_order_step
+    );
+
+    // Helper to deduplicate at source (fixes iOS race condition)
+    const deduplicateByIdAfter = (data) => {
+      return Array.from(
+        new Map((data || []).map(item => [
+          String(item?.id ?? item?.attachment_id),
+          item
+        ])).values()
+      );
+    };
+
+    // PRIORITY 1: Fallback to DB (first load or offline — still gets both work order + step via attachment_link query)
+    let localAttachments = await getAttachementsFromLocalDB(workOrderId);
+    if (localAttachments && localAttachments.length > 0) {
+      hadRealAttachmentsOnce.current = true;
+      const merged = mergeAttachmentsById(localAttachments, storeAttachments);
+      const deduped = deduplicateByIdAfter(merged);
+      setwolistImages({ success: true, data: deduped, reason: '' });
+      HandleAttachCount(deduped.length);
+      return;
     }
-  }, [attachmentList, assignId, isConnected, TechData, attachDeleteFlag, storedWoId, woId]);
+
+    // PRIORITY 2: No DB rows yet (e.g. very first attachment, before the DB insert
+    // lands) — use whatever the store has directly.
+    if (storeAttachments.length > 0) {
+      hadRealAttachmentsOnce.current = true;
+      const deduped = deduplicateByIdAfter(storeAttachments);
+      setwolistImages({ success: true, data: deduped, reason: '' });
+      HandleAttachCount(deduped.length);
+      return;
+    }
+
+    // PRIORITY 3: Check if we have attachments from props. This is a cold-start
+    // bootstrap only — attachmentList is a static snapshot from the parent list
+    // item and is never invalidated after a delete, so once real DB/store data has
+    // been seen for this work order, DB+store both being empty means everything
+    // was genuinely deleted, not "not loaded yet." Falling through to this stale
+    // prop in that case resurrected deleted attachments indefinitely.
+    if (attachmentList.length > 0 && !hadRealAttachmentsOnce.current) {
+      hadAttachmentsFromParams.current = true;
+      const deduped = deduplicateByIdAfter(attachmentList);
+      setwolistImages({ success: true, data: deduped, reason: '' });
+      HandleAttachCount(deduped.length);
+      return;
+    }
+
+    // PRIORITY 4: Online mode — fetch from API (for first-time load or missing from DB)
+    if (isConnected && !hadAttachmentsFromParams.current) {
+      InteractionManager.runAfterInteractions(() => {
+        fetchImagesapi(workOrderId);
+      });
+      return;
+    }
+
+    // PRIORITY 5: Offline or preserve existing state
+    if (attachDeleteFlag) {
+      const freshList = await getAttachementsFromLocalDB(workOrderId);
+      const list = freshList || [];
+      setwolistImages({ success: true, data: list, reason: '' });
+      HandleAttachCount(list.length);
+    }
+  }, [attachmentsById, attachmentList, assignId, isConnected, TechData, attachDeleteFlag, storedWoId, woId]);
  
 
+  // Fetch attachments when any source changes (store, props, DB, API)
   React.useEffect(() => {
     getAttachemetnsList();
-  }, [attachmentList, getAttachemetnsList]);
+  }, [attachmentList, attachmentsById, getAttachemetnsList]);
+
+  // Refresh when work order changes (navigation between work orders)
+  React.useEffect(() => {
+    getAttachemetnsList();
+  }, [storedWoId, woId, getAttachemetnsList]);
+
+  // Refresh when app comes to foreground (after downloads complete)
+  React.useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        getAttachemetnsList();
+      }
+    });
+    return () => subscription.remove();
+  }, [getAttachemetnsList]);
 
   const fetchImagesapi = async woId => {
     try {
-      const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order, sponsor_id);
-      const resultArr = Array.isArray(result) ? result : [];
-      const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
-        .map(a => ({ ...a, work_order_id: Number(woId) }));
-      const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
+      const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order);
+      HandleAttachCount(attachments.length);
 
-      const filteredAttachments = filterOutSignatures(attachments);
-      HandleAttachCount(filteredAttachments.length);
-
-      // Show attachment icons immediately — file_type is enough to render thumbnails
-      const initialList = filteredAttachments.map(a => ({
-        ...a,
-        _loading: isVideo(a.file_type),
-      }));
-      setwolistImages({ success: true, data: initialList, reason: '' });
-
-      await insertAttachmentLinks(links).catch(e => console.error(e, 'insertAttachmentLink error'));
-
-      // Each item clears its own spinner as soon as it finishes downloading
-      const resolveItem = item => {
-        // Filter out signature attachments
-        if (item?.file_type?.toLowerCase?.() === 'signature') return;
-
-        const itemId = item.attachment_id ?? item.id;
-        setwolistImages(prev => ({
-          ...prev,
-          data: prev.data?.map(a =>
-            (a.attachment_id ?? a.id) === itemId ? { ...item, _loading: false } : a
-          ),
-        }));
-      };
-
-      originalWoDownLoadAttachments(filteredAttachments, woId, resolveItem)
-        .then(downloaded => {
-          const cached = (downloaded?.length ? downloaded : filteredAttachments).map(a => ({
-            ...a,
-            _loading: false,
-          }));
-          setGalleryAttachments(cached);
-        })
-        .catch(() => {
-          setwolistImages(prev => ({
-            ...prev,
-            data: prev.data?.map(a => ({ ...a, _loading: false })),
-          }));
-        });
+      // Show all attachments from DB (already synced and downloaded after login)
+      setwolistImages({ success: true, data: attachments, reason: '' });
+      setGalleryAttachments(attachments);
     } catch (error) {
-      console.error('[fetchImagesapi] error:', error);
+      setwolistImages({ success: false, data: [], reason: 'Failed to load attachments' });
     }
+  };
+
+  const getAttachmentFromDbById = (attachmentId) => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM attachment WHERE id = ? LIMIT 1',
+          [attachmentId],
+          (_, results) => {
+            if (results.rows.length > 0) {
+              resolve(results.rows.item(0));
+            } else {
+              resolve(null);
+            }
+          },
+          (_, error) => reject(error)
+        );
+      });
+    });
   };
 
   const getAttachementsFromLocalDB = work_order_id => {
@@ -164,7 +221,12 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
     db.transaction(tx => {
       tx.executeSql(
         getAttachmentByWoId,
-        [work_order_id, notesTagsTypes?.work_order],
+        // getAttachmentByWoId now has 6 placeholders — see its definition.
+        [
+          notesTagsTypes?.work_order, work_order_id,
+          work_order_id, notesTagsTypes?.work_order,
+          work_order_id, notesTagsTypes?.work_order,
+        ],
         async (_, results) => {
           try {
             const rows = [];
@@ -187,9 +249,6 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
             // Step 3: build final attachments
             const attachments = rows.map((row, index) => {
-              // const sasUrl = sasUrls[index];
-              // const isVideoFile = isVideo(row.file_type);
-
               return {
                 attachment_name: row.file_name,
                 attachment_type: row.file_type,
@@ -200,9 +259,23 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
                 id: row.id,
                 reference_type: row.reference_type,
                 reference_id: row.reference_id,
+                // The attachment's true home (independent of which link this screen
+                // matched it through) — for display only, e.g. WoListImageScreen's
+                // footer. Never use these for the delete-location gate; that must stay
+                // on reference_type/reference_id above.
+                home_reference_type: row.home_reference_type,
+                home_reference_id: row.home_reference_id,
                 technician_id: row.technician_id,
-                file_path: row.path_url,
-                original_file_path: row.original_path_url,
+                // Videos must keep a playable path here: `file_path` is the
+                // second source candidate VideoComponent reads, and a thumbnail
+                // JPEG in this slot is what made playback fail from this screen.
+                // Non-video thumbnails are unaffected — resolveImageSource reads
+                // thumbnail_url, not file_path.
+                file_path: isVideo(row.file_type)
+                  ? row.path_url
+                  : row.thumbnail_url || row.path_url, // Show thumbnail first
+                path_url: row.path_url, // For SAS fetch in gallery (online)
+                original_file_path: row.original_path_url, // Cached/downloaded file path (offline)
                 thumbnail_url: row.thumbnail_url,
                 workorder_id: row.work_order_id,
                 workorder_step_id: row.workorder_step_id,
@@ -258,7 +331,14 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
   React.useEffect(() => {
   if (wolistImages?.data?.length > 0) {
-    setGalleryAttachments(wolistImages.data);
+    // Deduplicate by id to ensure no duplicates make it to display (iOS-specific race condition fix)
+    const deduped = Array.from(
+      new Map((wolistImages.data || []).map(item => [
+        String(item?.id ?? item?.attachment_id),
+        item
+      ])).values()
+    );
+    setGalleryAttachments(deduped);
   }
 }, [wolistImages]);
 
@@ -279,15 +359,36 @@ const showPdfFun = async (attachObj, realIndex) => {
     // because DB row order differs from the displayed list order
     let currentItem = attachObj;
 
-    const hasValidUri = !!(currentItem?.original_file_path || currentItem?.original_path_url);
+    // Check if URI is valid: either a local path or has SAS token
+    const isLocalPath = currentItem?.original_file_path?.startsWith('/') || currentItem?.original_file_path?.startsWith('file://');
+    const hasSasToken = currentItem?.original_file_path?.includes('?sv=');
+    const hasValidUri = !!(currentItem?.original_file_path || currentItem?.original_path_url) && (hasSasToken || isLocalPath);
+
     if (!hasValidUri) {
       const pathUrl = currentItem?.path_url || currentItem?.file_path;
       const attachId = currentItem?.attachment_id || currentItem?.id;
-      if (pathUrl) {
-        const sasUrl = await getAttachmentSasUrlByPathUrl(pathUrl, attachId);
-        if (sasUrl) {
-          currentItem = { ...currentItem, original_file_path: sasUrl, original_path_url: sasUrl, file_path: sasUrl };
+
+      if (isConnected && pathUrl) {
+        try {
+          const sasUrl = await getAttachmentSasUrlByPathUrl(pathUrl, attachId);
+          if (sasUrl) {
+            currentItem = { ...currentItem, original_file_path: sasUrl, original_path_url: sasUrl, file_path: sasUrl };
+          }
+        } catch (err) {
+          // Failed to fetch SAS URL
         }
+      } else if (!isConnected) {
+        // Offline - try to get cached SAS URL from DB
+        try {
+          const dbAttachment = await getAttachmentFromDbById(attachId);
+          if (dbAttachment?.original_path_url?.includes('?sv=')) {
+            currentItem = { ...currentItem, original_file_path: dbAttachment.original_path_url };
+          }
+        } catch (err) {
+          // Error fetching from DB
+        }
+      } else {
+        // Cannot fetch SAS - file not downloaded
       }
     }
 
@@ -301,9 +402,13 @@ const showPdfFun = async (attachObj, realIndex) => {
     const isPdfFile = isPdf(fileType);
 
     if (isMedia) {
+      // Update gallery attachments with the SAS-authenticated currentItem
+      const updatedGalleryAttachments = [...galleryAttachments];
+      updatedGalleryAttachments[idx] = currentItem;
+
       navigation.navigate('WoListImageScreen', {
         activeObject: currentItem,
-        workOrderAttachments: galleryAttachments,
+        workOrderAttachments: updatedGalleryAttachments,
         Index: idx,
         handleImageIndex,
         deleteAttachment: removeAttachment,
@@ -540,6 +645,9 @@ const numRows = Math.ceil(
             <ActivityIndicator size="small" color="#ffffff" />
           </View>
         )}
+        {/* Shows the background download that makes this attachment available
+            offline. Renders nothing unless a download for it is in flight. */}
+        <AttachmentDownloadBadge attachmentId={it?.id ?? it?.attachment_id} />
       </Pressable>
     );
   };

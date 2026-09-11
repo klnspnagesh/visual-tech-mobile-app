@@ -416,25 +416,26 @@ if (isIncomplete(specificStep.step_complete)) {
 
 const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
     const { stepsById: freshStepsById, workflowsById } = useWorkflowDataStore.getState();
-    const autoParentStepForWf = findParentStepOfWorkflow(workflowId, freshStepsById);
+    // const autoParentStepForWf = findParentStepOfWorkflow(workflowId, freshStepsById);
 
-    if (autoParentStepForWf) {
-      await evaluateAutoStepCompletion(autoParentStepForWf, sono, assignmentId);
+    // if (autoParentStepForWf) {
+    //   await evaluateAutoStepCompletion(autoParentStepForWf, sono, assignmentId);
 
-      // This is a nested workflow. Start the parent workflow to keep user in the same workflow context.
-      const parentWorkflowId = MathTruncStringHandler(autoParentStepForWf.work_order_workflow_id);
-      const parentWorkflow = workflowsById[parentWorkflowId];
+    //   // This is a nested workflow. Start the parent workflow to keep user in the same workflow context.
+    //   const parentWorkflowId = MathTruncStringHandler(autoParentStepForWf.work_order_workflow_id);
+    //   const parentWorkflow = workflowsById[parentWorkflowId];
 
-      if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete) && !parentWorkflow?.is_child_workflow) {
-        // Start the parent workflow so user stays in the same workflow
-        await handleTimerClickEvent({
-          workflowId: parentWorkflowId,
-          sono,
-          assignmentId,
-        });
-      }
-      return;
-    }
+    //   if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete) && !parentWorkflow?.is_child_workflow) {
+    //     console.log('parent callll');
+    //     // Start the parent workflow so user stays in the same workflow
+    //     await handleTimerClickEvent({
+    //       workflowId: parentWorkflowId,
+    //       sono,
+    //       assignmentId,
+    //     });
+    //   }
+    //   return;
+    // }
 
     // If not a manual workflow and this is a top-level workflow, automatically start the first incomplete workflow
     const isManual = getIsManualWorkflow();

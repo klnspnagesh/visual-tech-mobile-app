@@ -4,11 +4,15 @@ export const work_order_test_ids = {
   work_order_name_input: 'work_order_name_text_input',
   work_order_work_comment: 'work_order_work_comment_text_input',
   work_order_bill_comment: 'work_order_bill_comment_text_input',
+  work_order_email: 'work_order_email_text_input',
   all_customer_search_input: 'all_customer_search_text_input',
   all_customer_search_button: 'all_customer_search_button',
   create_work_order_save: 'work_order_save_button',
   work_order_edit: 'work_order_edit_button',
   work_order_list_search_input: 'work_order_list_search_input',
+  work_order_list_view_toggle_list: 'work_order_list_view_toggle_list',
+  work_order_list_view_toggle_grid: 'work_order_list_view_toggle_grid',
+  work_order_list_table_row: (id) => `work_order_list_table_row_${id}`,
   work_order_details_memory_board: 'work_order_details_memory_board_button',
   work_order_details_blue_memory_board: 'work_order_details_memory_board_button_blue',
   work_order_tag_add_button: 'work_order_tag_add_button',
@@ -187,6 +191,11 @@ export const equipment_test_ids = {
   equipment_header_title_toggle: 'equipment_header_title_toggle',
   equipment_header_add_icon: 'equipment_header_add_icon',
   equipment_header_share: 'equipment_header_share',
+  equipment_workflow_view_toggle_list: 'equipment_workflow_view_toggle_list',
+  equipment_workflow_view_toggle_grid: 'equipment_workflow_view_toggle_grid',
+  equipment_list_view_toggle_list: 'equipment_list_view_toggle_list',
+  equipment_list_view_toggle_grid: 'equipment_list_view_toggle_grid',
+  equipment_list_table_row: (id) => `equipment_list_table_row_${id}`,
 }
  
  
@@ -224,6 +233,8 @@ export const customer_test_ids = {
   customer_creation_cancel: 'customer_creation_cancel',
   customer_creation_save: 'customer_creation_save',
   customer_settings_wo_card: (id) => `customer_settings_wo_card_${id}`,
+  customer_settings_view_toggle_list: 'customer_settings_view_toggle_list',
+  customer_settings_view_toggle_grid: 'customer_settings_view_toggle_grid',
   customer_edit_additional_date_field: (fieldId) => `customer_edit_additional_date_field_${fieldId}`,
   customer_edit_location_icon: 'customer_edit_location_icon',
   customer_edit_address_field: 'customer_edit_address_field',
@@ -676,6 +687,7 @@ export const charts_test_ids = {
 };
 
 export const local_db_test_ids = {
+  db_transaction_search: 'db_transaction_search',
   db_transaction_sort_button: 'db_transaction_sort_button',
   db_transaction_sort_by_id: 'db_transaction_sort_by_id',
   db_transaction_sort_by_type: 'db_transaction_sort_by_type',
@@ -693,6 +705,7 @@ export const local_db_test_ids = {
   transaction_list_toggle: (id) => `transaction_list_toggle_${id}`,
   transaction_list_share: (id) => `transaction_list_share_${id}`,
   recent_logs_list_toggle: (id) => `recent_logs_list_toggle_${id}`,
+  recent_logs_list_sort_button: 'recent_logs_list_sort_button',
 };
 
 export const global_search_test_ids = {

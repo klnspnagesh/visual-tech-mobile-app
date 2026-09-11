@@ -411,11 +411,13 @@ input: {
   flex: 1,
   padding: 5,
   textAlignVertical: 'top', // 👈 important
+  color: Colors.black,
 },
   remaining:{
     position:'absolute',
     right:5,
     bottom:5,
+    color: Colors.black,
   },
  
   buttons:{
