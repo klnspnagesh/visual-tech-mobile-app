@@ -18,8 +18,11 @@ const formatAttachmentDate = (dateStr) => {
 };
 
 export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logTag, testID }) => {
+  if (!item) return null;
+  // getFileCategory returns the raw (possibly empty) file_type when it doesn't
+  // recognize it — still render the row with the generic file icon rather than
+  // hiding the attachment entirely.
   const fileType = getFileCategory(item?.file_type);
-  if (!fileType) return null;
 
   const imageSource = resolveImageSource(item, fileType, logTag);
   const isSignature = item?.file_type?.toLowerCase() === 'signature';
@@ -66,8 +69,8 @@ export const AttachmentGridThumb = ({
   delayLongPress,
   testID,
 }) => {
+  if (!item) return null;
   const fileType = getFileCategory(item?.file_type);
-  if (!fileType) return null;
 
   const imageSource = resolveImageSource(item, fileType, logTag);
   const isSignature = item?.file_type?.toLowerCase() === 'signature';

@@ -37,6 +37,7 @@ import {
   isImage,
   isPdf,
   isVideo,
+  isViewableDocument,
 } from "../../workorder/workOrderUtils/WorkOrderUtils";
 
 import VideoComponent from "./VideoComponent";
@@ -599,11 +600,21 @@ export const WoListImageScreen = memo((props) => {
   }, [navigation]);
 
   const openFiles = useCallback((item) => {
+    // file_type comes back empty/unrecognized for extensions Android has no mime
+    // mapping for (e.g. .bat) — FileViewer.open() then hands off to a generic intent
+    // (often the browser) that "succeeds" without actually showing anything, so we
+    // can't rely on its rejection to catch this. Gate on a known-openable type instead.
+    if (!isViewableDocument(item?.file_type)) {
+      showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
     try {
       const path = item?.original_file_path || item?.original_path_url;
-      FileViewer.open(path).catch(() => {});
-    } catch (err) {}
-  }, []);
+      FileViewer.open(path).catch(() => showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+    } catch (err) {
+      showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+    }
+  }, [showToast]);
 
   const shouldPagerScroll = !isRotating;
 

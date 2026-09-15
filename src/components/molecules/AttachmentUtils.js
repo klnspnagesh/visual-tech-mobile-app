@@ -2,7 +2,7 @@
 import RNFS from 'react-native-fs';
 import { Platform } from 'react-native';
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
-import { DOCUMENT_TYPES, PDF, PDFCOMVIEW, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
+import { PDF, PDFCOMVIEW, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO } from "../../utils/constants";
 import { SubNavigation } from "../../navigation/SubNavigation";
 import Colors from '../../utils/Colors';
 import { alignProps } from '../../utils/Values';
@@ -185,23 +185,23 @@ export const filterAttachmentsByType = (attachments, type) => {
 
   return attachments.filter(att => {
     const cat = getFileCategory(att?.file_type)?.toLowerCase();
+    const isSignature = cat?.includes(SIGNATURE);
+    const isMedia =
+      (cat?.includes(SMALLIMAGE) ||
+      cat?.includes(SMALLVIDEO) ||
+      cat?.includes(SMALLAUDIO)) &&
+      !isSignature;
 
     if (type === "media") {
-      return (
-        (cat?.includes(SMALLIMAGE) ||
-        cat?.includes(SMALLVIDEO) ||
-        cat?.includes(SMALLAUDIO)) &&
-        !cat?.includes(SIGNATURE)
-      );
+      return isMedia;
     }
 
     if (type === "document") {
-      return (
-        DOCUMENT_TYPES?.includes(cat) ||
-        XML_TYPES?.includes(cat) ||
-        TEXT_TYPES?.includes(cat) ||
-        PDF_TYPES?.includes(cat)
-      );
+      // "document" is everything that isn't media/signature — recognized doc/text/
+      // pdf/xml types, but also an unrecognized/empty file_type (e.g. an extension
+      // Android has no mime mapping for, like .bat). Otherwise such attachments
+      // matched neither bucket and silently disappeared from the library entirely.
+      return !isMedia && !isSignature;
     }
 
     return false;
@@ -251,12 +251,14 @@ export const resolveImageSource = (
   _debugTag = '',
 ) => {
   if (!attachment) {
-    return fileTypeMapping[fileType];
+    return fileTypeMapping[fileType] || fileTypeMapping.default;
   }
 
-  // Static icons
+  // Static icons — falls back to the generic file icon for an unrecognized/empty
+  // file_type (e.g. an extension Android has no mime mapping for) instead of
+  // resolving to `undefined` and rendering nothing.
   if (fileType !== PICK_MEDIA.IMAGE) {
-    return fileTypeMapping[fileType];
+    return fileTypeMapping[fileType] || fileTypeMapping.default;
   }
 
   let uri = null;

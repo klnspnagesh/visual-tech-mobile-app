@@ -433,6 +433,7 @@ export default {
   LIBRARYHIST: 'Work Order History',
   FORGETPASSWORD: 'FORGET_PASSWORD',
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
+  UNSUPPORTED_FILE_TYPE_MSG: 'This file type is not supported on mobile',
   SELECTCOMMETHOD: 'Please select your communication method',
   TRANSACTIONLOG: 'Transaction Log',
   REPORTABUG:'Report a Bug',

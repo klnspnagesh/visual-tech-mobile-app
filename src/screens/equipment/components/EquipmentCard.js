@@ -49,6 +49,7 @@ import {
 } from '../../../services/EquipmentServices';
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import FileViewer from 'react-native-file-viewer';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -68,7 +69,7 @@ import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlD
 import { isTablet } from 'react-native-device-info';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
-import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isImage, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
@@ -595,11 +596,16 @@ const EquipmentCard = ({
     if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
       AttachmentCloseModal()
-    }  else if (isText(it?.file_type) || isDoc(it?.file_type)) {
+    }  else if (isViewableDocument(it?.file_type)) {
           FileViewer.open(it?.local_file_path || it?.original_file_path)
             .then(() => { })
-            .catch(error => { });
-        } 
+            .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+        }
+    else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the image/video gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+    }
     else {
         navigation.navigate("WoListImageScreen", {
         activeObject:it,
@@ -868,10 +874,12 @@ const handleEquipNav = () => {
 
 const renderAttachmentItem = useCallback(
   ({ item, index }) => {
-    if (!item?.file_type) return null;
+    if (!item) return null;
 
+    // getFileCategory returns the raw (possibly empty) file_type when it doesn't
+    // recognize it — still render the row with the generic file icon rather than
+    // hiding the attachment entirely.
     const fileType = getFileCategory(item?.file_type);
-    if (!fileType) return null;
 
 
     const handlePress = () => {

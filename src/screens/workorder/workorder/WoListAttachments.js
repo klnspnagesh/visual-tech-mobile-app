@@ -28,7 +28,8 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isImage, isPdf, isVideo, isViewableDocument } from './workOrderUtils/WorkOrderUtils';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -434,6 +435,15 @@ const showPdfFun = async (attachObj, realIndex) => {
       return;
     }
 
+    // Anything left is neither media nor a pdf — only hand it to a viewer when
+    // it's a recognized document/text type. An empty/unrecognized file_type (e.g.
+    // an extension Android has no mime mapping for, like .bat) would otherwise
+    // reach FileViewer.open()/the web viewer and silently fail to display.
+    if (!isViewableDocument(fileType)) {
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
+
     const fileToOpen = currentItem?.original_file_path || currentItem?.path_url;
     if (fileToOpen?.startsWith('http')) {
       SubNavigation({
@@ -447,7 +457,7 @@ const showPdfFun = async (attachObj, realIndex) => {
       });
       return;
     }
-    await FileViewer.open(fileToOpen);
+    await FileViewer.open(fileToOpen).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
   } catch (err) {
     console.error('showPdfFun error:', err);
   }
@@ -612,8 +622,11 @@ const numRows = Math.ceil(
 
 
   const renderAttachment = (it, index, globalIndex, rowItems) => {
+    if (!it) return null;
+    // getFileCategory returns the raw (possibly empty) file_type when it doesn't
+    // recognize it — still render the row with the generic file icon rather than
+    // hiding the attachment entirely.
     const fileType = getFileCategory(it?.file_type);
-    if (!fileType) return null;
     const imageSource = resolveImageSource(it, fileType);
     const isSignature = it?.file_type?.toLowerCase() === 'signature';
 

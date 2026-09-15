@@ -16,8 +16,9 @@ import { getAttachmentDetailsByFilenameForCustomer, getAttachmentsByReferenceIdA
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { isDoc, isPdf, isText } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isPdf, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import { filterAttachmentsByType, normalizeId } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
@@ -396,19 +397,25 @@ const CustLibrary = ({ route, navigation }) => {
       showPdfFun(attachment);
       return;
     }
-    if (isText(attachment.file_type) || isDoc(attachment.file_type)) {
-      FileViewer.open(attachment.original_file_path).catch(() => { });
+    if (isViewableDocument(attachment.file_type)) {
+      FileViewer.open(attachment.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
       return;
     }
-    const mediaOnly = galleryAttachments.filter(att => {
-      const t = att?.file_type?.toLowerCase() || '';
-      return (
-        t.includes("image/") ||
-        t.includes("video/") ||
-        t.includes("audio/") ||
-        t.includes("signature")
-      );
-    });
+    const isMediaType = t => (
+      t.includes("image/") ||
+      t.includes("video/") ||
+      t.includes("audio/") ||
+      t.includes("signature")
+    );
+    if (!isMediaType(attachment?.file_type?.toLowerCase() || '')) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the media gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
+    const mediaOnly = galleryAttachments.filter(att =>
+      isMediaType(att?.file_type?.toLowerCase() || '')
+    );
     const mediaIndex = mediaOnly.findIndex(
       x => x.attachment_name === attachment.attachment_name
     );

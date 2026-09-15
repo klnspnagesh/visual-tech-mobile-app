@@ -352,8 +352,11 @@ const EquipmentTableView = ({
                     {attachments.length > 0 && (
                       <View style={styles.imagesRow}>
                         {attachments.map((attachment, attIndex) => {
+                          if (!attachment) return null;
+                          // getFileCategory returns the raw (possibly empty) file_type
+                          // when it doesn't recognize it — still render with the
+                          // generic file icon rather than hiding the attachment entirely.
                           const fileType = getFileCategory(attachment?.file_type);
-                          if (!fileType) return null;
                           return (
                             <Image
                               key={attachment.attachment_id ?? attIndex}

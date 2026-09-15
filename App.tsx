@@ -24,6 +24,7 @@ import Strings from './src/utils/Strings';
 import RNShake from 'react-native-shake';
 import ShakeReportModal from './src/utils/ShakeReportModal';
 import { navigationRef } from './src/navigation/NavigationRef';
+import { GlobalToastHost } from './src/utils/GlobalToast';
 import { useNetworkActivityDevTools } from '@rozenite/network-activity-plugin';
 import { useRozeniteSqlitePlugin } from '@rozenite/sqlite-plugin';
 import { rozeniteSqliteAdapter } from './src/sqlDatabase/RozeniteSqliteAdapter';
@@ -135,6 +136,7 @@ const enabledTraining = useLoginDetailsStore(
           setShakeEnabled={setShakeEnabled}
         />
       )}
+      <GlobalToastHost />
     </>
   );
 }
