@@ -506,21 +506,6 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
     const attachmentData = resultArr.find(t => t.tableName === 'attachment')?.objects ?? [];
     const linkData = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
-    console.log('[ThumbDiag] login sync API response', {
-      sponsorId,
-      totalAttachments: attachmentData.length,
-      withThumbnailUrl: attachmentData.filter(a => !!a.thumbnail_url).length,
-      withAttachmentsas: attachmentData.filter(a => !!a.attachmentsas).length,
-      sample: attachmentData[0]
-        ? {
-            id: attachmentData[0].id,
-            file_name: attachmentData[0].file_name,
-            thumbnail_url: attachmentData[0].thumbnail_url,
-            attachmentsas: attachmentData[0].attachmentsas,
-          }
-        : null,
-    });
-
     // Enrich attachments with reference_id BEFORE returning to store
     // so filtering by woId works immediately
     const enrichmentStats = { withLink: 0, withoutLink: 0, missingReference: 0 };
@@ -1103,24 +1088,9 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
             thumbnailUrl,
             `thumb_${attachment.filename || attachment.file_name}`,
           );
-          console.log('[ThumbDiag] originalWoDownLoadAttachments thumbnail cached', {
-            attachmentId,
-            thumbnailUrl,
-            localThumbnailPath,
-          });
-        } else {
-          console.log('[ThumbDiag] originalWoDownLoadAttachments: attachment has NO thumbnail_url', {
-            attachmentId,
-            filename: attachment.filename || attachment.file_name,
-          });
         }
       } catch (e) {
-        // Error downloading thumbnail — was previously swallowed with no visibility at all.
-        console.warn('[ThumbDiag] originalWoDownLoadAttachments thumbnail download FAILED', {
-          attachmentId,
-          thumbnailUrl,
-          error: e?.message || String(e),
-        });
+        // Error downloading thumbnail
       }
 
       await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath).catch(() => {});
