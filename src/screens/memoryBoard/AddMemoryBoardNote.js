@@ -375,8 +375,8 @@ const styles = StyleSheet.create({
   settingsmodalView:orientation=>({
     width:
       orientation===Varaitions.LANDSCAPE
-        ?'60%'
-        :'90%',
+        ?'75%'
+        :'95%',
     backgroundColor:Colors.white,
     borderRadius:10,
     padding:10,
@@ -387,6 +387,9 @@ const styles = StyleSheet.create({
   settingstxtView:{
     flexDirection:'row',
     justifyContent:'space-between',
+    alignItems:'center',
+    height:25,
+    overflow:'hidden',
   },
  
   headertext:fontSize=>({
@@ -395,7 +398,7 @@ const styles = StyleSheet.create({
   }),
  
   label:{
-    marginTop:5,
+    // marginTop:5,
     fontFamily:FontsFamily.SOFIAPROMEDIUM,
   },
  
@@ -404,7 +407,7 @@ const styles = StyleSheet.create({
     borderRadius:8,
     marginTop:5,
     borderColor:'gray',
-    minHeight:orientation===Varaitions.LANDSCAPE ? (isTablet() ? 100 : 60) : (isTablet() ? 140 : 96),
+    minHeight:orientation===Varaitions.LANDSCAPE ? (isTablet() ? 140 : 90) : (isTablet() ? 220 : 160),
   }),
  
 input: {
