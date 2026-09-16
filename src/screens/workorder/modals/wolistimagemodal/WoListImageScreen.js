@@ -630,7 +630,7 @@ export const WoListImageScreen = memo((props) => {
     const pos = e.nativeEvent.position;
     if (pos !== currentIndexRef.current) {
       setCurrentIndex(pos);
-      handleImageIndex(pos);
+      handleImageIndex?.(pos);
     }
   }, [isRotating, handleImageIndex]);
 

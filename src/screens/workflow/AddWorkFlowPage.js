@@ -91,6 +91,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
+import {processStepInstructionAttachments} from '../../services/AttachmentServices';
 import Environment from '../../config/Environment';
 import { useWorkflowContext } from './WorkflowContext';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -587,7 +588,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                       }
                     }
                   }
-                  // Attachments already synced after login - no need for additional sync
+                  if (newStepIds.length > 0) {
+                    await processStepInstructionAttachments(newStepIds);
+                  }
                 } catch {}
                 resolve({ newWorkflowIds, hasErrors, response });
               } else {

@@ -42,6 +42,7 @@ import Colors from '../../../utils/Colors';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import useWorkflowDataStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowUIStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import { createActivityLine } from '../../../services/StatusChangeService';
 import { ModalStrings, ModalActions } from './ModalStrings';
 
@@ -68,7 +69,8 @@ const WorkFlowHeaderModal = ({
       assignId:assignmentId
   };
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
-  const [enableInstructions, setenableInstructions] = useState(true);
+  const showInstructions = useWorkflowUIStore(state => state.showInstructions);
+  const setShowInstructions = useWorkflowUIStore(state => state.setShowInstructions);
   const [showOpenSteps, setShowOpenSteps] = useState(false);
   const [stepMode, setStepMode] = useState('open');
   const [shareURL, setShareURL] = useState('');
@@ -86,9 +88,7 @@ const WorkFlowHeaderModal = ({
     handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
-    const value = enableInstructions
-    EventRegister.emit('SHOW_INSTUCTIONS', value);
-    setenableInstructions(!value);
+    setShowInstructions(!showInstructions);
   };
 
   const handleShowOpenSteps = async () => {
@@ -113,11 +113,11 @@ const WorkFlowHeaderModal = ({
   React.useEffect(() => {
     if (title === Strings.MEDIACENTER2) {
       setShowOpenSteps(false);
-      setenableInstructions(false);
+      setShowInstructions(true);
     }
     if (title === Strings.WODETAIL) {
       setShowOpenSteps(false);
-      setenableInstructions(false);
+      setShowInstructions(true);
     }
   }, [title]);
 
@@ -290,9 +290,9 @@ const WorkFlowHeaderModal = ({
                         styles.shareText(fontSize),
                         {minWidth: 160, textAlign: 'left'},
                       ]}>
-                      {enableInstructions
-                        ? 'Enable Instructions'
-                        : 'Disable Instructions'}
+                      {showInstructions
+                        ? 'Disable Instructions'
+                        : 'Enable Instructions'}
                     </Text>
                     </View>
                   </Pressable>
