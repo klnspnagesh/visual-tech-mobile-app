@@ -764,6 +764,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             cus.name AS customer_name,
             cus.telephone AS cust_telephone,
             cus.address AS cust_address,
+            cus.latitude AS cust_latitude,
+            cus.longitude AS cust_longitude,
             wo.city  AS cust_city,
             wo.country AS cust_country,
             wo.state   AS cust_state,
@@ -848,6 +850,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                 customer_name: workOrderDetails.customer_name,
                 telephone: workOrderDetails.customer_telephone,
                 address: workOrderDetails.address,
+                latitude: workOrderDetails.cust_latitude,
+                longitude: workOrderDetails.cust_longitude,
                 country: getCountryName(workOrderDetails?.cust_country, allCountries),
                 state: getState(workOrderDetails?.cust_state, allStates),
                 city: getCity(workOrderDetails?.cust_city, allCities),
@@ -973,6 +977,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       state: item?.state || '',
       zip_code: item?.zip_code || '',
       country: item?.country || '',
+      latitude: item?.latitude,
+      longitude: item?.longitude,
       name: item?.name,
       email_id: item?.email || prev.email_id || '',
     }));
@@ -1163,51 +1169,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       }
 
       if (
-        !(workOrderData.address || customerDefaultValue?.address) &&
-        woShowHideValidation(ORIGINALWOMASTERFIELDS.ADDRESS)
-      ) {
-        setvalidationErrors(prevState => ({
-          ...prevState,
-          address_Err: true,
-        }));
-        setModalErrors(prevState => [
-          ...prevState,
-          getFieldLabel(ORIGINALWOMASTERFIELDS.ADDRESS, 'Address'),
-        ]);
-        Errormsg = Errormsg + 1;
-      }
-
-      if (
-        !workOrderData.scheduled &&
-        woShowHideValidation(ORIGINALWOMASTERFIELDS.WODATE)
-      ) {
-        setvalidationErrors(prevState => ({
-          ...prevState,
-          date_Err: true,
-        }));
-        setModalErrors(prevState => [
-          ...prevState,
-          getFieldLabel(ORIGINALWOMASTERFIELDS.WODATE, 'Date'),
-        ]);
-        Errormsg = Errormsg + 1;
-      }
-
-      if (
-        !workOrderData.scheduled_time &&
-        woShowHideValidation(ORIGINALWOMASTERFIELDS.WOTIME)
-      ) {
-        setvalidationErrors(prevState => ({
-          ...prevState,
-          time_Err: true,
-        }));
-        setModalErrors(prevState => [
-          ...prevState,
-          getFieldLabel(ORIGINALWOMASTERFIELDS.WOTIME, 'Time'),
-        ]);
-        Errormsg = Errormsg + 1;
-      }
-
-      if (
         Object.keys(WorkOrderTypeObj)?.length === 0 &&
         woShowHideValidation(ORIGINALWOMASTERFIELDS.WOTYPE)
       ) {
@@ -1218,6 +1179,50 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         setModalErrors(prevState => [
           ...prevState,
           getFieldLabel(ORIGINALWOMASTERFIELDS.WOTYPE, 'Work Order type'),
+        ]);
+        Errormsg = Errormsg + 1;
+      }
+
+      //Email
+      if (
+        !workOrderData.email_id &&
+        woShowHideValidation(ORIGINALWOMASTERFIELDS.EMAIL)
+      ) {
+        setvalidationErrors(prevState => ({
+          ...prevState,
+          email_Err: true,
+        }));
+        setModalErrors(prevState => [
+          ...prevState,
+          getFormattedFieldLabel(ORIGINALWOMASTERFIELDS.EMAIL, createworkorderUI_keys.Email),
+        ]);
+        Errormsg = Errormsg + 1;
+      } else if (
+        workOrderData.email_id &&
+        !FIELD_TYPE_CONFIG.email.validate(workOrderData.email_id)
+      ) {
+        setvalidationErrors(prevState => ({
+          ...prevState,
+          email_Err: true,
+        }));
+        setModalErrors(prevState => [
+          ...prevState,
+          `Please enter a valid ${getFormattedFieldLabel(ORIGINALWOMASTERFIELDS.EMAIL, createworkorderUI_keys.Email)}`,
+        ]);
+        Errormsg = Errormsg + 1;
+      }
+
+      if (
+        !(workOrderData.address || customerDefaultValue?.address) &&
+        woShowHideValidation(ORIGINALWOMASTERFIELDS.ADDRESS)
+      ) {
+        setvalidationErrors(prevState => ({
+          ...prevState,
+          address_Err: true,
+        }));
+        setModalErrors(prevState => [
+          ...prevState,
+          getFieldLabel(ORIGINALWOMASTERFIELDS.ADDRESS, 'Address'),
         ]);
         Errormsg = Errormsg + 1;
       }
@@ -1252,19 +1257,34 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         Errormsg = Errormsg + 1;
       }
       if (
-        !workOrderData.description &&
-        woShowHideValidation(ORIGINALWOMASTERFIELDS.WODESCRIPTION)
+        !workOrderData.scheduled &&
+        woShowHideValidation(ORIGINALWOMASTERFIELDS.WODATE)
       ) {
         setvalidationErrors(prevState => ({
           ...prevState,
-          note_Err: true,
+          date_Err: true,
         }));
         setModalErrors(prevState => [
           ...prevState,
-          getFieldLabel(ORIGINALWOMASTERFIELDS.WODESCRIPTION, 'Description'),
+          getFieldLabel(ORIGINALWOMASTERFIELDS.WODATE, 'Date'),
         ]);
         Errormsg = Errormsg + 1;
       }
+      if (
+        !workOrderData.scheduled_time &&
+        woShowHideValidation(ORIGINALWOMASTERFIELDS.WOTIME)
+      ) {
+        setvalidationErrors(prevState => ({
+          ...prevState,
+          time_Err: true,
+        }));
+        setModalErrors(prevState => [
+          ...prevState,
+          getFieldLabel(ORIGINALWOMASTERFIELDS.WOTIME, 'Time'),
+        ]);
+        Errormsg = Errormsg + 1;
+      }
+
       if (
         Object.keys(ReasonTypeObj).length ===
         0 &&
@@ -1281,8 +1301,22 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         Errormsg = Errormsg + 1;
       }
 
-      //WoComment
+      if (
+        !workOrderData.description &&
+        woShowHideValidation(ORIGINALWOMASTERFIELDS.WODESCRIPTION)
+      ) {
+        setvalidationErrors(prevState => ({
+          ...prevState,
+          note_Err: true,
+        }));
+        setModalErrors(prevState => [
+          ...prevState,
+          getFieldLabel(ORIGINALWOMASTERFIELDS.WODESCRIPTION, 'Description'),
+        ]);
+        Errormsg = Errormsg + 1;
+      }
 
+      //WoComment
       if (
         !workOrderData.work_comment &&
         woShowHideValidation(ORIGINALWOMASTERFIELDS.WOCOMMENT)
@@ -1309,34 +1343,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         setModalErrors(prevState => [
           ...prevState,
           getFieldLabel(ORIGINALWOMASTERFIELDS.BILLCOMMENT, 'bill_comment'),
-        ]);
-        Errormsg = Errormsg + 1;
-      }
-      //Email
-      if (
-        !workOrderData.email_id &&
-        woShowHideValidation(ORIGINALWOMASTERFIELDS.EMAIL)
-      ) {
-        setvalidationErrors(prevState => ({
-          ...prevState,
-          email_Err: true,
-        }));
-        setModalErrors(prevState => [
-          ...prevState,
-          getFormattedFieldLabel(ORIGINALWOMASTERFIELDS.EMAIL, createworkorderUI_keys.Email),
-        ]);
-        Errormsg = Errormsg + 1;
-      } else if (
-        workOrderData.email_id &&
-        !FIELD_TYPE_CONFIG.email.validate(workOrderData.email_id)
-      ) {
-        setvalidationErrors(prevState => ({
-          ...prevState,
-          email_Err: true,
-        }));
-        setModalErrors(prevState => [
-          ...prevState,
-          `Please enter a valid ${getFormattedFieldLabel(ORIGINALWOMASTERFIELDS.EMAIL, createworkorderUI_keys.Email)}`,
         ]);
         Errormsg = Errormsg + 1;
       }

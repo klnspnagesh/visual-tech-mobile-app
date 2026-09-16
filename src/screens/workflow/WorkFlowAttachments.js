@@ -17,7 +17,7 @@ import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListIm
 import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { SubNavigation } from '../../navigation/SubNavigation';
-import { PDFCOMVIEW } from '../../utils/constants';
+import { PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
 import { getFileCategory, isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
@@ -291,6 +291,7 @@ const WorkFlowAttachments = ({
       accessibilityLabel={workflows_test_ids.workflow_attachment_item(it?.attachment_id ?? it?.attachment_name ?? index)}
       onPress={() => NavigateToImage(it, index)}
       onLongPress={() => HandleAttachmentDeleteModal(it)}
+      style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
     >
       <Image
         source={imageSource}
@@ -345,6 +346,7 @@ const WorkFlowAttachments = ({
         NavigateToImage(it, firstRowCount + start + index)
       }
       onLongPress={() => HandleAttachmentDeleteModal(it)}
+      style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
     >
       <Image
         source={imageSource}
@@ -440,6 +442,17 @@ const styles = StyleSheet.create({
     margin: 2,
     borderRadius: 3,
   }),
+  // White/near-white images are invisible against the white background
+  // without a shadow.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
 });
 
 export default React.memo(WorkFlowAttachments);
