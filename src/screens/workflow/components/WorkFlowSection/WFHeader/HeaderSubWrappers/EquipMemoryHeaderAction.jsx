@@ -162,7 +162,7 @@ const EquipMemoryHeaderAction = ({
             }
 
 
-            {/* VIEW FORM BUTTON — a viewing action, stays tappable when read-only */}
+            {/* VIEW FORM BUTTON */}
             <ViewFormIconButton
                 formItem={pendingFormSteps}
                 navigation={navigation}
@@ -171,6 +171,8 @@ const EquipMemoryHeaderAction = ({
                 interfacenumber={workflowHeaderRouteParams?.interfacenumber}
                 viewFormRequired={analyzedData?.viewFormRequired}
                 assignmentId={assignmentId}
+                isReadOnly={isReadOnly}
+                onReadOnlyPress={onReadOnlyPress}
             />
 
             {/* EQUIPMENT ICONS */}
