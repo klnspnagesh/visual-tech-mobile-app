@@ -19,7 +19,7 @@ const TotalChargesTable = React.memo(({
       <Text style={[styles.totalsLabel, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Additional Charge:</Text>
     </View>
     <View style={styles.totalsRow}>
-      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>$ {partsSaleAmt}</Text>
+      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>$ {partsSaleAmt || '0.00'}</Text>
       <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{laborAmt}</Text>
       <Text style={[styles.totalsValue, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>$ {additionalChargeTotal}</Text>
     </View>
