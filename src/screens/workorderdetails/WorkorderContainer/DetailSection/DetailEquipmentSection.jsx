@@ -285,7 +285,7 @@ useEffect(() => {
             <View>
              {(filteredEquipment || []).slice().reverse().map((item, index) => (
                 <EquipmentCard
-                  key={index}
+                  key={item?.equipment_id ?? index}
                   item={item}
                   index={index}
                   woViewExpanded
