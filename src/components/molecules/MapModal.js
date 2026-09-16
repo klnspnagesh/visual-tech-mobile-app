@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Modal, View, TouchableOpacity, Text, StyleSheet, Alert, ActivityIndicator, TextInput, Platform, PermissionsAndroid, Keyboard } from 'react-native';
+import { Modal, View, Pressable, Text, StyleSheet, Alert, ActivityIndicator, TextInput, Platform, PermissionsAndroid, Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -25,7 +25,7 @@ const GEO_OPTIONS_LOW = { enableHighAccuracy: false, timeout: 20000, maximumAge:
 
 // Memoized map type button — avoids re-rendering all 3 buttons when only active changes
 const MapTypeButton = React.memo(({ type, isActive, onPress }) => (
-  <TouchableOpacity
+  <Pressable
     testID={molecules_common_test_ids.map_modal_type_button(type.value)}
     accessible={true}
     accessibilityLabel={molecules_common_test_ids.map_modal_type_button(type.value)}
@@ -35,7 +35,7 @@ const MapTypeButton = React.memo(({ type, isActive, onPress }) => (
     <Text style={[styles.mapTypeTxt, isActive && styles.mapTypeTxtActive]}>
       {type.label}
     </Text>
-  </TouchableOpacity>
+  </Pressable>
 ));
 
 const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
@@ -318,7 +318,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
             onSubmitEditing={handleSearch}
             returnKeyType="search"
           />
-          <TouchableOpacity
+          <Pressable
             testID={molecules_common_test_ids.map_modal_search_button}
             accessible={true}
             accessibilityLabel={molecules_common_test_ids.map_modal_search_button}
@@ -334,17 +334,17 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
                 </View>
               )
               }
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
-        <TouchableOpacity
+        <Pressable
           testID={molecules_common_test_ids.map_modal_close_button}
           accessible={true}
           accessibilityLabel={molecules_common_test_ids.map_modal_close_button}
           style={closeBtnStyle}
           onPress={onClose}>
           <Text style={styles.closeTxt}>✕</Text>
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={mapTypeContainerStyle}>
           {MAP_TYPES.map((type) => (
@@ -357,7 +357,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
           ))}
         </View>
 
-        <TouchableOpacity
+        <Pressable
           testID={molecules_common_test_ids.map_modal_current_location_button}
           accessible={true}
           accessibilityLabel={molecules_common_test_ids.map_modal_current_location_button}
@@ -367,10 +367,10 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
           {locating
             ? <ActivityIndicator color="#007AFF" size="small" />
             : <Icon name="my-location" size={22} color="#007AFF" />}
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={styles.saveContainer}>
-          <TouchableOpacity
+          <Pressable
             testID={molecules_common_test_ids.map_modal_save_button}
             accessible={true}
             accessibilityLabel={molecules_common_test_ids.map_modal_save_button}
@@ -383,7 +383,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
                   <Text style={styles.saveTxt}>Save</Text>
                   <Icon name="save" size={22} style={styles.saveIcon} color="#fff" />
                 </View>}
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     </Modal>
@@ -393,8 +393,8 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   map: { flex: 1 },
-  saveRow: { flexDirection: 'row', gap: scale(4) },
-  saveIcon: { marginTop: 3 },
+  saveRow: { flexDirection: 'row', alignItems: 'center', gap: scale(4) },
+  saveIcon: {},
   searchContainer: {
     position: 'absolute', top: 60, left: 16, right: 16,
     flexDirection: 'row', backgroundColor: '#fff', borderRadius: 10,
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     borderRadius: 28, minWidth: scale(100), alignItems: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 5,
   },
-  saveTxt: { color: '#fff', fontSize: FontsValues.LARGEMEDIUM, fontFamily: FontsFamily.SOFIAPROMEDIUM, letterSpacing: 0.5 },
+  saveTxt: { color: '#fff', fontSize: FontsValues.LARGEMEDIUM, fontFamily: FontsFamily.SOFIAPROMEDIUM, letterSpacing: 0.5, textAlignVertical: 'center', includeFontPadding: false },
   mapTypeContainer: {
     position: 'absolute', top: 8, left: 16, flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 8, overflow: 'hidden',

@@ -462,6 +462,11 @@ export const utils_shared_test_ids = {
   report_bug_attachment_remove: (index) => `report_bug_attachment_remove_${index}`,
   report_bug_upload_images: 'report_bug_upload_images_button',
   report_bug_remove_all: 'report_bug_remove_all_button',
+  report_bug_attach_picker_backdrop: 'report_bug_attach_picker_backdrop',
+  report_bug_attach_picker_camera: 'report_bug_attach_picker_camera',
+  report_bug_attach_picker_video: 'report_bug_attach_picker_video',
+  report_bug_attach_picker_gallery: 'report_bug_attach_picker_gallery',
+  report_bug_attach_picker_files: 'report_bug_attach_picker_files',
 };
 
 export const message_dialog_test_ids = {
