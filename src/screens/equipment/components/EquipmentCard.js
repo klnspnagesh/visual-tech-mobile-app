@@ -809,7 +809,7 @@ const handleEquipNav = () => {
     } else {
       handleEquipNav();
     }
-  }, []);
+  }, [handleEquipNav, woId, route, workorderworkflowid]);
 
   const deleteWfEquipmentWithGate = useCallback(async (item) => {
     if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
