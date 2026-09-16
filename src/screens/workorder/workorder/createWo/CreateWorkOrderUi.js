@@ -206,7 +206,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const ContextData = WorkOrderUseContext();
   const { subscribedPackages } = UseAppContext();
- 
   const IsConnected = useIsConnected();
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
@@ -1424,7 +1423,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           : null;
         const res = await CreateWoFun();
         await insertSingleAssignmentWithDetails(res?.data);
-        saveFlagForTabRender(true);
         if (res.success) {
           enableBackButton(navigation)
           if (isWoEdit) {

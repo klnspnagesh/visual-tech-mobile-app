@@ -272,7 +272,7 @@ const CustSettings = ({route, navigation}) => {
   }, [getCustomerWoInfo]);
 
   const handleCardPress = async (item) => {
-    saveFlagForTabRender(true);
+
     if (Object.hasOwn(item, "isFromApi")) {
       navigation.replace(TOP_TABS_NAVIGATION, {
         sono: item?.work_order_id,
