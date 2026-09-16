@@ -95,6 +95,7 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   const canViewInfoTab = getRolePermission('workOrders.details.tabs.info');
   const canViewEquipmentTab = getRolePermission('workOrders.details.tabs.equipment');
   const canViewCommunicationTab = getRolePermission('workOrders.details.tabs.communication');
+  const canEditCommunication = getRolePermission('communication.edit');
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -217,7 +218,7 @@ const isFieldVisible = fieldName =>
   }
 
   const handleCommuncationTypeModal = () => {
-    if (!canViewCommunicationTab) return;
+    if (!canViewCommunicationTab || !canEditCommunication) return;
     setSelComTypeModal(!selComTypeModal);
   };
 
@@ -287,8 +288,8 @@ style={{flex:1}}
                           </Text>
                         </View>
                       </View>
-                      {statusData?.complete_status != 1 && (
-            
+                      {statusData?.complete_status != 1 && canEditCommunication && (
+
                         <View>
                           <Pressable testID={work_order_test_ids.work_order_notes_add_icon}
                             accessible={true}

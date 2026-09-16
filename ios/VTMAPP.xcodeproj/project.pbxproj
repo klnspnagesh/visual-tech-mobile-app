@@ -20,6 +20,8 @@
 		C82DB4B12E44C8760062CFF1 /* RobotoBlack.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C82DB4AA2E44C8760062CFF1 /* RobotoBlack.ttf */; };
 		C82DB4B22E44C8760062CFF1 /* SofiaProMedium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C82DB4AB2E44C8760062CFF1 /* SofiaProMedium.ttf */; };
 		C82DB4B32E44C8760062CFF1 /* SofiaProSemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C82DB4AC2E44C8760062CFF1 /* SofiaProSemiBold.ttf */; };
+		C888459B3054420400DC4515 /* ShareOverlayModule.m in Sources */ = {isa = PBXBuildFile; fileRef = C88845993054420400DC4515 /* ShareOverlayModule.m */; };
+		C888459C3054420400DC4515 /* ShareOverlayModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = C888459A3054420400DC4515 /* ShareOverlayModule.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -38,6 +40,8 @@
 		C82DB4AA2E44C8760062CFF1 /* RobotoBlack.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = RobotoBlack.ttf; path = ../src/assets/fonts/RobotoBlack.ttf; sourceTree = "<group>"; };
 		C82DB4AB2E44C8760062CFF1 /* SofiaProMedium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = SofiaProMedium.ttf; path = ../src/assets/fonts/SofiaProMedium.ttf; sourceTree = "<group>"; };
 		C82DB4AC2E44C8760062CFF1 /* SofiaProSemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = SofiaProSemiBold.ttf; path = ../src/assets/fonts/SofiaProSemiBold.ttf; sourceTree = "<group>"; };
+		C88845993054420400DC4515 /* ShareOverlayModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ShareOverlayModule.m; sourceTree = "<group>"; };
+		C888459A3054420400DC4515 /* ShareOverlayModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareOverlayModule.swift; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -83,6 +87,8 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				C88845993054420400DC4515 /* ShareOverlayModule.m */,
+				C888459A3054420400DC4515 /* ShareOverlayModule.swift */,
 				C82DB4AA2E44C8760062CFF1 /* RobotoBlack.ttf */,
 				C82DB4A72E44C8760062CFF1 /* RobotoBold.ttf */,
 				C82DB4A62E44C8760062CFF1 /* RobotoMedium.ttf */,
@@ -224,6 +230,70 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\nENV_FILE=\"$SRCROOT/../.env\"\nif [ ! -f \"$ENV_FILE\" ]; then\n  echo \"warning: .env not found at $ENV_FILE, skipping version injection\"\n  exit 0\nfi\nVERSION=$(grep '^VERSION=' \"$ENV_FILE\" | head -n1 | cut -d '=' -f2 | tr -d ' \"\\r')\nif [ -z \"$VERSION\" ]; then\n  echo \"warning: VERSION not set in .env, skipping version injection\"\n  exit 0\nfi\nINFO_PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleShortVersionString $VERSION\" \"$INFO_PLIST\"\necho \"Set CFBundleShortVersionString to $VERSION\"\n";
 		};
+		E611F8598F202061251EAC0C /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-VTMAPP-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		EDCB2167743E856C77F65661 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		F3D3E968BC823C329AE75DCB /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			inputPaths = (
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -231,6 +301,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C888459B3054420400DC4515 /* ShareOverlayModule.m in Sources */,
+				C888459C3054420400DC4515 /* ShareOverlayModule.swift in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -265,6 +337,7 @@
 				PRODUCT_NAME = VTMAPP;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = "VTMAPP-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -298,6 +371,7 @@
 				PRODUCT_NAME = VTMAPP;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = "VTMAPP-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
@@ -388,10 +462,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -751,10 +822,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -823,10 +891,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;
