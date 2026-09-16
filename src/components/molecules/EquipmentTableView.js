@@ -19,7 +19,7 @@ import {
 import Colors from '../../utils/Colors';
 import {scale, isTablet} from '../../utils/Responsive';
 import Strings from '../../utils/Strings';
-import {notesTagsTypes} from '../../utils/constants';
+import {notesTagsTypes, PICK_MEDIA} from '../../utils/constants';
 import {Uuid} from '../../services/Uuid';
 import {getEquiptagDetails} from '../../sqlDatabase/LocalDbComponents/DbTags';
 import {findByEquipmentRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
@@ -358,12 +358,15 @@ const EquipmentTableView = ({
                           // generic file icon rather than hiding the attachment entirely.
                           const fileType = getFileCategory(attachment?.file_type);
                           return (
-                            <Image
+                            <View
                               key={attachment.attachment_id ?? attIndex}
-                              source={resolveImageSource(attachment, fileType)}
-                              style={styles.thumbnailImage(iconSize)}
-                              resizeMode="cover"
-                            />
+                              style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}>
+                              <Image
+                                source={resolveImageSource(attachment, fileType)}
+                                style={styles.thumbnailImage(iconSize)}
+                                resizeMode="cover"
+                              />
+                            </View>
                           );
                         })}
                       </View>
@@ -530,6 +533,17 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     borderRadius: 2,
   }),
+  // White/near-white images are invisible against the white background
+  // without a shadow.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
   addTagView: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -44,7 +44,9 @@ export default function ViewFormIconButton({
   completeStepLevel,
   interfacenumber,
   viewFormRequired,
-  assignmentId
+  assignmentId,
+  isReadOnly,
+  onReadOnlyPress
 }) {
   const {setWorkorderAttachments} = useTabData();
   const [visible, setVisible] = useState(false);
@@ -267,7 +269,7 @@ const getCachedSplitFields = async () => {
         testID={workflows_test_ids.workflow_view_form_icon(viewFormId)}
         accessible={true}
         accessibilityLabel={workflows_test_ids.workflow_view_form_icon(viewFormId)}
-        onPressIn={handleViewForm}
+        onPressIn={() => (isReadOnly ? onReadOnlyPress?.() : handleViewForm())}
         disabled={loading}
         hitSlop={styles.hitSlopViewFormbtnStyle}
         style={styles.iconButton}>

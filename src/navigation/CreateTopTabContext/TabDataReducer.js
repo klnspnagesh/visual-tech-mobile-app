@@ -1,110 +1,18 @@
 export const initialState = {
-  workflows: [],
-  expandedSteps: {},
-  expandedLabel: [],
-  serviceOrderNotes: [],
-  woDetails: {},
-  WoData: null,
-  selectedItem: null,
-  WoTechinicians: [],
-  workOrderList: [],
-  additionalFieldsRes: [],
-  statusData: {},
-  contactDisplayObj: {},
-  additionalContacts: [],
   workorderAttachments: [],
-  woScheduledDate: [],
-  workodrDetailsTags: [],
-  memoryBoardNote: [],
-  showHideFields: [],
-  equipmentManuals:{},
-  fetchFlag: false,
-  fetchOdrFlag: false,
-  isInMemoryBoard:false,
-
-/////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
-  workflowChildrenNoteModal:{isOpen:false, AddEditModalDataState:{}},
-  eqptWoAttachments: [],
-  /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
-eqptScanLoading:false,
+  eqptScanLoading:false,
 }
-
-
-
-
-
-
 
 export const tabDataReducer = (state, action) => {
   switch (action.type) {
-    case 'SET_WORKFLOWS':
-      return {...state, workflows: action.payload};
-    case 'SET_EXPANDED_LABEL':
-      return {...state, expandedLabel: action.payload};
-    case 'SET_SERVICE_ORDER_NOTES':
-      return {...state, serviceOrderNotes: action.payload};
-    case 'SET_WO_DETAILS':
-      return {...state, woDetails: action.payload};
-    case 'SET_WO_DATA':
-      return {...state, WoData: action.payload};
-
-    case 'SET_SELECTED_ITEM':
-      return {...state, selectedItem: action.payload};
-    case 'SET_STATUS_DATA':
-      return {...state, statusData: action.payload};
-    case 'SET_WO_TECHNICIANS':
-      return {...state, WoTechinicians: action.payload};
-    case 'SET_WORK_ORDER_LIST':
-      return {...state, workOrderList: action.payload};
-    case 'SET_EQUIPMENT_MANUALS':
-      return {...state, equipmentManuals: action.payload};
-    case 'SET_SCHEDULE_DATE':
-      return {...state, woScheduledDate: action.payload};
-    case 'SET_WORKODR_TAGS':
-      return {...state, workodrDetailsTags: action.payload};
-    case 'SET_ADDITIONAL_FIELDS_RES':
-      return {...state, additionalFieldsRes: action.payload};
-    case 'SET_CONTACT_DISPLAY_OBJ':
-      return {...state, contactDisplayObj: action.payload};
-    case 'SET_ADDITIONAL_CONTACTS':
-      return {...state, additionalContacts: action.payload};
     case 'SET_WORKORDER_ATTACHMENTS':
       const attachmentData =
         typeof action.payload === "function"
           ? action.payload(state.workorderAttachments)
           : action.payload;
       return { ...state, workorderAttachments: attachmentData };
-    case 'SET_MEMORY_BOARD_NOTE':
-      return {...state, memoryBoardNote: action.payload};
-    case 'SET_SHOW_HIDE_FIELDS':
-      return {...state, showHideFields: action.payload};
-    case 'SET_FETCH_FLAG':
-      return {...state, fetchFlag: action.payload};
-    case 'SET_EXPANDED_STEPS':
-      return {
-        ...state,
-        expandedSteps: action.payload,
-      };
-    case 'SET_EQUP_ATTACH':
-      return {...state, eqptWoAttachments: action.payload};
-    case 'RESET_STATE':
-      return {
-        ...initialState,
-        showHideFields: state.showHideFields, // keep the existing value
-      };;
-    
-    case 'SET_IS_IN_MEMORY_BOARD':
-      return {...state, isInMemoryBoard: action.payload};
-
-
-    /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
-    case 'WORKFLOW_CHILDREN_NOTE_MODAL':
-      return {...state,workflowChildrenNoteModal:{...state.workflowChildrenNoteModal, ...action.payload}}
-    /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
      case 'SET_FETCH_EQLOAD':
       return {...state, eqptScanLoading: action.payload};
-
-    
 
     default:
       return state;

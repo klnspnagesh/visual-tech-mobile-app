@@ -93,7 +93,6 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import {processStepInstructionAttachments} from '../../services/AttachmentServices';
 import Environment from '../../config/Environment';
-import { useWorkflowContext } from './WorkflowContext';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
@@ -194,7 +193,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const isAnyInputFocused = useRef(false);
   const dragOccurredRef = useRef(false);
   const isConnected = useIsConnected();
-  const {handleScrollVerticalPostion} = useWorkflowContext();
   
 
   NetInfo.fetch().then(state => {
@@ -433,7 +431,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       handleHeaderData,
       'WORKFLOW_SCROLL_POSITIONS',
     );
-    handleScrollVerticalPostion(position);
   };
 
   const PostWorkFlows = async (overrideSelectedWorkflows = null) => {

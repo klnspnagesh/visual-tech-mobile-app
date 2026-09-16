@@ -277,6 +277,7 @@ export const WoListImageScreen = memo((props) => {
 
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
+  const [toastAction, setToastAction] = useState(null);
 
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState(null);
@@ -535,8 +536,9 @@ export const WoListImageScreen = memo((props) => {
   useEffect(fetchReferenceData, [fetchReferenceData]);
 
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg, onPress = null) => {
     setToastMessage(msg);
+    setToastAction(() => onPress);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 4000);
   }, []);
@@ -580,7 +582,9 @@ export const WoListImageScreen = memo((props) => {
       if (Platform.OS === "android") {
         NativeModules.MediaScannerConnection?.scanFile(finalPath);
       }
-      showToast(`File saved to:\n${finalPath}`);
+      showToast(`File saved to:\n${finalPath}`, () => {
+        FileViewer.open(finalPath).catch(() => {});
+      });
     } catch (err) {
       showToast(err?.message || "Error saving file");
     }
@@ -726,7 +730,7 @@ export const WoListImageScreen = memo((props) => {
         )}
 
         {/* TOAST */}
-        <Toast visible={toastVisible} message={toastMessage} />
+        <Toast visible={toastVisible} message={toastMessage} onPress={toastAction} />
       </GestureHandlerRootView>
     </SafeAreaView>
   );

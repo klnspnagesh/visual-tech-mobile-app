@@ -55,7 +55,6 @@ const PdfComView = ({route, navigation}) => {
   const isConnected = useIsConnected();
   const {fontSize} = useFontSize();
   const share_icon = require('../assets/Images/Shareimg.png')
-  // const {saveFlagForTabRender} = useTabData();
   const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   const [versionCode, setVersionCode] = useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -1369,7 +1368,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
     } else {
       navigation.goBack();
     }
-    // saveFlagForTabRender(true);
     allowNavigationRef.current = false;
     readerRef.current = null;
   };
