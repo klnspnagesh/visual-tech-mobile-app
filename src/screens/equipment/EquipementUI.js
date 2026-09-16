@@ -27,6 +27,7 @@ import {
   equipement_type,
   manufacture_type,
   notesTagsTypes,
+  PICK_MEDIA,
 } from '../../utils/constants';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import EquipmentUiStyles from './EquipmentUiStyles';
@@ -2510,6 +2511,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                         accessibilityLabel={equipment_test_ids.equipment_gallery_image(data?.attachment_id ?? data?.ID ?? index)}
                         onPress={() => NavigateToImage(data, index)}
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
+                        style={getFileCategory(data?.file_type) === PICK_MEDIA.IMAGE && styles.imageShadow}
                       >
 
                         <Image
@@ -2546,7 +2548,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
                                 }
                                 onLongPress={() =>
                                   HandleAttachmentDeleteModal(it)
-                                }>
+                                }
+                                style={getFileCategory(it?.file_type) === PICK_MEDIA.IMAGE && styles.imageShadow}>
                                 <Image
                                   source={resolveImageSource(it, getFileCategory(it?.file_type))}
                                   style={styles.excelandText(iconSize)}
@@ -2750,5 +2753,16 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     borderRadius: 2,
   }),
+  // White/near-white images are invisible against the white background
+  // without a shadow.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
 });
 

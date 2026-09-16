@@ -4,6 +4,7 @@ import { FontsFamily } from '../../utils/Values';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { resolveImageSource } from './AttachmentUtils';
 import AttachmentDownloadBadge from './AttachmentDownloadBadge';
+import { PICK_MEDIA } from '../../utils/constants';
 
 const formatAttachmentDate = (dateStr) => {
   if (!dateStr) return '';
@@ -32,7 +33,7 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
         onPress={onPress}
         onLongPress={onLongPress}
         style={styles.listRow}>
-          <View>
+          <View style={[{ height: thumbSize, width: thumbSize }, fileType === PICK_MEDIA.IMAGE && styles.imageShadow]}>
             <Image
               source={imageSource}
               resizeMode={isSignature ? 'contain' : 'cover'}
@@ -82,7 +83,7 @@ export const AttachmentGridThumb = ({
       style={wrapperStyle}
     >
       <View style={showFileName ? styles.gridItemWithLabel : styles.gridItem}>
-        <View>
+        <View style={[{ height: itemSize, width: itemSize }, fileType === PICK_MEDIA.IMAGE && styles.imageShadow]}>
           <Image
             source={imageSource}
             resizeMode={isSignature ? 'contain' : 'cover'}
@@ -152,5 +153,16 @@ const styles = StyleSheet.create({
     color: '#444',
     marginTop: 3,
     textAlign: 'center',
+  },
+  // White/near-white images are invisible against the white background
+  // without a shadow.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
   },
 });

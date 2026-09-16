@@ -103,6 +103,7 @@ export default {
   PLACEHOLDERGRAY: '#6e6e6e',
   DEFAULTGREEN:'#00C853',
   STATUS_DEFAULT_COLOR : '#4A90E2',
+  orange: '#F6A609',
 };
 
 export const SERIES_COLORS = [

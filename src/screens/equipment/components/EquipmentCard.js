@@ -28,6 +28,7 @@ import {
   notesTagsTypes,
   PDF,
   PDFCOMVIEW,
+  PICK_MEDIA,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -892,6 +893,7 @@ const renderAttachmentItem = useCallback(
           onPress={handlePress}
           onLongPress={handleLongPress}
           delayLongPress={300}
+          style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
         >
           <Image
             source={imageSource}
@@ -1187,6 +1189,17 @@ const styles = StyleSheet.create({
       width: increaseIconSize(IconSizes.SIZE44, iconSize),
       borderRadius: 2,
     }),
+    // White/near-white images are invisible against the card's white background
+    // without a shadow.
+    imageShadow: {
+      backgroundColor: '#fff',
+      borderRadius: 2,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.35,
+      shadowRadius: 2,
+      elevation: 4,
+    },
     attachmentsWrapper: {
   flexDirection: 'row',
   flexWrap: 'wrap',

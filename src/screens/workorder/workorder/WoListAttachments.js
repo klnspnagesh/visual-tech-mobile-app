@@ -569,6 +569,13 @@ const baseIconWidth = round(
   increaseIconSize(IconSizes.SIZE48, iconSize)
 );
 
+// excelandText (the actual <Image>) renders at SIZE44 while the surrounding
+// Pressable is sized to SIZE48 — the shadow must hug the image's own bounds,
+// not the larger touch-target box, or it reads as oversized/offset.
+const imageIconWidth = round(
+  increaseIconSize(IconSizes.SIZE44, iconSize)
+);
+
 const totalAttachments = wolistImages?.data?.length || 0;
 
 const MIN_GAP = 6;
@@ -634,12 +641,18 @@ const numRows = Math.ceil(
         onLongPress={() => HandleAttachmentDeleteModal(it, true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth, marginRight: index === rowItems.length - 1 ? 0 : dynamicGap }}>
-        <Image
-          source={imageSource}
-          style={styles.excelandText(iconSize)}
-          resizeMode={isSignature ? 'contain' : 'cover'}
-          fadeDuration={0}
-        />
+        <View
+          style={[
+            { width: imageIconWidth, height: imageIconWidth },
+            fileType === PICK_MEDIA.IMAGE && styles.imageShadow,
+          ]}>
+          <Image
+            source={imageSource}
+            style={styles.excelandText(iconSize)}
+            resizeMode={isSignature ? 'contain' : 'cover'}
+            fadeDuration={0}
+          />
+        </View>
         {it?._loading && (
           <View style={styles.loadingOverlay}>
             <ActivityIndicator size="small" color="#ffffff" />
@@ -767,6 +780,18 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     borderRadius: 2,
   }),
+  // White/near-white images are invisible against the card's white background
+  // without a shadow — it must sit on the wrapper (not the Image) since the
+  // Image's borderRadius would clip it.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
   pdfwordIcon: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE48, iconSize),
     width: increaseIconSize(IconSizes.SIZE48, iconSize),
