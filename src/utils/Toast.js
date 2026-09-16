@@ -1,7 +1,7 @@
 import React, {useRef} from 'react';
-import {Text, Animated, StyleSheet, Dimensions, Image, View, Platform} from 'react-native';
+import {Text, Animated, StyleSheet, Dimensions, Image, View, Platform, TouchableOpacity} from 'react-native';
 
-const Toast = ({visible, message, duration = 2000, showLogo = true}) => {
+const Toast = ({visible, message, duration = 2000, showLogo = true, onPress}) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(80)).current;
   const prevVisible = useRef(false);
@@ -28,12 +28,14 @@ const Toast = ({visible, message, duration = 2000, showLogo = true}) => {
   const {width} = Dimensions.get('window');
   const fontSize = Math.max(10, Math.min(15, width * 0.032));
 
+  const Wrapper = onPress ? TouchableOpacity : View;
+
   return (
     <Animated.View style={[styles.toastContainer, {opacity: fadeAnim, transform: [{translateY: slideAnim}]}]}>
-      <View style={[styles.toastRow, showLogo ? styles.toastRowFull : styles.toastRowTight]}>
+      <Wrapper style={[styles.toastRow, showLogo ? styles.toastRowFull : styles.toastRowTight]} onPress={onPress} activeOpacity={0.7}>
         {showLogo && <Image source={require('../assets/Images/vtLogo.png')} style={styles.vtLogo} resizeMode="contain" />}
         <Text style={[styles.toastText, {fontSize}]}>{message}</Text>
-      </View>
+      </Wrapper>
     </Animated.View>
   );
 };
@@ -42,12 +44,11 @@ const styles = StyleSheet.create({
   toastContainer: {
     position: 'absolute',
     bottom: 50,
-    alignSelf:'center',
-    // left: Platform.OS === 'ios' ? '5%' : '15%',
-    // right: Platform.OS === 'ios' ? '5%' : '15%',
+    alignSelf: 'center',
+    maxWidth: '90%',
     backgroundColor: '#444',
     paddingVertical: 10,
-    // paddingHorizontal: 14,
+    paddingHorizontal: 16,
     borderRadius: 24,
     alignItems: 'center',
   },
@@ -56,12 +57,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  toastRowFull: {
-    width: '100%',
-  },
-  toastRowTight: {
-    paddingHorizontal: 12,
-  },
+  toastRowFull: {},
+  toastRowTight: {},
   vtLogo: {
     width: 24,
     height: 24,

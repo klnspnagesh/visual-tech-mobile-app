@@ -27,6 +27,7 @@ import {
   equipement_type,
   manufacture_type,
   notesTagsTypes,
+  PICK_MEDIA,
 } from '../../utils/constants';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import EquipmentUiStyles from './EquipmentUiStyles';
@@ -171,6 +172,8 @@ const EquipementUI = ({
     additionalField: useRef(new Map()),
   };
   const hasShownAlertRef = useRef(false);
+  const initialEquipTypeCodeRef = useRef(null);
+  const initialAdditionalFieldsRef = useRef(null);
   const paramsObj = params;
   const [showHideFields, setShowHideFields] = useState([]);
   const [equipID, setEquipID] = useState(0);
@@ -593,6 +596,9 @@ getAttachmentByWoId,
             ...item,
             value: data?.equipObj?.[item?.master_field] ?? '',
           }));
+
+          initialEquipTypeCodeRef.current = data?.equipObj?.equipment_type ?? null;
+          initialAdditionalFieldsRef.current = mappedFields;
 
           setAdditionalFields(mappedFields);
         } else {
@@ -1716,7 +1722,23 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
   const setAddFieldsDynamic = async (equipType) => {
     const additionalfields = await getEquipmentAddPreferencesBasedOnEquipType(equipType);
-    setAdditionalFields(additionalfields);
+
+    const isBackToOriginalType =
+      initialEquipTypeCodeRef.current &&
+      equipType?.toLowerCase() === initialEquipTypeCodeRef.current?.toLowerCase();
+
+    const fieldsToShow = isBackToOriginalType
+      ? additionalfields.map(field => {
+          const originalField = initialAdditionalFieldsRef.current?.find(
+            of =>
+              (field.master_field && of.master_field === field.master_field) ||
+              of.field_id === field.field_id
+          );
+          return originalField ? { ...field, value: originalField.value } : field;
+        })
+      : additionalfields;
+
+    setAdditionalFields(fieldsToShow);
     return;
   }
 
@@ -2510,6 +2532,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                         accessibilityLabel={equipment_test_ids.equipment_gallery_image(data?.attachment_id ?? data?.ID ?? index)}
                         onPress={() => NavigateToImage(data, index)}
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
+                        style={getFileCategory(data?.file_type) === PICK_MEDIA.IMAGE && styles.imageShadow}
                       >
 
                         <Image
@@ -2546,7 +2569,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
                                 }
                                 onLongPress={() =>
                                   HandleAttachmentDeleteModal(it)
-                                }>
+                                }
+                                style={getFileCategory(it?.file_type) === PICK_MEDIA.IMAGE && styles.imageShadow}>
                                 <Image
                                   source={resolveImageSource(it, getFileCategory(it?.file_type))}
                                   style={styles.excelandText(iconSize)}
@@ -2750,5 +2774,16 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     borderRadius: 2,
   }),
+  // White/near-white images are invisible against the white background
+  // without a shadow.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
 });
 

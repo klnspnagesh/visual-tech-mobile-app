@@ -360,8 +360,9 @@ useEffect(() => {
 
   return (
     <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
-         <View style={styles.header}>
-          <View>
+         {totalPartsCount > 0 && (
+           <View style={styles.header}>
+            <View>
   <Text style={styles.headerTitle}>
           $ Incurred Expenses
           </Text>
@@ -399,8 +400,9 @@ useEffect(() => {
               />
             </View> */}
           </View>
-      
+
       </View>
+         )}
     <View style={styles.header}>
    
       <Pressable

@@ -670,13 +670,13 @@ export const equipmentHeader_values = {
 
 export const equipRequiredFields = [
   'equipment_type',
-  'location',
-  'manufacturer_code',
   'model_number',
   'serial_number',
-  'note',
+  'manufacturer_code',
+  'location',
   'warranty_date',
   'install_date',
+  'note',
   'active',
 ];
 
