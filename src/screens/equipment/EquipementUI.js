@@ -171,6 +171,8 @@ const EquipementUI = ({
     additionalField: useRef(new Map()),
   };
   const hasShownAlertRef = useRef(false);
+  const initialEquipTypeCodeRef = useRef(null);
+  const initialAdditionalFieldsRef = useRef(null);
   const paramsObj = params;
   const [showHideFields, setShowHideFields] = useState([]);
   const [equipID, setEquipID] = useState(0);
@@ -593,6 +595,9 @@ getAttachmentByWoId,
             ...item,
             value: data?.equipObj?.[item?.master_field] ?? '',
           }));
+
+          initialEquipTypeCodeRef.current = data?.equipObj?.equipment_type ?? null;
+          initialAdditionalFieldsRef.current = mappedFields;
 
           setAdditionalFields(mappedFields);
         } else {
@@ -1716,7 +1721,23 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
   const setAddFieldsDynamic = async (equipType) => {
     const additionalfields = await getEquipmentAddPreferencesBasedOnEquipType(equipType);
-    setAdditionalFields(additionalfields);
+
+    const isBackToOriginalType =
+      initialEquipTypeCodeRef.current &&
+      equipType?.toLowerCase() === initialEquipTypeCodeRef.current?.toLowerCase();
+
+    const fieldsToShow = isBackToOriginalType
+      ? additionalfields.map(field => {
+          const originalField = initialAdditionalFieldsRef.current?.find(
+            of =>
+              (field.master_field && of.master_field === field.master_field) ||
+              of.field_id === field.field_id
+          );
+          return originalField ? { ...field, value: originalField.value } : field;
+        })
+      : additionalfields;
+
+    setAdditionalFields(fieldsToShow);
     return;
   }
 
