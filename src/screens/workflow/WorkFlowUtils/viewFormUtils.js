@@ -259,7 +259,7 @@ export const getPdfmapping_fields = async (
     const [sponsor_id, techCode, division_id] = await Promise.all([
       useLoginDetailsStore.getState()?.[Strings.SPONSOR],
       useLoginDetailsStore.getState()?.[Strings.TECH_ID],
-      useLoginDetailsStore.getState()?.[Strings.DIVISION_ID],
+      useLoginDetailsStore.getState()?.[Strings.COMPANYID],
     ]);
 
     const [

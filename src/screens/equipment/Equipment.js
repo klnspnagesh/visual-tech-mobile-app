@@ -45,7 +45,6 @@ import TagModal from '../workorderdetails/TagModal';
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
-import {useWorkflowContext} from '../workflow/WorkflowContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -75,7 +74,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachments);
   const {fontSize, iconSize} = useFontSize();
-  const {saveFlagForTabRender} = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const woId = route?.params?.woId
     ? route?.params.woId
@@ -109,9 +107,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [DeleteTag, SetDeleteTag] = useState({});
   const [custEquipCount, setCustEquipCount] = useState(0);
   const [uId, setUId] = useState(null);
-  const scrollRef = useRef(null);
-  const {cusEquipmentPosition, setCustomerEquipmentPosition} =
-    useWorkflowContext();
+
   const [custNameFromdb, setcustNameFromdb] = useState('');
   const [viewMode, setViewMode] = useState('list');
  const isConnected = useIsConnected();
@@ -279,50 +275,11 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
       item => item?.equipment_id !== equipId,
     );
     setWorkOrderList(temp_list);
-    // saveFlagForTabRender(true);
   };
 
-  // useEffect(() => {
-  //   if (cusEquipmentPosition.length === 0) return;
 
-  //   cusEquipmentPosition.forEach((item, index) => {
-  //     setTimeout(() => {
-  //       if(item?.cust_id === custId){
-  //         scrollRef.current?.scrollTo({ y: item?.EquipmentlastScrollPosition, animated: false });
-  //       }
-  //     }, 100);
-  //   });
-  // }, [loading]);
 
-  // useLayoutEffect(() => {
-  //   if (!scrollRef.current || cusEquipmentPosition.length === 0) return;
 
-  //   const matchingItem = cusEquipmentPosition.find(
-  //     item => item?.cust_id === custId,
-  //   );
-
-  //   if (matchingItem && scrollRef.current) {
-  //     requestAnimationFrame(() => {
-  //       scrollRef.current?.scrollTo({
-  //         y: matchingItem.EquipmentlastScrollPosition,
-  //         animated: false,
-  //       });
-  //     });
-  //   }
-  // }, [loading, cusEquipmentPosition, custId]);
-
-  const handleScroll = useCallback(position => {
-    setCustomerEquipmentPosition(prev => {
-      // Remove any previous instance of the workOrderID
-      const filteredList = prev.filter(item => item.cust_id !== custId);
-
-      // Add the new entry with the updated step_id
-      return [
-        ...filteredList,
-        {cust_id: custId, EquipmentlastScrollPosition: position},
-      ];
-    });
-  }, []);
 
   const handleBackButton = () => {
     navigation.goBack();
@@ -594,11 +551,6 @@ const closeSyncErrorModal = () => {
                 {workOrderList?.length > 0 ? (
                   <ScrollView
                     keyboardShouldPersistTaps="always"
-                    // ref={scrollRef}
-                    // onMomentumScrollEnd={event => {
-                    //   const scrollY = event.nativeEvent.contentOffset.y;
-                    //   handleScroll(scrollY);
-                    // }}
                     >
                     {workOrderList.map((item, index) => (
                       <EquipmentCard

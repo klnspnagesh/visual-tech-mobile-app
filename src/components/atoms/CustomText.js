@@ -18,7 +18,7 @@ const CustomText = ({txtStyle, text, fontSize, numberOfLines}) => {
   );
 };
 
-export default CustomText;
+export default React.memo(CustomText);
 
 const styles = StyleSheet.create({
   maintxtStyle: {

@@ -208,7 +208,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const { subscribedPackages } = UseAppContext();
  
   const IsConnected = useIsConnected();
-  const { saveFlagForTabRender } = useTabData();
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
@@ -323,7 +322,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
   const expandAllWoSectionsHandle = async () => {
     EventRegister.emit('SHOW_OPEN_WORKORDER_SECTIONS', true);
-    ContextData.handleContactModal();
   };
 
   const isConnected = useIsConnected();

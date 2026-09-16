@@ -353,7 +353,6 @@ export const LIBRARY = 'Library';
 export const MEDIA = 'Media';
 export const DYNAMIC_HEADER = 'DynamicHeader';
 export const NOTES = 'Notes';
-export const SUPPORT_CHATS = 'SUPPORT_CHATS';
 export const ADDEDITNOTE = 'AddEditNote';
 export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 export const ADDTECHNICIAN = 'AddTechnician';
@@ -1488,3 +1487,5 @@ export const NOTE_EMPTY_CONTENT_WARNING =
   'A linked note entry is empty. Please add text inside the quotes "..." or remove the entry before saving.';
 
 export const FALLBACK_TYPE_OPTIONS = ["Wo Comment", "Work Comment", "Bill Comment"];
+
+export const passcodeKeyPad = [[1,2,3],[4,5,6],[7,8,9],[0]];

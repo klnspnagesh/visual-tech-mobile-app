@@ -63,8 +63,6 @@ const AddEquipment = ({route, navigation}) => {
 
 const { width, height } = useWindowDimensions();
 const isLandscape = width > height;
-
-  const { saveFlagForTabRender} = useTabData();
   const upsertEquipmentById = useWorkOrderListStore(state => state.upsertEquipmentById);
   const deleteEquipmentById = useWorkOrderListStore(state => state.deleteEquipmentById);
 
@@ -81,7 +79,6 @@ const isLandscape = width > height;
         params: {...route?.params, creation_type: ''},
       });
     }else{
-      pageName === 'workflows' && saveFlagForTabRender(true);
       navigation.goBack();
     }
   };
