@@ -335,7 +335,7 @@ const EquipmentWorkFlows = ({
         if (!alreadyInStore) {
           await addAssignmentWithDetails(navWoData);
         }
-        saveFlagForTabRender(true);
+
         await navigation.replace(TOP_TABS_NAVIGATION, {
           equipmentName: route?.params?.equipmentName,
           equipmentId: MathTruncHandler(route?.params?.equipmentId),
@@ -381,7 +381,7 @@ const EquipmentWorkFlows = ({
     );
 
     await addAssignmentWithDetails(navWoData);
-    saveFlagForTabRender(true);
+
     await navigation.replace(TOP_TABS_NAVIGATION, {
       equipmentName: route?.params?.equipmentName,
       equipmentId: MathTruncHandler(route?.params?.equipmentId),
@@ -431,7 +431,7 @@ const EquipmentWorkFlows = ({
         isRemoveAssignment:false
       });
     },
-    [navigation, route, saveFlagForTabRender, findStoreMatch, isConnected],
+    [navigation, route, findStoreMatch, isConnected],
   );
 
   const handleOnRefresh = async (isFromRefresh) => {
