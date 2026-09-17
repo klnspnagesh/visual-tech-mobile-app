@@ -82,6 +82,7 @@ import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
 import { getLoggedInStatusForClockIn, isCurrentTimeWithinSchedule } from '../../services/StatusChangeService';
+import { useApiLogStore } from '../../store/ApiLogStore';
 
 const Login = ({ navigation }) => {
 
@@ -409,9 +410,11 @@ const Login = ({ navigation }) => {
       );
       handleSubscribedPackages(res?.data?.packageAccess)
       setIsLoading(true);
+      useApiLogStore.getState().startCapture();
       await onlineLoginHandler(res);
     } catch (error) {
     } finally {
+      useApiLogStore.getState().stopCapture();
       setIsLoading(false);
       setSignInLoad(false);
     }

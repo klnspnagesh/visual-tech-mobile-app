@@ -113,11 +113,9 @@ const WorkFlowHeaderModal = ({
   React.useEffect(() => {
     if (title === Strings.MEDIACENTER2) {
       setShowOpenSteps(false);
-      setShowInstructions(true);
     }
     if (title === Strings.WODETAIL) {
       setShowOpenSteps(false);
-      setShowInstructions(true);
     }
   }, [title]);
 
