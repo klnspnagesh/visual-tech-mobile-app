@@ -31,10 +31,7 @@ const StepNameIconsHeader = ({
   const statusData = useLabourStore((state) => state.statusData);
   const isCollectPayment = item?.type === ContentTypes.COLLECTPAYMENT;
   const isAddWarranty = item?.type === ContentTypes.ADDWARRENTY;
-  // Module-level Warranty "View" gates the whole feature; the Details view flag
-  // gates the screen the icon opens. Both must be granted for the icon to show.
-  const canViewWarrantyDetails =
-    getRolePermission('warranty.view') && getRolePermission('warranty.details.view');
+  const canViewWarranty = getRolePermission('warranty.view');
   const canCollectPayment = getRolePermission('workOrders.details.paymentCollection.collect');
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>
@@ -56,7 +53,7 @@ const StepNameIconsHeader = ({
             </Pressable>
           </>
         )}
-        {isAddWarranty && canViewWarrantyDetails && (
+        {isAddWarranty && canViewWarranty && (
           isWarrantyClaimLoading ? (
             <ActivityIndicator size="small" color={Colors.blue7} style={{ marginTop: 4 }} />
           ) : hasWarrantyClaim ? (

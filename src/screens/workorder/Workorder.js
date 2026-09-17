@@ -8,6 +8,7 @@ import {
   workorderListAsync,
   addDeviceDetailsfun,
   getModifiedWoByDate,
+  fetchRolePermissionsAsync,
 } from '../../services/AuthService';
 import {
   formattedDateHandler,
@@ -52,7 +53,7 @@ import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import { setRolePermissions, useLoginDetailsStore } from '../../store/globalStore';
 
 import LunchWoCard from './workorder/LunchWoCard';
 import WoCard from './workorder/WoCard/WoCard';
@@ -345,6 +346,16 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
 
 
+  const refreshRolePermissions = async () => {
+    try {
+      const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+      const rolePerms = await fetchRolePermissionsAsync(userId);
+      setRolePermissions(rolePerms);
+    } catch (error) {
+      console.error('Error in refreshRolePermissions:', error);
+    }
+  };
+
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
@@ -354,6 +365,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       );
       const res = await getModifiedWoByDate(0, TechncianDate);
       await insertOrReplaceBulkObjects(res?.data);
+      refreshRolePermissions();
       // await Promise.all(
       //   allWoAssignAndWoIds?.map(async (item) => {
 

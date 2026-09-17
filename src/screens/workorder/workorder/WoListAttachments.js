@@ -28,11 +28,12 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from './workOrderUtils/WorkOrderUtils';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getEmailPreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openEmailPreview, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -434,6 +435,22 @@ const showPdfFun = async (attachObj, realIndex) => {
       return;
     }
 
+    // .eml/.msg have no native viewer, and the system browser only downloads
+    // raw email content instead of rendering it — preview these in-app instead.
+    if (isEmailFile(fileType, currentItem?.attachment_name || currentItem?.filename || currentItem?.file_name)) {
+      openEmailPreview(navigation, currentItem, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+      return;
+    }
+
+    // Anything left is neither media nor a pdf — only hand it to a viewer when
+    // it's a recognized document/text type. An empty/unrecognized file_type (e.g.
+    // an extension Android has no mime mapping for, like .bat) would otherwise
+    // reach FileViewer.open()/the web viewer and silently fail to display.
+    if (!isViewableDocument(fileType)) {
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
+
     const fileToOpen = currentItem?.original_file_path || currentItem?.path_url;
     if (fileToOpen?.startsWith('http')) {
       SubNavigation({
@@ -447,7 +464,7 @@ const showPdfFun = async (attachObj, realIndex) => {
       });
       return;
     }
-    await FileViewer.open(fileToOpen);
+    await FileViewer.open(fileToOpen).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
   } catch (err) {
     console.error('showPdfFun error:', err);
   }
@@ -620,8 +637,11 @@ const numRows = Math.ceil(
 
 
   const renderAttachment = (it, index, globalIndex, rowItems) => {
+    if (!it) return null;
+    // getFileCategory returns the raw (possibly empty) file_type when it doesn't
+    // recognize it — still render the row with the generic file icon rather than
+    // hiding the attachment entirely.
     const fileType = getFileCategory(it?.file_type);
-    if (!fileType) return null;
     const imageSource = resolveImageSource(it, fileType);
     const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
