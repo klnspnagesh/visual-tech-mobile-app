@@ -38,7 +38,7 @@ import { getStepInstructionAttachments } from '../../sqlDatabase/LocalDbComponen
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import {FlatList, Platform, StatusBar, StyleSheet, View} from 'react-native';
+import {FlatList, Platform, Pressable, StatusBar, StyleSheet, View} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
@@ -59,6 +59,12 @@ import WoCard from './workorder/WoCard/WoCard';
 import CustomerModal from './modals/customermodal/CustomerModal';
 import CustomText from '../../components/atoms/CustomText';
 import { scale } from '../../utils/Responsive';
+import CalendarIcon from '../../assets/Images/calendarFilled.svg';
+import FilterIcon from '../../assets/Images/Filter.svg';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import { HandleModeChange } from '../../utils/OrientationChange';
+import { Varaitions } from '../../utils/constants';
+import WoFilterModal from './modals/wofiltermodal/WoFilterModal';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -75,7 +81,10 @@ const Workorder = ({navigation, route}) => {
   const [isRefreshing, setisRefreshing] = useState(false);
   const [selectedWO, setSelectedWO] = useState(null);
   const [modalType, setModalType] = useState(null);
-  
+  const [datePickerStatus, setDatePickerStatus] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
+  const orientation = HandleModeChange();
 
 
   const openModal = useCallback((type, workOrder) => {
@@ -86,6 +95,29 @@ const Workorder = ({navigation, route}) => {
   const closeModal = useCallback(() => {
     setSelectedWO(null);
     setModalType(null);
+  }, []);
+
+  const onCalendarPress = useCallback(() => {
+    setDatePickerStatus(true);
+  }, []);
+
+  const handleDatePickerModal = useCallback(() => {
+    setDatePickerStatus(prev => !prev);
+  }, []);
+
+  const handleDateConfirm = useCallback((date) => {
+    setSelectedDate(date);
+    setDatePickerStatus(false);
+  }, []);
+
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+
+  const onFilterPress = useCallback(() => {
+    setFilterModalVisible(true);
+  }, []);
+
+  const handleFilterApply = useCallback((filters) => {
+    // TODO: wire up work order filtering with the selected filters
   }, []);
 
 
@@ -467,22 +499,42 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     ListHeaderComponent={<View style={[styles.listHeaderStyle,{display:Object.values(workOrdersById)?.length > 0 ? "flex" : "none"}]}>
         {/* {(allWoAssignAndWoIds?.length > 0 || search.length > 0) && (
           <View style={{marginTop: 6, paddingHorizontal: scale(6)}}> */}
-            <Search
-              onChangeText={searchFilterFunction}
-              placeholder={Strings.SEARCH}
-              value={search}
-              borderWidth={1}
-              borderColor={Colors.gray4}
-              elevation={5}
-              width={SearchDimensions.WIDTH100}
-              height={SearchDimensions.HEIGHT}
-              backgroundColor={Colors.white}
-              inputStyle={styles.searchInputStyle}
-              borderBottomWidth={4}
-              borderBottomColor={Colors.shadowColor}
-              isIconVisible={true}
-              automationTestId={work_order_test_ids.work_order_list_search_input}
-            />
+            <View style={styles.searchRow}>
+              <Search
+                onChangeText={searchFilterFunction}
+                placeholder={Strings.SEARCH}
+                value={search}
+                borderWidth={1}
+                borderColor={Colors.gray4}
+                elevation={5}
+                height={SearchDimensions.HEIGHT}
+                backgroundColor={Colors.white}
+                inputStyle={styles.searchInputStyle}
+                containerStyle={styles.searchFlex}
+                borderBottomWidth={4}
+                borderBottomColor={Colors.shadowColor}
+                isIconVisible={true}
+                automationTestId={work_order_test_ids.work_order_list_search_input}
+              />
+              <Pressable
+                testID={work_order_test_ids.work_order_list_calendar_button}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.work_order_list_calendar_button}
+                style={styles.headerIconButton}
+                hitSlop={8}
+                onPress={onCalendarPress}>
+                <CalendarIcon width={20} height={20} />
+              </Pressable>
+              {/* <Pressable
+                testID={work_order_test_ids.work_order_list_filter_button}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.work_order_list_filter_button}
+                style={styles.headerIconButton}
+                hitSlop={8}
+                onPress={onFilterPress}>
+                <FilterIcon width={20} height={20} color={Colors.black3} />
+              </Pressable> */}
+            </View>
           </View>}
           // ListHeaderComponentStyle={{borderWidth:1}}
     renderItem={({ item: { assignmentId } }) => {
@@ -517,6 +569,29 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
         />
       )}
 
+      {datePickerStatus && (
+        <DateTimePickerModal
+          isVisible={datePickerStatus}
+          mode={Strings.DATEE}
+          modalPropsIOS={styles.modalPropsIOS}
+          backdropStyleIOS={styles.backdropStyleIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
+          onConfirm={handleDateConfirm}
+          date={selectedDate}
+          onCancel={() => handleDatePickerModal()}
+        />
+      )}
+
+      {filterModalVisible && (
+        <WoFilterModal
+          visible={filterModalVisible}
+          onClose={() => setFilterModalVisible(false)}
+          onApply={handleFilterApply}
+        />
+      )}
+
       {/* {modalType === "SHARE" && selectedWO && (
         <SharingOptionsModal
           visible={true}
@@ -545,5 +620,39 @@ const styles = StyleSheet.create({
                 height: 42,
                 marginTop: 2,
               },
-              listHeaderStyle:{marginTop: 6,marginHorizontal:scale(6), }
+              listHeaderStyle:{marginTop: 6,marginHorizontal:scale(6), },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+  },
+  searchFlex: {
+    flex: 1,
+    width: undefined,
+    alignSelf: 'auto',
+    marginRight: scale(6),
+  },
+  headerIconButton: {
+    marginLeft: scale(4),
+    paddingHorizontal: scale(8),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pickerComponentStyleIOS: (orientation) => ({
+    height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
+  }),
+  pickerContainerStyleIOS: (orientation) => ({
+    flexDirection: orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+    justifyContent: 'center',
+    marginTop: Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE && '10%',
+  }),
+  pickerStyleIOS: {
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backdropStyleIOS: {width: 'auto'},
+  modalPropsIOS: {
+    supportedOrientations: ['portrait', 'landscape'],
+  },
 });
