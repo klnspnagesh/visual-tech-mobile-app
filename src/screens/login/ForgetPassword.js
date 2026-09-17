@@ -16,8 +16,6 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
-import {forgetPasswordAPI} from '../../services/AuthService';
-import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
@@ -31,15 +29,12 @@ import { scale } from '../../utils/Responsive';
 
 
 
-const ForgetPassword = ({ navigation, route }) => {
-  const state = UseAppContext();
+const ForgetPassword = ({ navigation }) => {
 
-  const {handleClearPassword, handleCloseLogoutModal, handleHideResetPin} =
-    state;
+
   const { fontSize } = useFontSize();
   const [username, setUsername] = useState('');
   const [userEmail, setUserEmail] = useState('');
-  const [resetEmail, setResetEmail] = useState('');
   const [isValid, setisValid] = useState(false);
   const orientation = HandleModeChange();
   const [emailError, setEmailError] = useState('');
@@ -118,15 +113,7 @@ const ForgetPassword = ({ navigation, route }) => {
 
     setLoading(true);
     try {
-      const response = await forgetPasswordAPI(userEmail);
-      setResetEmail(response?.data);
-      handleClearPassword();
-      // SubNavigation({
-      //   to: LOGIN,
-      //   params: '',
-      //   navigation: navigation,
-      // });
-      handleHideResetPin();
+   
       handleOpenModal();
 
       // Alert.alert(response.reason);
@@ -238,7 +225,7 @@ const ForgetPassword = ({ navigation, route }) => {
         </View>
 
         <View style={{ padding:scale(10),justifyContent: 'center', alignItems: 'center' }}>
-          <Pressable onPress={() => navigation.goBack()}>
+          <Pressable onPress={navigation.goBack}>
             <CustomText
               txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
               text={Strings.CANCEL}
@@ -292,8 +279,6 @@ const ForgetPassword = ({ navigation, route }) => {
       <PasswordResetModal
         visible={isModalVisible}
         closeModal={handleCloseModal}
-        navigation={navigation}
-        TechEmail={resetEmail || userEmail}
         
       />
 

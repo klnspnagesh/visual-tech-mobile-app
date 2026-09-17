@@ -78,7 +78,6 @@ const CustSettings = ({route, navigation}) => {
   const isConnected = useIsConnected();
   const [onlineLoading, setOnlineLoading] = useState(isConnected);
   const {getFlagForSocketRender} = useWebSocket();
-  const {saveFlagForTabRender} = useTabData();
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
@@ -273,7 +272,7 @@ const CustSettings = ({route, navigation}) => {
   }, [getCustomerWoInfo]);
 
   const handleCardPress = async (item) => {
-    saveFlagForTabRender(true);
+
     if (Object.hasOwn(item, "isFromApi")) {
       navigation.replace(TOP_TABS_NAVIGATION, {
         sono: item?.work_order_id,

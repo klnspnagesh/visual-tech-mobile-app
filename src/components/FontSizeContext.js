@@ -44,15 +44,20 @@ export const FontSizeProvider = ({children}) => {
     setIconSize(newSize);
   };
 
+  const value = React.useMemo(
+  () => ({
+    fontSize,
+    updateFontSize,
+    iconSize,
+    updateIconSize,
+    fontChnageSaveFun,
+  }),
+  [fontSize, iconSize]
+);
+
   return (
     <FontSizeContext.Provider
-      value={{
-        fontSize,
-        updateFontSize,
-        iconSize,
-        updateIconSize,
-        fontChnageSaveFun,
-      }}>
+      value={value}>
       {children}
     </FontSizeContext.Provider>
   );

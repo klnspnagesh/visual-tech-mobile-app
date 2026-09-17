@@ -36,7 +36,6 @@ const MODES = [
 ];
 
 const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
-  const [showEnvOptions, setShowEnvOptions] = useState(false);
   const [currentMode, setCurrentMode] = useState('production');
    const {handleResetAppContext} = UseAppContext()
 
@@ -120,24 +119,12 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color:Colors.black,
   },
-  trainingCard: {
-    padding: 15,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderRadius: 8,
-    backgroundColor:Colors.white,
-  },
   envRow: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     backgroundColor: '#f2f2f2',
     padding: 10,
     borderRadius: 8,
-  },
-  traingRow: {
-     backgroundColor: '#f2f2f2',
-    padding: 10,
-      borderRadius: 8,
   },
   envCard: {
     width: '49%',
