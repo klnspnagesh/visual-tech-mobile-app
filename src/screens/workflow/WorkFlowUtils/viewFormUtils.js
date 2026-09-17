@@ -14,6 +14,8 @@ import useWorkflowDataStore from "../WorkflowStore/stores/WorkflowDataStore";
 import { generateUuiduuidv4 } from "../../../services/Uuid";
 import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from "../../../services/AttachmentServices";
 import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
+import { downloadFormAttribute } from "../../../services/WorkFlowService";
+import NetInfo from '@react-native-community/netinfo';
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -93,14 +95,29 @@ const buildFieldMaps = (localFields, calculationFields, remoteFields) => ({
   ),
 });
 
-const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFileName) => {
+const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFileName, workorderId) => {
   const baseDir =
     Platform.OS === 'android'
       ? RNFS.ExternalDirectoryPath
       : RNFS.DocumentDirectoryPath;
 
   const folderPath = `${baseDir}/ninepack`;
-  const originalPath = `${folderPath}/original_${mappings?.name}`;
+
+  const workflowStepRow = await getOne(
+    'SELECT original_path_url FROM work_order_workflow_step WHERE work_order_workflow_step_id = ? AND work_order_id = ?',
+    [MathTruncStringHandler(selectedstep?.workorder_step_id) || 0, MathTruncStringHandler(workorderId) || 0],
+  );
+
+  const { isConnected }  = await NetInfo.fetch();
+  let originalPath;
+  if(workflowStepRow.original_path_url){
+    originalPath = workflowStepRow.original_path_url
+  } else if (!workflowStepRow.original_path_url && isConnected) {
+    originalPath = await downloadFormAttribute(selectedstep?.workorder_step_id, workorderId)
+  } else {
+    originalPath = `${folderPath}/original_${mappings?.name}`;
+  }
+  
   let newFileName;
   if(signaturePdfFileName){
     newFileName = signaturePdfFileName;
@@ -367,6 +384,7 @@ export const getPdfmapping_fields = async (
         wostepid,
         selectedstep,
         signaturePdfFileName,
+        workorderId
       );
 
       const pdfDoc = await PDFDocument.load(
@@ -503,9 +521,23 @@ export const getSignFormMappings = async (
 
   const folderPath = `${externalDir}/${folderName}`;
 
-  const originalFileName = 'original_' + mappings?.name;
+  const workflowStepRow = await getOne(
+    'SELECT original_path_url FROM work_order_workflow_step WHERE work_order_workflow_step_id = ? AND work_order_id = ?',
+    [MathTruncStringHandler(viewFormStep?.workorder_step_id) || 0, MathTruncStringHandler(sono) || 0],
+  );
+  const { isConnected }  = await NetInfo.fetch();
+  let originalFilePath;
+  if(workflowStepRow.original_path_url){
+    originalFilePath = workflowStepRow.original_path_url
+  } else if (!workflowStepRow.original_path_url && isConnected) {
+    originalFilePath = await downloadFormAttribute(viewFormStep?.workorder_step_id, sono)
+  } else {
+    originalFilePath = `${folderPath}/original_${mappings?.name}`;
+  }
 
-  const originalFilePath = `${folderPath}/${originalFileName}`;
+  // const originalFileName = `original_${viewFormStep?.workorder_step_id}_` + mappings?.name;
+
+  // originalFilePath = `${folderPath}/${originalFileName}`;
 
   let newFileName;
   if(viewFormStep?.attachment_list?.length > 0){
