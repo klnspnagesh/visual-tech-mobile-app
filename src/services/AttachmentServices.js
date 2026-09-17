@@ -35,7 +35,7 @@ try {
   if (typeof RNBackgroundDownloader.setConfig === 'function') {
     try {
       RNBackgroundDownloader.setConfig({
-        isLogsEnabled: true,
+        isLogsEnabled: false,
         maxConcurrentDownloads: 5,
         allowedInMetered: true,
         allowedInRoaming: true,

@@ -18,9 +18,11 @@ import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
-import { getFileCategory, isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isEmailFile, isImage, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import Strings from '../../utils/Strings';
+import { showGlobalToast } from '../../utils/GlobalToast';
+import { getEmailPreviewErrorMessage, openEmailPreview, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { gateStepAction } from './components/utils/CompletionUtils/wfCompleteEvaluation';
@@ -139,15 +141,24 @@ const WorkFlowAttachments = ({
 
   const NavigateToImage = (it, index) => {
     if (!canViewWorkflowAttachments) return;
-    if (it?.file_type?.startsWith('application/')) {
+    // Must come before the application/ check — .msg's mime type matches that too.
+    if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    }
+    else if (it?.file_type?.startsWith('application/')) {
       closeModal();
       showPdfFun(it);
       return;
     }
-    else if (isText(it?.file_type) || isDoc(it?.file_type)) {
+        else if (isViewableDocument(it?.file_type)) {
           FileViewer.open(it?.path_url || it?.file_path)
             .then(() => { })
-            .catch(error => { });
+            .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+        }
+        else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
+          // Unrecognized file_type (e.g. an extension Android has no mime mapping
+          // for, like .bat) — don't route it into the image/video gallery, it isn't one.
+          showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
         }
         else{
            SetWoImage(it);

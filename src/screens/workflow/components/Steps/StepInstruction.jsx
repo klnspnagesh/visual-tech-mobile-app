@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, ScrollView, Image, Pressable } from 'react-native';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { IconSizes, increaseIconSize } from '../../../../utils/Values';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
-import { EventRegister } from 'react-native-event-listeners';
 import { useNavigation } from '@react-navigation/native';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import FileViewer from 'react-native-file-viewer';
 import { getFileCategory, isDoc, isText } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { resolveImageSource } from '../../../../components/molecules/AttachmentUtils';
@@ -15,14 +15,7 @@ import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 const StepInstruction = ({ item }) => {
   const { fontSize, iconSize } = useFontSize();
   const navigation = useNavigation();
-  const [showInstructions, setShowInstructions] = useState(true);
-
-  useEffect(() => {
-    const showInst = EventRegister.addEventListener('SHOW_INSTUCTIONS', (value) => {
-      setShowInstructions(value);
-    });
-    return () => EventRegister.removeEventListener(showInst);
-  }, []);
+  const showInstructions = useWorkflowUIStore(state => state.showInstructions);
 
   const hasText = !!item?.step_instructions;
   const instructionAttachments = item?.step_instruction_list ?? [];
