@@ -209,7 +209,6 @@ export const deletePartApi = async ({
     );
  
     const resJson = await response.json();
-    console.log(resJson,'agjkdagjkasgjksagjksdjdelete')
     return resJson; // 🔴 FIXED (you were returning undefined "json")
   } catch (error) {
     return { success: false, error: error.message };

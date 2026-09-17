@@ -10,13 +10,13 @@ const ENV = {
   staging: {
     ninePackUrl: 'https://vtapi-qa.azurewebsites.net',
     middleWareUrl:
-      'https://vt-middleware-release-c7hcffg4f2a6cqhf.canadacentral-01.azurewebsites.net/api',
+      'https://vt-middleware.jollyriver-ac70a079.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://icy-bush-07c557d0f.4.azurestaticapps.net/',
   },
   production: {
     ninePackUrl:
       'https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net',
-    middleWareUrl: 'https://vt-script-middleware.azurewebsites.net/api',
+    middleWareUrl: 'https://visual-tech-middleware.happydesert-98590f98.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://www.9packvt.com/',
   },
 };

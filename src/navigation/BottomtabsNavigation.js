@@ -52,6 +52,7 @@ import {
   memoryBoardDeleteFunction,
   SocketChangesFunction,
   SocketDataDeleteFunction,
+  SocketArrayDeleteFunction,
 } from '../components/SocketChanges';
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
@@ -61,7 +62,7 @@ import {
 } from '../services/AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { syncAttachmentsForCustomers, processStepInstructionAttachments } from '../services/AttachmentServices';
+// Attachments are now synced after login - no need for individual sync calls
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
@@ -103,45 +104,9 @@ const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
     )}
   </View>
 );
-const handleBIcon = (focused, tabName, iconSize) => {
-  const iconSizeValue = increaseIconSize(25, iconSize);
-  const orientation = HandleModeChange();
-  if (tabName === WORK_ORDER) {
-    return focused ? (
-      <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
-    ) : (
-      <ClipBoardOutlineIcon width={iconSizeValue} height={iconSizeValue} />
-    );
-  }
-
-  if (tabName === COMMUNICATION) {
-    return focused ? (
-      <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-    ) : (
-      <ChatOutlineIcon width={iconSizeValue} height={iconSizeValue} />
-    );
-  }
-  if (tabName === MEDIA_FILE) {
-    return focused ? (
-      <FileIcon
-        width={iconSizeValue}
-        height={iconSizeValue}
-        // style={{marginTop: 8}}
-      />
-    ) : (
-      <FileOutlineIcon
-        width={iconSizeValue}
-        height={iconSizeValue}
-        // style={{marginTop: 8}}
-      />
-    );
-  }
-};
-
 const BottomtabsNavigation = ({navigation, _route}) => {
-  const {iconSize} = useFontSize();
 
-  const {handleIconStatusHide,isCommunicationTabEnable, handleResetAppContext} = UseAppContext();
+  const {isCommunicationTabEnable, handleResetAppContext} = UseAppContext();
   // Read reactively: permissions rehydrate from AsyncStorage and are refetched
   // after login/pin unlock, both of which resolve after this mounts.
   const permissionsReady = useRolePermissionsReady();
@@ -160,7 +125,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     canViewFileRoom;
 
   const {saveFlagForSocketRender} = useWebSocket();
-
+  const {iconSize} = useFontSize()
+  const dynamicSize = increaseIconSize(25, iconSize);
+  const iconSizeValue = {width: dynamicSize, height: dynamicSize}
   const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
     let socketData = false;
     if (typeof data === 'object' && data?.operation === 'DELETE') {
@@ -173,6 +140,15 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       }else{
         await SocketDataDeleteFunction(data, saveFlagForSocketRender);
       }
+    } else if (
+      Array.isArray(data) &&
+      data[0]?.operation === 'DELETE' &&
+      (data[0]?.tableName === 'attachment' || data[0]?.tableName === 'attachment_link')
+    ) {
+      // Bundled fan-out delete, e.g. [{tableName:'attachment', operation:'DELETE', ...},
+      // {tableName:'attachment_link', operation:'DELETE', ...}] — the delete-side counterpart
+      // of the insert fan-out shape handled by SocketChangesFunction's attachment_link scan.
+      await SocketArrayDeleteFunction(data, saveFlagForSocketRender);
     } else if (
       data[0].length > 0 && // Ensure the nested array has data
       data[0][0]?.tableName === 'work_order_workflow'
@@ -321,11 +297,8 @@ if (!beforeLockTime) {
               source: 'appstate_sync',
             }],
           });
-          await syncAttachmentsForCustomers(res?.data);
-          try {
-            const stepList = await getWorkflowStepsWithAttachments();
-            processStepInstructionAttachments(stepList);
-          } catch {}
+          // Attachments already synced after login via syncAllAttachmentsAfterLogin
+          // No need for individual sync calls on app state change
           await fetchOpenWoList();
         }
       } catch (error) {
@@ -370,103 +343,42 @@ if (!beforeLockTime) {
   
 <>
     <Tab.Navigator
-      sceneContainerStyle={{marginBottom: '-8.5%'}}
+      detachInactiveScreens={true}
+      sceneContainerStyle={styles.bottomTabContainer}
       screenOptions={{
-        tabBarLabel: '',
-        tabBarItemStyle: {
-          flexDirection: FlexProps.DIRECTIONROW,
-        },
-        tabBarStyle: {
-          elevation: 1,
-          shadowOpacity: 0,
-          borderTopWidth: 1.2,
-        },
-        tabBarIconStyle: {
-          height: 40,
-        },
+        tabBarItemStyle: styles.tabBarItemStyle,
+        tabBarStyle: styles.tabBarStyle,
+        tabBarIconStyle: styles.tabBarIconStyle,
+        tabBarLabelVisibilityMode:'unlabeled',
+        headerShown:false,
+        freezeOnBlur:true,
+        lazy:true
       }}>
-      {canViewWorkOrdersList && (
-        <Tab.Screen
-          name={Strings.WORKORDERS}
-          component={Workorder}
-          options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER, iconSize),
-            tabBarButton: props => (
-              <Pressable
-                {...props}
-                onPress={() => {
-                  SubNavigation({
-                    to: BOTTOM_TAB_NAVIGATION,
-                    params: {
-                      screen: Strings.WORKORDERS,
-                    },
-                    navigation: navigation,
-                  });
-                  handleIconStatusHide();
-                }}
-              />
-            ),
-          }}
-        />
-      )}
-        {isCommunicationTabEnable && canViewCommunication && (
-          <Tab.Screen
+     {canViewWorkOrdersList && (  <Tab.Screen
+        name={Strings.WORKORDERS}
+        component={Workorder}
+        options={{
+          tabBarIcon: ({focused}) => focused ? <ClipBoardIcon {...iconSizeValue} /> : <ClipBoardOutlineIcon {...iconSizeValue} />,
+        }}
+      />)}
+          {isCommunicationTabEnable && canViewCommunication && ( <Tab.Screen
             name={Strings.COMMUNICATION}
             component={Communication}
             options={{
-              unmountOnBlur: true,
-              headerShown: false,
-              tabBarIcon: ({focused}) =>
-                handleBIcon(focused, COMMUNICATION, iconSize),
-              tabBarButton: props => (
-                <Pressable
-                  {...props}
-                  onPress={() => {
-                    SubNavigation({
-                      to: BOTTOM_TAB_NAVIGATION,
-                      params: {
-                        screen: COMMUNICATION,
-                      },
-                      navigation: navigation,
-                    });
-                    handleIconStatusHide();
-                  }}
-                />
-              ),
+              tabBarIcon: ({focused}) => focused ? <ChatIcon {...iconSizeValue} /> : <ChatOutlineIcon {...iconSizeValue} />,
             }}
           />
         )}
-        {canViewFileRoom && (
-          <Tab.Screen
-            name={Strings.MEDIACENTER}
-            component={Mediacenter}
-            options={{
-              unmountOnBlur: true,
-              headerShown: false,
-              tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE, iconSize),
-              tabBarButton: props => (
-                <Pressable
-                  {...props}
-                    testID={reusable_component_test_ids.bottomtab_media_center}
-                    accessible={true}
-                    accessibilityLabel={reusable_component_test_ids.bottomtab_media_center}
-                  onPress={() => {
-                    SubNavigation({
-                      to: BOTTOM_TAB_NAVIGATION,
-                      params: {
-                        screen: Strings.MEDIACENTER,
-                      },
-                      navigation: navigation,
-                    });
-                    handleIconStatusHide();
-                  }}
-                />
-              ),
-            }}
-          />
-        )}
+          {canViewFileRoom && (
+        <Tab.Screen
+          name={Strings.MEDIACENTER}
+          component={Mediacenter}
+          options={{
+            tabBarIcon: ({focused}) => focused ? <FileIcon {...iconSizeValue} /> : <FileOutlineIcon {...iconSizeValue} />,
+          }}
+        />
+          )}
+          
         {!hasAnyTab && (
           <Tab.Screen
             name={NO_TABS_ROUTE}
@@ -493,7 +405,6 @@ if (!beforeLockTime) {
         </View>
       )}
   </>
-    //  </SafeAreaView>
   );
 };
 
@@ -501,9 +412,18 @@ export default BottomtabsNavigation;
 
 const styles = StyleSheet.create({
   bottomTabContainer: {
-    flex: 1,
-    backgroundColor: Colors.white,
-    paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight - 10,
+    marginBottom: '-8.5%',
+  },
+  tabBarItemStyle: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  tabBarStyle: {
+    elevation: 1,
+    shadowOpacity: 0,
+    borderTopWidth: 1.2,
+  },
+  tabBarIconStyle: {
+    height: 40,
   },
   noAccessContainer: {
     flex: 1,

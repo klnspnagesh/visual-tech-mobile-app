@@ -28,6 +28,7 @@ import {
   notesTagsTypes,
   PDF,
   PDFCOMVIEW,
+  PICK_MEDIA,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -52,7 +53,7 @@ import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import { DeleteAttachmnetById, getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { DeleteAttachmnetById, getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
@@ -307,45 +308,26 @@ const EquipmentCard = ({
       setIsInMemoryBoard(flag);
     }, [item]);
 
+  // Attachments are matched via attachment_link (reference_id + reference_type), not the
+  // attachment's own raw fields — a single attachment can carry several links (e.g. its
+  // true home is a workflow step, but it also fans out to this equipment), and filtering
+  // on the attachment's own column alone silently missed any attachment reached only
+  // through a link. getAttachmentsByReferenceIdAndType is the same shared, link-aware
+  // query every other attachment list screen uses (Library.js, WoListAttachments.js,
+  // RenderWorkFlowAttachments.jsx) — read-only, doesn't touch insert/delete/socket/store.
   const getWoEquipmentAttachments = async (item) => {
     try {
-      db.transaction(tx => {
-        tx.executeSql(
-    getAttachmentByWoId,
-          [MathTruncHandler(item?.equipment_id), notesTagsTypes.equipment],
-          async (_, results) => {
-
-            try {
-              if (results.rows.length > 0) {
-                const woEqptAttachments = await Promise.all(
-                  Array.from({ length: results.rows.length }).map(
-                    async (_, i) => {
-                      const row = results.rows.item(i);
-                      const isLocalPath = row.path_url && !row.path_url.startsWith('http');
-
-                      return {
-  local_file_path: isLocalPath ? row.path_url : null,
-  original_file_path: row.original_path_url,
-  attachment_name: row.file_name,
-  file_type: row.file_type,
-  thumbnail_url: row.thumbnail_url || row.original_path_url || row.path_url,
-  attachment_id: row.id,
-  reference_type: row.reference_type,
-  reference_id: row.reference_id,
-};
-                    },
-                  ),
-                );
-                setGalleryAttachments(woEqptAttachments);
-              } else {
-                    setGalleryAttachments([]);
-              }
-            } catch (error) { }
-          },
-          (_, _error) => { },
-        );
-      });
-    } catch (error) { }
+      const attachments = await getAttachmentsByReferenceIdAndType(
+        MathTruncHandler(item?.equipment_id),
+        notesTagsTypes.equipment,
+      );
+      const woEqptAttachments = (attachments || []).filter(
+        a => a?.file_type?.toLowerCase?.() !== 'signature'
+      );
+      setGalleryAttachments(woEqptAttachments);
+    } catch (error) {
+      setGalleryAttachments([]);
+    }
   }
 
   const deleteAttachmentsEquipment = EquipmentId => {
@@ -385,7 +367,12 @@ const EquipmentCard = ({
       db.transaction(tx => {
         tx.executeSql(
         getAttachmentByWoId,
-          [EquipmentId, notesTagsTypes.equipment],
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
+          [
+            notesTagsTypes.equipment, EquipmentId,
+            EquipmentId, notesTagsTypes.equipment,
+            EquipmentId, notesTagsTypes.equipment,
+          ],
           (tx, selectResults) => {
             if (selectResults?.rows?.length > 0) {
               let items = [];
@@ -588,7 +575,6 @@ const EquipmentCard = ({
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),
       );
-      // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
     } catch (error) { }
@@ -823,7 +809,7 @@ const handleEquipNav = () => {
     } else {
       handleEquipNav();
     }
-  }, []);
+  }, [handleEquipNav, woId, route, workorderworkflowid]);
 
   const deleteWfEquipmentWithGate = useCallback(async (item) => {
     if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
@@ -906,6 +892,7 @@ const renderAttachmentItem = useCallback(
           onPress={handlePress}
           onLongPress={handleLongPress}
           delayLongPress={300}
+          style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
         >
           <Image
             source={imageSource}
@@ -1201,6 +1188,17 @@ const styles = StyleSheet.create({
       width: increaseIconSize(IconSizes.SIZE44, iconSize),
       borderRadius: 2,
     }),
+    // White/near-white images are invisible against the card's white background
+    // without a shadow.
+    imageShadow: {
+      backgroundColor: '#fff',
+      borderRadius: 2,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.35,
+      shadowRadius: 2,
+      elevation: 4,
+    },
     attachmentsWrapper: {
   flexDirection: 'row',
   flexWrap: 'wrap',

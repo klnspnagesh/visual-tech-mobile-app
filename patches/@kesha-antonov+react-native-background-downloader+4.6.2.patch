@@ -1,0 +1,207 @@
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/AndroidManifest.xml b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/AndroidManifest.xml
+index 60d9989..2ec5171 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/AndroidManifest.xml
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/AndroidManifest.xml
+@@ -2,21 +2,21 @@
+           package="com.eko">
+ 
+   <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
+-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+   <uses-permission android:name="android.permission.WAKE_LOCK" />
+-  <!-- Required for User-Initiated Data Transfer (UIDT) jobs on Android 14+ -->
+-  <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
++  <!-- PATCH: FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC and
++       RUN_USER_INITIATED_JOBS removed. This app requires zero download
++       notifications, so nothing here runs as a foreground service or a
++       User-Initiated Data Transfer job. Bonus: no Play Console
++       foreground-service-type declaration is needed. -->
+   <!-- Required for jobs with connectivity constraints -->
+   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+ 
+   <application>
+-    <!-- Foreground service for background downloads (Android < 14) -->
++    <!-- PATCH: plain (non-foreground) service - foregroundServiceType removed. -->
+     <service
+       android:name=".ResumableDownloadService"
+       android:enabled="true"
+-      android:exported="false"
+-      android:foregroundServiceType="dataSync" />
++      android:exported="false" />
+ 
+     <!-- UIDT JobService for background downloads (Android 14+) -->
+     <!-- User-Initiated Data Transfer jobs are not affected by App Standby Buckets -->
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/Downloader.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/Downloader.kt
+index 05540b1..cc94cae 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/Downloader.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/Downloader.kt
+@@ -360,14 +360,13 @@ class Downloader(private val context: Context, private val storageManager: com.e
+     // First, ensure the service is started as a foreground service
+     // Use a no-op action to just wake up the service
+     val startIntent = Intent(context, ResumableDownloadService::class.java)
+-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+-      try {
+-        context.startForegroundService(startIntent)
+-      } catch (e: Exception) {
+-        RNBackgroundDownloaderModuleImpl.logW(TAG, "Could not start foreground service: ${e.message}")
+-      }
+-    } else {
++    // PATCH: always startService(). The service no longer calls startForeground()
++    // (notifications are disabled app-wide) and startForegroundService() without a
++    // matching startForeground() within ~5s crashes the app.
++    try {
+       context.startService(startIntent)
++    } catch (e: Exception) {
++      RNBackgroundDownloaderModuleImpl.logW(TAG, "Could not start download service: ${e.message}")
+     }
+ 
+     // Now use the direct service call path
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/ResumableDownloadService.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/ResumableDownloadService.kt
+index deaecd0..4e75b75 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/ResumableDownloadService.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/ResumableDownloadService.kt
+@@ -193,7 +193,7 @@ class ResumableDownloadService : Service() {
+   override fun onCreate() {
+     super.onCreate()
+     RNBackgroundDownloaderModuleImpl.logD(TAG, "Service created")
+-    createNotificationChannel()
++    // PATCH: notifications disabled app-wide - no channel is created.
+   }
+ 
+   /**
+@@ -436,19 +436,15 @@ class ResumableDownloadService : Service() {
+   @Volatile
+   private var isForeground = false
+ 
++  /**
++   * PATCH: no-op. This app requires zero download notifications, so the service
++   * runs as an ordinary bound/started service and never calls startForeground().
++   * Kept as an empty function so the existing call sites stay untouched.
++   * Downloader.kt must use startService(), NOT startForegroundService() - the
++   * latter without a matching startForeground() gets the app killed.
++   */
+   private fun startForegroundWithNotification() {
+-    if (isForeground) return
+-    val notification = createNotification()
+-    try {
+-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+-        startForeground(DownloadConstants.NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+-      } else {
+-        startForeground(DownloadConstants.NOTIFICATION_ID, notification)
+-      }
+-      isForeground = true
+-    } catch (e: Exception) {
+-      RNBackgroundDownloaderModuleImpl.logE(TAG, "Failed to start foreground service: ${e.message}")
+-    }
++    // intentionally empty
+   }
+ 
+   private fun createNotificationChannel() {
+@@ -498,9 +494,9 @@ class ResumableDownloadService : Service() {
+       .build()
+   }
+ 
++  /** PATCH: no-op - see startForegroundWithNotification(). */
+   private fun updateNotification() {
+-    val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+-    notificationManager.notify(DownloadConstants.NOTIFICATION_ID, createNotification())
++    // intentionally empty
+   }
+ 
+   private fun acquireWakeLock() {
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/UIDTDownloadJobService.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/UIDTDownloadJobService.kt
+index 03d2a66..654c086 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/UIDTDownloadJobService.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/UIDTDownloadJobService.kt
+@@ -167,7 +167,7 @@ class UIDTDownloadJobService : JobService() {
+         super.onCreate()
+         UIDTJobRegistry.serviceInstance = this
+         RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "UIDTDownloadJobService created")
+-        UIDTNotificationManager.createNotificationChannels(this)
++        // PATCH: notifications are disabled app-wide, so no channels are created.
+     }
+ 
+     override fun onDestroy() {
+@@ -238,12 +238,10 @@ class UIDTDownloadJobService : JobService() {
+         }
+         RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "onStartJob: configId=$configId, startByte=$startByte, headers=${headers.size}")
+ 
+-        // Create notification for UIDT job (required)
++        // PATCH: jobs are no longer scheduled as User-Initiated Data Transfers
++        // (see UIDTJobManager), so there is no notification obligation and
++        // setNotification() is never called. The id is still needed by JobState.
+         val notificationId = UIDTNotificationManager.getNotificationIdForConfig(configId)
+-        val notification = UIDTNotificationManager.createDownloadNotification(this, configId, groupId, groupName, customTitle)
+-
+-        // Set the notification for this job (required for UIDT)
+-        setNotification(params, notificationId, notification, JOB_END_NOTIFICATION_POLICY_DETACH)
+ 
+         // Acquire wake lock
+         acquireWakeLock()
+@@ -458,13 +456,7 @@ class UIDTDownloadJobService : JobService() {
+                     UIDTNotificationManager.updateSummaryNotificationForGroup(this@UIDTDownloadJobService, groupId, groupName)
+                 }
+ 
+-                // Use setNotification with REMOVE policy to tell Android to remove the UIDT-controlled notification
+-                // This is required because UIDT notifications are managed by the system, not NotificationManager
+-                if (notificationId != null) {
+-                    val emptyNotification = UIDTNotificationManager.createEmptyNotification(this@UIDTDownloadJobService)
+-                    setNotification(params, notificationId, emptyNotification, JOB_END_NOTIFICATION_POLICY_REMOVE)
+-                    RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Set REMOVE policy for notification $notificationId")
+-                }
++                // PATCH: no notification was ever attached, so nothing to remove.
+ 
+                 // Signal job completion - this triggers the REMOVE policy
+                 jobFinished(params, false)
+@@ -503,12 +495,7 @@ class UIDTDownloadJobService : JobService() {
+                     UIDTNotificationManager.updateSummaryNotificationForGroup(this@UIDTDownloadJobService, groupId, groupName)
+                 }
+ 
+-                // Use setNotification with REMOVE policy to tell Android to remove the UIDT-controlled notification
+-                if (notificationId != null) {
+-                    val emptyNotification = UIDTNotificationManager.createEmptyNotification(this@UIDTDownloadJobService)
+-                    setNotification(params, notificationId, emptyNotification, JOB_END_NOTIFICATION_POLICY_REMOVE)
+-                    RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Set REMOVE policy for notification $notificationId (error)")
+-                }
++                // PATCH: no notification was ever attached, so nothing to remove.
+ 
+                 // Signal job completion with no reschedule - this triggers the REMOVE policy
+                 jobFinished(params, false)
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt
+index 520193e..2ab8b5d 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt
+@@ -287,7 +287,6 @@ object UIDTJobManager {
+ 
+         // Build the job with UIDT flag
+         val jobInfo = JobInfo.Builder(jobId, ComponentName(context, UIDTDownloadJobService::class.java))
+-            .setUserInitiated(true)
+             .setRequiredNetwork(networkRequest)
+             .setExtras(extras)
+             // Estimate network bytes for better scheduling (use 100MB as default estimate)
+diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt
+index 23bec30..d8f4398 100644
+--- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt
++++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt
+@@ -279,6 +279,10 @@ object UIDTNotificationManager {
+         progress: Int,
+         groupName: String
+     ) {
++        // PATCH: upstream forgot this guard - pause posted a visible notification
++        // even with notifications disabled.
++        if (!config.showNotificationsEnabled) return
++
+         val title = if (config.groupingEnabled && groupName.isNotEmpty()) {
+             groupName
+         } else {
+@@ -305,6 +309,10 @@ object UIDTNotificationManager {
+      * Update notification to show resumed/downloading state.
+      */
+     fun updateResumedNotification(context: Context, jobState: JobState) {
++        // PATCH: upstream forgot this guard - resume posted a visible notification
++        // even with notifications disabled.
++        if (!config.showNotificationsEnabled) return
++
+         RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "updateResumedNotification called for notificationId=${jobState.notificationId}")
+ 
+         val configId = jobState.params.extras.getString(UIDTConstants.KEY_DOWNLOAD_ID) ?: ""

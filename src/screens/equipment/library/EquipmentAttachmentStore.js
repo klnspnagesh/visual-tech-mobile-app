@@ -60,6 +60,13 @@ const useEquipmentAttachmentStore = create(set => ({
    * Clear all attachments (e.g. on equipment change / unmount).
    */
   clearAttachments: () => set({ galleryAttachments: [] }),
+
+  /**
+   * Trigger to signal attachment sync - forces refetch from DB.
+   * EquipmentLibrary watches this to re-fetch attachments in real-time.
+   */
+  syncTrigger: 0,
+  triggerSync: () => set(state => ({ syncTrigger: state.syncTrigger + 1 })),
 }));
 
 export default useEquipmentAttachmentStore;

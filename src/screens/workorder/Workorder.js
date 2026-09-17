@@ -11,11 +11,6 @@ import {
 } from '../../services/AuthService';
 import {
   formattedDateHandler,
-  getWoAttachmentsWithLinks,
-  insertAttachmentLinks,
-  originalWoDownLoadAttachments,
-  processEquipmentAttachments,
-  processStepInstructionAttachments,
   syncAttachmentsForCustomers,
 } from '../../services/AttachmentServices';
 
@@ -42,9 +37,8 @@ import { getWorkflowStepsWithAttachments } from '../../sqlDatabase/LocalDbCompon
 import { getStepInstructionAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import { EventRegister } from 'react-native-event-listeners';
 import DeviceInfo from 'react-native-device-info';
-import {FlatList, Platform, StatusBar, StyleSheet, View} from 'react-native';
+import {FlatList, Platform, StyleSheet, View} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
@@ -66,7 +60,7 @@ import CustomerModal from './modals/customermodal/CustomerModal';
 import CustomText from '../../components/atoms/CustomText';
 import { scale } from '../../utils/Responsive';
 
-const Workorder = ({navigation, route}) => {
+const Workorder = ({navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
   const { workOrdersById, transformWorkOrders, resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
@@ -177,9 +171,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       woIds = Array.from(
         new Set(res?.data?.map(o => o?.id).filter(Boolean) || [])
       );
-      woIds.map(async (workorderId) => {
-      await localdbTimeSheet(workorderId);
-    })
+      await Promise.all(woIds.map(id => localdbTimeSheet(id)));
+
     }
 
     getWorkoOrderPreferences();
@@ -200,26 +193,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 }, [isInitialLogin]);
 
  
-  const getWorkOrdersList = useCallback(async () => {
-    // Call immediately
-    filterWorkOrdersByDateRange();
-    // getWorkoOrderPreferences();
-    const unsyncedTrans = await getUnsyncTransactions();
-    if (unsyncedTrans?.length <= 0) return;
-    // Then set interval
-    let counter = 0;
-    let timer = setInterval(async () => {
-      counter++;
-      filterWorkOrdersByDateRange();
-      const transactions = await getUnsyncTransactions();
-      if (transactions?.length <= 0 || counter >= 5) {
-        clearInterval(timer);
-      }
-    }, 10000);
-  }, [ filterWorkOrdersByDateRange]);
-
-
-
   const runCriticalBackgroundTasks = async (resList, woIds) => {
     const batchUpsertEquipmentsForWo = useWorkOrderListStore.getState().batchUpsertEquipmentsForWo;
 
@@ -253,7 +226,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   };
 
   const startBackgroundTask = async (resList) => {
-    EventRegister.emit('LASTWORKORDER', true);
+   
 
     try {
       // fire and forget
@@ -278,16 +251,11 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
             new Set(resList?.data?.map(o => o?.id).filter(Boolean) || [])
           );
 
-          for (const workorderId of woIds) {
-            try {
-              const equipmentList = await getEquipmentIdsFromWorkOrders([workorderId]);
-              processEquipmentAttachments(equipmentList, workorderId);
-            } catch { }
-          }
+          // Attachments are now synced after login via syncAllAttachmentsAfterLogin
+          // No need for individual API calls per equipment/step
 
           try {
             const stepList = await getWorkflowStepsWithAttachments();
-            await processStepInstructionAttachments(stepList);
             // Patch Zustand store so StepInstruction renders without needing re-login
             const { stepsById, updateStep } = useWorkflowDataStore.getState();
             await Promise.all(
@@ -353,7 +321,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
             } catch { }
           }
         } finally {
-          EventRegister.emit('LASTWORKORDER', false);
         }
       })();
     } catch { }
@@ -361,20 +328,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
 
   const fetchMediaapi = async res => {
-    const Id = res[0].Customer.id;
-    try {
-      const result = await getWoAttachmentsWithLinks(Id, notesTagsTypes.customer);
-      const attachments = ((Array.isArray(result) ? result : []).find(t => t.tableName === 'attachment')?.objects ?? [])
-        .filter(a => a?.path_url);
-      const links = (Array.isArray(result) ? result : []).find(t => t.tableName === 'attachment_link')?.objects ?? [];
-      if (!attachments.length && !links.length) return;
-      await insertAttachmentLinks(links);
-      if (attachments.length) {
-        await originalWoDownLoadAttachments(attachments, Id);
-      }
-    } catch (bgError) {
-      console.error(bgError, 'bgError in fetchMediaapi');
-    }
+    // Attachments are now synced after login via syncAllAttachmentsAfterLogin
+    // No need for individual API calls per customer
   };
 
 
@@ -409,23 +364,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       // );
       // const Wores = await fetchWoList(TechId, loggedInSponsor);
       await getAssaignmentViaOpen(true);
-      // const sortedArray = [...Wores?.WorkOrderList]?.sort((a, b) => {
-      //   const techA = a?.Technician[0];
-      //   const techB = b?.Technician[0];
-      //   const timeA = normalizeTime(techA.scheduled_time);
-      //   const timeB = normalizeTime(techB.scheduled_time);
-
-      //   const dateA = new Date(`${techA.scheduled}T${timeA}`);
-      //   const dateB = new Date(`${techB.scheduled}T${timeB}`);
-
-      //   const dateDiff = dateA - dateB;
-      //   if (dateDiff !== 0) {
-      //     return dateDiff;
-      //   }
-      //   return Number(a?.id) - Number(b?.id);
-      // });
-      // setWorkOrderList(sortedArray);
-      // setWoListforFilter(sortedArray);
     } catch (error) {
     } finally {
       setisRefreshing(false);
@@ -459,11 +397,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
   return (
     <View style={Workorderstyles.mainView}>
-      <StatusBar
-        barStyle="dark-content"
-        translucent={true}
-        backgroundColor={Colors.blue7}
-      />
       <View style={Workorderstyles.mainView}>
         <Header
           IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -473,8 +406,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           textColor={Colors.shadow}
           textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
           navigation={navigation}
-          loading={loading}
-          workOder={true}
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
@@ -489,7 +420,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     refreshing={isRefreshing}
     onRefresh={onRefresh}
     keyboardShouldPersistTaps="always"
-    contentContainerStyle={{flexGrow:1}}
+    contentContainerStyle={styles.contanerContainer}
     ListHeaderComponent={<View style={[styles.listHeaderStyle,{display:Object.values(workOrdersById)?.length > 0 ? "flex" : "none"}]}>
         {/* {(allWoAssignAndWoIds?.length > 0 || search.length > 0) && (
           <View style={{marginTop: 6, paddingHorizontal: scale(6)}}> */}
@@ -526,7 +457,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       );
     }}
     ListEmptyComponent={
-      <View style={{flex:1, justifyContent:"center", alignItems:"center"}}>
+      <View style={styles.emptyContainer}>
       <CustomText
         txtStyle={Workorderstyles.noWoTxt(fontSize)}
         text={Strings.THEREARENOWOTODISPLAY}
@@ -543,14 +474,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
         />
       )}
 
-      {/* {modalType === "SHARE" && selectedWO && (
-        <SharingOptionsModal
-          visible={true}
-          close={closeModal}
-          url={selectedWO}
-        />
-      )} */}
-</View>
+            </View>
             <WoResetHost />
           </>
         ) : (
@@ -571,5 +495,7 @@ const styles = StyleSheet.create({
                 height: 42,
                 marginTop: 2,
               },
-              listHeaderStyle:{marginTop: 6,marginHorizontal:scale(6), }
+  listHeaderStyle:{marginTop: 6,marginHorizontal:scale(6), },
+  emptyContainer:{flex:1, justifyContent:"center", alignItems:"center"},
+  contanerContainer:{flexGrow:1}
 });

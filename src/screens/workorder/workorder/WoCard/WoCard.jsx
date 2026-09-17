@@ -38,7 +38,6 @@ import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { scale } from '../../../../utils/Responsive';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
-import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 
 
@@ -49,7 +48,6 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     shallow
   );
  const { subscribedPackages } = UseAppContext();
- const setAllCollapsesFalse = useWorkOrderDetailsStore.getState().setAllCollapsesFalse;
  const canDeleteWoListTag = getRolePermission('workOrders.list.tags.delete');
 
   const orientation = HandleModeChange();
@@ -118,7 +116,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     return () => {
       EventRegister.removeEventListener(showInst);
     };
-  }, [showWorkOrdersHandle]);
+  }, []);
 
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
   const Customer = useAssignmentCustomer(assignmentId);

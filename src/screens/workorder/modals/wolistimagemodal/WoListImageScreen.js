@@ -69,27 +69,102 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   const isImg = isImage(item?.file_type);
   const ispdf = isPdf(item?.file_type);
   const fileType = getFileCategory(item?.file_type);
+  const [imageLoadError, setImageLoadError] = React.useState(null);
   const pageKey = item?.id ?? index;
 
-  if (!uri) {
+  // Video/audio go to VideoComponent, which resolves its own source from FOUR
+  // fields (original_file_path, file_path, original_path_url, path_url) and owns
+  // the retry UI. This gate only looks at two of them, so a clip that is playable
+  // via file_path/path_url alone was blocked here with an "Invalid Image path"
+  // message that is both wrong for a video and offers no way to retry.
+  const isPlayableMedia = isVideo(item?.file_type) || isAudio(item?.file_type);
+
+  if (!uri && !isPlayableMedia) {
+    const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Text style={{ color: "red" }}>Invalid Image path</Text>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
+        <Text style={{ color: "red", textAlign: "center", fontSize: 16 }}>
+          {hasUnauthenticatedUrl
+            ? "File not downloaded.\nTurn on internet to view."
+            : "Invalid Image path"}
+        </Text>
       </View>
     );
   }
+
+  const getErrorMessage = (error) => {
+    const errorStr = error?.toString() || '';
+    // Any HTTP client/server error status the native image loader surfaces
+    // (400–599) — show the real code instead of always guessing "404".
+    const statusMatch = errorStr.match(/\b([4-5]\d{2})\b/);
+    const statusCode = statusMatch ? statusMatch[1] : null;
+
+    if (statusCode === '404') {
+      return `File no longer available (Error 404).\nIt may have been deleted.`;
+    }
+    if (statusCode === '403') {
+      return `Access denied (Error 403).\nYou don't have permission to view this file.`;
+    }
+    if (statusCode === '401') {
+      return `Authentication expired (Error 401).\nPlease log in again.`;
+    }
+    if (statusCode) {
+      return `Failed to load image (Error ${statusCode}).\nPlease try again.`;
+    }
+    if (errorStr.includes('Network')) {
+      return "Network error.\nPlease check your connection.";
+    }
+    return "Failed to load image.\nPlease try again.";
+  };
+
+  const handleImageError = React.useCallback((err) => {
+    const errorStr = err?.nativeEvent?.error?.toString() || '';
+    setImageLoadError(errorStr);
+  }, [item?.id, item?.original_file_path]);
+
+  if (imageLoadError && isImg) {
+    const isRemoteUrl = item?.original_file_path?.startsWith('https://');
+    const isLocalPath = item?.original_file_path?.startsWith('/') || item?.original_file_path?.startsWith('file://');
+
+    let errorMessage;
+    if (isRemoteUrl) {
+      errorMessage = getErrorMessage(imageLoadError);
+    } else if (isLocalPath) {
+      errorMessage = "Failed to load image.\nFile may be corrupted or deleted.";
+    } else {
+      errorMessage = "Invalid Image path";
+    }
+
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
+        <Text style={{ color: "red", textAlign: "center", fontSize: 16 }}>
+          {errorMessage}
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={{ flex: 1 }}>
       {isImg ? (
-        <Pressable
-          testID={wo_list_image_test_ids.wo_image_page_image_press(pageKey)}
-          accessible={true}
-          accessibilityLabel={wo_list_image_test_ids.wo_image_page_image_press(pageKey)}
-          onPress={() => { if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri }); }}
-          style={styles.zoomableContainer}
-        >
-          <Image source={{ uri }} style={styles.fullImage} resizeMode="contain" />
-        </Pressable>
+        // Only mount the actual <Image> for the current page and its immediate
+        // neighbours. PagerView eagerly mounts ALL pages, so without this gate iOS
+        // fires a network fetch + full-res decode for every attachment at once
+        // (e.g. 127 remote images), causing severe lag. Off-window pages render a
+        // cheap placeholder and load their image once you swipe near them.
+        isActive ? (
+          <Pressable
+            testID={wo_list_image_test_ids.wo_image_page_image_press(pageKey)}
+            accessible={true}
+            accessibilityLabel={wo_list_image_test_ids.wo_image_page_image_press(pageKey)}
+            onPress={() => { if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri }); }}
+            style={styles.zoomableContainer}
+          >
+            <Image source={{ uri }} style={styles.fullImage} resizeMode="contain" onError={handleImageError} />
+          </Pressable>
+        ) : (
+          <View style={{ flex: 1, backgroundColor: "#000" }} />
+        )
       ) : !isAudio(fileType) && !isVideo(fileType) && !ispdf ? (
         <Pressable
           testID={wo_list_image_test_ids.wo_image_page_file_press(pageKey)}
@@ -201,6 +276,7 @@ export const WoListImageScreen = memo((props) => {
 
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
+  const [toastAction, setToastAction] = useState(null);
 
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState(null);
@@ -300,162 +376,168 @@ export const WoListImageScreen = memo((props) => {
   }, [Index, isRotating]);
 
 
-  /* DB fetch based on reference_type */
+  const referenceQueries = useMemo(() => ({
+    "Work Order": {
+      sql: `SELECT w.*, c.name AS customer_name
+            FROM work_order w
+            LEFT JOIN customer c ON c.customer_id = w.customer_id
+            WHERE w.work_order_id = ?`,
+      parse: (r) => ({
+        name: r.name,
+        obj: { ...r, customer_name: r.customer_name }
+      }),
+    },
+    "Work Order Step": {
+      sql: `SELECT s.attribute, w.*, c.name AS customer_name
+            FROM work_order_workflow_step s
+            LEFT JOIN work_order w ON w.work_order_id = s.work_order_id
+            LEFT JOIN customer c ON c.customer_id = w.customer_id
+            WHERE s.work_order_workflow_step_id = ?`,
+      parse: (r) => {
+        const attr = JSON.parse(r.attribute || "[]")[0] || {};
+        return {
+          name: attr.step_name || "Unknown Step",
+          obj: { ...attr, workOrder: { ...r, customer_name: r.customer_name } }
+        };
+      },
+    },
+    Equipment: {
+      sql: `SELECT e.*, c.name AS customer_name, w.*, wow.work_order_workflow_id
+            FROM equipment e
+            LEFT JOIN customer c ON c.customer_id = e.customer_id
+            LEFT JOIN work_order_equipment we ON we.equipment_id = e.equipment_id
+            LEFT JOIN work_order w ON w.work_order_id = we.work_order_id
+            LEFT JOIN work_order_workflow wow ON wow.equipment_id = e.equipment_id
+            WHERE e.equipment_id = ?
+            ORDER BY we.created_date DESC
+            LIMIT 1`,
+      parse: (r) => {
+        const workOrder = r.work_order_id ? {
+          work_order_id: r.work_order_id,
+          name: r.name,
+          status: r.status,
+          interface_number: r.interface_number,
+          customer_id: r.customer_id,
+          customer_name: r.customer_name,
+          work_order_date: r.work_order_date,
+          work_order_workflow_id: r.work_order_workflow_id,
+        } : null;
+
+        return {
+          name: r.equipment_type,
+          obj: { ...r, customer_name: r.customer_name, workOrder }
+        };
+      },
+    },
+    Customer: {
+      sql: `SELECT c.*, w.work_order_id, w.name AS wo_name, w.status AS wo_status,
+                  w.interface_number AS wo_interface_number, w.work_order_date,
+                  w.master_data
+            FROM customer c
+            LEFT JOIN work_order w ON w.customer_id = c.customer_id
+            WHERE c.customer_id = ?
+            ORDER BY w.created_date DESC
+            LIMIT 1`,
+      parse: (r) => {
+        const workOrder = r.work_order_id ? {
+          work_order_id: r.work_order_id,
+          name: r.wo_name,
+          status: r.wo_status,
+          interface_number: r.wo_interface_number,
+          work_order_date: r.work_order_date,
+          master_data: r.master_data,
+        } : null;
+
+        return {
+          name: r.name,
+          obj: { ...r, workOrder }
+        };
+      },
+    },
+    'Work Flow Step': {
+      sql: `SELECT ws.step_name, ws.step_type, ws.workflow_id, wf.workflow_name
+            FROM workflow_step ws
+            LEFT JOIN work_Flows wf ON wf.workflow_id = ws.workflow_id
+            WHERE ws.workflow_step_id = ?`,
+      parse: (r) => ({
+        name: r.step_name || 'Step Instruction',
+        obj: { ...r },
+      }),
+    },
+  }), []);
+
+  const fetchReferenceDataFromDb = useCallback((reference_id, reference_type) => {
+    const type = referenceTypeLabels[reference_type];
+    const id = MathTruncStringHandler(reference_id);
+
+    if (!type || !id) return;
+
+    const conf = referenceQueries[type];
+    if (!conf) return;
+
+    db.transaction((tx) =>
+      tx.executeSql(
+        conf.sql,
+        [id],
+        (_, refRs) => {
+          if (!refRs.rows.length) return;
+          const parsed = conf.parse(refRs.rows.item(0));
+          const refId = type === 'Work Order Step' || type === 'Equipment'
+            ? (reference_id || parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number)
+            : (parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id);
+          setRefData({
+            referenceTypeName: parsed.name,
+            originalRefType: reference_type,
+            originalRefId: refId,
+            referenceTypeObj: { ...parsed?.obj, assignmentId: props?.route?.params?.assignId },
+          });
+        },
+        () => true
+      )
+    );
+  }, [referenceQueries, props?.route?.params?.assignId]);
+
+  /* ✅ PRIORITY 1: Use API data immediately, DB as fallback */
   const fetchReferenceData = useCallback(() => {
     if (!activeAttachment) return;
 
+    // ✅ STEP 1: Try API/store data first (no DB wait needed)
+    // Prefer home_reference_type/home_reference_id — the attachment's true home —
+    // over reference_type/reference_id, which reflects only the link the current
+    // screen matched it through (e.g. a customer screen showing an attachment
+    // that actually belongs to equipment, linked to the customer separately).
+    const displayRefType = activeAttachment?.home_reference_type ?? activeAttachment?.reference_type;
+    const displayRefId = activeAttachment?.home_reference_id ?? activeAttachment?.reference_id;
+    if (displayRefType && displayRefId) {
+      fetchReferenceDataFromDb(displayRefId, displayRefType);
+      return;
+    }
+
+    // STEP 2: Fallback to DB query (for legacy/unsynced attachments)
     const attachmentId = activeAttachment?.id || activeAttachment?.attachment_id;
     if (!attachmentId) return;
 
-    // Step 1: Fetch reference_id and reference_type from attachment table
     db.transaction((tx) =>
       tx.executeSql(
         "SELECT reference_id, reference_type FROM attachment WHERE id = ?",
         [attachmentId],
         (_, rs) => {
-          let reference_id, reference_type;
-
-          if (rs.rows.length > 0) {
-            const row = rs.rows.item(0);
-            reference_id = row.reference_id;
-            reference_type = row.reference_type;
-          } else if (activeAttachment?.reference_type && activeAttachment?.reference_id) {
-            // Attachment has a local UUID id not yet committed to SQLite (e.g. signature
-            // uploaded fire-and-forget). Use the reference fields on the object directly.
-            reference_id = activeAttachment.reference_id;
-            reference_type = activeAttachment.reference_type;
-          } else {
-            return;
-          }
-
-          const type = referenceTypeLabels[reference_type];
-          const id = MathTruncStringHandler(reference_id);
-
-          if (!type || !id) return;
-
-          const queries = {
-          "Work Order": {
-            sql: `SELECT w.*, c.name AS customer_name
-                  FROM work_order w
-                  LEFT JOIN customer c ON c.customer_id = w.customer_id
-                  WHERE w.work_order_id = ?`,
-            parse: (r) => ({
-              name: r.name,
-              obj: { ...r, customer_name: r.customer_name }
-            }),
-          },
-          "Work Order Step": {
-            sql: `SELECT s.attribute, w.*, c.name AS customer_name
-                  FROM work_order_workflow_step s
-                  LEFT JOIN work_order w ON w.work_order_id = s.work_order_id
-                  LEFT JOIN customer c ON c.customer_id = w.customer_id
-                  WHERE s.work_order_workflow_step_id = ?`,
-            parse: (r) => {
-              const attr = JSON.parse(r.attribute || "[]")[0] || {};
-              return {
-                name: attr.step_name || "Unknown Step",
-                obj: { ...attr, workOrder: { ...r, customer_name: r.customer_name } }
-              };
-            },
-          },
-          Equipment: {
-            sql: `SELECT e.*, c.name AS customer_name, w.*, wow.work_order_workflow_id
-                  FROM equipment e
-                  LEFT JOIN customer c ON c.customer_id = e.customer_id
-                  LEFT JOIN work_order_equipment we ON we.equipment_id = e.equipment_id
-                  LEFT JOIN work_order w ON w.work_order_id = we.work_order_id
-                  LEFT JOIN work_order_workflow wow ON wow.equipment_id = e.equipment_id
-                  WHERE e.equipment_id = ?
-                  ORDER BY we.created_date DESC
-                  LIMIT 1`,
-            parse: (r) => {
-              const workOrder = r.work_order_id ? {
-                work_order_id: r.work_order_id,
-                name: r.name,
-                status: r.status,
-                interface_number: r.interface_number,
-                customer_id: r.customer_id,
-                customer_name: r.customer_name,
-                work_order_date: r.work_order_date,
-                work_order_workflow_id: r.work_order_workflow_id,
-              } : null;
-
-              return {
-                name: r.equipment_type,
-                obj: { ...r, customer_name: r.customer_name, workOrder }
-              };
-            },
-          },
-          Customer: {
-            sql: `SELECT c.*, w.work_order_id, w.name AS wo_name, w.status AS wo_status,
-                        w.interface_number AS wo_interface_number, w.work_order_date,
-                        w.master_data
-                  FROM customer c
-                  LEFT JOIN work_order w ON w.customer_id = c.customer_id
-                  WHERE c.customer_id = ?
-                  ORDER BY w.created_date DESC
-                  LIMIT 1`,
-            parse: (r) => {
-              const workOrder = r.work_order_id ? {
-                work_order_id: r.work_order_id,
-                name: r.wo_name,
-                status: r.wo_status,
-                interface_number: r.wo_interface_number,
-                work_order_date: r.work_order_date,
-                master_data: r.master_data,
-              } : null;
-
-              return {
-                name: r.name,
-                obj: { ...r, workOrder }
-              };
-            },
-          },
-          'Work Flow Step': {
-            sql: `SELECT ws.step_name, ws.step_type, ws.workflow_id, wf.workflow_name
-                  FROM workflow_step ws
-                  LEFT JOIN work_Flows wf ON wf.workflow_id = ws.workflow_id
-                  WHERE ws.workflow_step_id = ?`,
-            parse: (r) => ({
-              name: r.step_name || 'Step Instruction',
-              obj: { ...r },
-            }),
-          },
-        };
-
-          const conf = queries[type];
-          if (!conf) return;
-
-          // Step 2: Fetch reference data and merge into state
-          tx.executeSql(
-            conf.sql,
-            [id],
-            (_, refRs) => {
-              if (!refRs.rows.length) return;
-              const parsed = conf.parse(refRs.rows.item(0));
-              const refId = type === 'Work Order Step' || type === 'Equipment'
-                ? (reference_id || parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number)
-                : (parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id);
-              setRefData({
-                referenceTypeName: parsed.name,
-                originalRefType: reference_type,
-                originalRefId: refId,
-                referenceTypeObj: { ...parsed?.obj, assignmentId: props?.route?.params?.assignId },
-              });
-            },
-            () => true
-          );
+          if (rs.rows.length === 0) return;
+          const row = rs.rows.item(0);
+          if (!row.reference_id || !row.reference_type) return;
+          fetchReferenceDataFromDb(row.reference_id, row.reference_type);
         },
         () => true
       )
     );
-  }, [activeAttachment]);
+  }, [activeAttachment, fetchReferenceDataFromDb]);
 
   useEffect(fetchReferenceData, [fetchReferenceData]);
 
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg, onPress = null) => {
     setToastMessage(msg);
+    setToastAction(() => onPress);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 4000);
   }, []);
@@ -499,7 +581,9 @@ export const WoListImageScreen = memo((props) => {
       if (Platform.OS === "android") {
         NativeModules.MediaScannerConnection?.scanFile(finalPath);
       }
-      showToast(`File saved to:\n${finalPath}`);
+      showToast(`File saved to:\n${finalPath}`, () => {
+        FileViewer.open(finalPath).catch(() => {});
+      });
     } catch (err) {
       showToast(err?.message || "Error saving file");
     }
@@ -635,7 +719,7 @@ export const WoListImageScreen = memo((props) => {
         )}
 
         {/* TOAST */}
-        <Toast visible={toastVisible} message={toastMessage} />
+        <Toast visible={toastVisible} message={toastMessage} onPress={toastAction} />
       </GestureHandlerRootView>
     </SafeAreaView>
   );

@@ -12,6 +12,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const useSocketInit = onUpdateEvent => {
+ 
   // ✅ Converted to custom hook
   const socketRef = useRef(null);
   const initializeSocket = useCallback(
@@ -96,7 +97,7 @@ export const useSocketInit = onUpdateEvent => {
             await processWorkflowUpdateBatch(data);
           } else if (tableName === 'division') {
             const storedDivisionId = Number(
-             useLoginDetailsStore.getState()?.[Strings.DIVISION_ID],
+             useLoginDetailsStore.getState()?.[Strings.COMPANYID],
             );
             const incomingDivisionId = Number(data[0]?.objects[0]?.division_id);
             if (storedDivisionId === incomingDivisionId) {

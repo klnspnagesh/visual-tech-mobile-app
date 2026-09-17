@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Modal,
@@ -34,7 +34,9 @@ import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/Automa
 import DynamicButton from '../../../../components/DynamicButton';
 import Strings from '../../../../utils/Strings';
 import { isTablet, moderateScale } from '../../../../utils/Responsive';
+import { HandleModeChange } from '../../../../utils/OrientationChange';
 
+const ROTATION_DEBOUNCE_MS = 400;
 
 const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
   const qrRef = useRef(null);
@@ -47,6 +49,21 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
   const modalWidth = isTablet()
     ? isLandscape ? width * 0.5 : width * 0.6
     : isLandscape ? width * 0.7 : width * 0.9;
+
+  const orientation = HandleModeChange();
+  const prevOrientationRef = useRef(orientation);
+  const [modalDisplayed, setModalDisplayed] = useState(true);
+
+  useEffect(() => {
+    if (prevOrientationRef.current === orientation) return;
+    prevOrientationRef.current = orientation;
+
+    if (!isVisible) return;
+
+    setModalDisplayed(false);
+    const timer = setTimeout(() => setModalDisplayed(true), ROTATION_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [orientation, isVisible]);
 
   const {fontSize, iconSize} = useFontSize();
   const downloadQRCode = async () => {
@@ -112,7 +129,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       animationType="fade"
       supportedOrientations={['portrait', 'landscape']}
       transparent={true}
-      visible={isVisible}
+      visible={isVisible && modalDisplayed}
       onRequestClose={closeModal}>
       <Pressable
         testID={wo_list_modal_test_ids.qr_generate_modal_backdrop}

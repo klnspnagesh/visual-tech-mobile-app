@@ -9,6 +9,7 @@ import {
   getRoundedDDHHMM,
 } from '../utils/constants';
 import {
+  deleteSupersededStepCompleteTransactions,
   hasAlphabets,
   insertTransactionFromObject,
   priorityValc,
@@ -112,6 +113,8 @@ export const UpdateWorkorderstep = async (inpObj, isAutomationTrigger = false) =
       transaction_data: JSON.stringify(UpdatedObject),
       priority: priorityValc(transactionType.TYPE_ADD),
     }
+
+    await deleteSupersededStepCompleteTransactions(UpdatedObject.workorder_step_id, inpObj?.uuid_id);
 
     if(!isConnected){
       await insertTransactionFromObject(transaction_object);

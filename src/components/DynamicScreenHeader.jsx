@@ -254,7 +254,7 @@ const handleSerialPartdata = (partNumber, item) => {
               <CartIcon width={iconSizeValue} height={iconSizeValue}/>
               
             </Pressable>
-            {canSaveCart && (
+            {canSaveCart && totalPartsCount > 0 && (
               <Pressable
                 testID={dynamic_screen_header_test_ids.save_button}
                 accessible={true}

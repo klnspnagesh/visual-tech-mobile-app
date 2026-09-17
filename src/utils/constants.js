@@ -353,7 +353,6 @@ export const LIBRARY = 'Library';
 export const MEDIA = 'Media';
 export const DYNAMIC_HEADER = 'DynamicHeader';
 export const NOTES = 'Notes';
-export const SUPPORT_CHATS = 'SUPPORT_CHATS';
 export const ADDEDITNOTE = 'AddEditNote';
 export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 export const ADDTECHNICIAN = 'AddTechnician';
@@ -490,6 +489,7 @@ export const ChatScreen_Values = {
 export const Job = 'Job #000234';
 export const Telephone_Link = 'tel:1234567890';
 export const FULL_UPLOAD_TIMEOUT_MS = 600_000;           // 10 min for single-PUT
+export const DELETE_REQUEST_TIMEOUT_MS = 30_000;          // small metadata-only request, unlike uploads
 export const Communications_Values = {
   neutralButton_label: 'Clear',
   neutralButton_textColor: 'green',
@@ -654,6 +654,8 @@ export const createworkorderUI_keys = {
   Reason_Placeholder: 'Please enter a Reason.',
   Work_Comment_Placeholder:'Please enter Work Comment',
   Bill_Comment_Placeholder:'Please enter Bill Comment',
+  Email: 'Email',
+  Email_Placeholder: 'Please enter Email.',
   Technician_Placeholder: 'Please select Technician.',
   Time_Placeholder: 'Please select Time.',
   Work_Order: 'Work Order',
@@ -667,13 +669,13 @@ export const equipmentHeader_values = {
 
 export const equipRequiredFields = [
   'equipment_type',
-  'location',
-  'manufacturer_code',
   'model_number',
   'serial_number',
-  'note',
+  'manufacturer_code',
+  'location',
   'warranty_date',
   'install_date',
+  'note',
   'active',
 ];
 
@@ -1175,6 +1177,7 @@ export const ORIGINALWOMASTERFIELDS = {
   CUSTOMERCITY:'city',
   CUSTOMERZIPCODE:'zip_code',
   CONTACT:'contact_id',
+  EMAIL:'email_id',
   //billcomment
 };
 
@@ -1484,3 +1487,5 @@ export const NOTE_EMPTY_CONTENT_WARNING =
   'A linked note entry is empty. Please add text inside the quotes "..." or remove the entry before saving.';
 
 export const FALLBACK_TYPE_OPTIONS = ["Wo Comment", "Work Comment", "Bill Comment"];
+
+export const passcodeKeyPad = [[1,2,3],[4,5,6],[7,8,9],[0]];

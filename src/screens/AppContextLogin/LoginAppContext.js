@@ -4,84 +4,17 @@ import reducer from './Reducer';
 const AppContext = createContext();
 
 export const initialState = {
-  hasPin: false,
-  logoutModalStatus: false,
-  resetPin: false,
-  usePasswordLogin: false,
-  iconStatus: false,
-  isPinVerified:false,
-  isFromPinManager:false,
   isInitialLogin: false,
-  userDetails:{},
   subscribedPackages:{},
 };
 
 const AppProvider = ({children}) => {
   const [state, dispatch] = useReducer(reducer, initialState);
 
-
-  const handleClearPassword = () => {
-    dispatch({type: 'CLEAR_PIN', hasPin: false});
-  };
-
-  const handleSetPassword = () => {
-    dispatch({type: 'SET_PIN', hasPin: true});
-  };
-
-  const handleOpenLogoutModal = () => {
-    dispatch({type: 'OPEN_LOGOUT_MODAL'});
-  };
-
-  const handleCloseLogoutModal = () => {
-    dispatch({type: 'CLOSE_LOGOUT_MODAL'});
-  };
-
-  const handleShowResetPin = () => {
-    dispatch({type: 'SHOW_RESET_PIN'});
-  };
-
-  const handleHideResetPin = () => {
-    dispatch({type: 'HIDE_RESET_PIN'});
-  };
-
-  const handleUsePasswordLogin = () => {
-    dispatch({type: 'USE_PASSWORD_LOGIN'});
-  };
-
-  const handleUsePasswordLoginHide = () => {
-    dispatch({type: 'USE_PASSWORD_LOGIN_HIDE'});
-  };
-
-  const handleIconStatusShow = () => {
-    dispatch({type: 'SHOW_ICON'});
-  };
-
-  const handleIconStatusHide = () => {
-    dispatch({type: 'HIDE_ICON'});
-  };
-
-  const handlePinVerification = (value) => {
-    dispatch({
-      type: "HANDLE_NAVIGATION_CONTAINER",
-      payload:value
-    })
-  }
   const handleSetInitialLogin = (value) => {
     dispatch({ type: 'SET_INITIAL_LOGIN', payload: value });
   };
-  const handleIsFromPinManager = (value) => {
-    dispatch({
-      type: "IS_FROM_PIN_MANAGER",
-      payload:value
-    })
-  };
 
-
-  const setUserDetails = (value) => {
-    dispatch({type: 'SET_USER_DETAILS',
-         payload:value
-    });
-  };
 
   const handleResetAppContext = () => {
     dispatch({
@@ -99,20 +32,7 @@ const AppProvider = ({children}) => {
     <AppContext.Provider
       value={{
         ...state,
-        handleClearPassword,
-        handleSetPassword,
-        handleOpenLogoutModal,
-        handleCloseLogoutModal,
-        handleShowResetPin,
-        handleHideResetPin,
-        handleUsePasswordLogin,
-        handleUsePasswordLoginHide,
-        handleIconStatusShow,
-        handleIconStatusHide,
-        handlePinVerification,
-        handleIsFromPinManager,
         handleSetInitialLogin,
-        setUserDetails,
         handleResetAppContext,
         handleSubscribedPackages
       }}>

@@ -72,3 +72,7 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Scratch/debug docs (AI-assisted troubleshooting write-ups) — not project docs
+*.md
+!README.md

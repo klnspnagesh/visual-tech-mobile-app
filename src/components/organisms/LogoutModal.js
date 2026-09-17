@@ -39,7 +39,7 @@ import CheckRingIcon from '../../assets/Images/CheckRing.svg';
 import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import {CommonActions, useNavigation} from '@react-navigation/native';
 import DynamicButton from '../DynamicButton';
-import { clearLicenseCache, removeAllLicenseKeys } from '../../screens/login/pinStore';
+import { useGlobalSessionStore } from '../../store/globalStore';
 import { clockInOut } from '../../services/StatusChangeService';
 import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 import { clearGlobalSearchState } from '../../store/GlobalSearchStore';
@@ -56,16 +56,7 @@ const LogoutModal = ({
 }) => {
   const naviga = useNavigation();
   const {fontSize, iconSize} = useFontSize();
-  const state = UseAppContext();
-  const {
-    handleCloseLogoutModal,
-    hasPin,
-    handleHideResetPin,
-    usePasswordLogin,
-    handleShowResetPin,
-    handleClearPassword,
-    handlePinVerification,
-  } = state;
+  const lockPasscode = useGlobalSessionStore((state)=> state.lockPasscode)
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
   const [clockOutLoading, setClockOutLoading] = useState(false);
@@ -83,7 +74,7 @@ const LogoutModal = ({
 //  await removeAllLicenseKeys();
 
     // clearLicenseCache();
-      handlePinVerification(false);
+      lockPasscode();
       naviga.dispatch(
         CommonActions.reset({
           index: 0,
@@ -91,32 +82,6 @@ const LogoutModal = ({
         }),
       );
 
-      handleCloseLogoutModal();
-      handleHideResetPin();
-      // if (hasPin && usePasswordLogin) {
-
-      //   // SubNavigation({
-      //   //   to: ENTERPASSCODE,
-      //   //   params: '',
-      //   //   navigation: navigation,
-      //   // });
-
-      // } else {
-      //   // db.transaction(tx => {
-      //   //   dropqueries.forEach(query => {
-      //   //     tx.executeSql(query, [], (_, _resultSet) => {});
-      //   //   });
-      //   // });
-
-      //   setTimeout(() => {
-      //     LogoutNavigation({
-      //       to: Strings.AUTHPAGE,
-      //       params: '',
-      //       navigation: navigation,
-      //     });
-      //     handleCloseLogoutModal();
-      //   }, 500);
-      // }
     } catch (error) {}
   };
 
@@ -126,7 +91,7 @@ const LogoutModal = ({
     try {
       await logoutFun(true);
       handleSettingsModal?.();
-      handleShowResetPin();
+      // handleShowResetPin();
     } finally {
       setClockOutLoading(false);
     }
@@ -140,10 +105,6 @@ const LogoutModal = ({
     }
   };
 
-  const closeModal = () => {
-    handlePswdModal();
-    handleCloseLogoutModal();
-  }
 
   const hadleLogout = async () => {
     await logoutFun(false);
@@ -155,7 +116,7 @@ const LogoutModal = ({
     if(isclockedIn){
       hadleLogout();
     } else {
-      closeModal();
+     handlePswdModal()
     }
   }
 
@@ -190,7 +151,7 @@ const LogoutModal = ({
                     text={Strings.LOGOUT}
                   />
                   <Pressable
-                    onPress={closeModal}
+                    onPress={handlePswdModal}
                     disabled={clockOutLoading}
                     hitSlop={styles.closeHitSlop}
                     style={styles.closeButton}>

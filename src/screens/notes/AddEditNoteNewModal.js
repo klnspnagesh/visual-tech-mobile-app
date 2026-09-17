@@ -85,7 +85,7 @@ const AddEditNoteNewModal = React.memo(({
   isAddWorkflowNotes
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const {userDetails} = UseAppContext();
+  const userDetails = useLoginDetailsStore.getState()?.userDetails
   const [noteLoading, setNoteLoading] = useState(false);
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');

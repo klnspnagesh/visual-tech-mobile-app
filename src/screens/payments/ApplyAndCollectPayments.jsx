@@ -5,7 +5,6 @@ import {
   ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../utils/Values';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
 import CreditCardIcon from '../../assets/Images/Creditcard.svg';
@@ -19,6 +18,7 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
 import PaymentProcessModal from './PaymentModals/PaymentProcessModal';
 import { payments_test_ids } from '../../utils/AutomationTestId';
+import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 
 const ApplyAndCollectPayments = ({ navigation, route }) => {
   const woObject = route?.params?.woObject;
@@ -115,26 +115,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         style={{}}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
         showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps="handled">
-        {/* Customer / credit summary */}
-        {/* <View style={styles.customerSection}>
-          <View style={styles.creditRow}>
-            <View>
-              <Text style={styles.creditLabel}>Available Credit:</Text>
-              <Text style={styles.creditValue}>$ 1500.30</Text>
-            </View>
-            <View style={styles.alignRight}>
-              <Text style={styles.creditLabel}>Balance Due:</Text>
-              <Text style={styles.creditValue}>$ 1300.50</Text>
-            </View>
-          </View>
-        </View> */}
 
         {/* Invoices */}
         <View style={styles.invoicesSection}>
-          {/* <Pressable style={styles.invoicesHeader}>
-            <Text style={styles.invoicesTitle}>Invoices (2)</Text>
-          </Pressable> */}
-
           <InvoiceCardData
             interfacenumber={interfacenumber}
             sono={sono}
@@ -175,7 +158,6 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           saleOrderTotal={computedSaleOrderTotal}
           taxAmt={taxAmt}
           totalDeposits={computedTotalDeposits}
-          currentAmount={currentAmount}
         />
         <DynamicButton
           testID={payments_test_ids.go_to_payment_button}
@@ -211,6 +193,8 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           navigation.pop(1);
         }}
       />
+
+      <KeyboardDoneOverlay/>
     </View>
   );
 };
@@ -222,42 +206,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  customerSection: {
-    paddingHorizontal: 14,
-    paddingTop: 10,
-  },
-  creditRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  creditLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALLSEMI,
-    color: Colors.gray6,
-  },
-  creditValue: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALLSEMI,
-    color: Colors.black3,
-    marginTop: 2,
-  },
-  alignRight: {
-    alignItems: 'flex-end',
-  },
   invoicesSection: {
     paddingHorizontal: 14,
-    // paddingTop: 8,
-  },
-  invoicesHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-  },
-  invoicesTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 16,
-    color: Colors.black3,
   },
   footer: {
     borderTopWidth: 1,

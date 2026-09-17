@@ -92,7 +92,6 @@ import DeviceInfo from 'react-native-device-info';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
 import Environment from '../../config/Environment';
-import { useWorkflowContext } from './WorkflowContext';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
@@ -104,7 +103,7 @@ import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { processStepInstructionAttachments } from '../../services/AttachmentServices';
+// Attachments are now synced after login - no need for individual sync calls
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import EquipmentSelectionModal from '../equipment/modals/EquipmentSelectionModal';
 import { addEquipmentForNewWorkorderWorkflows, updateEquipmentForExistedWorkorderWorkflows } from '../../services/EquipmentServices';
@@ -193,7 +192,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const isAnyInputFocused = useRef(false);
   const dragOccurredRef = useRef(false);
   const isConnected = useIsConnected();
-  const {handleScrollVerticalPostion} = useWorkflowContext();
   
 
   NetInfo.fetch().then(state => {
@@ -432,7 +430,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       handleHeaderData,
       'WORKFLOW_SCROLL_POSITIONS',
     );
-    handleScrollVerticalPostion(position);
   };
 
   const PostWorkFlows = async (overrideSelectedWorkflows = null) => {
@@ -587,9 +584,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                       }
                     }
                   }
-                  if (newStepIds.length > 0) {
-                    await processStepInstructionAttachments(newStepIds);
-                  }
+                  // Attachments already synced after login - no need for additional sync
                 } catch {}
                 resolve({ newWorkflowIds, hasErrors, response });
               } else {

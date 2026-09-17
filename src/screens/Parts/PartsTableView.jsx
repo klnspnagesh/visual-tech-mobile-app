@@ -15,7 +15,7 @@ import CartItemCounter from '../../components/CartItemCounter';
 import { FontsFamily } from '../../utils/Values';
 import { partsCostMethod } from '../../utils/constants';
 import Colors from '../../utils/Colors';
-import { getRolePermission } from '../../utils/rolePermissions';
+import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 
 const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
@@ -80,7 +80,9 @@ const PartsTableView = ({
   isWoCompleted,
 }) => {
   const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
-  const canViewPartsDetails = getRolePermission('parts.details.view');
+  // Reactive - this view is memoized, so a getState() read would hold the
+  // pre-fetch value for the life of the mount. See PartsCatalogCard.
+  const canViewPartsDetails = useRolePermission('parts.details.view');
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
   // scrollAreaWidth = container inner width minus the sticky cart column
