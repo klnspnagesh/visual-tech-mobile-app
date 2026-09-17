@@ -548,11 +548,17 @@ const Login = ({ navigation }) => {
                 text={Strings.TRAINING}
               />
               <CustomCheckbox
+                testID={login_test_ids.training_checkbox}
+                 accessible={true}
+                 accessibilityLabel={login_test_ids.training_checkbox}
                 value={traningCheck === 1}
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
             </Pressable>
              <Pressable
+            testID={login_test_ids.forgot_password_link}
+            accessible={true}
+            accessibilityLabel={login_test_ids.forgot_password_link}
             disabled={isLoading}
             onPress={handleForgotPassword}>
             <Text style={s.fogotpasTxt}>
@@ -563,6 +569,9 @@ const Login = ({ navigation }) => {
             <View style={LoginStyles.signinbutton}>
               {!signInLoad ? (
                 <CustomButton
+                  testID={login_test_ids.sign_in_button}
+                  accessible={true}
+                  accessibilityLabel={login_test_ids.sign_in_button}
                   btnStyle={LoginStyles.customButton}
                   text={Strings.SIGNIN}
                   textStyle={s.buttonText}

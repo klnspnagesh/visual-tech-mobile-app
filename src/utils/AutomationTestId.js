@@ -378,8 +378,33 @@ export const workflows_test_ids = {
  
 export const login_test_ids = {
   user_name_input: 'login_user_name_input',
-  password_input: 'login_password_input', 
+  password_input: 'login_password_input',
   nine_pack_logo: 'login_nine_pack_logo',
+  training_checkbox: 'login_training_checkbox',
+  forgot_password_link: 'login_forgot_password_link',
+  sign_in_button: 'login_sign_in_button',
+};
+
+export const passcode_test_ids = {
+  keypad_digit: (num) => `passcode_keypad_digit_${num}`,
+  back_button: 'passcode_back_button',
+  delete_button: 'passcode_delete_button',
+  login_via_password_link: 'passcode_login_via_password_link',
+};
+
+export const reset_password_test_ids = {
+  old_password_input: 'reset_password_old_password_input',
+  new_password_input: 'reset_password_new_password_input',
+  confirm_password_input: 'reset_password_confirm_password_input',
+  submit_button: 'reset_password_submit_button',
+  reset_button: 'reset_password_reset_button',
+  cancel_button: 'reset_password_cancel_button',
+};
+
+export const forgot_password_test_ids = {
+  username_email_input: 'forgot_password_username_email_input',
+  send_button: 'forgot_password_send_button',
+  cancel_button: 'forgot_password_cancel_button',
 };
  
 export const notes_test_ids = {
