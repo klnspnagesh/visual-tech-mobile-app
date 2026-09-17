@@ -83,9 +83,7 @@ async function loadLogoImage(pdfDoc) {
       }
     }
 
-    // In a Metro/debug build, resolveAssetSource already returns an http(s)
-    // URL to the dev server — prefixing "file://" onto that makes a malformed
-    // URL that fails silently. Only local paths need the file:// scheme added.
+    // In debug builds this is already an http(s) URL to the Metro server.
     const isRemote = /^https?:\/\//i.test(logoPath);
     const res = await fetch(isRemote ? logoPath : `file://${logoPath}`);
     if (res.ok) {

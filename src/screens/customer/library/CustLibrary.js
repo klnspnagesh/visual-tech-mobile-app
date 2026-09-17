@@ -16,10 +16,10 @@ import { getAttachmentDetailsByFilenameForCustomer, getAttachmentsByReferenceIdA
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { isPdf, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isEmailFile, isPdf, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
-import { filterAttachmentsByType, normalizeId } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getEmailPreviewErrorMessage, normalizeId, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
 import DocFilled from '../../../assets/Images/docImg.png';
@@ -395,6 +395,10 @@ const CustLibrary = ({ route, navigation }) => {
   const NavigateToImage = useCallback((attachment) => {
     if (isPdf(attachment.file_type)) {
       showPdfFun(attachment);
+      return;
+    }
+    if (isEmailFile(attachment.file_type, attachment?.attachment_name ?? attachment?.file_name ?? attachment?.filename)) {
+      openEmailPreview(navigation, attachment, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
       return;
     }
     if (isViewableDocument(attachment.file_type)) {

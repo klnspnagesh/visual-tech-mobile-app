@@ -34,6 +34,7 @@ import { PDFCOMVIEW, referenceTypeLabels, Varaitions } from "../../../../utils/c
 import {
   getFileCategory,
   isAudio,
+  isEmailFile,
   isImage,
   isPdf,
   isVideo,
@@ -50,7 +51,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
-import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtils";
+import { fileTypeMapping, getEmailPreviewErrorMessage, openEmailPreview } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
@@ -604,6 +605,12 @@ export const WoListImageScreen = memo((props) => {
   }, [navigation]);
 
   const openFiles = useCallback((item) => {
+    // .eml/.msg have no native viewer, and the system browser only downloads
+    // raw email content instead of rendering it — preview these in-app instead.
+    if (isEmailFile(item?.file_type, item?.attachment_name ?? item?.file_name ?? item?.filename)) {
+      openEmailPreview(navigation, item, (reason) => showToast(getEmailPreviewErrorMessage(reason)));
+      return;
+    }
     // file_type comes back empty/unrecognized for extensions Android has no mime
     // mapping for (e.g. .bat) — FileViewer.open() then hands off to a generic intent
     // (often the browser) that "succeeds" without actually showing anything, so we
@@ -618,7 +625,7 @@ export const WoListImageScreen = memo((props) => {
     } catch (err) {
       showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
     }
-  }, [showToast]);
+  }, [showToast, navigation]);
 
   const shouldPagerScroll = !isRotating;
 

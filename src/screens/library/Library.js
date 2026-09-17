@@ -27,6 +27,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import {
   isAudio,
+  isEmailFile,
   isImage,
   isPdf,
   isVideo,
@@ -35,7 +36,7 @@ import {
 import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { filterAttachmentsByType, mergeAttachmentsById, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getEmailPreviewErrorMessage, mergeAttachmentsById, openEmailPreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -276,6 +277,8 @@ const Library = ({ route, navigation }) => {
   const NavigateToImage = useCallback((it, index) => {
     if (isPdf(it.file_type)) {
       showPdfFun(it);
+    } else if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
     } else if (isViewableDocument(it?.file_type)) {
       FileViewer.open(it?.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
     } else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {

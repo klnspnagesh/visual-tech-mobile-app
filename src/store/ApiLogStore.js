@@ -1,43 +1,72 @@
 import { create } from 'zustand';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
-export const useApiLogStore = create((set, get) => ({
+let logsBuffer = [];
+let flushTimer = null;
+
+const scheduleFlush = () => {
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = null;
+    useApiLogStore.setState({ logs: [...logsBuffer] });
+  }, 150);
+};
+
+const cancelScheduledFlush = () => {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+};
+
+// Always up to date, unlike the throttled `logs` state.
+export const getCurrentLogs = () => logsBuffer;
+
+export const useApiLogStore = create((set) => ({
   logs: [],
   isCapturing: false,
-  startCapture: () => set({ logs: [], isCapturing: true }),
-  stopCapture: () => set({ isCapturing: false }),
-  // Logged the instant a request goes out, as PENDING, rather than only on
-  // completion — a call that hangs forever (the exact case that leaves the
-  // login screen stuck) then stays visible as PENDING instead of vanishing.
+  startCapture: () => {
+    cancelScheduledFlush();
+    logsBuffer = [];
+    set({ logs: [], isCapturing: true });
+  },
+  stopCapture: () => {
+    cancelScheduledFlush();
+    set({ logs: [...logsBuffer], isCapturing: false });
+  },
   startLog: (entry) => {
-    if (!get().isCapturing) return null;
-    const id = get().logs.length + 1;
-    set(state => ({
-      logs: [...state.logs, { id, status: 'PENDING', startedAt: Date.now(), ...entry }],
-    }));
+    if (!useApiLogStore.getState().isCapturing) return null;
+    const id = logsBuffer.length + 1;
+    logsBuffer.push({ id, status: 'PENDING', startedAt: Date.now(), ...entry });
+    scheduleFlush();
     return id;
   },
   finishLog: (id, patch) => {
     if (id == null) return;
-    set(state => ({
-      logs: state.logs.map(log =>
-        log.id === id ? { ...log, finishedAt: Date.now(), ...patch } : log,
-      ),
-    }));
+    const index = id - 1;
+    if (!logsBuffer[index]) return;
+    logsBuffer[index] = { ...logsBuffer[index], ...patch, finishedAt: Date.now() };
+    scheduleFlush();
   },
 }));
 
-// Strips scheme + host so long Azure URLs read as short API paths, e.g.
-// "https://vtapi-dev.azurewebsites.net/workorder/getUserData" -> "/workorder/getUserData".
+export const withStep = async (label, fn) => {
+  const id = useApiLogStore.getState().startLog({ method: 'STEP', endpoint: label });
+  try {
+    const result = await fn();
+    useApiLogStore.getState().finishLog(id, { status: 'OK' });
+    return result;
+  } catch (err) {
+    useApiLogStore.getState().finishLog(id, { status: 'ERR' });
+    throw err;
+  }
+};
+
 const toEndpoint = (url) => {
   if (typeof url !== 'string') return String(url ?? '');
   return url.replace(/^https?:\/\/[^/]+/i, '') || url;
 };
 
-// Patches the two HTTP clients used across the app (global fetch and
-// ReactNativeBlobUtil.fetch) once, at module load, so every request is
-// captured with no per-call-site wiring. Capture is gated by isCapturing so
-// this has no effect outside the window a screen explicitly opts into.
 let patched = false;
 export const initApiLogger = () => {
   if (patched) return;
@@ -65,8 +94,6 @@ export const initApiLogger = () => {
       endpoint: toEndpoint(url),
     });
     const task = originalBlobFetch(method, url, ...rest);
-    // Attached as a side observer only — the original task is returned
-    // untouched so callers keep using its upload/download progress helpers.
     task.then(
       response => {
         useApiLogStore.getState().finishLog(logId, { status: response?.respInfo?.status ?? 'N/A' });

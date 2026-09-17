@@ -70,13 +70,13 @@ import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlD
 import { isTablet } from 'react-native-device-info';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
-import { getFileCategory, isAudio, isImage, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { getEmailPreviewErrorMessage, openEmailPreview, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
@@ -593,10 +593,14 @@ const EquipmentCard = ({
     });
   };
   const NavigateToImage = (it, index) => {
-    if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
+    // Must come before the application/ check — .msg's mime type matches that too.
+    if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    } else if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
       AttachmentCloseModal()
-    }  else if (isViewableDocument(it?.file_type)) {
+    }
+    else if (isViewableDocument(it?.file_type)) {
           FileViewer.open(it?.local_file_path || it?.original_file_path)
             .then(() => { })
             .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));

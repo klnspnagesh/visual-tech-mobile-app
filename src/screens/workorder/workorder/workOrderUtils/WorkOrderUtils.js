@@ -1,6 +1,6 @@
 import {Buffer} from 'buffer';
 import {Platform} from 'react-native';
-import { AUDIO_TYPES, DOCUMENT_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
+import { AUDIO_TYPES, DOCUMENT_TYPES, EMAIL_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
@@ -79,6 +79,16 @@ export const isImage = (ft) =>
 
   export const isXml = (ft) =>
   !!ft && XML_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
+
+  // .eml/.msg have no native viewer on either platform — these route to the
+  // system browser (Chrome/Safari) instead of FileViewer, so this is checked
+  // separately rather than folded into isViewableDocument.
+  // file_type isn't reliable for .msg, so also fall back to the extension.
+  export const isEmailFile = (ft, fileName) => {
+    if (ft && EMAIL_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()))) return true;
+    const name = fileName?.toLowerCase() || '';
+    return name.endsWith('.eml') || name.endsWith('.msg');
+  };
 
 // Single source of truth for "can FileViewer open this" (doc/text/xml) — used
 // before every FileViewer.open() call site so a supported type never has to be

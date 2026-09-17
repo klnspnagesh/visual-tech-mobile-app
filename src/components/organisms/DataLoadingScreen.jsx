@@ -1,5 +1,5 @@
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import React, { useEffect, useRef, useState, memo } from 'react'
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
+import React, { useCallback, useEffect, useRef, useState, memo } from 'react'
 import RNShare from 'react-native-share'
 import Icon from 'react-native-vector-icons/Ionicons'
 import Loginstyles from '../../screens/login/LoginStyles'
@@ -7,7 +7,7 @@ import Colors from '../../utils/Colors'
 import Strings from '../../utils/Strings'
 import { loadingMessages } from '../../utils/constants'
 import { FontsFamily } from '../../utils/Values'
-import { useApiLogStore } from '../../store/ApiLogStore'
+import { getCurrentLogs, useApiLogStore } from '../../store/ApiLogStore'
 import { generateApiLogsPdf } from './generateApiLogsPdf'
 
 const VIEW_MODES = { LIST: 'list', TABLE: 'table' };
@@ -27,34 +27,33 @@ const RadioOption = ({ label, selected, onPress }) => (
     </Pressable>
 );
 
-const LogListView = ({ logs }) => (
-    <>
-        {logs.map(log => (
-            <View key={log.id} style={styles.listCard}>
-                <Text style={styles.listCardTitle}>{log.id} / {log.method}</Text>
-                <Text style={styles.listCardLine}>Request Url : {log.endpoint}</Text>
-                <Text style={styles.listCardLine}>Status : <Text style={statusStyle(log.status)}>{log.status}</Text></Text>
-            </View>
-        ))}
-    </>
-);
+const ListRow = memo(({ log }) => (
+    <View style={styles.listCard}>
+        <Text style={styles.listCardTitle}>{log.id} / {log.method}</Text>
+        <Text style={styles.listCardLine}>
+            {log.method === 'STEP' ? 'Step' : 'Request Url'} : {log.endpoint}
+        </Text>
+        <Text style={styles.listCardLine}>Status : <Text style={statusStyle(log.status)}>{log.status}</Text></Text>
+    </View>
+));
 
-const LogTableView = ({ logs }) => (
-    <View style={styles.table}>
-        <View style={styles.tableHeaderRow}>
-            <Text style={[styles.tableHeaderCell, styles.colId]}>ID:</Text>
-            <Text style={[styles.tableHeaderCell, styles.colStatus]}>Status:</Text>
-            <Text style={[styles.tableHeaderCell, styles.colEndpoint]}>Endpoint:</Text>
-        </View>
-        {logs.map(log => (
-            <View key={log.id} style={styles.tableRow}>
-                <Text style={[styles.tableCell, styles.colId, styles.tableCellLink]}>{log.id}</Text>
-                <Text style={[styles.tableCell, styles.colStatus, statusStyle(log.status)]}>{log.status}</Text>
-                <Text style={[styles.tableCell, styles.colEndpoint]} numberOfLines={1}>{log.endpoint}</Text>
-            </View>
-        ))}
+const TableRow = memo(({ log }) => (
+    <View style={styles.tableRow}>
+        <Text style={[styles.tableCell, styles.colId, styles.tableCellLink]}>{log.id}</Text>
+        <Text style={[styles.tableCell, styles.colStatus, statusStyle(log.status)]}>{log.status}</Text>
+        <Text style={[styles.tableCell, styles.colEndpoint]} numberOfLines={1}>{log.endpoint}</Text>
+    </View>
+));
+
+const TableHeader = () => (
+    <View style={styles.tableHeaderRow}>
+        <Text style={[styles.tableHeaderCell, styles.colId]}>ID:</Text>
+        <Text style={[styles.tableHeaderCell, styles.colStatus]}>Status:</Text>
+        <Text style={[styles.tableHeaderCell, styles.colEndpoint]}>Endpoint:</Text>
     </View>
 );
+
+const keyExtractor = (log) => String(log.id);
 
 const DataLoadingScreen = ({ isLoading }) => {
 
@@ -62,7 +61,7 @@ const DataLoadingScreen = ({ isLoading }) => {
     const [showLogs, setShowLogs] = useState(true);
     const [viewMode, setViewMode] = useState(VIEW_MODES.LIST);
     const logs = useApiLogStore(state => state.logs);
-    const logsScrollRef = useRef(null);
+    const logsListRef = useRef(null);
     const [isExportingLogs, setIsExportingLogs] = useState(false);
 
     useEffect(() => {
@@ -73,11 +72,15 @@ const DataLoadingScreen = ({ isLoading }) => {
         return () => clearInterval(interval); // clean up on unmount or when isLoading changes
     }, [isLoading]);
 
+    const renderItem = useCallback(({ item }) => (
+        viewMode === VIEW_MODES.LIST ? <ListRow log={item} /> : <TableRow log={item} />
+    ), [viewMode]);
+
     const handleDownloadLogs = async () => {
         if (isExportingLogs) return;
         setIsExportingLogs(true);
         try {
-            const filePath = await generateApiLogsPdf(logs);
+            const filePath = await generateApiLogsPdf(getCurrentLogs());
             await RNShare.open({
                 url: `file://${filePath}`,
                 type: 'application/pdf',
@@ -139,16 +142,17 @@ const DataLoadingScreen = ({ isLoading }) => {
                                 />
                             </View>
 
-                            <ScrollView
-                                ref={logsScrollRef}
-                                style={styles.logsScroll}
+                            <FlatList
+                                ref={logsListRef}
+                                style={[styles.logsScroll, viewMode === VIEW_MODES.TABLE && styles.table]}
+                                data={logs}
+                                keyExtractor={keyExtractor}
+                                renderItem={renderItem}
+                                extraData={viewMode}
                                 showsVerticalScrollIndicator={false}
-                                onContentSizeChange={() => logsScrollRef.current?.scrollToEnd({ animated: true })}
-                            >
-                                {viewMode === VIEW_MODES.LIST
-                                    ? <LogListView logs={logs} />
-                                    : <LogTableView logs={logs} />}
-                            </ScrollView>
+                                ListHeaderComponent={viewMode === VIEW_MODES.TABLE ? TableHeader : null}
+                                onContentSizeChange={() => logsListRef.current?.scrollToEnd({ animated: false })}
+                            />
                         </>
                     )}
                 </View>
