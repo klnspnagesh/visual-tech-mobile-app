@@ -87,7 +87,7 @@ const WorkFlowAttachments = ({
      ✅ DYNAMIC WIDTH LOGIC — measured from actual container
      ===================================================== */
   const ICON_SIZE = increaseIconSize(IconSizes.SIZE44, iconSize);
-  const ITEM_MARGIN = 4;
+  const ITEM_MARGIN = 8;
   const baseItemWidth = ICON_SIZE + ITEM_MARGIN;
 
   let imagesPerRow = containerWidth > 0
@@ -425,7 +425,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'nowrap',
     alignItems: 'center',
-    marginBottom: 3,
+    columnGap: 8,
+    marginBottom: 8,
   },
 
   /* EXPANDED ROWS — WRAP */
@@ -433,13 +434,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    marginBottom: 3,
+    columnGap: 8,
+    marginBottom: 8,
   },
 
   imgStyle: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE44, iconSize),
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
-    margin: 2,
     borderRadius: 3,
   }),
   // White/near-white images are invisible against the white background

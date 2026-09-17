@@ -30,7 +30,7 @@ import { fetchRolePermissionsAsync, getModifiedWoByDate, loginAsync } from '../.
 import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
-import { reusable_component_test_ids } from '../../utils/AutomationTestId';
+import { reusable_component_test_ids, passcode_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import {  getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
@@ -292,7 +292,11 @@ const EnterPassCode = ({ navigation }) => {
           <View style={styles.passcodeContainer}>
             <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
             <Text style={styles.PinCodeTextSubTitle(fontSize)}>{suberrText}</Text>
-            <Pressable onPress={loginViaPasscode}>
+            <Pressable
+              testID={passcode_test_ids.login_via_password_link}
+              accessible={true}
+              accessibilityLabel={passcode_test_ids.login_via_password_link}
+              onPress={loginViaPasscode}>
               <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>Login via password</Text>
             </Pressable>
           </View>
@@ -322,6 +326,7 @@ const EnterPassCode = ({ navigation }) => {
 
              <PasscodeKeypad
              onDigitPress={onDigitPress}
+             getTestID={passcode_test_ids.keypad_digit}
              />
             </View>
 
@@ -342,13 +347,21 @@ const EnterPassCode = ({ navigation }) => {
                     <Text>Use Password Login</Text>
                   </Pressable>
                 ) : (
-                  <Pressable onPress={verifyPasscode} zIndex={1}>
+                  <Pressable
+                    testID={passcode_test_ids.back_button}
+                    accessible={true}
+                    accessibilityLabel={passcode_test_ids.back_button}
+                    onPress={verifyPasscode} zIndex={1}>
                     <Text>Back</Text>
                   </Pressable>
                 )}
               </View>
               <View>
-                <Pressable onPress={handleDelete}>
+                <Pressable
+                  testID={passcode_test_ids.delete_button}
+                  accessible={true}
+                  accessibilityLabel={passcode_test_ids.delete_button}
+                  onPress={handleDelete}>
                   <Text>Delete</Text>
                 </Pressable>
               </View>
