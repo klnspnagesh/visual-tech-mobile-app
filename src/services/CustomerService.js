@@ -639,7 +639,7 @@ try {
 
     const resJson = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
-        Environment.ninePackUrl + '/customer/add/uuid',
+        Environment.middleWareUrl + '/CommonIntegrations/Customer',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
