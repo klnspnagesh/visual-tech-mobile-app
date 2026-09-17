@@ -38,6 +38,7 @@ import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContai
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
+import AttachmentDownloadBadge from '../../../components/molecules/AttachmentDownloadBadge';
 
 const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -266,7 +267,14 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
                 home_reference_type: row.home_reference_type,
                 home_reference_id: row.home_reference_id,
                 technician_id: row.technician_id,
-                file_path: row.thumbnail_url || row.path_url, // Show thumbnail first
+                // Videos must keep a playable path here: `file_path` is the
+                // second source candidate VideoComponent reads, and a thumbnail
+                // JPEG in this slot is what made playback fail from this screen.
+                // Non-video thumbnails are unaffected — resolveImageSource reads
+                // thumbnail_url, not file_path.
+                file_path: isVideo(row.file_type)
+                  ? row.path_url
+                  : row.thumbnail_url || row.path_url, // Show thumbnail first
                 path_url: row.path_url, // For SAS fetch in gallery (online)
                 original_file_path: row.original_path_url, // Cached/downloaded file path (offline)
                 thumbnail_url: row.thumbnail_url,
@@ -593,6 +601,13 @@ const baseIconWidth = round(
   increaseIconSize(IconSizes.SIZE48, iconSize)
 );
 
+// excelandText (the actual <Image>) renders at SIZE44 while the surrounding
+// Pressable is sized to SIZE48 — the shadow must hug the image's own bounds,
+// not the larger touch-target box, or it reads as oversized/offset.
+const imageIconWidth = round(
+  increaseIconSize(IconSizes.SIZE44, iconSize)
+);
+
 const totalAttachments = wolistImages?.data?.length || 0;
 
 const MIN_GAP = 6;
@@ -663,17 +678,26 @@ const numRows = Math.ceil(
         onLongPress={() => HandleAttachmentDeleteModal(it, true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth, marginRight: index === rowItems.length - 1 ? 0 : dynamicGap }}>
-        <AttachmentImage
-          source={imageSource}
-          style={styles.excelandText(iconSize)}
-          resizeMode={isSignature ? 'contain' : 'cover'}
-          fadeDuration={0}
-        />
+        <View
+          style={[
+            { width: imageIconWidth, height: imageIconWidth },
+            fileType === PICK_MEDIA.IMAGE && styles.imageShadow,
+          ]}>
+          <AttachmentImage
+            source={imageSource}
+            style={styles.excelandText(iconSize)}
+            resizeMode={isSignature ? 'contain' : 'cover'}
+            fadeDuration={0}
+          />
+        </View>
         {it?._loading && (
           <View style={styles.loadingOverlay}>
             <ActivityIndicator size="small" color="#ffffff" />
           </View>
         )}
+        {/* Shows the background download that makes this attachment available
+            offline. Renders nothing unless a download for it is in flight. */}
+        <AttachmentDownloadBadge attachmentId={it?.id ?? it?.attachment_id} />
       </Pressable>
     );
   };
@@ -793,6 +817,18 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     borderRadius: 2,
   }),
+  // White/near-white images are invisible against the card's white background
+  // without a shadow — it must sit on the wrapper (not the Image) since the
+  // Image's borderRadius would clip it.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
   pdfwordIcon: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE48, iconSize),
     width: increaseIconSize(IconSizes.SIZE48, iconSize),

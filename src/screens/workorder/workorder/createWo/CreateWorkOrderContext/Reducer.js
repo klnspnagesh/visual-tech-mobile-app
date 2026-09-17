@@ -1,16 +1,5 @@
 const Reducer = (state, action) => {
   switch (action.type) {
-    case 'API_DATA':
-      return {
-        ...state,
-        data: action.payload,
-      };
-
-    case 'CONTACT_STATUS_CHANGE':
-      return {
-        ...state,
-        contactListModalStatus: action.payload,
-      };
 
     case 'TIMEPICKER_STATUS_CHANGE':
       return {

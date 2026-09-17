@@ -1,5 +1,13 @@
 import React, {useEffect, useState} from 'react';
-import {View, Text, ScrollView, StyleSheet, Pressable, Image} from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Pressable,
+  Image,
+  useWindowDimensions,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
   increaseIconSize,
@@ -11,7 +19,7 @@ import {
 import Colors from '../../utils/Colors';
 import {scale, isTablet} from '../../utils/Responsive';
 import Strings from '../../utils/Strings';
-import {notesTagsTypes} from '../../utils/constants';
+import {notesTagsTypes, PICK_MEDIA} from '../../utils/constants';
 import {Uuid} from '../../services/Uuid';
 import {getEquiptagDetails} from '../../sqlDatabase/LocalDbComponents/DbTags';
 import {findByEquipmentRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
@@ -32,16 +40,18 @@ import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import {equipment_test_ids} from '../../utils/AutomationTestId';
 
-const TYPE_WIDTH = isTablet() ? 220 : scale(150);
+const TYPE_WIDTH_PORTRAIT = scale(150);
+const TYPE_WIDTH_LANDSCAPE = scale(220);
+const TYPE_WIDTH_TABLET = 260;
 const MODEL_WIDTH = isTablet() ? 130 : scale(95);
-const SERIAL_WIDTH = isTablet() ? 130 : scale(95);
+const SERIAL_WIDTH = isTablet() ? 170 : scale(130);
 const TAGS_WIDTH = isTablet() ? 240 : scale(170);
 const ACTIONS_WIDTH = isTablet() ? 100 : scale(80);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 36 : 32;
 const CELL_GAP = 20;
-const TABLE_WIDTH =
-  TYPE_WIDTH +
+const getTableWidth = typeWidth =>
+  typeWidth +
   MODEL_WIDTH +
   SERIAL_WIDTH +
   TAGS_WIDTH +
@@ -113,7 +123,17 @@ const EquipmentTableView = ({
   const contentScrollRef = React.useRef(null);
   const iconSizeValue = increaseIconSize(24, iconSize);
   const [viewportWidth, setViewportWidth] = useState(0);
-  const contentWidth = Math.max(TABLE_WIDTH, viewportWidth);
+  const {width: windowWidth, height: windowHeight} = useWindowDimensions();
+  const isLandscape = windowWidth > windowHeight;
+  const typeWidth = isTablet()
+    ? TYPE_WIDTH_TABLET
+    : isLandscape
+    ? TYPE_WIDTH_LANDSCAPE
+    : TYPE_WIDTH_PORTRAIT;
+  const tableWidth = getTableWidth(typeWidth);
+  const tagsWidth =
+    viewportWidth > tableWidth ? TAGS_WIDTH + (viewportWidth - tableWidth) : TAGS_WIDTH;
+  const contentWidth = tableWidth - TAGS_WIDTH + tagsWidth;
 
   const [tagsByEquip, setTagsByEquip] = useState({});
   const [attachmentsByEquip, setAttachmentsByEquip] = useState({});
@@ -208,7 +228,7 @@ const EquipmentTableView = ({
           scrollEnabled={false}
           showsHorizontalScrollIndicator={false}>
           <View style={[styles.headerRowInner, {width: contentWidth, height: HEADER_HEIGHT}]}>
-            <Text style={[styles.headerCell, {width: TYPE_WIDTH}]}>Type</Text>
+            <Text style={[styles.headerCell, {width: typeWidth}]}>Type</Text>
             <Text style={[styles.headerCell, styles.cellSpaced, {width: MODEL_WIDTH}]}>
               Model
             </Text>
@@ -219,7 +239,7 @@ const EquipmentTableView = ({
               style={[styles.headerCell, styles.centerText, styles.cellSpaced, {width: ACTIONS_WIDTH}]}>
               Info
             </Text>
-            <Text style={[styles.headerCell, styles.cellSpaced, {width: TAGS_WIDTH}]}>
+            <Text style={[styles.headerCell, styles.cellSpaced, {width: tagsWidth}]}>
               Tags
             </Text>
           </View>
@@ -254,7 +274,7 @@ const EquipmentTableView = ({
                     onPress={() => onPress(item)}
                     style={[styles.row, isLast && styles.lastRow]}>
                     <View style={styles.rowMain}>
-                      <Text style={[styles.cell, styles.cellBold, {width: TYPE_WIDTH}]}>
+                      <Text style={[styles.cell, styles.cellBold, {width: typeWidth}]}>
                         {(item.note || item.instructions)
                           ? `${item.equipment_type || '-'} - ${item.note || item.instructions}`
                           : item.equipment_type || '-'}
@@ -265,7 +285,6 @@ const EquipmentTableView = ({
                         {item.model_number || '-'}
                       </Text>
                       <Text
-                        numberOfLines={1}
                         style={[styles.cell, styles.cellSpaced, {width: SERIAL_WIDTH}]}>
                         {item.serial_number || '-'}
                       </Text>
@@ -299,7 +318,7 @@ const EquipmentTableView = ({
                           )}
                         </Pressable>
                       </View>
-                      <View style={[styles.tagsCellWrap, styles.cellSpaced, {width: TAGS_WIDTH}]}>
+                      <View style={[styles.tagsCellWrap, styles.cellSpaced, {width: tagsWidth}]}>
                         <DynamicTagRow
                           tags={tags}
                           expanded={!!expandedTags[equipId]}
@@ -336,12 +355,15 @@ const EquipmentTableView = ({
                           const fileType = getFileCategory(attachment?.file_type);
                           if (!fileType) return null;
                           return (
-                            <Image
+                            <View
                               key={attachment.attachment_id ?? attIndex}
-                              source={resolveImageSource(attachment, fileType)}
-                              style={styles.thumbnailImage(iconSize)}
-                              resizeMode="cover"
-                            />
+                              style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}>
+                              <Image
+                                source={resolveImageSource(attachment, fileType)}
+                                style={styles.thumbnailImage(iconSize)}
+                                resizeMode="cover"
+                              />
+                            </View>
                           );
                         })}
                       </View>
@@ -508,6 +530,17 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     borderRadius: 2,
   }),
+  // White/near-white images are invisible against the white background
+  // without a shadow.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
   addTagView: {
     flexDirection: 'row',
     alignItems: 'center',

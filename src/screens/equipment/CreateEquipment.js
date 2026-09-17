@@ -94,29 +94,42 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
   }, [hardwareBackPressHandler]);
 
   const validateNotNull = React.useCallback((obj, requiredItems) => {
-    const missingFieldsRaw = requiredItems.filter(field => {
-      const key =
-        field?.master_field === 'status' ? 'active' : field?.master_field;
-      const value = obj[key];
-      if (value === undefined || value === null) {
-        return true;
-      }
-      if (typeof value === 'string') {
-        return value.trim() === '';
-      } else {
-        return value === '';
-      }
-    });
+    const missingFieldsRaw = requiredItems
+      .filter(field => {
+        const key =
+          field?.master_field === 'status' ? 'active' : field?.master_field;
+        const value = obj[key];
+        if (value === undefined || value === null) {
+          return true;
+        }
+        if (typeof value === 'string') {
+          return value.trim() === '';
+        } else {
+          return value === '';
+        }
+      })
+      .sort((a, b) => {
+        const aKey = a?.master_field === 'status' ? 'active' : a?.master_field;
+        const bKey = b?.master_field === 'status' ? 'active' : b?.master_field;
+        const aIndex = equipRequiredFields.indexOf(aKey);
+        const bIndex = equipRequiredFields.indexOf(bKey);
+        return (
+          (aIndex === -1 ? equipRequiredFields.length : aIndex) -
+          (bIndex === -1 ? equipRequiredFields.length : bIndex)
+        );
+      });
     const missingFields = missingFieldsRaw?.map(item => item?.master_field);
     const originalFieldNames = missingFieldsRaw?.map(item => item?.name);
 
-    const emptyFields = obj?.equipmentAdditionalField?.filter(
-      field =>
-        ((obj?.type === 'Add' && field?.create) ||
-          (obj?.type === 'Edit' && field?.edit)) &&
-        field.required &&
-        (!field.value || field?.value.trim() === ''),
-    );
+    const emptyFields = obj?.equipmentAdditionalField
+      ?.filter(
+        field =>
+          ((obj?.type === 'Add' && field?.create) ||
+            (obj?.type === 'Edit' && field?.edit)) &&
+          field.required &&
+          (!field.value || field?.value.trim() === ''),
+      )
+      ?.sort((a, b) => a.field_id - b.field_id);
 
     if (missingFields?.length > 0 || emptyFields?.length > 0) {
       const missingFieldNames = missingFields?.map(
@@ -343,6 +356,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
                 reference_type: EqImageInpObj.reference_type,
                 work_order_id:  EqImageInpObj.work_order_id,
                 uuid_uuid:      EqImageInpObj.uuid_uuid,
+                is_dataplate: "1",
               },
             );
           }

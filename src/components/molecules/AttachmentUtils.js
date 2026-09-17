@@ -73,6 +73,44 @@ export const normalizeId = (id) => {
 // complete" and replacing a DB-loaded list with it drops every attachment the
 // store hasn't seen yet. Merge by id instead so the store only ever adds/refreshes
 // entries on top of the existing (DB-sourced) base.
+const isLocalFilePath = value =>
+  typeof value === 'string' &&
+  (value.startsWith('file://') || (value.startsWith('/') && !value.startsWith('//')));
+
+// Fields that can hold either a cached local path or a remote (SAS) URL.
+const ATTACHMENT_PATH_FIELDS = [
+  'original_file_path',
+  'original_path_url',
+  'file_path',
+  'thumbnail_url',
+  'local_file_path',
+];
+
+/**
+ * Combine a DB-sourced attachment with a store-sourced one.
+ *
+ * The store entry wins on freshness (it is what a socket push or a just-finished
+ * upload produced), but it is built from the API payload and therefore carries
+ * REMOTE urls. The DB row is the only place that knows the file has since been
+ * downloaded to this device. Replacing the row with the store entry — which is
+ * what this used to do — discarded that local path on every list render, so an
+ * attachment whose file was sitting on disk still tried to stream and failed as
+ * soon as the device went offline. A local path is never overwritten by a remote
+ * url; everything else takes the store's newer value.
+ */
+const mergeAttachmentPair = (base, update) => {
+  if (!base) return update;
+  if (!update) return base;
+
+  const merged = { ...base, ...update };
+  ATTACHMENT_PATH_FIELDS.forEach(field => {
+    if (isLocalFilePath(base[field]) && !isLocalFilePath(update[field])) {
+      merged[field] = base[field];
+    }
+  });
+  return merged;
+};
+
 export const mergeAttachmentsById = (base, updates) => {
   if (!Array.isArray(updates) || updates.length === 0) return base ?? [];
 
@@ -89,7 +127,9 @@ export const mergeAttachmentsById = (base, updates) => {
   updates.forEach(item => {
     const id = item?.id ?? item?.attachment_id;
     const normalizedId = normalizeId(id);
-    if (normalizedId != null) map.set(normalizedId, item);
+    if (normalizedId != null) {
+      map.set(normalizedId, mergeAttachmentPair(map.get(normalizedId), item));
+    }
   });
   return Array.from(map.values());
 };

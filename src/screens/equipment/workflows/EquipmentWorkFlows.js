@@ -73,7 +73,6 @@ const EquipmentWorkFlows = ({
   navigation,
   handleWoStatusFun,
 }) => {
-  const {saveFlagForTabRender} = useTabData();
   const isConnected = useIsConnected();
   const {fontSize} = useFontSize();
   const abortApiCall = useRef(false)
@@ -336,7 +335,7 @@ const EquipmentWorkFlows = ({
         if (!alreadyInStore) {
           await addAssignmentWithDetails(navWoData);
         }
-        saveFlagForTabRender(true);
+
         await navigation.replace(TOP_TABS_NAVIGATION, {
           equipmentName: route?.params?.equipmentName,
           equipmentId: MathTruncHandler(route?.params?.equipmentId),
@@ -382,7 +381,7 @@ const EquipmentWorkFlows = ({
     );
 
     await addAssignmentWithDetails(navWoData);
-    saveFlagForTabRender(true);
+
     await navigation.replace(TOP_TABS_NAVIGATION, {
       equipmentName: route?.params?.equipmentName,
       equipmentId: MathTruncHandler(route?.params?.equipmentId),
@@ -413,7 +412,7 @@ const EquipmentWorkFlows = ({
       const assignmentId = match ? match[0] : undefined;
       const woId = match ? match[1]?.id : undefined;
 
-      saveFlagForTabRender(true);
+
       navigation.replace(TOP_TABS_NAVIGATION, {
         equipmentName: route?.params?.equipmentName,
         equipmentId: MathTruncHandler(route?.params?.equipmentId),
@@ -432,7 +431,7 @@ const EquipmentWorkFlows = ({
         isRemoveAssignment:false
       });
     },
-    [navigation, route, saveFlagForTabRender, findStoreMatch, isConnected],
+    [navigation, route, findStoreMatch, isConnected],
   );
 
   const handleOnRefresh = async (isFromRefresh) => {

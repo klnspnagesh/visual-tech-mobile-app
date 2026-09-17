@@ -7,8 +7,6 @@ import { getToken, setIsOfflineSyncing } from '../../../../../store/globalStore'
 const WorkOrderContext = createContext();
 
 const initialState = {
-  data: {},
-  contactListModalStatus: false,
   timePickerStatus: false,
   addfieldsDatePickerStatus: false,
   datePickerStatus: false,
@@ -32,13 +30,6 @@ const WorkOrderProvider = ({children}) => {
     getFetch()
     
   }, [isConnected]);
-
-  const handleContactModal = () => {
-    dispatch({
-      type: 'CONTACT_STATUS_CHANGE',
-      payload: !state.contactListModalStatus,
-    });
-  };
 
   const handleTimePickerModal = () => {
     dispatch({
@@ -111,7 +102,6 @@ const WorkOrderProvider = ({children}) => {
     <WorkOrderContext.Provider
       value={{
         ...state,
-        handleContactModal,
         handleTimePickerModal,
         handleDatePickerModal,
         handleAddFieldDateModal,

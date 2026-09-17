@@ -9,7 +9,7 @@ import FileViewer from 'react-native-file-viewer';
 import { getFileCategory, isDoc, isText } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { resolveImageSource, AttachmentImage } from '../../../../components/molecules/AttachmentUtils';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { PDFCOMVIEW } from '../../../../utils/constants';
+import { PDFCOMVIEW, PICK_MEDIA } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const StepInstruction = ({ item }) => {
@@ -94,7 +94,16 @@ const StepInstruction = ({ item }) => {
                 testID={workflows_test_ids.workflow_step_instruction_attachment(item?.workorder_step_id, att.attachment_id ?? index)}
                 accessible={true}
                 accessibilityLabel={workflows_test_ids.workflow_step_instruction_attachment(item?.workorder_step_id, att.attachment_id ?? index)}
-                onPress={() => navigateToAttachment(att, index)}>
+                onPress={() => navigateToAttachment(att, index)}
+                style={fileType === PICK_MEDIA.IMAGE && {
+                  backgroundColor: '#fff',
+                  borderRadius: 3,
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 1 },
+                  shadowOpacity: 0.35,
+                  shadowRadius: 2,
+                  elevation: 4,
+                }}>
                 <AttachmentImage
                   source={source}
                   style={{

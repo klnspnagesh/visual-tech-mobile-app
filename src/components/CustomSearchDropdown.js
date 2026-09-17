@@ -30,12 +30,27 @@ import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 const isTabletDevice = DeviceInfo.isTablet()
 const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
-const EmptyListComponent = (filteredData, textInput,originalData) => {
-   if (originalData?.length === 0) {
-    return <Text style={{ textAlign: 'center' }}>Enter Text to Browse Models</Text>;
+const EmptyListComponent = (filteredData, textInput, originalData, isSearching) => {
+   if (isSearching) {
+    return (
+      <View style={styles.emptyListWrapperStyle}>
+        <ActivityIndicator size="small" color={Colors.blue7} />
+      </View>
+    );
+  }
+  else if (originalData?.length === 0 && textInput?.length <= 0) {
+    return (
+      <View style={styles.emptyListWrapperStyle}>
+        <Text style={{ textAlign: 'center' }}>Enter Text to Browse Models</Text>
+      </View>
+    );
   }
   else if (filteredData?.length === 0 && textInput?.length > 0) {
-    return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
+    return (
+      <View style={styles.emptyListWrapperStyle}>
+        <Text style={{ textAlign: 'center' }}>No Match Found</Text>
+      </View>
+    );
   }
 };
 
@@ -88,6 +103,7 @@ const CustomSearchDropdown = forwardRef(
     const [filteredData, setFilteredData] = useState(data ?? []);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
+    const [isSearching, setIsSearching] = useState(false);
     const debounceRef = useRef(null);
 
     useEffect(() => {
@@ -136,24 +152,42 @@ const CustomSearchDropdown = forwardRef(
         const filtered = dropdownList?.filter(item => {
           const nameMatch = item[dropdownNameLabel] != null && item[dropdownNameLabel].toString().toLowerCase().includes(lowerText);
           const descriptionMatch = item[dropDownDescription] != null && item[dropDownDescription].toString().toLowerCase().includes(lowerText);
-          return nameMatch || descriptionMatch;
+          const combinedText = item[dropDownDescription]
+            ? `${item[dropdownNameLabel]} - ${item[dropDownDescription]}`.toLowerCase()
+            : `${item[dropdownNameLabel]}`.toLowerCase();
+          const combinedMatch = combinedText.includes(lowerText);
+          return nameMatch || descriptionMatch || combinedMatch;
         });
         setFilteredData(filtered ?? []);
       } else {
         if (debounceRef.current) {
           clearTimeout(debounceRef.current);
         }
-        debounceRef.current = setTimeout(() => {
+        if (!text?.trim()) {
+          setIsSearching(false);
           getModelOnSearch(text, dropDownLabel);
+          return;
+        }
+        setIsSearching(true);
+        debounceRef.current = setTimeout(async () => {
+          try {
+            await getModelOnSearch(text, dropDownLabel);
+          } finally {
+            setIsSearching(false);
+          }
         }, 600);
       }
     };
 
     const itemSelectHandler = item => {
       onItemSelect(item);
-      const baseName = getDisplayValue ? getDisplayValue(item) : item[dropdownNameLabel];
-      const desc = item[dropDownDescription];
-      setTextInput(desc ? `${baseName} - ${desc}` : `${baseName}`);
+      if (getDisplayValue) {
+        setTextInput(getDisplayValue(item) ?? '');
+      } else {
+        const baseName = item[dropdownNameLabel];
+        const desc = item[dropDownDescription];
+        setTextInput(desc ? `${baseName} - ${desc}` : `${baseName}`);
+      }
       setActiveDropdownId(null);
       onDropDownActive(null);
       textInputRef.current?.blur();
@@ -163,6 +197,7 @@ const CustomSearchDropdown = forwardRef(
         clearTimeout(debounceRef.current);
         debounceRef.current = null;
       }
+      setIsSearching(false);
     };
 
     const dropDownHandler = () => {
@@ -342,7 +377,7 @@ const CustomSearchDropdown = forwardRef(
               estimatedItemSize={68}
               keyboardShouldPersistTaps={'handled'}
               ListEmptyComponent={() =>
-                EmptyListComponent(filteredData, textInput,data)
+                EmptyListComponent(filteredData, textInput, data, isSearching)
               }
               onEndReached={loadMoreOnScroll}
               onEndReachedThreshold={0.7}
@@ -544,5 +579,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
     marginLeft: 4,
   },
+  emptyListWrapperStyle: {
+    height: 32,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  }
 });
  

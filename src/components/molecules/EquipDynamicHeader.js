@@ -7,7 +7,6 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
-import RNShare from 'react-native-share';
 import {
   FontsValues,
   FontsFamily,
@@ -57,16 +56,7 @@ import { shareFun } from '../../services/WorkOrderService';
 import { getRolePermission } from '../../utils/rolePermissions';
 
 
-function sortObjectKeys(obj) {
-  if (Array.isArray(obj)) return obj.map(sortObjectKeys);
-  if (obj && typeof obj === 'object') {
-    return Object.keys(obj).sort().reduce((acc, key) => {
-      acc[key] = sortObjectKeys(obj[key]);
-      return acc;
-    }, {});
-  }
-  return obj;
-}
+
 
 const EquipDynamicHeader = ({
   route,
@@ -77,8 +67,6 @@ const EquipDynamicHeader = ({
 }) => {
   const canEditEquipment = getRolePermission('equipment.details.edit');
   const statusData = useLabourStore(state => state.statusData);
-  const collapseStates = useEquipInfoStore(state => state.collapseStates);
-  const setAllCollapsesState = useEquipInfoStore(state => state.setAllCollapsesState);
 
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -291,29 +279,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
     stopRecordingHandler()
   };
 
-  // const handleShare = async () => {
-  //   try {
-  //     const equipObj = route?.params?.equipObj;
-  //     console.log(equipObj,'equipObjequipObj')
-  //     // https://thankful-field-07bf45b0f.4.azurestaticapps.net/#/AddEquipments/38303/127596/U2FsdGVkX1-ABwhebB6e_SoAiV4baNZ15njmGT1B650=/U2FsdGVkX19zgFTCWRm33MxUU-nULn-8T2UjVEWnJ08=/0/1/0
-  //     const formattedData = JSON.stringify(sortObjectKeys(equipObj), null, 2);
-  //     const note = equipObj?.note ?? 'equipment';
-  //     const unitRef = equipObj?.unit_reference ?? 'info';
-  //     const name = note.replace(/\s+/g, '_');
-  //     const fileName = `${name}_${unitRef}.txt`;
-  //     const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
-  //     await RNFS.writeFile(filePath, formattedData, 'utf8');
-  //     await RNShare.open({
-  //       url: `file://${filePath}`,
-  //       type: 'text/plain',
-  //       filename: fileName,
-  //       failOnCancel: false,
-  //     });
-  //   } catch (error) {
-  //     console.error(error);
-  //     Alert.alert('Error', 'Failed to share data.');
-  //   }
-  // };
+
 
 
   const handleShare = async () => {
@@ -555,7 +521,7 @@ const handleimgChange = async (
               </View>
             </View>
           </Pressable>
-          <View style={styles.cameraIcon}>
+          <View style={styles.cameraIcon(iconSize)}>
             <View>
               {route?.pageName === 'equipmentList' ||
               route?.pageName === 'equipment' ? (
@@ -800,12 +766,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     // backgroundColor: 'red',
   },
-  cameraIcon: {
+  cameraIcon: iconSize => ({
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
     alignItems: 'center',
-    // backgroundColor:'blue'
-  },
+    // fixed width so the title doesn't shift when tabs show a different number of icons
+    width: increaseIconSize(22, iconSize) * 2 + 16,
+    paddingRight: 10,
+  }),
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),

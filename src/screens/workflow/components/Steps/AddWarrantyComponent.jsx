@@ -89,7 +89,10 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   const hasWarrantyClaim = claimsList.length > 0;
   // ─────────────────────────────────────────────────────────────────────────
 
-  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
+  // Mirrors StepNameIconsHeader: module-level Warranty "View" plus the Details
+  // view flag. Keeps the navigation guard in step with the icon's visibility.
+  const canViewWarrantyDetails =
+    getRolePermission('warranty.view') && getRolePermission('warranty.details.view');
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);

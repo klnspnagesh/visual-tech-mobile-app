@@ -188,11 +188,11 @@ return (
       accessibilityLabel={wo_list_image_test_ids.wo_image_footer_reference_item}
       disabled={true}
          onPress={() => handleNavigation(referenceTypeObj)}>
-        <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.footerText} numberOfLines={2}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text style={[styles.footerText, { flexShrink: 1 }]} numberOfLines={2}>
             {referenceTypeLabels[originalRefType]} : {MathTruncStringHandler(originalRefId)}
           </Text>
-          <View style={{ marginLeft: 5,flexDirection:'row' }}>  
+          <View style={{ marginLeft: 5, flexDirection: 'row', flexShrink: 0 }}>
             <WoIcon width={18} height={18} style={{marginLeft:4}}/></View>
         </View>
         <View>

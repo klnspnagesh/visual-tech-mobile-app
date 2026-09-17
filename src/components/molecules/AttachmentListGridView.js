@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { FontsFamily } from '../../utils/Values';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { resolveImageSource, buildEditedImageSource, AttachmentImage } from './AttachmentUtils';
+import AttachmentDownloadBadge from './AttachmentDownloadBadge';
 import { PICK_MEDIA } from '../../utils/constants';
 
 const formatAttachmentDate = (dateStr) => {
@@ -42,11 +43,15 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
         onPress={onPress}
         onLongPress={onLongPress}
         style={styles.listRow}>
-          <AttachmentImage
-            source={source}
-            resizeMode={isSignature ? 'contain' : 'cover'}
-            style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
-          />
+          <View style={[{ height: thumbSize, width: thumbSize }, fileType === PICK_MEDIA.IMAGE && styles.imageShadow]}>
+            <AttachmentImage
+              source={source}
+              resizeMode={isSignature ? 'contain' : 'cover'}
+              style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
+            />
+            {/* Background download progress; renders nothing when idle. */}
+            <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
+          </View>
           <View style={styles.listInfo}>
             <Text style={styles.listFileName} numberOfLines={2}>
               {item?.attachment_name || item?.file_name}
@@ -93,11 +98,15 @@ export const AttachmentGridThumb = ({
       style={wrapperStyle}
     >
       <View style={showFileName ? styles.gridItemWithLabel : styles.gridItem}>
-        <AttachmentImage
-          source={source}
-          resizeMode={isSignature ? 'contain' : 'cover'}
-          style={[styles.thumb, { height: itemSize, width: itemSize }]}
-        />
+        <View style={[{ height: itemSize, width: itemSize }, fileType === PICK_MEDIA.IMAGE && styles.imageShadow]}>
+          <AttachmentImage
+            source={source}
+            resizeMode={isSignature ? 'contain' : 'cover'}
+            style={[styles.thumb, { height: itemSize, width: itemSize }]}
+          />
+          {/* Background download progress; renders nothing when idle. */}
+          <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
+        </View>
         {showFileName && (
           <Text numberOfLines={1} style={[styles.fileName, { width: itemSize }]}>
             {item.attachment_name || item.file_name}
@@ -159,5 +168,16 @@ const styles = StyleSheet.create({
     color: '#444',
     marginTop: 3,
     textAlign: 'center',
+  },
+  // White/near-white images are invisible against the white background
+  // without a shadow.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
   },
 });

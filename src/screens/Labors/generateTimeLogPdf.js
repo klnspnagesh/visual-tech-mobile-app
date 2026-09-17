@@ -34,17 +34,24 @@ function clip(v, maxLen) {
 
 function fmtTime(iso) {
   if (!iso) return '—';
-  return moment(iso).format('HH:mm');
+  return moment.utc(iso).format('h:mm A');
+}
+
+function diffSecondsExact(start, end) {
+  if (!start || !end) return 0;
+  const s = moment(start);
+  const e = moment(end);
+  if (!s.isValid() || !e.isValid()) return 0;
+  let diff = e.diff(s, 'seconds');
+  if (diff < 0) diff += 24 * 60 * 60;
+  return diff < 0 ? 0 : diff;
 }
 
 function calcDuration(start, end) {
   if (!start || !end) return '—';
-  const s = moment(start);
-  const e = moment(end);
-  let diff = e.clone().startOf('minute').diff(s.clone().startOf('minute'), 'minutes');
-  if (diff < 0) diff += 24 * 60;
-  const h = Math.floor(diff / 60);
-  const m = diff % 60;
+  const diffSeconds = diffSecondsExact(start, end);
+  const h = Math.floor(diffSeconds / 3600);
+  const m = Math.floor((diffSeconds % 3600) / 60);
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
@@ -71,6 +78,7 @@ const TYPE_CONFIG = {
           start:    fmtTime(item?.start_time),
           end:      fmtTime(item?.end_time),
           duration: calcDuration(item?.start_time, item?.end_time),
+          durationSeconds: diffSecondsExact(item?.start_time, item?.end_time),
         };
       }),
   },
@@ -100,6 +108,7 @@ const TYPE_CONFIG = {
                 start:    fmtTime(item.start_time),
                 end:      fmtTime(item.end_time),
                 duration: calcDuration(item.start_time, item.end_time),
+                durationSeconds: diffSecondsExact(item.start_time, item.end_time),
               });
             });
           });
@@ -134,6 +143,7 @@ const TYPE_CONFIG = {
                 start:    fmtTime(item.start_time),
                 end:      fmtTime(item.end_time),
                 duration: calcDuration(item.start_time, item.end_time),
+                durationSeconds: diffSecondsExact(item.start_time, item.end_time),
               });
             });
           });
@@ -194,17 +204,14 @@ function drawTableRow(page, row, font, topY, rowNum, cols, tableX, tableW) {
 }
 
 function sumDurations(rows) {
-  let total = 0;
+  let totalSeconds = 0;
   rows.forEach((row) => {
-    const d = row.duration;
-    if (!d || d === '—') return;
-    const parts = d.split(':');
-    if (parts.length !== 2) return;
-    total += parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+    totalSeconds += row.durationSeconds || 0;
   });
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
 function drawTotalRow(page, font, bold, totalDuration, topY, tableX, tableW) {

@@ -101,9 +101,10 @@ export const loginAsync = async (username, password, companyId, uuidNo, inpObj, 
 
 
 export const fetchRolePermissionsAsync = async (userId) => {
+  const url = `${Environment.middleWareUrl}/Maintenance/user/role_permissions/fetch?user_id=${userId}`;
   try {
     const res = await fetch(
-      `${Environment.middleWareUrl}/Maintenance/user/role_permissions/fetch?user_id=${userId}`,
+      url,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -113,13 +114,16 @@ export const fetchRolePermissionsAsync = async (userId) => {
         },
       },
     );
+    // Read the body as text first so the raw response is loggable even when it
+    // is an error page or malformed JSON.
+    const body = await res.text();
     // null vs {} is meaningful to the caller: null means the API never
     // answered (offline, HTTP error) so the cached permissions stand, while {}
     // means it answered and this role is granted nothing - every check false.
     if (!res.ok) return null;
-    const json = await res.json();  
+    const json = body ? JSON.parse(body) : null;
     return json?.data ?? {};
-  } catch {
+  } catch (err) {
     return null;
   }
 };

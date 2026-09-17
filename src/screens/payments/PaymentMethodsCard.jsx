@@ -6,6 +6,7 @@ import {
   Pressable,
   TextInput,
   Modal,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
@@ -16,6 +17,7 @@ import CloseIcon from '../../assets/Images/CloseMain.svg';
 import { payments_test_ids } from '../../utils/AutomationTestId';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
+import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
 
 const PAYMENT_OPTIONS = ['Credit Card', 'Cash', 'Check', 'On Account'];
 const DEFAULT_CARD = 'Card ****2345';
@@ -125,6 +127,12 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             keyboardType="number-pad"
             value={cardNumber}
             onChangeText={setCardNumber}
+            onFocus={() => {
+              if (Platform.OS === 'ios') showKeyboardDone();
+            }}
+            onBlur={() => {
+              if (Platform.OS === 'ios') hideKeyboardDone();
+            }}
             maxLength={16}
             testID={payments_test_ids.payment_methods_card_number_input}
             accessible={true}
@@ -144,6 +152,12 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             keyboardType="number-pad"
             value={cvc}
             onChangeText={setCvc}
+            onFocus={() => {
+              if (Platform.OS === 'ios') showKeyboardDone();
+            }}
+            onBlur={() => {
+              if (Platform.OS === 'ios') hideKeyboardDone();
+            }}
             maxLength={4}
             testID={payments_test_ids.payment_methods_cvc_input}
             accessible={true}
@@ -370,6 +384,12 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                     keyboardType="decimal-pad"
                     value={item.amount}
                     onChangeText={val => updatePaymentMethod(index, 'amount', val)}
+                    onFocus={() => {
+                      if (Platform.OS === 'ios') showKeyboardDone();
+                    }}
+                    onBlur={() => {
+                      if (Platform.OS === 'ios') hideKeyboardDone();
+                    }}
                     testID={payments_test_ids.payment_methods_pm_amount_input(index)}
                     accessible={true}
                     accessibilityLabel={payments_test_ids.payment_methods_pm_amount_input(index)}

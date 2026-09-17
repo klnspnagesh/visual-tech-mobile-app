@@ -234,11 +234,11 @@ const RenderWorkFlowAttachments = ({route,
         };
         uploadMediaToBlob(localUri, meta, null).then(result => {
           if (!result) return;
-          const { attachmentRecord, sasUrl } = result;
+          const { attachmentRecord, sasUrl, localPath } = result;
           const serverObj = Object.assign({}, attachmentRecord, {
             id:                 attachmentRecord?.attachment_id,
             file_path:          attachmentRecord?.path_url,
-            original_file_path: sasUrl,
+            original_file_path: localPath || sasUrl,
             thumbnail_url:
   attachmentRecord?.thumbnail_url ||
   sasUrl ||
@@ -317,13 +317,13 @@ const RenderWorkFlowAttachments = ({route,
               }
               return;
             }
-            const { attachmentRecord, sasUrl } = result;
+            const { attachmentRecord, sasUrl, localPath } = result;
             const serverObj = Object.assign({}, attachmentRecord, {
               id:                 attachmentRecord?.attachment_id,
               file_path:          attachmentRecord?.path_url,
-              original_file_path: sasUrl,
+              original_file_path: localPath || sasUrl,
               thumbnail_url:      null,
-              local_file_path:    localUri,
+              local_file_path:    localPath || localUri,
               attachment_name:    attachmentRecord?.file_name,
             });
             const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
@@ -337,7 +337,11 @@ const RenderWorkFlowAttachments = ({route,
             setWorkorderAttachments(prev =>
               prev.map(att =>
                 att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-                  ? serverObj
+                  ? {
+                      ...serverObj,
+                      reference_type: notesTagsTypes?.work_order,
+                      reference_id:   sonoRef.current,
+                    }
                   : att
               )
             );
@@ -488,11 +492,11 @@ const PostAttachmentMedia = async (data, _type, startingSuffix = 1) => {
         attachmentsRef.current = attachmentsRef.current.filter(att => att?.id !== uuid);
         setWorkorderAttachments(prev => prev.filter(att => att?.id !== uuid));
       } else {
-        const { attachmentRecord, sasUrl } = result;
+        const { attachmentRecord, sasUrl, localPath } = result;
         const serverObj = Object.assign({}, attachmentRecord, {
           id:                 attachmentRecord?.attachment_id,
           file_path:          attachmentRecord?.path_url,
-          original_file_path: sasUrl,
+          original_file_path: localPath || sasUrl,
           thumbnail_url:      null,
           local_file_path:    resolvedUri,
           attachment_name:    attachmentRecord?.file_name,
@@ -508,11 +512,15 @@ const PostAttachmentMedia = async (data, _type, startingSuffix = 1) => {
         setWorkorderAttachments(prev =>
           prev.map(att =>
             att?.id === uuid || att?.attachment_name === tempImg.attachment_name
-              ? serverObj
+              ? { ...serverObj, reference_type: notesTagsTypes?.work_order }
               : att
           )
         );
-        EventRegister.emit('EventListener for Library add', serverObj);
+        EventRegister.emit('EventListener for Library add', {
+          ...serverObj,
+          reference_type: notesTagsTypes?.work_order,
+          reference_id:   sono,
+        });
         useWorkOrderListStore.getState().getWoStatsBasedOnId(
           attachmentRecord?.work_order_id,
           { attachment: true },
@@ -642,7 +650,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       },
     );
 
-    const { attachmentRecord, sasUrl } = result;
+    const { attachmentRecord, sasUrl, localPath } = result;
 
     if (
       attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
@@ -657,7 +665,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
     handlenoteImageFun(
       Object.assign({}, attachmentRecord, {
         file_path:          attachmentRecord?.path_url,
-        original_file_path: sasUrl,
+        original_file_path: localPath || sasUrl,
         thumbnail_url: null,
         attachment_name:    attachmentRecord?.file_name,
       }),

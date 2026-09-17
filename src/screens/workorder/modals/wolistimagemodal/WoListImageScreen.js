@@ -109,7 +109,14 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   const [localMtime, setLocalMtime] = React.useState(null);
   const pageKey = item?.id ?? index;
 
-  if (!uri) {
+  // Video/audio go to VideoComponent, which resolves its own source from FOUR
+  // fields (original_file_path, file_path, original_path_url, path_url) and owns
+  // the retry UI. This gate only looks at two of them, so a clip that is playable
+  // via file_path/path_url alone was blocked here with an "Invalid Image path"
+  // message that is both wrong for a video and offers no way to retry.
+  const isPlayableMedia = isVideo(item?.file_type) || isAudio(item?.file_type);
+
+  if (!uri && !isPlayableMedia) {
     const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
@@ -408,6 +415,7 @@ export const WoListImageScreen = memo((props) => {
 
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
+  const [toastAction, setToastAction] = useState(null);
 
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState(null);
@@ -683,8 +691,9 @@ export const WoListImageScreen = memo((props) => {
   useEffect(fetchReferenceData, [fetchReferenceData]);
 
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg, onPress = null) => {
     setToastMessage(msg);
+    setToastAction(() => onPress);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 4000);
   }, []);
@@ -843,7 +852,9 @@ export const WoListImageScreen = memo((props) => {
       if (Platform.OS === "android") {
         NativeModules.MediaScannerConnection?.scanFile(finalPath);
       }
-      showToast(`File saved to:\n${finalPath}`);
+      showToast(`File saved to:\n${finalPath}`, () => {
+        FileViewer.open(finalPath).catch(() => {});
+      });
     } catch (err) {
       showToast(err?.message || "Error saving file");
     }
@@ -1092,7 +1103,7 @@ export const WoListImageScreen = memo((props) => {
         />
 
         {/* TOAST */}
-        <Toast visible={toastVisible} message={toastMessage} />
+        <Toast visible={toastVisible} message={toastMessage} onPress={toastAction} />
 
         {/* EDIT UPLOADING OVERLAY */}
         {isEditing && (

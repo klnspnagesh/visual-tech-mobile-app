@@ -50,7 +50,6 @@ export const createWarrantyClaim = async (payload, warrantyName, { onSubmitted }
   if (rawText) {
     try {
       resJson = JSON.parse(rawText);
-      console.log(resJson,'resJsonresJson')
     } catch (_) {}
   }
 

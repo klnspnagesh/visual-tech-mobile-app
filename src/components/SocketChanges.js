@@ -64,19 +64,15 @@ const wasAttachmentLinkRecentlyDeleted = (id) => {
 // keep showing in an already-open workflow step gallery, since RenderWorkFlowAttachments.jsx
 // renders from this store slice rather than re-querying the DB on every event.
 const removeAttachmentFromWorkflowStore = (referenceType, referenceId, attachmentId) => {
-  console.log('TEMPDBG_WF_DEL called', { referenceType, referenceId, attachmentId });
   if (referenceType !== notesTagsTypes.work_order_step || referenceId == null || attachmentId == null) {
-    console.log('TEMPDBG_WF_DEL skipped: type/id guard', { referenceType, expected: notesTagsTypes.work_order_step });
     return;
   }
   const { stepsById, updateStep } = useWorkflowDataStore.getState();
   const step = stepsById[referenceId];
   if (!step) {
-    console.log('TEMPDBG_WF_DEL skipped: step not loaded in store', { referenceId, knownStepIds: Object.keys(stepsById || {}) });
     return;
   }
   const currentAttachments = step.attachment_list || [];
-  console.log('TEMPDBG_WF_DEL current list', currentAttachments.map(a => ({ id: a.id, attachment_id: a.attachment_id })));
   // DB-sourced entries in this list (from RenderWorkFlowAttachments.jsx's initial
   // getAttachmentsByReferenceIdAndType merge) carry attachment_id as a string (SQLite
   // rows come back that way), while this socket payload's id is a number — String()
@@ -86,10 +82,8 @@ const removeAttachmentFromWorkflowStore = (referenceType, referenceId, attachmen
   const filtered = currentAttachments.filter(
     att => String(att.id) !== targetId && String(att.attachment_id) !== targetId
   );
-  console.log('TEMPDBG_WF_DEL result', { before: currentAttachments.length, after: filtered.length, targetId });
   if (filtered.length !== currentAttachments.length) {
     updateStep(referenceId, { attachment_list: filtered });
-    console.log('TEMPDBG_WF_DEL updateStep called', { referenceId });
   }
 };
 
@@ -207,8 +201,11 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           continue;
         }
 
-        // Show instantly with the signed remote URLs, then cache locally in the background
-        // (queueAttachmentsForDownload skips the original download for videos — same as login sync).
+        // Show instantly with the signed remote URLs, then cache locally in the
+        // background through queueAttachmentsForDownload (below) — the same ninepack
+        // entry point the login sync and the upload path use. It caches the original
+        // of EVERY attachment type (videos included) off `attachmentsas`, so an
+        // attachment that syncs in is available offline without being opened.
         try {
           await insertAttachment(
             attachment,
@@ -251,7 +248,9 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         queueAttachmentsForDownload(
           [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
           { forceRefresh: data[0]?.operation === 'UPDATE' },
-        ).catch(() => {});
+        ).catch(err =>
+          console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
+        );
 
         if (attachment?.reference_type === notesTagsTypes.work_order_step || attachment?.reference_type === notesTagsTypes.work_order) {
           const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
