@@ -962,7 +962,21 @@ if (!assignment) {
       woObject?.reference_type
     );
     if (fetchedWorkOrder) {
-      addAssignmentWithDetails(fetchedWorkOrder);
+      const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
+      const technicianDate = getDateRelativeToToday(viewLimit);
+      const presentDateRange = getDateRange(technicianDate);
+      const windowStartDate = shiftDateString(presentDateRange.startDate, -1);
+      const scheduledDate = fetchedWorkOrder?.Technician?.[0]?.scheduled;
+
+      const isWithinCurrentListWindow =
+        !!scheduledDate &&
+        scheduledDate >= windowStartDate &&
+        scheduledDate <= presentDateRange.endDate;
+
+      if (isWithinCurrentListWindow) {
+        addAssignmentWithDetails(fetchedWorkOrder);
+      }
+
       return MathTruncStringHandler(woObject?.assignment_id);
     }
     return null;
