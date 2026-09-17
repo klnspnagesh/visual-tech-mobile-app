@@ -84,6 +84,11 @@ import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
 import { getLoggedInStatusForClockIn, isCurrentTimeWithinSchedule } from '../../services/StatusChangeService';
 import { useApiLogStore, withStep } from '../../store/ApiLogStore';
 import { downloadFormAttributeByWorkOrder } from '../../services/WorkFlowService';
+import { showGlobalToast } from '../../utils/GlobalToast';
+
+const API_LOGS_ENABLED_KEY = 'API_LOGS_ENABLED';
+const API_LOGS_TAP_TARGET = 5;
+const API_LOGS_TAP_WINDOW_MS = 2000;
 
 const Login = ({ navigation }) => {
 
@@ -113,6 +118,10 @@ const Login = ({ navigation }) => {
   const [showClockOutToast, setShowClockOutToast] = useState(false);
   const clockOutTimerRef = useRef(null);
 
+  const [apiLogsEnabled, setApiLogsEnabled] = useState(false);
+  const copyrightTapCountRef = useRef(0);
+  const copyrightTapTimerRef = useRef(null);
+
   useEffect(() => {
     if (!pendingClockOut) return;
     setShowClockOutToast(true);
@@ -140,6 +149,29 @@ const Login = ({ navigation }) => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
+    AsyncStorage.getItem(API_LOGS_ENABLED_KEY).then(value => {
+      setApiLogsEnabled(value === 'true');
+    });
+  }, []);
+
+  const handleCopyrightTap = useCallback(() => {
+    copyrightTapCountRef.current += 1;
+    clearTimeout(copyrightTapTimerRef.current);
+
+    if (copyrightTapCountRef.current >= API_LOGS_TAP_TARGET) {
+      copyrightTapCountRef.current = 0;
+      setApiLogsEnabled(prev => {
+        const next = !prev;
+        AsyncStorage.setItem(API_LOGS_ENABLED_KEY, String(next));
+        showGlobalToast(next ? 'API logs enabled' : 'API logs disabled');
+        return next;
+      });
+      return;
+    }
+
+    copyrightTapTimerRef.current = setTimeout(() => {
+      copyrightTapCountRef.current = 0;
+    }, API_LOGS_TAP_WINDOW_MS);
   }, []);
 
   useEffect(() => {
@@ -423,15 +455,19 @@ const Login = ({ navigation }) => {
       );
       handleSubscribedPackages(res?.data?.packageAccess)
       setIsLoading(true);
-      useApiLogStore.getState().startCapture();
+      if (apiLogsEnabled) {
+        useApiLogStore.getState().startCapture();
+      }
       await onlineLoginHandler(res);
     } catch (error) {
     } finally {
-      useApiLogStore.getState().stopCapture();
+      if (apiLogsEnabled) {
+        useApiLogStore.getState().stopCapture();
+      }
       setIsLoading(false);
       setSignInLoad(false);
     }
-  }, [username, password, isConnected, traningCheck, handleSubscribedPackages, onlineLoginHandler]);
+  }, [username, password, isConnected, traningCheck, handleSubscribedPackages, onlineLoginHandler, apiLogsEnabled]);
 
   const handlePwdEyeIcon = useCallback(() => {
     setPwdEye(prev => !prev);
@@ -635,7 +671,7 @@ const Login = ({ navigation }) => {
           </Text>
         </View>
         <View>
-          <Text style={styles.copyright}>
+          <Text style={styles.copyright} onPress={handleCopyrightTap}>
             {Strings.COPYRIGHT}
           </Text>
         </View>
