@@ -27,6 +27,7 @@ import { getSponsorWarrantyErpNames } from '../../../../services/WarrantyService
 import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) => {
+  console.log('AddWarrantyComponent item:', item);
   const { fontSize } = useFontSize();
   const expanded  = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 

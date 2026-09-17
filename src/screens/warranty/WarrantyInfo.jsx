@@ -22,27 +22,14 @@ import EquipmentCard from '../equipment/components/EquipmentCard';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { getInfoFields } from './WarrantyFields';
 
-const INFO_DISPLAY_FIELDS = [
-  { key: 'serialNumber', label: 'Serial Number' },
-  { key: 'modelNumber', label: 'Model Number' },
-  { key: 'authorizationNumber', label: 'Authorization Number' },
-  { key: 'claimType', label: 'Claim Type' },
-  { key: 'chargeType', label: 'Charge Type' },
-  { key: 'installDate', label: 'Install Date', isDate: true },
-  { key: 'purchaseDate', label: 'Purchase Date', isDate: true },
-  { key: 'failureDate', label: 'Failure Date', isDate: true },
-  { key: 'repairCompleted', label: 'Repair Completed', isDate: true },
-  { key: 'invoiceNumber', label: 'Invoice Number' },
-  { key: 'invoiceDate', label: 'Invoice Date', isDate: true },
-  { key: 'phoneNumber', label: 'Phone' },
-  { key: 'email', label: 'Email' },
-  { key: 'storeNumber', label: 'Store Number' },
-  { key: 'serviceCallCompleted', label: 'Option' },
-  { key: 'serviceIncidentSummary', label: 'Service Incident Summary' },
-  { key: 'referenceInformation', label: 'Reference Information' },
-  { key: 'submitToPortal', label: 'Submit To Portal' },
-];
+const getInfoDisplayFields = warrantyName =>
+  getInfoFields(warrantyName).map(field => ({
+    key: field.key,
+    label: field.label,
+    isDate: field.type === 'date',
+  }));
 
 const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
   <Pressable
@@ -64,16 +51,11 @@ const InfoRow = ({ label, value, isDate }) => {
   if (!value) return null;
   return (
     <View style={styles.infoRow}>
-      <Text style={styles.infoText}>
-        <Text style={styles.infoLabel}>{label}: </Text>
-        {!isDate && value}
-      </Text>
-      {isDate && (
-        <>
-          <CalendarIcon width={14} height={14} style={styles.infoDateIcon} />
-          <Text style={styles.infoText}>{value}</Text>
-        </>
-      )}
+      <Text style={styles.infoLabel}>{label}:</Text>
+      <View style={styles.infoValueContainer}>
+        {isDate && <CalendarIcon width={14} height={14} style={styles.infoDateIcon} />}
+        <Text style={styles.infoValueText}>{value}</Text>
+      </View>
     </View>
   );
 };
@@ -154,6 +136,7 @@ const WarrantyInfo = ({ route, navigation }) => {
   }, [canViewWarrantyInfo]);
 
   const hasEquipment = Object.keys(selectedEquipment || {}).length > 0;
+  const infoDisplayFields = getInfoDisplayFields(warrantyName);
 
   if (!canViewWarrantyInfo) {
     return null;
@@ -272,7 +255,7 @@ const WarrantyInfo = ({ route, navigation }) => {
               expanded={infoExpanded}
               onToggle={() => setInfoExpanded(v => !v)}
             />
-            {infoExpanded && INFO_DISPLAY_FIELDS.map(field => (
+            {infoExpanded && infoDisplayFields.map(field => (
               <InfoRow
                 key={field.key}
                 label={field.label}
@@ -425,16 +408,28 @@ const styles = StyleSheet.create({
   },
   infoRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginTop: 8,
   },
-  infoText: {
+  infoLabel: {
+    width: 140,
+    marginRight: 8,
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.gray6,
+  },
+  infoValueContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
+  infoValueText: {
+    flex: 1,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.black,
-  },
-  infoLabel: {
-    color: Colors.gray6,
+    flexShrink: 1,
   },
   infoDateIcon: {
     marginRight: 4,

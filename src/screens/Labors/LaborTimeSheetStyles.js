@@ -62,11 +62,11 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     borderWidth: 1,
     borderColor: "#eee",
     paddingVertical: 2,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
     borderRadius: 6,
     backgroundColor: "#fafafa",
     justifyContent: "center",
-    width: 78,
+    width: 86,
   },
 
   timeColFlagged: {

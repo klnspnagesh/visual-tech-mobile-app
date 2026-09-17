@@ -6,7 +6,6 @@ import {
   Pressable,
   Platform,
   Animated,
-  Alert,
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -28,18 +27,24 @@ import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbCo
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import { createWarrantyClaim } from '../../services/WarrantyService';
+import { createWarrantyClaim, getWarrantyAccounts, getWarrantyTypes } from '../../services/WarrantyService';
+import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
+import { getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../utils/constants';
 import { ADDEQUIPMENT, CREATE_WARRANTY, WARRANTYINFO } from '../../utils/constants';
 import { getRolePermission } from '../../utils/rolePermissions';
+import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import Strings from '../../utils/Strings';
 import {
   CUSTOMER_FIELDS,
   WARRANTY_TYPES,
   getInfoFields,
   CONTACT_FIELDS,
 } from './WarrantyFields';
+import { buildWarrantyClaimPayload as buildWarrantyClaimPayloadForForm } from './WarrantyPayloads';
 
 export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle }) => (
   <Pressable
@@ -76,7 +81,7 @@ export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onTo
 
 
 const CreateWarrantyScreen = ({ route, navigation }) => {
-  const { sono, assignmentId, warrantyName } = route?.params ?? {};
+  const { sono, assignmentId, warrantyName, workorder_step_id, work_order_workflow_id } = route?.params ?? {};
   // TEMP: forcing Global to preview its field set — revert to warrantyNameParam when done testing.
   // const warrantyName = WARRANTY_TYPES.GLOBAL;
 
@@ -126,6 +131,16 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [partsExpanded, setPartsExpanded] = useState(true);
   const [registryParts, setRegistryParts] = useState([]);
   const [partslogo, setPartslogo] = useState(null);
+  const [manufacturerOptions, setManufacturerOptions] = useState([]);
+  const [accountOptions, setAccountOptions] = useState([]);
+  const [warrantyTypeOptions, setWarrantyTypeOptions] = useState([]);
+  const [loadingManufacturerData, setLoadingManufacturerData] = useState(false);
+  const [laborLines, setLaborLines] = useState([]);
+  const [highlightedFields, setHighlightedFields] = useState([]);
+  const [modalErrors, setModalErrors] = useState([]);
+  const [errorModal, setErrorModal] = useState(false);
+  const [claimSubmittedModal, setClaimSubmittedModal] = useState(false);
+  const pendingClaimResultRef = useRef(null);
 
   const footerSlide = useRef(new Animated.Value(300)).current;
   const initializedRef = useRef(false);
@@ -142,6 +157,15 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         const logo = await getUserFromStorageAsync('companyLogo');
         setPartslogo(logo ? { uri: `file://${logo}` } : require('../../assets/Images/nlogo.png'));
       })();
+
+      if (infoFields.some(field => field.key === 'manufactureCode')) {
+        (async () => {
+          const { manufacturers } = await getManfAndEquipTypesFromDb();
+          setManufacturerOptions(
+            (manufacturers || []).map(m => ({ id: String(m.manufacturer_id), name: m.manufacturer_code }))
+          );
+        })();
+      }
     }
 
     if (workComment || billComment) {
@@ -191,7 +215,17 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         } catch (_) {}
       })();
     }
-  }, [sono, interfacenumber, workComment, billComment]);
+
+    if (sono && String(warrantyName || '').trim().toLowerCase().includes(WARRANTY_TYPES.GLOBAL)) {
+      (async () => {
+        try {
+          const data = await getTimeSheetServiceBySponser(sono);
+          const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
+          setLaborLines(list);
+        } catch (_) {}
+      })();
+    }
+  }, [sono, interfacenumber, workComment, billComment, warrantyName]);
 
   useEffect(() => {
     if (!canViewWarrantyDetails) {
@@ -199,7 +233,44 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     }
   }, [canViewWarrantyDetails]);
 
-  const handleChange = (key, value) => setFormValues(prev => ({ ...prev, [key]: value }));
+  const handleChange = (key, value) => {
+    setFormValues(prev => ({ ...prev, [key]: value }));
+    if (value) {
+      setHighlightedFields(prev => prev.filter(k => k !== key));
+    }
+  };
+
+  const warrantyVendor = String(warrantyName || '').trim().toLowerCase().replace(/\s+/g, '');
+
+  const handleManufacturerSelect = async item => {
+    handleChange('manufactureCode', item.name ?? '');
+    handleChange('AccountNumber', '');
+    handleChange('warrantyType', '');
+    setAccountOptions([]);
+    setWarrantyTypeOptions([]);
+    setLoadingManufacturerData(true);
+    await Promise.all([
+      (async () => {
+        try {
+          const accounts = await getWarrantyAccounts(warrantyVendor, item.name);
+          setAccountOptions(
+            accounts.map(acc => ({ id: acc.loginName || acc.accountNumber, name: acc.accountNumber }))
+          );
+        } catch (_) {}
+      })(),
+      (async () => {
+        try {
+          const types = await getWarrantyTypes(warrantyVendor, item.name);
+          const mapped = types.map(t => ({ id: t.WarrantyCode, name: t.WarrantyCode, description: t.WarrantyDesc, raw: t }));
+          console.log('[CreateWarrantyScreen] warrantyTypeOptions:', JSON.stringify(mapped));
+          setWarrantyTypeOptions(mapped);
+        } catch (error) {
+          console.log('[CreateWarrantyScreen] getWarrantyTypes error:', error?.status, error?.message, JSON.stringify(error?.data));
+        }
+      })(),
+    ]);
+    setLoadingManufacturerData(false);
+  };
 
   const handleEquipSelection = equipment => {
     setSelectedEquipment(equipment);
@@ -252,92 +323,27 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const getMissingRequiredFields = () => {
     const missing = [];
     CUSTOMER_FIELDS.forEach(field => {
-      if (field.required && !formValues[field.key]) missing.push(field.label);
+      if (field.required && !formValues[field.key]) missing.push(field);
     });
     infoFields.forEach(field => {
-      if (field.required && !formValues[field.key]) missing.push(field.label);
+      if (field.required && !formValues[field.key]) missing.push(field);
     });
     return missing;
   };
 
-  const buildClaimLines = () => registryParts.map(part => ({
-    type: 'part',
-    partNumber: part.part_number != null ? String(part.part_number) : '',
-    description: part.description || '',
-    qty: Number(part.line_item_count ?? 0),
-    requestedRate: Number(part.net_price ?? part.unit_price ?? 0),
-  }));
+  const HandleCloseErrorModal = () => setErrorModal(false);
 
-  const buildHoshizakiClaimPayload = () => ({
-    submit: formValues.submitToPortal === 'Yes',
-    details: {
-      serialMaster: formValues.serialNumber || '',
-      modelNumber: formValues.modelNumber || '',
-      distributorVendorNumber: formValues['Distributor/Vendor'] || '',
-      failDate: formValues.failureDate || '',
-      dateRepaired: formValues.RequiredDate || '',
-      customerPhone: customerRaw.phone || formValues.customerPhone || '',
-      signatureObtained: formValues.SignatureObtained || '',
-      customerName: customerRaw.name || formValues.customerName || '',
-      address1: customerRaw.address1 || '',
-      city: customerRaw.city || '',
-      state: customerRaw.state || '',
-      zip: customerRaw.zip || '',
-      problem: formValues.Problem || '',
-      remedy: formValues.Remedy || '',
-    },
-    parts: buildClaimLines(),
+  const buildWarrantyClaimPayload = () => buildWarrantyClaimPayloadForForm({
+    warrantyName,
+    formValues,
+    customerRaw,
+    registryParts,
+    laborLines,
+    primaryContact,
+    interfacenumber,
+    sono,
+    selectedWarrantyType: warrantyTypeOptions.find(o => o.name === formValues.warrantyType)?.raw,
   });
-
-  const buildWelbiltClaimPayload = () => {
-    const ownerName = customerRaw.name || formValues.customerName || '';
-    const [ownerFirstName, ...ownerLastNameParts] = ownerName.trim().split(/\s+/).filter(Boolean);
-
-    return {
-      submit: formValues.submitToPortal === 'Yes',
-      serialNumber: formValues.serialNumber || '',
-      claimType: formValues.claimType || '',
-      chargeType: formValues.chargeType || '',
-      installDate: formValues.installDate || '',
-      purchaseDate: formValues.purchaseDate || '',
-      authorizationNumber: formValues.authorizationNumber || '',
-      owner: {
-        company: '',
-        firstName: ownerFirstName || '',
-        lastName: ownerLastNameParts.join(' ') || '',
-        ownerEmail: customerRaw.email || formValues.customerEmail || '',
-        ownerPhone: customerRaw.phone || formValues.customerPhone || '',
-        address1: customerRaw.address1 || '',
-        city: customerRaw.city || '',
-        state: customerRaw.state || '',
-        zip: customerRaw.zip || '',
-        equipmentSameAsOwner: true,
-      },
-      equipmentLocation: {},
-      serviceDetails: {
-        serviceIncidentSummary: formValues.serviceIncidentSummary || '',
-        currency: 'USD',
-        failureDate: formValues.failureDate || '',
-        repairCompleted: formValues.repairCompleted || '',
-      },
-      submitter: {
-        invoiceNumber: formValues.invoiceNumber || '',
-        invoiceDate: formValues.invoiceDate || '',
-        phone: formValues.phoneNumber || '',
-        storeNumber: formValues.storeNumber || '',
-        email: formValues.email || '',
-        referenceInformation: formValues.referenceInformation || '',
-        didYourCompanyComplete: formValues.serviceCallCompleted !== 'No',
-      },
-      lines: buildClaimLines(),
-    };
-  };
-
-  const buildWarrantyClaimPayload = () => (
-    String(warrantyName || '').trim().toLowerCase() === WARRANTY_TYPES.HOSHIZAKI
-      ? buildHoshizakiClaimPayload()
-      : buildWelbiltClaimPayload()
-  );
 
   const navigateToWarrantyInfo = result => {
     navigation.navigate(WARRANTYINFO, {
@@ -357,34 +363,37 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     });
   };
 
-  const navigatedToWarrantyInfoRef = useRef(false);
-
   const handlePostClaims = async () => {
     if (submittingClaim || !canSaveWarranty) return;
 
     const missing = getMissingRequiredFields();
     if (missing.length > 0) {
-      Alert.alert('Missing Required Fields', missing.join(', '));
+      setModalErrors(missing.map(field => field.label));
+      setHighlightedFields(missing.map(field => field.key));
+      setErrorModal(true);
       return;
     }
 
-    navigatedToWarrantyInfoRef.current = false;
     setSubmittingClaim(true);
     try {
       const payload = buildWarrantyClaimPayload();
-      const response = await createWarrantyClaim(payload, warrantyName, {
-        onSubmitted: pendingResult => {
-          navigatedToWarrantyInfoRef.current = true;
-          navigateToWarrantyInfo(pendingResult);
-        },
-      });
-      if (!navigatedToWarrantyInfoRef.current) {
+      const response = await createWarrantyClaim(payload, warrantyName);
+      if (response?.jobId && String(response?.status).toLowerCase() === 'pending') {
+        pendingClaimResultRef.current = response;
+        setClaimSubmittedModal(true);
+      } else {
         navigateToWarrantyInfo(response);
       }
     } catch (error) {
     } finally {
       setSubmittingClaim(false);
     }
+  };
+
+  const handleClaimSubmittedOk = () => {
+    setClaimSubmittedModal(false);
+    navigateToWarrantyInfo(pendingClaimResultRef.current);
+    pendingClaimResultRef.current = null;
   };
 
   if (!canViewWarrantyDetails) {
@@ -460,6 +469,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               editable={field.editable}
               rightIconRequire={field.rightIconRequire}
               LogoComponent={field.LogoComponent}
+              errorBorder={highlightedFields.includes(field.key)}
             />
           ))}
           {customerExpanded && CONTACT_FIELDS.map(field => (
@@ -546,19 +556,38 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             field.type === 'dropdown' ? (
               <CustomSearchDropdown
                 key={field.key}
-                data={field.data}
+                data={
+                  field.key === 'manufactureCode' ? manufacturerOptions :
+                  field.key === 'AccountNumber' ? accountOptions :
+                  field.key === 'warrantyType' ? warrantyTypeOptions :
+                  field.data
+                }
                 dropDownLabel={field.label}
                 isRequired={field.required}
-                placeholder={`Select ${field.label}`}
+                placeholder={
+                  (field.key === 'AccountNumber' || field.key === 'warrantyType') && loadingManufacturerData
+                    ? 'Loading...'
+                    : `Select ${field.label}`
+                }
                 dropdownNameLabel="name"
                 dropdownIdLabel="id"
+                dropDownDescription={field.key === 'warrantyType' ? 'description' : undefined}
                 value={formValues[field.key] ?? ''}
-                onItemSelect={item => handleChange(field.key, item.name ?? '')}
+                onItemSelect={
+                  field.key === 'manufactureCode'
+                    ? handleManufacturerSelect
+                    : item => handleChange(field.key, item.name ?? '')
+                }
                 onDropDownActive={id => setActiveDropdownId(id)}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
                 isLabelRequired
-                isDisabled={!canEditWarrantyInfo}
+                isHighlight={highlightedFields.includes(field.key)}
+                isDisabled={
+                  !canEditWarrantyInfo ||
+                  ((field.key === 'AccountNumber' || field.key === 'warrantyType') &&
+                    (!formValues.manufactureCode || loadingManufacturerData))
+                }
               />
             ) : field.type === 'date' ? (
               <Pressable
@@ -579,6 +608,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                   editable={false}
                   rightIconRequire
                   LogoComponent={() => <CalendarIcon width={20} height={20} />}
+                  errorBorder={highlightedFields.includes(field.key)}
                 />
               </Pressable>
             ) : (
@@ -591,6 +621,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                 onChangeText={val => handleChange(field.key, val)}
                 multiline={false}
                 editable={canEditWarrantyInfo}
+                errorBorder={highlightedFields.includes(field.key)}
               />
             )
           )}
@@ -670,6 +701,22 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         mode="date"
         onConfirm={handleDateConfirm}
         onCancel={() => setDatePickerVisible(false)}
+      />
+
+      <WorkOrderErrorModal
+        errorModal={errorModal}
+        HandleCloseErrorModal={HandleCloseErrorModal}
+        modalErrors={modalErrors}
+        onErrorPress={HandleCloseErrorModal}
+      />
+
+      <ShowMessageModal
+        messageModalVisible={claimSubmittedModal}
+        showMessage="Your warranty claim has been submitted and is being processed. You will be notified when the processing is complete."
+        primaryResponseButton={Strings.BTNPOSITIVE}
+        handleMessageModal={handleClaimSubmittedOk}
+        closeModal={handleClaimSubmittedOk}
+        centerMessage
       />
     </View>
   );
