@@ -578,7 +578,8 @@ const imageIconWidth = round(
 
 const totalAttachments = wolistImages?.data?.length || 0;
 
-const MIN_GAP = 6;
+const MIN_GAP = 4;
+const MAX_GAP = 6;
 
 // Spread the leftover width as EVEN gaps *between* the icons (space-between)
 // so a full row spans edge-to-edge — the last icon sits against the right
@@ -599,7 +600,7 @@ if (maxFit > 1 && dynamicGap < MIN_GAP) {
   dynamicGap = gapForCount(maxFit);
 }
 
-dynamicGap = Math.floor(dynamicGap);
+dynamicGap = Math.min(Math.floor(dynamicGap), MAX_GAP);
 
 const imagesPerRow = maxFit;
 const ellipsisNeeded = !showAll && totalAttachments > maxFit;
