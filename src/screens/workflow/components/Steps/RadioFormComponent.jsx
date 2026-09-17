@@ -169,7 +169,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         }
 
         if (step.type === ContentTypes.CREATESERIES) {
-          const { Workflows_steps } = await getSeriesCompletedstepsFormatted(step);
+          const { Workflows_steps } = await getSeriesCompletedstepsFormatted(step, sono);
           for (const child of (Workflows_steps || [])) {
             const childStr = String(child.workorder_step_id);
             if (!allWostepsIds.has(childStr)) {
@@ -190,6 +190,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
                 allWostepsIds.add(instStr);
                 nextWostepsQueue.push(instStr);
               }
+              safeToResetIds.add(instStr);
             }
           }
         }
