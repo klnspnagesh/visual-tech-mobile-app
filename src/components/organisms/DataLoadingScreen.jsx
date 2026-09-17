@@ -272,6 +272,7 @@ const styles = StyleSheet.create({
     logsScroll: {
         width: '100%',
         maxHeight: 220,
+        overflow: 'hidden',
     },
 
     // List view
