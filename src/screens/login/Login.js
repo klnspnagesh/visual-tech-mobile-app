@@ -82,6 +82,7 @@ import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
 import { getLoggedInStatusForClockIn, isCurrentTimeWithinSchedule } from '../../services/StatusChangeService';
+import { downloadFormAttributeByWorkOrder } from '../../services/WorkFlowService';
 
 const Login = ({ navigation }) => {
 
@@ -318,6 +319,13 @@ const Login = ({ navigation }) => {
       const woTable = Array.isArray(res.data)
         ? res.data.find(t => t.tableName === 'work_order')
         : null;
+      const woIds = woTable.objects.map(wo => wo?.work_order_id)
+
+      // background — no await needed
+      woIds.forEach(woId => {
+        downloadFormAttributeByWorkOrder(woId).catch(() => {});
+      });
+
       return Array.isArray(woTable?.objects) && woTable.objects.length > 0;
     } catch (error) {
       throw error;
