@@ -54,7 +54,7 @@ import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
-  const { setEquipmentManuals, equipmentManuals } = useState({});
+  const [equipmentManuals, setEquipmentManuals] = useState({});
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
 

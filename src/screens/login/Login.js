@@ -83,6 +83,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
 import { getLoggedInStatusForClockIn, isCurrentTimeWithinSchedule } from '../../services/StatusChangeService';
 import { useApiLogStore, withStep } from '../../store/ApiLogStore';
+import { downloadFormAttributeByWorkOrder } from '../../services/WorkFlowService';
 
 const Login = ({ navigation }) => {
 
@@ -324,6 +325,13 @@ const Login = ({ navigation }) => {
       const woTable = Array.isArray(res.data)
         ? res.data.find(t => t.tableName === 'work_order')
         : null;
+      const woIds = woTable.objects.map(wo => wo?.work_order_id)
+
+      // background — no await needed
+      woIds.forEach(woId => {
+        downloadFormAttributeByWorkOrder(woId).catch(() => {});
+      });
+
       return Array.isArray(woTable?.objects) && woTable.objects.length > 0;
     } catch (error) {
       throw error;
@@ -556,11 +564,17 @@ const Login = ({ navigation }) => {
                 text={Strings.TRAINING}
               />
               <CustomCheckbox
+                testID={login_test_ids.training_checkbox}
+                 accessible={true}
+                 accessibilityLabel={login_test_ids.training_checkbox}
                 value={traningCheck === 1}
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
             </Pressable>
              <Pressable
+            testID={login_test_ids.forgot_password_link}
+            accessible={true}
+            accessibilityLabel={login_test_ids.forgot_password_link}
             disabled={isLoading}
             onPress={handleForgotPassword}>
             <Text style={s.fogotpasTxt}>
@@ -571,6 +585,9 @@ const Login = ({ navigation }) => {
             <View style={LoginStyles.signinbutton}>
               {!signInLoad ? (
                 <CustomButton
+                  testID={login_test_ids.sign_in_button}
+                  accessible={true}
+                  accessibilityLabel={login_test_ids.sign_in_button}
                   btnStyle={LoginStyles.customButton}
                   text={Strings.SIGNIN}
                   textStyle={s.buttonText}

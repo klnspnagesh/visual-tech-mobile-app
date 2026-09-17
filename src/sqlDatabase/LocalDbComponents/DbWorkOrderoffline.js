@@ -1178,6 +1178,7 @@ export async function fetchDetails(
       work_order_type: woDetailsObj?.work_order_type || '',
       work_comment:woDetailsObj?.work_comment,
       bill_comment:woDetailsObj?.bill_comment,
+      email_id: woDetailsObj?.email_id || '',
       call_type_code: woDetailsObj?.call_type_code || '',
       woAdress: {
           street_1: woDetailsObj?.address || '',

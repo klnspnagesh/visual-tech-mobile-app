@@ -20,7 +20,7 @@ import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import UserIcon from '../../assets/Images/user.svg';
-import { login_test_ids } from '../../utils/AutomationTestId';
+import { login_test_ids, forgot_password_test_ids } from '../../utils/AutomationTestId';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { VERSION } from '@env';
@@ -184,6 +184,9 @@ const ForgetPassword = ({ navigation }) => {
           }}>
           <View style={LoginStyles.loginInputBox}>
             <CustomTextInput
+              testID={forgot_password_test_ids.username_email_input}
+              accessibilityLabel={forgot_password_test_ids.username_email_input}
+              accessible={true}
               style={LoginStyles.customTIResetstyle(fontSize)}
               placeholder={'Username/Email/Phone number'}
               value={userEmail}
@@ -214,6 +217,9 @@ const ForgetPassword = ({ navigation }) => {
             ) : (
               <View style={LoginStyles.forgotsigninbutton(orientation)}>
                 <CustomButton
+                  testID={forgot_password_test_ids.send_button}
+                    accessibilityLabel={forgot_password_test_ids.send_button}
+                     accessible={true}
                   btnStyle={LoginStyles.customButton}
                   text={Strings.SEND}
                   textStyle={LoginStyles.buttonText(fontSize)}
@@ -225,7 +231,11 @@ const ForgetPassword = ({ navigation }) => {
         </View>
 
         <View style={{ padding:scale(10),justifyContent: 'center', alignItems: 'center' }}>
-          <Pressable onPress={navigation.goBack}>
+          <Pressable
+            testID={forgot_password_test_ids.cancel_button}
+            accessible={true}
+            accessibilityLabel={forgot_password_test_ids.cancel_button}
+            onPress={navigation.goBack}>
             <CustomText
               txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
               text={Strings.CANCEL}

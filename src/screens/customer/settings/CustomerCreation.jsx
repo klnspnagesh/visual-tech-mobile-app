@@ -23,10 +23,10 @@ import {
 import { useFontSize } from '../../../components/FontSizeContext';
 import DynamicButton from '../../../components/DynamicButton';
 import CustomTextInputField from '../../../components/CustomTextInputField';
-import Icon from 'react-native-vector-icons/Ionicons';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../assets/Images/save.svg';
 import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
+import LocationSVGIcon from '../../../assets/Images/location.svg';
 import { scale } from '../../../utils/Responsive';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
@@ -224,11 +224,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
       accessible={true}
       accessibilityLabel={customer_test_ids.customer_creation_map_icon}
       onPress={openMapModal}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-      <Icon
-        name="location-outline"
-        size={locationIconSize}
-        color={Colors.gray3}
+      hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+      <LocationSVGIcon
+        width={locationIconSize}
+        height={locationIconSize}
         style={styles.locationIcon}
       />
     </Pressable>
