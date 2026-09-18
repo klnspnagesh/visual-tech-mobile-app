@@ -357,7 +357,7 @@ const Login = ({ navigation }) => {
       const woTable = Array.isArray(res.data)
         ? res.data.find(t => t.tableName === 'work_order')
         : null;
-      const woIds = woTable.objects.map(wo => wo?.work_order_id)
+      const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
 
       // background — no await needed
       woIds.forEach(woId => {
