@@ -8,7 +8,14 @@ import {
   workorderListAsync,
   addDeviceDetailsfun,
   getModifiedWoByDate,
+  getFilteredWoByDatesAsync,
 } from '../../services/AuthService';
+import {
+  ProcessTechDataApi,
+  getTechDataApi,
+  processWoAttachmentApi,
+  getHighestAssignment,
+} from '../../services/WorkOrderService';
 import {
   formattedDateHandler,
   syncAttachmentsForCustomers,
@@ -32,15 +39,15 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
 import { waitForCriticalWrites } from '../../sqlDatabase/DbWriteQueue';
-import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails, fetchDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { getWorkflowStepsWithAttachments } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { getStepInstructionAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import {FlatList, Platform, Pressable, StatusBar, StyleSheet, View} from 'react-native';
+import {Alert, FlatList, Platform, Pressable, StatusBar, StyleSheet, View} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
@@ -61,10 +68,9 @@ import CustomText from '../../components/atoms/CustomText';
 import { scale } from '../../utils/Responsive';
 import CalendarIcon from '../../assets/Images/calendarFilled.svg';
 import FilterIcon from '../../assets/Images/Filter.svg';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import { HandleModeChange } from '../../utils/OrientationChange';
-import { Varaitions } from '../../utils/constants';
 import WoFilterModal from './modals/wofiltermodal/WoFilterModal';
+import WoCalendarModal from './modals/calendarmodal/WoCalendarModal';
+import EquipmentWoCard from '../equipment/workflows/EquipmentWoCard';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -82,9 +88,9 @@ const Workorder = ({navigation, route}) => {
   const [selectedWO, setSelectedWO] = useState(null);
   const [modalType, setModalType] = useState(null);
   const [datePickerStatus, setDatePickerStatus] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(new Date());
-
-  const orientation = HandleModeChange();
+  const [selectedDates, setSelectedDates] = useState([]);
+  const [dateFilteredResults, setDateFilteredResults] = useState(null);
+  const [downloadingKeys, setDownloadingKeys] = useState(new Set());
 
 
   const openModal = useCallback((type, workOrder) => {
@@ -105,10 +111,116 @@ const Workorder = ({navigation, route}) => {
     setDatePickerStatus(prev => !prev);
   }, []);
 
-  const handleDateConfirm = useCallback((date) => {
-    setSelectedDate(date);
+  const handleDatesApply = useCallback(async (dates) => {
+    setSelectedDates(dates);
     setDatePickerStatus(false);
-  }, []);
+    if (!dates?.length) {
+      setDateFilteredResults(null);
+      return;
+    }
+    try {
+      setLoading(true);
+      const res = await getFilteredWoByDatesAsync(dates);
+      setDateFilteredResults(res?.data || []);
+    } catch (error) {
+      console.log('getFilteredWoByDatesAsync - error:', error);
+      Alert.alert('Error', 'Failed to fetch work orders for the selected dates.');
+      setDateFilteredResults([]);
+    } finally {
+      setLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [network]);
+
+  // Downloads a work order surfaced by the date filter (raw API shape, not yet
+  // in the store) so its card can flip from EquipmentWoCard to the normal WoCard.
+  const handleDownloadWorkOrder = useCallback(async (item) => {
+    const key = item?.interface_number;
+    if (!network) {
+      Alert.alert('Error', 'Please connect to the internet to download this work order.');
+      return;
+    }
+
+    let assignments = [];
+    try {
+      assignments =
+        typeof item.assignments === 'string' ? JSON.parse(item.assignments) : item.assignments ?? [];
+    } catch {
+      assignments = [];
+    }
+    if (!assignments.length) {
+      Alert.alert('', 'No assignment found for this work order.');
+      return;
+    }
+
+    setDownloadingKeys(prev => new Set(prev).add(key));
+    try {
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+      for (const assignment of assignments) {
+        await ProcessTechDataApi({
+          TechCode: assignment.technician_code,
+          TechDate: 'Today',
+          SponsorId: loggedInSponsor,
+          WorkOrderNo: item.interface_number,
+          rowid: assignment.assignment_id,
+          Operation: '2',
+        });
+      }
+
+      const firstAssignment = assignments[0];
+      const listAsyncdata = await getTechDataApi(
+        item.interface_number,
+        firstAssignment.technician_code,
+        firstAssignment.sdate,
+      );
+      const workOrderObjects = listAsyncdata?.data?.find(
+        ({tableName}) => tableName === 'work_order',
+      )?.objects;
+
+      if (!workOrderObjects?.length) {
+        Alert.alert('', 'Something went wrong.');
+        return;
+      }
+
+      const assignmentObjects = listAsyncdata?.data?.find(
+        ({tableName}) => tableName === 'assignment',
+      )?.objects;
+
+      await processWoAttachmentApi(item.interface_number).catch(error =>
+        console.log('[Workorder] processWoAttachmentApi error:', error),
+      );
+
+      const primaryAssignment = getHighestAssignment(assignmentObjects);
+
+      if (workOrderObjects?.[0] && primaryAssignment) {
+        const navWoData = await fetchDetails(
+          workOrderObjects[0]?.work_order_id,
+          workOrderObjects[0]?.customer_id,
+          workOrderObjects[0]?.interface_number,
+          '',
+          primaryAssignment.assignment_id,
+          null,
+        );
+
+        const assignmentKey = MathTruncStringHandler(
+          navWoData?.assignmentId ?? primaryAssignment.assignment_id,
+        );
+        const alreadyInStore = !!useWorkOrderListStore.getState().assignments[assignmentKey];
+        if (!alreadyInStore) {
+          await useWorkOrderListStore.getState().addAssignmentWithDetails(navWoData);
+        }
+      }
+    } catch (error) {
+      console.log('[Workorder] handleDownloadWorkOrder error:', error);
+      Alert.alert('Error', 'Failed to download this work order.');
+    } finally {
+      setDownloadingKeys(prev => {
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }, [network]);
 
   const [filterModalVisible, setFilterModalVisible] = useState(false);
 
@@ -463,6 +575,15 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   }, []);
 
 
+  const isDateFiltered = dateFilteredResults !== null;
+  const listData = isDateFiltered ? dateFilteredResults : allWoAssignAndWoIds;
+
+  const findWorkOrderByInterfaceNumber = (interfaceNumber) =>
+    Object.entries(workOrdersById).find(([, wo]) => {
+      const stored = wo?.interfacenumber ?? wo?.interface_number;
+      return String(stored) === String(interfaceNumber);
+    });
+
   return (
     <View style={Workorderstyles.mainView}>
       <StatusBar
@@ -489,8 +610,10 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
             <View style={styles.container}>
   <FlatList
-    data={allWoAssignAndWoIds}
-    keyExtractor={(item) => item?.assignmentId?.toString()}
+    data={listData}
+    keyExtractor={(item) =>
+      isDateFiltered ? item?.interface_number?.toString() : item?.assignmentId?.toString()
+    }
     initialNumToRender={5}
     refreshing={isRefreshing}
     onRefresh={onRefresh}
@@ -523,9 +646,9 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
                 style={styles.headerIconButton}
                 hitSlop={8}
                 onPress={onCalendarPress}>
-                <CalendarIcon width={20} height={20} />
+                <CalendarIcon width={24} height={24} />
               </Pressable>
-              {/* <Pressable
+              <Pressable
                 testID={work_order_test_ids.work_order_list_filter_button}
                 accessible={true}
                 accessibilityLabel={work_order_test_ids.work_order_list_filter_button}
@@ -533,11 +656,29 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
                 hitSlop={8}
                 onPress={onFilterPress}>
                 <FilterIcon width={20} height={20} color={Colors.black3} />
-              </Pressable> */}
+              </Pressable>
             </View>
           </View>}
           // ListHeaderComponentStyle={{borderWidth:1}}
-    renderItem={({ item: { assignmentId } }) => {
+    renderItem={({ item }) => {
+      if (isDateFiltered) {
+        const match = findWorkOrderByInterfaceNumber(item?.interface_number);
+        if (!match) {
+          return (
+            <EquipmentWoCard
+              item={item}
+              fontSize={fontSize}
+              isFetching={downloadingKeys.has(item?.interface_number)}
+              isDownloading={downloadingKeys.has(item?.interface_number)}
+              onPress={handleDownloadWorkOrder}
+              onDownloadPress={handleDownloadWorkOrder}
+            />
+          );
+        }
+        item = {assignmentId: match[0]};
+      }
+
+      const { assignmentId } = item;
       const isTaskLunch = workOrdersById?.[assignmentId]?.isTaskLunch;
       if (isTaskLunch) {
         return <LunchWoCard assignmentId={assignmentId} navigation={navigation} />;
@@ -570,17 +711,11 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       )}
 
       {datePickerStatus && (
-        <DateTimePickerModal
-          isVisible={datePickerStatus}
-          mode={Strings.DATEE}
-          modalPropsIOS={styles.modalPropsIOS}
-          backdropStyleIOS={styles.backdropStyleIOS}
-          pickerStyleIOS={styles.pickerStyleIOS}
-          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
-          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
-          onConfirm={handleDateConfirm}
-          date={selectedDate}
-          onCancel={() => handleDatePickerModal()}
+        <WoCalendarModal
+          visible={datePickerStatus}
+          initialDates={selectedDates}
+          onApply={handleDatesApply}
+          onClose={() => handleDatePickerModal()}
         />
       )}
 
@@ -637,22 +772,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(8),
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  pickerComponentStyleIOS: (orientation) => ({
-    height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto',
-  }),
-  pickerContainerStyleIOS: (orientation) => ({
-    flexDirection: orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-    justifyContent: 'center',
-    marginTop: Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE && '10%',
-  }),
-  pickerStyleIOS: {
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backdropStyleIOS: {width: 'auto'},
-  modalPropsIOS: {
-    supportedOrientations: ['portrait', 'landscape'],
   },
 });

@@ -1,20 +1,22 @@
 import React from 'react';
-import {View, Text, TouchableHighlight, StyleSheet} from 'react-native';
+import {View, Text, TouchableHighlight, Pressable, ActivityIndicator, StyleSheet} from 'react-native';
 import moment from 'moment';
 import Colors from '../../../utils/Colors';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
 import {scale} from '../../../utils/Responsive';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import {equipment_test_ids} from '../../../utils/AutomationTestId';
+import {equipment_test_ids, work_order_test_ids} from '../../../utils/AutomationTestId';
 import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
+import DownloadIcon from '../../../assets/Images/download.svg';
 
 const formatAddress = item =>
   [item.address, item.city, item.state, item.country, item.zip_code]
     .filter(Boolean)
     .join(', ');
 
-const EquipmentWoCard = ({item, fontSize, isFetching, onPress}) => {
+const EquipmentWoCard = ({item, fontSize, isFetching, onPress, onDownloadPress, isDownloading}) => {
   const testID = equipment_test_ids.equipment_workflow_card(item?.interface_number);
+  const downloadTestID = work_order_test_ids.work_order_list_download(item?.interface_number);
 
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -37,6 +39,23 @@ const EquipmentWoCard = ({item, fontSize, isFetching, onPress}) => {
                 #{item.interface_number}
               </Text>
             </View>
+            {onDownloadPress ? (
+              isDownloading ? (
+                <View style={styles.downloadBtn}>
+                  <ActivityIndicator size="small" color={Colors.blue7} />
+                </View>
+              ) : (
+                <Pressable
+                  testID={downloadTestID}
+                  accessible={true}
+                  accessibilityLabel={downloadTestID}
+                  style={styles.downloadBtn}
+                  hitSlop={8}
+                  onPress={() => onDownloadPress(item)}>
+                  <DownloadIcon width={20} height={20} color={Colors.blue7} />
+                </Pressable>
+              )
+            ) : null}
           </View>
 
           {/* Customer + Status — WoCardAddress */}
@@ -131,5 +150,11 @@ const styles = StyleSheet.create({
   },
   descriptionBottom: {
     marginBottom: scale(6),
+  },
+  downloadBtn: {
+    marginLeft: scale(8),
+    padding: scale(4),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
