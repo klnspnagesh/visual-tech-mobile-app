@@ -158,3 +158,17 @@ configurations.all {
         force "com.google.android.gms:play-services-tasks:18.1.0"
     }
 }
+
+// The .cxx CMake/ninja cache is keyed to a snapshot of the native source file
+// list. Any git checkout/merge that adds, removes, or renames a native file
+// leaves it stale, and externalNativeBuildClean* then fails outright on a
+// GLOB mismatch instead of falling back to a full reconfigure. Wiping it
+// before the native clean runs sidesteps that and makes `gradlew clean`
+// self-healing instead of requiring a manual rm -rf every time.
+afterEvaluate {
+    tasks.matching { it.name.startsWith("externalNativeBuildClean") }.configureEach {
+        doFirst {
+            delete file("${projectDir}/.cxx")
+        }
+    }
+}
