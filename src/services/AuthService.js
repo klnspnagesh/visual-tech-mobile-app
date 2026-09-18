@@ -26,12 +26,11 @@ import Strings from '../utils/Strings';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment, { jiraURL } from '../config/Environment';
-import { secretAuthKey } from '@env-secrets';
 import CryptoJS from 'crypto-js';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
-import { VERSION } from '@env';
+import { secretAuthKey, VERSION } from '@env';
 import { ninePackApi, middlewareApi } from './ApiClient';
 export { getWoAttachmentsWithLinks,  originalWoDownLoadAttachments } from './AttachmentServices';
 
