@@ -25,11 +25,14 @@ import {TagSearchStyles} from './TagSearchStyles';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useLoginDetailsStore, useAuthStore} from '../../../store/globalStore';
+import {useGlobalSearchStore} from '../../../store/GlobalSearchStore';
 import {TOP_TABS_NAVIGATION, TOP_CUST_TABS_NAVIGATION} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import GlobalSearchFilterModal from './GlobalSearchFilterModal';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import SearchEmptyIcon from '../../../assets/Images/SearchEmpty.svg';
+import CheckRing from '../../../assets/Images/CheckRing.svg';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
@@ -60,12 +63,15 @@ import {
   PAGE_SIZE,
   SEARCH_DEBOUNCE_DELAY,
   DOWNLOAD_SUCCESS_LABEL,
+  API_TYPE_FIELD,
 } from './GlobalSearchConstants';
 import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
 import GlobalSearchHeader from './GlobalSearchHeader';
 import GlobalSearchResultItem from './GlobalSearchResultItem';
 import GlobalSearchContactModal from './GlobalSearchContactModal';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
+import ArrowUpIcon from '../../../assets/Images/ArrowUp.svg';
+import ArrowDownIcon from '../../../assets/Images/ArrowDown.svg';
 
 const normalizeWorkOrderItem = (item, recordIndex) => {
   let assignments = [];
@@ -80,8 +86,8 @@ const normalizeWorkOrderItem = (item, recordIndex) => {
   return {
     ...item,
     assignments: Array.isArray(assignments) ? assignments : [],
-    _type: 'workOrders',
-    _key: `workOrders${recordIndex}`,
+    _type: 'work_orders',
+    _key: `work_orders${recordIndex}`,
   };
 };
 
@@ -92,17 +98,27 @@ const GlobalSearch = ({navigation}) => {
   const [search, setSearch] = useState('');
   const [searchResults, setSearchResults] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [searchHistory, setSearchHistory] = useState([]);
+  const searchHistory = useGlobalSearchStore(state => state.searchHistory);
+  const addSearchHistoryEntry = useGlobalSearchStore(state => state.addSearchHistory);
+  const recentlyOpened = useGlobalSearchStore(state => state.recentlyOpened);
+  const addRecentlyOpenedEntry = useGlobalSearchStore(state => state.addRecentlyOpened);
+  const [isRecentSearchOpen, setIsRecentSearchOpen] = useState(true);
   const [showFilter, setShowFilter] = useState(false);
   // Defaults to every section selected, so the unfiltered view and the
   // "All" checkbox being fully checked are the same state — deselecting
   // down to an empty array then genuinely means "show nothing".
   const [activeFilters, setActiveFilters] = useState(() => SECTIONS.map(s => s.key));
+  const selectedSearchTypes = useMemo(
+    () => activeFilters.map(key => API_TYPE_FIELD[key]).join(','),
+    [activeFilters],
+  );
   const [dropdownTop, setDropdownTop] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [localIdSets, setLocalIdSets] = useState({});
+  const [collapsedSections, setCollapsedSections] = useState(() => new Set());
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
   const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
+  const [infoModal, setInfoModal] = useState({visible: false, message: ''});
   // {type: 'customers'|'workOrders'|'equipment', navigate: () => void} — set once
   // a download finishes, and only acted on if the user confirms the modal.
   const [pendingDownloadResult, setPendingDownloadResult] = useState(null);
@@ -115,6 +131,7 @@ const GlobalSearch = ({navigation}) => {
   const isConnected = useIsConnected();
   const searchDebounceRef = useRef(null);
   const loadingMoreRef = useRef(false);
+  const hasScrolledRef = useRef(false);
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
@@ -182,6 +199,24 @@ const GlobalSearch = ({navigation}) => {
     [],
   );
 
+  const toggleSection = useCallback(sectionKey => {
+    setCollapsedSections(prev => {
+      const next = new Set(prev);
+      if (next.has(sectionKey)) {
+        next.delete(sectionKey);
+      } else {
+        next.add(sectionKey);
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleAllSections = useCallback(() => {
+    setCollapsedSections(prev =>
+      prev.size < SECTIONS.length ? new Set(SECTIONS.map(s => s.key)) : new Set(),
+    );
+  }, []);
+
   const handleToggleFilter = useCallback(value => {
     if (value === 'all') {
       setActiveFilters(prev =>
@@ -199,11 +234,20 @@ const GlobalSearch = ({navigation}) => {
       setLoading(true);
       setPageNumber(1);
       setHasMore(true);
+      setIsRecentSearchOpen(false);
+      setCollapsedSections(new Set());
+      hasScrolledRef.current = false;
       try {
         const payload = {
-          search: text,
-          pageNumber: '1',
-          pageSize: String(PAGE_SIZE),
+          SearchTerm: text,
+          Type: selectedSearchTypes,
+          SponsorId: String(loggedInSponsor),
+          PageNo: '1',
+          PageCount: String(PAGE_SIZE),
+          TagTerm: '',
+          FromDate: '',
+          ToDate: '',
+          Dates: []
         };
         const res = await GlobalSearchAsync(payload);
         const data = res ?? null;
@@ -221,16 +265,16 @@ const GlobalSearch = ({navigation}) => {
       setLoading(false);
       Keyboard.dismiss();
     },
-    [checkLocalPresence],
+    [checkLocalPresence, loggedInSponsor, selectedSearchTypes],
   );
 
-  const addToSearchHistory = useCallback(term => {
-    setSearchHistory(prev => {
-      const updated = [...prev, {str: term}];
-      saveSearchHistoryAsync(updated);
-      return updated;
-    });
-  }, []);
+  const addToSearchHistory = useCallback(
+    term => {
+      addSearchHistoryEntry(term);
+      saveSearchHistoryAsync(useGlobalSearchStore.getState().searchHistory);
+    },
+    [addSearchHistoryEntry],
+  );
 
   const handleSearch = useCallback(
     text => {
@@ -250,6 +294,7 @@ const GlobalSearch = ({navigation}) => {
         setLocalIdSets({});
         setPageNumber(1);
         setHasMore(true);
+        setIsRecentSearchOpen(true);
       }
     },
     [performSearch, addToSearchHistory],
@@ -257,15 +302,20 @@ const GlobalSearch = ({navigation}) => {
 
   const loadMoreResults = useCallback(async () => {
     const term = search.trim();
+    
+    if (!hasScrolledRef.current) return;
+    hasScrolledRef.current = false;
     if (loadingMoreRef.current || !hasMore || !searchResults || term.length < 3) return;
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
       const nextPage = pageNumber + 1;
       const payload = {
-        search: term,
-        pageNumber: String(nextPage),
-        pageSize: String(PAGE_SIZE),
+        SearchTerm: term,
+        SponsorId: String(loggedInSponsor),
+        PageNo: String(nextPage),
+        PageCount: String(PAGE_SIZE),
+        IsFromMobile: "1"
       };
       const res = await GlobalSearchAsync(payload);
       const newData = res ?? {};
@@ -293,21 +343,21 @@ const GlobalSearch = ({navigation}) => {
       loadingMoreRef.current = false;
       setLoadingMore(false);
     }
-  }, [search, hasMore, searchResults, pageNumber, checkLocalPresence]);
+  }, [search, hasMore, searchResults, pageNumber, checkLocalPresence, loggedInSponsor, selectedSearchTypes]);
 
   const handleNavigate = useCallback(
     async item => {
-      if (item._type !== 'workOrders') return;
+      if (item._type !== 'work_orders') return;
       const workorderPreferences = useAuthStore.getState().preferences.work_order;
       const {assignment, woRow, assignmentRow} = await fetchLocalWorkOrderAndAssignment(
-        item.work_order_id,
+        item.interface_number,
         item.assignments,
       );
 
       const navWoData = await fetchDetails(
         woRow?.work_order_id ?? item.work_order_id,
         woRow?.customer_id ?? item.customer_id,
-        woRow?.interface_number ?? item.work_order_id,
+        woRow?.interface_number ?? item.interface_number,
         '',
         assignmentRow?.assignment_id ?? assignment?.assignment_id,
         null,
@@ -317,7 +367,7 @@ const GlobalSearch = ({navigation}) => {
 
       const navParams = {
         sono: woRow?.work_order_id ?? item.work_order_id,
-        interfacenumber: woRow?.interface_number ?? item.work_order_id,
+        interfacenumber: woRow?.interface_number ?? item.interface_number,
         custNo: navWoData?.Customer?.id || woRow?.customer_id || item.customer_id,
         customerName: navWoData?.Customer?.name || '',
         // customerDesc: navWoData?.description || item.description || '',
@@ -350,7 +400,7 @@ const GlobalSearch = ({navigation}) => {
         assignments = [];
       }
       if (!assignments.length) {
-        Alert.alert('', 'No assignment found for this work order.');
+        setInfoModal({visible: true, message: 'No assignment found for this work order.'});
         return;
       }
 
@@ -361,7 +411,7 @@ const GlobalSearch = ({navigation}) => {
             TechCode: assignment.technician_code,
             TechDate: 'Today',
             SponsorId: loggedInSponsor,
-            WorkOrderNo: item.work_order_id,
+            WorkOrderNo: item.interface_number,
             rowid: assignment.assignment_id,
             Operation: '2',
           });
@@ -369,7 +419,7 @@ const GlobalSearch = ({navigation}) => {
 
         const firstAssignment = assignments[0];
         const listAsyncdata = await getTechDataApi(
-          item.work_order_id,
+          item.interface_number,
           firstAssignment.technician_code,
           firstAssignment.sdate,
         );
@@ -386,7 +436,7 @@ const GlobalSearch = ({navigation}) => {
           ({tableName}) => tableName === 'assignment',
         )?.objects;
 
-        await processWoAttachmentApi(item.work_order_id).catch(error =>
+        await processWoAttachmentApi(item.interface_number).catch(error =>
           console.error('[GlobalSearch] processWoAttachmentApi error:', error),
         );
 
@@ -581,6 +631,24 @@ const GlobalSearch = ({navigation}) => {
     [navigation, canViewEquipmentDetails],
   );
 
+  const handleEquipmentNavigate = useCallback(
+    async item => {
+      const interfaceNumber = String(item.interface_number);
+      const equipmentRow = await new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM equipment WHERE interface_number = ? LIMIT 1',
+            [interfaceNumber],
+            (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
+            () => resolve(null),
+          );
+        });
+      });
+      if (equipmentRow) navigateToEquipment(equipmentRow);
+    },
+    [navigateToEquipment],
+  );
+
   const downloadContactToLocalDb = useCallback(async item => {
     await postContactGlobalSearch(item.interface_number);
     const getResp = await getContactDataOnSearch(item.interface_number);
@@ -659,6 +727,10 @@ const GlobalSearch = ({navigation}) => {
     setPendingDownloadResult(null);
   }, []);
 
+  const handleCloseInfoModal = useCallback(() => {
+    setInfoModal({visible: false, message: ''});
+  }, []);
+
   const handleSubmitSearch = useCallback(() => {
     const term = search.trim();
     if (!term) return;
@@ -678,8 +750,14 @@ const GlobalSearch = ({navigation}) => {
     [performSearch],
   );
 
+  const handleToggleRecentSearch = useCallback(() => {
+    setIsRecentSearchOpen(prev => !prev);
+  }, []);
+
   const hasResults = loading || searchResults;
   const hasHistory = searchHistory.length > 0;
+  const hasRecentlyOpened = recentlyOpened.length > 0;
+  const isRecentSectionVisible = isRecentSearchOpen && (hasHistory || hasRecentlyOpened);
 
   const downloadSuccessMessage = useMemo(() => {
     const label = DOWNLOAD_SUCCESS_LABEL[pendingDownloadResult?.type] ?? 'item';
@@ -696,21 +774,25 @@ const GlobalSearch = ({navigation}) => {
       if (!activeFilters.includes(key)) continue;
 
       const rows =
-        key === 'workOrders'
+        key === 'work_orders'
           ? records.map((item, i) => normalizeWorkOrderItem(item, i))
           : records.map((item, i) => ({...item, _type: key, _key: `${key}${i}`}));
 
+      const isCollapsed = collapsedSections.has(key);
       results.push({
         _type: 'section_header',
         _key: `header-${key}`,
         _sectionKey: key,
         label,
         count: rows.length,
+        isCollapsed,
       });
-      results.push(...rows);
+      if (!isCollapsed) {
+        results.push(...rows);
+      }
     }
     return results;
-  }, [searchResults, activeFilters]);
+  }, [searchResults, activeFilters, collapsedSections]);
 
   const recentData = useMemo(
     () => [...searchHistory].reverse(),
@@ -733,7 +815,7 @@ const GlobalSearch = ({navigation}) => {
 
   const handleDownloadPress = useCallback(
     item => {
-      if (item._type === 'workOrders') {
+      if (item._type === 'work_orders') {
         onlineWorkOrderPress(item);
         return;
       }
@@ -742,41 +824,77 @@ const GlobalSearch = ({navigation}) => {
     [onlineWorkOrderPress, handleDownload],
   );
 
-  const renderItem = useCallback(
-    ({item}) => {
-      if (item._type === 'section_header') {
-        return <GlobalSearchResultItem item={item} />;
-      }
-
+  const getIsInDb = useCallback(
+    item => {
       const apiField = API_ID_FIELD[item._type];
-      const isInDb = localIdSets[item._type]?.has(String(item[apiField])) ?? true;
-      const isDownloading = downloadingKeys.has(item._key);
+      return localIdSets[item._type]?.has(String(item[apiField])) ?? true;
+    },
+    [localIdSets],
+  );
 
-      const handlePress = async () => {
-        if (item._type === 'workOrders') {
-          // Previously navigated straight from local data via handleNavigate
-          // when isInDb was true. Now we always hit the API so the work
-          // order data (and its loader) stays consistent.
-          await onlineWorkOrderPress(item);
-          return;
-        }
-        if (item._type === 'equipment') {
-          if (!isInDb) {
-            await handleDownload(item);
-          }
-          return;
-        }
-        if (item._type === 'contacts') {
-          await handleDownload(item);
-          return;
-        }
-        if (item._type !== 'customers') return;
-        if (isInDb) {
-          handleCustomerNavigate(item);
+  const recordRecentlyOpened = useCallback(
+    item => {
+      const apiField = API_ID_FIELD[item._type];
+      addRecentlyOpenedEntry({...item, _key: `${item._type}:${item[apiField]}`});
+    },
+    [addRecentlyOpenedEntry],
+  );
+
+  const handleItemPress = useCallback(
+    async item => {
+      if (item._type === 'work_orders') {
+        // Previously navigated straight from local data via handleNavigate
+        // when isInDb was true. Now we always hit the API so the work
+        // order data (and its loader) stays consistent.
+        recordRecentlyOpened(item);
+        await onlineWorkOrderPress(item);
+        return;
+      }
+      if (item._type === 'equipment') {
+        recordRecentlyOpened(item);
+        if (getIsInDb(item)) {
+          await handleEquipmentNavigate(item);
           return;
         }
         await handleDownload(item);
-      };
+        return;
+      }
+      if (item._type === 'contacts') {
+        recordRecentlyOpened(item);
+        await handleDownload(item);
+        return;
+      }
+      if (item._type !== 'customers') return;
+      recordRecentlyOpened(item);
+      if (getIsInDb(item)) {
+        handleCustomerNavigate(item);
+        return;
+      }
+      await handleDownload(item);
+    },
+    [
+      getIsInDb,
+      recordRecentlyOpened,
+      onlineWorkOrderPress,
+      handleDownload,
+      handleCustomerNavigate,
+      handleEquipmentNavigate,
+    ],
+  );
+
+  const renderItem = useCallback(
+    ({item}) => {
+      if (item._type === 'section_header') {
+        return (
+          <GlobalSearchResultItem
+            item={item}
+            onToggleSection={() => toggleSection(item._sectionKey)}
+          />
+        );
+      }
+
+      const isInDb = getIsInDb(item);
+      const isDownloading = downloadingKeys.has(item._key);
 
       return (
         <GlobalSearchResultItem
@@ -784,20 +902,49 @@ const GlobalSearch = ({navigation}) => {
           highlightQuery={highlightQuery}
           isInDb={isInDb}
           isDownloading={isDownloading}
-          onPress={handlePress}
+          onPress={() => handleItemPress(item)}
           onDownloadPress={() => handleDownloadPress(item)}
         />
       );
     },
-    [
-      highlightQuery,
-      localIdSets,
-      downloadingKeys,
-      handleDownload,
-      handleDownloadPress,
-      onlineWorkOrderPress,
-      handleCustomerNavigate,
-    ],
+    [highlightQuery, getIsInDb, downloadingKeys, handleItemPress, handleDownloadPress, toggleSection],
+  );
+
+  const renderRecentOpenedCard = useCallback(
+    ({item}) => (
+      <GlobalSearchResultItem
+        item={item}
+        highlightQuery=""
+        isInDb={getIsInDb(item)}
+        isDownloading={downloadingKeys.has(item._key)}
+        onPress={() => handleItemPress(item)}
+        onDownloadPress={() => handleDownloadPress(item)}
+      />
+    ),
+    [getIsInDb, downloadingKeys, handleItemPress, handleDownloadPress],
+  );
+
+  const renderRecentSearchHeader = useCallback(
+    () => (
+      <>
+        {hasHistory && (
+          <FlatList
+            data={recentData}
+            keyExtractor={(_item, index) => `recent-${index}`}
+            renderItem={renderRecentChip}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.recentChipRow}
+          />
+        )}
+        {hasRecentlyOpened && (
+          <Text style={[styles.recentOpenedTitle, styles.recentOpenedSection]}>
+            Recently Viewed
+          </Text>
+        )}
+      </>
+    ),
+    [hasHistory, recentData, renderRecentChip, hasRecentlyOpened],
   );
 
   const ListEmpty = useCallback(
@@ -816,6 +963,7 @@ const GlobalSearch = ({navigation}) => {
         onFilterPress={handleFilterPress}
         isFilterActive={activeFilters.length < SECTIONS.length}
         onLayout={handleHeaderLayout}
+        onTitlePress={toggleAllSections}
       />
 
       <View style={hasResults || hasHistory ? styles.searchTop : styles.searchCenter}>
@@ -837,68 +985,108 @@ const GlobalSearch = ({navigation}) => {
         />
       </View>
 
-      {hasHistory && (
-        <View style={styles.recentSection}>
-          <Text style={styles.recentTitle}>Recent Search</Text>
+      {(hasHistory || hasRecentlyOpened) && (
+        <View style={[styles.recentSection, isRecentSearchOpen && styles.recentSectionExpanded]}>
+          <Pressable
+            testID={global_search_test_ids.global_search_recent_toggle}
+            accessible={true}
+            accessibilityLabel={global_search_test_ids.global_search_recent_toggle}
+            style={styles.recentHeaderRow}
+            onPress={handleToggleRecentSearch}
+            hitSlop={8}>
+            <Text style={styles.recentTitle}>Recent Search</Text>
+            {isRecentSearchOpen ? (
+              <ArrowUpIcon width={18} height={18} />
+            ) : (
+              <ArrowDownIcon width={18} height={18} />
+            )}
+          </Pressable>
+          {isRecentSearchOpen && (
+            <FlatList
+              data={recentlyOpened}
+              keyExtractor={item => item._key}
+              renderItem={renderRecentOpenedCard}
+              ListHeaderComponent={renderRecentSearchHeader}
+              style={styles.recentScrollContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled
+            />
+          )}
+        </View>
+      )}
+
+      {!isRecentSectionVisible &&
+        (loading ? (
+          <Loader />
+        ) : searchResults ? (
           <FlatList
-            data={recentData}
-            keyExtractor={(_item, index) => `recent-${index}`}
-            renderItem={renderRecentChip}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.recentChipRow}
+            data={flatData}
+            keyExtractor={item => item._key}
+            renderItem={renderItem}
+            ListEmptyComponent={ListEmpty}
+            style={styles.scrollView}
+            contentContainerStyle={styles.resultsContainer}
+            onEndReached={loadMoreResults}
+            onEndReachedThreshold={0.5}
+            onMomentumScrollBegin={() => {
+              hasScrolledRef.current = true;
+            }}
+            ListFooterComponent={
+              loadingMore ? (
+                <ActivityIndicator style={styles.loadMoreIndicator} size="small" color={Colors.blue7} />
+              ) : null
+            }
           />
-        </View>
-      )}
+        ) : (
+          <View style={[styles.emptyIllustration, {paddingBottom: keyboardHeight}]}>
+            <SearchEmptyIcon width={260} height={260} />
+          </View>
+        ))}
 
-      {loading ? (
-        <Loader />
-      ) : searchResults ? (
-        <FlatList
-          data={flatData}
-          keyExtractor={item => item._key}
-          renderItem={renderItem}
-          ListEmptyComponent={ListEmpty}
-          style={styles.scrollView}
-          contentContainerStyle={styles.resultsContainer}
-          onEndReached={loadMoreResults}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={
-            loadingMore ? (
-              <ActivityIndicator style={styles.loadMoreIndicator} size="small" color={Colors.blue7} />
-            ) : null
-          }
+      {showFilter && (
+        <GlobalSearchFilterModal
+          visible={showFilter}
+          onClose={handleCloseFilter}
+          activeFilters={activeFilters}
+          onToggleFilter={handleToggleFilter}
+          fontSize={fontSize}
+          dropdownTop={dropdownTop}
         />
-      ) : (
-        <View style={[styles.emptyIllustration, {paddingBottom: keyboardHeight}]}>
-          <SearchEmptyIcon width={260} height={260} />
-        </View>
       )}
 
-      <GlobalSearchFilterModal
-        visible={showFilter}
-        onClose={handleCloseFilter}
-        activeFilters={activeFilters}
-        onToggleFilter={handleToggleFilter}
-        fontSize={fontSize}
-        dropdownTop={dropdownTop}
-      />
+      {downloadSuccessModal && (
+        <ShowMessageModal
+          messageModalVisible={downloadSuccessModal}
+          showMessage={downloadSuccessMessage}
+          multipleActions
+          primaryResponseButton="Yes"
+          secondaryResponseButton="No"
+          primaryButtonIcon={CheckRing}
+          secondaryButtonIcon={CloseRoundIcon}
+          handleMessageModal={handleDownloadSuccessConfirm}
+          closeModal={handleCloseDownloadModal}
+        />
+      )}
 
-      <ShowMessageModal
-        messageModalVisible={downloadSuccessModal}
-        showMessage={downloadSuccessMessage}
-        multipleActions
-        primaryResponseButton="Yes"
-        secondaryResponseButton="No"
-        handleMessageModal={handleDownloadSuccessConfirm}
-        closeModal={handleCloseDownloadModal}
-      />
+      {infoModal.visible && (
+        <ShowMessageModal
+          messageModalVisible={infoModal.visible}
+          showMessage={infoModal.message}
+          primaryResponseButton="OK"
+          primaryButtonIcon={CheckRing}
+          handleMessageModal={handleCloseInfoModal}
+          closeModal={handleCloseInfoModal}
+        />
+      )}
 
-      <GlobalSearchContactModal
-        visible={contactModalVisible}
-        onClose={() => setContactModalVisible(false)}
-        contactData={contactModalData}
-      />
+      {contactModalVisible && (
+        <GlobalSearchContactModal
+          visible={contactModalVisible}
+          onClose={() => setContactModalVisible(false)}
+          contactData={contactModalData}
+        />
+      )}
     </View>
   );
 };

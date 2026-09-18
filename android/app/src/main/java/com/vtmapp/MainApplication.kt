@@ -19,6 +19,7 @@ class MainApplication : Application(), ReactApplication {
               add(ImagePreprocessorPackage())
               add(DataplateOcrPackage())
               add(DocumentEdgeDetectorPackage())
+              add(ShareOverlayPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

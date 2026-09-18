@@ -12,6 +12,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const useSocketInit = onUpdateEvent => {
+ 
   // ✅ Converted to custom hook
   const socketRef = useRef(null);
   const initializeSocket = useCallback(
@@ -41,7 +42,46 @@ export const useSocketInit = onUpdateEvent => {
       let batchData = []; // Temporary batch data
       let batchTimer = null; // Timer to delay saving batched records
 
+      const shouldProcessEvent = (eventData) => {
+        const table = eventData?.[0]?.tableName;
+        const obj = eventData?.[0]?.objects?.[0];
+
+        if (!['work_order', 'assignment', 'customer'].includes(table)) {
+          return true;
+        }
+
+        const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+        const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+
+        if (table === 'work_order') {
+          const incomingSponsor = eventData?.[1]?.objects?.[0]?.sponsor_id || obj?.sponsor_id;
+          if (incomingSponsor && sponsorId && incomingSponsor !== sponsorId) {
+            console.warn('⏭️  Skipping work_order event for different sponsor');
+            return false;
+          }
+        }
+
+        if (table === 'assignment') {
+          const incomingTech = obj?.technician_code;
+          if (incomingTech && techId && incomingTech !== techId) {
+            console.warn('⏭️  Skipping assignment event for different technician');
+            return false;
+          }
+        }
+
+        if (table === 'customer') {
+          return true;
+        }
+
+        return true;
+      };
+
       socketRef.current.on('updateEvent', async data => {
+
+        if (!shouldProcessEvent(data)) {
+          return;
+        }
+
         if (
           [
             'workflow',
@@ -57,7 +97,7 @@ export const useSocketInit = onUpdateEvent => {
             await processWorkflowUpdateBatch(data);
           } else if (tableName === 'division') {
             const storedDivisionId = Number(
-             useLoginDetailsStore.getState()?.[Strings.DIVISION_ID],
+             useLoginDetailsStore.getState()?.[Strings.COMPANYID],
             );
             const incomingDivisionId = Number(data[0]?.objects[0]?.division_id);
             if (storedDivisionId === incomingDivisionId) {

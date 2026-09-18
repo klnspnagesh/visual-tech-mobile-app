@@ -81,7 +81,6 @@ export default function LaborTimeSheet({ route, navigation }) {
   const [clockText, setClockText] = useState('');
   const [isClockingIn, setIsClockingIn] = useState(false);
   const clockInLockRef = useRef(false);
-  const hasAutoExpanded = useRef(false);
   const isShareOpenRef = useRef(false);
 
   useEffect(() => {
@@ -210,11 +209,20 @@ export default function LaborTimeSheet({ route, navigation }) {
 
   /* ── filtered data ── */
   const filteredData = useMemo(() => {
-    if (!filterDate) return data;
-    return data.filter(
+    let base = data;
+    // arriving from work order details (sono set) scopes only the work order view to that work order
+    if (sono && selectedFilterType === "work_order") {
+      base = base.filter(
+        (item) =>
+          String(item.work_order_id) === String(sono) ||
+          String(item.work_order_interface_number) === String(sono)
+      );
+    }
+    if (!filterDate) return base;
+    return base.filter(
       (item) => item.start_time && moment(item.start_time).isSame(moment(filterDate), "day")
     );
-  }, [data, filterDate]);
+  }, [data, filterDate, sono, selectedFilterType]);
 
 /* ── sorted data (flat view only) ── */
   const sortedData = useMemo(() => {
@@ -336,20 +344,6 @@ export default function LaborTimeSheet({ route, navigation }) {
       };
     });
   }, [filteredData, calcWorkflowHours]);
-
-  useEffect(() => {
-    if (!sono || hasAutoExpanded.current || timeLogSections.length === 0) return;
-    const targetWO = timeLogSections.find(
-      (wo) =>
-        String(wo.work_order_id) === String(sono) ||
-        String(wo.work_order_interface_number) === String(sono)
-    );
-    if (!targetWO) return;
-    hasAutoExpanded.current = true;
-    setExpandedWorkflows(
-      new Set(targetWO.workflows.map((wf) => `${targetWO.work_order_id}-${wf.workflow_id}`))
-    );
-  }, [timeLogSections, sono]);
 
   /* ── grouped for activities view: workflow → WO → date → entries ── */
   const activitySections = useMemo(() => {
@@ -863,6 +857,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           mode={filterPickerMode}
           is24Hour={false}
           date={filterPickerMode === "time" ? filterTime || new Date() : filterDate || new Date()}
+          maximumDate={filterPickerMode === "time" ? undefined : new Date()}
           onCancel={() => setFilterPickerVisible(false)}
           onConfirm={handleFilterConfirm}
           modalPropsIOS={styles.modalPropsIOS}

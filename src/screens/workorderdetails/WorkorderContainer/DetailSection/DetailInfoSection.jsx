@@ -185,8 +185,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   };
   const isFieldRoleVisible = fieldName => fieldViewPermissionsByMasterField[fieldName] ?? true;
 
-  const canViewCustomerEmailPhone = getRolePermission('workOrders.details.fields.email_id.view') ?? true;
+  const canViewWoEmailPhone = getRolePermission('workOrders.details.fields.email_id.view') ?? true;
   const canViewCustomerTelephone = getRolePermission('workOrders.details.fields.telephone.view') ?? true;
+  const canViewCommunication = getRolePermission('communication.view');
   const canCreateWoDetailsTag = getRolePermission('workOrders.details.tags.create');
   const canDeleteWoDetailsTag = getRolePermission('workOrders.details.tags.delete');
 
@@ -656,7 +657,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                           </Pressable>
                         </View>
                       )}
-                    {subscribedPackages?.hasCommunications && (
+                    {subscribedPackages?.hasCommunications && canViewCommunication && (
                       <View>
                         <Pressable
                           testID={work_order_test_ids.work_order_details_chat_icon}
@@ -747,10 +748,19 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   </View>
                 )}
 
-                {canViewCustomerEmailPhone && customerData?.email && (
+                {/* {canViewCustomerEmailPhone && customerData?.email && (
                   <View style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {customerData?.email ?? ''}
+                    </Text>
+                  </View>
+                )} */}
+
+{canViewWoEmailPhone &&
+                 woDetails?.email_id && (
+                  <View style={WoDetailsStyles.servicedateView}>
+                    <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
+                      {woDetails?.email_id}
                     </Text>
                   </View>
                 )}

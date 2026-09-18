@@ -85,7 +85,7 @@ const AddEditNoteNewModal = React.memo(({
   isAddWorkflowNotes
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const {userDetails} = UseAppContext();
+  const userDetails = useLoginDetailsStore.getState()?.userDetails
   const [noteLoading, setNoteLoading] = useState(false);
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
@@ -873,6 +873,8 @@ const AddEditNoteNewModal = React.memo(({
                     style={{
                       color: 'black',
                       margin: 8,
+                      flex: 1,
+                      textAlignVertical: 'top',
                     }}
                     ref={noteRef}
                   />

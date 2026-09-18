@@ -8,11 +8,9 @@ import {
   StatusBar,
   ScrollView,
   Platform,
-  Dimensions,
   Pressable,
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
-import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   removeUserFromStorageAsync,
@@ -26,44 +24,37 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import {  PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import { PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
-import { fetchRolePermissionsAsync, getModifiedWoByDate, getSpecificUserDetails, loginAsync } from '../../services/AuthService';
-import db from '../../sqlDatabase/SqliteMainDb';
-import { dropqueries } from '../../sqlDatabase/Script.json';
+import { fetchRolePermissionsAsync, getModifiedWoByDate, loginAsync } from '../../services/AuthService';
 import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
-import RNFS from 'react-native-fs';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
-import { reusable_component_test_ids } from '../../utils/AutomationTestId';
+import { reusable_component_test_ids, passcode_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { clearLicenseCache, getAuthToken, getPassCodePin, removeAllLicenseKeys, removePassCodePin, useFeatureFlags } from './pinStore';
+import {  getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { setPrefrences, setRolePermissions, setToken, useLoginDetailsStore } from '../../store/globalStore';
+import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import { initComPDF, isComPDFInitialized } from '../../utils/ComPDFService';
+import PasscodeKeypad from './PasscodeKeypad';
 import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 
 const EnterPassCode = ({ navigation }) => {
   const {
-    handleUsePasswordLoginHide,
-    isFromPinManager,
-    handleIsFromPinManager,
-    setUserDetails,
     handleSubscribedPackages,
-    handlePinVerification,
     handleResetAppContext,
   } = UseAppContext();
-      const setLoginDetails = useLoginDetailsStore(
-    state => state.setLoginDetails
-  );
+  const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
+  const logout = useGlobalSessionStore((state)=> state.logout)
+  const verifyPasscode = useGlobalSessionStore((state )=> state.verifyPasscode)
+  const isChangePasscode = useGlobalSessionStore((state )=> state.isChangePasscode)
+  const setNewPasscode = useGlobalSessionStore((state )=> state.setNewPasscode)
   const orientation = HandleModeChange();
   const isConnected = useIsConnected()
   const { fontSize } = useFontSize();
@@ -78,7 +69,6 @@ const EnterPassCode = ({ navigation }) => {
   const [storedUser, setStoredUser] = useState('');
 
   const codeLength = 4;
-  const runningRef = useRef(false);
 
   // ── Clock-out toast (shown here since Settings logout can navigate back to EnterPassCode) ──
   const pendingClockOut = useTimesheetClockInStore(state => state.pendingClockOut);
@@ -108,9 +98,6 @@ const EnterPassCode = ({ navigation }) => {
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => true);
   const initialLoad = async () => {
       const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-      const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-      const resp = await getSpecificUserDetails(techId);
-      setUserDetails(resp);
       setStoredUser(user);
     }
     initialLoad();
@@ -143,32 +130,17 @@ const EnterPassCode = ({ navigation }) => {
   };
 
   const handleLogout = async () => {
-    await clearAllTableData();
-    await clearAsyncStorageExceptMode();
+    logout('Logged out From Enter Passcode') 
     handleResetAppContext();
-    resetAllWorkOrdersFromStore();
-    // handleUsePasswordLoginHide();
-    await setLoginDetails({enabled_training: false,});
-    LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
-    try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
-    try {
-      if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
-      else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
-    } catch {}
-    handleUsePasswordLoginHide();
-     await removeAllLicenseKeys();   
-
-    clearLicenseCache();
-     handlePinVerification(false);
-    await handleIsFromPinManager(false);
-    resetAllWorkOrdersFromStore();
+    setLoginDetails({enabled_training: false,});
   };
 
   const getbackgroundDBdata=async ()=>{
  const res = await getModifiedWoByDate(0);
-            await insertOrReplaceBulkObjects(res);
+            await insertOrReplaceBulkObjects(res?.data);
             await getAllTagMaintanceData();
   }
+  
   const setZustandPreferences = async () => {
     const preferenceTypes = {
       equipment: PREFERENCES.Equipment,
@@ -211,10 +183,7 @@ const EnterPassCode = ({ navigation }) => {
   };
   // ---- Event-driven submission when 4 digits entered ----
   const submitIfComplete = async (next) => {
-    if (next.length !== codeLength || runningRef.current) return;
-    runningRef.current = true;
 
-    try {
       const storedPassCode = await getPassCodePin(); // Keychain
       const storedAuthToken = await getAuthToken();
       setToken(storedAuthToken)
@@ -222,35 +191,29 @@ const EnterPassCode = ({ navigation }) => {
       const correct = storedPassCode && next === storedPassCode;
       resetAllWorkOrdersFromStore();
 
-      if (!isFromPinManager) {
+      if (!isChangePasscode) {
         if (correct) {
-          try {
             await saveUserInLocalStorageAsync(0, 'DownloadCount');
             refreshTokenFunction();
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
             setZustandPreferences();
             setZustandRolePermissions();
             getbackgroundDBdata();
-            handlePinVerification(true);
+            verifyPasscode()
             if (storedAuthToken && !isComPDFInitialized()) {
               initComPDF(); // fire-and-forget
             }
-            handleIsFromPinManager(false);
             setValue('');
             setAttempts(0);
             setSubterrTxt('');
-          } catch {}
         } else {
           if (attempts === 2) {
             if (storedPassCode) {
-              await removePassCodePin(); // remove from Keychain
+              removePassCodePin(); // remove from Keychain
               setSubterrTxt('Number of attempts exceeded. Account is locked.');
               setVerifyFailed(true);
             } else {
-              db.transaction(tx => {
-                dropqueries.forEach(q => tx.executeSql(q, [], () => {}, () => {}));
-              });
-              LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
+              logout()
             }
             setValue('');
           } else {
@@ -262,11 +225,9 @@ const EnterPassCode = ({ navigation }) => {
       } else {
         // From Pin Manager: verify current pin to allow reset
         if (correct) {
-          try {
             await removePassCodePin();
             refreshTokenFunction();
-            SubNavigation({ to: 'PinLogin', params: storedUser, navigation });
-          } catch {}
+            setNewPasscode()
         } else {
           if (attempts === 2) {
             await removePassCodePin();
@@ -280,77 +241,45 @@ const EnterPassCode = ({ navigation }) => {
         }
         if (attempts === 0) seterrTxt('Enter your current passcode');
       }
-    } finally {
-      runningRef.current = false;
-    }
+    
   };
 
   const onDigitPress = (num) => {
-    setValue(prev => {
-      if (prev.length >= 4) return prev;
-      const next = prev + String(num);
-      return next;
-    });
-  };
+  let completedPin = '';
 
-  useEffect(() => {
-    if (value.length === codeLength) {
-      submitIfComplete(value);
+  setValue(prev => {
+    if (prev.length >= codeLength) return prev;
+
+    const newValue = prev + String(num);
+
+    if (newValue.length === codeLength) {
+      completedPin = newValue;
     }
-  }, [value]);
+
+    return newValue;
+  });
+
+  if (completedPin) {
+    requestAnimationFrame(() => {
+      submitIfComplete(completedPin);
+    });
+  }
+};
+
 
   const handleDelete = () => {
     setValue(prev => (prev.length ? prev.slice(0, -1) : prev));
     setSubterrTxt('');
   };
 
-  const handleCancelButton = async () => {
-    handlePinVerification(true);
-    handleIsFromPinManager(false);
-  };
-
-  const renderCustomNumberPad = () => {
-    const rows = [[1,2,3],[4,5,6],[7,8,9],[0]];
-    return (
-      <View style={{ marginTop: 5 }}>
-        {rows.map((row, rowIndex) => (
-          <View key={rowIndex} style={{ flexDirection: 'row', justifyContent: 'center' }}>
-            {row.map(num => (
-              <Pressable
-                key={num}
-                style={{
-                  width: 60,
-                  height: 60,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  margin: 10,
-                  backgroundColor: 'transparent', // No background color
-                  borderRadius: 30,
-                  borderWidth: 2, // Add a border
-                  borderColor: 'gray', // Set border color
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.2,
-                  shadowRadius: 5,
-                }}
-                onPress={() => onDigitPress(num)}
-              >
-                <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>{num}</Text>
-              </Pressable>
-            ))}
-          </View>
-        ))}
-      </View>
-    );
-  };
 
   const loginViaPasscode = () => {
     setLoginDetails({enabled_training: false,});
-    LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
+    logout("login via Passcode")
   };
 
   return (
-    <View edges={['bottom','left','right']} style={{flex:1}}>
+    <View edges={['bottom','left','right']} style={styles.content}>
       <ScrollView
         scrollEnabled={orientation === Varaitions.LANDSCAPE}
         contentContainerStyle={styles.scrollViewContainer}
@@ -360,10 +289,14 @@ const EnterPassCode = ({ navigation }) => {
         <LoginHeader />
 
         {verifyFailed ? (
-          <View style={{ flex: 1, marginTop: 10 }}>
+          <View style={styles.passcodeContainer}>
             <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
             <Text style={styles.PinCodeTextSubTitle(fontSize)}>{suberrText}</Text>
-            <Pressable onPress={loginViaPasscode}>
+            <Pressable
+              testID={passcode_test_ids.login_via_password_link}
+              accessible={true}
+              accessibilityLabel={passcode_test_ids.login_via_password_link}
+              onPress={loginViaPasscode}>
               <Text style={styles.PinCodeTextLogoutTitle(fontSize)}>Login via password</Text>
             </Pressable>
           </View>
@@ -376,18 +309,14 @@ const EnterPassCode = ({ navigation }) => {
               <CodeField
                 value={value}
                 onChangeText={setValue}
-                cellCount={4}
+                cellCount={codeLength}
                 rootStyle={styles.codeFieldRoot}
                 editable={false}
                 keyboardType="number-pad"
                 renderCell={({ index, symbol }) => (
                   <Text
                     key={index}
-                    style={{
-                      fontSize: 35, textAlign: 'center',
-                      color: symbol ? '#000' : 'gray',
-                      marginHorizontal: 10,
-                    }}
+                    style={[styles.renderCellComponent,{ color: symbol ? '#000' : 'gray', }]}
                   >
                     {'●'}
                   </Text>
@@ -395,7 +324,10 @@ const EnterPassCode = ({ navigation }) => {
                 returnKeyType="done"
               />
 
-              {renderCustomNumberPad()}
+             <PasscodeKeypad
+             onDigitPress={onDigitPress}
+             getTestID={passcode_test_ids.keypad_digit}
+             />
             </View>
 
             <View
@@ -405,7 +337,7 @@ const EnterPassCode = ({ navigation }) => {
               ]}
             >
               <View>
-                {!isFromPinManager ? (
+                {!isChangePasscode ? (
                   <Pressable
                     testID={reusable_component_test_ids.use_password_login_1}
                     accessible={true}
@@ -415,13 +347,21 @@ const EnterPassCode = ({ navigation }) => {
                     <Text>Use Password Login</Text>
                   </Pressable>
                 ) : (
-                  <Pressable onPress={handleCancelButton} zIndex={1}>
-                    <Text>Cancel</Text>
+                  <Pressable
+                    testID={passcode_test_ids.back_button}
+                    accessible={true}
+                    accessibilityLabel={passcode_test_ids.back_button}
+                    onPress={verifyPasscode} zIndex={1}>
+                    <Text>Back</Text>
                   </Pressable>
                 )}
               </View>
               <View>
-                <Pressable onPress={handleDelete}>
+                <Pressable
+                  testID={passcode_test_ids.delete_button}
+                  accessible={true}
+                  accessibilityLabel={passcode_test_ids.delete_button}
+                  onPress={handleDelete}>
                   <Text>Delete</Text>
                 </Pressable>
               </View>
@@ -456,6 +396,10 @@ const styles = StyleSheet.create({
    content: {
     flex: 1,
   },
+  passcodeContainer:{
+    flex: 1, 
+    marginTop: 10 
+  },
    codeFieldRoot: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -470,7 +414,10 @@ const styles = StyleSheet.create({
     marginBottom: '8%',
     width: '80%',
   },
-
+  renderCellComponent:{
+    fontSize: 35, textAlign: 'center',
+    marginHorizontal: 10,
+  },
   bottomPortrait: {
     marginBottom: '45%',
     width: WINDOWWIDTH,

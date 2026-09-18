@@ -12,6 +12,7 @@ import WarrantyClaimedIcon from '../../../../assets/Images/ShieldCheckBlack.svg'
 import { ContentTypes } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import Colors from '../../../../utils/Colors';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const StepNameIconsHeader = ({
   item,
@@ -30,6 +31,8 @@ const StepNameIconsHeader = ({
   const statusData = useLabourStore((state) => state.statusData);
   const isCollectPayment = item?.type === ContentTypes.COLLECTPAYMENT;
   const isAddWarranty = item?.type === ContentTypes.ADDWARRENTY;
+  const canViewWarranty = getRolePermission('warranty.view');
+  const canCollectPayment = getRolePermission('workOrders.details.paymentCollection.collect');
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>
 
@@ -43,14 +46,14 @@ const StepNameIconsHeader = ({
         <RenderStepNameView item={item} />
       </View>
       <View style={[styles.stepRightSideIcons, (isCollectPayment || isAddWarranty) && styles.stepRightSideIconsWide]}>
-        {isCollectPayment && statusData?.complete_status !== 1 && (
+        {isCollectPayment && canCollectPayment && statusData?.complete_status !== 1 && (
           <>
             <Pressable onPress={onCollectPayment} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="collect-payment" style={styles.paymentIcon}>
               <CollectIcon width={24} height={24} />
             </Pressable>
           </>
         )}
-        {isAddWarranty && (
+        {isAddWarranty && canViewWarranty && (
           isWarrantyClaimLoading ? (
             <ActivityIndicator size="small" color={Colors.blue7} style={{ marginTop: 4 }} />
           ) : hasWarrantyClaim ? (

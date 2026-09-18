@@ -21,7 +21,7 @@ import {
 } from '../../../utils/Values';
 import Loader from '../../../utils/Loader';
 import { manufacture_type, notesTagsTypes, PDFCOMVIEW } from '../../../utils/constants';
-import db from '../../../sqlDatabase/SqliteMainDb';
+import { getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useFontSize } from '../../../components/FontSizeContext';
 import useEquipmentAttachmentStore from './EquipmentAttachmentStore';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
@@ -36,25 +36,25 @@ import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { isDoc, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isAudio, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
-import { filterAttachmentsByType } from '../../../components/molecules/AttachmentUtils';
-import LibraryStyles from '../../library/LibraryStyles';
+import { filterAttachmentsByType, getEmailPreviewErrorMessage, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 import { scale } from '../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
 import { EventRegister } from 'react-native-event-listeners';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
+import AttachmentSectionHeader from '../../../components/molecules/AttachmentSectionHeader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
-  const { setEquipmentManuals, equipmentManuals } = useTabData();
+  const [equipmentManuals, setEquipmentManuals] = useState({});
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
 
@@ -66,6 +66,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [imageindex, setImageindex] = useState(0);
   const galleryAttachments = useEquipmentAttachmentStore(state => state.galleryAttachments);
   const setGalleryAttachments = useEquipmentAttachmentStore(state => state.setGalleryAttachments);
+  const syncTrigger = useEquipmentAttachmentStore(state => state.syncTrigger);
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
   const [manualsLoading, setManualsLoading] = useState(false);
@@ -91,6 +92,25 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const GRID_ITEM_WIDTH = THUMB_SIZE;
   const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
+
+  // Only the genuine first load for a given equipment should show the full-screen
+  // spinner. getWoEquipmentAttachments also re-runs on every live websocket sync
+  // (syncTrigger) — toggling `loading` there replaced the FlashList with <Loader/>
+  // on every sync, producing a visible flash each time a new attachment arrived.
+  // Library.js's live-sync effect never touches `loading` at all; mirror that here.
+  const hasLoadedOnceRef = React.useRef(false);
+  // "Latest wins" guard: getWoEquipmentAttachments fires on every live websocket
+  // sync (syncTrigger). Multiple overlapping calls can resolve out of order (e.g.
+  // under SQLite contention from a busy sync batch) — an older, slower call
+  // finishing after a newer one silently overwrote galleryAttachments with stale
+  // data, resurrecting an already-deleted attachment. Every call gets a ticket;
+  // only the result of the most-recently-started call is ever applied.
+  const eqFetchSeqRef = React.useRef(0);
+  const trackedEquipmentIdRef = React.useRef(route?.params?.equipmentId);
+  if (trackedEquipmentIdRef.current !== route?.params?.equipmentId) {
+    trackedEquipmentIdRef.current = route?.params?.equipmentId;
+    hasLoadedOnceRef.current = false;
+  }
 
   const showEquipLibraryHandle = useCallback(
     (newStatus) => {
@@ -176,104 +196,64 @@ const EquipmentLibrary = ({ route, navigation }) => {
     } catch (err) {}
   };
 
+  // Attachments are matched via attachment_link (reference_id + reference_type), not the
+  // attachment's own raw fields — a single attachment can carry several links (e.g. its
+  // true home is a workflow step, but it also fans out to this equipment), and the old
+  // WHERE a.reference_id=?/a.reference_type=? filtered on the attachment's own column
+  // alone, silently missing any attachment reached only through a link.
+  // getAttachmentsByReferenceIdAndType is the same shared, link-aware query every other
+  // attachment list screen uses (Library.js, WoListAttachments.js, EquipmentCard.js,
+  // RenderWorkFlowAttachments.jsx) — read-only, doesn't touch insert/delete/socket/store.
   const getWoEquipmentAttachments = React.useCallback(async () => {
-    setLoading(true);
-    db.transaction(tx => {
-      tx.executeSql(
-        `
-  SELECT
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.thumbnail_url,
-    a.file_name,
-    a.file_type,
-    a.created_date,
-    MAX(al.reference_id) AS reference_id,
-    MAX(al.reference_type) AS reference_type,
-    MAX(al.is_primary) AS is_primary
-  FROM attachment_link al
-  INNER JOIN attachment a
-    ON (
-      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
-      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-      OR a.id = al.attachment_id
-    )
-  WHERE
-    al.reference_id = ?
-    AND al.reference_type = ?
-    AND a.file_type NOT LIKE 'signature%'
-  GROUP BY a.id
-  `,
-        [
-          MathTruncHandler(route.params.equipmentId),
-          notesTagsTypes.equipment,
-        ],
-        async (_, results) => {
-          try {
-            if (results.rows.length > 0) {
-              let woEqptAttachments = [];
+    // Only show the full-screen spinner on the genuine first load for this
+    // equipment — a live-sync-triggered refetch (via syncTrigger below) should
+    // update the list in place, same as Library.js's live-sync effect does.
+    const isFirstLoad = !hasLoadedOnceRef.current;
+    if (isFirstLoad) {
+      setLoading(true);
+      hasLoadedOnceRef.current = true;
+    }
+    const equipmentId = MathTruncHandler(route.params.equipmentId);
+    const seq = ++eqFetchSeqRef.current;
 
-              for (let i = 0; i < results.rows.length; i++) {
-                let rowItem = results.rows.item(i);
-
-                // Filter out signature attachments
-                if (rowItem?.file_type?.toLowerCase?.() === 'signature') {
-                  continue;
-                }
-
-                const isVideoFile = isVideo(rowItem?.file_type);
-                const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
-                let sasUrl = null;
-                if (isVideoFile) {
-                  if (!isLocalPath) {
-                    try {
-                      sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
-                    } catch (_e) {}
-                    if (!sasUrl) continue;
-                  }
-                }
-                woEqptAttachments.push({
-                  attachment_name: rowItem?.file_name,
-                  attachment_type: rowItem?.file_type,
-                  company_id: rowItem?.sponsor_id,
-                  customer_id: rowItem?.reference_id,
-                  equipment_id: rowItem?.equipment_id,
-                  file_type: rowItem?.file_type,
-                  id: rowItem?.id,
-                  reference_type: rowItem?.reference_type,
-                  reference_id: rowItem?.reference_id,
-                  technician_id: rowItem?.technician_id,
-                  created_date: rowItem?.created_date,
-                  local_file_path: isLocalPath ? rowItem?.path_url : null,
-                  thumbnail_url: rowItem?.thumbnail_url || rowItem?.original_path_url || rowItem?.path_url,
-                  original_file_path: isVideoFile
-                    ? (isLocalPath ? (rowItem?.original_path_url || rowItem?.path_url) : sasUrl)
-                    : rowItem?.original_path_url,
-                  workorder_id: rowItem?.work_order_id,
-                  workorder_step_id: rowItem?.workorder_step_id,
-                  workorder_workflow_id: rowItem?.workorder_workflow_id,
-                });
-              }
-
-              setGalleryAttachments(woEqptAttachments);
-            }
-          } catch (_err) {
-          } finally {
-            setLoading(false);
-          }
-        },
-        (_, error) => {
-          setLoading(false);
-        },
+    try {
+      const attachments = await getAttachmentsByReferenceIdAndType(
+        equipmentId,
+        notesTagsTypes.equipment,
       );
-    });
+      const woEqptAttachments = (attachments || [])
+        .filter(a => a?.file_type?.toLowerCase?.() !== 'signature')
+        .map(a => ({
+          ...a,
+          // Downstream list/key/render code in this screen keys off `id`, not the
+          // `attachment_id` field the shared query returns.
+          id: a.attachment_id,
+          attachment_type: a.file_type,
+          equipment_id: route.params.equipmentId,
+        }));
+      // A newer call has since started — this result is stale, discard it rather
+      // than let it overwrite the newer (more correct) state.
+      if (seq !== eqFetchSeqRef.current) return;
+      setGalleryAttachments(woEqptAttachments);
+    } catch (_err) {
+      if (seq !== eqFetchSeqRef.current) return;
+      setGalleryAttachments([]);
+    } finally {
+      if (isFirstLoad) {
+        setLoading(false);
+      }
+    }
   }, [route.params.equipmentId]);
 
   React.useEffect(() => {
     getWoEquipmentAttachments();
     getManuals();
   }, [route?.params?.equipmentId]);
+
+  // Refetch when equipment attachments sync from WebSocket
+  React.useEffect(() => {
+    getWoEquipmentAttachments();
+  }, [syncTrigger]);
 
   const mediaAttachments = useMemo(() => {
     return filterAttachmentsByType(galleryAttachments, "media");
@@ -411,8 +391,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
     const list = sectionType === "doc" ? documentAttachments : mediaAttachments;
     if (isPdf(it?.file_type)) {
       showPdfFun(it);
-    } else if (isText(it?.file_type) || isDoc(it?.file_type)) {
-      FileViewer.open(it?.local_file_path || it?.original_file_path).catch(() => {});
+    } else if (isEmailFile(it?.file_type, it?.attachment_name || it?.filename || it?.file_name)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    } else if (isViewableDocument(it?.file_type)) {
+      FileViewer.open(it?.local_file_path || it?.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+    } else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the image/video gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
     } else {
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
@@ -506,12 +492,12 @@ const EquipmentLibrary = ({ route, navigation }) => {
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={25} height={25} />}
+      renderGalleryIcon={() => <GalleryIcon width={25} height={25} style={{ marginLeft: 2 }} />}
       renderDocsIcon={() => (
         <Image
           source={DocFilled}
           resizeMode="contain"
-          style={LibraryStyles.forwardIconDocs(iconSize)}
+          style={{ width: 25, height: 25 }}
         />
       )}
       gridItemWidth={GRID_ITEM_WIDTH}
@@ -546,30 +532,24 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const ManualsFooter = useMemo(() => (
     <View>
-      <View style={[EquipmentLibraryStyles.mainIconTxt, { justifyContent: 'space-between' }]}>
-        <Pressable
-          testID={equipment_test_ids.equipment_library_manuals_toggle}
-          accessible={true}
-          accessibilityLabel={equipment_test_ids.equipment_library_manuals_toggle}
-          onPress={() => setManualsExpanded(prev => !prev)}>
-          <View style={EquipmentLibraryStyles.iconTxt}>
-            <AnchorIcon width={25} height={25} />
-            <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
-              {Strings.MANUALS}
-            </Text>
-          </View>
-        </Pressable>
-        <Pressable
-          testID={equipment_test_ids.equipment_library_ai_manuals_retry}
-          accessible={true}
-          accessibilityLabel={equipment_test_ids.equipment_library_ai_manuals_retry}
-          onPress={loadAiManuals}
-          style={[styles.retryButton, { opacity: manualsLoading ? 0.5 : 1 }]}
-          disabled={manualsLoading || manualPressed}
-        >
-          <MoleculeIcon width={24} height={24} />
-        </Pressable>
-      </View>
+      <AttachmentSectionHeader
+        testID={equipment_test_ids.equipment_library_manuals_toggle}
+        onPress={() => setManualsExpanded(prev => !prev)}
+        renderIcon={() => <AnchorIcon width={25} height={25} />}
+        title={Strings.MANUALS}
+        rightContent={
+          <Pressable
+            testID={equipment_test_ids.equipment_library_ai_manuals_retry}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_library_ai_manuals_retry}
+            onPress={loadAiManuals}
+            style={[styles.retryButton, { opacity: manualsLoading ? 0.5 : 1 }]}
+            disabled={manualsLoading || manualPressed}
+          >
+            <MoleculeIcon width={24} height={24} />
+          </Pressable>
+        }
+      />
 
       {ManualsExpanded && (
         <View style={{ padding: scale(4) }}>

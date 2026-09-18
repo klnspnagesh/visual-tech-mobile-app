@@ -51,6 +51,34 @@ export const processmultiplePdfs = async (filename, content) => {
   }
 };
 
+export const processFormAttributePath = async (stepId, filename, content) => {
+  try {
+    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
+      `original_${stepId}_` + filename,
+      content,
+    );
+    return localfileattachmentsoriginal;
+  } catch (error) {
+  }
+};
+
+export const updateWorkflowStepOriginalPathUrl = (workOrderWorkflowStepId, woId, originalPathUrl) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE work_order_workflow_step SET original_path_url = ? WHERE work_order_workflow_step_id = ? AND work_order_id = ?',
+        [originalPathUrl, workOrderWorkflowStepId, woId],
+        (_tx, result) =>{
+           resolve(result)},
+        (_tx, error) => {
+          reject(error);
+          return true;
+        },
+      );
+    });
+  });
+};
+
 export const upsertMasterForm = async (
   masterFormId,
   pdfName,

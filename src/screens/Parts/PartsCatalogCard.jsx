@@ -18,7 +18,7 @@ import SerialCatalogCard from './SerialCatalogCard';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
-import { getRolePermission } from '../../utils/rolePermissions';
+import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 
 
  
@@ -48,11 +48,15 @@ const PartsCatalogCard = ({
   sectionId,
   readOnly,
   isWoCompleted,
+  isReadOnly,
 }) => {
  
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
   const canEditCart = getRolePermission('parts.cart.edit');
-  const canViewPartsDetails = getRolePermission('parts.details.view');
+  // Reactive read: the card can outlive the permissions landing (rehydrate +
+  // post-login fetch both resolve after first paint), and a getState() read
+  // would keep showing the info icon from the previous session's value.
+  const canViewPartsDetails = useRolePermission('parts.details.view');
 
   const itemType = product?.part_number;
   const category = product?.manufacturer_description;
@@ -80,7 +84,7 @@ const PartsCatalogCard = ({
     });
  
   const handleIncrementGuarded = (item) => {
-    if (stock != null && value + 1 > stock) {
+    if (!isReadOnly && stock != null && value + 1 > stock) {
       warnAndProceed(() => handleIncrement(item));
       return;
     }
@@ -88,7 +92,7 @@ const PartsCatalogCard = ({
   };
  
   const handleAddPressGuarded = (item) => {
-    if (stock != null && stock < 1) {
+    if (!isReadOnly && stock != null && stock < 1) {
       warnAndProceed(() => handleAddPress(item));
       return;
     }
@@ -97,7 +101,7 @@ const PartsCatalogCard = ({
  
   const handleManualChangeGuarded = (item, text) => {
     const num = Number(text);
-    if (stock != null && num > stock) {
+    if (!isReadOnly && stock != null && num > stock) {
       warnAndProceed(() => handleManualChange(item, text));
       return;
     }
@@ -109,6 +113,7 @@ const PartsCatalogCard = ({
       <ShowMessageModal
         messageModalVisible={stockModal.visible}
         showMessage={stockModal.message}
+        centerMessage={true}
         multipleActions={true}
         primaryResponseButton="Continue"
         secondaryResponseButton="Cancel"
@@ -132,9 +137,11 @@ const PartsCatalogCard = ({
         {!readOnly && (
           <View style={styles.cameraIconWrapper}>
             <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
-              <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
-                <Icon name="information-circle-outline" size={29} color={"#222"} />
-              </Pressable>
+              {canViewPartsDetails && (
+                <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
+                  <Icon name="information-circle-outline" size={29} color={"#222"} />
+                </Pressable>
+              )}
               {product?.cost_method === "4" &&
                 <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
                   <BarCodeIcon

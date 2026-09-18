@@ -18,6 +18,7 @@ import { PAYMENT_PROCESS_SCREEN, getRoundedDate } from '../../../utils/constants
 import { postAdditionalChargeFields } from '../../../services/PaymentService';
 import { payments_test_ids } from '../../../utils/AutomationTestId';
 import PaymentMethodsCard from '../PaymentMethodsCard';
+import KeyboardDoneOverlay from '../../../components/KeyboardDoneOverlay';
 
 const PaymentProcessModal = ({
   visible,
@@ -148,6 +149,7 @@ const PaymentProcessModal = ({
           </View>
         </View>
       </KeyboardAvoidingView>
+      <KeyboardDoneOverlay/>
     </Modal>
   );
 };

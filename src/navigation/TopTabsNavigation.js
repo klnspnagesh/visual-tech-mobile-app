@@ -11,7 +11,7 @@ import Registry from '../screens/Registry/Registry';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import { increaseIconSize } from '../utils/Values';
-import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
+import { BACKEND_TO_UI, completedStatus, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -254,9 +254,17 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const toastMessage = useLabourStore(state => state.toastMessage);
   const laburStatusHalt = useIsLabourHalted();
 
+  const currentAssignmentId = params?.assignmentId || params?.woObject?.assignmentId;
+  const woStatus = useWorkOrderListStore(state => state.workOrdersById[currentAssignmentId]?.status);
+  const isWoCompleted = completedStatus.includes(woStatus);
+  const isReadOnly = laburStatusHalt || isWoCompleted;
+
   const handleReadOnlyHalt = useCallback(() => {
-    useLabourStore.getState().setToastMessage('The assignment is inactive. Navigate to an active assignment.');
-  }, []);
+    const message = isWoCompleted
+      ? 'This work order is completed.'
+      : 'The assignment is inactive. Navigate to an active assignment.';
+    useLabourStore.getState().setToastMessage(message);
+  }, [isWoCompleted]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -337,16 +345,16 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={laburStatusHalt} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isReadOnly} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
           break;
         case 'workflow':
-          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={laburStatusHalt} onReadOnlyPress={handleReadOnlyHalt} />;
+          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'media':
           content = <LibraryComponent params={params} navigation={navigation} />;
           break;
         case 'registry':
-          content = <Registry route={{ params }} navigation={navigation} />;
+          content = <Registry route={{ params }} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         default:
           return null;
@@ -359,7 +367,7 @@ const renderScene = useCallback(
       </View>
     );
   },
-  [params, navigation, laburStatusHalt, handleReadOnlyHalt]);
+  [params, navigation, isReadOnly, handleReadOnlyHalt]);
 
   // ---------- title sync ----------
   useEffect(() => {

@@ -14,6 +14,8 @@
   "dependencies": {
     "@compdfkit_pdf_sdk/react_native": "^3.0.1",
     "@d11/react-native-fast-image": "^8.13.0",
+    "@kenjiuno/msgreader": "^1.28.0",
+    "@kesha-antonov/react-native-background-downloader": "^4.6.2",
     "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-native-camera-roll/camera-roll": "^7.9.0",
     "@react-native-clipboard/clipboard": "^1.15.0",
@@ -33,6 +35,7 @@
     "crypto-js": "^3.1.9-1",
     "immer": "^10.2.0",
     "install": "^0.13.0",
+    "letterparser": "^0.1.8",
     "libphonenumber-js": "^1.11.18",
     "moment": "^2.30.1",
     "node-fetch": "^2.7.0",
@@ -68,7 +71,9 @@
     "react-native-keychain": "^10.0.0",
     "react-native-linear-gradient": "^2.8.3",
     "react-native-maps": "^1.29.0",
+    "react-native-mmkv": "^4.3.2",
     "react-native-modal-datetime-picker": "^18.0.0",
+    "react-native-nitro-modules": "^0.36.1",
     "react-native-orientation-locker": "^1.7.0",
     "react-native-pager-view": "^8.0.0",
     "react-native-paper": "^5.14.5",
@@ -92,6 +97,7 @@
     "react-native-webview": "^13.12.5",
     "rn-qr-generator": "^1.4.3",
     "socket.io-client": "^4.8.1",
+    "text-encoding": "^0.7.0",
     "zustand": "^5.0.8"
   },
   "devDependencies": {
@@ -106,6 +112,7 @@
     "@react-native/typescript-config": "0.81.6",
     "@rozenite/metro": "^1.11.0",
     "@rozenite/network-activity-plugin": "^1.11.0",
+    "@rozenite/react-navigation-plugin": "^1.13.0",
     "@rozenite/sqlite-plugin": "^1.11.0",
     "@types/jest": "^29.5.13",
     "@types/react": "^19.1.4",

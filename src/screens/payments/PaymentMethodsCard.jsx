@@ -6,7 +6,7 @@ import {
   Pressable,
   TextInput,
   Modal,
-  Alert,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
@@ -15,6 +15,9 @@ import DynamicButton from '../../components/DynamicButton';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseIcon from '../../assets/Images/CloseMain.svg';
 import { payments_test_ids } from '../../utils/AutomationTestId';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import Strings from '../../utils/Strings';
+import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
 
 const PAYMENT_OPTIONS = ['Credit Card', 'Cash', 'Check', 'On Account'];
 const DEFAULT_CARD = 'Card ****2345';
@@ -27,6 +30,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
   const [savedCard] = useState(DEFAULT_CARD);
   const [paymentMethods, setPaymentMethods] = useState([{ method: 'Cash', amount: '' }]);
   const [pickerIndex, setPickerIndex] = useState(null);
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
 
   // Card form state
   const [showCardForm, setShowCardForm] = useState(false);
@@ -123,6 +127,12 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             keyboardType="number-pad"
             value={cardNumber}
             onChangeText={setCardNumber}
+            onFocus={() => {
+              if (Platform.OS === 'ios') showKeyboardDone();
+            }}
+            onBlur={() => {
+              if (Platform.OS === 'ios') hideKeyboardDone();
+            }}
             maxLength={16}
             testID={payments_test_ids.payment_methods_card_number_input}
             accessible={true}
@@ -142,6 +152,12 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             keyboardType="number-pad"
             value={cvc}
             onChangeText={setCvc}
+            onFocus={() => {
+              if (Platform.OS === 'ios') showKeyboardDone();
+            }}
+            onBlur={() => {
+              if (Platform.OS === 'ios') hideKeyboardDone();
+            }}
             maxLength={4}
             testID={payments_test_ids.payment_methods_cvc_input}
             accessible={true}
@@ -213,6 +229,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
         accessible={true}
         accessibilityLabel={payments_test_ids.payment_methods_change_button}
       >
+        <Icon name="swap-horizontal" size={16} color={Colors.black3} />
         <Text style={styles.changeBtnText}>Change</Text>
       </Pressable>
     </View>
@@ -226,7 +243,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             style={styles.radioRow}
             onPress={() => {
               if (option !== 'Cash') {
-                Alert.alert('Payment Method', 'Only Cash is allowed for this transaction.');
+                setMessageModalVisible(true);
                 return;
               }
               setSelectedMethod(option);
@@ -367,6 +384,12 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                     keyboardType="decimal-pad"
                     value={item.amount}
                     onChangeText={val => updatePaymentMethod(index, 'amount', val)}
+                    onFocus={() => {
+                      if (Platform.OS === 'ios') showKeyboardDone();
+                    }}
+                    onBlur={() => {
+                      if (Platform.OS === 'ios') hideKeyboardDone();
+                    }}
                     testID={payments_test_ids.payment_methods_pm_amount_input(index)}
                     accessible={true}
                     accessibilityLabel={payments_test_ids.payment_methods_pm_amount_input(index)}
@@ -434,6 +457,16 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
           </View>
         </Pressable>
       </Modal>
+
+      {messageModalVisible && (
+        <ShowMessageModal
+          handleMessageModal={() => setMessageModalVisible(false)}
+          messageModalVisible={messageModalVisible}
+          showMessage="Only Cash is allowed for this transaction."
+          closeModal={() => setMessageModalVisible(false)}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />
+      )}
     </View>
   );
 };
@@ -501,6 +534,9 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   },
   changeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 8,

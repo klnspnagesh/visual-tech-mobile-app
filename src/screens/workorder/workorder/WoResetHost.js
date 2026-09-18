@@ -9,6 +9,7 @@ import { notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES } from '../../../utils/con
 import { getAssignIdsViaOnWoId } from '../../../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
+import { getFormattedDate } from './workOrderUtils/WorkOrderUtils';
 
 export default function WoResetHost() {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
@@ -68,6 +69,9 @@ const setSocketUpdate = useCallback(
           const sponsorId = record2?.objects?.[0]?.sponsor_id;
           const technicianId = record2?.objects?.[0]?.technician_code;
           const assignment_status = record2?.objects?.[0]?.status;
+          const scheduledDate = record2?.objects?.[0]?.scheduled;
+
+          if (scheduledDate && scheduledDate !== getFormattedDate()) break;
 
           const isTerminalAssignmentStatus = TERMINAL_ASSIGNMENT_STATUSES.includes(
             String(assignment_status).toUpperCase()
@@ -92,7 +96,7 @@ const setSocketUpdate = useCallback(
           if (workOrderExist) {
             store.upsertContactById(workorder?.contact, sono)
           }
-          if(Tech_Id != technicianId && loggedInSponsor != sponsorId) break;
+          if(Tech_Id !== technicianId || loggedInSponsor !== sponsorId) break;
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
           }
@@ -114,8 +118,9 @@ const setSocketUpdate = useCallback(
           break;
         }
         case 'contact': {
-          // const custId = obj?.customer_id
-          store.upsertContactById(obj, sono)
+          const workOrderExist = allWoAssignAndWoIds?.some((wo) => wo?.woId == sono);
+          if (!workOrderExist) break;
+          store.upsertContactById(obj, sono);
           break;
         }
 

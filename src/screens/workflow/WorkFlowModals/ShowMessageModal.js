@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, Modal, StyleSheet, ScrollView,} from 'react-native';
+import {View, Text, Modal, StyleSheet, ScrollView, ActivityIndicator,} from 'react-native';
 
 
 import CustomButton from '../../../components/atoms/CustomButton';
@@ -10,6 +10,12 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkFlowModalStyles } from './WorkFlowModalStyles';
 import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, JustifyContentProps, LettersSpacing, ModalPositions } from '../../../utils/Values';
 import { WINDOWHEIGHT } from '../../../utils/constants';
+import CheckRing from '../../../assets/Images/CheckRing.svg';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+
+const isOkLabel = label => typeof label === 'string' && label.trim().toLowerCase() === Strings.BTNPOSITIVE.toLowerCase();
+const isCancelLabel = label => typeof label === 'string' && label.trim().toLowerCase() === Strings.CANCEL.toLowerCase();
+const resolveButtonIcon = label => (isOkLabel(label) ? CheckRing : isCancelLabel(label) ? CloseRoundIcon : null);
 
 const ShowMessageModal = ({
     handleMessageModal,
@@ -24,6 +30,8 @@ const ShowMessageModal = ({
     secondaryButtonIcon,
     primaryButtonImageUrl,
     secondaryButtonImageUrl,
+    isLoading,
+    centerMessage,
 }) => {
   const {fontSize} = useFontSize();
 
@@ -43,11 +51,15 @@ const ShowMessageModal = ({
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={styles.modalView}>
                 <View style={styles.contentView}>
-                  <ScrollView style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
-                    <Text style={styles.message(fontSize)}>
+                            <View style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
+                    <Text style={[styles.message(fontSize), centerMessage && styles.messageCentered]}>
                       {showMessage}
                     </Text>
-                  </ScrollView>
+                  </View>
+                  {isLoading && (
+                    <ActivityIndicator size="large" color={Colors.blue7} style={styles.loadingIndicator} />
+                  )}
+                  {!isLoading && (
                   <View style={[styles.buttonRow, multipleActions && styles.buttonRowMultiple]}>
                   {multipleActions &&
                     <View style={[styles.customButtonView, styles.customButtonViewMultiple]}>
@@ -56,7 +68,7 @@ const ShowMessageModal = ({
                       text={secondaryResponseButton}
                       onClick={closeModal}
                       textStyle={[styles.buttonText2(fontSize), styles.buttonTextMultiple]}
-                      SvgIcon={secondaryButtonIcon ? secondaryButtonIcon : null}
+                      SvgIcon={secondaryButtonIcon ? secondaryButtonIcon : (!secondaryButtonImageUrl ? resolveButtonIcon(secondaryResponseButton) : null)}
                       imageUrl={secondaryButtonImageUrl ? secondaryButtonImageUrl : null}
                       imageStyle={styles.buttonImageStyle}
                       iconStyle={styles.buttonIconStyle}
@@ -69,13 +81,14 @@ const ShowMessageModal = ({
                       text={primaryResponseButton}
                       onClick={handleMessageModal}
                       textStyle={[styles.buttonText2(fontSize), multipleActions && styles.buttonTextMultiple]}
-                      SvgIcon={primaryButtonIcon ? primaryButtonIcon : null}
+                      SvgIcon={primaryButtonIcon ? primaryButtonIcon : (!primaryButtonImageUrl ? resolveButtonIcon(primaryResponseButton) : null)}
                       imageUrl={primaryButtonImageUrl ? primaryButtonImageUrl : null}
                       imageStyle={styles.buttonImageStyle}
                       iconStyle={styles.buttonIconStyle}
                     />
                   </View>
                   </View>
+                  )}
                 </View>
               </View>
             </View>
@@ -139,11 +152,18 @@ const styles = StyleSheet.create({
     // textTransform: alignProps.UPPERCASE,
   }),
     message: fontSize => ({
-        textAlign: 'center',
-        fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+        textAlign: 'left',
+        fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
         color: Colors.black3,
     }),
+    messageCentered: {
+        textAlign: 'center',
+    },
+    loadingIndicator: {
+        alignSelf: 'center',
+        marginBottom: 10,
+    },
   modalView: {
     backgroundColor: Colors.white,
     width: '97%',

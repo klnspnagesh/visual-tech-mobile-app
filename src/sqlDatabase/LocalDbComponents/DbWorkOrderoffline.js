@@ -426,7 +426,12 @@ export const getwoAttachmentDetails = async work_order_id => {
         let attachmentArray = [];
         tx.executeSql(
            getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
+          // getAttachmentByWoId now has 6 placeholders — see its definition.
+          [
+            notesTagsTypes.work_order, MathTruncStringHandler(work_order_id),
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+          ],
           async (innertx, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -957,7 +962,21 @@ if (!assignment) {
       woObject?.reference_type
     );
     if (fetchedWorkOrder) {
-      addAssignmentWithDetails(fetchedWorkOrder);
+      const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
+      const technicianDate = getDateRelativeToToday(viewLimit);
+      const presentDateRange = getDateRange(technicianDate);
+      const windowStartDate = shiftDateString(presentDateRange.startDate, -1);
+      const scheduledDate = fetchedWorkOrder?.Technician?.[0]?.scheduled;
+
+      const isWithinCurrentListWindow =
+        !!scheduledDate &&
+        scheduledDate >= windowStartDate &&
+        scheduledDate <= presentDateRange.endDate;
+
+      if (isWithinCurrentListWindow) {
+        addAssignmentWithDetails(fetchedWorkOrder);
+      }
+
       return MathTruncStringHandler(woObject?.assignment_id);
     }
     return null;
@@ -1159,6 +1178,7 @@ export async function fetchDetails(
       work_order_type: woDetailsObj?.work_order_type || '',
       work_comment:woDetailsObj?.work_comment,
       bill_comment:woDetailsObj?.bill_comment,
+      email_id: woDetailsObj?.email_id || '',
       call_type_code: woDetailsObj?.call_type_code || '',
       woAdress: {
           street_1: woDetailsObj?.address || '',

@@ -21,6 +21,7 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { scale } from '../../utils/Responsive';
+import { reusable_component_test_ids } from '../../utils/AutomationTestId';
  
 const signatureWebStyle = `
   .m-signature-pad {
@@ -264,7 +265,13 @@ const SignatureScreen = ({
                         : ''
                         }
                         </Text>
-                        <Pressable onPress={onClose} disabled={isLoading}>
+                        <Pressable
+                            onPress={onClose}
+                            disabled={isLoading}
+                            testID={reusable_component_test_ids.signature_close_button}
+                            accessible={true}
+                            accessibilityLabel={reusable_component_test_ids.signature_close_button}
+                        >
                             <CustomIcon
                                 imageUrl={CloseImg}
                                 imageStyle={styles.closeImgStyle(iconSize)}
@@ -301,6 +308,9 @@ const SignatureScreen = ({
                                 marginBottom: 5,
                             }}
                             //  pointerEvents={isLoading ? 'none' : 'auto'}
+                            testID={reusable_component_test_ids.signature_pad_container}
+                            accessible={true}
+                            accessibilityLabel={reusable_component_test_ids.signature_pad_container}
                         >
                             <View style={{ flex: 1 }} pointerEvents={isLoading ? 'none' : 'auto'}>
                                 {canvasReady && (
@@ -316,11 +326,14 @@ const SignatureScreen = ({
                                         webStyle={signatureWebStyle}
                                         penColor="black"
                                         dataURL={existingSignatureUri || ''}
+                                        testID={reusable_component_test_ids.signature_canvas}
+                                        accessible={true}
+                                        accessibilityLabel={reusable_component_test_ids.signature_canvas}
                                     />
                                 )}
                             </View>
- 
-                            <View style={styles.dashedBorder} pointerEvents="none" />
+
+                            <View style={styles.dashedBorder} pointerEvents="none" testID={reusable_component_test_ids.signature_pad_dashed_border} />
  
                            
                        
