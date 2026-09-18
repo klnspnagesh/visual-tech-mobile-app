@@ -1,20 +1,17 @@
 import {
-  ACCEPT,
-  APIMETHODS,
-  CONTENT_TYPE,
   notesTagsTypes,
   tableName,
   transactionType,
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {generateUuiduuidv4, generateUuidV32} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
-import { getToken, useLoginDetailsStore } from '../../store/globalStore';
+import { useLoginDetailsStore } from '../../store/globalStore';
+import { ninePackApi } from '../../services/ApiClient';
 import { getEquipmentById } from './DbEquipmentCreation';
 import NetInfo from '@react-native-community/netinfo';
 import { insertTransactionFromObject, priorityValc } from './CommonTransaction';
@@ -32,10 +29,14 @@ import {
 const deleteAttachmentsFromServer = async (attachmentRows, isConnected) => {
   for (const { id, file_type } of attachmentRows || []) {
     if (isVideo(file_type)) {
-      deleteVideoAttachmentById(id).catch(() => {});
+      deleteVideoAttachmentById(id).catch(error => {
+        console.error('[WorkFlowRepository] deleteVideoAttachmentById cleanup failed:', error);
+      });
     } else {
       const uuidNo = await generateUuiduuidv4();
-      DeleteAttachmnetById(isConnected, uuidNo, id).catch(() => {});
+      DeleteAttachmnetById(isConnected, uuidNo, id).catch(error => {
+        console.error('[WorkFlowRepository] DeleteAttachmnetById cleanup failed:', error);
+      });
     }
   }
 };
@@ -57,7 +58,9 @@ export const countByServiceOrderId = async id => {
         );
       });
     });
-  } catch (error) {}
+  } catch (error) {
+    console.error('[WorkFlowRepository] countByServiceOrderId failed:', error);
+  }
 };
 
 export const getContentNoteBasedOnWOrderWorkflowId = async id => {
@@ -85,7 +88,9 @@ export const getContentNoteBasedOnWOrderWorkflowId = async id => {
         );
       });
     });
-  } catch (error) {}
+  } catch (error) {
+    console.error('[WorkFlowRepository] getContentNoteBasedOnWOrderWorkflowId failed:', error);
+  }
 };
 
 export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
@@ -111,7 +116,9 @@ export const getChoiceResultBasedOnWOrderWorkflowId = async id => {
         );
       });
     });
-  } catch (error) {}
+  } catch (error) {
+    console.error('[WorkFlowRepository] getChoiceResultBasedOnWOrderWorkflowId failed:', error);
+  }
 };
 
 export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
@@ -135,7 +142,9 @@ export const getStepCompleteBasedOnWOrderWorkflowId = async id => {
         );
       });
     });
-  } catch (error) {}
+  } catch (error) {
+    console.error('[WorkFlowRepository] getStepCompleteBasedOnWOrderWorkflowId failed:', error);
+  }
 };
 
 export const getMemoryBoardBasedOnWorkOrderWorkflowId =
@@ -325,12 +334,24 @@ export async function deleteWorkflowsMissingFromServer(sono, serverWorkflowIds) 
 
   for (const id of idsToDelete) {
 
-    await deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step).catch(() => {});
-    await deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono).catch(() => {});
-    await deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id).catch(() => {});
-    await deleteWorkorderWorkflowBasedOnId(id, 0, sono).catch(() => {});
-    await deleteWorkorderWorkflowBasedOnIdTag(id).catch(() => {});
-    await deleteRecentViewOnWorkorderWFById(id).catch(() => {});
+    await deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step).catch(error => {
+      console.error('[WorkFlowRepository] deleteAttachmentsBasedOnWorkOrderWorkflowId cleanup failed:', error);
+    });
+    await deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono).catch(error => {
+      console.error('[WorkFlowRepository] deleteNotesBasedOnWorkOrderWorkflowId cleanup failed:', error);
+    });
+    await deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id).catch(error => {
+      console.error('[WorkFlowRepository] deleteWorkOrderStepsBasedOnWorkOrderWorkflowId cleanup failed:', error);
+    });
+    await deleteWorkorderWorkflowBasedOnId(id, 0, sono).catch(error => {
+      console.error('[WorkFlowRepository] deleteWorkorderWorkflowBasedOnId cleanup failed:', error);
+    });
+    await deleteWorkorderWorkflowBasedOnIdTag(id).catch(error => {
+      console.error('[WorkFlowRepository] deleteWorkorderWorkflowBasedOnIdTag cleanup failed:', error);
+    });
+    await deleteRecentViewOnWorkorderWFById(id).catch(error => {
+      console.error('[WorkFlowRepository] deleteRecentViewOnWorkorderWFById cleanup failed:', error);
+    });
   }
 
   return idsToDelete;
@@ -394,7 +415,9 @@ export async function updateWorkflowResponseId(childWfId, parentWfId) {
         );
       });
     });
-  } catch (error) {}
+  } catch (error) {
+    console.error('[WorkFlowRepository] updateWorkflowResponseId failed:', error);
+  }
 }
 
 export const deleteWorkflowNoteByIdsInLocal = async (
@@ -930,7 +953,8 @@ export const getRequiredCompletedWorkflowStepsCount = (
                 ) {
                   count++;
                 }
-              } catch {
+              } catch (error) {
+                console.warn('[WorkFlowRepository] Skipping step row with invalid attribute JSON:', error);
                 // Invalid JSON — ignore this row
               }
             }
@@ -1035,7 +1059,8 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
                 ) {
                   count++;
                 }
-              } catch {
+              } catch (error) {
+                console.warn('[WorkFlowRepository] Skipping step row with invalid attribute JSON:', error);
                 // invalid JSON — ignore this row
               }
             }
@@ -1126,7 +1151,8 @@ export const getWorkflowNamesWithIncompleteSteps = (sono, stepRequired) => {
                   label: row.label_workflow,
                 });
               }
-            } catch {
+            } catch (error) {
+              console.warn('[WorkFlowRepository] Skipping workflow row with invalid attribute JSON:', error);
               // invalid JSON — skip row
             }
           }
@@ -1185,8 +1211,8 @@ export const getRequiredNonCompletedWorkflowSteps = (
 export const updateWorkflowNote = async (workOrderId, woWorkflowId, note, hasWoWfId) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const requestUrl =
-      Environment.ninePackUrl + '/workorder_workflow/upDateWorkflowNote';
+    const requestPath = '/workorder_workflow/upDateWorkflowNote';
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const requestBody = {
       workOrderId: MathTruncStringHandler(workOrderId),
       woWorkflowId: MathTruncStringHandler(woWorkflowId),
@@ -1203,19 +1229,9 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note, hasWoW
       priority: priorityValc(transactionType.TYPE_ADD),
     }
     if (isConnected) {
-      const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(requestBody),
-      )
-
+      const res = await ninePackApi.post(requestPath, requestBody)
         .then(resp => {
-          const response = resp.json();
+          const response = resp.data;
           if (response?.success) {
             insertTransactionFromObject(
               {
@@ -1231,6 +1247,11 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note, hasWoW
           return response;
         })
         .catch(err => {
+          // A non-2xx response now rejects here too (axios throws on non-2xx,
+          // unlike the old fetch-based call) - it must still queue the
+          // transaction for retry, same as the falsy-success branch above,
+          // or the note update is silently lost instead of retried.
+          insertTransactionFromObject(transaction_object, null);
           throw err;
         });
       return res;

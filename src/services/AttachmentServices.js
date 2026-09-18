@@ -2,7 +2,7 @@
 import { AppState } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
-import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, Req_Failed_Status, tableName, transactionType } from "../utils/constants";
+import { APIMETHODS, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, tableName, transactionType } from "../utils/constants";
 import { Image, Video } from 'react-native-compressor';
 import { generateUuidGlobal } from './Uuid';
 import { getTransactionIdFun, insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -14,7 +14,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
 import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
@@ -58,6 +58,7 @@ try {
 } catch (e) {
   // RNBackgroundDownloader load failed
 }
+import { ninePackApi, middlewareApi } from './ApiClient';
 
 // Strip only NTFS-illegal chars — preserve spaces so the display name reads naturally.
 // Do NOT replace spaces with underscores; underscores are reserved for the _YYYYMMDD suffix.
@@ -420,15 +421,11 @@ export const insertAttachmentLinks = async (links) => {
  */
 export const getWoAttachmentsWithLinks = async (referenceId, referenceType, sponsorId) => {
   try {
-    let url = `${Environment.middleWareUrl}/Maintenance/download/attachmentlinks/attachments?referenceId=${referenceId}`;
+    let url = `/Maintenance/download/attachmentlinks/attachments?referenceId=${referenceId}`;
     if (referenceType != null) url += `&referenceType=${referenceType}`;
     if (sponsorId != null) url += `&sponsorId=${sponsorId}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
-    });
-    if (!response.ok) throw new Error(Req_Failed_Status + response.status);
-    return await response.json();
+    const response = await middlewareApi.get(url);
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -446,7 +443,6 @@ export const getAllAttachmentsByTechId = async (sponsorId) => {
 
     const today = getFormattedDate();
 
-    let url = `${Environment.middleWareUrl}/Maintenance/GetAttachmentsByTechnician`;
     const requestBody = {
       TechnicianCode: String(technicianCode),
       TechDate: today,
@@ -454,17 +450,11 @@ export const getAllAttachmentsByTechId = async (sponsorId) => {
       Page: 0,
       PageSize: 0,
     };
-    const response = await fetch(url, {
-      method: APIMETHODS.POST,
-      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
-      body: JSON.stringify(requestBody),
-    });
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const data = await response.json();
-    return data;
+    const response = await middlewareApi.post(
+      '/Maintenance/GetAttachmentsByTechnician',
+      requestBody,
+    );
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -1056,7 +1046,9 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
       const normalized = { ...attachment, attachment_id: attachmentId };
 
       if (!attachment?.path_url) {
-        await insertAttachment(normalized, null, null).catch(() => {});
+        await insertAttachment(normalized, null, null).catch(error => {
+          console.error('[AttachmentServices] originalWoDownLoadAttachments insertAttachment failed:', error);
+        });
         const result = normalized;
         onItemReady?.(result);
         return result;
@@ -1066,7 +1058,9 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
 
       if (!sasUrl) {
         // SAS unavailable — insert with blob URL so DB-backed screens can show it
-        await insertAttachment(normalized, attachment.path_url, null).catch(() => {});
+        await insertAttachment(normalized, attachment.path_url, null).catch(error => {
+          console.error('[AttachmentServices] originalWoDownLoadAttachments insertAttachment (no SAS) failed:', error);
+        });
         const result = normalized;
         onItemReady?.(result);
         return result;
@@ -1093,7 +1087,9 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
         // Error downloading thumbnail
       }
 
-      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath).catch(() => {});
+      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath).catch(error => {
+        console.error('[AttachmentServices] originalWoDownLoadAttachments insertAttachment failed:', error);
+      });
       const result = { ...normalized, path_url: sasUrl, original_path_url: localFilePath, thumbnail_url: localThumbnailPath };
       onItemReady?.(result);
       return result;
@@ -1112,22 +1108,13 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
     if (!blobUrl || !truncatedId || truncatedId <= 0) return '';
 
     const url =
-      `${Environment.middleWareUrl}/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}&attachment_id=${encodeURIComponent(truncatedId)}`;
+      `/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}&attachment_id=${encodeURIComponent(truncatedId)}`;
 
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: {
-        Accept: "text/plain",
-        Authorization: `Bearer ${getToken()}`,
-      },
+    const response = await middlewareApi.get(url, {
+      headers: { Accept: "text/plain" },
     });
 
-    if (!response.ok) {
-      return '';
-    }
-
-    const sasUrl = unwrapDoubleEncodedSasUrl(await response.text());
-    return sasUrl;
+    return unwrapDoubleEncodedSasUrl(response.data);
   } catch (error) {
     return '';
   }
@@ -1187,23 +1174,10 @@ export const uploadFileToAzureBlob = async (filePath, uploadUrl, onProgress) => 
  */
 export const postMediaAttachByUrl = async (fileName, idempotencyKey) => {
   try {
-    const sasResponse = await fetch(
-      Environment.middleWareUrl + `/Attachment/Upload/Url`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-          ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
-        },
-        body: JSON.stringify({ file_name: fileName }),
-      }
-    );
+    const config = idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined;
+    const sasResponse = await middlewareApi.post('/Attachment/Upload/Url', { file_name: fileName }, config);
 
-    const responseData = await sasResponse.json();
-    if (!sasResponse.ok) throw new Error('Failed to get upload URL');
-    return responseData;
+    return sasResponse.data;
   } catch (error) {
     throw error;
   }
@@ -1214,25 +1188,19 @@ export const postMediaAttachByUrl = async (fileName, idempotencyKey) => {
  * The idempotency key prevents a duplicate record if the request is retried.
  */
 export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => {
-  const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
   try {
-    const response = await fetch(requestUrl, {
-      method: APIMETHODS.POST,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
-      },
-      body: JSON.stringify(attachmentData),
-    });
-    if (!response.ok) {
-      const text = await response.text().catch(() => '');
-      throw new Error(`AddAttachmentMobile failed [${response.status}]: ${text}`);
+    const config = idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined;
+    const response = await middlewareApi.post('/Attachment/AddAttachmentMobile', attachmentData, config);
+    return response.data;
+  } catch (err) {
+    console.error(
+      'Error during ReactNativeBlobUtil fetch:',
+      err.message || err,
+    );
+    if (err.response) {
+      throw new Error(`AddAttachmentMobile failed [${err.response?.status}]: ${JSON.stringify(err.response?.data ?? '')}`);
     }
-    return await response.json();
-  } catch (fetchError) {
-    throw fetchError;
+    throw err;
   }
 };
 
@@ -1338,7 +1306,9 @@ const _buildPendingRecord = async (localUri, meta) => {
     created_date:   `${new Date()}`,
   };
 
-  await insertAttachment(pendingRecord, persistedUri, persistedUri).catch(() => {});
+  await insertAttachment(pendingRecord, persistedUri, persistedUri).catch(error => {
+    console.error('[AttachmentServices] _buildPendingRecord insertAttachment failed:', error);
+  });
     await insertAttachmentLinksfirsttime({
     uuid_uuid:      uuid,
     reference_id:   MathTruncStringHandler(meta.reference_id),
@@ -1349,7 +1319,9 @@ const _buildPendingRecord = async (localUri, meta) => {
     created_date:   `${new Date()}`,
     signature_exists: meta?.signature_exists,
     pdf_exists: meta?.pdf_exists,
-  }).catch(() => {});
+  }).catch(error => {
+    console.error('[AttachmentServices] _buildPendingRecord insertAttachmentLinksfirsttime failed:', error);
+  });
   if (pendingRecord?.reference_type === notesTagsTypes.work_order_step || pendingRecord?.reference_type === notesTagsTypes.work_order) {
     const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
     getWoStatsBasedOnId(MathTruncStringHandler(pendingRecord?.work_order_id), { attachment: true });
@@ -1522,7 +1494,9 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     throw error;
   } finally {
     if (compressedUri && compressedUri !== localUri) {
-      await RNFS.unlink(compressedUri).catch(() => {});
+      await RNFS.unlink(compressedUri).catch(error => {
+        console.error('[AttachmentServices] _uploadToBlobDirect compressed file cleanup failed:', error);
+      });
     }
   }
 };
@@ -1760,7 +1734,9 @@ try {
   } finally {
     if (compressedUri && compressedUri !== localUri) {
       const p = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
-      await RNFS.unlink(p).catch(() => {});
+      await RNFS.unlink(p).catch(error => {
+        console.error('[AttachmentServices] _uploadAttachmentToBlob compressed file cleanup failed:', error);
+      });
     }
   }
 };
@@ -1823,9 +1799,13 @@ export const uploadPendingBlobAttachment = async (transaction) => {
     try {
       const cleanPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
       if (cleanPath.startsWith(RNFS.DocumentDirectoryPath)) {
-        await RNFS.unlink(cleanPath).catch(() => {});
+        await RNFS.unlink(cleanPath).catch(error => {
+          console.error('[AttachmentServices] uploadPendingBlobAttachment persisted file cleanup failed:', error);
+        });
       }
-    } catch (_) {}
+    } catch (_) {
+      console.error('[AttachmentServices] uploadPendingBlobAttachment cleanup failed:', _);
+    }
 
   } catch (e) {
     throw e;
@@ -1837,24 +1817,11 @@ export const uploadPendingBlobAttachment = async (transaction) => {
 
 export const deleteVideoAttachmentById = async (attachmentId) => {
 
-    const url = `${Environment.middleWareUrl}/Attachment/attachment/delete?attachment_id=${MathTruncStringHandler(attachmentId)}`;
+    const url = `/Attachment/attachment/delete?attachment_id=${MathTruncStringHandler(attachmentId)}`;
 
   try {
-    const response = await fetch(url, {
-      method: APIMETHODS.DELETE,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      },
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    const responseData = await response.json();
-    return responseData.success;
+    const response = await middlewareApi.delete(url);
+    return response.data.success;
   } catch (error) {
     return false;
   }

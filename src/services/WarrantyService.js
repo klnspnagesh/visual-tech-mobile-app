@@ -11,22 +11,18 @@
 
 
 
-import Environment from '../config/Environment';
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from '../utils/constants';
-import { getToken } from '../store/globalStore';
 import { Alert } from 'react-native';
-
-const getBaseUrl = () => Environment.middleWareUrl;
+import { middlewareApi } from './ApiClient';
 
 export const getVendorPrefix = warrantyName => {
   const isWelbilt = String(warrantyName || '').trim().toLowerCase() === 'welbilt';
   return isWelbilt ? '' : '/hoshizaki';
 };
 
-const getClaimsUrl = warrantyName => `${getBaseUrl()}${getVendorPrefix(warrantyName)}/claims`;
+const getClaimsUrl = warrantyName => `${getVendorPrefix(warrantyName)}/claims`;
 
-const getJobsUrl = (warrantyName, jobId) => `${getBaseUrl()}${getVendorPrefix(warrantyName)}/jobs/${jobId}`;
-const getSponsorWarrantyErpNamesUrl = () => `${getBaseUrl()}/CommonData/GetSponsorWarrantyErpNames`;
+const getJobsUrl = (warrantyName, jobId) => `${getVendorPrefix(warrantyName)}/jobs/${jobId}`;
+const getSponsorWarrantyErpNamesUrl = () => `/CommonData/GetSponsorWarrantyErpNames`;
 
 
 
@@ -35,23 +31,9 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 export const createWarrantyClaim = async (payload, warrantyName, { onSubmitted } = {}) => {
   const url = getClaimsUrl(warrantyName);
 
-  const response = await fetch(url, {
-    method: APIMETHODS.POST,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-    body: JSON.stringify(payload),
-  });
-
-  const rawText = await response.text();
-  let resJson = null;
-  if (rawText) {
-    try {
-      resJson = JSON.parse(rawText);
-    } catch (_) {}
-  }
+  const response = await middlewareApi.post(url, payload);
+  // Claim endpoints can answer with an empty body; axios leaves that as ''.
+  const resJson = response.data || null;
 
   // if (!response.ok) {
   //   const error = new Error(resJson?.message || `Failed to submit warranty claim (${response.status})`);
@@ -81,51 +63,47 @@ export const createWarrantyClaim = async (payload, warrantyName, { onSubmitted }
 
 export const getWarrantyClaimJob = async (jobId, warrantyName) => {
   const url = getJobsUrl(warrantyName, jobId);
-  const response = await fetch(url, {
-    method: APIMETHODS.GET,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-  });
-
-  const rawText = await response.text();
-  let resJson = null;
-  if (rawText) {
-    try {
-      resJson = JSON.parse(rawText);
-    } catch (_) {}
+  try {
+    const response = await middlewareApi.get(url);
+    return response.data;
+  } catch (err) {
+    if (err.response) {
+      const error = new Error(err.response.data?.message || `Failed to fetch warranty claim job (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
   }
-
-
-  if (!response.ok) {
-    const error = new Error(resJson?.message || `Failed to fetch warranty claim job (${response.status})`);
-    error.status = response.status;
-    error.data = resJson;
-    throw error;
-  }
-
-  return resJson;
 };
 
-export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000 } = {}) => {
+// Max attempts default (40) x default 3s interval => ~2 minutes total before giving up.
+// If a caller passes a custom intervalMs, the effective wait time changes accordingly;
+// 40 attempts keeps the total wait in the ~1.5-3 minute range for the default interval,
+// which is a reasonable amount of time for a user to wait on a warranty claim status check
+// before the app gives up and lets the caller react (rather than polling forever).
+export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000, maxAttempts = 40 } = {}) => {
   let attempt = 0;
+  let lastJob;
 
-  while (true) {
+  while (attempt < maxAttempts) {
     attempt += 1;
-    let job;
     try {
-      job = await getWarrantyClaimJob(jobId, warrantyName);
+      lastJob = await getWarrantyClaimJob(jobId, warrantyName);
     } catch (error) {
       await sleep(intervalMs);
       continue;
     }
-    if (job?.status && job.status.toLowerCase() !== 'pending') {
-      return job;
+    if (lastJob?.status && lastJob.status.toLowerCase() !== 'pending') {
+      return lastJob;
     }
     await sleep(intervalMs);
   }
+
+  console.error(`[WarrantyService] pollWarrantyClaimJob: gave up after ${maxAttempts} attempts for job ${jobId}`);
+  const timeoutError = new Error('Warranty claim status check timed out');
+  timeoutError.lastJob = lastJob;
+  throw timeoutError;
 };
 
 
@@ -133,21 +111,6 @@ export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3
 
 export const getSponsorWarrantyErpNames = async () => {
   const url = getSponsorWarrantyErpNamesUrl();
-  const response = await fetch(url, {
-    method: APIMETHODS.GET,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-  });
-
-  const rawText = await response.text();
-  let resJson = null;
-  if (rawText) {
-    try {
-      resJson = JSON.parse(rawText);
-    } catch (_) {}
-  }
-  return resJson;
+  const response = await middlewareApi.get(url);
+  return response.data;
 };

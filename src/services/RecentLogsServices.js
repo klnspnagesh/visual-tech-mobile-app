@@ -1,29 +1,17 @@
-import Environment from "../config/Environment";
-import { getToken } from "../store/globalStore";
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from "../utils/constants";
+import { middlewareApi } from './ApiClient';
 
 export const getRecentLogs = async () => {
   try {
 
-      const response = await fetch(
-        Environment.middleWareUrl + `/Maintenance/Logs/Recent`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        const errorText = await response.text().catch(() => '');
-        throw new Error(`Failed to fetch recent logs (${response.status}): ${errorText}`);
-      }
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get('/Maintenance/Logs/Recent');
+      return response.data;
 
   } catch (error) {
+    if (error?.response) {
+      throw new Error(
+        `Failed to fetch recent logs (${error.response.status}): ${JSON.stringify(error.response.data ?? '')}`,
+      );
+    }
     throw error;
   }
 };

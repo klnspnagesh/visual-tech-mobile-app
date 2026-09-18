@@ -3,13 +3,10 @@ import { GconsoleLog } from '../Helpers/Helpers';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { getToken, setIsOfflineSyncing, useLoginDetailsStore } from '../store/globalStore';
+import { setIsOfflineSyncing, useLoginDetailsStore } from '../store/globalStore';
 import {
-  ACCEPT,
   action,
   APIMETHODS,
-  BEARER_VALUE,
-  CONTENT_TYPE,
   referenceType,
   tableName,
   transactionType,
@@ -22,6 +19,7 @@ import {
 } from './DbInteractor';
 import { uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
+import apiClient from './ApiClient';
 
 const isNetworkError = err => {
   const msg = String(err?.message || err || '');
@@ -67,27 +65,33 @@ export const uploadTransactions = async (
           transType,
           clientUuid,
           fetchOptions,
-        } = await buildPayload(transaction, getToken());
+        } = await buildPayload(transaction);
 
         // console.log(transType,
         //   clientUuid,
         //   fetchOptions,`process 2 ${transaction.transaction_id}`)
-        const response = await fetch(
-          transaction.request_uri,
-          fetchOptions,
-        );
-        if (!response.ok) {
-          if (transaction.table_name === tableName?.attachment) {
-            // Server rejected the attachment (e.g. 500 duplicate UUID).
-            // Remove it from the queue so it doesn't block other syncs.
-            await DeleteTransactionTransactionUploader(transaction.client_id);
-            continue;
+        let response;
+        try {
+          response = await apiClient({
+            url: transaction.request_uri,
+            method: fetchOptions.method,
+            data: fetchOptions.body,
+          });
+        } catch (err) {
+          if (err.response) {
+            if (transaction.table_name === tableName?.attachment) {
+              // Server rejected the attachment (e.g. 500 duplicate UUID).
+              // Remove it from the queue so it doesn't block other syncs.
+              await DeleteTransactionTransactionUploader(transaction.client_id);
+              continue;
+            }
+            throw new Error(
+              `API failed for ${transaction.transaction_id}`,
+            );
           }
-          throw new Error(
-            `API failed for ${transaction.transaction_id}`,
-          );
+          throw err;
         }
-        const result = await response.json();
+        const result = response.data;
         // console.log(result, `process 3 `);
         try{
 
@@ -153,7 +157,7 @@ export const uploadTransactions = async (
   }
 };
 
-const buildPayload = async (transaction, token) => {
+const buildPayload = async (transaction) => {
   let bodyData;
   let transType;
   let clientUuid = transaction.client_id;
@@ -425,11 +429,6 @@ const buildPayload = async (transaction, token) => {
 
   const fetchOptions = {
     method: apiMethod,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${token}`,
-    },
   };
 
   if (

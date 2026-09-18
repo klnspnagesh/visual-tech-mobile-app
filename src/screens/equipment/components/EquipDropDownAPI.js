@@ -1,9 +1,4 @@
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
-  ACCEPT,
-  APIMETHODS,
-  BEARER_VALUE,
-  CONTENT_TYPE,
   GETEQUIPMENTMANUF_TYPE,
   GET_ALL_TAG_MAINTANACE,
   GET_MAINTENANCE_DATA,
@@ -20,9 +15,9 @@ import {
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import Environment from '../../../config/Environment';
 import Strings from '../../../utils/Strings';
-import { getToken, useLoginDetailsStore } from '../../../store/globalStore';
+import { useLoginDetailsStore } from '../../../store/globalStore';
+import { ninePackApi, middlewareApi } from '../../../services/ApiClient';
 
 
 export const localEquipAndManufactureTypes = async manufactureTypes => {
@@ -31,16 +26,8 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
 
     try {
       if (isConnected) {
-        const res = await ReactNativeBlobUtil.fetch(
-            APIMETHODS.GET,
-            Environment.ninePackUrl + GETEQUIPMENTMANUF_TYPE,
-            {
-              'Content-Type': CONTENT_TYPE,
-              Accept: ACCEPT,
-              Authorization: `${BEARER_VALUE} ${getToken()}`,
-            },
-          )
-          .then(resp => resp.json());
+        const res = await ninePackApi.get(GETEQUIPMENTMANUF_TYPE)
+          .then(resp => resp.data);
 
         await insertOrReplaceBulkObjects(res.data);
 
@@ -62,16 +49,8 @@ export const getMaintenanceData = async () => {
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
 
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.middleWareUrl + `${GET_MAINTENANCE_DATA}?sponsor_id=${sponsor_id}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      )
-      .then(resp => resp.json());
+    const res = await middlewareApi.get(`${GET_MAINTENANCE_DATA}?sponsor_id=${sponsor_id}`)
+      .then(resp => resp.data);
     await insertOrReplaceBulkObjects(res.data);
 
     return res;
@@ -84,24 +63,9 @@ export const getMaintenanceData = async () => {
 
 export const getEquipmentTypesAndPreferences = async () => {
   try {
-    const url = `/Maintenance/equipment/typepreference`
-    const response = await fetch(
-      Environment.middleWareUrl + url,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
+    const response = await middlewareApi.get('/Maintenance/equipment/typepreference');
 
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
+    const resJson = response.data;
     await insertOrReplaceBulkObjects(resJson);
 
     return resJson;
@@ -380,16 +344,8 @@ export const getAllTagMaintanceData = async () => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
  try {
       if (isConnected) {
-        const res = await ReactNativeBlobUtil.fetch(
-            APIMETHODS.GET,
-            Environment.middleWareUrl + GET_ALL_TAG_MAINTANACE,
-            {
-              'Content-Type': CONTENT_TYPE,
-              Accept: ACCEPT,
-              Authorization: `${BEARER_VALUE} ${getToken()}`,
-            },
-          )
-          .then(resp => resp.json());
+        const res = await middlewareApi.get(GET_ALL_TAG_MAINTANACE)
+          .then(resp => resp.data);
 
         await insertOrReplaceBulkObjects(res);
         return res;

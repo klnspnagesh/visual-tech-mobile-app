@@ -1,10 +1,5 @@
 import {Alert, Share} from 'react-native';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
-  CONTENT_TYPE,
-  ACCEPT,
-  APIMETHODS,
-  BEARER_VALUE,
   tableName,
   transactionType,
 } from '../utils/constants';
@@ -19,16 +14,17 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
-import Environment, { secretKeys } from '../config/Environment';
+import Environment from '../config/Environment';
 import insertOrReplaceBulkObjects, { WritePriority } from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
-import { getToken, setPrefrences, useLoginDetailsStore } from '../store/globalStore';
+import { setPrefrences, useLoginDetailsStore } from '../store/globalStore';
 import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { generateUuiduuidv4 } from './Uuid';
 import Strings from '../utils/Strings';
 import { getLicense } from '../screens/login/pinStore';
+import { ninePackApi, middlewareApi } from './ApiClient';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -59,25 +55,21 @@ export const getWorkorderAttachments = async (
   user,
 ) => {
   try {
-  
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-    const url =
-      Environment.ninePackUrl +
+
+    const path =
       `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
 
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
-      .then(resp => resp.json())
+    const res = await ninePackApi.get(path)
+      .then(resp => resp.data)
       .then(resJson => {
         return resJson;
       })
       .catch(_err => {});
 
     return res;
-  } catch (error) {}
+  } catch (error) {
+    console.error('[WorkOrderService] getWorkorderAttachments failed:', error);
+  }
 };
 
 export const shareFun = async (item, custId, equipObj = null) => {
@@ -85,9 +77,11 @@ export const shareFun = async (item, custId, equipObj = null) => {
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
   const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
-  const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-    // const secretKeyforPin = pdfSecretPin;
-  const secretKeyforPin = secretKeys?.secretPin;
+  const secretKeyforPin = getLicense('pdF_SECRET_PIN');
+  if (!secretKeyforPin) {
+    console.error('Secret key missing');
+    return;
+  }
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
   const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
 
@@ -129,7 +123,8 @@ export const wostatusasync = async (sono, status) => {
   try {
     const uuid = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const requestUrl = Environment.ninePackUrl + `/workorder/update/${MathTruncStringHandler(sono)}/${status}`;
+    const requestPath = `/workorder/update/${MathTruncStringHandler(sono)}/${status}`;
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const actionType = 'Edit'
     const transactionData = {
       work_order: sono,
@@ -145,18 +140,8 @@ export const wostatusasync = async (sono, status) => {
       priority: priorityValc(actionType),
     }
     if (isConnected) {
-      const res = await ReactNativeBlobUtil.fetch(
-        'PUT',
-        Environment.ninePackUrl +
-        `/workorder/update/${MathTruncStringHandler(sono)}/${status}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        )
-
-        .then(resp => resp.json())
+      const res = await ninePackApi.put(requestPath)
+        .then(resp => resp.data)
         .then(async resJson => {
           if (resJson.success) {
             await insertTransactionFromObject({
@@ -170,7 +155,12 @@ export const wostatusasync = async (sono, status) => {
 
           return resJson;
         })
-        .catch(_err => {
+        .catch(async _err => {
+          // A non-2xx response now rejects here too (axios, unlike the old
+          // fetch-based call, throws on non-2xx) - it must still queue the
+          // transaction for retry, same as the falsy-success branch above,
+          // or the status update is silently lost instead of retried.
+          await insertTransactionFromObject(transaction_object, null, isConnected);
           throw new Error('Failed to update work order status online');
         });
 
@@ -186,7 +176,8 @@ export const wostatusasync = async (sono, status) => {
 
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
-    const requestUrl = Environment.ninePackUrl + `/tag/${MathTruncHandler(tagId)}/${uuidNo}`;
+    const requestPath = `/tag/${MathTruncHandler(tagId)}/${uuidNo}`;
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const actionType = transactionType.TYPE_DELETE
     const transactionData = {Tag: `Delete${tagId}`}
     const transaction_object = {
@@ -200,13 +191,8 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
     }
     if (isConnected) {
       // Online mode
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
+      const res = await ninePackApi.delete(requestPath)
+        .then(resp => resp.data)
         .then(async resJson => {
           if (resJson.success) {
             await insertTransactionFromObject({
@@ -219,7 +205,11 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
           }
           return resJson;
         })
-        .catch(_err => {
+        .catch(async _err => {
+          // Same reasoning as wostatusasync above - a non-2xx response now
+          // rejects here too, so it must still queue the transaction for
+          // retry instead of silently dropping the delete.
+          await insertTransactionFromObject(transaction_object, null, isConnected);
           throw new Error('Failed to delete tag online');
         });
 
@@ -315,24 +305,8 @@ const DeleteTagFromDb = tagId => {
 
 export const initialBrowseData = async () => {
   try {
-
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonData/GetBrowseDetails`,
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-
-    const responseData = await response.json();
+    const response = await middlewareApi.get('/CommonData/GetBrowseDetails');
+    const responseData = response.data;
 
     await localdbBrowse(responseData);
     return responseData;
@@ -400,24 +374,8 @@ export const downloadPreferences = async () => {
 
 const getPreferenceAync = async () => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl + `/Maintenance/GetDivisionPreferences`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-
-    return resJson;
+    const response = await middlewareApi.get('/Maintenance/GetDivisionPreferences');
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -439,24 +397,8 @@ export const downloadMasterFields = async () => {
 
 export const getMasterFields = async () => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl + `/Maintenance/Download/Master_fields`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-
-    return resJson;
+    const response = await middlewareApi.get('/Maintenance/Download/Master_fields');
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -464,25 +406,19 @@ export const getMasterFields = async () => {
 
 export const getWoCaliculations = async (interfacenumber,column_values) => {
   try {
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
+    const path = `/CommonData/GetCalculation?interface_number=${interfacenumber}&columns=${column_values}`;
 
-    const url =
-      Environment.middleWareUrl +
-      `/CommonData/GetCalculation?interface_number=${interfacenumber}&columns=${column_values}`;
-
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
-      .then(resp => resp.json())
+    const res = await middlewareApi.get(path)
+      .then(resp => resp.data)
       .then(resJson => {
         return resJson;
       })
       .catch(_err => {});
 
     return res;
-  } catch (error) {}
+  } catch (error) {
+    console.error('[WorkOrderService] getWoCaliculations failed:', error);
+  }
 };
 
 
@@ -491,24 +427,8 @@ export const searchWorkordersBasedCustomerApi = async ({custInterfaceId, pageNo=
     const query = searchTerm
       ? `custNo=${custInterfaceId}&Search=${encodeURIComponent(searchTerm)}`
       : `custNo=${custInterfaceId}&pageNumber=${pageNo}&pageSize=${pageSize}`;
-    const response = await fetch(
-      Environment.middleWareUrl +
-      `/CommonData/WorkOrder/List/Customer?${query}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
-    
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const responseData = await response.json(); // Parse response data
-    return responseData
+    const response = await middlewareApi.get(`/CommonData/WorkOrder/List/Customer?${query}`);
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -516,23 +436,8 @@ export const searchWorkordersBasedCustomerApi = async ({custInterfaceId, pageNo=
 
 export const ProcessTechDataApi = async (data) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/ProcessTechData`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(data)
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const responseData = await response.json(); // Parse response data
+    const response = await middlewareApi.post('/CommonData/ProcessTechData', data);
+    const responseData = response.data;
 
     if (responseData?.length > 0) {
       return responseData
@@ -544,22 +449,8 @@ export const ProcessTechDataApi = async (data) => {
 
 export const processWoAttachmentApi = async (workorderNo) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/Workorders/ProcessAttachments?woNo=${workorderNo}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const responseData = await response.json(); // Parse response data
+    const response = await middlewareApi.get(`/CommonData/Workorders/ProcessAttachments?woNo=${workorderNo}`);
+    const responseData = response.data;
 
     if (responseData?.length > 0) {
       return responseData
@@ -582,25 +473,8 @@ export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
   };
   try {
 
-    const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/GetTechData`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-
-        body: JSON.stringify(inpObj), // Convert input object to JSON string
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-
-    const responseData = await response.json(); // Parse response data
+    const response = await middlewareApi.post('/CommonData/GetTechData', inpObj);
+    const responseData = response.data;
     // return
     if (!responseData?.data) throw new Error('workorder list async returned no data');
 

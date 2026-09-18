@@ -1,20 +1,8 @@
-import axios from 'axios';
-import Environment from '../config/Environment';
-import { getToken } from '../store/globalStore';
+import { ninePackApi, middlewareApi } from './ApiClient';
 
 export const paraphraseFields = async fields => {
   try {
-    const response = await axios.post(
-      `${Environment.ninePackUrl}/AI/paraphrase/fields`,
-      {fields},
-      {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
+    const response = await ninePackApi.post('/AI/paraphrase/fields', { fields });
 
     if (response?.data?.success) {
       return response.data.data;
@@ -29,19 +17,9 @@ export const paraphraseFields = async fields => {
 
 export const uploadDataplate = async (base64Image, additionalFields = []) => {
   try {
-    const response = await axios.post(
-      `${Environment.middleWareUrl}/Equipment/upload/dataplate`,
-      {
-        image: base64Image
-      },
-      {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
+    const response = await middlewareApi.post('/Equipment/upload/dataplate', {
+      image: base64Image
+    });
 
     if (response?.data?.success) {
       return { success: true, data: response?.data?.data };
@@ -61,15 +39,8 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
 
 export const getEquipmentManuals = async (manufacturer, model) => {
   try {
-    const response = await axios.get(
-      `${Environment.middleWareUrl}/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturer)}`,
-      {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
+    const response = await middlewareApi.get(
+      `/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturer)}`,
     );
 
     if (response?.data?.success) {
