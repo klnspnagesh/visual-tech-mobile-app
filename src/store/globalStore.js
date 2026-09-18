@@ -153,6 +153,10 @@ export const setRolePermissions = (permissions) => {
   useRolePermissionsStore.getState().setRolePermissions(permissions);
 };
 
+export const clearRolePermissions = () => {
+  useRolePermissionsStore.getState().clearRolePermissions();
+};
+
 export const useNoteTypeList = create(
   persist(
     (set) => ({

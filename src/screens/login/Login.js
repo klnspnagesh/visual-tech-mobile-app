@@ -19,7 +19,7 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync} from '../../services/AuthService';
+import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync, fetchMobileSchemaAsync} from '../../services/AuthService';
 import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
@@ -36,11 +36,7 @@ import {
   inputErrors,
   manufactureAssignArr,
 } from '../../utils/constants';
-import db from '../../sqlDatabase/SqliteMainDb';
-import {
-  transactionqueries,
-  maintenancequeries,
-} from '../../sqlDatabase/Script.json';
+import {createLocalTables} from '../../sqlDatabase/LocalDbComponents/DbSchema';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
@@ -72,7 +68,7 @@ import { login_test_ids } from '../../utils/AutomationTestId';
 import { localdbAllCountries } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
-import { useGlobalSessionStore, useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../../store/globalStore';
+import { useGlobalSessionStore, useLoginDetailsStore, useNoteTypeList, setRolePermissions, clearRolePermissions } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
@@ -111,6 +107,7 @@ const Login = ({ navigation }) => {
   const orientation = HandleModeChange();
   const isConnected   = useIsConnected()
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
+  const clearLoginDetails = useLoginDetailsStore(state => state.clearLoginDetails);
 
   // ── Clock-out toast (shown here since logout navigates back to Login) ──
   const pendingClockOut = useTimesheetClockInStore(state => state.pendingClockOut);
@@ -144,7 +141,6 @@ const Login = ({ navigation }) => {
 
   useEffect(() => {
     getUserId();
-    createQueryTables();
     logout("Login UseEffect")
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
@@ -218,28 +214,6 @@ const Login = ({ navigation }) => {
     seterrTxt('');
   }, []);
 
-
-  const createQueryTables = () => {
-    new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        const executeQuery = query =>
-          new Promise((resolveQuery, rejectQuery) => {
-            tx.executeSql(
-              query,
-              [],
-              (_, resultSet) => resolveQuery(resultSet),
-              (_, error) => rejectQuery(error),
-            );
-          });
-
-        const queryPromises = [
-          ...maintenancequeries.map(executeQuery),
-          ...transactionqueries.map(executeQuery),
-        ];
-        Promise.all(queryPromises).then(resolve).catch(reject);
-      });
-    });
-  };
 
 
   const UserData = useCallback(async (userId, sponsorId) => {
@@ -341,6 +315,15 @@ const Login = ({ navigation }) => {
   // -----------------------------
   const createTable = useCallback(async (userId, sponsorId) => {
     try {
+      try {
+        const schema = await fetchMobileSchemaAsync();
+        await createLocalTables(schema.transactionqueries, schema.maintenancequeries);
+      } catch (schemaError) {
+        seterrTxt(inputErrors.dbSetupError);
+        setisvalid(true);
+        throw schemaError;
+      }
+
       await onLoginSuccessApiHandlers(userId, sponsorId);
 
       const res = await workorderListAsync();
@@ -415,7 +398,18 @@ const Login = ({ navigation }) => {
     setisvalid(false);
 
         // Run DB and inserts safely — only clock in when work orders exist
-    const hasWorkOrders = await createTable(userId, sponsorId);
+    let hasWorkOrders;
+    try {
+      hasWorkOrders = await createTable(userId, sponsorId);
+    } catch (error) {
+      // createTable failed after rolePermissions/loginDetails/isInitialLogin were
+      // already committed above — undo them so a failed attempt doesn't leave
+      // the app looking partially logged in.
+      clearRolePermissions();
+      clearLoginDetails();
+      handleSetInitialLogin(false);
+      throw error;
+    }
     const loginStatus = await getLoggedInStatusForClockIn(responseData?.techid);
     const isLoggedIn = loginStatus?.data?.is_logged_in
     const schedule = responseData?.user_setting?.setting_data?.schedule;
@@ -427,7 +421,7 @@ const Login = ({ navigation }) => {
 
 
     clearTextInputs();
-  }, [handleSetInitialLogin, password, setLoginDetails, createTable, username, navigation, clearTextInputs]);
+  }, [handleSetInitialLogin, password, setLoginDetails, clearLoginDetails, createTable, username, navigation, clearTextInputs]);
 
   // -----------------------------
   // 5️⃣ handleButton
