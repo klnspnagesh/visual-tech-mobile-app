@@ -10,10 +10,10 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
   alignProps,
   FlexProps,
-  FontsFamily,
   JustifyContentProps,
   SearchDimensions,
 } from '../../utils/Values';
@@ -139,9 +139,6 @@ const PartsScreen = ({ navigation, route }) => {
     }
   }, [canViewPartsList]);
 
-
-
-
   const prepopulateCart = (apiData) => {
     
     const bulkCart = apiData.reduce((acc, item) => {
@@ -219,7 +216,6 @@ const PartsScreen = ({ navigation, route }) => {
       stopRotation();
     }
   };
-
 
   const handleWarehouseToggle = useCallback(async () => {
     const newChecked = !warehouseChecked;
@@ -342,7 +338,7 @@ const searchFilterFunction = useCallback((text) => {
       {/* {searchFocused && (
         <View style={styles.warehouseRow}>
           <View style={styles.warehouseBox}>
-            <Icon name="business-outline" size={18} color={Colors.black} />
+            <Icon name="business-outline" size={theme.iconSize.px18} color={Colors.black} />
             <Text style={styles.checkboxLabel}>Warehouse</Text>
             <ToggleSwitch
               value={warehouseChecked}
@@ -368,7 +364,7 @@ const searchFilterFunction = useCallback((text) => {
         {Loading && (
           <View style={[StyleSheet.absoluteFillObject, styles.loaderContainer]}>
             <Animated.View style={{ transform: [{ rotate: spin }] }}>
-              <Icon name="settings-sharp" size={55} color={Colors.blue7} />
+              <Icon name="settings-sharp" size={theme.iconSize.px55} color={Colors.blue7} />
             </Animated.View>
             <Text style={styles.loaderText}>Loading Parts...</Text>
           </View>
@@ -400,16 +396,16 @@ const styles = StyleSheet.create({
   },
   loaderText: {
     marginTop: 12,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     color: Colors.gray10,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   emptyText: {
     textAlign: 'center',
     marginTop: 20,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     color: Colors.gray1,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   searchWrapper: {},
   searchView: {
@@ -440,16 +436,16 @@ const styles = StyleSheet.create({
   },
   searchErrorText: {
     color: Colors.red,
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     paddingHorizontal: 10,
     marginTop: -2,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     textAlign: 'center',
   },
   checkboxLabel: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   contantStyle: {
     marginTop: 10,
@@ -458,8 +454,8 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   containerStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     height: 42,
     marginTop: 2,
   },

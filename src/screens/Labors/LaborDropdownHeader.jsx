@@ -6,14 +6,14 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { labor_test_ids } from "../../utils/AutomationTestId";
 import { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
 import { useFontSize } from "../../components/FontSizeContext";
-import { FontsValues, increaseFontSize, increaseIconSize } from "../../utils/Values";
+import {theme} from '../../theme';
 
 const LaborDropdownHeader = memo(
   ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText, isClockingIn }) => {
-    const { fontSize, iconSize } = useFontSize();
+    const { fontSize } = useFontSize();
     const styles = getStyles(fontSize);
-    const iconSizeValue = increaseIconSize(20, iconSize);
-    const closeIconSize = increaseIconSize(18, iconSize);
+    const iconSizeValue = 20;
+    const closeIconSize = 18;
 
     return (
       <View style={styles.filterRow}>
@@ -124,5 +124,5 @@ const getStyles = (fontSize = 0) => StyleSheet.create({
     opacity: 0.6,
   },
 
-  filterText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), fontWeight: "500", color: "#000" },
+  filterText: { fontSize: theme.fontSize.sm, fontWeight: "500", color: "#000" },
 });

@@ -13,7 +13,7 @@ const LOGO_MIN_SIZE = 80;
 // `progress`: Animated.Value where 1 = fully expanded, 0 = fully collapsed.
 const LoginHeader = ({children, progress}) => {
   const fallback = useRef(new Animated.Value(1)).current;
-  const anim = progress || fallback;
+  const anim =  fallback || progress;
 
   const containerHeight = anim.interpolate({
     inputRange: [0, 1],

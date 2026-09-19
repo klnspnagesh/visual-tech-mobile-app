@@ -9,20 +9,15 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import CustomText from '../atoms/CustomText';
 import Colors from '../../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
-} from '../../utils/Values';
+import {theme} from '../../theme';
+
 import {WINDOWHEIGHT} from '../../utils/constants';
 import {UpdateAppModal} from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
 import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 
 const UpdateModal = ({handleUpdateModal, handleModal}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
 
   return (
     <View>
@@ -51,7 +46,7 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
                         accessible={true}
                         accessibilityLabel={settings_modal_test_ids.app_update_modal_close}
                         name="close"
-                        size={increaseIconSize(IconSizes.ICONSIZE14, iconSize)}
+                        size={theme.iconSize.px14}
                         color={'black'}
                         onPress={handleUpdateModal}
                         style={styles.iconNewView}
@@ -61,7 +56,7 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
                   <View style={styles.tickView}>
                     <Icon
                       name="checkmark-done-outline"
-                      size={increaseIconSize(IconSizes.EXTRALARGE, iconSize)}
+                      size={theme.iconSize.giant}
                       color={Colors.shadow}
                     />
                   </View>
@@ -101,11 +96,11 @@ const styles = StyleSheet.create({
   },
   tickView: {alignSelf: 'center', justifyContent: 'center'},
   updatetxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    fontSize: theme.fontSize.xl,
     color: Colors.shadow,
     marginTop: 10,
     marginHorizontal: 5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   txtView: {paddingHorizontal: '30%'},
   iconTxtView: {

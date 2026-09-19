@@ -20,7 +20,7 @@ import LockIcon from '../../assets/Images/lock_main.svg';
 import AddIcon from '../../assets/Images/AddIcon.svg';
 import RegistryIcon from '../../assets/Images/CartFilled.svg';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../utils/Values';
+import {theme} from '../../theme';
 import { dynamic_screen_header_test_ids, create_warranty_screen_test_ids } from '../../utils/AutomationTestId';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
@@ -50,7 +50,7 @@ export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onTo
     accessibilityLabel={create_warranty_screen_test_ids.section_header(title)}
   >
     <View style={styles.sectionHeaderLeft}>
-      <Icon width={24} height={24} />
+      <Icon width={theme.iconSize.base} height={theme.iconSize.base} />
       <Text style={styles.sectionTitle}>{title}</Text>
     </View>
     <View style={styles.sectionHeaderRight}>
@@ -63,17 +63,13 @@ export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onTo
           accessible={true}
           accessibilityLabel={create_warranty_screen_test_ids.section_header_add_button(title)}
         >
-          <AddIcon width={22} height={22} />
+          <AddIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
         </Pressable>
       )}
 
     </View>
   </Pressable>
 );
-
-
-
-
 
 const CreateWarrantyScreen = ({ route, navigation }) => {
   const { sono, assignmentId, warrantyName } = route?.params ?? {};
@@ -402,7 +398,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           accessible={true}
           accessibilityLabel={dynamic_screen_header_test_ids.back_button}
         >
-          <ArrowIcon width={28} height={28} />
+          <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
         </Pressable>
         <Text style={styles.headerTitle}>{warrantyName ?   `${warrantyName} warranty` : 'Create Warranty'}</Text>
         <View style={styles.headerSpacer} />
@@ -515,13 +511,13 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                 </View>
                 {canRemoveWarrantyEquipment && (
                   <Pressable style={styles.equipCardRemove} onPress={handleRemoveEquipment}>
-                    <Icon name="trash" size={22} color={Colors.black2} />
+                    <Icon name="trash" size={theme.iconSize.px22} color={Colors.black2} />
                   </Pressable>
                 )}
               </View>
             ) : (
               <View style={styles.equipmentEmptyCard}>
-                <LockIcon width={48} height={48} />
+                <LockIcon width={theme.iconSize.huge} height={theme.iconSize.huge} />
                 <Text style={styles.equipmentEmptyTitle}>
                   Add equipment to enter warranty details
                 </Text>
@@ -578,7 +574,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                   multiline={false}
                   editable={false}
                   rightIconRequire
-                  LogoComponent={() => <CalendarIcon width={20} height={20} />}
+                  LogoComponent={() => <CalendarIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
                 />
               </Pressable>
             ) : (
@@ -607,7 +603,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           {partsExpanded && (
             registryParts.length === 0 ? (
               <View style={styles.equipmentEmptyCard}>
-                <LockIcon width={48} height={48} />
+                <LockIcon width={theme.iconSize.huge} height={theme.iconSize.huge} />
                 <Text style={styles.equipmentEmptyTitle}>No parts in registry</Text>
                 <Text style={styles.equipmentEmptySubtitle}>
                   Parts added to the registry will appear here.
@@ -702,8 +698,8 @@ export const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontSize: 20,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.xl,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     letterSpacing: 0.5,
     textAlign: 'center',
@@ -738,8 +734,8 @@ export const styles = StyleSheet.create({
     marginLeft: 4,
   },
   sectionTitle: {
-    fontSize: FontsValues.SMALLMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px17,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
     marginLeft: 8,
   },
@@ -754,15 +750,15 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
   },
   equipmentEmptyTitle: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     textAlign: 'center',
     marginTop: 12,
   },
   equipmentEmptySubtitle: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray6,
     textAlign: 'center',
     marginTop: 4,
@@ -782,13 +778,13 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   equipCardTitle: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
   equipCardDetail: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray6,
     marginTop: 2,
   },
@@ -800,10 +796,10 @@ export const styles = StyleSheet.create({
     marginTop: 2,
   },
   labelText: {
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: theme.fontSize.base,
     marginVertical: 4,
   },
   requiredStar: {
@@ -821,8 +817,8 @@ export const styles = StyleSheet.create({
     minHeight: 40,
   },
   dateText: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
   },
   datePlaceholder: {
@@ -845,8 +841,8 @@ export const styles = StyleSheet.create({
   },
   postClaimsButtonText: {
     color: Colors.white,
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.bold,
     letterSpacing: 0.5,
   },
   claimResultBadge: {
@@ -855,8 +851,8 @@ export const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   claimResultBadgeText: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.white,
     textTransform: 'capitalize',
   },

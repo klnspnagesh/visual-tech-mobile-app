@@ -35,7 +35,6 @@ export const VC_CAMERA_REV = 'camera-reverse';
 export const VC_ROOM_CONNECT = 'connected';
 export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
-export const SCREENHEIGHT = Dimensions.get('screen').width;
 export const WINDOWHEIGHT = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
 export const CHANNEL_NAME = 'NINE_PACK';

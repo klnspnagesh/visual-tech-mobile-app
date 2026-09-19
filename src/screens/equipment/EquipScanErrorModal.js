@@ -1,5 +1,6 @@
 import { Modal, StyleSheet, TouchableWithoutFeedback, View,Text, Pressable } from "react-native";
-import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, JustifyContentProps, LettersSpacing, ModalPositions } from "../../utils/Values";
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps, ModalPositions } from "../../utils/Values";
 import { CreateWoSaveDiscardStyles } from "../workorder/workorder/modals/CreateWoSaveDiscardStyles";
 
 import { useFontSize } from "../../components/FontSizeContext";
@@ -63,10 +64,10 @@ const styles = StyleSheet.create({
         marginTop: 10,
       },
      buttonText2: fontSize => ({
-        fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        fontSize: theme.fontSize.px17,
+        fontFamily: theme.fontFamily.medium,
         color: Colors.black3,
-        letterSpacing: LettersSpacing.EMWIDER,
+        letterSpacing: theme.letterSpacing.wider,
       }),
        okButton: {
           // width: '48%',
@@ -81,11 +82,11 @@ const styles = StyleSheet.create({
           borderBottomWidth: 3,
           paddingHorizontal:24
         },
-        TextStyle: fontSize => ({  letterSpacing: LettersSpacing.NORMAL,
+        TextStyle: fontSize => ({  letterSpacing: theme.letterSpacing.tight,
             paddingHorizontal: 10,
             color: Colors.black3,
-            fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-            fontFamily: FontsFamily.SOFIAPRO,
+            fontSize: theme.fontSize.base,
+            fontFamily: theme.fontFamily.regular,
             textAlign: alignProps.ITEMSCENTER,
             letterSpacing:0.5,
             marginTop: 5,})

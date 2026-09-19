@@ -7,14 +7,14 @@ import {
   ActivityIndicator,
   BackHandler,
 } from 'react-native';
-import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps, RegistryCategories } from '../../utils/Values';
 import CartIcon from '../../assets/Images/CartFilled.svg';
 import ListIcon from '../../assets/Images/RowView.svg';
 import GridIcon from '../../assets/Images/TableView.svg';
 import QrIcon from '../../assets/Images/QrCode.svg';
 import CollectPaymentIcon from '../../assets/Images/InvoiceFilled.svg';
 import IncurredExpensesQRModal from '../payments/PaymentModals/IncurredExpensesQRModal';
-import { useFontSize } from '../../components/FontSizeContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import AddCartItemModal from '../../Models/AddCartModal';
 import Colors from '../../utils/Colors';
@@ -40,9 +40,8 @@ const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   const canAddToCart = getRolePermission('parts.cart.add');
   const canSaveCart = getRolePermission('parts.cart.save');
   const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
-  const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const [addCartModal, setAddCartModal] = useState(false);
   const [CartViewExpanded, setCartViewExpanded] = useState(true);
   const [ProposalViewExpanded, setProposalViewExpanded] = useState(true);
@@ -88,8 +87,6 @@ const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
     });
     return () => EventRegister.removeEventListener(sub);
   }, []);
-
-
 
   const funExpand = item => {
     switch (item) {
@@ -151,7 +148,6 @@ const prepopulateCart = (apiData) => {
   RegistrySetPartSerialChecksApiData({});
 };
 
-
   const getPartsinCartList = async (isLoad) => {
     setLoading(isLoad);   
     const interface_number = 
@@ -183,14 +179,11 @@ const prepopulateCart = (apiData) => {
       }
   }
 
-
   useEffect(() => {
     if (isFocused) {
       getPartsinCartList(true)
     }
   }, [isFocused])
-
-
 
   const totalPartsCount = Object.values(RegistrycartCounter || {}).reduce(
     (acc, curr) => acc + (curr?.count || 0),
@@ -199,8 +192,6 @@ const prepopulateCart = (apiData) => {
 
   
   
-
-
 
   const closeMessageModal = () => {
     setMessageModalVisible(false);
@@ -309,7 +300,6 @@ const handleSerialPartdata = (lineItemId, item) => {
   }
 }
 
-
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
       <Pressable 
@@ -319,7 +309,7 @@ const handleSerialPartdata = (lineItemId, item) => {
         onPress={() => setViewMode('list')}
         style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]}
       >
-        <ListIcon width={24} height={24} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
+        <ListIcon width={theme.iconSize.base} height={theme.iconSize.base} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
       </Pressable>
       <Pressable
        testID={registry_test_ids.registry_grid}
@@ -328,7 +318,7 @@ const handleSerialPartdata = (lineItemId, item) => {
         onPress={() => setViewMode('grid')}
         style={[styles.toggleBtn, viewMode === 'grid' && styles.toggleBtnActive]}
       >
-        <GridIcon width={24} height={24} fill={viewMode === 'grid' ? '#1A1A1A' : '#757575'} />
+        <GridIcon width={theme.iconSize.base} height={theme.iconSize.base} fill={viewMode === 'grid' ? '#1A1A1A' : '#757575'} />
       </Pressable>
     </View>
   );
@@ -430,7 +420,7 @@ useEffect(() => {
               accessible={true}
               accessibilityLabel={registry_test_ids.registry_save}
               onPress={handleSave}>
-              {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
+              {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />}
             </Pressable>
           )}
           {canAddToCart && (
@@ -440,7 +430,7 @@ useEffect(() => {
               accessibilityLabel={registry_test_ids.registry_add_parts}
               style={styles.toggleBtn}
               onPress={toggleAddCartModal}>
-              <PartsIcon width={26} height={26} />
+              <PartsIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
             </Pressable>
           )}
         </View>
@@ -520,9 +510,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerTitle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
-    fontSize: 18
+    fontSize: theme.fontSize.lg
   },
   addButton: {
     borderRadius: 20,

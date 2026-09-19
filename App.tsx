@@ -12,7 +12,7 @@ import Colors from './src/utils/Colors';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initEnvironment } from './src/config/Environment';
 import { PaperProvider } from 'react-native-paper';
-import { FontsFamily } from './src/utils/Values';
+import {theme} from './src/theme';
 import { useGlobalSessionStore, useLoginDetailsStore, setToken } from './src/store/globalStore';
 import { getAuthToken } from './src/screens/login/pinStore';
 import { checkAndApplySchemaUpdate } from './src/sqlDatabase/LocalDbComponents/DbSchema';
@@ -26,7 +26,6 @@ import { rozeniteSqliteAdapter } from './src/sqlDatabase/RozeniteSqliteAdapter';
 import { setupDevOfflineMode } from './src/utils/DevOfflineMode';
 
 if (__DEV__ && Platform.OS === 'ios') { setupDevOfflineMode(); }
-
 
 LogBox.ignoreAllLogs();
 
@@ -44,7 +43,6 @@ function AppContent() {
     const subscription = RNShake.addListener(() => setShakeVisible(true));
     return () => subscription.remove();
   }, [isPasscodeVerified, shakeEnabled]);
-
 
   const initialize = async () => {
     await initEnvironment();
@@ -161,14 +159,14 @@ trainingSubView:{
   },
 dotView:{
   color: 'white', 
-  fontSize: 18, 
+  fontSize: theme.fontSize.lg, 
   marginRight: 8
   },
 trainingTextView:{
   textAlign: 'center',
   color:'white',
   flex: 1,
-  fontFamily:FontsFamily?.SOFIAPROMEDIUM,
+  fontFamily:theme.fontFamily.medium,
   letterSpacing:0.5,
   }
 });

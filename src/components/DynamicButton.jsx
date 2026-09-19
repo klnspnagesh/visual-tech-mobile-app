@@ -1,12 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable,ActivityIndicator } from 'react-native';
 import Colors from '../utils/Colors';
+import {theme} from '../theme';
 import {
   FlexProps,
   JustifyContentProps,
   alignProps,
-  FontsFamily,
-  LettersSpacing,
 } from '../utils/Values';
 
 const DynamicButton = ({
@@ -63,11 +62,15 @@ export default DynamicButton;
 const styles = StyleSheet.create({
   buttonContainer: {
     width: '45%',
+    minWidth: theme.control.minWidth,
     backgroundColor: Colors.white,
-    height: 37,
+    // minHeight, not height: the label scales with the user's text setting and
+    // a fixed height clips it at the larger steps.
+    minHeight: theme.control.height.md,
+    paddingVertical: 4,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
+    borderRadius: theme.radius.base,
     borderColor: Colors.gray4,
     borderWidth: 1,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -79,9 +82,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   buttonText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
     marginRight: 6,
   },
  loader: {

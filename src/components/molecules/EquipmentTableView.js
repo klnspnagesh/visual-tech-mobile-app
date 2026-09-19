@@ -9,12 +9,9 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../theme';
 import {
-  increaseIconSize,
-  FontsValues,
-  FontsFamily,
-  IconSizes,
-  increaseFontSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {scale, isTablet} from '../../utils/Responsive';
@@ -121,7 +118,7 @@ const EquipmentTableView = ({
 }) => {
   const headerScrollRef = React.useRef(null);
   const contentScrollRef = React.useRef(null);
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const [viewportWidth, setViewportWidth] = useState(0);
   const {width: windowWidth, height: windowHeight} = useWindowDimensions();
   const isLandscape = windowWidth > windowHeight;
@@ -338,7 +335,7 @@ const EquipmentTableView = ({
                                   <Text style={styles.tagText(fontSize)}>Add Tag</Text>
                                   <Icon
                                     name={Strings.ADDPLUS}
-                                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                                    size={theme.iconSize.sm}
                                     color={'black'}
                                   />
                                 </View>
@@ -488,7 +485,7 @@ const styles = StyleSheet.create({
   },
   headerCell: {
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
   },
   centerText: {
     textAlign: 'center',
@@ -512,7 +509,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#eee',
   },
   cell: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: '#333',
     paddingRight: 6,
   },
@@ -529,8 +526,8 @@ const styles = StyleSheet.create({
     marginTop: scale(4),
   },
   thumbnailImage: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE44, iconSize),
-    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    height: scaleIconBox(theme.iconSize.px44),
+    width: scaleIconBox(theme.iconSize.px44),
     borderRadius: 2,
   }),
   // White/near-white images are invisible against the white background
@@ -555,8 +552,8 @@ const styles = StyleSheet.create({
   },
   tagText: fontSize => ({
     color: 'black',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     textAlign: 'center',
     marginLeft: 4,
   }),
@@ -574,7 +571,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     textAlign: 'center',
     marginTop: 20,
     color: Colors.black,

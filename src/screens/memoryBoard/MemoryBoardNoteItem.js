@@ -1,10 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import {
   notesTagsTypes,
@@ -23,10 +21,9 @@ import ClipBoardIcon from '../../assets/Images/clipboard.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { memory_board_test_ids } from '../../utils/AutomationTestId';
 
-
 const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
-  const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const { fontSize } = useFontSize();
+  const iconSizeValue = 22;
   const navigation = useNavigation();
   const orientation = HandleModeChange();
   const itemId = item?.id ?? item?.reference_id ?? item?.work_order_id;
@@ -231,42 +228,42 @@ const styles = StyleSheet.create({
   },
 
   boldText: (fontSize,orientation) => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: 'black',
     width: orientation === Varaitions.LANDSCAPE ? '90%' : '40%',
   }),
 
   nameTextLimit: fontSize => ({
     maxWidth: '60%',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: 'black',
   }),
 
   customerNameText: fontSize => ({
     width: '60%',
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.regular,
     color: 'black',
     paddingHorizontal: 5,
     marginTop: 3,
   }),
 
   mediumLabel: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: 'black',
   },
 
   mediumLabelWithMargin: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: 'black',
     marginLeft: 3,
   },
 
   equipmentText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: 'black',
     paddingHorizontal: 5,
   }),
@@ -277,8 +274,8 @@ const styles = StyleSheet.create({
   }),
 
   workflowImage: iconSize => ({
-    height: increaseIconSize(25, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: scaleIconBox(25),
+    width: scaleIconBox(20),
   }),
 
   descriptionText: {
@@ -292,21 +289,21 @@ const styles = StyleSheet.create({
   },
 
   customerTitle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: 'black',
     paddingHorizontal: 5,
     width: (WINDOWWIDTH * 75) / 100,
   }),
 
   customerWidthText: {
-    fontSize: FontsValues.FONTSIZE13,
+    fontSize: theme.fontSize.px13,
     flex: 1,
   },
 
   marginLeft5: {
     marginLeft: 5,
-    fontSize: FontsValues.FONTSIZE13,
+    fontSize: theme.fontSize.px13,
     marginTop: 2,
   },
 

@@ -1,14 +1,11 @@
 import {StyleSheet} from 'react-native';
+import {theme} from '../../../../theme';
 import {
-  FontsValues,
-  FontsFamily,
   AttachmentDimensions,
   alignProps,
   FlexProps,
   JustifyContentProps,
-  increaseFontSize,
-  increaseIconSize,
-  IconSizes,
+  scaleIconBox,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {Status, Varaitions} from '../../../../utils/constants';
@@ -28,17 +25,17 @@ export const EquipmentFilterStyles = StyleSheet.create({
   }),
   txtStyle: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: theme.fontSize.xs,
     paddingLeft: 3,
 
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   ViewStyle:{
  flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'
   },
   IconStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.px22),
+    height: scaleIconBox(theme.iconSize.sm),
     marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),

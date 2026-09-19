@@ -19,7 +19,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
-import { FontsFamily, FontsValues } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { getEquipmentClaimsBySerialNumber } from '../../../../services/EquipmentServices';
@@ -205,7 +205,6 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         </Text>
       </View>
 
-
         <View style={warrantyCardStyles.card}>
           <View style={warrantyCardStyles.headerRow}>
             <Text style={warrantyCardStyles.warrantyId}>pmmohan2029_07102607WEA</Text>
@@ -307,7 +306,7 @@ const warrantyCardStyles = StyleSheet.create({
     marginBottom: 3,
   },
   warrantyId: {
-    fontSize: FontsValues.SMALL,
+    fontSize: theme.fontSize.sm,
     fontFamily: 'RobotoBold',
     color: '#050709',
     flex: 1,
@@ -321,12 +320,12 @@ const warrantyCardStyles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   statusText: {
-    fontSize: FontsValues.SMALL,
+    fontSize: theme.fontSize.sm,
     color: '#747A81',
     fontFamily: 'Roboto',
   },
   row: {
-    fontSize:FontsValues.SMALL,
+    fontSize:theme.fontSize.sm,
     fontFamily: 'Roboto',
     color: '#050709',
     marginTop: 2,

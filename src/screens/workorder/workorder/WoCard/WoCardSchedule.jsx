@@ -11,7 +11,6 @@ import ShareIcon from '../../../../assets/Images/share.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ORIGINALWOMASTERFIELDS } from '../../../../utils/constants';
-import { increaseIconSize } from '../../../../utils/Values';
 import Environment, { mapsNavigation, secretKeys } from '../../../../config/Environment';
 import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
@@ -42,7 +41,7 @@ const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openS
           showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT);
 
   const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const canShareWorkOrder = getRolePermission('workOrders.list.share');
 
 

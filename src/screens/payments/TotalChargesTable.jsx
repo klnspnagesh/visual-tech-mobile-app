@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../utils/Values';
+import {theme} from '../../theme';
 
 const TotalChargesTable = React.memo(({
   partsSaleAmt = '0.00',
@@ -44,8 +44,8 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   totalsTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
     marginBottom: 4,
   },
@@ -61,14 +61,14 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   totalsLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
     flex: 1,
   },
   totalsValue: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
     flex: 1,
   },

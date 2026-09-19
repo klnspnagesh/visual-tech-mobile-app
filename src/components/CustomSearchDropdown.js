@@ -13,12 +13,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import Colors from '../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  IconSizes,
-} from '../utils/Values';
+import {theme} from '../theme';
+
 import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
@@ -94,7 +90,7 @@ const CustomSearchDropdown = forwardRef(
     if(!preferancesVisibilty){
       return null;
     }
-    const { fontSize, iconSize } = useFontSize();
+    const { fontSize } = useFontSize();
     const orientation = HandleModeChange();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
@@ -300,7 +296,12 @@ const CustomSearchDropdown = forwardRef(
             }}
             onBlur={() => {
               if (value !== undefined && value?.toLowerCase() !== textInput?.toLowerCase() && !isApiSearch) {
-                onItemSelect({})
+                // onItemSelect({})
+                if (!textInput?.trim()) {
+                  onItemSelect({});
+                } else {
+                  setTextInput(value);
+                }
                 // setTextInput(value);
               }
               // setActiveDropdownId(null);
@@ -322,7 +323,7 @@ const CustomSearchDropdown = forwardRef(
                 setFilteredData(totalList);
               }}
               style={{ marginRight: 6 }}>
-              <RefreshIcon width={20} height={20} />
+              <RefreshIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
             </Pressable>
           )}
           <Pressable
@@ -335,7 +336,7 @@ const CustomSearchDropdown = forwardRef(
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
-              size={increaseFontSize(IconSizes.VERYSMALL, iconSize)}
+              size={theme.iconSize.xs}
             />
           </Pressable>
         </Pressable>
@@ -357,7 +358,7 @@ const CustomSearchDropdown = forwardRef(
                   onPress={() => itemSelectHandler(item)}>
 
                   <Text style={{color:Colors.black}}>{item[dropdownNameLabel]}</Text>
-                  {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
+                  {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: theme.fontSize.px11}}>{item[dropDownDescription]}</Text>}
                 </Pressable>
               )}
               keyExtractor={(_, index) => index.toString()}
@@ -403,10 +404,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   }),
   dropdownLabelStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     // paddingHorizontal: 8
   }),
   textInputContainer: (isHighlight, handleDropdown, isDisabled) => ({
@@ -425,7 +426,7 @@ const styles = StyleSheet.create({
     // height: 40,
     flex:1,
     //  width: isLabelRequired ? '95%' : '92%',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing:0.5,
     overflow:'hidden',
@@ -575,7 +576,7 @@ const styles = StyleSheet.create({
   },
   charLimitWarning: {
     color: Colors.red,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     marginTop: 2,
     marginLeft: 4,
   },

@@ -7,7 +7,8 @@ import {
   Image,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsFamily,} from '../../utils/Values';
+import {theme} from '../../theme';
+
 import CartItemCounter from '../../components/CartItemCounter';
 import BarCodeIcon from '../../assets/Images/Bar_code_outline.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -19,7 +20,6 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
-
 
  
  
@@ -139,14 +139,14 @@ const PartsCatalogCard = ({
             <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
               {canViewPartsDetails && (
                 <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
-                  <Icon name="information-circle-outline" size={29} color={"#222"} />
+                  <Icon name="information-circle-outline" size={theme.iconSize.px29} color={"#222"} />
                 </Pressable>
               )}
               {product?.cost_method === "4" &&
                 <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
                   <BarCodeIcon
-                    width={24}
-                    height={24}
+                    width={theme.iconSize.base}
+                    height={theme.iconSize.base}
                     style={{ marginTop:3}}
                   />
                 </Pressable>
@@ -318,12 +318,12 @@ const styles = StyleSheet.create({
     borderBottomColor: '#ccc',
   },
   serialHeaderText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(13),
     color: Colors.blue7,
   },
   serialHeaderCount: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),
     color: Colors.DEFAULTGREEN,
   },
@@ -346,19 +346,19 @@ const styles = StyleSheet.create({
     // padding:5
   },
   title: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
     width:'70%',
-    fontSize:14,
+    fontSize:theme.fontSize.sm,
   },
   subtitle: {
     color: '#666',
     fontSize:isTablet() ? responsiveFont(7.5) : responsiveFont(12),
-    // fontSize: 12,
+    // fontSize: theme.fontSize.xs,
   },
   stock: {
     color: Colors.DEFAULTGREEN,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     // marginTop: 4,
     fontSize:isTablet() ? responsiveFont(7.5) : responsiveFont(16),
   },
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
   height: '100%',
 },
   valueText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     fontSize:isTablet() ? responsiveFont(10) : responsiveFont(16),
   },
@@ -386,8 +386,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   readOnlyQtyLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: 12,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xs,
     color: Colors.gray6,
   },
   readOnlyQtyBadge: {
@@ -400,8 +400,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   readOnlyQtyText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 13,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.px13,
     color: Colors.black3,
   },
   qtyBadge: {
@@ -413,7 +413,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   qtyText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.blue7,
     fontSize: isTablet() ? responsiveFont(10) : responsiveFont(16),
   },

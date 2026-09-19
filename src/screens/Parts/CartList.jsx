@@ -10,11 +10,11 @@ import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { alignProps, FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import PartsTableView from './PartsTableView';
 import { getRolePermission } from '../../utils/rolePermissions';
-
 
 const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode, isReadOnly, onReadOnlyPress }) => {
     const navigation = useNavigation();
@@ -43,7 +43,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     useEffect(() => {
         getInitialData();
     }, [])
-
 
     const handleIncrement = (item) => {
         if (isReadOnly) return onReadOnlyPress?.();
@@ -132,7 +131,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         }
     };
 
-
     const onSerialPartBarcodeScanned = ({ scannedSerialPart, partNumber, costMethod }) => {
         handleSerialCheck(scannedSerialPart, partNumber, costMethod);
     };
@@ -200,7 +198,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const serialCheck = (item, partNumber, isEnterTotalCost) => {
         RegistrySetPartSerialChecksApiData(prev => {
 
-
             return updateSerialChange(prev, partNumber, item, isEnterTotalCost);
         });
 
@@ -263,7 +260,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             handleSerialCheck(serialPartItem, scannedSerialPart?.line_item_id, scannedSerialPart?.cost_method, undefined, scannedSerialPart?.WhsCode);
         }
     }
-
 
     const handleCloseScanner = () => {
         setBarcodeScannerVisible(false);
@@ -488,9 +484,9 @@ const styles = StyleSheet.create({
     emptyText: {
         textAlign: 'center',
         marginTop: 20,
-        fontSize: 16,
+        fontSize: theme.fontSize.base,
         color: Colors.gray1,
-        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        fontFamily: theme.fontFamily.medium,
     },
     contantStyle: {
         marginTop: 10,

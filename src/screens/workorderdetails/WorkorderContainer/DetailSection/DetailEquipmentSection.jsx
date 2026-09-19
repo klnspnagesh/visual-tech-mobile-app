@@ -10,7 +10,8 @@ import EquipIcon from '../../../../assets/Images/equipment.svg';
 import AddIconSvg from '../../../../assets/Images/AddIcon.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize, JustifyContentProps, SearchDimensions } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { alignProps, equipmentDeleteProp, FlexProps, JustifyContentProps, SearchDimensions } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ADDEQUIPMENT,  CREATEEQUIPMENT, EQUIPMENT } from '../../../../utils/constants';
@@ -34,8 +35,8 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
   const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
-  const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const { fontSize } = useFontSize();
+  const iconSizeValue = 24;
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [equipList, setEquipList] = useState(0);
    const [search, setSearch] = useState('');
@@ -61,14 +62,12 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onIn
 
   },[]));
 
-
   const getCustomerEquipmentList = async () => {
     const count = await getCustomerEquipmentCount(route?.params?.custNo);
     const equipment_enable = useLoginDetailsStore.getState()?.create_equipment;
     setCreateEqpenable(equipment_enable);
     setEquipList(count);
   };
-
 
   const navigateToEquipmentScreen = () => {
     const newRoute = { ...route };
@@ -166,7 +165,6 @@ useEffect(() => {
       setDeleteTagModalVisible(true);
       SetDeleteTag(tag);
     }, []);
-
 
    const searchFilterFunction = (text) => {
   setSearch(text);
@@ -267,8 +265,8 @@ useEffect(() => {
           height={SearchDimensions.HEIGHT}
           backgroundColor={Colors.white}
           inputStyle={{
-            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-            fontSize: 15,
+            fontFamily: theme.fontFamily.medium,
+            fontSize: theme.fontSize.md,
             height: 42,
             marginTop: 2,
           }}

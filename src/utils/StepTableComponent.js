@@ -2,8 +2,8 @@ import React from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import Colors from './Colors';
 import { WINDOWHEIGHT } from './constants';
-import { FlexProps, FontsFamily, FontsValues, increaseFontSize } from './Values';
-
+import {theme} from '../theme';
+import { FlexProps } from './Values';
 
 const StepTableComponent = ({ tableData, fontSize = 14 }) => {
   return (
@@ -31,7 +31,7 @@ const StepTableComponent = ({ tableData, fontSize = 14 }) => {
               <Text
                 style={{
                   fontSize,
-                  fontFamily: FontsFamily.SOFIAPROREGULAR,
+                  fontFamily: theme.fontFamily.regular,
                   color: Colors.black,
                 }}>
                 {item.step_name}
@@ -52,7 +52,6 @@ const StepTableComponent = ({ tableData, fontSize = 14 }) => {
 
 export default StepTableComponent;
 
-
 const styles = StyleSheet.create({
   tableContainer: {
     marginTop: 10,
@@ -72,23 +71,23 @@ const styles = StyleSheet.create({
   headerCell: {
     flex: 1,
     fontWeight: 'bold',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     padding: 5,
-    fontFamily: FontsFamily.SOFIAPROBOLD
+    fontFamily: theme.fontFamily.bold
   },
   cell: {
     flex: 1,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     padding: 5,
-    fontFamily: FontsFamily.SOFIAPROREGULAR
+    fontFamily: theme.fontFamily.regular
   },
   cellBorder: {
     borderWidth: 1,
     borderColor: Colors.gray4,
   },
   required: fontSize => ({
-  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-  fontFamily: FontsFamily.SOFIAPROBOLD,
+  fontSize: theme.fontSize.sm,
+  fontFamily: theme.fontFamily.bold,
   color: Colors.red,
 }),
 

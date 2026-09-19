@@ -4,6 +4,7 @@ import useAttachmentDownloadStore, {
   selectDownloadProgress,
 } from '../../store/AttachmentDownloadStore';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 
 /**
  * Overlay for an attachment thumbnail showing that its file is being fetched to
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: '#fff',
-    fontSize: 9,
+    fontSize: theme.fontSize.px9,
     fontWeight: '700',
     textAlign: 'center',
     marginBottom: 2,

@@ -10,7 +10,8 @@ import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import AddIconSvg from '../../../../assets/Images/AddIcon.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize, JustifyContentProps, SearchDimensions } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { alignProps, equipmentDeleteProp, FlexProps, JustifyContentProps, SearchDimensions } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
@@ -33,13 +34,13 @@ import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId, onInputFocus}) => {
 const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(onInputFocus);
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const canViewWoContacts = getRolePermission('workOrders.details.contacts.view');
   const canCreateWoContacts = getRolePermission('workOrders.details.contacts.create');
   const canEditWoContacts = getRolePermission('workOrders.details.contacts.edit');
   const canDeleteWoContacts = getRolePermission('workOrders.details.contacts.delete');
   const [additionalContacts, setAdditionalContacts] = useState([]);
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const [contactDeleteItem, setContactDeleteItem] = useState({});
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [contactDelete, setContactDelete] = useState(false);
@@ -94,8 +95,6 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
     itemToBeDeleted(contactsById, true)
   }
 
-
-
   const CONTACT_SIZE = { avatar: 30 };
 
   const RenderContactItem = React.memo(({ item }) => {
@@ -122,7 +121,6 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
       </>
     );
   });
-
 
   const itemToBeDeleted = (item, primaryContact) => {
     setContactDeleteItem({
@@ -219,8 +217,6 @@ const searchFilterFunction = (text) => {
   }
 };
 
-
-
     if (!canViewWoContacts) {
       return null;
     }
@@ -293,7 +289,7 @@ const searchFilterFunction = (text) => {
               </>
             ) : (
               <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>
+                <Text style={{ fontSize: theme.fontSize.base, fontWeight: 'bold', color: 'black' }}>
                   No primary contact available
                 </Text>
               </View>
@@ -319,8 +315,8 @@ const searchFilterFunction = (text) => {
           height={SearchDimensions.HEIGHT}
           backgroundColor={Colors.white}
           inputStyle={{
-            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-            fontSize: 15,
+            fontFamily: theme.fontFamily.medium,
+            fontSize: theme.fontSize.md,
             height: 42,
             marginTop: 2,
           }}
@@ -349,7 +345,6 @@ const searchFilterFunction = (text) => {
 
           </CollapseBody>
         </Collapse>
-
 
         {contactDeleteModal && (<ContactDeleteModal
           isDeleteModal={contactDeleteModal}

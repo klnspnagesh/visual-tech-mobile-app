@@ -1,16 +1,11 @@
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import React, { useState } from 'react';
 import AddEquipHeader from './AddEquipHeader';
+import {theme} from '../../../theme';
 import {
-  FontWeight,
-  FontsFamily,
-  FontsValues,
-  IconSizes,
   JustifyContentProps,
   SearchDimensions,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {SubNavigation} from '../../../navigation/SubNavigation';
@@ -45,7 +40,7 @@ import { scale } from '../../../utils/Responsive';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono, assignmentId} = route?.params;
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [equipList, setEquipList] = useState([]);
   const [filteredEquipments, setFilteredEquipments] = useState([]);
   const [woEquipList, setWoEquipList] = useState([]);
@@ -59,7 +54,6 @@ const AddEquipment = ({route, navigation}) => {
   const [globalProcessing, setGlobalProcessing] = useState(false);
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
-
 
 const { width, height } = useWindowDimensions();
 const isLandscape = width > height;
@@ -347,7 +341,7 @@ const isLandscape = width > height;
                 textAlign: 'left', // ensures left alignment
                 display: 'flex',   // forces block layout so lines start at left
               }}>
-              <Text style={{fontWeight: FontWeight.BOLD}}>
+              <Text style={{fontWeight: theme.fontWeight.bold}}>
                 {index + 1}. Workflows tied to {item.name} :
                 {"\n"}
               </Text>
@@ -556,7 +550,6 @@ const isLandscape = width > height;
     });
   };
 
-
     const currentData =
   pageName === 'workflows' ? wfEquipment : woEquipList;
 
@@ -663,7 +656,6 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
     setSearchText(text);
   };
 
-
 const RenderCurrentEquipment = () => {
   const currentData = pageName === 'workflows' ? wfEquipment : woEquipList;
 
@@ -703,7 +695,6 @@ const RenderCurrentEquipment = () => {
     </>;
 };
 
-
 const RenderCustomerEquipment = () => {
   if (route?.params.creation_type === 'Duplicate') {
     return null;
@@ -728,8 +719,8 @@ const RenderCustomerEquipment = () => {
             elevation={5}
             backgroundColor={Colors.white}
             inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
+              fontFamily: theme.fontFamily.medium,
+              fontSize: theme.fontSize.md,
               height: 42,
               marginTop: 2,
             }}
@@ -788,7 +779,7 @@ const RenderCustomerEquipment = () => {
             <View style={{flexDirection: 'row',alignItems:'center',justifyContent:'center'}}>
               <Icon
                 name={'add'}
-                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                size={theme.iconSize.sm}
                 style={{color:Colors.black}}
               />
               <Text style={styles.wobtn(fontSize)}>Create New Equipment</Text>
@@ -875,14 +866,14 @@ const styles = StyleSheet.create({
   wobtn: fontSize => ({
     marginLeft: 4,
     marginTop: 1,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color:Colors.black
   }),
 
   descTextView: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.2,
     paddingHorizontal: 10,
     textAlign: 'center',
@@ -890,8 +881,8 @@ color:Colors.black
   }),
   equipListHeading: fontSize => ({
     color: Colors.blue7,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.black,
     paddingHorizontal: 5,
     textDecorationLine: 'underline',
     letterSpacing: 0.5,
@@ -899,8 +890,8 @@ color:Colors.black
   }),
   noListHeading: fontSize => ({
     color: Colors.black,
-    fontSize: 15,
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.black,
     paddingHorizontal: 5,
     letterSpacing: 0.5,
     textAlign:'center'
@@ -908,8 +899,8 @@ color:Colors.black
   messageModalText: (fontSize) => ({
     color: Colors.red,
     marginBottom: 10,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
   }),
   currentEqptStyle: (orientation, height, currentCount) => ({
     maxHeight: orientation !== Strings.LANDSCAPE ? height * 0.30 : undefined,

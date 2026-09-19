@@ -1,13 +1,10 @@
 import {Platform, StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
   FlexProps,
   alignProps,
   JustifyContentProps,
-  FontWeight,
-  increaseFontSize,
-  FontsValues,
 } from '../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 
@@ -31,10 +28,10 @@ export const WorkflowLatestStyles = StyleSheet.create({
   },
 
   StepType: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.gray10,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
   }),
   ImageNameView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -54,54 +51,54 @@ export const WorkflowLatestStyles = StyleSheet.create({
     // marginTop: 2,
   }),
   StepName: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontWeight: FontWeight.BOLD,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.bold,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     textAlignVertical: 'center'
     // marginTop: 8,
   }),
 
   StepImgName: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontWeight: FontWeight.BOLD,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.bold,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     marginTop: 12,
   }),
   instructionStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontWeight: FontWeight.BOLD,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.bold,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   Required: {
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     paddingHorizontal: 7,
     color: Colors.gray5,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
   },
   CustHeading: {
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     paddingHorizontal: 7,
     color: Colors.details,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
   },
   txtInptStylenew: {
     width: WINDOWWIDTH,
     paddingVertical: 0,
   },
   NotifHeading: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: theme.fontSize.xs,
     paddingHorizontal: 7,
     color: Colors.details,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
   }),
   descView: {marginTop: 4},
   descTxt: fontSize => ({
     letterSpacing: 0.5,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.details,
   }),
   noNotes: {
@@ -160,8 +157,8 @@ export const WorkflowLatestStyles = StyleSheet.create({
     backgroundColor: Colors.inptContainerColor,
   },
   AddNoteTxt: {
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
   },
 });
