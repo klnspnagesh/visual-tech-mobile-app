@@ -67,6 +67,7 @@ import { useAuthStore } from '../../store/globalStore';
 import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 
 
+import { useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -76,14 +77,10 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [messageDialogVisible, setMessageDialogVisible] = React.useState(false);
   const [logoutModal, setLogoutModal] = React.useState(false);
   const [transData, setTransData] = useState([]);
-  const [progress, setProgress] = useState(0);
   const [currentMode, setCurrentMode] = useState('production');
   const [forceOffline, setForceOfflineState] = useState(isForceOffline());
-  const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
-  const { handlePinVerification,handleIsFromPinManager,userDetails} =
-    state;
   const [activeWo, setActiveWo] = useState({});
   const [activeWoLoading, setActiveWoLoading] = useState(false);
   const [clockText, setClockText] = useState('');
@@ -93,6 +90,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const isConnected = useIsConnected();
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
+   const userDetails = useLoginDetailsStore.getState()?.userDetails
+   const changePasscode = useGlobalSessionStore((state)=>state.changePasscode)
   const orientation = HandleModeChange();
 
   const getUserFromStorage = async () => {
@@ -106,8 +105,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
   const handleLogoutModal = () => {
     setLogoutModal(true);
-    // handleOpenLogoutModal();
-    // handleUsePasswordLogin();
   };
 
   const transactionFun = () => {
@@ -185,23 +182,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
     if (storedPassCode?.length > 0) {
       handleModal();
-handlePinVerification(false)  
-handleIsFromPinManager(true)
-      naviga.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [{ name: ENTERPASSCODE, params: storedPassCode }],
-        })
-      );
-  //      props.navigation.reset({
-  //   index: 0,
-  //   routes: [{name: `${props.to}`, params: props.params}],
-  // });
-      // LogoutNavigation({
-      //   to: Strings.AUTHPAGE,
-      //   params: storedPassCode,
-      //   navigation: navigation,
-      // });
+      changePasscode();
     }
   };
 

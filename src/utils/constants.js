@@ -245,6 +245,16 @@ export const DOCUMENT_TYPES = [
   "dot",
   "dotx"
 ];
+// Neither platform has a native viewer for raw email files — these get handed to
+// the system browser (Chrome/Safari) instead of FileViewer.
+export const EMAIL_TYPES = [
+  "message/rfc822",
+  "application/vnd.ms-outlook",
+  ".eml",
+  ".msg",
+  "eml",
+  "msg",
+];
 
 export const ContactDisplayFields = [
   "name",
@@ -353,7 +363,6 @@ export const LIBRARY = 'Library';
 export const MEDIA = 'Media';
 export const DYNAMIC_HEADER = 'DynamicHeader';
 export const NOTES = 'Notes';
-export const SUPPORT_CHATS = 'SUPPORT_CHATS';
 export const ADDEDITNOTE = 'AddEditNote';
 export const NOTEEDITDELETEMODAL = 'NoteEditDeleteModal';
 export const ADDTECHNICIAN = 'AddTechnician';
@@ -373,6 +382,7 @@ export const GLOBALSEARCH = 'GlobalSearch';
 export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const PDFCOMVIEW = 'PdfComView';
+export const EMAILPREVIEW = 'EmailPreviewScreen';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const CREATEWARRANTY = 'CreateWarranty';
 export const WARRANTYINFO = 'WarrantyInfo';
@@ -670,13 +680,13 @@ export const equipmentHeader_values = {
 
 export const equipRequiredFields = [
   'equipment_type',
-  'location',
-  'manufacturer_code',
   'model_number',
   'serial_number',
-  'note',
+  'manufacturer_code',
+  'location',
   'warranty_date',
   'install_date',
+  'note',
   'active',
 ];
 
@@ -1488,3 +1498,5 @@ export const NOTE_EMPTY_CONTENT_WARNING =
   'A linked note entry is empty. Please add text inside the quotes "..." or remove the entry before saving.';
 
 export const FALLBACK_TYPE_OPTIONS = ["Wo Comment", "Work Comment", "Bill Comment"];
+
+export const passcodeKeyPad = [[1,2,3],[4,5,6],[7,8,9],[0]];

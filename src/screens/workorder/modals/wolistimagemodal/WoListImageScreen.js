@@ -34,9 +34,11 @@ import { PDFCOMVIEW, referenceTypeLabels, Varaitions } from "../../../../utils/c
 import {
   getFileCategory,
   isAudio,
+  isEmailFile,
   isImage,
   isPdf,
   isVideo,
+  isViewableDocument,
 } from "../../workorder/workOrderUtils/WorkOrderUtils";
 
 import VideoComponent from "./VideoComponent";
@@ -49,7 +51,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
-import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtils";
+import { fileTypeMapping, getEmailPreviewErrorMessage, openEmailPreview } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
@@ -276,6 +278,7 @@ export const WoListImageScreen = memo((props) => {
 
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
+  const [toastAction, setToastAction] = useState(null);
 
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState(null);
@@ -534,8 +537,9 @@ export const WoListImageScreen = memo((props) => {
   useEffect(fetchReferenceData, [fetchReferenceData]);
 
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg, onPress = null) => {
     setToastMessage(msg);
+    setToastAction(() => onPress);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 4000);
   }, []);
@@ -579,7 +583,9 @@ export const WoListImageScreen = memo((props) => {
       if (Platform.OS === "android") {
         NativeModules.MediaScannerConnection?.scanFile(finalPath);
       }
-      showToast(`File saved to:\n${finalPath}`);
+      showToast(`File saved to:\n${finalPath}`, () => {
+        FileViewer.open(finalPath).catch(() => {});
+      });
     } catch (err) {
       showToast(err?.message || "Error saving file");
     }
@@ -599,11 +605,27 @@ export const WoListImageScreen = memo((props) => {
   }, [navigation]);
 
   const openFiles = useCallback((item) => {
+    // .eml/.msg have no native viewer, and the system browser only downloads
+    // raw email content instead of rendering it — preview these in-app instead.
+    if (isEmailFile(item?.file_type, item?.attachment_name ?? item?.file_name ?? item?.filename)) {
+      openEmailPreview(navigation, item, (reason) => showToast(getEmailPreviewErrorMessage(reason)));
+      return;
+    }
+    // file_type comes back empty/unrecognized for extensions Android has no mime
+    // mapping for (e.g. .bat) — FileViewer.open() then hands off to a generic intent
+    // (often the browser) that "succeeds" without actually showing anything, so we
+    // can't rely on its rejection to catch this. Gate on a known-openable type instead.
+    if (!isViewableDocument(item?.file_type)) {
+      showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
     try {
       const path = item?.original_file_path || item?.original_path_url;
-      FileViewer.open(path).catch(() => {});
-    } catch (err) {}
-  }, []);
+      FileViewer.open(path).catch(() => showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+    } catch (err) {
+      showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+    }
+  }, [showToast, navigation]);
 
   const shouldPagerScroll = !isRotating;
 
@@ -619,7 +641,7 @@ export const WoListImageScreen = memo((props) => {
     const pos = e.nativeEvent.position;
     if (pos !== currentIndexRef.current) {
       setCurrentIndex(pos);
-      handleImageIndex(pos);
+      handleImageIndex?.(pos);
     }
   }, [isRotating, handleImageIndex]);
 
@@ -715,7 +737,7 @@ export const WoListImageScreen = memo((props) => {
         )}
 
         {/* TOAST */}
-        <Toast visible={toastVisible} message={toastMessage} />
+        <Toast visible={toastVisible} message={toastMessage} onPress={toastAction} />
       </GestureHandlerRootView>
     </SafeAreaView>
   );

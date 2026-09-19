@@ -2,10 +2,13 @@
 import RNFS from 'react-native-fs';
 import { Platform } from 'react-native';
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
-import { DOCUMENT_TYPES, PDF, PDFCOMVIEW, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
+import { EMAILPREVIEW, PDF, PDFCOMVIEW, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO } from "../../utils/constants";
+import { getAttachmentSasUrlByPathUrl, localAttachmentPath } from "../../services/AttachmentServices";
 import { SubNavigation } from "../../navigation/SubNavigation";
 import Colors from '../../utils/Colors';
 import { alignProps } from '../../utils/Values';
+import Strings from '../../utils/Strings';
+import InternetConnectionCheck from './InternetConnectionCheck';
 
 // Backend occasionally double-wraps the SAS URL for attachments uploaded from the
 // web app: containerBaseUrl + "/" + <percent-encoded full blob URL> + "?sv=...".
@@ -180,28 +183,100 @@ export const openPdfAttachment = (navigation, data, workorder = '') => {
   } catch (err) {}
 };
 
+// A bare https blob url with no SAS token 403s when fetched.
+const hasSasToken = (u) => typeof u === 'string' && u.startsWith('http') && u.includes('?sv=');
+
+// Resolves a remote, authenticated url for an attachment. Remote-only —
+// callers that can use a local copy should check for one first.
+export const resolveAttachmentUrl = async (item) => {
+  let url = [item?.original_path_url, item?.path_url, item?.original_file_path]
+    .find(hasSasToken);
+
+  if (!url) {
+    const pathUrl = item?.path_url || item?.file_path;
+    const attachId = item?.attachment_id || item?.id;
+    if (pathUrl && attachId) {
+      url = await getAttachmentSasUrlByPathUrl(pathUrl, attachId);
+    }
+  }
+
+  return url?.startsWith('http') ? url : null;
+};
+
+export const getEmailPreviewErrorMessage = (reason) => {
+  if (reason === 'offline') return Strings.NOINTERNET;
+  if (reason === 'error') return Strings.EMAIL_PREVIEW_UNAVAILABLE_MSG;
+  return Strings.UNSUPPORTED_FILE_TYPE_MSG;
+};
+
+// .eml/.msg have no native viewer, so these open in-app via EmailPreviewScreen.
+export const openEmailPreview = async (navigation, item, onUnavailable) => {
+  const fileName = item?.attachment_name || item?.filename || item?.file_name || 'Email';
+  const attachId = item?.attachment_id || item?.id;
+  const cachedPath = attachId ? localAttachmentPath(attachId, fileName) : null;
+
+  let fileUrl = cachedPath && await RNFS.exists(cachedPath).catch(() => false)
+    ? cachedPath
+    : null;
+
+  if (!fileUrl) {
+    fileUrl = [item?.original_file_path, item?.path_url]
+      .find(p => isLocalFilePath(p) && !isStaleLocalPath(p));
+  }
+
+  if (!fileUrl) {
+    if (!(await InternetConnectionCheck())) {
+      onUnavailable?.('offline');
+      return;
+    }
+
+    const sasUrl = await resolveAttachmentUrl(item);
+    if (!sasUrl) {
+      onUnavailable?.('error');
+      return;
+    }
+
+    if (cachedPath) {
+      try {
+        await RNFS.downloadFile({ fromUrl: sasUrl.replace(/ /g, '%20'), toFile: cachedPath }).promise;
+        fileUrl = cachedPath;
+      } catch (err) {
+        fileUrl = sasUrl;
+      }
+    } else {
+      fileUrl = sasUrl;
+    }
+  }
+
+  navigation.navigate(EMAILPREVIEW, {
+    fileUrl,
+    fileName,
+    fileType: item?.file_type || item?.attachment_type || '',
+  });
+};
+
 export const filterAttachmentsByType = (attachments, type) => {
   if (!attachments?.length) return [];
 
   return attachments.filter(att => {
     const cat = getFileCategory(att?.file_type)?.toLowerCase();
+    const isSignature = cat?.includes(SIGNATURE);
+    const isMedia =
+      (cat?.includes(SMALLIMAGE) ||
+      cat?.includes(SMALLVIDEO) ||
+      cat?.includes(SMALLAUDIO)) &&
+      !isSignature;
 
     if (type === "media") {
-      return (
-        (cat?.includes(SMALLIMAGE) ||
-        cat?.includes(SMALLVIDEO) ||
-        cat?.includes(SMALLAUDIO)) &&
-        !cat?.includes(SIGNATURE)
-      );
+      return isMedia;
     }
 
     if (type === "document") {
-      return (
-        DOCUMENT_TYPES?.includes(cat) ||
-        XML_TYPES?.includes(cat) ||
-        TEXT_TYPES?.includes(cat) ||
-        PDF_TYPES?.includes(cat)
-      );
+      // "document" is everything that isn't media/signature — recognized doc/text/
+      // pdf/xml types, but also an unrecognized/empty file_type (e.g. an extension
+      // Android has no mime mapping for, like .bat). Otherwise such attachments
+      // matched neither bucket and silently disappeared from the library entirely.
+      return !isMedia && !isSignature;
     }
 
     return false;
@@ -251,12 +326,14 @@ export const resolveImageSource = (
   _debugTag = '',
 ) => {
   if (!attachment) {
-    return fileTypeMapping[fileType];
+    return fileTypeMapping[fileType] || fileTypeMapping.default;
   }
 
-  // Static icons
+  // Static icons — falls back to the generic file icon for an unrecognized/empty
+  // file_type (e.g. an extension Android has no mime mapping for) instead of
+  // resolving to `undefined` and rendering nothing.
   if (fileType !== PICK_MEDIA.IMAGE) {
-    return fileTypeMapping[fileType];
+    return fileTypeMapping[fileType] || fileTypeMapping.default;
   }
 
   let uri = null;

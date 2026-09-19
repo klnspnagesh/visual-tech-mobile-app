@@ -2,7 +2,8 @@
  * @format
  */
 
-import {AppRegistry, PermissionsAndroid, Platform} from 'react-native';
+import './polyfills';
+import {AppRegistry, Platform} from 'react-native';
 import App from './App';
 import {AppProvider} from './src/screens/AppContextLogin/LoginAppContext';
 import {name as appName} from './app.json';
@@ -15,12 +16,8 @@ import { OrientationProvider } from './src/utils/OrientationChange';
 import { startAttachmentCacheReconciler } from './src/services/AttachmentServices';
 startAttachmentCacheReconciler();
 // Function to request permissions
-const requestPermissions = async () => {
-  if (Platform.OS === 'android') {
-    await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-    );
-  } else if (Platform.OS === 'ios') {
+const requestPermissions = () => {
+  if (Platform.OS === 'ios') {
     enableScreens(true);
   }
 };

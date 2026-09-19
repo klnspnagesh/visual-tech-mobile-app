@@ -91,8 +91,8 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
+import {processStepInstructionAttachments} from '../../services/AttachmentServices';
 import Environment from '../../config/Environment';
-import { useWorkflowContext } from './WorkflowContext';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
@@ -193,7 +193,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const isAnyInputFocused = useRef(false);
   const dragOccurredRef = useRef(false);
   const isConnected = useIsConnected();
-  const {handleScrollVerticalPostion} = useWorkflowContext();
   
 
   NetInfo.fetch().then(state => {
@@ -432,7 +431,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       handleHeaderData,
       'WORKFLOW_SCROLL_POSITIONS',
     );
-    handleScrollVerticalPostion(position);
   };
 
   const PostWorkFlows = async (overrideSelectedWorkflows = null) => {
@@ -587,7 +585,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                       }
                     }
                   }
-                  // Attachments already synced after login - no need for additional sync
+                  if (newStepIds.length > 0) {
+                    await processStepInstructionAttachments(newStepIds);
+                  }
                 } catch {}
                 resolve({ newWorkflowIds, hasErrors, response });
               } else {

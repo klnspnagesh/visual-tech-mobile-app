@@ -54,6 +54,12 @@ const useWorkflowUIStore = create(set => ({
   setPendingStatusTrigger: (status) => set({ pendingStatusTrigger: status }),
   clearPendingStatusTrigger: () => set({ pendingStatusTrigger: null }),
 
+  // Step instructions visibility toggle — must persist here rather than in
+  // StepInstruction's own local state, since that component unmounts when a
+  // step is collapsed and would otherwise reset back to visible on reopen.
+  showInstructions: true,
+  setShowInstructions: (showInstructions) => set({ showInstructions }),
+
   setLoading: (loading) => set({ loading }),
   setInitialLoading: (x) => set({ initialLoading: x }),
 
@@ -224,6 +230,7 @@ const useWorkflowUIStore = create(set => ({
     set({
       loading: false,
       pendingStatusTrigger: null,
+      showInstructions: true,
       initialLoading: Platform.OS === 'ios' ? false : true,
       expandedSteps: {},
       collapsedSections: {},

@@ -5,41 +5,17 @@ import {
   Text,
   StyleSheet,
   Image,
-  Platform,
   Pressable,
 } from 'react-native';
-import {LogoutNavigation} from '../../navigation/SubNavigation';
-import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import { FontsFamily } from '../../utils/Values';
-import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
-import ReactNativeBlobUtil from 'react-native-blob-util';
+import { useGlobalSessionStore } from '../../store/globalStore';
 
-const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
-  const state = UseAppContext();
-  const {handleUsePasswordLoginHide,
-    handleIsFromPinManager, handlePinVerification} = state;
+const PasswordResetModal = ({visible, closeModal}) => {
+    const logout = useGlobalSessionStore((state)=>state.logout)
   const handleLogout = async () => {
-    await clearAsyncStorageExceptMode();
-    await clearAllTableData();
     closeModal();
-    LogoutNavigation({
-      to: Strings.AUTHPAGE,
-      params: '',
-      navigation: navigation,
-    });
-    await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
-    Platform.OS === 'ios'
-      ? await ReactNativeBlobUtil.fs
-        .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
-        .then(data => { })
-      : await ReactNativeBlobUtil.fs
-        .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
-        .then(data => { });
-        handleUsePasswordLoginHide();
-        handlePinVerification(false);
-        await handleIsFromPinManager(false);
+    logout()
   };
 
   return (
@@ -48,7 +24,7 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
       transparent={true}
       visible={visible}
       supportedOrientations={['portrait', 'landscape']}
-      onRequestClose={() => closeModal()}>
+      onRequestClose={closeModal}>
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           <Text style={styles.title}>Password Reset</Text>

@@ -95,9 +95,9 @@ const WarrantyInfo = ({ route, navigation }) => {
   } = route?.params ?? {};
 
   const uId = useLoginDetailsStore.getState()?.[Strings.EMPID];
+  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
   const canViewWarrantyInfo = getRolePermission('warranty.details.warrantyInfo.view');
   const canViewWarrantyCustomer = getRolePermission('warranty.details.customer.view');
-  const canViewWarrantyEquipment = getRolePermission('warranty.details.equipment.view');
   const canEditWarranty = getRolePermission('warranty.details.edit');
 
   const equipmentRoute = {
@@ -148,14 +148,14 @@ const WarrantyInfo = ({ route, navigation }) => {
   }, []);
 
   useEffect(() => {
-    if (!canViewWarrantyInfo) {
+    if (!canViewWarrantyDetails) {
       navigation.goBack();
     }
-  }, [canViewWarrantyInfo]);
+  }, [canViewWarrantyDetails]);
 
   const hasEquipment = Object.keys(selectedEquipment || {}).length > 0;
 
-  if (!canViewWarrantyInfo) {
+  if (!canViewWarrantyDetails) {
     return null;
   }
 
@@ -264,7 +264,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         </View> */}
 
         {/* Info */}
-        {canViewWarrantyEquipment && (
+        {canViewWarrantyInfo && (
           <View style={styles.section}>
             <SectionTitle
               Icon={NoteIcon}

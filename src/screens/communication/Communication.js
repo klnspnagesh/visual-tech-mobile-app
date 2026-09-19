@@ -290,7 +290,6 @@ const Communication = ({route, navigation}) => {
         navigation={navigation}
         cummunication={true}
         backArrowButton={route?.params?.backArrowButton}
-        data={route?.params?.data}
         isFocused={isFocused}
       />
       <View style={{marginTop:5}}>

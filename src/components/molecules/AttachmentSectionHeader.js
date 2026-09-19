@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { FontsFamily } from '../../utils/Values';
-import Colors from '../../utils/Colors';
 
 const AttachmentSectionHeader = ({
   onPress,
@@ -11,6 +10,7 @@ const AttachmentSectionHeader = ({
   rightContent,
   containerStyle,
   titleStyle,
+  iconWrapStyle,
   testID,
 }) => (
   <Pressable
@@ -19,7 +19,7 @@ const AttachmentSectionHeader = ({
     onPress={onPress}
     style={[styles.container, containerStyle]}>
       <View style={styles.left}>
-        <View style={styles.iconWrap}>
+        <View style={[styles.iconWrap, iconWrapStyle]}>
           {renderIcon?.()}
         </View>
         <Text style={[styles.title, titleStyle]}>
@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    minHeight: 46,
     paddingVertical: 6,
     paddingHorizontal: 8,
     backgroundColor: '#fff',

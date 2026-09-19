@@ -4,7 +4,6 @@ import {
   StatusBar,
   Alert,
   ActivityIndicator,
-  Platform,
   Pressable,
   Linking,
   Image,
@@ -19,33 +18,29 @@ import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
-import {appLoginMode, BOTTOM_TAB_NAVIGATION, Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
+import {appLoginMode, BOTTOM_TAB_NAVIGATION, Varaitions,} from '../../utils/constants';
 import {Buffer} from 'buffer';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Loginstyles from './LoginStyles';
-import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import PasswordSyncModal from './PasswordSyncModal';
-import RNFS from 'react-native-fs';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import { useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { scale } from '../../utils/Responsive';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { VERSION } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { reset_password_test_ids } from '../../utils/AutomationTestId';
 
-const ResetPassword = ({ navigation, route }) => {
-  const state = UseAppContext();
-  const {handleClearPassword, handleHideResetPin,handlePinVerification, handleUsePasswordLoginHide,
-    handleIsFromPinManager} = state;
+const ResetPassword = ({ navigation }) => {
+
     const setLoginDetails = useLoginDetailsStore(
   state => state.setLoginDetails
 );
+const logout = useGlobalSessionStore((state)=>state.logout)
 
   const {fontSize} = useFontSize();
   const userVerifyRef = useRef({newName: '', newEmail: ''});
@@ -77,7 +72,7 @@ const ResetPassword = ({ navigation, route }) => {
   
 
   const validateInputs = (newName, newEmail, newPassword, confirmPassword) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+   
 
     if (!newName?.trim()) {
       return Strings.PASSWORDS_REQUIRED;
@@ -96,29 +91,7 @@ const ResetPassword = ({ navigation, route }) => {
     newUserPassRef.current.confirmPassword = text;
   };
 
-  const handleSubmitPress = async () => {
-    const {newName, newEmail} = userVerifyRef.current;
-    if (!newName?.trim() && !newEmail?.trim()) {
-      setisValid(true);
-      return;
-    }
-    const validationError = validateInputs(newName, newEmail);
 
-    if (validationError) {
-      setEmailError(validationError);
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      setisValid(false);
-    } catch (error) {
-      Alert.alert('Error', error.message || 'Network error, please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSendPress = async () => {
     const {newName} = userVerifyRef.current;
@@ -303,12 +276,10 @@ const isWeakPassword = (password) => {
   const closeShowMessageModalAndNavigate = async () => {
     setMessageModalVisible(false);
     setShowMessage('');
-    handleClearPassword();
-    handleHideResetPin();
     setLoginDetails({
   enabled_training: false,
 });
-    handleLogout();
+logout()
   };
 
   const justCloseMessageModal = () => {
@@ -316,34 +287,14 @@ const isWeakPassword = (password) => {
     setShowMessage('');
   };
 
-  const handleLogout = async () => {
-    await clearAsyncStorageExceptMode();
-    await clearAllTableData();
-    await handlePinVerification(false);
-    await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
-    Platform.OS === 'ios'
-      ? await ReactNativeBlobUtil.fs
-        .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
-        .then(data => { })
-      : await ReactNativeBlobUtil.fs
-        .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
-        .then(data => { });
-        handleUsePasswordLoginHide();
-        await handleIsFromPinManager(false);
-  };
 
   const renderCancel = () => {
     return (
       <Pressable
-        onPress={() => {
-          try {
-            SubNavigation({
-              to: BOTTOM_TAB_NAVIGATION,
-              params: '',
-              navigation: navigation,
-            });
-          } catch (error) {}
-        }}>
+        testID={reset_password_test_ids.cancel_button}
+        accessible={true}
+        accessibilityLabel={reset_password_test_ids.cancel_button}
+        onPress={navigation.goBack}>
           <View style={{flex:1,padding:scale(30),justifyContent:'center',alignItems:'center'}}>
         <CustomText
           txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
@@ -361,6 +312,9 @@ const isWeakPassword = (password) => {
           <>
             <View style={LoginStyles.loginInputBox}>
               <CustomTextInput
+                testID={reset_password_test_ids.old_password_input}
+                accessibilityLabel={reset_password_test_ids.old_password_input}
+                accessible={true}
                 style={LoginStyles.customTIResetstyle(fontSize)}
                 placeholder={Strings.CONFIRMOLDPASSWORD}
                 inputStyle={LoginStyles.inputStyle(fontSize, true)}
@@ -399,6 +353,9 @@ const isWeakPassword = (password) => {
             {!loading ? (
               <View style={LoginStyles.forgotsigninbutton(orientation)}>
                 <CustomButton
+                  testID={reset_password_test_ids.submit_button}
+                  accessibilityLabel={reset_password_test_ids.submit_button}
+                  accessible={true}
                   btnStyle={LoginStyles.customButton}
                   text={Strings.SUBMIT}
                   textStyle={LoginStyles.buttonText(fontSize)}
@@ -440,6 +397,9 @@ const isWeakPassword = (password) => {
             }}>
             <View style={Loginstyles.resetPasswordInput}>
               <CustomTextInput
+                testID={reset_password_test_ids.new_password_input}
+                accessibilityLabel={reset_password_test_ids.new_password_input}
+                accessible={true}
                 style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                 placeholder={Strings.ENTERNEWPASSWORD}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
@@ -455,6 +415,9 @@ const isWeakPassword = (password) => {
 
             <View style={Loginstyles.resetPasswordInput}>
               <CustomTextInput
+                testID={reset_password_test_ids.confirm_password_input}
+                accessibilityLabel={reset_password_test_ids.confirm_password_input}
+                accessible={true}
                 style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                 placeholder={Strings.CONFIRMNEWPASSWORD}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
@@ -480,6 +443,9 @@ const isWeakPassword = (password) => {
               ) : (
                 <View style={LoginStyles.signinbutton}>
                   <CustomButton
+                    testID={reset_password_test_ids.reset_button}
+                     accessibilityLabel={reset_password_test_ids.reset_button}
+                     accessible={true}
                     btnStyle={LoginStyles.customButton}
                     text={Strings.RESETPASSWORD}
                     textStyle={LoginStyles.buttonText(fontSize)}

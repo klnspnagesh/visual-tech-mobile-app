@@ -28,11 +28,12 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from './workOrderUtils/WorkOrderUtils';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getEmailPreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openEmailPreview, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -434,6 +435,22 @@ const showPdfFun = async (attachObj, realIndex) => {
       return;
     }
 
+    // .eml/.msg have no native viewer, and the system browser only downloads
+    // raw email content instead of rendering it — preview these in-app instead.
+    if (isEmailFile(fileType, currentItem?.attachment_name || currentItem?.filename || currentItem?.file_name)) {
+      openEmailPreview(navigation, currentItem, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+      return;
+    }
+
+    // Anything left is neither media nor a pdf — only hand it to a viewer when
+    // it's a recognized document/text type. An empty/unrecognized file_type (e.g.
+    // an extension Android has no mime mapping for, like .bat) would otherwise
+    // reach FileViewer.open()/the web viewer and silently fail to display.
+    if (!isViewableDocument(fileType)) {
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
+
     const fileToOpen = currentItem?.original_file_path || currentItem?.path_url;
     if (fileToOpen?.startsWith('http')) {
       SubNavigation({
@@ -447,7 +464,7 @@ const showPdfFun = async (attachObj, realIndex) => {
       });
       return;
     }
-    await FileViewer.open(fileToOpen);
+    await FileViewer.open(fileToOpen).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
   } catch (err) {
     console.error('showPdfFun error:', err);
   }
@@ -569,9 +586,17 @@ const baseIconWidth = round(
   increaseIconSize(IconSizes.SIZE48, iconSize)
 );
 
+// excelandText (the actual <Image>) renders at SIZE44 while the surrounding
+// Pressable is sized to SIZE48 — the shadow must hug the image's own bounds,
+// not the larger touch-target box, or it reads as oversized/offset.
+const imageIconWidth = round(
+  increaseIconSize(IconSizes.SIZE44, iconSize)
+);
+
 const totalAttachments = wolistImages?.data?.length || 0;
 
-const MIN_GAP = 6;
+const MIN_GAP = 4;
+const MAX_GAP = 6;
 
 // Spread the leftover width as EVEN gaps *between* the icons (space-between)
 // so a full row spans edge-to-edge — the last icon sits against the right
@@ -592,7 +617,7 @@ if (maxFit > 1 && dynamicGap < MIN_GAP) {
   dynamicGap = gapForCount(maxFit);
 }
 
-dynamicGap = Math.floor(dynamicGap);
+dynamicGap = Math.min(Math.floor(dynamicGap), MAX_GAP);
 
 const imagesPerRow = maxFit;
 const ellipsisNeeded = !showAll && totalAttachments > maxFit;
@@ -612,8 +637,11 @@ const numRows = Math.ceil(
 
 
   const renderAttachment = (it, index, globalIndex, rowItems) => {
+    if (!it) return null;
+    // getFileCategory returns the raw (possibly empty) file_type when it doesn't
+    // recognize it — still render the row with the generic file icon rather than
+    // hiding the attachment entirely.
     const fileType = getFileCategory(it?.file_type);
-    if (!fileType) return null;
     const imageSource = resolveImageSource(it, fileType);
     const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
@@ -634,12 +662,18 @@ const numRows = Math.ceil(
         onLongPress={() => HandleAttachmentDeleteModal(it, true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth, marginRight: index === rowItems.length - 1 ? 0 : dynamicGap }}>
-        <Image
-          source={imageSource}
-          style={styles.excelandText(iconSize)}
-          resizeMode={isSignature ? 'contain' : 'cover'}
-          fadeDuration={0}
-        />
+        <View
+          style={[
+            { width: imageIconWidth, height: imageIconWidth },
+            fileType === PICK_MEDIA.IMAGE && styles.imageShadow,
+          ]}>
+          <Image
+            source={imageSource}
+            style={styles.excelandText(iconSize)}
+            resizeMode={isSignature ? 'contain' : 'cover'}
+            fadeDuration={0}
+          />
+        </View>
         {it?._loading && (
           <View style={styles.loadingOverlay}>
             <ActivityIndicator size="small" color="#ffffff" />
@@ -767,6 +801,18 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SIZE44, iconSize),
     borderRadius: 2,
   }),
+  // White/near-white images are invisible against the card's white background
+  // without a shadow — it must sit on the wrapper (not the Image) since the
+  // Image's borderRadius would clip it.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
   pdfwordIcon: iconSize => ({
     height: increaseIconSize(IconSizes.SIZE48, iconSize),
     width: increaseIconSize(IconSizes.SIZE48, iconSize),

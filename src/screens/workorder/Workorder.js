@@ -8,7 +8,7 @@ import {
   workorderListAsync,
   addDeviceDetailsfun,
   getModifiedWoByDate,
-  getFilteredWoByDatesAsync,
+  fetchRolePermissionsAsync,
 } from '../../services/AuthService';
 import {
   ProcessTechDataApi,
@@ -45,7 +45,7 @@ import { getStepInstructionAttachments } from '../../sqlDatabase/LocalDbComponen
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import {Alert, FlatList, Platform, Pressable, StatusBar, StyleSheet, View} from 'react-native';
+import {FlatList, Platform, StyleSheet, View} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
@@ -59,7 +59,7 @@ import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import { setRolePermissions, useLoginDetailsStore } from '../../store/globalStore';
 
 import LunchWoCard from './workorder/LunchWoCard';
 import WoCard from './workorder/WoCard/WoCard';
@@ -72,7 +72,7 @@ import WoFilterModal from './modals/wofiltermodal/WoFilterModal';
 import WoCalendarModal from './modals/calendarmodal/WoCalendarModal';
 import EquipmentWoCard from '../equipment/workflows/EquipmentWoCard';
 
-const Workorder = ({navigation, route}) => {
+const Workorder = ({navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
   const { workOrdersById, transformWorkOrders, resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
@@ -315,9 +315,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       woIds = Array.from(
         new Set(res?.data?.map(o => o?.id).filter(Boolean) || [])
       );
-      woIds.map(async (workorderId) => {
-      await localdbTimeSheet(workorderId);
-    })
+      await Promise.all(woIds.map(id => localdbTimeSheet(id)));
+
     }
 
     getWorkoOrderPreferences();
@@ -338,26 +337,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 }, [isInitialLogin]);
 
  
-  const getWorkOrdersList = useCallback(async () => {
-    // Call immediately
-    filterWorkOrdersByDateRange();
-    // getWorkoOrderPreferences();
-    const unsyncedTrans = await getUnsyncTransactions();
-    if (unsyncedTrans?.length <= 0) return;
-    // Then set interval
-    let counter = 0;
-    let timer = setInterval(async () => {
-      counter++;
-      filterWorkOrdersByDateRange();
-      const transactions = await getUnsyncTransactions();
-      if (transactions?.length <= 0 || counter >= 5) {
-        clearInterval(timer);
-      }
-    }, 10000);
-  }, [ filterWorkOrdersByDateRange]);
-
-
-
   const runCriticalBackgroundTasks = async (resList, woIds) => {
     const batchUpsertEquipmentsForWo = useWorkOrderListStore.getState().batchUpsertEquipmentsForWo;
 
@@ -391,6 +370,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   };
 
   const startBackgroundTask = async (resList) => {
+   
+
     try {
       // fire and forget
       (async () => {
@@ -508,6 +489,16 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
 
 
+  const refreshRolePermissions = async () => {
+    try {
+      const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+      const rolePerms = await fetchRolePermissionsAsync(userId);
+      setRolePermissions(rolePerms);
+    } catch (error) {
+      console.error('Error in refreshRolePermissions:', error);
+    }
+  };
+
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
@@ -517,6 +508,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       );
       const res = await getModifiedWoByDate(0, TechncianDate);
       await insertOrReplaceBulkObjects(res?.data);
+      refreshRolePermissions();
       // await Promise.all(
       //   allWoAssignAndWoIds?.map(async (item) => {
 
@@ -527,23 +519,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       // );
       // const Wores = await fetchWoList(TechId, loggedInSponsor);
       await getAssaignmentViaOpen(true);
-      // const sortedArray = [...Wores?.WorkOrderList]?.sort((a, b) => {
-      //   const techA = a?.Technician[0];
-      //   const techB = b?.Technician[0];
-      //   const timeA = normalizeTime(techA.scheduled_time);
-      //   const timeB = normalizeTime(techB.scheduled_time);
-
-      //   const dateA = new Date(`${techA.scheduled}T${timeA}`);
-      //   const dateB = new Date(`${techB.scheduled}T${timeB}`);
-
-      //   const dateDiff = dateA - dateB;
-      //   if (dateDiff !== 0) {
-      //     return dateDiff;
-      //   }
-      //   return Number(a?.id) - Number(b?.id);
-      // });
-      // setWorkOrderList(sortedArray);
-      // setWoListforFilter(sortedArray);
     } catch (error) {
     } finally {
       setisRefreshing(false);
@@ -586,11 +561,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
   return (
     <View style={Workorderstyles.mainView}>
-      <StatusBar
-        barStyle="dark-content"
-        translucent={true}
-        backgroundColor={Colors.blue7}
-      />
       <View style={Workorderstyles.mainView}>
         <Header
           IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
@@ -600,8 +570,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           textColor={Colors.shadow}
           textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
           navigation={navigation}
-          loading={loading}
-          workOder={true}
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
@@ -618,7 +586,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     refreshing={isRefreshing}
     onRefresh={onRefresh}
     keyboardShouldPersistTaps="always"
-    contentContainerStyle={{flexGrow:1}}
+    contentContainerStyle={styles.contanerContainer}
     ListHeaderComponent={<View style={[styles.listHeaderStyle,{display:Object.values(workOrdersById)?.length > 0 ? "flex" : "none"}]}>
         {/* {(allWoAssignAndWoIds?.length > 0 || search.length > 0) && (
           <View style={{marginTop: 6, paddingHorizontal: scale(6)}}> */}
@@ -693,7 +661,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       );
     }}
     ListEmptyComponent={
-      <View style={{flex:1, justifyContent:"center", alignItems:"center"}}>
+      <View style={styles.emptyContainer}>
       <CustomText
         txtStyle={Workorderstyles.noWoTxt(fontSize)}
         text={Strings.THEREARENOWOTODISPLAY}
@@ -710,31 +678,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
         />
       )}
 
-      {datePickerStatus && (
-        <WoCalendarModal
-          visible={datePickerStatus}
-          initialDates={selectedDates}
-          onApply={handleDatesApply}
-          onClose={() => handleDatePickerModal()}
-        />
-      )}
-
-      {filterModalVisible && (
-        <WoFilterModal
-          visible={filterModalVisible}
-          onClose={() => setFilterModalVisible(false)}
-          onApply={handleFilterApply}
-        />
-      )}
-
-      {/* {modalType === "SHARE" && selectedWO && (
-        <SharingOptionsModal
-          visible={true}
-          close={closeModal}
-          url={selectedWO}
-        />
-      )} */}
-</View>
+            </View>
             <WoResetHost />
           </>
         ) : (
@@ -755,22 +699,7 @@ const styles = StyleSheet.create({
                 height: 42,
                 marginTop: 2,
               },
-              listHeaderStyle:{marginTop: 6,marginHorizontal:scale(6), },
-  searchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-  },
-  searchFlex: {
-    flex: 1,
-    width: undefined,
-    alignSelf: 'auto',
-    marginRight: scale(6),
-  },
-  headerIconButton: {
-    marginLeft: scale(4),
-    paddingHorizontal: scale(8),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  listHeaderStyle:{marginTop: 6,marginHorizontal:scale(6), },
+  emptyContainer:{flex:1, justifyContent:"center", alignItems:"center"},
+  contanerContainer:{flexGrow:1}
 });

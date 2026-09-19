@@ -28,6 +28,7 @@ import {
   notesTagsTypes,
   PDF,
   PDFCOMVIEW,
+  PICK_MEDIA,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -49,6 +50,7 @@ import {
 } from '../../../services/EquipmentServices';
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import FileViewer from 'react-native-file-viewer';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -68,13 +70,13 @@ import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlD
 import { isTablet } from 'react-native-device-info';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
-import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { getEmailPreviewErrorMessage, openEmailPreview, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
@@ -574,7 +576,6 @@ const EquipmentCard = ({
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),
       );
-      // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
     } catch (error) { }
@@ -592,14 +593,23 @@ const EquipmentCard = ({
     });
   };
   const NavigateToImage = (it, index) => {
-    if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
+    // Must come before the application/ check — .msg's mime type matches that too.
+    if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    } else if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
       AttachmentCloseModal()
-    }  else if (isText(it?.file_type) || isDoc(it?.file_type)) {
+    }
+    else if (isViewableDocument(it?.file_type)) {
           FileViewer.open(it?.local_file_path || it?.original_file_path)
             .then(() => { })
-            .catch(error => { });
-        } 
+            .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+        }
+    else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the image/video gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+    }
     else {
         navigation.navigate("WoListImageScreen", {
         activeObject:it,
@@ -868,10 +878,12 @@ const handleEquipNav = () => {
 
 const renderAttachmentItem = useCallback(
   ({ item, index }) => {
-    if (!item?.file_type) return null;
+    if (!item) return null;
 
+    // getFileCategory returns the raw (possibly empty) file_type when it doesn't
+    // recognize it — still render the row with the generic file icon rather than
+    // hiding the attachment entirely.
     const fileType = getFileCategory(item?.file_type);
-    if (!fileType) return null;
 
 
     const handlePress = () => {
@@ -892,6 +904,7 @@ const renderAttachmentItem = useCallback(
           onPress={handlePress}
           onLongPress={handleLongPress}
           delayLongPress={300}
+          style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
         >
           <Image
             source={imageSource}
@@ -1187,6 +1200,17 @@ const styles = StyleSheet.create({
       width: increaseIconSize(IconSizes.SIZE44, iconSize),
       borderRadius: 2,
     }),
+    // White/near-white images are invisible against the card's white background
+    // without a shadow.
+    imageShadow: {
+      backgroundColor: '#fff',
+      borderRadius: 2,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.35,
+      shadowRadius: 2,
+      elevation: 4,
+    },
     attachmentsWrapper: {
   flexDirection: 'row',
   flexWrap: 'wrap',

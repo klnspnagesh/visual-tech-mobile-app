@@ -3,7 +3,6 @@ import {
   StyleSheet,
   View,
   ActivityIndicator,
-  Keyboard,
   Pressable,
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
@@ -21,7 +20,6 @@ import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
 import {
   TAGSEARCH,
-  TOP_TABS_NAVIGATION,
   SMALL,
   transactionType,
   GLOBALSEARCH,
@@ -34,7 +32,6 @@ import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
-const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 
 import AddIcon from '../../assets/Images/plus.svg';
 
@@ -61,16 +58,11 @@ const Header = ({
   headerStyle,
   textColor,
   textSize,
-  textWeight,
   navigation,
-  hideSettings,
   isSearch,
-  tracker,
-  workOder,
-  data,
   getAssaignmentViaOpen
 }) => {
-  const {iconSize} = useFontSize();
+  const { iconSize} = useFontSize();
   const isFocused = useIsFocused();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
@@ -78,14 +70,13 @@ const Header = ({
   const [woListLenth, setWoListLenth] = useState(0);
   const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
   const filterOpen = assignmentFilterMode === 'open';
-  const {iconStatus, handleIconStatusHide, subscribedPackages} = UseAppContext();
-  const [details, setDetails] = useState(null);
   const IsConnected = useIsConnected();
-  const [createWOEnable, setCreateWOEnable] = useState(false);
-  const [techAvatar, setTechAvatar] = useState('');
+  const { subscribedPackages} = UseAppContext();
   const getIsWriting = useSyncLoader();
   const [isFilterLoading, setIsFilterLoading] = useState(false);
   const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing)
+  const techAvatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
+  const createWOEnable = useLoginDetailsStore.getState()?.create_work_order
   const canCreateWorkOrder = getRolePermission('workOrders.list.create');
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
 
@@ -98,31 +89,7 @@ const Header = ({
       };
     fetchAssignmentsCount();
     }
-    setDetails(data);
-  }, [isFocused, data]);
-
-
-
- 
-
-  useEffect(() => {
-    const checkCreateEnable = async () => {
-      const workorderCreateEnable = useLoginDetailsStore.getState()?.create_work_order
-      setCreateWOEnable(workorderCreateEnable && canCreateWorkOrder);
-    };
-    checkCreateEnable();
-    fetchTechAvatar();
-  }, []);
-
-
-    const fetchTechAvatar = async () => {
-      try {
-        const avatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
-        setTechAvatar(avatar);
-      } catch (error) {
-        console.error('Error fetching techId:', error);
-      }
-    };
+  }, [isFocused]);
 
   const expandAllWorkOrdersHandle = async () => {
     setcollapsableValue(!collapsableValue);
@@ -151,7 +118,6 @@ const Header = ({
     setSettingsModalVisible(false);
   };
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
   const avatariconSizeValue = increaseIconSize(26, iconSize);
 
   const renderSearchIcon = () => {
@@ -226,7 +192,7 @@ const Header = ({
           </View>
         )}
 
-        {createWOEnable === true && (
+        {createWOEnable && canCreateWorkOrder && (
           <Pressable
           style={styles.touchWrapper}
           testID={work_order_test_ids.work_order_creation}
@@ -253,7 +219,7 @@ const Header = ({
               });
             }}
             style={styles.touchWrapper}>
-            <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
+            <GlobalSearchIcons width={avatariconSizeValue} height={avatariconSizeValue} />
           </Pressable>
         )}
       </View>
@@ -293,35 +259,6 @@ const closeSyncErrorModal = () => {
     <View>
       <View style={headerStyle}>
         <View style={styles.backbtnIconStyle}>
-          {hideSettings || tracker || iconStatus ? (
-            <Pressable
-             testID={molecules_common_test_ids.header_back_button}
-             accessible={true}
-             accessibilityLabel={molecules_common_test_ids.header_back_button}
-             hitSlop={styles.hitSlopAvatar}
-               style={styles.touchWrapper}
-              onPress={() => {
-                Keyboard.dismiss();
-                SubNavigation({
-                  to: TOP_TABS_NAVIGATION,
-                  screen: Strings.DETAILS,
-                  params: {
-                    sono: details?.WorkOrderDetails?.id,
-                    interfacenumber: details?.WorkOrderDetails?.interfacenumber,
-                    custNo: details?.WorkOrderDetails?.Customer?.id,
-                    customerName: details?.WorkOrderDetails?.name,
-                    customerDesc: details?.WorkOrderDetails?.notes,
-                  },
-                  navigation: navigation,
-                });
-                handleIconStatusHide();
-              }}>
-              <CustomIcon
-                imageUrl={BackArrowIcon}
-                imageStyle={styles.settingsIcon(22, 22)}
-              />
-            </Pressable>
-          ) : (
             <View style={styles.mainView}>
               <Pressable
                hitSlop={styles.hitSlopAvatar}
@@ -362,22 +299,18 @@ const closeSyncErrorModal = () => {
                     </View>
                   )
               }
-
             </View>
-          )}
+            
         </View>
         <View
-          style={[
-            styles.headerVTStyle,
-            workOder ? {marginLeft: '0%'} : {marginLeft: 0},
-          ]}>
+          style={styles.headerVTStyle}>
           <Pressable
            testID={molecules_common_test_ids.header_title_toggle}
            accessible={true}
            accessibilityLabel={molecules_common_test_ids.header_title_toggle}
            onPress={() => expandAllWorkOrdersHandle()}     style={styles.touchWrapper}>
             <CustomText
-              txtStyle={styles.headerTextStyle(textColor, textSize, textWeight)}
+              txtStyle={styles.headerTextStyle(textColor, textSize)}
               text={headerText}
             />
           </Pressable>
@@ -409,19 +342,17 @@ const styles = StyleSheet.create({
     height: 40,
     gap:scale(6),
   },
-  indicatorStyle: {marginTop: 1, marginRight: 2},
   globalSearch: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     height: 50,
   },
-
-  borderLine: {
+  borderLine:{
     width:'100%',
     height: 2,
     backgroundColor: Colors.blue7,
   },
-iconStyle: {
+iconStyle:{
   justifyContent: 'center',       
   width: '25%',
   alignItems: 'flex-end',
@@ -448,20 +379,11 @@ backbtnIconStyle: {
     marginTop: 2,
      width: '50%',
   },
-  settingsIcon: (IconWidth, IconHeight) => ({
-    width: IconWidth,
-    height: IconHeight,
-    resizeMode: AttachmentDimensions.RESIZEMODE,
-    // marginTop: 15,
-  }),
     avatar: {
       backgroundColor: Colors.tochableColor,// customize color
       height: 30, width: 30,
       justifyContent: 'center', alignItems: 'center'
     },
-   
-  addWoImg: {marginRight: 8},
-  syncImg: {height: 28, width: 28, marginLeft: 5},
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {
     paddingHorizontal:scale(2),
