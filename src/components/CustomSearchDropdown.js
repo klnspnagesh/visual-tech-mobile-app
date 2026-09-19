@@ -296,7 +296,12 @@ const CustomSearchDropdown = forwardRef(
             }}
             onBlur={() => {
               if (value !== undefined && value?.toLowerCase() !== textInput?.toLowerCase() && !isApiSearch) {
-                onItemSelect({})
+                // onItemSelect({})
+                if (!textInput?.trim()) {
+                  onItemSelect({});
+                } else {
+                  setTextInput(value);
+                }
                 // setTextInput(value);
               }
               // setActiveDropdownId(null);
