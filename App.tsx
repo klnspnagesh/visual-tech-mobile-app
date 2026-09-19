@@ -13,8 +13,9 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initEnvironment } from './src/config/Environment';
 import { PaperProvider } from 'react-native-paper';
 import { FontsFamily } from './src/utils/Values';
-import { useGlobalSessionStore, useLoginDetailsStore } from './src/store/globalStore';
-import { checkAppUpdate } from './src/utils/versionManager';
+import { useGlobalSessionStore, useLoginDetailsStore, setToken } from './src/store/globalStore';
+import { getAuthToken } from './src/screens/login/pinStore';
+import { checkAndApplySchemaUpdate } from './src/sqlDatabase/LocalDbComponents/DbSchema';
 import RNShake from 'react-native-shake';
 import ShakeReportModal from './src/utils/ShakeReportModal';
 import { navigationRef } from './src/navigation/NavigationRef';
@@ -32,12 +33,22 @@ LogBox.ignoreAllLogs();
 function AppContent() {
   
 
-  const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
   const enabledTraining = useLoginDetailsStore(state => state.enabled_training);
-  const logout = useGlobalSessionStore((state)=> state.logout)
   const isPasscodeVerified = useGlobalSessionStore((state)=> state.isPasscodeVerified)
   const [shakeVisible, setShakeVisible] = useState(false);
   const [shakeEnabled, setShakeEnabled] = useState(true);
+  // Navigation picks Login vs Passcode vs Main synchronously from the current
+  // store values, but the schema check below is async and can flip isLoggedIn
+  // partway through. Without this gate, an already-logged-in session would
+  // flash the Passcode screen for a moment before jumping to Login once a
+  // schema change is found.
+  //
+  // Starts true unconditionally (not just when isLoggedIn) because zustand's
+  // persist rehydrates from storage asynchronously even with a synchronous
+  // engine (MMKV) — isLoggedIn read at this first render can still be the
+  // pre-rehydration default (false) rather than the real persisted value, so
+  // initialize() below waits for rehydration before trusting it.
+  const [isCheckingSchema, setIsCheckingSchema] = useState(true);
 
   useEffect(() => {
     if (!isPasscodeVerified || !shakeEnabled) return;
@@ -48,12 +59,33 @@ function AppContent() {
 
   const initialize = async () => {
     await initEnvironment();
-    const isUpdated = await checkAppUpdate();
-    if(isUpdated){
-      logout('isUpdated')
-      setLoginDetails({enabled_training: false,});
+
+    // Wait for the session store's persisted state to actually rehydrate
+    // before trusting isLoggedIn - see the isCheckingSchema comment above.
+    if (!useGlobalSessionStore.persist.hasHydrated()) {
+      await new Promise<void>(resolve => {
+        const unsub = useGlobalSessionStore.persist.onFinishHydration(() => {
+          unsub();
+          resolve();
+        });
+      });
     }
-    
+
+    // Already-logged-in sessions (passcode gate, not a fresh login) can stay
+    // open across app updates for weeks without ever hitting the login
+    // screen again, so this is the only place that would ever notice a
+    // schema change for them. Best-effort: a failure here (e.g. no network
+    // at launch) just leaves the existing local schema as-is.
+    if (useGlobalSessionStore.getState().isLoggedIn) {
+      try {
+        const token = await getAuthToken();
+        if (token) {
+          setToken(token);
+          await checkAndApplySchemaUpdate();
+        }
+      } catch (err) {}
+    }
+    setIsCheckingSchema(false);
   };
 
   useEffect(() => {
@@ -99,7 +131,7 @@ function AppContent() {
                 <TabDataProvider>
                   <WebSocketProvider>
                     <PaperProvider>
-                      <Navigation />
+                      {isCheckingSchema ? null : <Navigation />}
                     </PaperProvider>
                   </WebSocketProvider>
                 </TabDataProvider>

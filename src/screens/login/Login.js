@@ -19,7 +19,7 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync, fetchMobileSchemaAsync} from '../../services/AuthService';
+import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync} from '../../services/AuthService';
 import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
@@ -36,7 +36,7 @@ import {
   inputErrors,
   manufactureAssignArr,
 } from '../../utils/constants';
-import {createLocalTables} from '../../sqlDatabase/LocalDbComponents/DbSchema';
+import {applyFreshSchema} from '../../sqlDatabase/LocalDbComponents/DbSchema';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
@@ -57,7 +57,6 @@ import {
 } from '../../services/WorkOrderService';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { alignProps, FontsFamily, SearchDimensions } from '../../utils/Values';
-import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects, { WritePriority } from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
@@ -140,7 +139,6 @@ const Login = ({ navigation }) => {
 
 
   useEffect(() => {
-    getUserId();
     logout("Login UseEffect")
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
@@ -236,11 +234,6 @@ const Login = ({ navigation }) => {
 
   }, [setNoteTypeList])
 
-  const getUserId = async () => {
-    const appVersion = DeviceInfo.getVersion();
-    await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
-  };
-
   const storeLogo = async (logo) => {
         const ClogoBase64 = logo?.length > 0 ? logo?.split(',')[1] : null;
     if(ClogoBase64){
@@ -316,8 +309,7 @@ const Login = ({ navigation }) => {
   const createTable = useCallback(async (userId, sponsorId) => {
     try {
       try {
-        const schema = await fetchMobileSchemaAsync();
-        await createLocalTables(schema.transactionqueries, schema.maintenancequeries);
+        await applyFreshSchema();
       } catch (schemaError) {
         seterrTxt(inputErrors.dbSetupError);
         setisvalid(true);
