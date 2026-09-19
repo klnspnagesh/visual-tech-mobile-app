@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { CreateWoSaveDiscardStyles } from '../../workorder/workorder/modals/CreateWoSaveDiscardStyles';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { increaseIconSize, FlexProps, JustifyContentProps } from '../../../utils/Values';
+import { FlexProps, JustifyContentProps } from '../../../utils/Values';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
@@ -16,8 +16,8 @@ import DynamicButton from '../../../components/DynamicButton';
 import { labor_test_ids } from '../../../utils/AutomationTestId';
 
 const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
-  const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const { fontSize } = useFontSize();
+  const iconSizeValue = 22;
 
   return (
     <Modal

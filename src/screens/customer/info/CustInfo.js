@@ -20,13 +20,9 @@ import {
   BOTTOM_TAB_NAVIGATION,
   WINDOWWIDTH,
 } from '../../../utils/constants';
+import {theme} from '../../../theme';
 import {
-  IconSizes,
-  FontsFamily,
   FlexProps,
-  increaseIconSize,
-  increaseFontSize,
-  FontsValues,
   paddingValues,
   JustifyContentProps,
   alignProps,
@@ -147,7 +143,6 @@ const HeaderRightIcons = React.memo(({
           </Pressable>
         )}
 
-
         <Pressable
           onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}
           testID={isInMemoryBoard ? customer_test_ids.customer_blue_memory_board : customer_test_ids.customer_memory_board}
@@ -189,7 +184,7 @@ const CustInfo = ({ route, navigation }) => {
 
   const sono = route?.params?.wonum;
   const { getFlagForSocketRender } = useWebSocket();
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [callingCode, setCallingCode] = React.useState('');
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [CommunicationsExpanded, setCommunicationsExpanded] =
@@ -309,7 +304,7 @@ const CustInfo = ({ route, navigation }) => {
     }
   };
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
 
   const showCustomerDetailsHandle = React.useCallback(
     async () => {
@@ -431,7 +426,6 @@ const fetchFormattedPhone = async (contactList) => {
   }
 };
 
-
   const getMemoryInfo = customerData => {
     db.transaction(tx => {
       tx.executeSql(
@@ -552,7 +546,6 @@ const fetchFormattedPhone = async (contactList) => {
     getCustomerInfo();
   };
 
-
   const handleNewTagPush = tag => {
     setEquipTags(prevTags => [...prevTags, tag]);
     setServiceId('');
@@ -666,7 +659,6 @@ const fetchFormattedPhone = async (contactList) => {
 
     checkCoordinates();
   }, [customerData[0]]);
-
 
   const info = customerData[0];
   const fullAddress = [
@@ -799,12 +791,10 @@ const navigateToCommuncation = useCallback(() => {
     phoneLink(customerData?.[0]?.telephone);
   }, [customerData]);
 
-
   const handleTagPress = () => {
     setColorModalVisible(true);
     setServiceId(route?.params?.wonum);
   };
-
 
     const addTagButton = (
       <Pressable
@@ -817,7 +807,7 @@ const navigateToCommuncation = useCallback(() => {
           <Text style={styles.tagText(fontSize)}>Add Tag</Text>
           <Icon
             name={Strings.ADDPLUS}
-            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+            size={theme.iconSize.sm}
             color={'black'}
           />
         </View>
@@ -833,8 +823,6 @@ const navigateToCommuncation = useCallback(() => {
     );
     return callingCode ? `+${callingCode} ${formatted}` : formatted;
   };
-
-
 
   const renderCustomerDetails = (item) => {
     if (!item) return null;
@@ -873,8 +861,8 @@ const navigateToCommuncation = useCallback(() => {
                 Tag
               </Text>
               <EditPlusIcon
-                width={15}
-                height={15}
+                width={theme.iconSize.px15}
+                height={theme.iconSize.px15}
                 style={{ color: 'black', marginLeft: 3 }}
               />
             </View>
@@ -931,7 +919,6 @@ const navigateToCommuncation = useCallback(() => {
       </View>
     );
   };
-
 
   const handleCustomerNotesPress = () => {
   SubNavigation({
@@ -1298,15 +1285,15 @@ export default CustInfo;
 
 const styles = StyleSheet.create({
   addressView: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     color: Colors.black2,
     width: '90%',
     paddingVertical: scale(1),
   }),
   headerInfoCustomerStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     color: Colors.shadow,
      paddingHorizontal: scale(2),
   }),
@@ -1348,7 +1335,7 @@ iconBtn: {
   subHeader: fontSize => ({
     color: '#222',
     fontWeight: '500',
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
   }),
   emptyText: {
     textAlign: 'center',
@@ -1364,8 +1351,8 @@ iconBtn: {
   },
   tagText: (fontSize) => ({
   color: 'black',
-  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-  fontFamily: FontsFamily.SOFIAPRO,
+  fontSize: theme.fontSize.sm,
+  fontFamily: theme.fontFamily.regular,
   textAlign: 'center',
   marginLeft: 4,
 }),

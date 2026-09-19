@@ -8,6 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
+import {theme} from '../theme';
 
 // Tracks whether a numeric input is currently focused across all screens.
 // Not reset when keyboard hides (e.g. modal opens) — only reset on blur.
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
   },
   doneText: {
     color: '#007AFF',
-    fontSize: 17,
+    fontSize: theme.fontSize.px17,
     fontWeight: '600',
   },
 });

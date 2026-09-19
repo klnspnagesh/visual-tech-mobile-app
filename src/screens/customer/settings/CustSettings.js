@@ -7,11 +7,9 @@ import {
   RefreshControl,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
   SearchDimensions,
-  increaseFontSize,
 } from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
@@ -486,8 +484,8 @@ const CustSettings = ({route, navigation}) => {
                     borderColor={Colors.gray4}
                     backgroundColor={Colors.white}
                     inputStyle={{
-                      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                      fontSize: 15,
+                      fontFamily: theme.fontFamily.medium,
+                      fontSize: theme.fontSize.md,
                       height: 42,
                       marginTop: 2,
                     }}
@@ -557,7 +555,7 @@ export default CustSettings;
 
 const styles = StyleSheet.create({
   noResultsText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     textAlign: 'center',
     marginTop: 20,
     color: Colors.black,

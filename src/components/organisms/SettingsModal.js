@@ -23,16 +23,11 @@ import {
 } from '../../utils/constants';
 import UpdateModal from './UpdateModal';
 import LogoutModal from './LogoutModal';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  LettersSpacing,
-  IconSizes,
   JustifyContentProps,
   alignProps,
   FlexProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
@@ -66,11 +61,10 @@ import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderLi
 import { useAuthStore } from '../../store/globalStore';
 import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 
-
 import { useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const naviga = useNavigation()
   const [textManagerModal, setTextManagerModal] = React.useState(false);
   const [updateModalVisible, setupdateModalVisible] = React.useState(false);
@@ -161,9 +155,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     showToast('Clock started');
   };
 
-
-
-
   const [isDownloading, setIsDownloading] = useState(false);
 
   const downloadCustomers = async () => {
@@ -250,7 +241,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     }
   };
 
-
   const getTransData = async () => {
     const data = await getTransactions();
     setTransData(data);
@@ -287,7 +277,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     }
   };
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
 
   const navigateToWo = async () => {
     if (!activeWo?.interface_number || activeWoNavLoading) return;
@@ -329,7 +319,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
       setActiveWoNavLoading(false);
     }
   };
-
 
   return (
     <>
@@ -444,7 +433,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                 style={styles.lunchIcon}
                 onPress={handleLunchIconPress}
               >
-                <LunchIcon width={20} height={20} />
+                <LunchIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
                )}
 
@@ -738,10 +727,10 @@ const styles = StyleSheet.create({
     paddingBottom: moderateScale(10),
   },
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   settingstxtView: {
     flexDirection: 'row',
@@ -754,8 +743,8 @@ const styles = StyleSheet.create({
   },
 
   profileInfo: fontSize => ({
-    fontSize:increaseFontSize(FontsValues.SMALLSEMI,fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize:theme.fontSize.md,
+    fontFamily: theme.fontFamily.regular,
     color: '#585A5B',
     marginTop: moderateScale(2),
   }),
@@ -773,16 +762,16 @@ const styles = StyleSheet.create({
     borderColor: '#CCCCCC',
   },
   innerTextView: fontSize => ({
-    letterSpacing: LettersSpacing.EMSMALLWide,
-  fontSize:increaseFontSize(FontsValues.SMALLSEMI,fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: theme.letterSpacing.wide,
+  fontSize:theme.fontSize.md,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
   }),
     innerWOView: fontSize => ({
-    letterSpacing: LettersSpacing.EMSMALLWide,
-  fontSize:increaseFontSize(FontsValues.SMALLSEMI,fontSize),
+    letterSpacing: theme.letterSpacing.wide,
+  fontSize:theme.fontSize.md,
   marginLeft:20,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.blue7,
     textDecorationLine:'underline'
   }),
@@ -815,9 +804,9 @@ const styles = StyleSheet.create({
     gap: moderateScale(4),
   },
   timeLogBtnText: fontSize => ({
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: theme.letterSpacing.wide,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
   }),
   activeWorkOrderRow: {
@@ -857,13 +846,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   clockInPillText: (fontSize) => ({
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.px13,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
   }),
   clockInPillTimeText: (fontSize) => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.regular,
     color: '#585A5B',
     marginTop: moderateScale(2),
   }),

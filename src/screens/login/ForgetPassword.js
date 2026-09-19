@@ -21,16 +21,14 @@ import PasswordResetModal from './PasswordResetModal';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import UserIcon from '../../assets/Images/user.svg';
 import { login_test_ids, forgot_password_test_ids } from '../../utils/AutomationTestId';
-import { alignProps, FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps } from '../../utils/Values';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { VERSION } from '@env';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
 import { scale } from '../../utils/Responsive';
 
-
-
 const ForgetPassword = ({ navigation }) => {
-
 
   const { fontSize } = useFontSize();
   const [username, setUsername] = useState('');
@@ -70,8 +68,6 @@ const ForgetPassword = ({ navigation }) => {
    const handleSelectMode = async (mode) => {
     setCurrentMode(mode);
   };
-
-
 
   const handleFieldChange = (value, type) => {
     if (type === 'email') {
@@ -142,7 +138,6 @@ const ForgetPassword = ({ navigation }) => {
         extraHeight={orientation === 'LANDSCAPE' ? 80 : 20}>
         <LoginHeader />
 
-
         <View style={LoginStyles.forgotStyles}>
           <CustomText
             txtStyle={LoginStyles.forgotText(fontSize)}
@@ -192,12 +187,11 @@ const ForgetPassword = ({ navigation }) => {
               value={userEmail}
               inputStyle={LoginStyles.inputStyle(fontSize)}
               onChangeText={text => handleFieldChange(text, 'email')}
-              imageurl={<UserIcon width={24} height={24} color={Colors.gray3} />}
+              imageurl={<UserIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />}
               isUserIcon={true}
             />
           </View>
         </View>
-
 
         <View
           style={{
@@ -266,7 +260,7 @@ const ForgetPassword = ({ navigation }) => {
           <Text
             style={{
               textAlign: alignProps.ITEMSCENTER,
-              fontFamily: FontsFamily.SOFIAPROREGULAR,
+              fontFamily: theme.fontFamily.regular,
               color: Colors.grey12,
             }}>
             V{VERSION}{currentMode !== 'production' && ` - ${currentMode}`}
@@ -277,7 +271,7 @@ const ForgetPassword = ({ navigation }) => {
             style={{
               textAlign: alignProps.ITEMSCENTER,
               alignItems: alignProps.ITEMSCENTER,
-              fontFamily: FontsFamily.SOFIAPROREGULAR,
+              fontFamily: theme.fontFamily.regular,
               color: Colors.grey12,
             }}>
             {Strings.COPYRIGHT}

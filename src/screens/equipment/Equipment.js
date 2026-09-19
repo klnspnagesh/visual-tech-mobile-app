@@ -18,16 +18,12 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import {getRolePermission} from '../../utils/rolePermissions';
 
 import Strings from '../../utils/Strings';
+import {theme} from '../../theme';
 import {
   SearchDimensions,
-  FontsFamily,
   FlexProps,
-  IconSizes,
-  FontWeight,
   JustifyContentProps,
-  increaseIconSize,
-  increaseFontSize,
-  FontsValues,
+  scaleIconBox,
   equipmentDeleteProp
 } from '../../utils/Values';
 import Search from '../workorder/search/Search';
@@ -277,10 +273,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     setWorkOrderList(temp_list);
   };
 
-
-
-
-
   const handleBackButton = () => {
     navigation.goBack();
   };
@@ -404,7 +396,7 @@ const closeSyncErrorModal = () => {
             accessibilityLabel={equipment_test_ids.equipment_back_icon}
               onPress={handleBackButton}
              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <ArrowIcon width={28} height={28} />
+                <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
               </Pressable>
             </View>
 
@@ -437,7 +429,7 @@ const closeSyncErrorModal = () => {
                     accessible={true}
                     accessibilityLabel={equipment_test_ids.work_order_equipment_plus}
                     onPress={handleAddEquipmentPress}>
-                    <AddIcon width={24} height={24} />
+                    <AddIcon width={theme.iconSize.base} height={theme.iconSize.base} />
                   </Pressable>
                 )}
               </View>
@@ -490,8 +482,8 @@ const closeSyncErrorModal = () => {
               elevation={5}
               backgroundColor={Colors.white}
               inputStyle={{
-                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                fontSize: 15,
+                fontFamily: theme.fontFamily.medium,
+                fontSize: theme.fontSize.md,
                 height: 42,
                 marginTop: 2,
               }}
@@ -718,25 +710,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   eqinfoDetailsText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.LibText,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
   }),
   eqinfoDetailsText2: {
-    fontWeight: FontWeight.BOLD,
+    fontWeight: theme.fontWeight.bold,
     color: Colors.INBLACK,
   },
   titleColor: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    fontWeight: FontWeight.BOLD,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   }),
   backButtonIcon: iconSize => ({
     // marginTop: 2,
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: scaleIconBox(theme.iconSize.px25),
+    height: scaleIconBox(theme.iconSize.px25),
   }),
   headerDetails: {
     marginTop: 40,

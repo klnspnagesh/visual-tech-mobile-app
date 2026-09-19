@@ -8,18 +8,15 @@ import {
   Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../theme';
 import {
-  FontsValues,
-  FontsFamily,
   paddingValues,
   alignProps,
   FlexProps,
   JustifyContentProps,
-  IconSizes,
   IconNames,
   AttachmentDimensions,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 
 import RNFS from 'react-native-fs';
@@ -228,7 +225,6 @@ const DynamicHeader = ({
     }
   };
 
-
   const handleCloseDetailHeaderModal = () => {
     setDetailsHeaderModalVisable(false);
   };
@@ -247,7 +243,6 @@ const DynamicHeader = ({
     const expandAllMediaHandle = async () => {
     EventRegister.emit('EXPANDED_ALL_MEDIA', true);
   };
-
 
   const handleAttachModal = () => {
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
@@ -322,7 +317,6 @@ const DynamicHeader = ({
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
-
 
   const handleStartRecording = async cameraRef => {
     if (cameraRef.current) {
@@ -448,7 +442,6 @@ const DynamicHeader = ({
     }
   };
 
-
   const stopRecording = (cameraRef) => {
     if (!isRecordingRef.current) return;
     if (recordingTimeoutRef.current) {
@@ -531,7 +524,6 @@ const DynamicHeader = ({
     return true;
   };
 
-
 const getTitleConfig = () => {
   const interfaceNumber = `${route?.interfacenumber ? route?.interfacenumber : route?.sono}`;
   const woName = HeaderName() ?? '';
@@ -600,7 +592,6 @@ const getTitleConfig = () => {
   };
 };
 
-
 const config = getTitleConfig();
 
   const navigateToEditWorkOrderHandler = () => {
@@ -660,7 +651,7 @@ const navigateToCustomerScreen = () => {
             accessibilityLabel={work_order_test_ids.work_order_edit}
              onPress={navigateToEditWorkOrderHandler}
              >
-              <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.LARGE, iconSize)}
+              <Icon name={IconNames.PENCIL} size={theme.iconSize.px25}
                />
             </Pressable>
             )}
@@ -676,7 +667,7 @@ const navigateToCustomerScreen = () => {
              accessible={true}
              accessibilityLabel={work_order_test_ids.work_order_header_attachment_add_icon}
               onPress={handleAttachModal}>
-              <GalleryAddIcon width={25} height={25} />
+              <GalleryAddIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />
             </Pressable>
           </View>
         );
@@ -694,8 +685,8 @@ const navigateToCustomerScreen = () => {
                 onPress={navigateToAddWorkflowScreen}
                 style={{ paddingRight: 7 }}>
                 <AddIcon
-                  width={25}
-                  height={25}
+                  width={theme.iconSize.px25}
+                  height={theme.iconSize.px25}
                   color={Colors.shadow}
                   style={styles.filterMain(
                     iconSize,
@@ -747,7 +738,6 @@ const closeSyncErrorModal = () => {
   setDataSyncModalVisible(false)
 }
 
-
   const handleDiscard = () => {
     setMessageModalVisible(false);
     RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
@@ -763,7 +753,6 @@ const closeSyncErrorModal = () => {
     const handleCancel = () =>{
     setMessageModalVisible(false);
   }
-
 
   return (
     <>
@@ -783,8 +772,8 @@ const closeSyncErrorModal = () => {
               ]}
             >
               {onClose
-                ? <Icon name="close" size={24} color={Colors.black3} />
-                : <ArrowIcon width={28} height={28} />
+                ? <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
+                : <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
               }
             </Pressable>
             {!isConnected && <CommonSyncIcon
@@ -847,7 +836,7 @@ const closeSyncErrorModal = () => {
           accessibilityLabel={workflows_test_ids.workflow_action_header_dots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
-              size={increaseIconSize(IconSizes.LARGE, iconSize)}
+              size={theme.iconSize.px25}
               style={{color: Colors.black}}
             />
           </Pressable>
@@ -875,7 +864,7 @@ const closeSyncErrorModal = () => {
               alignSelf: alignProps.FLEXEND,
               marginRight: 1,
               marginTop: 3,
-              fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+              fontSize: theme.fontSize.md,
               color: statusData?.color?.length > 0  ? statusData?.color : Colors.STATUS_DEFAULT_COLOR,
             }}>
             {woStatus || statusData?.status}
@@ -898,7 +887,6 @@ const closeSyncErrorModal = () => {
         customerName={route?.customerName}
         custNo={route?.custNo}
         params={DYNAMICHEADER}
-
 
         />)}
       <WorkFlowHeaderModal
@@ -1012,8 +1000,8 @@ export default React.memo(DynamicHeader);
 const styles = StyleSheet.create({
   ellipsStyle: iconSize => ({
     color: Colors.black,
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.sm),
+    height: scaleIconBox(theme.iconSize.sm),
   }),
   bottomLine: (orientation, lineColor) => ({
     borderBottomWidth: 2,
@@ -1022,8 +1010,8 @@ const styles = StyleSheet.create({
   }),
 
   custName: (orientation, fontSize) => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.LibText,
     flexShrink: 1,
     paddingHorizontal:scale(2)
@@ -1036,8 +1024,8 @@ const styles = StyleSheet.create({
   },
   titleColor: (fontSize, _orientation) => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px19,
+    fontFamily: theme.fontFamily.bold,
 
   }),
   direction: {
@@ -1055,8 +1043,8 @@ const styles = StyleSheet.create({
   filterMain: (iconSize, flag) => ({
     marginRight: scale(3),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
-    height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.px15),
+    height: scaleIconBox(theme.iconSize.px15),
     tintColor: flag && Colors.G979797,
   }),
 filterMainTop: {

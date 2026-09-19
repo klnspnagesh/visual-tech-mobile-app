@@ -10,7 +10,7 @@ import {
 import moment from 'moment';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
+import {theme} from '../../theme';
 import {scale, isTablet} from '../../utils/Responsive';
 import {TERMINAL_ASSIGNMENT_STATUSES, BACKEND_TO_UI, ICONS} from '../../utils/constants';
 
@@ -215,7 +215,7 @@ const WoTableView = ({
                             {statusIconName && (
                               <Icon
                                 name={statusIconName}
-                                size={22}
+                                size={theme.iconSize.px22}
                                 color={Colors.gray2}
                                 style={styles.techChipIcon}
                               />
@@ -234,7 +234,7 @@ const WoTableView = ({
                             {statusIconName && (
                               <Icon
                                 name={statusIconName}
-                                size={22}
+                                size={theme.iconSize.px22}
                                 color={Colors.gray2}
                                 style={styles.techChipIcon}
                               />
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   },
   headerCell: {
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
   },
   centerText: {
     textAlign: 'center',
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#eee',
   },
   cell: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: '#333',
     paddingRight: 6,
   },
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   techChipText: {
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     color: '#333',
   },
   techChipIcon: {
@@ -344,12 +344,12 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: fontSize => ({
     color: '#fff',
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.xxs,
+    fontFamily: theme.fontFamily.regular,
     fontWeight: 'bold',
   }),
   emptyText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     textAlign: 'center',
     marginTop: 20,
     color: Colors.black,

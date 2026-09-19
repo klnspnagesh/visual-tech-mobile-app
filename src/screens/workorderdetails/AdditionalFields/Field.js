@@ -1,12 +1,9 @@
 import React from 'react';
 import {View, Text, StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontWeight,
-  increaseFontSize,
-  FontsValues,
 } from '../../../utils/Values';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
@@ -77,8 +74,8 @@ const styles = StyleSheet.create({
       : (WINDOWWIDTH * 4) / 100,
 }),
 label: fontSize => ({
-  fontFamily: FontsFamily.SOFIAPRO,
-  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+  fontFamily: theme.fontFamily.regular,
+  fontSize: theme.fontSize.md,
   color: Colors.black,
   marginRight: 5,
 
@@ -87,9 +84,9 @@ label: fontSize => ({
 }),
 
 value: (orientation, fontSize) => ({
-  fontFamily: FontsFamily.SOFIAPRO,
-  fontWeight: FontWeight.WEIGHT_500,
-  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+  fontFamily: theme.fontFamily.regular,
+  fontWeight: theme.fontWeight.medium,
+  fontSize: theme.fontSize.md,
   color: Colors.black,
   // allow wrapping
   flexShrink: 1,

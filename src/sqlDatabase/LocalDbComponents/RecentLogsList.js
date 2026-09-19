@@ -1,6 +1,7 @@
 import {View, Text, StyleSheet, FlatList, ActivityIndicator, Pressable} from 'react-native';
 import React, {useState, useEffect} from 'react';
-import {FontsFamily, FontsValues, FlexProps, alignProps, JustifyContentProps, SearchDimensions} from '../../utils/Values';
+import {theme} from '../../theme';
+import {FlexProps, alignProps, JustifyContentProps, SearchDimensions} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {local_db_test_ids} from '../../utils/AutomationTestId';
 import {getRecentLogs} from '../../services/RecentLogsServices';
@@ -135,8 +136,8 @@ export default function RecentLogsList() {
           style={styles.sortBtn}>
           <Text style={styles.sortText}>Sort</Text>
           <SortIcon
-            width={20}
-            height={20}
+            width={theme.iconSize.sm}
+            height={theme.iconSize.sm}
             style={[{marginLeft: 5}, sortOrder === 'desc' ? styles.sortIconFlipped : null]}
           />
         </Pressable>
@@ -170,8 +171,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchInputText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     height: SearchDimensions.HEIGHT,
   },
   sortBtn: {
@@ -188,8 +189,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: Colors.black,
     letterSpacing: 0.5,
-    fontSize: 16,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
   },
   sortIconFlipped: {
     transform: [{rotate: '180deg'}],
@@ -201,15 +202,15 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   labelText: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.darkGray,
   },
   valueText: {
     flexShrink: 1,
     flex: 1,
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: '#000',
   },
   containerView: {
@@ -234,7 +235,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   noDataText: {
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: theme.fontSize.base,
     color: Colors.INGRAY,
   },
   loaderContainer: {

@@ -8,13 +8,11 @@ import {
   Pressable,
 } from 'react-native';
 import React from 'react';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   ModalPositions,
-  increaseFontSize,
 } from '../../../utils/Values';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Strings from '../../../utils/Strings';
@@ -136,8 +134,8 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   taginfoTxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingHorizontal: 19,
     textAlign: 'center',
@@ -151,8 +149,8 @@ const styles = StyleSheet.create({
     width: 20,
   },
   tagFullName: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     paddingHorizontal: 19,
     marginTop: 10,

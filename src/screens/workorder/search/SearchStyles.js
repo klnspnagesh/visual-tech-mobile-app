@@ -1,6 +1,7 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
-import {FlexProps, FontsFamily, alignProps} from '../../../utils/Values';
+import {theme} from '../../../theme';
+import {FlexProps, alignProps} from '../../../utils/Values';
 export const SearchStyles = StyleSheet.create({
   container: (width, height) => ({
     width: width,
@@ -18,6 +19,6 @@ export const SearchStyles = StyleSheet.create({
     flex: 1,
     paddingEnd: 8,
     color: Colors.searchColor,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   },
 });

@@ -1,4 +1,5 @@
 import LocationIcon from '../../assets/Images/location.svg';
+import {theme} from '../../theme';
 
 // Names must match the CPS claim-schema `chargeType` enum exactly — the
 // backend rejects the claim (ajv validation) if these drift from it.
@@ -33,7 +34,7 @@ export const CUSTOMER_FIELDS = [
   { key: 'customerEmail', label: 'Customer Email', keyboardType: 'email-address', editable: false },
   {
     key: 'address', label: 'Address', required: true, editable: false,
-    rightIconRequire: true, LogoComponent: () => <LocationIcon width={20} height={20} />,
+    rightIconRequire: true, LogoComponent: () => <LocationIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />,
   },
 ];
 

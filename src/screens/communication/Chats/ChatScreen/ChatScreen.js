@@ -35,7 +35,8 @@ import ChatScreenHeader from './ChatScreenHeader';
 import { pick, keepLocalCopy } from '@react-native-documents/picker';
 import Search from '../../../workorder/search/Search';
 import Strings from '../../../../utils/Strings';
-import {FontsFamily, SearchDimensions} from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import {SearchDimensions} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {
   getContactsAsync,
@@ -309,7 +310,7 @@ const ChatScreen = ({route, navigation}) => {
         width={SearchDimensions.WIDTH}
         height={SearchDimensions.HEIGHT}
         backgroundColor={Colors.searchbgColor}
-        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+        inputStyle={{fontFamily: theme.fontFamily.medium}}
         borderBottomWidth={2}
         borderBottomColor={Colors.shadowColor}
       />

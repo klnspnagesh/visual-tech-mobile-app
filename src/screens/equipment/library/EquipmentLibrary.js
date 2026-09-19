@@ -12,13 +12,8 @@ import {
 } from 'react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
-import {
-  IconSizes,
-  increaseIconSize,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-} from '../../../utils/Values';
+import {theme} from '../../../theme';
+
 import Loader from '../../../utils/Loader';
 import { manufacture_type, notesTagsTypes, PDFCOMVIEW } from '../../../utils/constants';
 import { getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -87,7 +82,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
 
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const THUMB_SIZE = theme.iconSize.px45;
   const ITEM_SIZE = THUMB_SIZE + 20;
 
   const GRID_ITEM_WIDTH = THUMB_SIZE;
@@ -492,7 +487,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={25} height={25} style={{ marginLeft: 2 }} />}
+      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: 2 }} />}
       renderDocsIcon={() => (
         <Image
           source={DocFilled}
@@ -535,7 +530,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       <AttachmentSectionHeader
         testID={equipment_test_ids.equipment_library_manuals_toggle}
         onPress={() => setManualsExpanded(prev => !prev)}
-        renderIcon={() => <AnchorIcon width={25} height={25} />}
+        renderIcon={() => <AnchorIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
         title={Strings.MANUALS}
         rightContent={
           <Pressable
@@ -546,7 +541,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
             style={[styles.retryButton, { opacity: manualsLoading ? 0.5 : 1 }]}
             disabled={manualsLoading || manualPressed}
           >
-            <MoleculeIcon width={24} height={24} />
+            <MoleculeIcon width={theme.iconSize.base} height={theme.iconSize.base} />
           </Pressable>
         }
       />
@@ -666,8 +661,8 @@ const styles = StyleSheet.create({
   },
   aiManualsLoadingText: fontSize => ({
     marginLeft: 10,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray6,
   }),
   retryContainer: {
@@ -675,8 +670,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   retryText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray6,
     textAlign: 'center',
   }),
@@ -685,8 +680,8 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   manualTypeText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     paddingLeft: 5,
   }),
@@ -699,7 +694,7 @@ const styles = StyleSheet.create({
   manualName: {
     width: 60,
     textAlign: 'center',
-    fontSize: 10,
+    fontSize: theme.fontSize.xxs,
     color: 'blue',
     textDecorationLine: 'underline',
   },

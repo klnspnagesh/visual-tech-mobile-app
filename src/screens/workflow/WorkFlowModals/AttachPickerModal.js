@@ -9,14 +9,13 @@ import {
   Platform,
 } from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
+import {theme} from '../../../theme';
 import {
   FlexProps,
   alignProps,
   JustifyContentProps,
   ModalPositions,
-  IconSizes,
   IconNames,
-  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
@@ -33,7 +32,6 @@ import { requestPickerPermission } from '../../../components/Permissions/permiss
 import { launchImageLibrary } from 'react-native-image-picker';
 import { VideoUploadProgressModal } from '../../../components/molecules/VideoUploadProgressModal';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
-
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -58,7 +56,7 @@ const AttachPickerModal = ({
 }) => {
   const {sono, custNo} = route?.params ? route?.params : route;
  
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
   const uuid_id = Uuid();
@@ -432,7 +430,7 @@ case PickerTypes.PICKERAUDIO: {
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.CAMERA}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          size={theme.iconSize.px25}
                           style={{color: Colors.white}}
                         />
                       </View>
@@ -451,7 +449,7 @@ case PickerTypes.PICKERAUDIO: {
                         <Icon
                           name={IconNames.YOUTUBE}
                           color={Colors.PICKERVIDEO}
-                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                          size={theme.iconSize.px22}
                         />
                       </View>
                       <Text style={styles.txtStyles(fontSize)}>
@@ -468,7 +466,7 @@ case PickerTypes.PICKERAUDIO: {
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.DOCUMENT}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          size={theme.iconSize.px25}
                           style={{color: Colors.white}}
                         />
                       </View>
@@ -486,7 +484,7 @@ case PickerTypes.PICKERAUDIO: {
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.FOLDER}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          size={theme.iconSize.px25}
                           style={{color: Colors.white}}
                         />
                       </View>

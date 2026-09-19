@@ -1,9 +1,7 @@
 import {StyleSheet, Dimensions} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsValues,
-  FontsFamily,
-  LettersSpacing,
   CustModal,
   paddingValues,
   alignProps,
@@ -11,8 +9,7 @@ import {
   ImageDimensions,
   ModalPositions,
   JustifyContentProps,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 
@@ -68,26 +65,26 @@ export const NoteDeleteStyles = StyleSheet.create({
     justifyContent: alignProps.SPACEBETWEEN,
   },
   custdescTxtStyle: fontSize => ({
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
   }),
   custdescTxtdelStyle: fontSize => ({
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: paddingValues.PADDING_10,
     marginTop: 10,
     color: Colors.red,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     textAlign: 'center',
   }),
   ImageGallerytxt3: fontSize => ({
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.base,
     textAlign: alignProps.ITEMSCENTER,
   }),
   closeIcon: {
@@ -149,22 +146,22 @@ export const NoteDeleteStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingTop: paddingValues.PADDING_10,
     paddingHorizontal: 20,
   }),
   img: iconSize => ({
-    height: increaseIconSize(ImageDimensions.HEIGHTSALL, iconSize),
-    width: increaseIconSize(ImageDimensions.WIDTHSMALL, iconSize),
+    height: scaleIconBox(ImageDimensions.HEIGHTSALL),
+    width: scaleIconBox(ImageDimensions.WIDTHSMALL),
     marginTop: 12,
     marginRight: 10,
   }),
   img2: iconSize => ({
-    height: increaseIconSize(ImageDimensions.HEIGHTSALL, iconSize),
-    width: increaseIconSize(ImageDimensions.WIDTHSMALL, iconSize),
+    height: scaleIconBox(ImageDimensions.HEIGHTSALL),
+    width: scaleIconBox(ImageDimensions.WIDTHSMALL),
     marginTop: 12,
     marginRight: 20,
   }),
@@ -311,8 +308,8 @@ export const NoteDeleteStyles = StyleSheet.create({
   button1Text: fontSize => ({
     color: Colors.INBLACK,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     borderRadius: 5,
   }),
   button2View: {
@@ -337,8 +334,8 @@ export const NoteDeleteStyles = StyleSheet.create({
     color: Colors.INWHITE,
     textAlign: alignProps.ITEMSCENTER,
 
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
   }),
   button4Text: {marginTop: 30},
   textViewAlert: {

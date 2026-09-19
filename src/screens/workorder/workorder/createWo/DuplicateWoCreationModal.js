@@ -10,17 +10,13 @@ import {
   Pressable,
 } from 'react-native';
 import {CustomerModalStyles} from '../../modals/customermodal/CustomerModalStyles';
+import {theme} from '../../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
-  LettersSpacing,
   ModalPositions,
   alignProps,
   creationTypes,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
@@ -47,7 +43,6 @@ import DynamicButton from '../../../../components/DynamicButton';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { work_order_test_ids, utils_shared_test_ids } from '../../../../utils/AutomationTestId';
 
-
 const DuplicateWoCreationModal = ({
   handleDuplicateModal,
   duplicateModalStatus,
@@ -56,8 +51,8 @@ const DuplicateWoCreationModal = ({
   navigation,
   customerId,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const {fontSize} = useFontSize();
+  const iconSizeValue = 20;
   const [work, setWork] = useState([]);
   const [customerDetails, setCustomerDetails] = React.useState(null);
   const [selectedWork, setSelectedWork] = useState([]);
@@ -250,7 +245,7 @@ const DuplicateWoCreationModal = ({
                       }
                     }>
                       <View>
-                        <CloseIcon width={20} height={20} />
+                        <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
                       </View>
                   </Pressable>
                 </View>
@@ -480,7 +475,6 @@ const DuplicateWoCreationModal = ({
                     </Pressable>
                   </View> */}
 
-
                   <DynamicButton
                     testID={work_order_test_ids.duplicate_wo_modal_cancel_button}
                     title={Strings.CANCEL}
@@ -524,22 +518,17 @@ const styles = StyleSheet.create({
   },
 
   btnText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontFamily:
-      FontsFamily.SOFIAPROMEDIUM,
+      theme.fontFamily.medium,
   },
 
-
-
-
   buttonText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: theme.letterSpacing.wider,
+    fontSize: theme.fontSize.sm,
   }),
-
-
 
   footerViewMedia: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -601,14 +590,14 @@ const styles = StyleSheet.create({
   },
 
   equipType: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
   },
 
   equipSubText: {
     // color: Colors.gray4,
-    fontSize: FontsValues.SMALL,
+    fontSize: theme.fontSize.sm,
     // marginTop: 2,
-    fontFamily:FontsFamily.SOFIAPROREGULAR
+    fontFamily:theme.fontFamily.regular
   },
 });

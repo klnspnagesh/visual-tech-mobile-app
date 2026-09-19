@@ -11,7 +11,7 @@ import RegistryIcon from '../../assets/Images/CartFilled.svg';
 import LockIcon from '../../assets/Images/lock_main.svg';
 import CalendarIcon from '../../assets/Images/calendarFilled.svg';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../utils/Values';
+import {theme} from '../../theme';
 import { dynamic_screen_header_test_ids } from '../../utils/AutomationTestId';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../navigation/SubNavigation';
@@ -36,11 +36,11 @@ const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
     onPress={onToggle}
     style={({ pressed }) => [styles.sectionTitleRow, pressed && styles.pressed]}
   >
-    <SectionIcon width={22} height={22} style={{ color: Colors.black2 }} />
+    <SectionIcon width={theme.iconSize.px22} height={theme.iconSize.px22} style={{ color: Colors.black2 }} />
     <Text style={styles.sectionTitleText}>{title}</Text>
     <Icon
       name={expanded ? 'chevron-down' : 'chevron-forward'}
-      size={18}
+      size={theme.iconSize.px18}
       color={Colors.black2}
       style={styles.sectionChevron}
     />
@@ -51,11 +51,16 @@ const InfoRow = ({ label, value, isDate }) => {
   if (!value) return null;
   return (
     <View style={styles.infoRow}>
-      <Text style={styles.infoLabel}>{label}:</Text>
-      <View style={styles.infoValueContainer}>
-        {isDate && <CalendarIcon width={14} height={14} style={styles.infoDateIcon} />}
-        <Text style={styles.infoValueText}>{value}</Text>
-      </View>
+      <Text style={styles.infoText}>
+        <Text style={styles.infoLabel}>{label}: </Text>
+        {!isDate && value}
+      </Text>
+      {isDate && (
+        <>
+          <CalendarIcon width={theme.iconSize.px14} height={theme.iconSize.px14} style={styles.infoDateIcon} />
+          <Text style={styles.infoText}>{value}</Text>
+        </>
+      )}
     </View>
   );
 };
@@ -153,7 +158,7 @@ const WarrantyInfo = ({ route, navigation }) => {
           accessible={true}
           accessibilityLabel={dynamic_screen_header_test_ids.back_button}
         >
-          <ArrowIcon width={26} height={26} />
+          <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
         </Pressable>
         <Text style={styles.headerTitle} numberOfLines={1}>
           {warrantyName ? `${warrantyName} Warranty` : 'Warranty Info'}
@@ -167,7 +172,7 @@ const WarrantyInfo = ({ route, navigation }) => {
             accessible={true}
             accessibilityLabel={dynamic_screen_header_test_ids.edit_button}
           >
-            <EditPencil width={20} height={20} />
+            <EditPencil width={theme.iconSize.sm} height={theme.iconSize.sm} />
           </Pressable>
         ) : (
           <View style={styles.headerSpacer} />
@@ -239,7 +244,7 @@ const WarrantyInfo = ({ route, navigation }) => {
               />
             ) : (
               <View style={styles.equipmentEmptyCard}>
-                <LockIcon width={40} height={40} />
+                <LockIcon width={theme.iconSize.xxl} height={theme.iconSize.xxl} />
                 <Text style={styles.equipmentEmptyTitle}>No equipment linked</Text>
               </View>
             )
@@ -276,7 +281,7 @@ const WarrantyInfo = ({ route, navigation }) => {
           />
           {registryExpanded && (registryParts.length === 0 ? (
             <View style={styles.equipmentEmptyCard}>
-              <LockIcon width={40} height={40} />
+              <LockIcon width={theme.iconSize.xxl} height={theme.iconSize.xxl} />
               <Text style={styles.equipmentEmptyTitle}>No parts in registry</Text>
             </View>
           ) : (
@@ -344,8 +349,8 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: FontsValues.SMALLMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px17,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   },
   scrollView: {
@@ -365,8 +370,8 @@ const styles = StyleSheet.create({
   },
   sectionTitleText: {
     flex: 1,
-    fontSize: FontsValues.SMALLMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px17,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
     marginLeft: 8,
   },
@@ -377,14 +382,14 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   customerName: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     marginBottom: 6,
   },
   linkText: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.LINK,
     textDecorationLine: 'underline',
     marginBottom: 6,
@@ -400,8 +405,8 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   equipmentEmptyTitle: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     textAlign: 'center',
     marginTop: 10,
@@ -412,22 +417,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   infoLabel: {
-    width: 140,
-    marginRight: 8,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
-    color: Colors.gray6,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
+    color: Colors.black,
   },
-  infoValueContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-  },
-  infoValueText: {
-    flex: 1,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+  infoText: {
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
     flexShrink: 1,
   },

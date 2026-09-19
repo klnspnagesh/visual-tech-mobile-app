@@ -1,12 +1,9 @@
 import React, { memo, use, useMemo } from 'react';
 import {View,Text, StyleSheet, Pressable} from 'react-native';
 import Strings from '../../../utils/Strings';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {
@@ -29,14 +26,14 @@ const AdditionalFields = memo(({
   additionalFieldsRes,
   custDetails
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const woCollapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const woToggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   const custCollapseStates = useCustInfoStore(state => state.collapseStates);
   const custSetCollapseState = useCustInfoStore(state => state.setCollapseState);
 
   const collapseStates = custDetails ? custCollapseStates : woCollapseStates;
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const filteredAdditionalFields = additionalFieldsRes?.filter((field)=>(
     field?.additional === true && field?.view === true &&
        field?.value?.trim() !== ''
@@ -93,8 +90,8 @@ const AdditionalFields = memo(({
 
 const styles = StyleSheet.create({
   addFieldsText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     color: Colors.shadow,
   }),
   addFieldsView: {flexDirection: FlexProps.DIRECTIONROW},
@@ -108,7 +105,6 @@ const styles = StyleSheet.create({
 });
 
 export default AdditionalFields;
-
 
 //  <View style={styles.mainView}>
 //               <View
@@ -126,8 +122,8 @@ export default AdditionalFields;
              
 //                   <Text
 //                     style={{
-//                       fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-//                       fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+//                       fontFamily: theme.fontFamily.black,
+//                       fontSize: theme.fontSize.lg,
 //                       color: Colors.shadow,
 //                       paddingLeft: custDetails ? 4 : 4,       
 //                     }}>

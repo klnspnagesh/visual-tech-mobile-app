@@ -1,13 +1,12 @@
 import React from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
+  scaleIconBox,
 } from '../../../utils/Values';
 import WarrantyIcon from '../../../assets/Images/ShieldCheckBlack.svg';
 
@@ -66,7 +65,7 @@ const EquipmentWarrantyClaims = ({
                 {`Warranty`}
               </Text>
             </View>
-            <View style={{width: iconSizeValue, marginRight: 10, marginTop: 10}} />
+            <View style={{width: scaleIconBox(iconSizeValue), marginRight: 10, marginTop: 10}} />
           </View>
         </Pressable>
       )}
@@ -126,8 +125,8 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   emptyText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray6,
     textAlign: 'center',
     marginTop: 4,
@@ -141,8 +140,8 @@ const styles = StyleSheet.create({
     marginLeft: 2,
   },
   addTextStyles: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
@@ -164,8 +163,8 @@ const styles = StyleSheet.create({
   claimTitle: fontSize => ({
     flex: 1,
     marginRight: 8,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black,
   }),
   statusPill: {
@@ -174,13 +173,13 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   statusPillText: (fontSize, color) => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color,
   }),
   claimDetailLine: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
     paddingVertical: 3,
   }),

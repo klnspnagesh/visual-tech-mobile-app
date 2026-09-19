@@ -1,12 +1,10 @@
 import React, {useState} from 'react';
 import {Text,  StyleSheet, View,Pressable} from 'react-native';
+import {theme} from '../../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
 } from '../../../../utils/Values';
 import Colors, {getContrastTextColor} from '../../../../utils/Colors';
 import {EMPTY} from '../../../../utils/constants';
@@ -60,8 +58,8 @@ const styles = StyleSheet.create({
   },
   itemText: (fontSize, textColor) => ({
     color: textColor,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     padding:scale(2)
   }),
   iconView: {

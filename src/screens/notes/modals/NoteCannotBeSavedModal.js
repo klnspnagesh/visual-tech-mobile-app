@@ -9,11 +9,11 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {NoteCannotBeSavedModalStyles} from './NoteCannotBeSavedModalStyles';
+import {theme} from '../../../theme';
 import {
   IconNames,
   ModalPositions,
-  IconSizes,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
@@ -21,7 +21,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {notes_test_ids} from '../../../utils/AutomationTestId';
 
 const NoteCannotBeSavedModal = ({...props}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   return (
     <View>
       <Modal
@@ -56,8 +56,8 @@ const NoteCannotBeSavedModal = ({...props}) => {
                         <Image
                           source={require('../../../assets/Images/CloseOverlay.png')}
                           style={{
-                            height: increaseIconSize(IconSizes.SMALL, iconSize),
-                            width: increaseIconSize(IconSizes.SMALL, iconSize),
+                            height: scaleIconBox(theme.iconSize.sm),
+                            width: scaleIconBox(theme.iconSize.sm),
                           }}
                         />
                       </View>
@@ -103,7 +103,7 @@ const NoteCannotBeSavedModal = ({...props}) => {
                           </Text>
                           <Icon
                             name={IconNames.TRASH}
-                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                            size={theme.iconSize.sm}
                             style={NoteCannotBeSavedModalStyles.icon2}
                           />
                         </View>
@@ -122,7 +122,7 @@ const NoteCannotBeSavedModal = ({...props}) => {
                           </Text>
                           <Icon
                             name={IconNames.PENCIL}
-                            size={increaseIconSize(IconSizes.SMALL2, iconSize)}
+                            size={theme.iconSize.px14}
                             style={NoteCannotBeSavedModalStyles.icon1}
                           />
                         </View>

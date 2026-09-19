@@ -8,15 +8,13 @@ import {
   Image,
   StyleSheet,
 } from 'react-native';
+import {theme} from '../../../theme';
 import {
   AttachmentDimensions,
-  FlexProps,
-  FontsFamily,
-  FontsValues,
+  FlexProps,
   JustifyContentProps,
   ModalPositions,
-  alignProps,
-  increaseFontSize,
+  alignProps,
 } from '../../../utils/Values';
 import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
@@ -119,10 +117,10 @@ export default StatusChangeAlert;
 const styles = StyleSheet.create({
   confirmNoBlurTxt: {
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 15,
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   confirmNoBlur: {
     height: 30,
@@ -139,10 +137,10 @@ const styles = StyleSheet.create({
   confirmIconStyles: {left: 5, marginTop: 2},
   confirmText: {
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 15,
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.G979797,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   confirmSub: {
     height: 30,
@@ -159,10 +157,10 @@ const styles = StyleSheet.create({
   closeIcon: {marginTop: 2, marginLeft: 4},
   cancelTxt: {
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: 15,
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   cancelModalSub: {
     height: 30,
@@ -183,8 +181,8 @@ const styles = StyleSheet.create({
   },
   remainStepsTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.INBLACK,
   }),
   remainStepsSub: {
@@ -205,8 +203,8 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   titleOfModal: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.black,
     letterSpacing: 0.5,
     color: Colors.black,
   }),

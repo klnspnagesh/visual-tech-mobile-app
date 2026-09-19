@@ -1,13 +1,11 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import CommonEquipObj from '../CommonEquipObj';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -255,7 +253,7 @@ const AddEquipmentCard = ({
             >
               <Icon
                 name={'copy-outline'}
-                size={23}
+                size={theme.iconSize.px23}
                 color={'black'}
               />
             </Pressable>
@@ -271,7 +269,7 @@ const AddEquipmentCard = ({
               >
                 <Icon
                   name="trash"
-                  size={23}
+                  size={theme.iconSize.px23}
                   color={Colors.black}
                 />
               </Pressable>
@@ -279,10 +277,9 @@ const AddEquipmentCard = ({
           </View>
         </View>
 
-
         <View
           style={styles.modalSerial}>
-          <Text style={{ fontFamily: FontsFamily.SOFIAPROMEDIUM }}>
+          <Text style={{ fontFamily: theme.fontFamily.medium }}>
             Model: {eqItem?.model_number}
           </Text>
           <View style={{ width: 15 }} /> 
@@ -327,28 +324,28 @@ const styles = StyleSheet.create({
   },
   equipName: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.black,
     letterSpacing: 0.18,
     paddingHorizontal: 5,
   }),
   modalNoKey: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.18,
   }),
   modalNoValue: fontSize => ({
     color: Colors.detailsSearch,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.18,
     width: 30,
   }),
   serialKey: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.18,
     backgroundColor: 'green',
     width: (WINDOWWIDTH * 50) / 100,
@@ -362,6 +359,6 @@ const styles = StyleSheet.create({
           serialText:{
               textAlign: 'right',
               alignSelf: 'stretch',
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontFamily: theme.fontFamily.medium,
             }
 });

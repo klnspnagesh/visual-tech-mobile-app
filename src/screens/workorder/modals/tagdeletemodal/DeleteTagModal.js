@@ -14,7 +14,6 @@ import {
 } from '../../../../services/WorkOrderService';
 import Colors from '../../../../utils/Colors';
 import {
-  increaseIconSize,
   ModalPositions,
 } from '../../../../utils/Values';
 import {useFontSize} from '../../../../components/FontSizeContext';
@@ -36,9 +35,9 @@ const DeleteTagModal = ({
   onHandleTagDeletePush,
   action,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
 
   const orientation = HandleModeChange();
   const DeleteTag = async () => {
