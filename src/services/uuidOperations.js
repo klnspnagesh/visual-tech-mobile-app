@@ -96,20 +96,21 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
 export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
+  const uuidResponse = item?.uuidResponse ? item?.uuidResponse : item?.uuidResponse[0]
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
           'UPDATE uuid SET uuid_uuid = ? ,sponsor_id = ?, modified_date = ?, modified_by = ?, reference_id = ?, reference_type = ?, interface_number = ?, interface_sub_number = ?, transaction_id = ? WHERE uuid_id = ?',
           [
-            item?.uuidResponse?.uuid_id, // updated server side uuid
-            item?.uuidResponse?.sponsor_id,
-            item?.uuidResponse?.modified_date,
-            item?.uuidResponse?.modified_by,
-            item?.uuidResponse?.reference_id,
-            item?.uuidResponse?.reference_type,
-            item?.uuidResponse?.interface_number,
-            item?.uuidResponse?.interface_sub_number,
+            uuidResponse?.uuid_id, // updated server side uuid
+            uuidResponse?.sponsor_id,
+            uuidResponse?.modified_date,
+            uuidResponse?.modified_by,
+            uuidResponse?.reference_id,
+            uuidResponse?.reference_type,
+            uuidResponse?.interface_number,
+            uuidResponse?.interface_sub_number,
             transId, // Client-TransactionId // item?.mobileTranslog?.transaction_id,
             clientUUID,
           ],
