@@ -35,7 +35,7 @@ import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
 import { scale } from "../../utils/Responsive";
-import { FontsFamily, FontsValues } from "../../utils/Values";
+import {theme} from '../../theme';
 import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
 import { useLoginDetailsStore } from "../../store/globalStore";
@@ -44,8 +44,6 @@ import CheckRing from '../../assets/Images/CheckRing.svg';
 import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import CreateAssignmentScheduleModal from "./CreateAssignmentScheduleModal";
 import { completeWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
-
-
 
 const EMPTY = [];
 
@@ -59,8 +57,6 @@ const EMPTY = [];
 //     }
 //     return `${String(hours).padStart(2, "0")}${String(rounded).padStart(2, "0")}`;
 // };
-
-
 
 const StatusButton = memo(
     ({ label, active, onPress, loading }) => {
@@ -104,9 +100,6 @@ const StatusButton = memo(
         prev.loading === next.loading
 );
 
-
-
-
 function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const labourStatus = useLabourStore(state => state.labourStatus);
     const setLabourStatus = useLabourStore(state => state.setLabourStatus);
@@ -131,8 +124,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       notesTagsTypes.unapplied_time
     );
   }, [initialParams?.woObject]);
-
-
 
     // Memoize visible list
   const listToShow = useMemo(() => {
@@ -164,8 +155,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     labourStatus?.currentLabourStatus,
   ]);
 
-
-
     // Handle status change
   const handleStatusChange = useCallback(
     async (uiStatus) => {
@@ -186,7 +175,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && normalized?.toUpperCase() !== 'STARTED' && normalized?.toUpperCase() !== 'SUSPEND' && uiStatus?.toUpperCase() !== 'UNDO TRAVEL') {
         setLabourStatus({ currentLabourStatus: normalized });
       }
-
 
       const doStatusChange = async (body, { setAssign = false } = {}) => {
         setLoadingStatus(uiStatus);
@@ -583,8 +571,8 @@ const styles = StyleSheet.create({
     },
     tabText: {
         color: "#555",
-        fontSize:FontsValues.SMALLSEMI,
-        fontFamily:FontsFamily.SOFIAPROMEDIUM
+        fontSize:theme.fontSize.md,
+        fontFamily:theme.fontFamily.medium
     },
     activeTabText: {
         color: "#fff",

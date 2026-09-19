@@ -16,12 +16,8 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {scale} from '../../utils/Responsive';
 import {useFontSize} from '../../components/FontSizeContext';
 import Colors, { SERIES_COLORS } from '../../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
-} from '../../utils/Values';
+import {theme} from '../../theme';
+
 import LineUpIcon from '../../assets/Images/LineUp.svg';
 import ColumnChartIcon from '../../assets/Images/ColumnChart.svg';
 import PieChartIcon from '../../assets/Images/PieChart.svg';
@@ -55,7 +51,7 @@ const TOGGLE_ITEMS = [
 
 const ChartFullScreen = ({route, navigation}) => {
   const {equipmentId, initialChartType, recordLabel, equipmentObject} = route.params;
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [chartType, setChartType] = useState(initialChartType ?? CHART_LINE);
   const [historyData, setHistoryData] = useState([]);
   const [allWorkOrders, setAllWorkOrders] = useState([]);
@@ -76,8 +72,8 @@ const ChartFullScreen = ({route, navigation}) => {
   const insets = useSafeAreaInsets();
   const chartHeight = (height - insets.top - insets.bottom) * 0.6;
 
-  const avatariconSizeValue = useMemo(() => increaseIconSize(30, iconSize), [iconSize]);
-  const toggleIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
+  const avatariconSizeValue = 30;
+  const toggleIconSize = 22;
 
   const toggleField = useCallback(i => {
     setHiddenFields(prev => {
@@ -314,7 +310,6 @@ const ChartFullScreen = ({route, navigation}) => {
     setWoModalVisible(true);
   }, []);
 
-
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -358,7 +353,7 @@ const ChartFullScreen = ({route, navigation}) => {
             accessible={true}
             accessibilityLabel={charts_test_ids.chart_fullscreen_view_pdf}
             onPress={handleViewInComPdf} style={styles.viewPdfBtn} disabled={generating}>
-            <MaterialIcons name="picture-as-pdf" size={16} color={Colors.white} />
+            <MaterialIcons name="picture-as-pdf" size={theme.iconSize.xs} color={Colors.white} />
             <Text style={styles.viewPdfBtnText(fontSize)}>View PDF</Text>
           </Pressable>
           <Pressable
@@ -366,7 +361,7 @@ const ChartFullScreen = ({route, navigation}) => {
             accessible={true}
             accessibilityLabel={charts_test_ids.chart_fullscreen_share}
             onPress={handleExportPdf} style={styles.viewPdfBtn} disabled={generating}>
-            <MaterialIcons name="share" size={16} color={Colors.white} />
+            <MaterialIcons name="share" size={theme.iconSize.xs} color={Colors.white} />
             <Text style={styles.viewPdfBtnText(fontSize)}>Share</Text>
           </Pressable>
         </View>
@@ -476,8 +471,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: fontSize => ({
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.lg,
     color: Colors.black,
   }),
   toggleContainer: {
@@ -521,8 +516,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
   },
   viewPdfBtnText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.white,
   }),
   scrollContent: {
@@ -536,8 +531,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   noDataText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray10,
     textAlign: 'center',
     paddingVertical: 20,
@@ -561,8 +556,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   dateLabel: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xxs,
     color: Colors.gray10,
     marginBottom: 2,
   }),
@@ -572,8 +567,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   dateValue: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     flex: 1,
   }),

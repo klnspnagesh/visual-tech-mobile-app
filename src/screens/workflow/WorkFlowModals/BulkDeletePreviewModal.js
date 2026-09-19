@@ -8,7 +8,8 @@ import {
   StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
-import { ModalPositions, FontsFamily, FontsValues, increaseFontSize, FlexProps } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { ModalPositions, FlexProps } from '../../../utils/Values';
 import { WINDOWWIDTH } from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -107,25 +108,25 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   title: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: Colors.black3,
     marginBottom: 8,
   }),
   subtitle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginBottom: 10,
   }),
   parentName: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   }),
   linkedLabel: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginBottom: 8,
   }),
@@ -146,15 +147,15 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   bullet: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALL, 0),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginRight: 6,
     marginTop: 1,
   },
   workflowName: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     flex: 1,
   }),

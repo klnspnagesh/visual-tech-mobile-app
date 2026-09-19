@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../../utils/Colors';
-import { IconNames, IconSizes, increaseIconSize } from '../../../../../utils/Values';
+import {theme} from '../../../../../theme';
+import { IconNames } from '../../../../../utils/Values';
 import {  ContentTypes,Status, } from '../../../../../utils/constants';
 import { WorkFlowStyles } from '../../../WorkFlowStyles';
 import { useFontSize } from '../../../../../components/FontSizeContext';
@@ -226,7 +227,6 @@ const SectionHeaderMainRow = ({
             const { workflow_complete, work_order_workflow_id, is_started_workflow, is_child_workflow } = workflowItem;
             const isIncomplete = workflow_complete === 0 || workflow_complete === null;
 
-
             if (!isIncomplete) {
             if (!canReopenWorkflow) return;
             if (subscribedPackage?.hasVisualTechLabor) {
@@ -276,7 +276,6 @@ const SectionHeaderMainRow = ({
             setIsAllRequiredStepsAreDone(allRequiredDone);
             setIsAllNonRequiredStepsAreDone(allNonRequiredDone);
 
-
             const visibleStepData = await getWoFlowStepAndType(sono, work_order_workflow_id);
 
             const requiredIncomplete = await setWorkflowsCounts(visibleStepData);
@@ -321,7 +320,6 @@ const SectionHeaderMainRow = ({
         }
     }
 
-
     const areAllNonRequiredStepsCompleted = (
         workflowId,
         stepsById,
@@ -346,7 +344,6 @@ const SectionHeaderMainRow = ({
 
         return stepsByWorkflowId[workflowId].every(checkStepRecursively);
     };
-
 
     const areAllRequiredStepsCompleted = (
         workflowId,
@@ -431,7 +428,6 @@ const SectionHeaderMainRow = ({
         }
     }, [sono, assignmentId, canConfirmRequiredSteps]);
 
-
     /* <=== MEMORYBOARD SECTION START ===================================>*/
     const memoryBoardHandler = useCallback((section) => {
         if (!canCreateWorkflowMemoryBoard) return;
@@ -509,13 +505,13 @@ const safePressIn = useCallback((action) => {
                                     {section?.workflow_complete ? (
                                         <Icon
                                             name={IconNames.CHECKMARK}
-                                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                                            size={theme.iconSize.sm}
                                             style={WorkFlowStyles.checkMark}
                                         />
                                     ) : (
                                         <Icon
                                             name={IconNames.STOP}
-                                            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                                            size={theme.iconSize.sm}
                                             color={Colors.white}
                                             style={WorkFlowStyles.checkMark}
                                         />
@@ -547,7 +543,7 @@ const safePressIn = useCallback((action) => {
                                 ]}
                             >
                                 {section?.workflow_name} {section?.workflow_required && <Text style={styles.requiredIconColor}>*</Text>} :
-                                <Text style={{ color: Colors.gray10, fontSize: 12 }}>
+                                <Text style={{ color: Colors.gray10, fontSize: theme.fontSize.xs }}>
                                     {` (${analyzedData?.completedStepsCount || 0}/${analyzedData?.overallStepsCount || 0})`}
                                 </Text>
                             </Text>

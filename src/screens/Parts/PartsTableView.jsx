@@ -12,7 +12,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { scale, isTablet, responsiveFont } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import CartItemCounter from '../../components/CartItemCounter';
-import { FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
 import { partsCostMethod } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
@@ -48,7 +48,7 @@ const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerial
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
-            {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
+            {isChecked && <Icon name="checkmark" size={theme.iconSize.px12} color="#fff" />}
           </View>
         </Pressable>
       </View>
@@ -311,7 +311,7 @@ const PartsTableView = ({
                           style={styles.rowContent}
                           onPress={() => toggleExpand(key)}
                         >
-                          <Icon name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={14} color="black" style={styles.chevron} />
+                          <Icon name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={theme.iconSize.px14} color="black" style={styles.chevron} />
                           <Text style={styles.partNumber}>{item?.part_number}</Text>
                           <Text
                             testID={parts_test_ids.parts_table_description_link(item?.part_number)}
@@ -502,60 +502,60 @@ const styles = StyleSheet.create({
   headerPart: {
     width: PART_WIDTH,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
   },
 
   headerDesc: {
     width: DESC_WIDTH,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
   },
 
   headerWhs: {
     width: WHS_WIDTH,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     textAlign: 'center',
   },
 
   headerStock: {
     width: STOCK_WIDTH,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     textAlign: 'center',
   },
 
   headerNetPrice: {
     width: NET_PRICE_WIDTH,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     textAlign: 'center',
   },
 
   headerExtPrice: {
     width: EXT_PRICE_WIDTH,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     textAlign: 'center',
   },
 
   whsText: {
     width: WHS_WIDTH,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     textAlign: 'center',
     color: '#333',
   },
 
   stockText: {
     width: STOCK_WIDTH,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     textAlign: 'center',
     color: '#333',
   },
 
   netPriceText: {
     width: NET_PRICE_WIDTH,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     textAlign: 'center',
     color: '#333',
     fontWeight: '700',
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
 
   extPriceText: {
     width: EXT_PRICE_WIDTH,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     textAlign: 'center',
     color: '#333',
   },
@@ -587,13 +587,13 @@ const styles = StyleSheet.create({
 
   partNumber: {
     width: PART_WIDTH,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     marginLeft:5
   },
 
   description: {
     width: DESC_WIDTH,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: '#1a73e8',
     textDecorationLine: 'underline',
   },
@@ -620,7 +620,7 @@ const styles = StyleSheet.create({
 
   cartHeaderText: {
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
   },
 
   cartCell: {
@@ -699,9 +699,8 @@ const styles = StyleSheet.create({
     width: CART_COL_WIDTH - scale(10),
   },
 
-
   chevron: {
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     color: 'black',
     // marginLeft: 6,
   },
@@ -730,7 +729,7 @@ const styles = StyleSheet.create({
   },
 
   serialHeaderText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(13),
     color: Colors.black,
   },
@@ -753,7 +752,7 @@ const styles = StyleSheet.create({
   },
 
   serialNo: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontWeight: '700',
     color: '#222',
   },
@@ -800,16 +799,16 @@ const styles = StyleSheet.create({
   emptyText: {
     textAlign: 'center',
     marginTop: 20,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: 'black',
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     width: '100%',
   },
   loadingMoreText: {
     textAlign: 'center',
     paddingVertical: 12,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: 'black',
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
 });

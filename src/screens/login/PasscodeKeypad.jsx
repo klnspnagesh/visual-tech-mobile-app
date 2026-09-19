@@ -1,4 +1,5 @@
 import React from 'react'
+import {theme} from '../../theme';
 import { StyleSheet, Text, View, Pressable } from 'react-native'
 import { passcodeKeyPad } from '../../utils/constants'
 
@@ -54,7 +55,7 @@ const styles = StyleSheet.create({
         shadowRadius: 5,
     },
     keyValue: { 
-        fontSize: 24, 
+        fontSize: theme.fontSize.xxl, 
         color: '#000', 
         fontWeight: 'bold' 
     }

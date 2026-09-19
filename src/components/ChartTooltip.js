@@ -1,6 +1,6 @@
 import React from 'react';
 import {G, Line, Path, Rect, Text as SvgText} from 'react-native-svg';
-import {FontsFamily} from '../utils/Values';
+import {theme} from '../theme';
 
 export const TIP_W = 140;
 export const TIP_H = 66;
@@ -70,7 +70,7 @@ const ChartTooltip = ({tooltip, svgWidth, padLeft, padRight}) => {
         y={ty + 16}
         fontSize={10}
         fill="#9E9E9E"
-        fontFamily={FontsFamily.SOFIAPROREGULAR}>
+        fontFamily={theme.fontFamily.regular}>
         {date}
       </SvgText>
       <SvgText
@@ -78,7 +78,7 @@ const ChartTooltip = ({tooltip, svgWidth, padLeft, padRight}) => {
         y={ty + 34}
         fontSize={14}
         fill="white"
-        fontFamily={FontsFamily.SOFIAPROBOLD}>
+        fontFamily={theme.fontFamily.bold}>
         {value}
       </SvgText>
       <SvgText
@@ -86,7 +86,7 @@ const ChartTooltip = ({tooltip, svgWidth, padLeft, padRight}) => {
         y={ty + 54}
         fontSize={11}
         fill={color}
-        fontFamily={FontsFamily.SOFIAPROSEMIBOLD}>
+        fontFamily={theme.fontFamily.black}>
         {field}
       </SvgText>
     </G>

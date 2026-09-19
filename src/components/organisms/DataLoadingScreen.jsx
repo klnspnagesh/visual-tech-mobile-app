@@ -6,7 +6,7 @@ import Loginstyles from '../../screens/login/LoginStyles'
 import Colors from '../../utils/Colors'
 import Strings from '../../utils/Strings'
 import { loadingMessages } from '../../utils/constants'
-import { FontsFamily } from '../../utils/Values'
+import {theme} from '../../theme';
 import { getCurrentLogs, useApiLogStore } from '../../store/ApiLogStore'
 import { generateApiLogsPdf } from './generateApiLogsPdf'
 
@@ -119,7 +119,7 @@ const DataLoadingScreen = ({ isLoading }) => {
                             {isExportingLogs ? (
                                 <ActivityIndicator size="small" color={Colors.white} />
                             ) : (
-                                <Icon name="download-outline" size={15} color={Colors.white} />
+                                <Icon name="download-outline" size={theme.iconSize.px15} color={Colors.white} />
                             )}
                             <Text style={styles.downloadButtonText}>
                                 {isExportingLogs ? 'Preparing…' : 'Download PDF'}
@@ -179,9 +179,9 @@ const styles = StyleSheet.create({
 
     overlayFooterText: {
         textAlign: 'center',
-        fontFamily: FontsFamily.SOFIAPROREGULAR,
+        fontFamily: theme.fontFamily.regular,
         color: Colors.grey12,
-        fontSize: 11,
+        fontSize: theme.fontSize.px11,
     },
 
     logsSection: {
@@ -198,8 +198,8 @@ const styles = StyleSheet.create({
     },
     toggleText: {
         color: Colors.blue7,
-        fontFamily: FontsFamily.SOFIAPROREGULAR,
-        fontSize: 14,
+        fontFamily: theme.fontFamily.regular,
+        fontSize: theme.fontSize.sm,
         fontWeight: '600',
     },
     downloadButton: {
@@ -221,8 +221,8 @@ const styles = StyleSheet.create({
     },
     downloadButtonText: {
         color: Colors.white,
-        fontFamily: FontsFamily.SOFIAPROREGULAR,
-        fontSize: 12,
+        fontFamily: theme.fontFamily.regular,
+        fontSize: theme.fontSize.xs,
         fontWeight: '600',
     },
     statusOk: {
@@ -264,9 +264,9 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.blue7,
     },
     radioLabel: {
-        fontFamily: FontsFamily.SOFIAPROREGULAR,
+        fontFamily: theme.fontFamily.regular,
         color: Colors.gray1,
-        fontSize: 13,
+        fontSize: theme.fontSize.px13,
     },
 
     logsScroll: {
@@ -286,15 +286,15 @@ const styles = StyleSheet.create({
     },
     listCardTitle: {
         color: Colors.blue7,
-        fontFamily: FontsFamily.SOFIAPROREGULAR,
+        fontFamily: theme.fontFamily.regular,
         fontWeight: '700',
-        fontSize: 13,
+        fontSize: theme.fontSize.px13,
         marginBottom: 4,
     },
     listCardLine: {
-        fontFamily: FontsFamily.SOFIAPROREGULAR,
+        fontFamily: theme.fontFamily.regular,
         color: Colors.gray1,
-        fontSize: 12,
+        fontSize: theme.fontSize.xs,
         marginBottom: 2,
     },
 
@@ -312,9 +312,9 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
     },
     tableHeaderCell: {
-        fontFamily: FontsFamily.SOFIAPROREGULAR,
+        fontFamily: theme.fontFamily.regular,
         fontWeight: '700',
-        fontSize: 12,
+        fontSize: theme.fontSize.xs,
         color: Colors.gray1,
     },
     tableRow: {
@@ -325,8 +325,8 @@ const styles = StyleSheet.create({
         borderTopColor: Colors.gray5,
     },
     tableCell: {
-        fontFamily: FontsFamily.SOFIAPROREGULAR,
-        fontSize: 12,
+        fontFamily: theme.fontFamily.regular,
+        fontSize: theme.fontSize.xs,
         color: Colors.gray1,
     },
     tableCellLink: {

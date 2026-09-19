@@ -12,15 +12,11 @@ import {
   Pressable,
   Keyboard
 } from 'react-native';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  IconSizes,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import EquipmentInfoStyles from '../../equipment/info/EquipmentInfoStyles';
@@ -90,7 +86,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   const canViewAddressField = getRolePermission('customers.details.fields.address.view');
   const canEditAddressField = getRolePermission('customers.details.fields.address.edit');
   const {custNo} = route?.params;
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const customerPreferences = useAuthStore.getState().preferences.customer;
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
@@ -143,7 +139,6 @@ const CustomerEditScreen = ({route, navigation}) => {
     const [modalErrors, setModalErrors] = useState([]);
     const [dynamicFieldErrors, setDynamicFieldErrors] = useState({});
 
-
   const scrollRef = useRef(null);
   const dropdownRefs = {
     additionalField: useRef(new Map()),
@@ -159,9 +154,8 @@ const CustomerEditScreen = ({route, navigation}) => {
 
   let orientation = HandleModeChange();
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
-
 
   // --- ✅ CASCADING HANDLERS WITH IN-MEMORY FILTERING ---
   const handleCountrySelect = async (item) => {
@@ -239,9 +233,6 @@ const CustomerEditScreen = ({route, navigation}) => {
     console.error('Error fetching cities:', err);
   }
 
-
-
-
   };
 
   const handleCitySelect = (item) => {
@@ -311,7 +302,6 @@ const CustomerEditScreen = ({route, navigation}) => {
   handleAddFieldDateModal();
   setdataChanged(true);
 };
-
 
   const getSelectedFieldDate = () => {
     const rawValue = custAdditionalFields?.find(f => f.field_id === selectedAddFieldDate?.field_id)?.value;
@@ -485,7 +475,6 @@ const renderItemFun = ({ item, index }) => {
     </View>
   );
 };
-
 
   const getCustomerDetailsById = React.useCallback(async () => {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -819,9 +808,7 @@ const fetchFormattedPhone = async (contactList) => {
     ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE,
   );
 
-
    
-
 
   const isFieldRequired = fieldName => {
     return (
@@ -842,8 +829,6 @@ const fetchFormattedPhone = async (contactList) => {
   const handleDisabledAdditionalField = item => {
     return (!item?.edit && item?.view);
   }
-
-
 
   const handleInputChange = (text,field) => {
   // const formattedText = text.startsWith(' ') ? text.trimStart() : text;
@@ -1010,7 +995,7 @@ const fetchFormattedPhone = async (contactList) => {
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
         <Icon
           name={'location-outline'}
-          size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
+          size={theme.iconSize.px18}
           color={'black'}
         />
       </Pressable>
@@ -1021,10 +1006,7 @@ const fetchFormattedPhone = async (contactList) => {
     return (
         <Icon
           name={'calendar'}
-          size={increaseIconSize(
-            IconSizes.LITTLESMALL,
-            iconSize,
-          )}
+          size={theme.iconSize.px15}
           color={'gray'}
         />
     )
@@ -1050,7 +1032,7 @@ const fetchFormattedPhone = async (contactList) => {
               justifyContent: 'center',
               width: 30,
             }}>
-            <ArrowIcon width={25} height={25} style={{color: 'black'}} />
+            <ArrowIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{color: 'black'}} />
           </View>
         </Pressable>
 
@@ -1073,7 +1055,7 @@ const fetchFormattedPhone = async (contactList) => {
               onPress={onSaveEditFun}
               hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
               disabled={Boolean(activeDropdownId)}>
-              <SaveIcon width={25} height={25} style={{color: 'black'}} />
+              <SaveIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{color: 'black'}} />
             </Pressable>
           ) : (
             <WorkflowSaveLoader />
@@ -1103,7 +1085,7 @@ const fetchFormattedPhone = async (contactList) => {
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}
             disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
-              <ListIcon width={25} height={25} style={{color: 'black'}} />
+              <ListIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{color: 'black'}} />
               <Text style={styles.addTextStyles(fontSize)}>Info</Text>
             </View>
           </Pressable>
@@ -1305,7 +1287,6 @@ const fetchFormattedPhone = async (contactList) => {
               </View>
           )}
 
-
           {isContactFieldVisible && (
             <>
                 <View style={styles.contactView}>
@@ -1317,7 +1298,7 @@ const fetchFormattedPhone = async (contactList) => {
                     onPress={contactSectionToggle}
                   >
                     <View style={CreateWoUiStyles.contactSymb}>
-                      <PersonsIcon width={25} height={25} style={{ color: 'black' }} />
+                      <PersonsIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ color: 'black' }} />
 
                       <Text style={styles.addTextStyles(fontSize)}>Contacts:</Text>
 
@@ -1343,7 +1324,6 @@ const fetchFormattedPhone = async (contactList) => {
 
                 </View>
 
-
                 {ContactsViewExpanded &&
                   (custPrimaryContact && Object.keys(custPrimaryContact).length > 0 ? (
                   <View >
@@ -1361,7 +1341,7 @@ const fetchFormattedPhone = async (contactList) => {
                   </View>
                   ) : (
                     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                      <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>
+                      <Text style={{ fontSize: theme.fontSize.base, fontWeight: 'bold', color: 'black' }}>
                         No primary contact available
                       </Text>
                     </View>
@@ -1378,7 +1358,7 @@ const fetchFormattedPhone = async (contactList) => {
             disabled={Boolean(activeDropdownId)}
             onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
-              <AddFieldsIcon width={25} height={25} style={{color: 'black'}} />
+              <AddFieldsIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{color: 'black'}} />
 
               <Text style={styles.addTextStyles(fontSize)}>
                 Additional Fields:
@@ -1524,8 +1504,8 @@ const styles = StyleSheet.create({
     // paddingHorizontal: 5,
   },
   addTextStyles: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
@@ -1540,8 +1520,8 @@ const styles = StyleSheet.create({
     // marginTop: 6,
   },
   addItemTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.14,
     color: Colors.details,
     marginLeft: 4,
@@ -1550,8 +1530,8 @@ const styles = StyleSheet.create({
   }),
 
   custAddInputStyle: (emptyRequiredFields, field, fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.14,
     color: Colors.black,
     width: '62%',
@@ -1568,7 +1548,7 @@ const styles = StyleSheet.create({
 
   custnameInputView: (highlightedFields, orientation) => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 37,
     width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',

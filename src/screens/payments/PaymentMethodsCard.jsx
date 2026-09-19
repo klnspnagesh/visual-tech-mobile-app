@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../utils/Values';
+import {theme} from '../../theme';
 import DynamicButton from '../../components/DynamicButton';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseIcon from '../../assets/Images/CloseMain.svg';
@@ -96,7 +96,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
         >
           <Icon
             name={setAsDefault ? 'checkbox' : 'square-outline'}
-            size={18}
+            size={theme.iconSize.px18}
             color={Colors.black3}
           />
           <Text style={styles.setDefaultText}>Set as default</Text>
@@ -167,7 +167,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
         <View style={styles.formField}>
           <Text style={styles.fieldLabel}>Expiration Date:</Text>
           <View style={styles.expiryInput}>
-            <Icon name="calendar-outline" size={16} color={Colors.gray6} />
+            <Icon name="calendar-outline" size={theme.iconSize.xs} color={Colors.gray6} />
             <TextInput
               style={styles.expiryTextInput}
               placeholder="MM / YYYY"
@@ -218,7 +218,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
 
   const renderDefaultCard = () => (
     <View style={styles.savedCardRow}>
-      <Icon name="card-outline" size={22} color={Colors.black3} />
+      <Icon name="card-outline" size={theme.iconSize.px22} color={Colors.black3} />
       <Text style={styles.savedCardText}>
         {selectedMethod === 'Credit Card' ? `Credit ${savedCard}` : selectedMethod}
       </Text>
@@ -229,7 +229,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
         accessible={true}
         accessibilityLabel={payments_test_ids.payment_methods_change_button}
       >
-        <Icon name="swap-horizontal" size={16} color={Colors.black3} />
+        <Icon name="swap-horizontal" size={theme.iconSize.xs} color={Colors.black3} />
         <Text style={styles.changeBtnText}>Change</Text>
       </Pressable>
     </View>
@@ -255,7 +255,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
           >
             <Icon
               name={selectedMethod === option ? 'radio-button-on' : 'radio-button-off'}
-              size={20}
+              size={theme.iconSize.sm}
               color={selectedMethod === option ? Colors.blue7 : Colors.gray6}
             />
             <Text style={styles.radioLabel}>{option}</Text>
@@ -265,7 +265,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             showCardForm ? renderCardForm() : (
               <View style={styles.cardRow}>
                 <View style={styles.cardRowInner}>
-                  <Icon name="card-outline" size={18} color={Colors.black3} style={{ marginLeft: 10 }} />
+                  <Icon name="card-outline" size={theme.iconSize.px18} color={Colors.black3} style={{ marginLeft: 10 }} />
                   <Text style={styles.cardRowText}>{savedCard}</Text>
                 </View>
                 <Pressable
@@ -275,7 +275,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                   accessible={true}
                   accessibilityLabel={payments_test_ids.payment_methods_card_edit_icon}
                 >
-                  <Icon name="pencil" size={16} color={Colors.gray6} />
+                  <Icon name="pencil" size={theme.iconSize.xs} color={Colors.gray6} />
                 </Pressable>
                 <Pressable
                   style={styles.addCardBtn}
@@ -285,7 +285,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                   accessible={true}
                   accessibilityLabel={payments_test_ids.payment_methods_card_add_icon}
                 >
-                  <Icon name="add" size={20} color={Colors.black3} />
+                  <Icon name="add" size={theme.iconSize.sm} color={Colors.black3} />
                 </Pressable>
               </View>
             )
@@ -330,7 +330,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
         <Text style={styles.headerTitle}>Payment Details</Text>
         <Icon
           name={expanded ? 'chevron-up' : 'chevron-down'}
-          size={20}
+          size={theme.iconSize.sm}
           color={Colors.black3}
         />
       </Pressable>
@@ -349,7 +349,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
               <Text style={styles.applyMultipleLabel}>Apply Multiple</Text>
               <Icon
                 name={applyMultiple ? 'checkbox' : 'square-outline'}
-                size={20}
+                size={theme.iconSize.sm}
                 color={Colors.blue7}
                 testID={payments_test_ids.payment_methods_apply_multiple_icon}
                 accessible={true}
@@ -374,7 +374,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                     <Text style={styles.pmDropdownText} numberOfLines={1}>
                       {item.method || 'Select method'}
                     </Text>
-                    <Icon name="chevron-down" size={16} color={Colors.gray6} />
+                    <Icon name="chevron-down" size={theme.iconSize.xs} color={Colors.gray6} />
                   </Pressable>
 
                   <TextInput
@@ -403,7 +403,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                       accessible={true}
                       accessibilityLabel={payments_test_ids.payment_methods_pm_remove(index)}
                     >
-                      <Icon name="close" size={18} color={Colors.gray6} />
+                      <Icon name="close" size={theme.iconSize.px18} color={Colors.gray6} />
                     </Pressable>
                   )}
                 </View>
@@ -416,7 +416,7 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                 accessible={true}
                 accessibilityLabel={payments_test_ids.payment_methods_add_method_button}
               >
-                <Icon name="add" size={18} color={Colors.blue7} />
+                <Icon name="add" size={theme.iconSize.px18} color={Colors.blue7} />
                 <Text style={styles.addMethodText}>Add Method</Text>
               </Pressable>
             </>
@@ -497,8 +497,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   headerTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 16,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: Colors.black3,
   },
   pmHeaderRow: {
@@ -508,8 +508,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   pmHeaderLabel: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
   },
   applyMultipleRow: {
@@ -518,8 +518,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   applyMultipleLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   savedCardRow: {
@@ -529,8 +529,8 @@ const styles = StyleSheet.create({
   },
   savedCardText: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
   },
   changeBtn: {
@@ -544,8 +544,8 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   changeBtnText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   changeContainer: {
@@ -558,8 +558,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   radioLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
   },
   noDetailsBox: {
@@ -572,8 +572,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   noDetailsText: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray6,
   },
   cardRow: {
@@ -596,8 +596,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cardRowText: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   addCardBtn: {
@@ -625,8 +625,8 @@ const styles = StyleSheet.create({
     
   },
   cardFormTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
   },
   setDefaultRow: {
@@ -635,8 +635,8 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   setDefaultText: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   formRow: {
@@ -648,8 +648,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   fieldLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginBottom: 2,
   },
@@ -659,8 +659,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 8,
     height: 38,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     backgroundColor: Colors.white,
   },
@@ -680,8 +680,8 @@ const styles = StyleSheet.create({
   },
   expiryTextInput: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   formActions: {
@@ -713,8 +713,8 @@ const styles = StyleSheet.create({
   },
   pmDropdownText: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginRight: 4,
   },
@@ -725,8 +725,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 10,
     height: 40,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     backgroundColor: Colors.white,
   },
@@ -737,8 +737,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   addMethodText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     color: Colors.blue7,
   },
   pickerOverlay: {
@@ -755,8 +755,8 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   pickerTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
     marginBottom: 12,
   },
@@ -766,8 +766,8 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.gray5,
   },
   pickerOptionText: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
   },
 });

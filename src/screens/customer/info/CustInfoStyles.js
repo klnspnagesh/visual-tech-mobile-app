@@ -1,16 +1,13 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
   FlexProps,
   alignProps,
   paddingValues,
   JustifyContentProps,
   ModalPositions,
-  increaseFontSize,
-  increaseIconSize,
-  IconSizes,
+  scaleIconBox,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import { scale } from '../../../utils/Responsive';
@@ -36,15 +33,15 @@ export const WoDetailsStyles = StyleSheet.create({
   iconStyle: {marginTop: 2, marginLeft: 4},
   eqptIcon: {marginTop: 5},
   headerTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 2,
   }),
   headerInfoTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 4,
@@ -52,24 +49,24 @@ export const WoDetailsStyles = StyleSheet.create({
   }),
 
   headerInfoCustomerTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     // marginTop: 4,
     marginLeft: 4,
   }),
   headerInfoCustomerStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     color: Colors.shadow,
     // paddingLeft: paddingValues.PADDING_5,
     // marginTop: 4,
     // marginLeft: 4,
   }),
   headerNotesTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     color: Colors.shadow,
     paddingLeft: paddingValues.PADDING_5,
     marginTop: 2,
@@ -88,8 +85,8 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   contactUserPic: iconSize => ({
     marginTop: 3,
-    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
-    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    height: scaleIconBox(theme.iconSize.px26),
+    width: scaleIconBox(theme.iconSize.px26),
     borderRadius: 20,
   }),
   DetailsRighttagView: {
@@ -105,11 +102,11 @@ export const WoDetailsStyles = StyleSheet.create({
   DetailsRightTagTxt: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
   }),
   DetailsAddImage: iconSize => ({
-    height: increaseIconSize(IconSizes.ICONSIZE13, iconSize),
-    width: increaseIconSize(IconSizes.ICONSIZE13, iconSize),
+    height: scaleIconBox(theme.iconSize.xxs),
+    width: scaleIconBox(theme.iconSize.xxs),
     marginLeft: 4,
   }),
   DetailsTagsView: {
@@ -208,7 +205,7 @@ export const WoDetailsStyles = StyleSheet.create({
   txtInputStyle: {
     paddingLeft: paddingValues.PADDING_10,
     height: 44,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     width: '100%',
   },
   collapseHeaderbgColor: {backgroundColor: Colors.bgColor},
@@ -344,14 +341,14 @@ export const WoDetailsStyles = StyleSheet.create({
   techdescTxt: fontSize => ({
     marginLeft: 7,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
   }),
   callnum: fontSize => ({
     marginLeft: 7,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
   }),
   callchatView: {
     justifyContent: JustifyContentProps.SPACEEVENLY,
@@ -372,7 +369,7 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: 1,
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   },
   loaderStyle: {marginTop: (WINDOWHEIGHT * 40) / 100},
   mtop: {marginTop: 5},
@@ -477,15 +474,15 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   custImgView: iconSize => ({
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: scaleIconBox(theme.iconSize.px22),
+    width: scaleIconBox(theme.iconSize.px22),
     marginTop: 3,
     marginLeft: 8,
     resizeMode: 'contain',
   }),
   contactImgView: iconSize => ({
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: scaleIconBox(theme.iconSize.px22),
+    width: scaleIconBox(theme.iconSize.px22),
     marginTop: 3,
     marginLeft: 8,
     // paddingHorizontal: 5,

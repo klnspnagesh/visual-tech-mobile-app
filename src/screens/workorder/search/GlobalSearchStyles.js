@@ -1,12 +1,9 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontWeight,
-  FontsValues,
-  FontsFamily,
   paddingValues,
-  increaseFontSize,
 } from '../../../utils/Values';
 
 export const GlobalSearchStyles = StyleSheet.create({
@@ -34,9 +31,9 @@ export const GlobalSearchStyles = StyleSheet.create({
   headerTitle: fontSize => ({
     textAlign: 'center',
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    fontWeight: FontWeight.BOLD,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
+    fontFamily: theme.fontFamily.regular,
   }),
   filterButton: {
     width: 44,
@@ -60,7 +57,7 @@ export const GlobalSearchStyles = StyleSheet.create({
     paddingTop: 12,
   },
   searchInput: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     height: 42,
     lineHeight: 20,
     paddingVertical: 0,
@@ -87,8 +84,8 @@ export const GlobalSearchStyles = StyleSheet.create({
     marginBottom: 8,
   },
   recentTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   recentChipRow: {
@@ -99,8 +96,8 @@ export const GlobalSearchStyles = StyleSheet.create({
     marginTop: 12,
   },
   recentOpenedTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     paddingHorizontal: paddingValues.PADDING_10,
   },
@@ -116,8 +113,8 @@ export const GlobalSearchStyles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   recentChipText: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: FontsValues.SEMISMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xs,
     color: Colors.blue7,
   },
   scrollView: {
@@ -144,15 +141,15 @@ export const GlobalSearchStyles = StyleSheet.create({
     gap: 6,
   },
   sectionLabel: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: theme.fontSize.base,
     textDecorationLine: 'underline',
   },
   sectionCount: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray3,
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
   },
   resultCard: {
     marginHorizontal: 14,
@@ -187,20 +184,20 @@ export const GlobalSearchStyles = StyleSheet.create({
     marginBottom: 2,
   },
   resultTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
+    fontSize: theme.fontSize.sm,
   },
   resultDetail: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray3,
-    fontSize: FontsValues.SMALL,
+    fontSize: theme.fontSize.sm,
     marginTop: 2,
   },
   emptyMsg: {
     textAlign: 'center',
     color: Colors.searchColor,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   },
   highlight: {
     backgroundColor: '#FFE066',

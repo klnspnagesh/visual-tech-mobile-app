@@ -17,12 +17,9 @@ import {
   VC_ROOM_CONNECT,
   VC_ROOM_CONNECTING,
 } from '../../../utils/constants';
-import {increaseIconSize} from '../../../utils/Values';
-import {useFontSize} from '../../../components/FontSizeContext';
 import { communication_test_ids } from '../../../utils/AutomationTestId';
 
 const Videoroom = ({route, navigation}) => {
-  const {iconSize} = useFontSize();
   const {roomName, token} = route.params;
   const [isAudioEnabled, setIsAudioEnabled] = useState(true);
   const [status, setStatus] = useState('disconnected');
@@ -142,7 +139,7 @@ const Videoroom = ({route, navigation}) => {
                 onPress={_onMuteButtonPress}>
                 <Icon
                   name={isAudioEnabled ? VC_MIC : VC_MIC_OFF}
-                  size={increaseIconSize(VC_ICON_SIZE, iconSize)}
+                  size={VC_ICON_SIZE}
                   color={Colors.white}
                 />
               </Pressable>
@@ -155,7 +152,7 @@ const Videoroom = ({route, navigation}) => {
                 onPress={_onEndButtonPress}>
                 <Icon
                   name={VC_CALL}
-                  size={increaseIconSize(VC_ICON_SIZE, iconSize)}
+                  size={VC_ICON_SIZE}
                   color={Colors.white}
                   style={VideoroomStyle.callIconStyle}
                 />
@@ -169,7 +166,7 @@ const Videoroom = ({route, navigation}) => {
                 onPress={_onFlipButtonPress}>
                 <Icon
                   name={VC_CAMERA_REV}
-                  size={increaseIconSize(VC_ICON_SIZE, iconSize)}
+                  size={VC_ICON_SIZE}
                   color={Colors.white}
                 />
               </Pressable>

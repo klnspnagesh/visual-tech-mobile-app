@@ -9,12 +9,8 @@ import {
 } from 'react-native';
 import {useFontSize} from '../../components/FontSizeContext';
 import Colors, { SERIES_COLORS } from '../../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
-} from '../../utils/Values';
+import {theme} from '../../theme';
+
 import ChartFilledIcon from '../../assets/Images/Reports.svg';
 import LineUpIcon from '../../assets/Images/LineUp.svg';
 import ColumnChartIcon from '../../assets/Images/ColumnChart.svg';
@@ -38,7 +34,6 @@ import ChartDateSelector from './chartModals/ChartDateSelector';
 import ChartWoRangeSelector from './chartModals/ChartWoRangeSelector';
 import {charts_test_ids} from '../../utils/AutomationTestId';
 
-
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
   {type: CHART_BAR, SvgIcon: ColumnChartIcon},
@@ -47,7 +42,7 @@ const TOGGLE_ITEMS = [
 
 const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
   const navigation = useNavigation();
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const recordLabel = (!route?.interfacenumber || route?.interfacenumber === '0' || route?.interfacenumber === 0)
     ? (route?.sono ?? 'Record')
     : route?.interfacenumber;
@@ -104,9 +99,6 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
       .catch(err => console.error('Reports fetch error', err))
       .finally(() => setLoading(false));
   }, [equipmentId, fetchTrigger]);
-
-
-
 
   const availableDates = useMemo(
     () =>
@@ -243,7 +235,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
     [activeLabels, hiddenFields],
   );
 
-  const iconSizeValue = useMemo(() => increaseIconSize(24, iconSize), [iconSize]);
+  const iconSizeValue = 24;
 
   const {yMax, yLabels, recordCount, fieldCount} = useMemo(() => {
     const allValues = chartActiveSeries.flatMap(s => s.values);
@@ -278,7 +270,6 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
       setIsViewDisabled(true);
     }
   }, [isViewDisabled, activeLabels]);
-
 
   const handleChartFullscreen = useCallback(() => {
     navigation?.navigate(Strings.CHART_FULLSCREEN, {
@@ -352,7 +343,6 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
               </Pressable>
             </View>
           )}
-
 
           {loading ? (
             <ActivityIndicator color={Colors.blue7} style={styles.loader} />
@@ -455,8 +445,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sectionTitle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
@@ -466,8 +456,8 @@ const styles = StyleSheet.create({
     paddingTop: 6,
   },
   noDataText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray10,
     textAlign: 'center',
     paddingVertical: 20,
@@ -504,8 +494,8 @@ const styles = StyleSheet.create({
   },
   chartTitleText: fontSize => ({
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black2,
     letterSpacing: 0.12,
     

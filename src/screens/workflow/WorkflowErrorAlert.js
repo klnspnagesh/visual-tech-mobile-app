@@ -11,6 +11,7 @@ import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import { ScrollView } from 'react-native';
 import { useWindowDimensions } from 'react-native';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
+import {theme} from '../../theme';
 
 const WorkflowErrorAlert = ({
   visible,
@@ -66,7 +67,7 @@ return (
             accessibilityLabel={workflows_test_ids.workflow_error_alert_cancel}
             style={styles.button} onPress={onClose}>
             <Text style={styles.btnText}>{cancelText}</Text>
-            <CloseRoundIcon width={18} height={18} />
+            <CloseRoundIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
           </Pressable>
         </View>
 
@@ -101,12 +102,12 @@ boxLandscape: {
 
 
   title: {
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     fontWeight: '700',
     marginBottom: 8,
   },
   message: {
-    fontSize: 15,
+    fontSize: theme.fontSize.md,
     marginBottom: 18,
   },
   buttonRow: {
@@ -156,7 +157,7 @@ bulletRow: {
 },
 
 bullet: {
-  fontSize: 16,
+  fontSize: theme.fontSize.base,
   marginRight: 8,
   lineHeight: 22,
 },
@@ -164,7 +165,7 @@ bullet: {
 errorIdText: {
   flex: 1,              // ← KEY
   color: 'red',
-  fontSize: 14,
+  fontSize: theme.fontSize.sm,
   lineHeight: 22,
 },
 

@@ -5,7 +5,7 @@ import moment from "moment";
 import EditIcon from "../../assets/Images/EditPencil.svg";
 import { getStyles } from "./LaborTimeSheetStyles";
 import { useFontSize } from "../../components/FontSizeContext";
-import { FontsValues, increaseFontSize } from "../../utils/Values";
+import {theme} from '../../theme';
 import { labor_test_ids } from "../../utils/AutomationTestId";
 
 /* ── pure utility ── */
@@ -65,7 +65,7 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flaggedStart, flaggedEn
     <View style={styles.timeEntryRow}>
       {/* Status */}
       <View style={{ flex: 1.2, flexDirection: "row", alignItems: "center" }}>
-        <Text style={{ fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize), color: "#333", fontWeight: "700" }}>{displayStatus}</Text>
+        <Text style={{ fontSize: theme.fontSize.px13, color: "#333", fontWeight: "700" }}>{displayStatus}</Text>
       </View>
 
       {/* Start */}
@@ -76,7 +76,7 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flaggedStart, flaggedEn
             accessible={true}
             accessibilityLabel={labor_test_ids.labor_time_entry_start(entryId)}
             onPress={() => onEdit(item, "START")} style={[styles.entryTimeBtn, flaggedStart && styles.entryTimeBtnFlagged]} disabled={!canEditStart}>
-            {canEditStart && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
+            {canEditStart && <EditIcon width={theme.iconSize.px10} height={theme.iconSize.px10} style={{ marginRight: 3 }} />}
             <Text style={styles.entryTime}>{startTime}</Text>
           </Pressable>
         ) : (
@@ -92,7 +92,7 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flaggedStart, flaggedEn
             accessible={true}
             accessibilityLabel={labor_test_ids.labor_time_entry_end(entryId)}
             onPress={() => onEdit(item, "END")} style={[styles.entryTimeBtn, flaggedEnd && styles.entryTimeBtnFlagged]} disabled={!canEditEnd}>
-            {canEditEnd && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
+            {canEditEnd && <EditIcon width={theme.iconSize.px10} height={theme.iconSize.px10} style={{ marginRight: 3 }} />}
             <Text style={styles.entryTime}>{endTime}</Text>
           </Pressable>
         ) : (

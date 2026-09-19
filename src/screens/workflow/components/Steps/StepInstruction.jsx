@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, ScrollView, Image, Pressable } from 'react-native';
 import { useFontSize } from '../../../../components/FontSizeContext';
-import { IconSizes, increaseIconSize } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { scaleIconBox } from '../../../../utils/Values';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import { useNavigation } from '@react-navigation/native';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
@@ -13,7 +14,7 @@ import { PDFCOMVIEW, PICK_MEDIA } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const StepInstruction = ({ item }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const navigation = useNavigation();
   const showInstructions = useWorkflowUIStore(state => state.showInstructions);
 
@@ -100,8 +101,8 @@ const StepInstruction = ({ item }) => {
                 <Image
                   source={source}
                   style={{
-                    height: increaseIconSize(IconSizes.SIZE44, iconSize),
-                    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+                    height: scaleIconBox(theme.iconSize.px44),
+                    width: scaleIconBox(theme.iconSize.px44),
                     margin: 2,
                     borderRadius: 3,
                   }}

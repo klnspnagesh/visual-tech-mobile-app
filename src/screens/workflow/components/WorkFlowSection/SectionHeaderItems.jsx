@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native'
 import React, { useState, useCallback, useEffect} from 'react'
-import { equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { equipmentDeleteProp, FlexProps } from '../../../../utils/Values';
 import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
@@ -29,7 +30,6 @@ import Strings from '../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 
-
 const SectionHeaderItems = ({
     workflowHeaderRouteParams,
     sono,
@@ -47,7 +47,7 @@ const SectionHeaderItems = ({
     const section = useWorkflowDataStore(
         state => (sectionWfId ? state.workflowsById[sectionWfId] : null)
     );
-    const { fontSize,iconSize } = useFontSize();
+    const { fontSize } = useFontSize();
     const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
@@ -90,7 +90,6 @@ const compactEquipmentMeta = [
       : isTablet()
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
-
 
     
     /* <=== EXPANSION SECTION START ===================================>*/
@@ -157,10 +156,7 @@ const compactEquipmentMeta = [
     [sono, assignmentId]
 );
 
-
     /* <-------- EQUIP SECTION END -------------------------->*/
-
-
 
     /* <=== TagModal SECTION START ===================================>*/
     const tagHandler = useCallback((work_order_workflow_id) => {
@@ -169,7 +165,6 @@ const compactEquipmentMeta = [
         setServiceId(sono);
         setWorkorderworkflowId(work_order_workflow_id);
     }, [sono, canCreateWorkflowTag])
-
 
     const handleClearAction = useCallback(() => {
         setServiceId('');
@@ -190,7 +185,6 @@ const compactEquipmentMeta = [
 
         setWorkorderworkflowId('');
     }, [workorderworkflowId, canCreateWorkflowTag]);
-
 
     const handlerLongClick = useCallback((tag) => {
         if (!canDeleteWorkflowTag) return;
@@ -218,13 +212,12 @@ const compactEquipmentMeta = [
             <Text style={styles.tagText(fontSize)}>Add Tag</Text>
             <Icon
               name={Strings.ADDPLUS}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              size={theme.iconSize.sm}
               color={'black'}
             />
           </View>
         </Pressable>
       );
-
 
     /* <-------- TagModal SECTION END -------------------------->*/
 
@@ -364,7 +357,6 @@ const compactEquipmentMeta = [
                 </>
             )}
 
-
             {DeleteTagModalVisible && (<DeleteTagModal
                 handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
                 handleDeleteTagCloseModal={DeleteTagModalVisible}
@@ -391,7 +383,6 @@ const compactEquipmentMeta = [
 }
 
 export default React.memo(SectionHeaderItems)
-
 
 const styles = StyleSheet.create({
     addequipmentimg: { paddingRight: 10 },
@@ -454,8 +445,8 @@ const styles = StyleSheet.create({
         },
         tagText: (fontSize) => ({
         color: 'black',
-        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-        fontFamily: FontsFamily.SOFIAPRO,
+        fontSize: theme.fontSize.sm,
+        fontFamily: theme.fontFamily.regular,
         textAlign: 'center',
         marginLeft: 4,
       }),
@@ -469,13 +460,13 @@ const styles = StyleSheet.create({
       },
       compactEquipmentTitle: fontSize => ({
         color: Colors.black3,
-        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+        fontSize: theme.fontSize.sm,
+        fontFamily: theme.fontFamily.black,
       }),
       compactEquipmentMeta: fontSize => ({
         color: Colors.grey35,
-        fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-        fontFamily: FontsFamily.SOFIAPRO,
+        fontSize: theme.fontSize.xxs,
+        fontFamily: theme.fontFamily.regular,
         marginTop: 1,
       }),
 

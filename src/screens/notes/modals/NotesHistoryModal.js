@@ -7,16 +7,13 @@ import {
   StyleSheet,
   Pressable
 } from 'react-native';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   ImageDimensions,
-  LettersSpacing,
   ModalPositions,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
   paddingValues,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
@@ -124,17 +121,17 @@ const styles = StyleSheet.create({
   },
   contentheadertext: fontSize => ({paddingHorizontal: 5}),
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingTop: paddingValues.PADDING_10,
     paddingHorizontal: 20,
   }),
   headertextnotes: fontSize => ({paddingHorizontal: 20}),
   img: iconSize => ({
-    height: increaseIconSize(ImageDimensions.HEIGHTSALL, iconSize),
-    width: increaseIconSize(ImageDimensions.WIDTHSMALL, iconSize),
+    height: scaleIconBox(ImageDimensions.HEIGHTSALL),
+    width: scaleIconBox(ImageDimensions.WIDTHSMALL),
     marginTop: 12,
     marginRight: 10,
   }),

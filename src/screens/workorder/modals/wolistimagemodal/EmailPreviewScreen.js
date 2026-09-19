@@ -14,7 +14,8 @@ import { Buffer } from 'buffer';
 import { extract } from 'letterparser';
 import MsgReader from '@kenjiuno/msgreader';
 import Colors from '../../../../utils/Colors';
-import { FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { scaleIconBox } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 
 const BACK_ICON = require('../../../../assets/Images/Backimg.png');
@@ -183,31 +184,31 @@ const styles = StyleSheet.create({
     backgroundColor: '#f8f8f8',
   },
   backIcon: iconSize => ({
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: scaleIconBox(theme.iconSize.px25),
+    height: scaleIconBox(theme.iconSize.px25),
   }),
   headerTitle: fontSize => ({
     flex: 1,
     textAlign: 'center',
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px19,
+    fontFamily: theme.fontFamily.bold,
   }),
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  errorText: { color: Colors.red, fontSize: 15, textAlign: 'center' },
+  errorText: { color: Colors.red, fontSize: theme.fontSize.md, textAlign: 'center' },
   metaBlock: {
     padding: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
   },
   subject: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px19,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     marginBottom: 6,
   }),
   metaLine: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     color: Colors.black2,
     marginTop: 2,
   }),
@@ -215,7 +216,7 @@ const styles = StyleSheet.create({
   webview: { flex: 1 },
   plainTextPadding: { padding: 12 },
   bodyText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     color: Colors.black3,
   }),
 });

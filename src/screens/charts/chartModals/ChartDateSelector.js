@@ -10,14 +10,13 @@ import {
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
-import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
+import {theme} from '../../../theme';
 import { scale } from '../../../utils/Responsive';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CancelIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import Colors from '../../../utils/Colors';
 import {charts_test_ids} from '../../../utils/AutomationTestId';
-
 
 const formatDisplay = date => {
   if (!date) return 'MM/DD/YYYY';
@@ -26,7 +25,6 @@ const formatDisplay = date => {
   const yyyy = date.getFullYear();
   return `${mm}/${dd}/${yyyy}`;
 };
-
 
 const ChartDateSelector = ({
   visible,
@@ -42,7 +40,6 @@ const ChartDateSelector = ({
   const [localSpecificDates, setLocalSpecificDates] = useState(specificDates ?? []);
   const [activePicker, setActivePicker] = useState(null); // 'from' | 'to' | 'specific'
   const [dateError, setDateError] = useState(null);
-
 
   const handlePickerConfirm = useCallback(
     date => {
@@ -132,7 +129,7 @@ const ChartDateSelector = ({
               accessible={true}
               accessibilityLabel={charts_test_ids.chart_date_selector_close}
               onPress={handleClose} hitSlop={8}>
-              <CloseIcon width={24} height={24} />
+              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
             </Pressable>
           </View>
 
@@ -151,7 +148,7 @@ const ChartDateSelector = ({
                   <Text style={styles.dateValue(fontSize, !localFrom)}>
                     {formatDisplay(localFrom)}
                   </Text>
-                  <MaterialIcons name="calendar-today" size={16} />
+                  <MaterialIcons name="calendar-today" size={theme.iconSize.xs} />
                 </Pressable>
               </View>
 
@@ -166,7 +163,7 @@ const ChartDateSelector = ({
                   <Text style={styles.dateValue(fontSize, !localTo)}>
                     {formatDisplay(localTo)}
                   </Text>
-                  <MaterialIcons name="calendar-today" size={16} />
+                  <MaterialIcons name="calendar-today" size={theme.iconSize.xs} />
                 </Pressable>
               </View>
             </View>
@@ -197,7 +194,7 @@ const ChartDateSelector = ({
                           accessibilityLabel={charts_test_ids.chart_date_selector_remove_chip(index)}
                           onPress={() => removeSpecificDate(index)}
                           hitSlop={6}>
-                          <CloseIcon width={14} height={14} />
+                          <CloseIcon width={theme.iconSize.px14} height={theme.iconSize.px14} />
                         </Pressable>
                       </View>
                     ))
@@ -210,7 +207,7 @@ const ChartDateSelector = ({
                   style={styles.calendarBtn}
                   onPress={() => setActivePicker('specific')}
                   hitSlop={6}>
-                  <MaterialIcons name="calendar-today" size={16} />
+                  <MaterialIcons name="calendar-today" size={theme.iconSize.xs} />
                 </Pressable>
               </View>
             </View>
@@ -224,7 +221,7 @@ const ChartDateSelector = ({
               accessibilityLabel={charts_test_ids.chart_date_selector_reset}
               style={styles.resetBtn} onPress={handleReset}>
               <Text style={styles.resetText(fontSize)}>Reset</Text>
-              <MaterialIcons name="refresh" size={16} color={Colors.blue7} />
+              <MaterialIcons name="refresh" size={theme.iconSize.xs} color={Colors.blue7} />
             </Pressable>
 
             <View style={styles.footerRight}>
@@ -234,7 +231,7 @@ const ChartDateSelector = ({
                 accessibilityLabel={charts_test_ids.chart_date_selector_cancel}
                 style={styles.cancelBtn} onPress={handleClose}>
                 <Text style={styles.cancelText(fontSize)}>Cancel</Text>
-                <CancelIcon width={20} height={20} />
+                <CancelIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
               <Pressable
                 testID={charts_test_ids.chart_date_selector_save}
@@ -242,7 +239,7 @@ const ChartDateSelector = ({
                 accessibilityLabel={charts_test_ids.chart_date_selector_save}
                 style={styles.saveBtn} onPress={handleSave}>
                 <Text style={styles.saveText(fontSize)}>Save</Text>
-                <SaveIcon width={20} height={20} />
+                <SaveIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
             </View>
           </View>
@@ -297,8 +294,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: fontSize => ({
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.lg,
     color: Colors.black,
   }),
   body: {
@@ -315,8 +312,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   fieldLabel: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray10,
     marginBottom: 4,
   }),
@@ -331,13 +328,13 @@ const styles = StyleSheet.create({
   },
   dateValue: (fontSize, isPlaceholder) => ({
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: isPlaceholder ? Colors.gray10 : Colors.black,
   }),
   errorText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.red,
     marginBottom: 8,
   }),
@@ -361,8 +358,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   placeholderText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray10,
   }),
   dateChip: {
@@ -376,8 +373,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   dateChipText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
   }),
   calendarBtn: {
@@ -399,8 +396,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   resetText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.blue7,
   }),
   footerRight: {
@@ -419,8 +416,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
   },
   cancelText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.black2,
   }),
@@ -436,8 +433,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
   },
   saveText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.black2,
   }),

@@ -6,7 +6,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import Geolocation from 'react-native-geolocation-service';
 import { getMapsFromLatitudeLongitude, getMapsFromAddress } from './MapUtil';
 import { scale } from '../../utils/Responsive';
-import { FontsFamily, FontsValues } from '../../utils/Values';
+import {theme} from '../../theme';
 import { molecules_common_test_ids } from '../../utils/AutomationTestId';
 import DirectionsIcon from '../../assets/Images/MapsGoIcon.svg';
 
@@ -330,7 +330,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
               : (
                 <View style={styles.searchBtnContent}>
                   <Text style={styles.searchBtnTxt}>Go</Text>
-                  <DirectionsIcon width={24} height={24} fill="#fff" />
+                  <DirectionsIcon width={theme.iconSize.base} height={theme.iconSize.base} fill="#fff" />
                 </View>
               )
               }
@@ -366,7 +366,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
           disabled={locating}>
           {locating
             ? <ActivityIndicator color="#007AFF" size="small" />
-            : <Icon name="my-location" size={22} color="#007AFF" />}
+            : <Icon name="my-location" size={theme.iconSize.px22} color="#007AFF" />}
         </Pressable>
 
         <View style={styles.saveContainer}>
@@ -381,7 +381,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
               ? <ActivityIndicator color="#fff" size="small" />
               : <View style={styles.saveRow}>
                   <Text style={styles.saveTxt}>Save</Text>
-                  <Icon name="save" size={22} style={styles.saveIcon} color="#fff" />
+                  <Icon name="save" size={theme.iconSize.px22} style={styles.saveIcon} color="#fff" />
                 </View>}
           </Pressable>
         </View>
@@ -401,25 +401,25 @@ const styles = StyleSheet.create({
     overflow: 'hidden', shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5,
   },
-  searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#000' },
+  searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: theme.fontSize.sm, color: '#000' },
   searchBtn: {
     backgroundColor: '#007AFF', paddingHorizontal: 16,
     justifyContent: 'center', alignItems: 'center', minWidth: 48,
   },
-  searchBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  searchBtnTxt: { color: '#fff', fontWeight: '700', fontSize: theme.fontSize.sm },
   searchBtnContent: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   closeBtn: {
     position: 'absolute', top: 8, right: 16,
     backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20,
   },
-  closeTxt: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  closeTxt: { color: '#fff', fontSize: theme.fontSize.sm, fontWeight: '600' },
   saveContainer: { position: 'absolute', bottom: 36, right: 16, alignItems: 'center' },
   saveBtn: {
     backgroundColor: '#007AFF', paddingVertical: scale(6),
     borderRadius: 28, minWidth: scale(100), alignItems: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 5,
   },
-  saveTxt: { color: '#fff', fontSize: FontsValues.LARGEMEDIUM, fontFamily: FontsFamily.SOFIAPROMEDIUM, letterSpacing: 0.5, textAlignVertical: 'center', includeFontPadding: false },
+  saveTxt: { color: '#fff', fontSize: theme.fontSize.px19, fontFamily: theme.fontFamily.medium, letterSpacing: 0.5, textAlignVertical: 'center', includeFontPadding: false },
   mapTypeContainer: {
     position: 'absolute', top: 8, left: 16, flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 8, overflow: 'hidden',
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
   },
   mapTypeBtn: { paddingHorizontal: 12, paddingVertical: 8 },
   mapTypeBtnActive: { backgroundColor: '#007AFF' },
-  mapTypeTxt: { fontSize: FontsValues.SMALLSEMI, fontFamily: FontsFamily.SOFIAPROMEDIUM, color: '#333', letterSpacing: 0.5 },
+  mapTypeTxt: { fontSize: theme.fontSize.md, fontFamily: theme.fontFamily.medium, color: '#333', letterSpacing: 0.5 },
   mapTypeTxtActive: { color: '#fff' },
   blueDotOuter: {
     width: 24, height: 24, borderRadius: 12,

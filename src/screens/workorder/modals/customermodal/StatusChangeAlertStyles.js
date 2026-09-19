@@ -1,15 +1,12 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
-  FontsValues,
-  FontsFamily,
-  LettersSpacing,
   CustModal,
   paddingValues,
   JustifyContentProps,
   FlexProps,
-  IconSizes,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../../utils/Values';
 
 export const StatusChangeAlertStyles = StyleSheet.create({
@@ -62,32 +59,32 @@ export const StatusChangeAlertStyles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   custdescTxtStyle: {
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     bottom: 10,
     marginBottom: 10,
   },
   ImageGallerytxt: {
     paddingHorizontal: 5,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     marginTop: 10,
     marginLeft: 5,
   },
   closeIcon: {
-    height: IconSizes.ICONFIGMA,
-    width: IconSizes.ICONFIGMA,
+    height: theme.iconSize.base,
+    width: theme.iconSize.base,
     marginTop: 8,
     position: 'absolute',
     right: -40,
   },
   closestepsIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
-    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    height: scaleIconBox(theme.iconSize.base),
+    width: scaleIconBox(theme.iconSize.base),
     position: 'absolute',
     right: -40,
   }),
@@ -118,12 +115,12 @@ export const StatusChangeAlertStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   calltxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   chatViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -135,12 +132,12 @@ export const StatusChangeAlertStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   chatTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   locationViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -153,11 +150,11 @@ export const StatusChangeAlertStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   locationTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
 });

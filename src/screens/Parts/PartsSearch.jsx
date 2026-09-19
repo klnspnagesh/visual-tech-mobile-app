@@ -8,6 +8,7 @@ import {
 import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import { SearchDimensions } from '../../utils/Values';
 import { scale } from '../../utils/Responsive';
 
@@ -33,7 +34,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
           viewMode === 'list' && styles.toggleBtnActive,
         ]}
       >
-        <ListIcon width={24} height={24} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
+        <ListIcon width={theme.iconSize.base} height={theme.iconSize.base} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
       </Pressable>
 
       <Pressable
@@ -46,7 +47,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
           viewMode === 'grid' && styles.toggleBtnActive,
         ]}
       >
-        <GridIcon width={24} height={24} fill={viewMode === 'grid' ? '#1A1A1A' : '#757575'} />
+        <GridIcon width={theme.iconSize.base} height={theme.iconSize.base} fill={viewMode === 'grid' ? '#1A1A1A' : '#757575'} />
       </Pressable>
     </View>
   );
@@ -85,7 +86,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
           accessibilityLabel={parts_test_ids.parts_filter_button}
           style={styles.iconBtn}
           onPress={onFilterPress}>
-          <FilterIcon width={24} height={24} />
+          <FilterIcon width={theme.iconSize.base} height={theme.iconSize.base} />
         </Pressable>
       )}
     </View>
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   inputStyle: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     height: 42,
     marginTop: scale(2),
   },

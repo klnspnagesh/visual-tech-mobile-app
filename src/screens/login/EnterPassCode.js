@@ -17,10 +17,9 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
+import {theme} from '../../theme';
 import {
-  FontsValues,
   getPersistentDeviceId,
-  increaseFontSize,
   JustifyContentProps,
 } from '../../utils/Values';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
@@ -106,7 +105,6 @@ const EnterPassCode = ({ navigation }) => {
       backHandler.remove();
     };
   }, []);
-
 
  
 
@@ -266,12 +264,10 @@ const EnterPassCode = ({ navigation }) => {
   }
 };
 
-
   const handleDelete = () => {
     setValue(prev => (prev.length ? prev.slice(0, -1) : prev));
     setSubterrTxt('');
   };
-
 
   const loginViaPasscode = () => {
     setLoginDetails({enabled_training: false,});
@@ -385,7 +381,6 @@ const EnterPassCode = ({ navigation }) => {
 
 export default EnterPassCode;
 
-
  
 const styles = StyleSheet.create({
    container: {
@@ -415,7 +410,7 @@ const styles = StyleSheet.create({
     width: '80%',
   },
   renderCellComponent:{
-    fontSize: 35, textAlign: 'center',
+    fontSize: theme.fontSize.px35, textAlign: 'center',
     marginHorizontal: 10,
   },
   bottomPortrait: {
@@ -425,18 +420,18 @@ const styles = StyleSheet.create({
 
   PinCodeTextTitle: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
+    fontSize: theme.fontSize.px25,
     fontWeight: '500',
   }),
   PinCodeTextSubTitle: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     fontWeight: '300',
     marginTop: 5,
   }),
   PinCodeTextLogoutTitle: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     fontWeight: '500',
     marginTop: 5,
   }),
@@ -469,7 +464,7 @@ const styles = StyleSheet.create({
   clockOutToastText: {
     flex: 1,
     color: Colors.white,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     fontWeight: '500',
   },
   clockOutToastClose: {
@@ -477,7 +472,7 @@ const styles = StyleSheet.create({
   },
   clockOutToastCloseText: {
     color: Colors.white,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '600',
   },
 });

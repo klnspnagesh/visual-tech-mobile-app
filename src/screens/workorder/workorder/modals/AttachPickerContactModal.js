@@ -7,14 +7,13 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import {PickerTypes, WINDOWWIDTH} from '../../../../utils/constants';
 import Loader from '../../../../utils/Loader';
+import {theme} from '../../../../theme';
 import {
   FlexProps,
   alignProps,
   JustifyContentProps,
   ModalPositions,
-  IconSizes,
   IconNames,
-  increaseIconSize,
 } from '../../../../utils/Values';
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
@@ -29,7 +28,7 @@ const AttachPickerContactModal = ({
   handleimg,
   handleNextPageNavigation,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [selectedDocument] = React.useState({});
   const [loading, setLoading] = React.useState(false);
 
@@ -88,7 +87,6 @@ const openDocumentPicker = async type => {
       handleAttachPickerModal();
     }
   };
-
 
   const PostAttachmentMedia = async (item) => {
     try {
@@ -164,7 +162,7 @@ const openDocumentPicker = async type => {
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.CAMERA}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          size={theme.iconSize.px25}
                           style={{color: Colors.white}}
                         />
                       </View>
@@ -183,7 +181,7 @@ const openDocumentPicker = async type => {
                       <View style={styles.viewStyles}>
                         <Icon
                           name={IconNames.DOCUMENT}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          size={theme.iconSize.px25}
                           style={{color: Colors.white}}
                         />
                       </View>

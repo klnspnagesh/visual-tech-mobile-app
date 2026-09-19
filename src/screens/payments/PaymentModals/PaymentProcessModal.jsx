@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import DynamicButton from '../../../components/DynamicButton';
 import CreditCardIcon from '../../../assets/Images/Creditcard.svg';
 import { PAYMENT_PROCESS_SCREEN, getRoundedDate } from '../../../utils/constants';
@@ -128,7 +128,7 @@ const PaymentProcessModal = ({
                 accessible={true}
                 accessibilityLabel={payments_test_ids.payment_process_modal_close}
               >
-                <Icon name="close" size={24} color={Colors.black3} />
+                <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
               </Pressable>
             </View>
 
@@ -192,8 +192,8 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   title: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMILARGE ?? 18,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.xl ?? 18,
     color: Colors.black3,
   },
   scrollView: {

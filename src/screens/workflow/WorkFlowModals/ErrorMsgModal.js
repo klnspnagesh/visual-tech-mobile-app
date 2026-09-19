@@ -8,15 +8,12 @@ import {
   ScrollView,
 } from 'react-native';
 import {ErrorMsgModalStyles} from './ErrorMsgModalStyles';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
   JustifyContentProps,
   ModalPositions,
   alignProps,
-  increaseIconSize,
-  increaseFontSize,
-  FontsValues,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
@@ -28,8 +25,8 @@ import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const ErrorMsgModal = ({...props}) => {
   let list = props?.message;
-  const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const {fontSize} = useFontSize();
+  const iconSizeValue = 24;
 
   const orientation = HandleModeChange();
   return (
@@ -156,8 +153,8 @@ const styles = StyleSheet.create({
   errMsg: fontSize => ({
     paddingHorizontal: 5,
     color: '#260105',
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
     marginLeft: 5,
   })
 });
