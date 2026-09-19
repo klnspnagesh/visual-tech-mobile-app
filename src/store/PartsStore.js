@@ -47,7 +47,7 @@ const usePartsStore = create((set) => ({
   }),
 
   handleBulkDataCartCounter: (payload) => set((state) => {
-    if (payload?.type === 'RESET_CART') return { cartCounter: {} };
+    if (payload?.type === 'RESET_CART') return { cartCounter: {}, partSerialChecksApiData: {} };
     if (payload?.type === 'BULK_DATA') {
       return { cartCounter: { ...state.cartCounter, ...payload.data } };
     }
