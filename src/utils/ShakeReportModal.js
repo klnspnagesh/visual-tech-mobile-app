@@ -8,7 +8,7 @@ import {
   Switch,
   TouchableWithoutFeedback,
 } from "react-native";
-import { FontsFamily } from "./Values";
+import {theme} from '../theme';
 import Colors from "./Colors";
 import QuestionIcon from '../assets/Images/Question.svg';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
@@ -45,8 +45,8 @@ const handleReportBugPress = () => {
                   onPress={onClose}>
               <View style={{ paddingHorizontal: 5 }}>
                   <CloseIcon
-                    width={20}
-                    height={20}
+                    width={theme.iconSize.sm}
+                    height={theme.iconSize.sm}
                     style={{ color: Colors.black }}
                   />
                 </View>
@@ -67,8 +67,8 @@ const handleReportBugPress = () => {
                 <Text style={styles.buttonText}>Report a problem</Text>
                 <View style={{ paddingHorizontal: 5 }}>
                   <QuestionIcon
-                    width={20}
-                    height={20}
+                    width={theme.iconSize.sm}
+                    height={theme.iconSize.sm}
                     style={{ color: Colors.black }}
                   />
                 </View>
@@ -103,13 +103,13 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   title: {
-    fontSize: 18,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily:theme.fontFamily.medium,
     marginBottom: 10,
   },
   desc: {
-    fontSize: 14,
-    fontFamily:FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily:theme.fontFamily.regular,
     color: "#444",
     marginBottom: 20,
   },
@@ -126,7 +126,7 @@ borderColor:Colors.gray4,
   },
   buttonText: {
     // color: "#fff",
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     textAlign:'center'
   },
   switchRow: {
@@ -136,8 +136,8 @@ borderColor:Colors.gray4,
     marginBottom: 20,
   },
   switchText: {
-    fontSize: 16,
-        fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+        fontFamily:theme.fontFamily.medium,
   },
   closeBtn: {
     backgroundColor: "#333",

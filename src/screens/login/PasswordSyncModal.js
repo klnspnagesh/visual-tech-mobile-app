@@ -8,7 +8,7 @@ import {
   TouchableWithoutFeedback,
   ActivityIndicator,
 } from 'react-native';
-import { FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import { appLoginMode } from '../../utils/constants';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
@@ -125,17 +125,17 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   title: {
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     marginBottom: 8,
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: theme.fontFamily.black,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
      color: Colors.black2,
     marginBottom: 20,
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   },
   optionRow: {
     flexDirection: 'row',
@@ -162,9 +162,9 @@ const styles = StyleSheet.create({
     borderColor: '#000',
   },
   optionText: {
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     color: Colors.black2,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   },
   button: {
     backgroundColor: Colors.blue7,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '600',
   },
 });

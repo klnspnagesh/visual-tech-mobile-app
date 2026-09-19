@@ -1,4 +1,5 @@
 import {Pressable, Text, View} from 'react-native';
+import {theme} from '../../../../theme';
 import React from 'react';
 import {EquipmentFilterStyles} from './EquipmentFilterStyles';
 import {EquipmentFilters_values} from '../../../../utils/constants';
@@ -43,7 +44,7 @@ const EquipmentFilters = ({
           <Text style={EquipmentFilterStyles.txtStyle(fontSize)}>
             {EquipmentFilters_values.Equipment_Id}
           </Text>
-          <SortIcon width={24} height={24} />
+          <SortIcon width={theme.iconSize.base} height={theme.iconSize.base} />
         </View>
       </Pressable>
  
@@ -58,7 +59,7 @@ const EquipmentFilters = ({
           <Text style={EquipmentFilterStyles.txtStyle(fontSize)}>
             {EquipmentFilters_values.Equipment_Type}
           </Text>
-           <SortIcon width={24} height={24} />
+           <SortIcon width={theme.iconSize.base} height={theme.iconSize.base} />
         </View>
       </Pressable>
  
@@ -73,7 +74,7 @@ const EquipmentFilters = ({
           <Text style={EquipmentFilterStyles.txtStyle(fontSize)}>
             {EquipmentFilters_values.Modal}
           </Text>
-           <SortIcon width={24} height={24} />
+           <SortIcon width={theme.iconSize.base} height={theme.iconSize.base} />
         </View>
       </Pressable>
     </View>

@@ -9,12 +9,11 @@ import {
   Pressable,
 } from 'react-native';
 
+import {theme} from '../../theme';
 import {
   alignProps,
   FlexProps,
-  FontsFamily,
   JustifyContentProps,
-  LettersSpacing,
 } from '../../utils/Values';
 
 import Colors from '../../utils/Colors';
@@ -61,8 +60,8 @@ const PartsDetails = ({ navigation, route }) => {
           ]}
         >
           <ArrowIcon
-            width={28}
-            height={28}
+            width={theme.iconSize.lg}
+            height={theme.iconSize.lg}
           />
         </Pressable>
         <View style={{ width: '90%', justifyContent: 'center', alignItems: 'center' }}>
@@ -172,7 +171,7 @@ const styles = StyleSheet.create({
   },
  
   sectionTitle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
 fieldRow: {
@@ -183,14 +182,14 @@ fieldRow: {
 },
   label: {
     width: 160,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
     letterSpacing: 0.5,
   },
  
   value: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
   },
  
@@ -213,7 +212,7 @@ fieldRow: {
   },
  
   footerText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
  
@@ -230,10 +229,10 @@ fieldRow: {
       borderBottomColor: Colors.blue7,
     },
     headerTitle: {
-      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+      fontFamily: theme.fontFamily.medium,
       color: Colors.black,
       letterSpacing: 0.5,
-      fontSize:17
+      fontSize:theme.fontSize.px17
     },
  
   cancelButton: {
@@ -250,9 +249,9 @@ fieldRow: {
   },
  
   buttonText2: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   },
   padding8: {
     padding: 5,

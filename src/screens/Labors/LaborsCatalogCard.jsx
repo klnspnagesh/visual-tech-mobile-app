@@ -9,7 +9,8 @@ import {
 import Colors from '../../utils/Colors';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { LABORDETAILS } from '../../utils/constants';
-import { alignProps, FlexProps, FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, FlexProps } from '../../utils/Values';
 import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const { width } = Dimensions.get('window');
@@ -50,11 +51,9 @@ const LaborsCatalogCard = ({ product, navigation, cardId = 0 }) => {
             New Subscription
           </Text>
 
-
           <Text style={[styles.subtitle, { fontSize: fontSize - 2 }]}>
             Set up
           </Text>
-
 
           <Text style={[styles.subtitle]}>
             Active
@@ -66,7 +65,6 @@ const LaborsCatalogCard = ({ product, navigation, cardId = 0 }) => {
           <Text style={[styles.price, { fontSize: titleSize }]}>
             US$ {item.price.toFixed(2)}
           </Text>
-
 
           <Text style={[styles.warehouse, { fontSize: fontSize - 2 }]}>
             Total hrs : n/a
@@ -93,7 +91,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   },
   subtitle: {
@@ -101,13 +99,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   price: {
-  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     marginTop: 8,
   },
   stock: {
     color: '#00C853',
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     marginTop: 4,
   },
   warehouse: {

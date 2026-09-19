@@ -2,16 +2,15 @@ import React, { useCallback } from 'react';
 import { View, InteractionManager, Pressable, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
-import { IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { IconNames } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
-import { useFontSize } from '../../../../components/FontSizeContext';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 
 const CheckMarakIconComponent = ({item, sono, assignmentId, handleCheckbox}) => {
     const isComplete = item?.step_complete === 1;
     // const [check, setCheck] = useState(isComplete)
-     const {  iconSize } = useFontSize()
   const checkBoxHandler = useCallback(async () => {
     await gateStepAction({
       specificStep: item,
@@ -36,7 +35,7 @@ const CheckMarakIconComponent = ({item, sono, assignmentId, handleCheckbox}) => 
           activeOpacity={0.8}>
           <Icon
             name={isComplete ? IconNames.CHECKMARK : IconNames.STOP}
-            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+            size={theme.iconSize.sm}
             style={WorkFlowStyles.checkMark}
             color={isComplete ? undefined : Colors.white}
           />

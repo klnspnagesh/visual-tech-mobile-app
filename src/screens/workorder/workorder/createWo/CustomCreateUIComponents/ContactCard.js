@@ -11,7 +11,8 @@ import {
 import { Avatar } from 'react-native-paper';
 import PhoneIcon from '../../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../../assets/Images/chat.svg';
-import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../../../utils/Values';
+import {theme} from '../../../../../theme';
+import { alignProps, FlexProps, JustifyContentProps } from '../../../../../utils/Values';
 import Colors from '../../../../../utils/Colors';
 import { BOTTOM_TAB_NAVIGATION } from '../../../../../utils/constants';
 import Strings from '../../../../../utils/Strings';
@@ -35,15 +36,14 @@ const ContactCard = ({
   disabled,
 }) => {
 
-  const { fontSize, iconSize } = useFontSize();  
+  const { fontSize } = useFontSize();  
 const {subscribedPackages} = UseAppContext()
 
   const processedPicture = item?.picture
     ? getImageUri(item?.picture)
     : null;
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const avatarSize = size.avatar;
-
 
   const handleEdit = () => {
     if (!disabled && onPressEdit) onPressEdit();
@@ -87,13 +87,10 @@ const handlePhoneIcon = async () => {
     // Linking.openURL(`tel:${fullNumber}`);
     Linking.openURL(`tel:+${callingCode}${cleaned}`);
 
-
   } catch (error) {
     Linking.openURL(`tel:${item?.telephone}`);
   }
 };
-
-
 
   // const handleChatIcon = () => {
   //   navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -102,7 +99,6 @@ const handlePhoneIcon = async () => {
 
     
   // };
-
 
     const handleChatIcon = () => {
           // navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -144,8 +140,6 @@ const handlePhoneIcon = async () => {
   //     return `${firstName} ${lastName}`
   //   }
   // }
-
-
 
   const nameHandler = (item) => {
   const name = item?.name?.trim();
@@ -307,8 +301,8 @@ const styles = StyleSheet.create({
     gap:scale(6)
   },
   MainData: (fontSize) => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.bold,
     justifyContent: 'center',
     alignItems: 'center',
     // padding: scale(4)
@@ -349,8 +343,8 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontSize: FontsValues.SMALLSEMI,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.medium,
     // minWidth: scale(90), // 🔥 keeps alignment same
   },
 
@@ -358,7 +352,7 @@ const styles = StyleSheet.create({
     flex: 1,
      marginLeft: scale(2),
     marginTop: 1,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
   },
 })

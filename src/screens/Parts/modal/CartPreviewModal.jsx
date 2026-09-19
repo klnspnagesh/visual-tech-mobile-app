@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useRoute } from '@react-navigation/native';
-import { FontsFamily, SearchDimensions } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import { completedStatus, partsCostMethod } from '../../../utils/constants';
 import usePartsStore from '../../../store/PartsStore';
@@ -253,7 +254,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
                   onPress={handleClearAll}
                   hitSlop={8}
                   style={styles.headerIcon}>
-                  <Icon name="trash-outline" size={22} color={Colors.black || '#000'} />
+                  <Icon name="trash-outline" size={theme.iconSize.px22} color={Colors.black || '#000'} />
                 </Pressable>
               )}
               <Pressable
@@ -263,7 +264,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
                 onPress={onClose}
                 hitSlop={8}
                 style={styles.headerIcon}>
-                <Icon name="close" size={24} color={Colors.black || '#000'} />
+                <Icon name="close" size={theme.iconSize.base} color={Colors.black || '#000'} />
               </Pressable>
             </View>
           </View>
@@ -287,7 +288,6 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           isIconVisible={true}
         />
       </View>
-
 
           {/* List */}
           <FlatList
@@ -320,8 +320,8 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
                 <>
                   <Text style={styles.saveText}>Save Cart</Text>
                       <SaveIcon
-                        width={22}
-                        height={22}
+                        width={theme.iconSize.px22}
+                        height={theme.iconSize.px22}
                         style={{ marginLeft: scale(6) }}
                       />
 
@@ -381,8 +381,8 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: 18,
-    fontFamily: FontsFamily?.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     fontWeight: '600',
   },
@@ -413,9 +413,9 @@ const styles = StyleSheet.create({
 
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
-    fontFamily: FontsFamily?.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     padding: 0,
   },
 
@@ -468,21 +468,21 @@ const styles = StyleSheet.create({
 
   partName: {
     flex: 1,
-    fontSize: 14,
-    fontFamily: FontsFamily?.SOFIAPROBOLD,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.bold,
     marginRight: scale(6),
   },
 
   stockBadge: {
-    fontSize: 11,
+    fontSize: theme.fontSize.px11,
     color: '#2e7d32',
-    fontFamily: FontsFamily?.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
   },
 
   infoText: {
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     color: Colors.black,
-    fontFamily: FontsFamily?.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     marginTop: scale(1),
   },
 
@@ -494,8 +494,8 @@ const styles = StyleSheet.create({
   },
 
   priceText: {
-    fontSize: 14,
-    fontFamily: FontsFamily?.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
 
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
 
   emptyText: {
     color: Colors.gray || '#888',
-    fontFamily: FontsFamily?.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
   },
 
   saveButton: {
@@ -531,12 +531,12 @@ const styles = StyleSheet.create({
 
   saveText: {
     color: Colors.black,
-    fontSize: 15,
-    fontFamily: FontsFamily?.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.medium,
   },
     containerStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     height: 42,
     marginTop: 2,
   },

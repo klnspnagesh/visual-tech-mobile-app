@@ -1,19 +1,16 @@
 import React, { useCallback } from "react";
 import { View, StyleSheet, Pressable } from "react-native";
 import { ContentTypes } from "../../../../utils/constants";
-import { increaseIconSize } from "../../../../utils/Values";
 import GalleryIcon from '../../../../assets/Images/ImageGallery.svg';
 import GalleryAddIcon from '../../../../assets/Images/GalleryAdd.svg';
 import ReqGalleryAddIcon from '../../../../assets/Images/ReqGallery.svg';
 import Colors from "../../../../utils/Colors";
-import { useFontSize } from "../../../../components/FontSizeContext";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
 import { workflows_test_ids } from "../../../../utils/AutomationTestId";
 import { getRolePermission } from "../../../../utils/rolePermissions";
 
 const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPicker }) => {
-    const { iconSize } = useFontSize();
     const canViewWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.view');
     const canCreateWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.create');
 
@@ -34,7 +31,7 @@ const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPick
             : image_required;
 
     const Icon = hasAttachments ? GalleryIcon : isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
-    const iconSizeValue = increaseIconSize(24, iconSize);
+    const iconSizeValue = 24;
 
     const handleAttachments = useCallback(async () => {
         if (hasAttachments ? !canViewWorkflowAttachments : !canCreateWorkflowAttachments) return;

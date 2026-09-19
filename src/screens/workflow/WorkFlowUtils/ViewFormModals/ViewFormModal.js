@@ -30,7 +30,7 @@ import Strings from '../../../../utils/Strings';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
 import {Dimensions} from 'react-native';
-import {FontsFamily} from '../../../../utils/Values';
+import {theme} from '../../../../theme';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale } from '../../../../utils/Responsive';
 import { gateStepAction } from '../../components/utils/CompletionUtils/wfCompleteEvaluation';
@@ -194,7 +194,6 @@ const getCachedSplitFields = async () => {
   });
 };
 
-
   const handleViewForm = useCallback(async () => {
     await gateStepAction({
       specificStep: formItem[0]?.step,
@@ -227,7 +226,6 @@ const getCachedSplitFields = async () => {
   }, [orientation, visible]);
  
 
-
 //  const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
 //   const iconRef = useRef(null);
 
@@ -253,13 +251,9 @@ const getCachedSplitFields = async () => {
     });
   };
 
-
-
   if (!formItem.length) return null;
 
   const viewFormId = formItem[0]?.id ?? formItem[0]?.step?.workorder_step_id;
-
-
 
   return (
     <View style={styles.addquipment}>
@@ -276,9 +270,9 @@ const getCachedSplitFields = async () => {
         {loading ? (
           <ActivityIndicator size={iconSize} color={Colors.blue7} />
         ) : !viewFormRequired ? (
-          <ViewFormIcon width={27} height={27} />
+          <ViewFormIcon width={theme.iconSize.px27} height={theme.iconSize.px27} />
         ) : (
-          <ViewFormIconRed width={27} height={27} />
+          <ViewFormIconRed width={theme.iconSize.px27} height={theme.iconSize.px27} />
         )}
       </Pressable>
  
@@ -382,8 +376,7 @@ modalOverlay: {
   backgroundColor: Colors.modalbgColor
 },
   menuItem: { paddingVertical: 5, paddingHorizontal: 12 },
-  menuTitle: { fontSize: 15, color: '#333' },
-
+  menuTitle: { fontSize: theme.fontSize.md, color: '#333' },
 
   dropdownContainer: {
     backgroundColor: "white",
@@ -403,8 +396,8 @@ modalOverlay: {
   },
  
   menuTitle: {
-    fontSize: 15,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.regular,
     color: '#333',
   },
  

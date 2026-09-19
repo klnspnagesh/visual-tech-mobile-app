@@ -11,12 +11,9 @@ import {
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
+import {theme} from '../../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
   ModalPositions,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
@@ -86,7 +83,7 @@ const CustomerModal = ({
       : arr[0].substring(0, 2);
   };
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
 
   const phoneLink = async telephone => {
     try {
@@ -254,8 +251,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
   },
   noteText: {
-    fontSize: 14,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
   },
   actionsRow: {
@@ -284,9 +281,9 @@ const styles = StyleSheet.create({
   },
   textStyle: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
   avatar: {
     backgroundColor: Colors.tochableColor,

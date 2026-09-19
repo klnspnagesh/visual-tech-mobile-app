@@ -13,7 +13,8 @@ import {
   AppState,
 } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
-import { IconSizes, increaseIconSize } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { scaleIconBox } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -39,6 +40,7 @@ import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import AttachmentDownloadBadge from '../../../components/molecules/AttachmentDownloadBadge';
+import { scale } from '../../../utils/Responsive';
 
 const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -350,7 +352,6 @@ const getIndexFromMaster = (attachment) => {
   );
 };
 
-
 const showPdfFun = async (attachObj, realIndex) => {
   try {
     let idx = realIndex ?? getIndexFromMaster(attachObj);
@@ -470,7 +471,6 @@ const showPdfFun = async (attachObj, realIndex) => {
   }
 };
 
-
  const handleImageIndex = activeIndex => {
   const nextValidIndex = galleryAttachments.findIndex((item, index) =>
     index >= activeIndex &&
@@ -480,8 +480,6 @@ const showPdfFun = async (attachObj, realIndex) => {
   );
   
 };
-
-
 
   const HandleAttachmentDeleteModal = (item,value) => {
     setisItLongPress(value)
@@ -583,14 +581,14 @@ const totalAvailableWidth = round(
 );
 
 const baseIconWidth = round(
-  increaseIconSize(IconSizes.SIZE48, iconSize)
+  theme.iconSize.huge
 );
 
 // excelandText (the actual <Image>) renders at SIZE44 while the surrounding
 // Pressable is sized to SIZE48 — the shadow must hug the image's own bounds,
 // not the larger touch-target box, or it reads as oversized/offset.
 const imageIconWidth = round(
-  increaseIconSize(IconSizes.SIZE44, iconSize)
+  theme.iconSize.px44
 );
 
 const totalAttachments = wolistImages?.data?.length || 0;
@@ -634,7 +632,6 @@ const remainingAttachments = wolistImages?.data?.slice(firstRowCount);
 const numRows = Math.ceil(
   (remainingAttachments?.length || 0) / imagesPerRow
 );
-
 
   const renderAttachment = (it, index, globalIndex, rowItems) => {
     if (!it) return null;
@@ -741,7 +738,7 @@ const numRows = Math.ceil(
                   marginLeft: dynamicGap,  // same gap as between images
                 },
               ]}>
-              <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
+              <Icon name={Strings.UPARROW} size={theme.iconSize.sm} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
             </Pressable>
           )}
         </View>
@@ -757,7 +754,7 @@ const numRows = Math.ceil(
           accessibilityLabel={work_order_test_ids.wo_attachment_collapse_full_row(assignId)}
           onPress={() => setShowAll(false)}
           style={[Workorderstyles.newView, { width: baseIconWidth, height: baseIconWidth }]}>
-          <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
+          <Icon name={Strings.UPARROW} size={theme.iconSize.sm} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
         </Pressable>
       </View>
     )}
@@ -797,9 +794,10 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE44, iconSize),
-    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    height: scaleIconBox(theme.iconSize.px44),
+    width: scaleIconBox(theme.iconSize.px44),
     borderRadius: 2,
+    padding:2
   }),
   // White/near-white images are invisible against the card's white background
   // without a shadow — it must sit on the wrapper (not the Image) since the
@@ -814,11 +812,11 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   pdfwordIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+    height: scaleIconBox(theme.iconSize.huge),
+    width: scaleIconBox(theme.iconSize.huge),
   }),
   ellipsisText: {
-    fontSize: 20,
+    fontSize: theme.fontSize.xl,
     fontWeight: 'bold',
     marginTop: 5,
     color: 'black',

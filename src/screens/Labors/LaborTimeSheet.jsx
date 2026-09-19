@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import {theme} from '../../theme';
 import { View, Text, Pressable } from "react-native";
 import Animated, { SlideInRight } from "react-native-reanimated";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
@@ -732,7 +733,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           onPress={handleBackPress}
           style={styles.backButtonView}
         >
-          <ArrowIcon width={28} height={28} />
+          <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
         </Pressable>
 
         <View style={styles.headerView}>
@@ -747,7 +748,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           accessibilityLabel={labor_test_ids.labor_time_sheet_share}
           style={styles.editButtonView}
           onPress={handleShare}>
-          <ShareIcon width={20} height={20} />
+          <ShareIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
         </Pressable>
 
         {selectedFilterType === "time" && (
@@ -757,7 +758,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             accessibilityLabel={labor_test_ids.labor_time_sheet_lock_toggle}
             style={[styles.editButtonView, { pointerEvents: hasChanges ? 'none' : 'auto' }]}
             onPress={() => setIsLocked(prev => !prev)}>
-            {isLocked ? <LockIcon width={24} height={24} /> : <UnlockIcon width={24} height={24} />}
+            {isLocked ? <LockIcon width={theme.iconSize.base} height={theme.iconSize.base} /> : <UnlockIcon width={theme.iconSize.base} height={theme.iconSize.base} />}
           </Pressable>
         )}
 
@@ -774,7 +775,7 @@ export default function LaborTimeSheet({ route, navigation }) {
               style={styles.editButtonView}
               onPress={handleSaveRecords}
             >
-              <SaveIcon width={24} height={24} />
+              <SaveIcon width={theme.iconSize.base} height={theme.iconSize.base} />
             </Pressable>
           )
         )}
@@ -862,7 +863,7 @@ export default function LaborTimeSheet({ route, navigation }) {
                 accessible={true}
                 accessibilityLabel={labor_test_ids.labor_time_sheet_total_lock_toggle}
                 onPress={() => setIsTotalTimeEditable(prev => !prev)}>
-                {isTotalTimeEditable ? <LockIcon width={18} height={18} color="#fff" /> : <UnlockIcon width={18} height={18} color="#fff" />}
+                {isTotalTimeEditable ? <LockIcon width={theme.iconSize.px18} height={theme.iconSize.px18} color="#fff" /> : <UnlockIcon width={theme.iconSize.px18} height={theme.iconSize.px18} color="#fff" />}
               </Pressable>
               )}
               <Text style={styles.bottomLabel}>Total Hours</Text>

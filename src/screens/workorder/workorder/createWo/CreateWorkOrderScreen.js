@@ -7,17 +7,12 @@ import {
   Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  IconSizes,
   JustifyContentProps,
-  LettersSpacing,
   SearchDimensions,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../../utils/Values';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {workorderListAsync} from '../../../../services/AuthService';
@@ -43,7 +38,7 @@ import { notesTagsTypes } from '../../../../utils/constants';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [data, setData] = useState([]);
   const [filteredWorkorders, setFileteredWorkorders] = useState([]);
@@ -112,7 +107,6 @@ const closeSyncErrorModal = () => {
     setSearchText(text);
   }
 
-
   const getDisplayId = (item) => {
   const interfaceNo = Number(item?.interface_number);
   return interfaceNo > 0
@@ -139,7 +133,7 @@ const closeSyncErrorModal = () => {
             style={({ pressed }) => ({
               opacity: pressed ? 0.6 : 1,
             })}>
-            <ArrowIcon width={28} height={28} />
+            <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
           </Pressable>
         </View>
         {!isConnected && <CommonSyncIcon
@@ -172,7 +166,7 @@ const closeSyncErrorModal = () => {
             <View style={styles.createBtnInner}>
               <Icon
                 name={'add'}
-                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                size={theme.iconSize.sm}
                 color={Colors.black}
               />
 
@@ -199,8 +193,8 @@ const closeSyncErrorModal = () => {
             elevation={5}
             backgroundColor={Colors.white}
             inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
+              fontFamily: theme.fontFamily.medium,
+              fontSize: theme.fontSize.md,
               height: 42,
               marginTop: 2,
             }}
@@ -268,7 +262,6 @@ const closeSyncErrorModal = () => {
   )}
 </ScrollView>
 
-
       {duplicateModalStatus && (
         <DuplicateWoCreationModal
           handleDuplicateModal={handleDuplicateModal}
@@ -309,9 +302,9 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   headerTextView: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+    fontSize: theme.fontSize.px19,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   }),
   createBtnContainer: {
@@ -330,8 +323,8 @@ const styles = StyleSheet.create({
   },
   wobtn: fontSize => ({
     marginLeft: scale(4),                     // was: 4
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
   }),
   descView: {
@@ -339,8 +332,8 @@ const styles = StyleSheet.create({
     marginTop: scale(4),                      // was: 4
   },
   descTextView: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.2,
     color: Colors.black,
   }),
@@ -354,11 +347,11 @@ const styles = StyleSheet.create({
     paddingRight: scale(5),                   // was: 5
   }),
   woNameText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    fontSize: theme.fontSize.px17,
     color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     marginLeft: scale(5),                     // was: 5
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   woCustNameandstatusView: {
     paddingHorizontal: scale(5),              // was: 5
@@ -370,19 +363,19 @@ const styles = StyleSheet.create({
     marginLeft: scale(3),                     // was: 3
   },
   customerTextHeading: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
-    letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: theme.letterSpacing.tight,
+    fontFamily: theme.fontFamily.medium,
   }),
   customerText: (fontSize, orientation) => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: theme.fontSize.xs,
     color: Colors.black,
     marginTop: scale(2),                      // was: 2
     width: isTablet() ? '70%' : '60%',        // tablet gets more room
     paddingHorizontal: scale(5),              // was: 5
-    letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: theme.letterSpacing.tight,
+    fontFamily: theme.fontFamily.medium,
   }),
   centeredView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

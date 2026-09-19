@@ -7,14 +7,12 @@ import {
 } from 'react-native';
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
+import {theme} from '../../theme';
 import {
   AttachmentDimensions,
-  FontsFamily,
-  LettersSpacing,
   alignProps,
   JustifyContentProps,
   FlexProps,
-  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import SettingsModal from '../organisms/SettingsModal';
@@ -29,7 +27,6 @@ import Strings from '../../utils/Strings';
 import DataSyncModal from '../organisms/DataSyncModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
-import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 
@@ -62,7 +59,6 @@ const Header = ({
   isSearch,
   getAssaignmentViaOpen
 }) => {
-  const { iconSize} = useFontSize();
   const isFocused = useIsFocused();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
@@ -96,8 +92,6 @@ const Header = ({
     EventRegister.emit('SHOW_OPEN_WORKORDERS', collapsableValue);
   };
 
-
-
   const filterAssaignmentHandler = async () => {
   if (isFilterLoading || !canFilterWorkOrdersList) return;
 
@@ -113,12 +107,11 @@ const Header = ({
   }
 };
 
-
   const closeSettingsModal = () => {
     setSettingsModalVisible(false);
   };
 
-  const avatariconSizeValue = increaseIconSize(26, iconSize);
+  const avatariconSizeValue = 26;
 
   const renderSearchIcon = () => {
     if (headerText === Strings.COMMUNICATION) {
@@ -184,9 +177,9 @@ const Header = ({
               {isFilterLoading ? (
                 <ActivityIndicator size={SMALL} color={Colors.blue7} />
               ) : filterOpen ? (
-                <AllWoIcon width={26} height={26} />
+                <AllWoIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
               ) : (
-                <OpenWoIcon width={22} height={22} />
+                <OpenWoIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
               )}
             </Pressable>
           </View>
@@ -226,8 +219,6 @@ const Header = ({
     );
   };
 
-
-
   const getNameInitials = (name) => {
     if (!name) return '';
     const nameArray = name.trim().toUpperCase().split(/\s+/);
@@ -254,7 +245,6 @@ const closeSyncErrorModal = () => {
   setDataSyncModalVisible(true);
 };
 
-
   return (
     <View>
       <View style={headerStyle}>
@@ -268,7 +258,7 @@ const closeSyncErrorModal = () => {
                 onPress={handleOpenSettingsModal}>
                 {techAvatar ? (
                     <Avatar.Text
-                      size={30}
+                      size={25}
                       label={getNameInitials(techAvatar)}
                       style={styles.avatar}
                       labelStyle={{
@@ -339,7 +329,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
     paddingHorizontal:scale(2),
-    height: 40,
+    height: 30,
     gap:scale(6),
   },
   globalSearch: {
@@ -369,8 +359,8 @@ backbtnIconStyle: {
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
     fontSize: textSize,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.bold,
+    letterSpacing: theme.letterSpacing.tight,
   }),
   headerVTStyle: {
     alignItems: alignProps.ITEMSCENTER,
@@ -381,8 +371,7 @@ backbtnIconStyle: {
   },
     avatar: {
       backgroundColor: Colors.tochableColor,// customize color
-      height: 30, width: 30,
-      justifyContent: 'center', alignItems: 'center'
+      height: 30, width: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center',  
     },
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {

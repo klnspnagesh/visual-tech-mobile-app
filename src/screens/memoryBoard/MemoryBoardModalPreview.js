@@ -21,15 +21,11 @@ import {
   WORK_FLOW,
   notesTagsTypes,
 } from '../../utils/constants';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  LettersSpacing,
   JustifyContentProps,
   alignProps,
   FlexProps,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -86,7 +82,7 @@ const MemoryBoardModalPreview = ({
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const custName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]?.name);
   const updateWorkOrderField = useWorkOrderListStore(state => state.updateWorkOrderField);
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
   const [memoryBoardNote, setmemoryBoardNote] = useState({});
@@ -98,7 +94,6 @@ const MemoryBoardModalPreview = ({
   const [aiLoading, setAiLoading] = useState(false);
   const { subscribedPackages } = UseAppContext();
 
-
   const IsConnected = useIsConnected();
   const memoryPreviewNoteRef = useRef(null);
   // Stays true while the note input is meant to be focused. Only a button press
@@ -108,7 +103,7 @@ const MemoryBoardModalPreview = ({
   let orientation = HandleModeChange();
   const maxChars = 200;
   const remainingChars = maxChars - description?.length;
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = 20;
   const previewId = preview?.id ?? preview?.reference_id ?? preview?.equipment_id
     ?? preview?.work_order_id ?? mBoardProps?.sono ?? 'default';
 
@@ -176,7 +171,6 @@ const MemoryBoardModalPreview = ({
     [handleModal],
   );
 
-
   const aiHandler = async () => {
     const trimmedDescription = description.slice(0, 200);
     try {
@@ -194,7 +188,6 @@ const MemoryBoardModalPreview = ({
       setAiLoading(false);
     }
   };
-
 
 useEffect(() => {
     if (preview &&
@@ -228,7 +221,6 @@ useEffect(() => {
     memoryPreviewNoteRef.current?.blur();
     setDescription('');
   };
-
 
   const handlePress = React.useCallback(async (woId, recentViewId, uuidNo) => {
     recentViewId = MathTruncHandler(recentViewId);
@@ -306,7 +298,6 @@ useEffect(() => {
     SubNavigation({ to, screen, params: { ...params, ...readOnlyParams }, navigation });
   };
 
-
   useEffect(() => {
     if (handleModal) {
       const timeout = setTimeout(() => {
@@ -336,14 +327,12 @@ useEffect(() => {
     }
   }, [orientation, handleModal]);
 
-
-
   const RemoveFromMemoryBoardContent = ({fontSize}) => (
     <View style={styles.mboardView}>
       <Text
         style={{
-          fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
-           fontFamily: FontsFamily.SOFIAPROMEDIUM,
+          fontSize: theme.fontSize.px13,
+           fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
         }}>
@@ -357,8 +346,8 @@ useEffect(() => {
     <View style={styles.mboardView}>
       <Text
         style={{
-          fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
-          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+          fontSize: theme.fontSize.px13,
+          fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
         }}>
@@ -376,8 +365,8 @@ useEffect(() => {
     <View style={styles.mboardView}>
       <Text
         style={{
-          fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
-          fontFamily: FontsFamily.SOFIAPROMEDIUM,
+          fontSize: theme.fontSize.px13,
+          fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
         }}>
@@ -466,9 +455,9 @@ useEffect(() => {
                     <Text
                       style={{
                         marginRight: 10,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                        letterSpacing: LettersSpacing.NORMAL,
+                        fontFamily: theme.fontFamily.medium,
+                        fontSize: theme.fontSize.sm,
+                        letterSpacing: theme.letterSpacing.tight,
                         color: Colors.Icon_black,
                       }}
                       numberOfLines={1}>
@@ -657,9 +646,9 @@ useEffect(() => {
                     <Text
                       style={{
                         marginRight: 10,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                        letterSpacing: LettersSpacing.NORMAL,
+                        fontFamily: theme.fontFamily.medium,
+                        fontSize: theme.fontSize.sm,
+                        letterSpacing: theme.letterSpacing.tight,
                         color: Colors.Icon_black,
                       }}
                       numberOfLines={1}>
@@ -849,9 +838,9 @@ useEffect(() => {
                     <Text
                       style={{
                         marginRight: 10,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                        letterSpacing: LettersSpacing.NORMAL,
+                        fontFamily: theme.fontFamily.medium,
+                        fontSize: theme.fontSize.sm,
+                        letterSpacing: theme.letterSpacing.tight,
                         color: Colors.Icon_black,
                       }}>
                       Model # : {preview?.model_number}
@@ -859,9 +848,9 @@ useEffect(() => {
                     <Text
                       style={{
                         marginRight: 10,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                        letterSpacing: LettersSpacing.NORMAL,
+                        fontFamily: theme.fontFamily.medium,
+                        fontSize: theme.fontSize.sm,
+                        letterSpacing: theme.letterSpacing.tight,
                         color: Colors.Icon_black,
                       }}>
                       Serial # : {preview?.serial_number}
@@ -1054,9 +1043,9 @@ useEffect(() => {
                     <Text
                       style={{
                         marginRight: 10,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                        letterSpacing: LettersSpacing.NORMAL,
+                        fontFamily: theme.fontFamily.medium,
+                        fontSize: theme.fontSize.sm,
+                        letterSpacing: theme.letterSpacing.tight,
                         color: Colors.Icon_black,
                       }}>
                       Customer # : {preview?.reference_id}
@@ -1065,9 +1054,9 @@ useEffect(() => {
                       numberOfLines={1}
                       style={{
                         marginRight: 10,
-                        fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                        letterSpacing: LettersSpacing.NORMAL,
+                        fontFamily: theme.fontFamily.medium,
+                        fontSize: theme.fontSize.sm,
+                        letterSpacing: theme.letterSpacing.tight,
                         color: Colors.Icon_black,
                       }}>
                       Address : {preview?.address}
@@ -1237,25 +1226,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nameView: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.px13,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     letterSpacing: 0.5,
   }),
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
     // maxWidth: 250,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   headertextid: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
     // paddingHorizontal: 3,
     // maxWidth: 250,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -1351,9 +1340,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 6,
     right: 10,
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     color: Colors.gray3,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   },
   memoryBoardHeaderName: {
     flex: 1,

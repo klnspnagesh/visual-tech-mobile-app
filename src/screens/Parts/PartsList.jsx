@@ -10,12 +10,12 @@ import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { alignProps, FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import PartsTableView from './PartsTableView';
 import { getRolePermission } from '../../utils/rolePermissions';
-
 
 const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,   loadMore,
   loadingMore,viewMode }) => {
@@ -65,7 +65,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         );
         clearSerialUncheckQueue();
     }, [pendingSerialUncheck]);
-
 
     const handleIncrement = (item) =>
         setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
@@ -149,7 +148,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             });
         }
     };
-
 
     const onSerialPartBarcodeScanned = ({ scannedSerialPart, partNumber, costMethod, whscode }) => {
         handleSerialCheck(scannedSerialPart, partNumber, costMethod, undefined, whscode);
@@ -276,7 +274,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method, scannedSerialPart?.description, scannedSerialPart?.WhsCode);
         }
     }
-
 
     const handleCloseScanner = () => {
         setBarcodeScannerVisible(false);
@@ -548,9 +545,9 @@ const styles = StyleSheet.create({
     emptyText: {
         textAlign: 'center',
         marginTop: 20,
-        fontSize: 16,
+        fontSize: theme.fontSize.base,
         color: Colors.gray1,
-        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        fontFamily: theme.fontFamily.medium,
     },
     gridContainer: {
         flex: 1,

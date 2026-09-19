@@ -1,0 +1,244 @@
+# Styling architecture
+
+Everything about how the app is sized lives here: the design tokens, and the
+machinery behind the user-facing **Settings → Adjust Icon/Text** setting.
+
+## The size setting
+
+The user can grow or shrink all text and all icons from Settings -> Adjust
+Icon/Text. Text and icons are two independent settings, stored per device, and
+they persist until the app is uninstalled.
+
+A step is applied as a **ratio**, not a flat offset:
+
+```
+text scale = (FONT_BASE_PX + STEP_PX * step) / FONT_BASE_PX
+icon scale = (ICON_BASE_PX + STEP_PX * step) / ICON_BASE_PX
+```
+
+So the two reference sizes land exactly on `base + step * STEP_PX`, and
+everything else moves by that same percentage — a 10px caption and a 22px
+heading keep their relationship instead of converging on one size.
+
+### Step size is per device
+
+| Device | `STEP_PX` | One step on 16px body text |
+| ------ | --------- | -------------------------- |
+| Phone (iOS + Android) | **0.5** | 16 → 16.5 |
+| Tablet / iPad | **1** | 16 → 17 |
+
+A phone has no spare width: a whole pixel on a 16px base is a 6.25% jump, which
+is enough to push a label onto a second line in a dense row. Half a pixel lets
+someone find a size that still fits. Tablets have the room, so they step by a
+whole pixel and reach a given size in half the presses.
+
+`isTablet()` measures the **shorter** screen edge, so the step does not flip on
+rotation. It is resolved once when `scaleConfig` is imported; a tablet dragged
+narrow in split-screen keeps the step it started with, which is not worth
+making every stylesheet reactive for.
+
+`STEP_PX`, `MIN_STEP`, `MAX_STEP` and the two reference sizes in
+[`scaleConfig.js`](./scaleConfig.js) are the entire tuning surface. The tests
+assert the *mechanism* (one step moves a reference size by exactly `STEP_PX`,
+scaling stays proportional, a phone steps finer than a tablet), so they hold
+whatever you tune those to.
+
+## How the setting reaches the whole app
+
+Nothing at a call site multiplies anything. Scaling happens once, at the leaf:
+
+| Layer                | Covers                                      | File |
+| -------------------- | ------------------------------------------- | ---- |
+| `Text` / `TextInput` | every string, **and every vector icon**     | `ScaledText.js` |
+| `Svg`                | every `.svg` asset icon                     | `ScaledSvg.js` |
+| `scaleIconBox()`     | fixed-size Views/Images that *wrap* an icon | `../utils/Values.js` |
+
+`installScaling.js`, imported at the top of `index.js`, replaces react-native's
+`Text` and `TextInput` exports with the wrappers. React Native declares its
+exports as configurable lazy getters, so they can be redefined; screens read
+`Text` off that object at render time, which is why all 251 files using a raw
+`<Text>` are covered without being edited.
+
+Two consequences worth knowing:
+
+- **`React.memo` cannot block it.** Each wrapper subscribes to the store
+  itself, so a memoised ancestor that skips re-rendering is irrelevant.
+- **Vector icons come along for free.** `react-native-vector-icons` draws a
+  glyph as a `<Text>` whose `fontFamily` is the icon font. The wrapper spots
+  that (`scaleConfig.isIconFontFamily`) and scales it on the *icon* setting
+  rather than the text one. `react-native-paper` icons route through the same
+  library, so they are covered too.
+
+`.svg` assets are handled by a `resolveRequest` rule in `metro.config.js` that
+points `react-native-svg` at `ScaledSvg.js` — but **only for imports coming
+from a `.svg` file**. Hand-written `react-native-svg` code (the chart screens)
+keeps the real `Svg` and is not resized by an icon setting.
+
+### The one thing that is not automatic
+
+A `View` or `Image` with a fixed `width`/`height` that *contains* an icon.
+Nothing scales those, and a fixed box around a grown icon clips it. Pass those
+through `scaleIconBox()`:
+
+```js
+avatar: iconSize => ({
+  width: scaleIconBox(IconSizes.LARGE),
+  height: scaleIconBox(IconSizes.LARGE),
+}),
+```
+
+It reads the live scale, so it must be called from inside a style factory that
+runs on every render — not from a module-level `StyleSheet.create`, which only
+ever runs once. The component re-renders because it reads `useFontSize()`.
+
+### Why style factories still take a `fontSize` / `iconSize` argument
+
+`increaseFontSize()` and `increaseIconSize()` are gone — sizes are now written
+plainly (`fontSize: FontsValues.SMALLSEMI`) and scaled by the wrappers.
+
+What remains is the threading: `styles.row(iconSize)`, and `iconSize` passed
+down as a prop. Many of those parameters now look unused, but the pattern is
+load-bearing wherever the factory calls `scaleIconBox()`. The step value
+changes whenever the user changes the setting, which re-renders the component
+and re-invokes the factory so `scaleIconBox()` reads the new scale. Removing
+the argument would freeze those icon containers at their launch size.
+
+## Tokens
+
+```js
+import {theme} from '../theme';
+
+title: {
+  fontSize: theme.fontSize.lg,
+  fontFamily: theme.fontFamily.bold,
+  marginBottom: theme.spacing.sm,
+  borderRadius: theme.radius.base,
+},
+```
+
+| Token               | Scale                                            |
+| ------------------- | ------------------------------------------------ |
+| `theme.fontSize`    | `xxs` 10 … `base` 16 … `display` 30               |
+| `theme.iconSize`    | `xxs` 13 … `base` 24 … `giant` 60                 |
+| `theme.spacing`     | 4pt grid, `none` 0 … `huge` 40                    |
+| `theme.radius`      | `none` 0 … `pill` 999                             |
+| `theme.fontFamily`  | `regular` / `medium` / `bold` / `black` / `base`  |
+| `theme.lineHeight`  | multipliers (`tight` 1.2 … `relaxed` 1.6)         |
+| `theme.fontWeight`  | `light` 300 … `heavy` 800                         |
+| `theme.control`     | button/input sizing — see below                   |
+
+**Always go through the `theme` namespace, never `import {fontSize}`.** Most
+style factories in this codebase take a `fontSize` or `iconSize` *parameter*
+(`headertext: fontSize => ({...})`), which shadows a module-level import of the
+same name — `fontSize.base` would silently become `undefined.base` at runtime.
+142 of the 175 files migrated off `FontsValues` had exactly that shape. The
+named exports still exist for the theme's own internals; application code uses
+`theme.`.
+
+Write tokens plainly and let the wrappers scale them.
+
+### `pxNN` entries
+
+Alongside the named steps you will see entries like `fontSize.px17` and
+`iconSize.px44`. Those are sizes the app already used that sit between steps of
+the design scale. They exist so retiring `FontsValues` / `IconSizes` was
+pixel-for-pixel rather than a redesign. Prefer a named step in new code, and
+snap a `pxNN` to its nearest neighbour when you are next in that screen — and
+when Figma confirms the intended value.
+
+### What was retired
+
+These are **gone** from `src/utils/Values.js`, along with all ~3,150 of their
+call sites. Every number they held now lives in `src/theme/tokens`.
+
+| Retired | Replaced by |
+| ------- | ----------- |
+| `FontsValues` | `theme.fontSize` |
+| `IconSizes` | `theme.iconSize` |
+| `FontsFamily` | `theme.fontFamily` |
+| `LettersSpacing` | `theme.letterSpacing` |
+| `FontWeight` | `theme.fontWeight` |
+| `FontStyle` | `theme.fontStyle` |
+| `RadiusValues` | `theme.radius` |
+| `increaseFontSize()` / `increaseIconSize()` | nothing — the wrappers scale automatically |
+
+Their names could not be trusted: `SMALLSEMI` (15) was bigger than `SMALL`
+(14), `EXTRALARGE` (23) smaller than `SIZE25`, every `SOFIAPRO*` family pointed
+at Roboto, and `LettersSpacing.EMTIGHT` (0.8) was the *widest* value in the set.
+Two keys did not exist at all and silently resolved to `undefined`
+(`FontsValues.FONT30`, `FontWeight.NORMAL`).
+
+`__tests__/theme-tokens-test.js` pins every migrated value to what it rendered
+before, so the swap is provably pixel-for-pixel.
+
+### What is deliberately still a literal
+
+Every `fontSize` in the app is a token — there are zero numeric literals left.
+Icon sizes are tokenised too, except for 24 props that are **not icon glyphs**
+and so do not move with the icon setting:
+
+| Left alone | Why |
+| ---------- | --- |
+| `<ActivityIndicator size={…}>` | a spinner, not an icon |
+| `<Avatar.Text size={…}>`, `<Badge>`, `<Image>` | fixed containers — they are Views, so the wrappers never touch them. Writing `theme.iconSize.*` here would imply they scale when they do not. Use `scaleIconBox()` if you want one to track the icon setting. |
+| anything above 120px | artwork, not an icon. `ScaledSvg` applies the same threshold (`MAX_SCALED_SVG_PX`). |
+
+`paddingValues` and the string-alias objects (`alignProps`, `FlexProps`,
+`JustifyContentProps`, `ModalPositions`, …) also remain in `Values.js`.
+`paddingValues` holds off-grid numbers (3, 5, 7, 13, 18) that cannot map onto
+the 4pt `spacing` scale without moving layout, and the alias objects merely
+rename string literals (`alignProps.ITEMSCENTER` is `'center'`). Neither
+duplicates a token.
+
+## Device sizing vs the user setting
+
+These are two different axes and they are kept apart:
+
+| Axis | Driven by | Applied by |
+| ---- | --------- | ---------- |
+| User setting | Adjust Icon/Text | the wrappers, automatically |
+| Device size | screen dimensions | `scale()` / `moderateScale()` from [`../utils/Responsive.js`](../utils/Responsive.js), written at the call site |
+
+`scale()` measures against the **shorter edge** of the viewport, so a screen
+gets the same padding whichever way the device is held. That matters because
+spacing usually lives in a module-level `StyleSheet.create`, which runs once at
+import: scaling off `width` meant a phone launched in landscape got 2.16x the
+padding it gets in portrait, and it could never correct itself on rotation.
+Phone-portrait — the design baseline — is unchanged by this.
+
+When a component needs the *live* orientation or dimensions (a layout that
+genuinely differs between portrait and landscape), use the `useResponsive()`
+hook rather than the plain functions, because it re-renders on rotation:
+
+```js
+const {isLandscape, isTablet, width} = useResponsive();
+<View style={[styles.card, isLandscape && styles.cardLandscape]} />
+```
+
+Most of the app's padding and margin is still written as plain numbers
+(~3,500 of them). Those are deliberately left alone: routing them all through
+`scale()` would change the layout of every screen on every device. Use the
+`spacing` tokens and `moderateScale()` in new code, and convert a screen's
+values when you are already working on it.
+
+`FontsValues`, `IconSizes` and `FontsFamily` in `src/utils/Values.js` are
+deprecated, but still imported by ~176 files. They are now derived from these
+tokens, so each number is defined once. `__tests__/theme-tokens-test.js` pins
+their resolved values — if you change a token and that test fails, you were
+about to resize screens across the app.
+
+## Files
+
+| File               | Role |
+| ------------------ | ---- |
+| `tokens/`          | The design values. Start here. |
+| `scaleConfig.js`   | Step arithmetic, clamping, icon-font registry. |
+| `scaleStore.js`    | Current steps + persistence (MMKV, synchronous so there is no resize flash on launch). |
+| `ScaledText.js`    | The `Text` / `TextInput` wrappers. |
+| `ScaledSvg.js`     | The `Svg` wrapper for `.svg` icons. |
+| `installScaling.js`| Swaps the react-native exports. Imported first in `index.js`. |
+| `index.js`         | Public entry point. |
+
+The user-facing control is `src/components/organisms/TextManagerModal.js`;
+`src/components/FontSizeContext.js` bridges the store to the ~190 screens that
+already call `useFontSize()`.

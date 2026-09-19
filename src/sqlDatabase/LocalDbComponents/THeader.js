@@ -2,14 +2,10 @@ import {StyleSheet, Text, View, Pressable, Modal, Animated, ScrollView} from 're
 import React, {useState, useRef, useEffect} from 'react';
 import Colors from '../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../theme';
 import {
   alignProps,
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
   JustifyContentProps,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
@@ -20,7 +16,7 @@ import { local_db_test_ids } from '../../utils/AutomationTestId';
 const DROPDOWN_WIDTH = 175;
 
 const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const dropdownButtonRef = useRef(null);
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [buttonTop, setButtonTop] = useState(0);
@@ -83,7 +79,7 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
             onPress={handleBackPress} style={styles.backButton}>
             <Icon
               name={Strings.ARROWBACK}
-              size={increaseIconSize(IconSizes.LARGE, iconSize)}
+              size={theme.iconSize.px25}
               color={Colors.shadow}
             />
           </Pressable>
@@ -106,7 +102,7 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
             </Text>
             <Icon
               name="chevron-down"
-              size={20}
+              size={theme.iconSize.sm}
               color={Colors.black}
               style={styles.dropdownIcon}
             />
@@ -204,7 +200,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   title: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color: Colors.black,
   }),
@@ -257,10 +253,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   optionText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     textAlign: 'center',
   }),
   selectedOptionText: {
@@ -268,25 +264,25 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   selectedTextStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     flex: 1,
     textAlign: 'center',
   }),
   placeholderStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     width: 'auto',
     alignItems: alignProps.ITEMSCENTER,
-    marginHorizontal: FontsValues.SMALLSEMI,
+    marginHorizontal: theme.fontSize.md,
   }),
   inputSearchStyle: fontSize => ({
     height: 40,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
   }),
   iconStyle: {
     width: 30,

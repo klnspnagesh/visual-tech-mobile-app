@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, TextInput, Platform, Pressable } from 'react-native'
 import React, { forwardRef, useState } from 'react'
 import Colors from '../utils/Colors';
-import { FontsFamily, FontsValues } from '../utils/Values';
+import {theme} from '../theme';
 const CustomTextInputField = forwardRef((
     {
         placeholder,
@@ -34,7 +34,6 @@ const CustomTextInputField = forwardRef((
 
     if (!preferancesVisibilty) return null;
 
-
 const currentLength = value?.length > 0 ? value.length : 0;
 
 const counterText =
@@ -45,8 +44,6 @@ const counterText =
                 ? `${currentLength}/${maxLength}`
                 : `${currentLength}`)
         : null;
-
-
 
     return (
         <View
@@ -104,7 +101,6 @@ const counterText =
     )
 })
 
-
 const getFieldBoxStyle = (errorBorder, isDisabled, WorkFlowCustomTextInput) => ({
     flexDirection: 'row',
     borderColor: WorkFlowCustomTextInput ? Colors.bgColor : errorBorder ? Colors.red : '#ccc',
@@ -122,10 +118,10 @@ const getFieldBoxStyle = (errorBorder, isDisabled, WorkFlowCustomTextInput) => (
 export default CustomTextInputField;
 const styles = StyleSheet.create({
     labelText: {
-        fontFamily: FontsFamily.SOFIAPRO,
+        fontFamily: theme.fontFamily.regular,
         letterSpacing: 0.5,
         color: Colors.black,
-        fontSize: FontsValues.SEMIMEDIUM,
+        fontSize: theme.fontSize.base,
         marginVertical: 4,
     },
     requiredIconColor: {
@@ -151,7 +147,7 @@ const styles = StyleSheet.create({
         width:'100%'
     },
     prefixText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     alignSelf: 'center',
     ...Platform.select({
         ios:{paddingTop:5}
@@ -163,13 +159,13 @@ const styles = StyleSheet.create({
         position: 'absolute',
         bottom: 4,
         right: 8,
-        fontSize: 11,
+        fontSize: theme.fontSize.px11,
         color: '#888',
-        fontFamily: FontsFamily.SOFIAPRO,
+        fontFamily: theme.fontFamily.regular,
     },
     charLimitWarning: {
         color: Colors.red,
-        fontSize: FontsValues.FONTSIZE13,
+        fontSize: theme.fontSize.px13,
         marginTop: 2,
         marginLeft: 4,
     },

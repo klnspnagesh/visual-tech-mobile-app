@@ -10,15 +10,12 @@ import Search from '../../search/Search';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   SearchDimensions,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
 import { getContactList } from '../../../../services/CreateWoService';
@@ -39,7 +36,7 @@ import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   // Reached from Customer Info / Customer Edit when handleCustPrimaryContact is passed;
   // reached from the Work Order create/details flow otherwise - branch to the matching
   // permission tree either way.
@@ -81,7 +78,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   fetchFormattedPhone(sortedData);
 }, [searchQuery, customerAllContactsList]);
 
-
 const fetchFormattedPhone = async (contactList) => {
 try {
   const sponsorCountry = await getSponsorCountry();
@@ -119,8 +115,6 @@ try {
 }
 };
 
-
-
   const getCustomerContactsList = React.useCallback(async () => {
     try {
       const res = await getContactList(route?.params?.customerIdforContact);
@@ -139,8 +133,6 @@ try {
   useEffect(() => {
     getCustomerContactsList();
   }, [getCustomerContactsList, createContactModal]);
-
-
 
   const setNewContact = (item) => {
   setcustomerAllContactsList((contactList) => {
@@ -166,7 +158,6 @@ try {
     onPrimaryContactUpdated(item);
   }
 };
-
 
   const handleContactPress = async (selectedItem) => {
     try {
@@ -215,7 +206,6 @@ try {
     setEditData(data);
   };
 
-
  
 
   const handleContactImagePress = (item) => {
@@ -239,8 +229,7 @@ try {
     );
   };
 
-
-  const headericonSizeValue = increaseIconSize(28, iconSize);
+  const headericonSizeValue = 28;
 
   return (
     <View style={{ flex: 1,backgroundColor:'white' }}>
@@ -289,7 +278,7 @@ try {
           placeholder={Strings.SEARCHCONTACT}
           width={'98%'}
           height={SearchDimensions.HEIGHT}
-          inputStyle={{ fontFamily: FontsFamily.SOFIAPROMEDIUM,paddingVertical:0 }}
+          inputStyle={{ fontFamily: theme.fontFamily.medium,paddingVertical:0 }}
           borderBottomWidth={4}
           borderWidth={1}
           borderBottomColor={Colors.gray4}
@@ -353,9 +342,9 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   addcustText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   }),
 

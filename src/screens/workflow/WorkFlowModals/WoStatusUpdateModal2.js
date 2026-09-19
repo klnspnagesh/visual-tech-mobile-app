@@ -13,16 +13,11 @@ import {
   Keyboard,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  LettersSpacing,
-  IconSizes,
   FlexProps,
   ModalPositions,
   JustifyContentProps,
-  increaseIconSize,
-  increaseFontSize,
-  FontsValues,
   SearchDimensions,
   alignProps,
 } from '../../../utils/Values';
@@ -57,7 +52,6 @@ import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderL
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-
 const WoStatusUpdateModal2 = ({
   modalVisible,
   handleModal,
@@ -73,7 +67,7 @@ const WoStatusUpdateModal2 = ({
       (state) => state.workOrdersById[assignmentId]?.status,
       shallow
     );
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const insets = useSafeAreaInsets();
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = useState(true);
@@ -110,7 +104,7 @@ const WoStatusUpdateModal2 = ({
   const itemColumnWidth = actualFlatListWidth / numColumns;
   const flatListKey = `flatlist-${numColumns}`;
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   useEffect(() => {
     const showSub = Keyboard.addListener('keyboardWillShow', e => setKeyboardHeight(e.endCoordinates.height));
     const hideSub = Keyboard.addListener('keyboardWillHide', () => setKeyboardHeight(0));
@@ -212,8 +206,6 @@ const WoStatusUpdateModal2 = ({
     fetchAllStatus();
   }, []);
 
-
-
   const searchFilterFunction = text => {
     setSearch(text);
     const trimmedText = text.trim().toLowerCase();
@@ -255,7 +247,7 @@ const WoStatusUpdateModal2 = ({
       <View style={{flexDirection: 'row'}}>
         <Icon
           name={selectedStatus === item.status ? 'ellipse' : 'ellipse-outline'}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          size={theme.iconSize.sm}
           color={Colors.black}
           style={styles.iconStyle}
         />
@@ -263,8 +255,8 @@ const WoStatusUpdateModal2 = ({
           style={{
             flexShrink: 1,
             color: item?.color?.length > 0 ? item?.color : Colors.STATUS_DEFAULT_COLOR,
-            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+            fontFamily: theme.fontFamily.medium,
+            fontSize: theme.fontSize.sm,
             flexWrap: 'wrap',
           }}
         >
@@ -274,8 +266,6 @@ const WoStatusUpdateModal2 = ({
     </Pressable>
   );
 
-
-
   const renderEmptyList = () => {
     return (
       <View style={styles.noDataFoundView}>
@@ -283,7 +273,6 @@ const WoStatusUpdateModal2 = ({
       </View>
     );
   };
-
 
   const WoStatusModalHeader = ({ fontSize, iconSizeValue, onClose }) => {
     return (
@@ -312,8 +301,6 @@ const WoStatusUpdateModal2 = ({
     );
   };
 
-
-
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
       <Animated.View style={styles.fixedBottomButtons}>
@@ -327,7 +314,6 @@ const WoStatusUpdateModal2 = ({
           onPress={onCancel}
           disabled={loading}
         />
-
 
          <DynamicButton
           testID={modal_test_ids.update_work_order_2_status_modal_save}
@@ -463,10 +449,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     paddingHorizontal: 5,
   }),
   settingstxtView: {
@@ -480,9 +466,9 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   }),
   changeStatusText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   centeredView: isLandscapeKeyboardVisible => ({
     flex: 1,
@@ -532,8 +518,8 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   },
   searchInputStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     height: 42,
     marginTop: 2,
   },
@@ -546,8 +532,8 @@ const styles = StyleSheet.create({
   },
   noDataText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, 0),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
   },
   statusView: {
     flex: 1,

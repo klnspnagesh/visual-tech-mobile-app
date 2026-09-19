@@ -55,7 +55,8 @@ import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/Attac
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { alignProps, equipmentDeleteProp, FlexProps, scaleIconBox, JustifyContentProps } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -122,7 +123,7 @@ const EquipmentCard = ({
   const eqItem = CommonEquipObj(item);
   const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const navigation = useNavigation();
   const equipId = String(item?.equipment_id ?? '');
   const storeEntry = useEquipmentCardStore(state => state.byId[equipId]);
@@ -171,7 +172,6 @@ const EquipmentCard = ({
   const [isItLongPress, setisItLongPress] = React.useState(false);
   const [currentMode,setCurrentMode]= useState('production')
 
-
     const getAppModeFromStorage = async () => {
     const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
     setCurrentMode(appMode);
@@ -184,17 +184,15 @@ const EquipmentCard = ({
     getAppModeFromStorage();
   }, []);
 
-
     const { width } = useWindowDimensions();
   
   const ITEM_SIZE =
-    increaseIconSize(IconSizes.SIZE44, iconSize) + 7;
+    theme.iconSize.px44 + 7;
   
   const numColumns = Math.max(
     1,
     Math.floor(width / ITEM_SIZE)
   );
-
 
     const overrideItemLayout = useCallback(
     (layout, item, index, maxColumns) => {
@@ -293,12 +291,9 @@ const EquipmentCard = ({
     setEquipmentId('');
   };
 
-
-
   const removeItem = (woId, recentViewId) => {
     setIsInMemoryBoard(false);
   };
-
 
       const checkMemoryBoard = useCallback( async () => {
       const flag = await findByEquipmentRcentViewExists(
@@ -729,7 +724,6 @@ const removeAttachment = (attachName, { updateIndex = true } = {}) => {
   });}
 };
 
-
 const handleEquipNav = () => {
     if (!canViewEquipmentDetails) return;
     setEqptinfoModalVisible(false);
@@ -806,7 +800,6 @@ const handleEquipNav = () => {
     });
   };
 
-
   const openWorkflowEquipmentWithGate = useCallback(async () => {
     if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
       await gateStepAction({
@@ -853,7 +846,6 @@ const handleEquipNav = () => {
   setEqptinfoModalVisible(true);
 };
 
-
   const addTagButton = canCreateTag && !hideActionIcons ? (
     <Pressable
     testID={equipment_test_ids.equipment_add_tag}
@@ -869,7 +861,7 @@ const handleEquipNav = () => {
         <Text style={styles.tagText(fontSize)}>Add Tag</Text>
         <Icon
           name={Strings.ADDPLUS}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          size={theme.iconSize.sm}
           color={'black'}
         />
       </View>
@@ -884,7 +876,6 @@ const renderAttachmentItem = useCallback(
     // recognize it — still render the row with the generic file icon rather than
     // hiding the attachment entirely.
     const fileType = getFileCategory(item?.file_type);
-
 
     const handlePress = () => {
       NavigateToImage(item, index);
@@ -968,7 +959,7 @@ const goToEquipLink = async () => {
               {/* {eqptmanualCount > 0 && (
                 <Pressable onPress={handleManualPress}>
                   <View style={{ paddingHorizontal: 5 }}>
-                    <AnchorIcon width={25} height={25} />
+                    <AnchorIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />
                   </View>
                 </Pressable>
               )} */}
@@ -1049,7 +1040,6 @@ const goToEquipLink = async () => {
                 Serial No: {item?.serial_number}
               </Text>
             </View>
-
 
           {cardViewExpanded === true && (
             <DynamicTagRow
@@ -1196,8 +1186,8 @@ const styles = StyleSheet.create({
     gap: scale(2),
   },
       excelandText: iconSize => ({
-      height: increaseIconSize(IconSizes.SIZE44, iconSize),
-      width: increaseIconSize(IconSizes.SIZE44, iconSize),
+      height: scaleIconBox(theme.iconSize.px44),
+      width: scaleIconBox(theme.iconSize.px44),
       borderRadius: 2,
     }),
     // White/near-white images are invisible against the card's white background
@@ -1225,8 +1215,8 @@ const styles = StyleSheet.create({
   },
   messageModalText: (fontSize) => ({
     color: Colors.red,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
   }),
   addTagView: {
     flexDirection: 'row',
@@ -1239,8 +1229,8 @@ const styles = StyleSheet.create({
   },
   tagText: (fontSize) => ({
     color: 'black',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     textAlign: 'center',
     marginLeft: 4,
   }),
@@ -1249,7 +1239,7 @@ const styles = StyleSheet.create({
     marginLeft: 7,
   },
   modalSerialText:{
-      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+      fontFamily: theme.fontFamily.medium,
       flexWrap: 'wrap',
       flexShrink: 1
     }

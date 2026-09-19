@@ -6,7 +6,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
-import {FontsValues, FontsFamily, increaseFontSize} from '../../../utils/Values';
+import {theme} from '../../../theme';
 import ListIcon from '../../../assets/Images/list.svg';
 import ClipboardIcon from '../../../assets/Images/ClipBoardOutline.svg';
 import ContactIcon from '../../../assets/Images/user.svg';
@@ -52,8 +52,8 @@ const GlobalSearchFilterModal = ({visible, onClose, activeFilters, onToggleFilte
               onPress={() => onToggleFilter(opt.value)}
               style={styles.pill}>
               <opt.Icon
-                width={24}
-                height={24}
+                width={theme.iconSize.base}
+                height={theme.iconSize.base}
                 color={Colors.black3}
                 style={styles.pillIcon}
               />
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
   title: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginBottom: 8,
     paddingHorizontal: 4,
@@ -116,12 +116,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   pillText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   }),
   pillTextActive: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.white,
   },
   checkbox: {
@@ -138,9 +138,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   checkmark: {
-    fontSize: 11,
+    fontSize: theme.fontSize.px11,
     color: Colors.white,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     lineHeight: 14,
   },
 });

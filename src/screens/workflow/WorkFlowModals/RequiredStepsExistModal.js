@@ -8,16 +8,13 @@ import {
 } from 'react-native';
 import { CustomerModalStyles } from '../../workorder/modals/customermodal/CustomerModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   IconNames,
   JustifyContentProps,
   ModalPositions,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../utils/Values';
 import { WINDOWWIDTH } from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
@@ -34,9 +31,9 @@ import CheckIcon from '../../../assets/Images/tick_fill.svg';
 
 const RequiredStepsExistModal = ({ ...props }) => {
 
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const canConfirmRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.confirm');
  
  
@@ -162,10 +159,10 @@ const styles = StyleSheet.create({
   confirmIconStyles: { left: 5, marginTop: 2 },
   cancelTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
   remainStepsSub: {
     height: 30,
@@ -186,8 +183,8 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   titleOfModal: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px17,
+    fontFamily: theme.fontFamily.bold,
     letterSpacing: 0.5,
     paddingHorizontal:5,
     color: Colors.black3,

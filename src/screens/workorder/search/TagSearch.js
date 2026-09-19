@@ -12,7 +12,8 @@ import Search from './Search';
 import Loader from '../../../utils/Loader';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
-import {FontsFamily, SearchDimensions} from '../../../utils/Values';
+import {theme} from '../../../theme';
+import {SearchDimensions} from '../../../utils/Values';
 import {useIsFocused} from '@react-navigation/native';
 import {TagSearchStyles} from './TagSearchStyles';
 import {getStatusColor} from '../../../utils/StatusColors';
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
   modalPropsIOS: {supportedOrientations: ['portrait',
      'landscape'] ,  },
   tagsearchInput: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     height: 42,
     lineHeight: 20, // Adjust as needed
     paddingVertical: 0,

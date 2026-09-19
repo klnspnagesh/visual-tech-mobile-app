@@ -7,14 +7,12 @@ import {
   Pressable,
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {theme} from '../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   SearchDimensions,
   alignProps,
-  increaseFontSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
@@ -178,7 +176,6 @@ const AllTechnicians = ({route, navigation}) => {
   });
 };
 
-
 const handleGoBack = () => {
   navigation.goBack();
 };
@@ -207,7 +204,7 @@ return (
               opacity: pressed ? 0.5 : 1, // 👈 opacity effect
             },
           ]}>
-            <ArrowIcon width={28} height={28} />
+            <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
           </Pressable>
         </View>
         <View style={styles.addcust(orientation)}>
@@ -228,7 +225,7 @@ return (
             {isTechniciansSaving ? (
               <ActivityIndicator size="small" color={Colors.blue7} />
             ) : (
-              <SaveIcon width={26} height={26} />
+              <SaveIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
             )}
             
           </Pressable>
@@ -252,8 +249,8 @@ return (
             elevation={5}
             backgroundColor={Colors.white}
             inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
+              fontFamily: theme.fontFamily.medium,
+              fontSize: theme.fontSize.md,
               height: 42,
               marginTop: 2,
             }}
@@ -320,9 +317,9 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   }),
   addcustText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   }),
   main: {
@@ -332,10 +329,10 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   noResultsText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray3,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    // fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.md,
+    // fontFamily: theme.fontFamily.bold,
     // color: Colors.black,
   }),
   noResultsContainer: {

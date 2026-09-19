@@ -9,8 +9,8 @@ import {
 } from 'react-native';
 import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
   SearchDimensions,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
@@ -94,7 +94,6 @@ const EquipmentWorkFlows = ({
   const [viewMode, setViewMode] = useState('list');
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
-
 
   function fetchEquipmentDetails(equipId) {
     return new Promise((resolve, reject) => {
@@ -412,7 +411,6 @@ const EquipmentWorkFlows = ({
       const assignmentId = match ? match[0] : undefined;
       const woId = match ? match[1]?.id : undefined;
 
-
       navigation.replace(TOP_TABS_NAVIGATION, {
         equipmentName: route?.params?.equipmentName,
         equipmentId: MathTruncHandler(route?.params?.equipmentId),
@@ -505,7 +503,7 @@ const EquipmentWorkFlows = ({
                       height={SearchDimensions.HEIGHT}
                       borderWidth={1}
                       borderColor={Colors.gray4}
-                      inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+                      inputStyle={{fontFamily: theme.fontFamily.medium}}
                       borderBottomWidth={3}
                       borderBottomColor={Colors.shadowColor}
                       isIconVisible={true}
@@ -560,7 +558,6 @@ const EquipmentWorkFlows = ({
           )}
         </>
       )}
-
 
     </View>
       <ShowMessageModal

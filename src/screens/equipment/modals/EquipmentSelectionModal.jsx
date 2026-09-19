@@ -15,7 +15,8 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import AddEquipmentCard from '../components/AddEquipmentCard';
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { ADD_WORKFLOW_PAGE, Varaitions } from '../../../utils/constants';
-import { FontsFamily, SearchDimensions } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { SearchDimensions } from '../../../utils/Values';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Strings from '../../../utils/Strings';
@@ -128,7 +129,7 @@ const EquipmentSelectionModal = ({
                   accessible={true}
                   accessibilityLabel={equipment_test_ids.equipment_selection_modal_close}
                   onPress={onClose}>
-                  <CloseIcon width={24} height={24} />
+                  <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
                 </Pressable>
               </View>
             </View>
@@ -146,8 +147,8 @@ const EquipmentSelectionModal = ({
                   elevation={5}
                   backgroundColor={Colors.white}
                   inputStyle={{
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                    fontSize: 15,
+                    fontFamily: theme.fontFamily.medium,
+                    fontSize: theme.fontSize.md,
                     height: 42,
                     marginTop: 2,
                   }}
@@ -207,8 +208,8 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   title: {
-    fontSize: 18,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     marginBottom: 16,
     color: Colors.blue7
   },

@@ -11,14 +11,10 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import RNFS from 'react-native-fs';
 import RNShare from 'react-native-share';
+import {theme} from '../../theme';
 import {
   alignProps,
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
   JustifyContentProps,
   SearchDimensions,
 } from '../../utils/Values';
@@ -93,10 +89,9 @@ import WoStepIcon from '../../assets/Images/StairsFilled.svg';
 };
 
 const DynamicAccordion = ({ allTablesData, navigation }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [searchQuery, setSearchQuery] = useState('');
   const [downloading, setDownloading] = useState(false);
-
 
   const tableNavigate = useCallback((item) => () =>
     SubNavigation({
@@ -206,9 +201,9 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
           <View style={styles.mainView}>
             <View style={styles.subView}>
               {IconComponent ? (
-                <IconComponent width={27} height={27} style={{ marginLeft: 6 }} />
+                <IconComponent width={theme.iconSize.px27} height={theme.iconSize.px27} style={{ marginLeft: 6 }} />
               ) : (
-                <Icon name="document-text-outline" size={24} color={Colors.blue7} />
+                <Icon name="document-text-outline" size={theme.iconSize.base} color={Colors.blue7} />
               )}
               <Text style={styles.headerTextStyle(fontSize)}>
                 {item?.title
@@ -219,7 +214,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
             </View>
             <Icon
               name="chevron-forward-outline"
-              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              size={theme.iconSize.sm}
               color={Colors.shadow}
             />
           </View>
@@ -255,7 +250,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
             onPress={handleDownload} disabled={downloading} style={styles.downloadBtn}>
             {downloading
               ? <ActivityIndicator size="small" color={Colors.blue7} />
-              : <Icon name="cloud-download-outline" size={increaseIconSize(IconSizes.LARGE, iconSize)} color={Colors.blue7} />}
+              : <Icon name="cloud-download-outline" size={theme.iconSize.px25} color={Colors.blue7} />}
           </Pressable>
         </View>
       <View>
@@ -276,7 +271,7 @@ const styles = StyleSheet.create({
   noResultText: {
     textAlign: 'center',
     color: '#666',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     marginTop: 20,
   },
   collapseHeaderView: {
@@ -286,8 +281,8 @@ const styles = StyleSheet.create({
     borderColor: '#CCCCCC',
   },
   headerTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.px19,
     color: Colors.blue7,
     paddingLeft: 10,
     marginTop: 1,
@@ -303,8 +298,8 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   inputStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     height: 42,
     marginTop: 2,
   },

@@ -15,6 +15,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { HandleModeChange } from '../utils/OrientationChange';
 import { reportBugApi } from '../services/AuthService';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
+import {theme} from '../theme';
 import { alignProps, FlexProps, IconNames, JustifyContentProps } from './Values';
 import { pick, types, isCancel } from '@react-native-documents/picker';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
@@ -367,7 +368,7 @@ const openPreview = async (file, index) => {
             accessible={true}
             accessibilityLabel={utils_shared_test_ids.report_bug_back}
             onPress={() => navigation.goBack()}>
-            <Icon name="close" size={24} color={Colors.black} style={{ paddingHorizontal: 10 }} />
+            <Icon name="close" size={theme.iconSize.base} color={Colors.black} style={{ paddingHorizontal: 10 }} />
           </Pressable>
           <Text style={styles.title}>Report Technical Problem</Text>
           <Pressable
@@ -379,7 +380,7 @@ const openPreview = async (file, index) => {
             {isSubmitting ? (
               <ActivityIndicator size="small" color={Colors.blue7} style={{ paddingHorizontal: 10 }} />
             ) : (
-              <Icon name="send" size={20} color={Colors.black} style={{ paddingHorizontal: 10 }} />
+              <Icon name="send" size={theme.iconSize.sm} color={Colors.black} style={{ paddingHorizontal: 10 }} />
             )}
           </Pressable>
         </View>
@@ -496,7 +497,7 @@ const openPreview = async (file, index) => {
                             borderRadius: 12,
                             padding: 2,
                           }}>
-                          <Icon name="close" size={14} color="white" />
+                          <Icon name="close" size={theme.iconSize.px14} color="white" />
                         </Pressable>
                       </View>
                     </View>
@@ -569,7 +570,7 @@ const openPreview = async (file, index) => {
               onPress={handleTakePhoto}>
               <View style={styles.pickerIconView}>
                 <View style={styles.pickerCircle}>
-                  <Icon name={IconNames.CAMERA} size={28} color={Colors.white} />
+                  <Icon name={IconNames.CAMERA} size={theme.iconSize.lg} color={Colors.white} />
                 </View>
                 <Text style={styles.pickerLabel}>{Strings.CAMERA}</Text>
               </View>
@@ -581,7 +582,7 @@ const openPreview = async (file, index) => {
               onPress={handleTakeVideo}>
               <View style={styles.pickerIconView}>
                 <View style={styles.pickerCircle}>
-                  <Icon name={IconNames.YOUTUBE} size={24} color={Colors.PICKERVIDEO} />
+                  <Icon name={IconNames.YOUTUBE} size={theme.iconSize.base} color={Colors.PICKERVIDEO} />
                 </View>
                 <Text style={styles.pickerLabel}>{Strings.VIDEO}</Text>
               </View>
@@ -593,7 +594,7 @@ const openPreview = async (file, index) => {
               onPress={handlePickFromGallery}>
               <View style={styles.pickerIconView}>
                 <View style={styles.pickerCircle}>
-                  <Icon name={IconNames.DOCUMENT} size={28} color={Colors.white} />
+                  <Icon name={IconNames.DOCUMENT} size={theme.iconSize.lg} color={Colors.white} />
                 </View>
                 <Text style={styles.pickerLabel}>{Strings.GALLERY}</Text>
               </View>
@@ -605,7 +606,7 @@ const openPreview = async (file, index) => {
               onPress={handlePickFiles}>
               <View style={styles.pickerIconView}>
                 <View style={styles.pickerCircle}>
-                  <Icon name={IconNames.FOLDER} size={28} color={Colors.white} />
+                  <Icon name={IconNames.FOLDER} size={theme.iconSize.lg} color={Colors.white} />
                 </View>
                 <Text style={styles.pickerLabel}>{Strings.FILES}</Text>
               </View>
@@ -628,10 +629,10 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.blue7,
     width: '100%',
   },
-  title: {fontSize: 18,fontWeight: '600',color:Colors.black},
+  title: {fontSize: theme.fontSize.lg,fontWeight: '600',color:Colors.black},
   form: {marginTop: 20,alignSelf: 'center'},
   field: {marginBottom: 16},
-  label: {fontSize: 14, fontWeight: '600', color: Colors.black, marginBottom: 6 },
+  label: {fontSize: theme.fontSize.sm, fontWeight: '600', color: Colors.black, marginBottom: 6 },
   input: {
     borderWidth: 1,
     borderColor: Colors.gray3,
@@ -678,8 +679,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   clearAllBtn: { marginTop: 8, alignSelf: 'flex-end' },
-  clearAllText: { fontSize: 12, color: Colors.gray5, textDecorationLine: 'underline' },
-  errorText: { color: Colors.red2, fontSize: 12, marginTop: 4 },
+  clearAllText: { fontSize: theme.fontSize.xs, color: Colors.gray5, textDecorationLine: 'underline' },
+  errorText: { color: Colors.red2, fontSize: theme.fontSize.xs, marginTop: 4 },
   pickerModalContainer: {
     flex: 1,
     justifyContent: JustifyContentProps.FLEXEND,

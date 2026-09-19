@@ -1,11 +1,8 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../../utils/Values';
 
 export const ChatScreenHeaderStyle = StyleSheet.create({
@@ -22,8 +19,8 @@ export const ChatScreenHeaderStyle = StyleSheet.create({
     justifyContent: 'center',
   },
   backImageStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: scaleIconBox(theme.iconSize.px25),
+    height: scaleIconBox(theme.iconSize.px25),
     resizeMode: 'contain',
   }),
   middleView: {
@@ -33,13 +30,13 @@ export const ChatScreenHeaderStyle = StyleSheet.create({
   },
   headerTxt: fontSize => ({
     color: Colors.black2,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.5,
   }),
   secondaryTxt: fontSize => ({
     color: Colors.gray_7,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontSize: theme.fontSize.xxs,
   }),
   rightView: {
     flex: 1,
