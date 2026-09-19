@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet, Alert } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ContentTypes, CREATEWARRANTY, notesTagsTypes } from '../../../../utils/constants';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
@@ -130,6 +130,10 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
     if (!canViewWarranty) return;
+    if (!isConnected) {
+      Alert.alert('Network unavailable', 'Please check your internet connection to add a warranty claim.');
+      return;
+    }
     SubNavigation({
       to: CREATEWARRANTY,
       navigation,
@@ -142,7 +146,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         linkedEquipment,
       },
     });
-  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarranty]);
+  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarranty, isConnected]);
 
   const handleOpenAttachPicker = useCallback(() => {
     const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
