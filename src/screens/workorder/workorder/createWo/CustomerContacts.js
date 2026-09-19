@@ -160,7 +160,6 @@ try {
 };
 
   const handleContactPress = async (selectedItem) => {
-    console.log(selectedItem,'selectedItem')
     try {
       const isConnected = await NetInfo.fetch().then(state => state.isConnected);
       setPrimaryContactLoading(true);

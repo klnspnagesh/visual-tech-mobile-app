@@ -483,7 +483,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_ADD_CONTACT:
-console.log(data,'ygrfygbrgbfurf')
       await UpdateTransactionFun(
         transID,
         JSON.stringify(data),
@@ -1182,7 +1181,6 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
               url = dataItem?.request_uri;
             } else if (tableName === 'contact') {
               let parsedData = JSON.parse(dataItem.transaction_data);
-              console.log(parsedData,clientId,'ugtefygteygtrfef')
               if(parsedData?.data?.contact_id == clientId){
                 parsedData = {
                   ...parsedData,

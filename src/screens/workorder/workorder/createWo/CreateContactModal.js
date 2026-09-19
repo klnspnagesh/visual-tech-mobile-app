@@ -79,7 +79,6 @@ import CustomTextInputField from '../../../../components/CustomTextInputField';
 import ContactInputField from './ContactInputField';
 import DynamicButton from '../../../../components/DynamicButton';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
-import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
  
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
@@ -292,11 +291,9 @@ const CreateContactModal = ({
       const validate = handleValidation();
       if (!validate) return;
       let existed_uuid = ''
-      console.log(editData,"urfbhbfcujehf")
       if(editData?.contact_id){
         existed_uuid = await getContactByContactId(editData?.contact_id);
       }
-      console.log(existed_uuid,'irhnfihnrijnhfrf')
       const uuidNo = await generateUuiduuidv4();
       const rawTelephone = phNum.replace(/[^\d]/g, '');
       const custDetails = await getCustDeatils(editData?.customer_id ? editData.customer_id : cidNo);
@@ -342,7 +339,6 @@ const CreateContactModal = ({
         },
       };
 
-      console.log('custdata:', custdata);
       // return
       const network = await InternetConnectionCheck();
       const actionType = custdata.data.contact_id === 0 ? 'Add' : 'Edit';
