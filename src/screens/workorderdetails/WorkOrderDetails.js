@@ -233,7 +233,7 @@ style={{flex:1}}
       ) : (
         <View
           pointerEvents={
-            statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
+            statusData?.complete_status == 1 || isReadOnly ? Status.NONE : Status.AUTO
           }>
           {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />}
 
