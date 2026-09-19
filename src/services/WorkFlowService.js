@@ -685,7 +685,6 @@ export const downloadFormAttribute = async (work_order_workflow_step_id, woId) =
     }
 
     const resJson = await response.json();
-console.log(resJson,'ygedyuggfeuye')
     let original_path_url;
     if(resJson.success){
       const {form_attribute, name} = resJson?.data;
@@ -718,7 +717,6 @@ export const downloadFormAttributeByWorkOrder = async (woId) => {
     }
 
     const resJson = await response.json();
-console.log(resJson,'srtsrgdshdtthetye')
     if (resJson.success) {
       const data = resJson?.data;
       const formAttributes = Array.isArray(data) ? data : data ? [data] : [];
