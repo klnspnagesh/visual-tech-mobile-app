@@ -1,14 +1,10 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsValues,
-  FontsFamily,
-  LettersSpacing,
   CustModal,
   paddingValues,
-  increaseFontSize,
-  increaseIconSize,
-  IconSizes,
+  scaleIconBox,
 } from '../../../utils/Values';
 
 export const ErrorMsgModalStyles = StyleSheet.create({
@@ -40,28 +36,28 @@ export const ErrorMsgModalStyles = StyleSheet.create({
   },
   custdescTxtStyle: fontSize => ({
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.base,
 
     marginLeft: 5,
   }),
   ImageGallerytxt: fontSize => ({
     paddingHorizontal: 5,
     color: '#260105',
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
     // marginTop: 7,
     marginLeft: 5,
   }),
   closeIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: scaleIconBox(theme.iconSize.sm),
+    width: scaleIconBox(theme.iconSize.sm),
     marginTop: 7,
     marginRight: 10,
   }),
   TAG: iconSize => ({
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    height: scaleIconBox(theme.iconSize.px18),
+    width: scaleIconBox(theme.iconSize.px18),
     marginTop: 2,
     marginRight: 10,
   }),
@@ -94,12 +90,12 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   calltxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   chatViewStyle: {
     flexDirection: 'row',
@@ -111,12 +107,12 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   chatTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   locationViewStyle: {
     flexDirection: 'row',
@@ -129,12 +125,12 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   locationTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   prtText: {flexDirection: 'row', paddingHorizontal: 30},
 });

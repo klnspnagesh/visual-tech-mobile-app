@@ -1,10 +1,6 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-} from '../../../../utils/Values';
+import {theme} from '../../../../theme';
 
 export const CallConfirmationModalStyle = StyleSheet.create({
   container: {
@@ -28,8 +24,8 @@ export const CallConfirmationModalStyle = StyleSheet.create({
   },
   confirmText: fontSize => ({
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.xl,
   }),
   callButtonsView: {
     height: '40%',

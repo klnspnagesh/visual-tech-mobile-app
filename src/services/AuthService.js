@@ -1,4 +1,4 @@
-﻿import ReactNativeBlobUtil from 'react-native-blob-util';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   CONTENT_TYPE,
   ACCEPT,
@@ -212,7 +212,7 @@ export const reportBugApi = async (payload) => {
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     const jsonResponse = await response.json();
-    
+
     return jsonResponse;
   } catch (error) {
     throw error;
@@ -485,7 +485,7 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
     const TechncianDate = beforeLockTime
       ? beforeLockTime
       : getCurrentTimeWithOffset();
- 
+
     const bodyData = `{
       "TechCode": "${Tech_Id}",
       "TechDate": "${TechncianDate}",
@@ -498,23 +498,23 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
         method: "POST",
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json; charset=utf-8", 
+          "Content-Type": "application/json; charset=utf-8",
           Authorization: `Bearer ${getToken()}`,
         },
-        body: bodyData, 
+        body: bodyData,
       }
     );
- 
+
     // 🔍 Debug response
     const text = await response.text();
- 
+
     if (!response.ok) {
       throw new Error(`API Error: ${response.status}`);
     }
- 
+
     const responseData = JSON.parse(text);
     return responseData;
- 
+
   } catch (error) {
     console.error("ERROR =>", error);
     throw error;
@@ -1081,7 +1081,7 @@ export const getAiNotesApiHandler = async (text) => {
     const resJson = await response.json();
     return resJson?.data || "";
   } catch (error) {
-   
+
     throw error;
   }
 };

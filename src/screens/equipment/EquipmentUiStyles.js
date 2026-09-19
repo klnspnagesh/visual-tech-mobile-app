@@ -1,15 +1,12 @@
 import {StyleSheet} from 'react-native';
 
+import {theme} from '../../theme';
 import {
   FlexProps,
-  FontsFamily,
   JustifyContentProps,
   alignProps,
   SearchDimensions,
-  FontWeight,
   ModalPositions,
-  FontsValues,
-  increaseFontSize,
 } from '../../utils/Values';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
@@ -20,7 +17,7 @@ const windowHeight = WINDOWHEIGHT;
 const EquipmentUiStyles = StyleSheet.create({
   eqdescView: {
     paddingVertical: 5,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -30,7 +27,7 @@ const EquipmentUiStyles = StyleSheet.create({
   },
 
   installMainView: {
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -80,7 +77,7 @@ const EquipmentUiStyles = StyleSheet.create({
   },
   searchinsideView: {
     height: 38,
-    marginHorizontal: FontsValues.SMALLSEMI,
+    marginHorizontal: theme.fontSize.md,
 
     borderColor: Colors.black,
     marginTop: 10,
@@ -105,7 +102,7 @@ const EquipmentUiStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.FLEXEND,
   },
   equipmodalView: {
-    margin: FontsValues.SEMILARGE,
+    margin: theme.fontSize.xl,
     backgroundColor: Colors.white,
 
     marginTop: 10,
@@ -155,13 +152,13 @@ const EquipmentUiStyles = StyleSheet.create({
   scrollTopView: {flex: 1},
   installedView: {
     marginTop: 10,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
 
   callenderTuch: (highlightedFields, field) => ({
     marginTop: 5,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 37,
     width: SearchDimensions.WIDTH100,
@@ -184,7 +181,7 @@ const EquipmentUiStyles = StyleSheet.create({
 
   lastServicedTuch: (highlightedFields, field) => ({
     marginTop: 5,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 37,
     width: SearchDimensions.WIDTH100,
@@ -200,24 +197,24 @@ const EquipmentUiStyles = StyleSheet.create({
   iconCalender: {marginTop: 6, textAlign: alignProps.SELFCENTER},
 
   headingText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     // paddingHorizontal: 8,
   }),
   headingcustText: (fontSize, orientation) => ({
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
      paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '1%' : '2%',
   }),
   requiredStyles: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
     color: Colors.red,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: theme.fontSize.xs,
     paddingLeft: 5,
     textAlign: 'center',
   }),
@@ -244,17 +241,17 @@ const EquipmentUiStyles = StyleSheet.create({
   }),
   custDropdown: {
     marginTop: 10,
-    marginHorizontal: FontsValues.SMALLSEMI,
+    marginHorizontal: theme.fontSize.md,
     width: '92%',
   },
   InfoView: {
     flexDirection: 'row',
     marginTop: 10,
-    marginHorizontal: FontsValues.SMALLSEMI,
+    marginHorizontal: theme.fontSize.md,
   },
   wocreateInputView: custNameErr => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
@@ -266,7 +263,7 @@ const EquipmentUiStyles = StyleSheet.create({
 
   custTechNameView: TechError => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
@@ -277,7 +274,7 @@ const EquipmentUiStyles = StyleSheet.create({
   }),
   contactInputView: ContactErr => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
@@ -288,7 +285,7 @@ const EquipmentUiStyles = StyleSheet.create({
   }),
   custReasonView: reasonErr => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
@@ -299,7 +296,7 @@ const EquipmentUiStyles = StyleSheet.create({
   }),
   custdateInputView: dateErr => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
@@ -310,7 +307,7 @@ const EquipmentUiStyles = StyleSheet.create({
   }),
   custtimeInputView: timeErr => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
@@ -322,7 +319,7 @@ const EquipmentUiStyles = StyleSheet.create({
 
   custdiscInputView: discriptionErr => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
@@ -334,7 +331,7 @@ const EquipmentUiStyles = StyleSheet.create({
 
   custnameInputView: (highlightedFields, field, model, orientation) => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     // height: (windowHeight * 4.3) / 100,
     height:36,
@@ -347,7 +344,7 @@ const EquipmentUiStyles = StyleSheet.create({
   }),
   fieldInputView: (highlightedFields, field) => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     // height: (windowHeight * 4.3) / 100,
     width: 'auto',
@@ -359,7 +356,7 @@ const EquipmentUiStyles = StyleSheet.create({
   }),
   installDateErrorView: (highlightedFields, field, model, orientation) => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 'auto',
     width: 'auto',
@@ -372,7 +369,7 @@ const EquipmentUiStyles = StyleSheet.create({
 
   warrentyDateErrorView: (highlightedFields, field, model, orientation) => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 'auto',
     width: 'auto',
@@ -409,7 +406,7 @@ const EquipmentUiStyles = StyleSheet.create({
   },
   wonameInputView: woNameErr => ({
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 93) / 100,
@@ -421,7 +418,7 @@ const EquipmentUiStyles = StyleSheet.create({
   custAdditionalFields: highlightedFields => ({
     marginLeft: 10,
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: (windowWidth * 60) / 100,
@@ -440,8 +437,8 @@ const EquipmentUiStyles = StyleSheet.create({
   },
   eqptIdView: fontSize => ({
     flex: 1,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     height: 36,
     color: Colors.black,
@@ -451,8 +448,8 @@ const EquipmentUiStyles = StyleSheet.create({
 
   eqptIdViewCustomer: fontSize => ({
     flex: 1,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     height: 37,
     color: Colors.black,
@@ -460,17 +457,17 @@ const EquipmentUiStyles = StyleSheet.create({
     width: '96%',
   }),
 
-  saveTxt: {color: Colors.white, fontWeight: FontWeight.BOLD},
+  saveTxt: {color: Colors.white, fontWeight: theme.fontWeight.bold},
   saveImage: {
-    width: FontsValues.SMALLSEMI,
-    height: FontsValues.SMALLSEMI,
+    width: theme.fontSize.md,
+    height: theme.fontSize.md,
     tintColor: Colors.white,
     marginLeft: 8,
   },
   saveButton: {
     position: ModalPositions.ABSOLUTE,
-    bottom: FontsValues.SEMIMEDIUM,
-    right: FontsValues.SEMIMEDIUM,
+    bottom: theme.fontSize.base,
+    right: theme.fontSize.base,
     width: 180,
     height: 40,
     borderRadius: 8,
@@ -491,7 +488,7 @@ const EquipmentUiStyles = StyleSheet.create({
   },
   selectedItemText: {
     color: Colors.blue,
-    fontWeight: FontWeight.BOLD,
+    fontWeight: theme.fontWeight.bold,
   },
   itemText: {
     color: Colors.black,

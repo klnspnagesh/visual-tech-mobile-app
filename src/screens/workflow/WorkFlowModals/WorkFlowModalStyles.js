@@ -1,15 +1,11 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  LettersSpacing,
   FlexProps,
   alignProps,
   JustifyContentProps,
-  FontWeight,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -22,9 +18,9 @@ export const WorkFlowModalStyles = StyleSheet.create({
     zIndex: 999,
   },
   addwoflowheader: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     marginTop: 4,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: 'black',
   }),
   wfHeadermodalfirst: {
@@ -67,9 +63,9 @@ export const WorkFlowModalStyles = StyleSheet.create({
     marginTop: 4,
   },
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.lARGE, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px22,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingTop: 10,
     paddingHorizontal: 10,
@@ -213,35 +209,35 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderBottomWidth: 3,
   },
   buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
   addEqipmentbuttontext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
   modalHeaderText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px17,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
   buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
 
   buttonText3: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    letterSpacing: theme.letterSpacing.wide,
   }),
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -252,38 +248,38 @@ export const WorkFlowModalStyles = StyleSheet.create({
   completeWoView: {paddingHorizontal: 15, marginTop: 2, borderColor: 'red'},
   completeWoTxt: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xl,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
   }),
   deleteWoTxt: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
   }),
   deletetagTxt: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
   }),
   deleteWoTxtname: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.red,
     marginTop: 10,
   }),
   deletetagname: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.red,
   }),
   closeImg: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: scaleIconBox(20),
+    width: scaleIconBox(20),
     marginTop: 15,
     marginRight: 10,
   }),
@@ -298,9 +294,9 @@ export const WorkFlowModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertextaddnote: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingHorizontal: 10,
     textAlign: 'center',
@@ -349,16 +345,16 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderWidth: 1,
   },
   addnotebuttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
   addnotebuttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
   addnotebuttons: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -398,8 +394,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderRadius: 5,
   },
   closeImgaddnote: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: scaleIconBox(20),
+    width: scaleIconBox(20),
     marginRight: 15,
   }),
   attachmediaIcons: {
@@ -424,13 +420,13 @@ export const WorkFlowModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   photovideoattachTxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
   }),
   recrdTxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     marginRight: 8,
   }),
@@ -443,8 +439,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
     padding: 5,
   },
   smallModalTxt: {
-    fontSize: 12,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.Icon_black,
   },
   sortingViews: {
@@ -465,7 +461,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     marginLeft: 10,
     marginTop: 5,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
   },
   sortImg: {marginTop: 1},
@@ -488,7 +484,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   buttonTxt: fontSize => ({
     color: Colors.white,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
   AddCancelBtnView: {
     marginTop: 10,
@@ -518,8 +514,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   checkboxTop: {marginTop: 2},
   flowname: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black3,
   }),
   nameandcheckBoxView: {
@@ -553,7 +549,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   noMatchesFoundText: fontSize => ({
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     color: Colors.gray1,
   }),
   headerModal: {
@@ -562,10 +558,10 @@ export const WorkFlowModalStyles = StyleSheet.create({
   woheadericon: {marginTop: 9, marginLeft: 4},
   sharetxt: {
     marginTop: 10,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     marginLeft: 6,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontWeight: FontWeight.BOLD,
+    fontFamily: theme.fontFamily.regular,
+    fontWeight: theme.fontWeight.bold,
     letterSpacing: 0.5,
   },
   addIcon: {marginTop: 9, marginLeft: 4, color: Colors.details},
@@ -600,8 +596,8 @@ export const WorkFlowModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
   },
   imgStyle: iconSize => ({
-    width: increaseIconSize(60, iconSize),
-    height: increaseIconSize(90, iconSize),
+    width: scaleIconBox(60),
+    height: scaleIconBox(90),
     marginRight: 5,
   }),
   firstView: {flex: 2},

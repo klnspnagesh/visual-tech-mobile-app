@@ -1,4 +1,5 @@
 import React from 'react';
+import {theme} from '../../../theme';
 import {View, Text, Pressable} from 'react-native';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -19,7 +20,7 @@ const GlobalSearchHeader = React.memo(
             accessibilityLabel={global_search_test_ids.global_search_back_button}
             onPress={() => navigation.goBack()}
             style={styles.backButton}>
-            <ArrowIcon width={26} height={26} />
+            <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
           </Pressable>
           <Pressable
             testID={global_search_test_ids.global_search_header_title}
@@ -37,8 +38,8 @@ const GlobalSearchHeader = React.memo(
             style={styles.filterButton}
             hitSlop={8}>
             <FilterIcon
-              width={22}
-              height={22}
+              width={theme.iconSize.px22}
+              height={theme.iconSize.px22}
               color={isFilterActive ? Colors.blue7 : Colors.black3}
             />
           </Pressable>

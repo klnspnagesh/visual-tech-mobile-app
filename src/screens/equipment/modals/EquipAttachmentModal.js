@@ -8,7 +8,8 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
-import { increaseIconSize, IconSizes, IconNames, increaseFontSize, FontsValues } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { IconNames } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
@@ -19,7 +20,7 @@ const EquipAttachmentModal = ({
   onGalleryPress,
 }) => {
     
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
 
   return (
     <Modal
@@ -45,7 +46,7 @@ const EquipAttachmentModal = ({
               <View style={styles.iconWrapper}>
                 <Icon
                   name={IconNames.CAMERA}
-                  size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                  size={theme.iconSize.px25}
                   color={Colors.white}
                 />
               </View>
@@ -61,7 +62,7 @@ const EquipAttachmentModal = ({
               <View style={styles.iconWrapper}>
                 <Icon
                   name={IconNames.DOCUMENT}
-                  size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                  size={theme.iconSize.px25}
                   color={Colors.white}
                 />
               </View>
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
   optionText: (fontSize)=>({
     color: Colors.white,
     textAlign: 'center',
-   fontSize:increaseFontSize(FontsValues.SMALL,fontSize)
+   fontSize:theme.fontSize.sm
   }),
 });
 

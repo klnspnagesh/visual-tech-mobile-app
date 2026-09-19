@@ -11,10 +11,9 @@ import { scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DiscardIcon from '../../../assets/Images/Refresh.svg';
-import { useFontSize } from '../../../components/FontSizeContext';
-import { increaseIconSize } from '../../../utils/Values';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import { parts_cancel_discard_modal_test_ids } from '../../../utils/AutomationTestId';
+import {theme} from '../../../theme';
 
 const PartsCancelDiscardModal = ({
     visible,
@@ -22,8 +21,7 @@ const PartsCancelDiscardModal = ({
     onCancel,
 }) => {
 
-    const { iconSize } = useFontSize();
-    const btnSizeValue = increaseIconSize(24, iconSize);
+    const btnSizeValue = 24;
 
     const { width, height } = useWindowDimensions();
     const isLandscape = width > height;
@@ -109,7 +107,7 @@ const styles = StyleSheet.create({
     },
 
     title: {
-        fontSize: 16,
+        fontSize: theme.fontSize.base,
         fontWeight: '600',
         color: 'black',
         flex: 1,
@@ -121,7 +119,7 @@ const styles = StyleSheet.create({
     },
 
     message: {
-        fontSize: 16,
+        fontSize: theme.fontSize.base,
         color: 'black',
         marginBottom: scale(16),
         marginTop: scale(8),

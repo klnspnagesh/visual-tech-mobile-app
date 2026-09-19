@@ -7,13 +7,8 @@ import {
   Image,
   Pressable,
 } from 'react-native';
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
-} from '../../../utils/Values';
+import {theme} from '../../../theme';
+
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION} from '../../../utils/constants';
@@ -24,7 +19,7 @@ import { message_dialog_test_ids } from '../../../utils/AutomationTestId';
 const {width, height} = Dimensions.get('window');
 
 const MessageDialog = ({isVisible, onClose, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [techname, settechName] = React.useState('');
   const [techid, settechid] = React.useState('');
   const [phone, setPhone] = React.useState('');
@@ -63,7 +58,7 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
             <View style={styles.techImg}>
               <Image
                 source={require('../../../assets/Images/customerImg.png')}
-                size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                size={theme.iconSize.sm}
                 color={Colors.shadow}
               />
             </View>
@@ -200,7 +195,7 @@ const styles = {
     height: 32,
     fontFamily: 'SF Pro Text',
     fontWeight: '700',
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     lineHeight: 16,
     color: '#000000',
     marginTop: 3,
@@ -208,9 +203,9 @@ const styles = {
   bodyText: fontSize => ({
     width: '100%',
     height: 14,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     fontWeight: '500',
-    fontSize: increaseFontSize(FontsValues.MINISMALL, fontSize),
+    fontSize: theme.fontSize.px11,
     lineHeight: 14,
     color: '#000000',
   }),
@@ -250,7 +245,7 @@ const styles = {
     textAlign: 'center',
     fontFamily: 'SF Pro Text',
     fontWeight: '500',
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     lineHeight: 16,
     color: '#000000',
   }),

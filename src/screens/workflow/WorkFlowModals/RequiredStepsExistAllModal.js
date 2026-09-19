@@ -10,17 +10,13 @@ import {
 } from 'react-native';
 import {CustomerModalStyles} from '../../workorder/modals/customermodal/CustomerModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   IconNames,
-  IconSizes,
   JustifyContentProps,
   ModalPositions,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../utils/Values';
 import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
@@ -38,8 +34,8 @@ import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { getIsManualWorkflow } from '../../../utils/rolePermissions';
 
 const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const {fontSize} = useFontSize();
+  const iconSizeValue = 24;
   const orientation = HandleModeChange();
 
   const forciblyCompletesLocalAll = async () => {
@@ -138,7 +134,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                             style={styles.workflowNameRow}>
                             <Icon
                               name="ellipse"
-                              size={7}
+                              size={theme.iconSize.px7}
                               color={Colors.INBLACK}
                               style={styles.workflowDot}
                             />
@@ -188,7 +184,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                         <View style={styles.cancelModalSub}>
                           <Icon
                             name={IconNames.CLOSE}
-                            size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                            size={theme.iconSize.px22}
                             color={Colors.INBLACK}
                           />
                         </View>
@@ -208,7 +204,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                           />
                             {/* <Icon
                               name={IconNames.SAVE}
-                              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                              size={theme.iconSize.px22}
                               color={Colors.INBLACK}
                               style={styles.confirmIconStyles}
                             /> */}
@@ -232,10 +228,10 @@ export default RequiredStepsExistAllModal;
 const styles = StyleSheet.create({
   confirmNoBlurTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
   confirmNoBlur: {
     minHeight: 30,
@@ -266,15 +262,15 @@ const styles = StyleSheet.create({
   confirmIconStyles: {marginLeft: 4},
   confirmText: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     // textAlign: alignProps.ITEMSCENTER,
-    // fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    // fontSize: theme.fontSize.md,
     // letterSpacing: 0.5,
     // // color: Colors.G979797,
-    // fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    // fontFamily: theme.fontFamily.black,
   }),
   confirmSub: {
     height: 30,
@@ -292,10 +288,10 @@ const styles = StyleSheet.create({
   eyeIcon: {marginTop: 2, marginLeft: 4},
   cancelTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
   cancelModalSub: {
     minHeight: 30,
@@ -319,14 +315,14 @@ const styles = StyleSheet.create({
   },
   remainStepsTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.black,
     color: Colors.INBLACK,
   }),
   remainStepsTxt2: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.G979797,
   }),
   remainStepsSub: {
@@ -345,8 +341,8 @@ const styles = StyleSheet.create({
     // backgroundColor: Colors.E9EBEC,
   },
   titleOfModal: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.black,
     letterSpacing: 0.5,
     color: Colors.black,
     paddingHorizontal: 5,
@@ -369,9 +365,9 @@ const styles = StyleSheet.create({
   },
   workflowItemTxt: fontSize => ({
     flex: 1,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.INBLACK,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
 });

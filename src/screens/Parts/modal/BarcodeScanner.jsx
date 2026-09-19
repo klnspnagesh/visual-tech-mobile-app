@@ -20,10 +20,8 @@ import {
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
   ModalPositions,
 } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -239,7 +237,7 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned, warehouseChecked =
         />
 
         <TouchableOpacity testID={parts_test_ids.barcode_scanner_close} accessible={true} accessibilityLabel={parts_test_ids.barcode_scanner_close} style={styles.closeButton} onPress={onClose}>
-          <Icon name="close" size={28} color={Colors.white} />
+          <Icon name="close" size={theme.iconSize.lg} color={Colors.white} />
         </TouchableOpacity>
 
         <View style={styles.scanArea}>
@@ -272,7 +270,7 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned, warehouseChecked =
 
         <View style={styles.bottomBar}>
           <View style={styles.warehouseBox}>
-            <Icon name="business-outline" size={18} color={Colors.white} />
+            <Icon name="business-outline" size={theme.iconSize.px18} color={Colors.white} />
             <Text style={styles.warehouseLabel(fontSize)}>Warehouse</Text>
             <ToggleSwitch
               testID={parts_test_ids.barcode_scanner_warehouse_toggle}
@@ -315,8 +313,8 @@ const styles = StyleSheet.create({
   loadingText: fontSize => ({
     marginTop: 14,
     color: Colors.white,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
     textAlign: 'center',
   }),
   actionButton: {
@@ -328,14 +326,14 @@ const styles = StyleSheet.create({
   },
   actionButtonText: fontSize => ({
     color: Colors.white,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.bold,
   }),
   secondaryButtonText: fontSize => ({
     marginTop: 18,
     color: Colors.white,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
   }),
   scanArea: {
     position: 'absolute',
@@ -389,8 +387,8 @@ const styles = StyleSheet.create({
   scanHint: fontSize => ({
     marginTop: 18,
     color: Colors.white,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     backgroundColor: 'rgba(0,0,0,0.6)',
     paddingVertical: 6,
     paddingHorizontal: 12,
@@ -408,14 +406,14 @@ const styles = StyleSheet.create({
   },
   resultLabel: fontSize => ({
     color: Colors.white,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     marginBottom: 6,
   }),
   resultCode: fontSize => ({
     color: Colors.blue7,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
   }),
   bottomBar: {
     position: 'absolute',
@@ -439,7 +437,7 @@ const styles = StyleSheet.create({
   },
   warehouseLabel: fontSize => ({
     color: Colors.white,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
   }),
 });

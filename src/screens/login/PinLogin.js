@@ -13,7 +13,8 @@ import {
   setSponsorCountry,
 } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
-import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps } from '../../utils/Values';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import {  passcodeKeyPad, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
@@ -22,7 +23,6 @@ import { hasPassCodePin, setPassCodePin, getPassCodePin } from './pinStore';
 import Strings from '../../utils/Strings';
 import { useGlobalSessionStore } from '../../store/globalStore';
 import PasscodeKeypad from './PasscodeKeypad';
-
 
 const codeLength = 4;
 
@@ -226,9 +226,6 @@ const PinLogin = () => {
 
 export default PinLogin;
 
-
-
-
 const styles = StyleSheet.create({
   container:{
      flex: 1 
@@ -253,13 +250,13 @@ const styles = StyleSheet.create({
   },
   PinCodeTextTitle: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
+    fontSize: theme.fontSize.px25,
     fontWeight: '500',
     color:Colors.black
   }),
   PinCodeTextSubTitle: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     fontWeight: '300',
     marginTop: 5,
     color:Colors.black
@@ -285,7 +282,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   renderCell: {
-    fontSize: 35,
+    fontSize: theme.fontSize.px35,
     textAlign: 'center',
     marginHorizontal: 10,
     paddingVertical: 5,

@@ -1,4 +1,5 @@
 import React, { use } from 'react';
+import {theme} from '../../../../theme';
 import { StyleSheet, View, Pressable, ActivityIndicator } from 'react-native';
 import SendIcon from '../../../../assets/Images/send.svg';
 import CollectIcon from '../../../../assets/Images/InvoiceFilled.svg';
@@ -49,7 +50,7 @@ const StepNameIconsHeader = ({
         {isCollectPayment && canCollectPayment && statusData?.complete_status !== 1 && (
           <>
             <Pressable onPress={onCollectPayment} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="collect-payment" style={styles.paymentIcon}>
-              <CollectIcon width={24} height={24} />
+              <CollectIcon width={theme.iconSize.base} height={theme.iconSize.base} />
             </Pressable>
           </>
         )}
@@ -57,7 +58,7 @@ const StepNameIconsHeader = ({
           isWarrantyClaimLoading ? (
             <ActivityIndicator size="small" color={Colors.blue7} style={{ marginTop: 4 }} />
           ) : hasWarrantyClaim ? (
-            <WarrantyClaimedIcon width={24} height={24} style={{ marginTop: 4 }} />
+            <WarrantyClaimedIcon width={theme.iconSize.base} height={theme.iconSize.base} style={{ marginTop: 4 }} />
           ) : (
             <Pressable
               onPress={onAddWarranty}
@@ -66,7 +67,7 @@ const StepNameIconsHeader = ({
               accessibilityLabel="Add Warranty"
               style={styles.paymentIcon}
             >
-              <AddWarrantyIcon width={24} height={24} style={{ marginTop: 4 }} />
+              <AddWarrantyIcon width={theme.iconSize.base} height={theme.iconSize.base} style={{ marginTop: 4 }} />
             </Pressable>
           )
         )}

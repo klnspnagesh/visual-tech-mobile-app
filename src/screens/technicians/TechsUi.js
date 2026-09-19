@@ -1,11 +1,9 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
+import {theme} from '../../theme';
 import {
   alignProps,
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
   JustifyContentProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
@@ -18,7 +16,7 @@ const getInitials = name =>
   name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
 
 const TechsUi = ({ it, handlerClick }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [checked, setChecked] = React.useState(it.checked);
   const handleCheckboxPress = () => {
     handlerClick(it, !checked);
@@ -52,7 +50,7 @@ useEffect(() => {
       </View>
       <Icon
         name={checked ? 'checkbox-outline' : 'square-outline'}
-        size={24}
+        size={theme.iconSize.base}
         color={checked ? Colors.green : Colors.gray3}
       />
     </Pressable>
@@ -80,13 +78,13 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   nameText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   }),
   codeText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.xxs,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray3,
     marginTop: 2,
   }),

@@ -17,6 +17,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import {theme} from '../../../../theme';
 
 const CompleteFormComponent = ({ item, route, sono,
     navigation, assignmentId
@@ -217,7 +218,7 @@ const styles = StyleSheet.create({
     viewFormTxt: {
         color: 'black',
         letterSpacing: 0.5,
-        fontSize: 14,
+        fontSize: theme.fontSize.sm,
     },
     eyeIcon: { marginLeft: 5, alignSelf: 'center' },
 });

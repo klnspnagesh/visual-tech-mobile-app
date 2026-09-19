@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Pressable,
 } from 'react-native';
-import {increaseIconSize, ModalPositions} from '../../../utils/Values';
+import {ModalPositions} from '../../../utils/Values';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -32,9 +32,9 @@ const EquipmentDeleteModal = ({
   type,
   closeModal,
 }) => {
-  const {fontSize,iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   return (
     <View>
       <Modal

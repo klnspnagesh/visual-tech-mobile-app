@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Alert, ActivityIndicator, Dimensions, Pressable } from 'react-native';
+import {theme} from '../../theme';
 import {
-  FontsValues,
-  FontsFamily,
   alignProps,
   FlexProps,
-  FontWeight,
   JustifyContentProps,
-  increaseIconSize,
-  IconSizes,
-  increaseFontSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import { WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
@@ -88,7 +84,7 @@ const closeSyncErrorModal = () => {
                   opacity: pressed ? 0.6 : 1,
                 })}
                 hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
-                <ArrowIcon width={28} height={28} />
+                <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
               </Pressable>
                {!isConnected&&<CommonSyncIcon
                           SyncErrorMsgModal={handleSyncPress}
@@ -105,7 +101,7 @@ const closeSyncErrorModal = () => {
                   <>
                     {route.equipObj.equipment_type}
                     {route?.equipObj?.unit_reference ? (
-                      <Text style={{ fontSize: 15, marginBottom: 2 }}>
+                      <Text style={{ fontSize: theme.fontSize.md, marginBottom: 2 }}>
                         {''} ({route?.equipObj?.unit_reference})
                       </Text>
                     ) : null}
@@ -113,7 +109,6 @@ const closeSyncErrorModal = () => {
                 ) : null}
               </Text>
             </Text>
-
 
           </View>
           <View style={styles.rightSideView(orientation)}>
@@ -135,7 +130,7 @@ const closeSyncErrorModal = () => {
                 }}
                    hitSlop={{ top:10, bottom: 10, left: 10, right: 0 }}
                   style={styles.rightSideViewStyle}>
-                  <CameraIcon width={28} height={28} />
+                  <CameraIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
                 </Pressable>}
             </View>
             <View style={styles.rightSideButton}>
@@ -148,8 +143,8 @@ const closeSyncErrorModal = () => {
                    disabled={eqptScanLoading}
                     hitSlop={{ top:10, bottom: 10, left: 0, right: 10 }}>
                   <SaveIcon
-                    width={26}
-                    height={26}
+                    width={theme.iconSize.px26}
+                    height={theme.iconSize.px26}
                     style={styles.backbuttonsave(iconSize)}
                   />
                 </Pressable>
@@ -214,20 +209,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   eqinfoDetailsText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.INBLACK,
   }),
   titleColor: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    fontWeight: FontWeight.BOLD,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   }),
   direction: { flexDirection: FlexProps.DIRECTIONROW },
   backbuttonsave: iconSize => ({   
     resizeMode: 'contain',
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: scaleIconBox(theme.iconSize.px22),
+    height: scaleIconBox(theme.iconSize.px22),
   }),
   headerDetails: orientation => ({
     width: '100%',

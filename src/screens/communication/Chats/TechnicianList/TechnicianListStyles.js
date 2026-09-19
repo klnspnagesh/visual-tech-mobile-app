@@ -1,10 +1,8 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../../utils/Values';
 
 export const TechnicianListStyles = StyleSheet.create({
@@ -21,16 +19,16 @@ export const TechnicianListStyles = StyleSheet.create({
   },
   cantactTextStyle: (cantacts, fontSize) => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     fontFamily: cantacts
-      ? FontsFamily.SOFIAPROBOLD
-      : FontsFamily.SOFIAPROREGULAR,
+      ? theme.fontFamily.bold
+      : theme.fontFamily.regular,
     letterSpacing: 0.25,
   }),
   groupsTextStyle: (groups, fontSize) => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: groups ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: groups ? theme.fontFamily.bold : theme.fontFamily.regular,
     letterSpacing: 0.25,
   }),
   itemMainView: {
@@ -42,17 +40,17 @@ export const TechnicianListStyles = StyleSheet.create({
   },
   nameStyle: fontSize => ({
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.bold,
     letterSpacing: 1,
   }),
   addButton: iconSize => ({
-    width: increaseIconSize(17, iconSize),
-    height: increaseIconSize(17, iconSize),
+    width: scaleIconBox(17),
+    height: scaleIconBox(17),
   }),
   avatarStyle: iconSize => ({
-    width: increaseIconSize(40, iconSize),
-    height: increaseIconSize(40, iconSize),
+    width: scaleIconBox(40),
+    height: scaleIconBox(40),
   }),
   avatarView: {
     flexDirection: 'row',

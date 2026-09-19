@@ -10,16 +10,12 @@ import {
   Pressable,
 } from 'react-native';
 import React, {useState} from 'react';
+import {theme} from '../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  IconSizes,
   JustifyContentProps,
-  LettersSpacing,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
@@ -151,9 +147,9 @@ const styles = StyleSheet.create({
   },
 
   SubtitleLogout: {
-    fontSize: FontsValues.SMALLMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.gray1,
     textAlign: alignProps.ITEMSCENTER,
   },
@@ -190,16 +186,16 @@ const styles = StyleSheet.create({
   },
 
   headerText: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
+    fontFamily: theme.fontFamily.base,
     fontWeight: '700',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     lineHeight: 21,
     color: '#050709',
   }),
 
   imageline: iconSize => ({
-    width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
-    height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.px15),
+    height: scaleIconBox(theme.iconSize.px15),
   }),
 
   UserImageView: {
@@ -250,10 +246,10 @@ const styles = StyleSheet.create({
   },
 
   buttonText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    letterSpacing: theme.letterSpacing.wider,
+    fontSize: theme.fontSize.sm,
     paddingLeft: 10,
   }),
 
@@ -308,7 +304,7 @@ const styles = StyleSheet.create({
   },
   InputView: {
     marginTop: 4,
-    paddingHorizontal: FontsValues.SMALLSEMI,
+    paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
     height: 36,
     width: 326,

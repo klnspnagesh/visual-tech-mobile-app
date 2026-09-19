@@ -2,7 +2,7 @@ import React from 'react';
 import {View, Text, TouchableHighlight, Pressable, ActivityIndicator, StyleSheet} from 'react-native';
 import moment from 'moment';
 import Colors from '../../../utils/Colors';
-import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
+import {theme} from '../../../theme';
 import {scale} from '../../../utils/Responsive';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {equipment_test_ids, work_order_test_ids} from '../../../utils/AutomationTestId';
@@ -140,8 +140,8 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: fontSize => ({
     color: '#fff',
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.xxs,
+    fontFamily: theme.fontFamily.regular,
     fontWeight: 'bold',
   }),
   dateInnerRow: {

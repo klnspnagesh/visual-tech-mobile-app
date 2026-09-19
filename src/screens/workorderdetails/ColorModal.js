@@ -13,16 +13,12 @@ import {
   Pressable,
 } from 'react-native';
 import Colors, { getContrastTextColor } from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  LettersSpacing,
   alignProps,
   JustifyContentProps,
   FlexProps,
   ModalPositions,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import CustomText from '../../components/atoms/CustomText';
@@ -64,7 +60,7 @@ const ColorModal = ({
   referenceType,
   pageName,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [oldColor, setOldColor] = useState(Colors.TXTINPT);
   const [title, setTitle] = useState('');
   const [isValid, setIsValid] = useState(false);
@@ -297,8 +293,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
   });
 }, [handleCloseModal]);
 
-
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   return (
     <Modal
       useNativeDriver={true}
@@ -521,9 +516,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   headerText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
   }),
   textInput: (fontSize, _orientation) => ({
@@ -532,7 +527,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    fontSize: theme.fontSize.xl,
     borderRadius: 5,
     alignItems: 'center',
   }),
@@ -540,8 +535,8 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 5,
     color: Colors.gray_7,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.medium,
  
     maxHeight:
       orientation === Varaitions.LANDSCAPE
@@ -549,10 +544,10 @@ const styles = StyleSheet.create({
         : (WINDOWHEIGHT * 30) / 100,
   }),
   errorText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     color: Colors.red2,
-    letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    letterSpacing: theme.letterSpacing.tight,
+    fontFamily: theme.fontFamily.regular,
   }),
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -598,8 +593,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
   },
   dropdownText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black3,
     padding:5,
     borderRadius:5
@@ -608,8 +603,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     textAlign: 'center',
     color: '#999',
-    fontSize: 14,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
   },
     btn: {
       borderRadius: moderateScale(8),
@@ -620,9 +615,9 @@ const styles = StyleSheet.create({
       flexDirection: 'row',
     },
   btnText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontFamily:
-      FontsFamily.SOFIAPROMEDIUM,
+      theme.fontFamily.medium,
   },
       touchWrapper: {
       paddingHorizontal:scale(4),

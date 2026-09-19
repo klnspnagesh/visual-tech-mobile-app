@@ -1,6 +1,7 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
-import {IconSizes, increaseIconSize} from '../../utils/Values';
+import {theme} from '../../theme';
+import {scaleIconBox} from '../../utils/Values';
 
 export const CommunicationsStyles = StyleSheet.create({
   mainView: {
@@ -24,8 +25,8 @@ export const CommunicationsStyles = StyleSheet.create({
     marginTop: 5,
   },
   actionButtonIcon: iconSize => ({
-    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.xs),
+    height: scaleIconBox(theme.iconSize.sm),
     gap: 10,
     color: Colors.white,
     resizeMode: 'contain',

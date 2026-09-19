@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
-import { IconSizes, increaseIconSize } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import {notesTagsTypes, PDF, PDFCOMVIEW} from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -27,7 +27,6 @@ import LibraryStyles from '../../library/LibraryStyles';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 
 const CustLibrary = ({ route, navigation }) => {
 
@@ -66,7 +65,7 @@ const CustLibrary = ({ route, navigation }) => {
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
 
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const THUMB_SIZE = theme.iconSize.px45;
   const ITEM_SIZE = THUMB_SIZE + 7;
 
   const GRID_ITEM_WIDTH = THUMB_SIZE;
@@ -326,7 +325,6 @@ const CustLibrary = ({ route, navigation }) => {
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
-
   const handleImageIndex = useCallback((activeIndex) => {
     setImageindex(activeIndex);
     const currentAttachment = galleryAttachments[activeIndex];
@@ -444,7 +442,6 @@ const CustLibrary = ({ route, navigation }) => {
   const documentAttachments = useMemo(() => {
     return filterAttachmentsByType(galleryAttachments, "document");
   }, [galleryAttachments]);
-
 
   const listData = useMemo(() => {
     const buildSection = (type, title, items, expanded, sectionViewMode) => {
