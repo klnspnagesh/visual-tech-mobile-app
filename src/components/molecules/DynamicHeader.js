@@ -104,7 +104,6 @@ const DynamicHeader = ({
     (state) => state.workOrdersById[assignmentId]?.status,
     shallow
   );
-  const laburStatusHalt = useIsLabourHalted();
   const canEditWorkOrder = getRolePermission('workOrders.details.edit');
   const canCreateWorkflow = getRolePermission('workOrders.details.tabs.workflows.create');
 
@@ -781,7 +780,7 @@ const closeSyncErrorModal = () => {
             />}   
         </View>
          
-        <View style={styles.titileView} pointerEvents={laburStatusHalt ? 'none' : 'auto'}> 
+        <View style={styles.titileView} pointerEvents={isReadOnly ? 'none' : 'auto'}> 
          
    {config && (
   <Pressable
@@ -826,7 +825,7 @@ const closeSyncErrorModal = () => {
 
         </View>
         
-        {!isLunchTask && !hideRightIcons && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO}>
+        {!isLunchTask && !hideRightIcons && <View style={styles.filterMainTop} pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
         {RenderTitleAction()}
           <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
