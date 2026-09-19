@@ -60,7 +60,8 @@ import {
   initialBrowseData,
 } from '../../services/WorkOrderService';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { alignProps, FontsFamily, SearchDimensions } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, SearchDimensions } from '../../utils/Values';
 import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects, { WritePriority } from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
@@ -505,11 +506,11 @@ const Login = ({ navigation }) => {
 
   // Stable icon elements so the memoized CustomTextInput isn't invalidated each render.
   const userIconEl = useMemo(
-    () => <UserIcon width={24} height={24} color={Colors.gray3} />,
+    () => <UserIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />,
     [],
   );
   const passwordIconEl = useMemo(
-    () => <PasswordIcon width={24} height={24} color={Colors.gray3} />,
+    () => <PasswordIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />,
     [],
   );
 
@@ -734,13 +735,13 @@ const styles = StyleSheet.create({
   },
   versionText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
   },
   copyright: {
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
   },
 
@@ -753,9 +754,9 @@ const styles = StyleSheet.create({
 
   overlayFooterText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
-    fontSize: 11,
+    fontSize: theme.fontSize.px11,
   },
 
   clockOutToast: {
@@ -783,7 +784,7 @@ const styles = StyleSheet.create({
   clockOutToastText: {
     flex: 1,
     color: Colors.white,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     fontWeight: '500',
   },
   clockOutToastClose: {
@@ -791,7 +792,7 @@ const styles = StyleSheet.create({
   },
   clockOutToastCloseText: {
     color: Colors.white,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '600',
   },
 });

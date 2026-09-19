@@ -7,10 +7,10 @@ import {
 } from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../theme';
 import {
   IconNames,
-  IconSizes,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
@@ -55,7 +55,6 @@ const WorkFlowAttachments = ({
   const [attachmentItem, setAttachmentItem] = useState({});
   const [containerWidth, setContainerWidth] = useState(0);
 
-
   /* ===============================
      LOAD ATTACHMENTS (FILTER SIGNATURES)
      =============================== */
@@ -88,7 +87,7 @@ const WorkFlowAttachments = ({
   /* =====================================================
      ✅ DYNAMIC WIDTH LOGIC — measured from actual container
      ===================================================== */
-  const ICON_SIZE = increaseIconSize(IconSizes.SIZE44, iconSize);
+  const ICON_SIZE = theme.iconSize.px44;
   const ITEM_MARGIN = 8;
   const baseItemWidth = ICON_SIZE + ITEM_MARGIN;
 
@@ -250,8 +249,6 @@ const WorkFlowAttachments = ({
     }
   };
 
-
-
   const getImageSource = thumbnail => {
     if (thumbnail?.includes('application/pdf'))
       return require('../../assets/Images/pdfimg.jpg');
@@ -271,13 +268,9 @@ const WorkFlowAttachments = ({
       : { uri: thumbnail };
   };
 
-
   const handleImageExpand = () => {
   setImageViewExpanded(true);
 };
-
-
-
 
   /* ===============================
      RENDER
@@ -377,7 +370,7 @@ const WorkFlowAttachments = ({
                   onPress={() => setImageViewExpanded(false)}>
                   <Icon
                     name={IconNames.CHEVRONUPOUTLINE}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                    size={theme.iconSize.px22}
                     color={Colors.black2}
                     style={Workorderstyles.imgLstIcon}
                   />
@@ -421,7 +414,6 @@ const WorkFlowAttachments = ({
         />
       )}
 
-
     </View>
   );
 };
@@ -450,8 +442,8 @@ const styles = StyleSheet.create({
   },
 
   imgStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE44, iconSize),
-    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    height: scaleIconBox(theme.iconSize.px44),
+    width: scaleIconBox(theme.iconSize.px44),
     borderRadius: 3,
   }),
   // White/near-white images are invisible against the white background

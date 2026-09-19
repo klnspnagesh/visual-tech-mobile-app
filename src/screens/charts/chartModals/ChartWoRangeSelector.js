@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
-import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
+import {theme} from '../../../theme';
 import {scale} from '../../../utils/Responsive';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CancelIcon from '../../../assets/Images/CloseMain.svg';
@@ -126,7 +126,7 @@ const ChartWoRangeSelector = ({
               accessible={true}
               accessibilityLabel={charts_test_ids.chart_wo_selector_close}
               onPress={handleClose} hitSlop={8}>
-              <CloseIcon width={24} height={24} />
+              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
             </Pressable>
           </View>
 
@@ -217,7 +217,7 @@ const ChartWoRangeSelector = ({
               accessibilityLabel={charts_test_ids.chart_wo_selector_reset}
               style={styles.resetBtn} onPress={handleReset}>
               <Text style={styles.resetText(fontSize)}>Reset</Text>
-              <MaterialIcons name="refresh" size={16} color={Colors.blue7} />
+              <MaterialIcons name="refresh" size={theme.iconSize.xs} color={Colors.blue7} />
             </Pressable>
 
             <View style={styles.footerRight}>
@@ -227,7 +227,7 @@ const ChartWoRangeSelector = ({
                 accessibilityLabel={charts_test_ids.chart_wo_selector_cancel}
                 style={styles.cancelBtn} onPress={handleClose}>
                 <Text style={styles.cancelText(fontSize)}>Cancel</Text>
-                <CancelIcon width={20} height={20} />
+                <CancelIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
               <Pressable
                 testID={charts_test_ids.chart_wo_selector_save}
@@ -235,7 +235,7 @@ const ChartWoRangeSelector = ({
                 accessibilityLabel={charts_test_ids.chart_wo_selector_save}
                 style={styles.saveBtn} onPress={handleSave}>
                 <Text style={styles.saveText(fontSize)}>Save</Text>
-                <SaveIcon width={20} height={20} />
+                <SaveIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
             </View>
           </View>
@@ -276,8 +276,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: fontSize => ({
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.lg,
     color: Colors.black,
   }),
   body: {
@@ -298,20 +298,20 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   fieldLabel: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray10,
     marginBottom: 4,
   }),
   errorText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.red,
     marginTop: 4,
   }),
   orLabel: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xxs,
     color: Colors.gray10,
     marginBottom: 6,
   }),
@@ -331,8 +331,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   resetText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.blue7,
   }),
   footerRight: {
@@ -351,8 +351,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
   },
   cancelText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.black2,
   }),
@@ -368,8 +368,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(10),
   },
   saveText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.black2,
   }),

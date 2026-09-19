@@ -14,12 +14,12 @@ import {
   englishRecommendedTransformers,
 } from 'obscenity';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
   ModalPositions,
-  IconSizes,
   JustifyContentProps,
   alignProps,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import {WINDOWWIDTH} from '../../utils/constants';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
@@ -177,7 +177,7 @@ const AIModal = ({
       setShowError(true);
     }
   };
-  const {fontSize, iconSize} = useFontSize();
+  const {iconSize} = useFontSize();
   const [showError, setShowError] = useState(false);
   return (
     <Modal
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   },
   showButtonText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
   },
   overlay: {
     flex: 1,
@@ -311,13 +311,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 20,
+    fontSize: theme.fontSize.xl,
     fontWeight: 'bold',
     color: 'red',
     marginBottom: 10,
   },
   message: {
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     color: '#333',
     textAlign: 'center',
     marginBottom: 20,
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   },
   closeButtonText: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
   },
   buttonContainer: {
     flexDirection: 'row',
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: 'black',
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
   },
   iconTextContainer: {
     flexDirection: 'row',
@@ -358,13 +358,13 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   closeImgStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: scaleIconBox(theme.iconSize.sm),
+    width: scaleIconBox(theme.iconSize.sm),
     marginLeft: 5,
   }),
   check: {
     color: '#080808',
-    fontSize: 30,
+    fontSize: theme.fontSize.display,
     fontWeight: 'bold',
   },
   radioButtonContainer: {
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     color: '#080808',
   },
   headerText: {
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color: '#080808',
   },

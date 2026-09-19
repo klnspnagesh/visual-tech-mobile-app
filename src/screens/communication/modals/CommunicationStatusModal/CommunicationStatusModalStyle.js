@@ -1,16 +1,14 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
   SearchDimensions,
   ChangePswdModal,
   UpdateAppModal,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../../utils/Values';
 import {Varaitions} from '../../../../utils/constants';
 
@@ -18,8 +16,8 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
   statusText: fontSize => ({
     color: Colors.shadow,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     paddingHorizontal: 8,
     paddingVertical: 5,
   }),
@@ -57,8 +55,8 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
   },
   container: {flex: 1, backgroundColor: Colors.modalbgColor},
   filterIcon: iconSize => ({
-    width: increaseIconSize(15, iconSize),
-    height: increaseIconSize(25, iconSize),
+    width: scaleIconBox(15),
+    height: scaleIconBox(25),
     marginVertical: 5,
     marginRight: 10,
   }),

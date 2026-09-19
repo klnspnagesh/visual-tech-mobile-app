@@ -8,11 +8,11 @@ import {
   Pressable,
   FlatList,
 } from 'react-native';
-import { alignProps, FontsFamily, FontsValues, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { alignProps, JustifyContentProps } from '../../../utils/Values';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
-import { useFontSize } from '../../../components/FontSizeContext';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import EqptIcon from '../../../assets/Images/equipment.svg';
@@ -37,8 +37,7 @@ const EquipInfoModal = ({
 }) => {
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
-  const { iconSize } = useFontSize();
-  const btnSizeValue = increaseIconSize(20, iconSize);
+  const btnSizeValue = 20;
   const [user, setUser] = useState('');
   useEffect(() => {
     const loadUser = async () => {
@@ -105,8 +104,6 @@ const modalHeight = useMemo(() => {
     ];
   }, [equipmentData]);
 
-
-
   const formatDateTime = useCallback((iso) => {
     if (!iso) return {};
 
@@ -122,9 +119,7 @@ const modalHeight = useMemo(() => {
     return { date, time };
   }, []);
 
-
   const { date, time } = formatDateTime(equipmentData?.created_date);
-
 
   return (
     <Modal
@@ -167,7 +162,7 @@ const modalHeight = useMemo(() => {
                 accessibilityLabel={equipment_test_ids.equipment_info_modal_close_icon}
                 onPress={handlecloseModal}
                 hitSlop={20}>
-                <CloseIcon width={26} height={26} />
+                <CloseIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
               </Pressable>
             </View>
 
@@ -255,8 +250,8 @@ const styles = StyleSheet.create({
   },
 
   headerText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 16,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.base,
     flexShrink: 1,
     color: '#000',
   },
@@ -268,15 +263,15 @@ const styles = StyleSheet.create({
   },
   label: {
     width: '40%',
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: '#000',
   },
 
   value: {
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     fontFamily:
-   FontsFamily.SOFIAPROREGULAR,
+   theme.fontFamily.regular,
     color: '#333',
     letterSpacing:0.5
   },
@@ -303,9 +298,9 @@ const styles = StyleSheet.create({
   },
 
   btnText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontFamily:
-      FontsFamily.SOFIAPROMEDIUM,
+      theme.fontFamily.medium,
   },
 
 });

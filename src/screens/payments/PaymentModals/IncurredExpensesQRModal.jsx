@@ -10,7 +10,7 @@ import {
 import RNQRGenerator from 'rn-qr-generator';
 import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../../utils/Values';
+import {theme} from '../../../theme';
 
 const InfoRow = ({ label, value }) => (
   <View style={styles.infoRow}>
@@ -55,7 +55,7 @@ const IncurredExpensesQRModal = ({
           <View style={styles.header}>
             <Text style={styles.headerTitle}>Incurred Expensed QR Code</Text>
             <Pressable onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-              <CloseOverlay width={24} height={24} />
+              <CloseOverlay width={theme.iconSize.base} height={theme.iconSize.base} />
             </Pressable>
           </View>
 
@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   headerTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
     color: Colors.black,
     flex: 1,
     marginRight: 10,
@@ -154,13 +154,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   infoLabel: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
   },
   infoValue: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
   },
   divider: {

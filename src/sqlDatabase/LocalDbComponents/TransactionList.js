@@ -10,7 +10,7 @@ import {
   Pressable
 } from 'react-native';
 import React, {useState, useMemo} from 'react';
-import {FontsFamily, FontsValues} from '../../utils/Values';
+import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import JSONTree from 'react-native-json-tree';
@@ -246,7 +246,6 @@ const requestStoragePermission = async () => {
     }
   };
 
-
   return (
     <View style={containerStyle}>
       <Pressable
@@ -275,10 +274,10 @@ const requestStoragePermission = async () => {
               accessibilityLabel={local_db_test_ids.transaction_list_share(itemId)}
               onPress={handleShare}
               style={{marginRight: 10, marginTop: 4}}>
-              <ShareIcon width={22} height={22} />
+              <ShareIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
             </Pressable>
             {/* <TouchableOpacity onPress={handleExportCSV} style={{marginTop: 4}}>
-              <Icon name="download-outline" size={22} color={Colors.black} />
+              <Icon name="download-outline" size={theme.iconSize.px22} color={Colors.black} />
             </TouchableOpacity> */}
           </View>
         </View>
@@ -324,8 +323,8 @@ const requestStoragePermission = async () => {
 
 const styles = StyleSheet.create({
   titleText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.LARGEMEDIUM,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.px19,
     marginTop: 4,
     color: Colors.blue7,
   },
@@ -336,15 +335,15 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   labelText: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.darkGray,
   },
   valueText: {
     flexShrink: 1,
     flex: 1,
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: '#000',
   },
   containerView: {borderWidth: 1,

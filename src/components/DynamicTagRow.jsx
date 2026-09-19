@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import {theme} from '../theme';
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -86,7 +87,7 @@ const DynamicTagRow = ({
               >
                 <Icon
                   name={Strings.UPARROW}
-                  size={18}
+                  size={theme.iconSize.px18}
                   color={Colors.black2}
                 />
               </Pressable>
@@ -106,7 +107,7 @@ const DynamicTagRow = ({
           >
             <Icon
               name="ellipsis-horizontal"
-              size={18}
+              size={theme.iconSize.px18}
               color="#555"
             />
           </Pressable>

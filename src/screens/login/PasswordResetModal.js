@@ -8,7 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import { FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
 import { useGlobalSessionStore } from '../../store/globalStore';
 
 const PasswordResetModal = ({visible, closeModal}) => {
@@ -69,16 +69,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   title: {
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     textAlign: 'left',
     color: Colors.black,
   },
   message: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: '#555',
     textAlign: 'left',
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily:theme.fontFamily.medium,
     lineHeight: 20, // Adds better readability
   },
   button: {
@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: Colors.black2,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     marginRight: 5,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily:theme.fontFamily.medium,
   },
 });

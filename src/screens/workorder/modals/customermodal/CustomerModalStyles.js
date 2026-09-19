@@ -1,16 +1,12 @@
 import { StyleSheet } from 'react-native';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
-  FontsValues,
-  FontsFamily,
-  LettersSpacing,
   CustModal,
   paddingValues,
   JustifyContentProps,
   FlexProps,
-  IconSizes,
-  increaseIconSize,
-  increaseFontSize,
+  scaleIconBox,
 } from '../../../../utils/Values';
 import {
   Varaitions,
@@ -149,23 +145,23 @@ export const CustomerModalStyles = StyleSheet.create({
   },
   contactUserPic: iconSize => ({
     marginTop: 3,
-    height: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
-    width: increaseIconSize(IconSizes.LITTLELARGE, iconSize),
+    height: scaleIconBox(theme.iconSize.px26),
+    width: scaleIconBox(theme.iconSize.px26),
     borderRadius: 20,
   }),
   custdescTxtStyle: {
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     bottom: 10,
     marginBottom: 10,
   },
   ImageGallerytxt: (fontSize, orientation) => ({
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     paddingLeft: 5,
      flexShrink: 1, 
     // width:
@@ -174,7 +170,6 @@ export const CustomerModalStyles = StyleSheet.create({
     //     : (WINDOWWIDTH * 70) / 100,
     marginTop: 5,
   }),
-
 
   techWidth: (orientation) => ({
     width:
@@ -185,17 +180,17 @@ export const CustomerModalStyles = StyleSheet.create({
 
   ImageTechGallerytxt: (fontSize, orientation) => ({
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     paddingLeft: 5,
   }),
   closeIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
-    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    height: scaleIconBox(theme.iconSize.base),
+    width: scaleIconBox(theme.iconSize.base),
   }),
   closestepsIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
-    width: increaseIconSize(IconSizes.ICONFIGMA, iconSize),
+    height: scaleIconBox(theme.iconSize.base),
+    width: scaleIconBox(theme.iconSize.base),
     position: 'absolute',
     // right: -40,
   }),
@@ -204,13 +199,13 @@ export const CustomerModalStyles = StyleSheet.create({
     width: 15,
   },
   custImage: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE30, iconSize),
-    width: increaseIconSize(IconSizes.SIZE30, iconSize),
+    height: scaleIconBox(theme.iconSize.xl),
+    width: scaleIconBox(theme.iconSize.xl),
     marginTop: 2,
   }),
     custavatarImage: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE30, iconSize),
-    width: increaseIconSize(IconSizes.SIZE30, iconSize),
+    height: scaleIconBox(theme.iconSize.xl),
+    width: scaleIconBox(theme.iconSize.xl),
     marginTop: 2,
     borderRadius:15
   }),
@@ -232,12 +227,12 @@ export const CustomerModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   calltxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   chatViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -249,12 +244,12 @@ export const CustomerModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   chatTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   locationViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -267,12 +262,12 @@ export const CustomerModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   locationTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
    fisrttechnicianView: orientation => ({
     flexDirection: 'row',
@@ -287,8 +282,8 @@ export const CustomerModalStyles = StyleSheet.create({
   }),
   ImageTechGallerytxt: (fontSize, orientation) => ({
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     paddingLeft: 5,
   }),
  

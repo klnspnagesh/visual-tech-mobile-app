@@ -1,4 +1,5 @@
 import React from 'react';
+import {theme} from '../../../theme';
 import {View, Text, Pressable, ActivityIndicator} from 'react-native';
 import Colors from '../../../utils/Colors';
 import DownloadIcon from '../../../assets/Images/download.svg';
@@ -76,7 +77,7 @@ const GlobalSearchResultItem = React.memo(
           onPress={onPress}>
           <View style={styles.resultContent}>
             <View style={styles.resultTitleRow}>
-              {ItemIcon && <ItemIcon width={20} height={20} />}
+              {ItemIcon && <ItemIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
               <HighlightText
                 style={styles.resultTitle}
                 text={title}
@@ -110,7 +111,7 @@ const GlobalSearchResultItem = React.memo(
                 style={styles.downloadBtn}
                 onPress={onDownloadPress}
                 hitSlop={8}>
-                <DownloadIcon width={22} height={22} color={Colors.blue7} />
+                <DownloadIcon width={theme.iconSize.px22} height={theme.iconSize.px22} color={Colors.blue7} />
               </Pressable>
             ))}
         </Pressable>

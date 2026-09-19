@@ -8,16 +8,12 @@ import {
 import React from 'react';
 import { LABORSCREEN, PARTSSCREEN } from '../utils/constants';
 import Colors from '../utils/Colors';
+import {theme} from '../theme';
 import {
   alignProps,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
   JustifyContentProps,
   ModalPositions
 } from '../utils/Values';
-import { useFontSize } from '../components/FontSizeContext';
 import LaborIcon from '../assets/Images/Technician.svg';
 import EquipIcon from '../assets/Images/equipment.svg';
 import WFIcon from '../assets/Images/WorkFlowWrench.svg';
@@ -29,9 +25,7 @@ import { getRolePermission } from '../utils/rolePermissions';
 
 const AddCartItemModal = ({ addCartModal, setAddCartModal, handleNavigation }) => {
 
-  const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(24, iconSize);
-
+  const iconSizeValue = 24;
 
   const cartItems = [
     ...(getRolePermission('parts.list.view') ? [{ id: '1', label: 'Add part(s)', icon: PartsIcon, route: PARTSSCREEN }] : []),
@@ -40,8 +34,6 @@ const AddCartItemModal = ({ addCartModal, setAddCartModal, handleNavigation }) =
     // { id: '4', label: 'Add equipment', icon: EquipIcon, route: 'equipment' },
     // { id: '5', label: 'Add workflow(s)', icon: WFIcon, route: 'workflow' },
   ];
-
-
 
   const RenderItem = ({ item }) => {
     const IconComponent = item.icon;
@@ -55,7 +47,7 @@ const AddCartItemModal = ({ addCartModal, setAddCartModal, handleNavigation }) =
       >
         <IconComponent width={iconSizeValue} height={iconSizeValue} />
         <Text
-          style={styles.labelText(increaseFontSize(FontsValues.MEDIUM, fontSize))}
+          style={styles.labelText(theme.fontSize.lg)}
         >
           {item?.label}
         </Text>
@@ -129,7 +121,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     letterSpacing: 0.25,
     paddingLeft: 10,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     fontSize: fontSize,
   })
 });

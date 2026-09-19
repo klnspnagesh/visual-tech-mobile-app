@@ -1,4 +1,5 @@
 import React, {useState, useCallback, useMemo, useEffect, useRef} from 'react';
+import {theme} from '../../../theme';
 import {
   View,
   Text,
@@ -996,9 +997,9 @@ const GlobalSearch = ({navigation}) => {
             hitSlop={8}>
             <Text style={styles.recentTitle}>Recent Search</Text>
             {isRecentSearchOpen ? (
-              <ArrowUpIcon width={18} height={18} />
+              <ArrowUpIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
             ) : (
-              <ArrowDownIcon width={18} height={18} />
+              <ArrowDownIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
             )}
           </Pressable>
           {isRecentSearchOpen && (

@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import Colors from "../../../utils/Colors";
-import { FontsFamily } from "../../../utils/Values";
+import {theme} from '../../../theme';
 import { labor_test_ids } from "../../../utils/AutomationTestId";
 
 export const TYPE_OPTIONS = [
@@ -102,12 +102,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   optionText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: "#333",
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
   },
   optionTextSelected: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.blue7 || "#1a73e8",
   },
 });

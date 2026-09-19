@@ -16,13 +16,11 @@ import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../../utils/Values';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
-import {useFontSize} from '../../../../components/FontSizeContext';
 import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
@@ -65,7 +63,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
     return () => clearTimeout(timer);
   }, [orientation, isVisible]);
 
-  const {fontSize, iconSize} = useFontSize();
   const downloadQRCode = async () => {
     try {
       if (!qrRef.current) {
@@ -123,7 +120,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       })
       .catch(error => {});
   }, []);
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   return (
     <Modal
       animationType="fade"
@@ -168,9 +165,6 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                 />
               </View>
               <View style={styles.buttonsView}>
-
-
-
 
                   <DynamicButton
                       testID={wo_list_modal_test_ids.qr_generate_modal_cancel_button}
@@ -234,18 +228,18 @@ const styles = StyleSheet.create({
   },
 
   textStyleHeading: {
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.base,
     letterSpacing: 0.5,
     color: 'black',
   },
   textStyle: {
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   closeImg: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: scaleIconBox(20),
+    width: scaleIconBox(20),
     marginLeft: 5,
   }),
       btn: {
@@ -257,9 +251,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
       },
     btnText: {
-      fontSize: 14,
+      fontSize: theme.fontSize.sm,
       fontFamily:
-        FontsFamily.SOFIAPROMEDIUM,
+        theme.fontFamily.medium,
     },
 });
 

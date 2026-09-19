@@ -13,12 +13,9 @@ import {
   Pressable,
   Alert,
 } from 'react-native';
+import {theme} from '../../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
   attachDeleteProp,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import CreateWoUiStyles from './CreateWoUiStyles';
@@ -103,7 +100,7 @@ const CreateContactModal = ({
   isCustomerFlow,
 }) => {
 
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const canEditContactEmail = isCustomerFlow
     ? getRolePermission('customers.details.fields.email.edit')
     : getRolePermission('workOrders.details.fields.email_id.edit');
@@ -117,7 +114,6 @@ const CreateContactModal = ({
   const [description, setdescription] = useState('');
   const [phNum, setPhNum] = useState('');
   const [email, setEmail] = useState('');
-
 
   const fieldRefs = useRef({});
 
@@ -141,7 +137,6 @@ const CreateContactModal = ({
   const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
   const [modalReady, setModalReady] = useState(false);
   const scrollRef = useRef(null)
-
 
   const closeModalAndNavigateBack = () => {
     Keyboard.dismiss();
@@ -509,7 +504,6 @@ const CreateContactModal = ({
     return initials.toUpperCase();
   };
 
-
   const resetFields = () => {
     setFirstName('');
     setLastName('');
@@ -735,7 +729,7 @@ const CreateContactModal = ({
     }
   }, [handleModal]);
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
 
   const normalizeSpaces = text => text.replace(/\s{2,}/g, ' ');
 
@@ -766,8 +760,6 @@ const CreateContactModal = ({
     setContactDeleteModal(false);
   };
 
-
-
   const renderContactHeader = () => {
     return (
       <View style={styles.headerView}>
@@ -789,7 +781,6 @@ const CreateContactModal = ({
       </View>
     );
   };
-
 
   const renderContactFooter = () => {
     const handleCancel = () => {
@@ -819,8 +810,6 @@ const CreateContactModal = ({
       </View>
     );
   };
-
-
 
   const renderContactAvatar = () => {
     const hasThumbnail = thumbnail && thumbnail !== "null";
@@ -864,7 +853,7 @@ const CreateContactModal = ({
           <View style={styles.avatarIconContainer}>
             <Icon
               name={isBase64Image ? "pencil" : "camera"}
-              size={18}
+              size={theme.iconSize.px18}
               color="black"
             />
           </View>
@@ -947,8 +936,6 @@ const CreateContactModal = ({
     );
   };
 
-
-
   const ScrollComponent = Platform.OS === 'ios' ? ScrollView : KeyboardAwareScrollView;
 
   return (
@@ -1011,7 +998,6 @@ const CreateContactModal = ({
                         />
                       }
 
-
                       {isLastNameFieldVisible &&
                         <ContactInputField
                           fieldName={ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME}
@@ -1030,7 +1016,6 @@ const CreateContactModal = ({
                           maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME, 50)}
                         />
                       }
-
 
                       {isTelephoneFieldVisible && (
                         <CustomTextInputField
@@ -1080,7 +1065,6 @@ const CreateContactModal = ({
                           )}
                         />
                       )}
-
 
                       {isEmailFieldVisible &&
                         <ContactInputField
@@ -1246,8 +1230,8 @@ const styles = StyleSheet.create({
   },
 
   headerText: (fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.lg,
     color: '#050709',
   }),
 
@@ -1281,10 +1265,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
 
-
   buttonText: (fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
   }),
 

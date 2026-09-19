@@ -1,21 +1,18 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
-  FontsValues,
-  FontsFamily,
   FlexProps,
   alignProps,
-  increaseFontSize,
-  IconSizes,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import { attachmentScreenBase } from '../../components/molecules/AttachmentUtils';
 
 const LibraryStyles = StyleSheet.create({
   ...attachmentScreenBase,
   typeText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: Colors.OOO,
     paddingLeft: 5,
   }),
@@ -26,14 +23,14 @@ const LibraryStyles = StyleSheet.create({
   forwardIcon: iconSize => ({
     marginTop: 2,
     marginLeft: 4,
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: scaleIconBox(theme.iconSize.sm),
+    width: scaleIconBox(theme.iconSize.sm),
   }),
   forwardIconDocs: iconSize => ({
     marginTop: 2,
     marginLeft: 4,
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    height: scaleIconBox(theme.iconSize.px22),
+    width: scaleIconBox(theme.iconSize.px22),
   }),
   iconTxt: {
     flex: 1,

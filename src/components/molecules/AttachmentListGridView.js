@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
-import { FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { resolveImageSource } from './AttachmentUtils';
 import AttachmentDownloadBadge from './AttachmentDownloadBadge';
@@ -123,14 +123,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listFileName: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 13,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.px13,
     color: '#222',
     marginBottom: 4,
   },
   listDate: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: 11,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.px11,
     color: '#888',
   },
   listSeparator: {
@@ -151,8 +151,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#f0f0f0',
   },
   fileName: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: 10,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xxs,
     color: '#444',
     marginTop: 3,
     textAlign: 'center',

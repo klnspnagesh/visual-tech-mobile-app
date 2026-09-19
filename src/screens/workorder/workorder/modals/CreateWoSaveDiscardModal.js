@@ -11,13 +11,8 @@ import {
 import {
   ModalPositions,
   JustifyContentProps,
-  alignProps,
-  increaseFontSize,
-  FontsValues,
-  FontsFamily,
-  LettersSpacing,
-  FlexProps,
-  increaseIconSize,
+  alignProps,
+  FlexProps,
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
@@ -33,7 +28,7 @@ import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 
 const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handleDiscardButton,discardText}) => {
   const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   return (
     <View>
       <Modal
