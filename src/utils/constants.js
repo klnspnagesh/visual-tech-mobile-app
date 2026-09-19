@@ -245,6 +245,16 @@ export const DOCUMENT_TYPES = [
   "dot",
   "dotx"
 ];
+// Neither platform has a native viewer for raw email files — these get handed to
+// the system browser (Chrome/Safari) instead of FileViewer.
+export const EMAIL_TYPES = [
+  "message/rfc822",
+  "application/vnd.ms-outlook",
+  ".eml",
+  ".msg",
+  "eml",
+  "msg",
+];
 
 export const ContactDisplayFields = [
   "name",
@@ -372,6 +382,7 @@ export const GLOBALSEARCH = 'GlobalSearch';
 export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const PDFCOMVIEW = 'PdfComView';
+export const EMAILPREVIEW = 'EmailPreviewScreen';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const CREATEWARRANTY = 'CreateWarranty';
 export const WARRANTYINFO = 'WarrantyInfo';

@@ -82,6 +82,13 @@ import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
 import { getLoggedInStatusForClockIn, isCurrentTimeWithinSchedule } from '../../services/StatusChangeService';
+import { useApiLogStore, withStep } from '../../store/ApiLogStore';
+import { downloadFormAttributeByWorkOrder } from '../../services/WorkFlowService';
+import { showGlobalToast } from '../../utils/GlobalToast';
+
+const API_LOGS_ENABLED_KEY = 'API_LOGS_ENABLED';
+const API_LOGS_TAP_TARGET = 5;
+const API_LOGS_TAP_WINDOW_MS = 2000;
 
 const Login = ({ navigation }) => {
 
@@ -111,6 +118,10 @@ const Login = ({ navigation }) => {
   const [showClockOutToast, setShowClockOutToast] = useState(false);
   const clockOutTimerRef = useRef(null);
 
+  const [apiLogsEnabled, setApiLogsEnabled] = useState(false);
+  const copyrightTapCountRef = useRef(0);
+  const copyrightTapTimerRef = useRef(null);
+
   useEffect(() => {
     if (!pendingClockOut) return;
     setShowClockOutToast(true);
@@ -138,6 +149,29 @@ const Login = ({ navigation }) => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
+    AsyncStorage.getItem(API_LOGS_ENABLED_KEY).then(value => {
+      setApiLogsEnabled(value === 'true');
+    });
+  }, []);
+
+  const handleCopyrightTap = useCallback(() => {
+    copyrightTapCountRef.current += 1;
+    clearTimeout(copyrightTapTimerRef.current);
+
+    if (copyrightTapCountRef.current >= API_LOGS_TAP_TARGET) {
+      copyrightTapCountRef.current = 0;
+      setApiLogsEnabled(prev => {
+        const next = !prev;
+        AsyncStorage.setItem(API_LOGS_ENABLED_KEY, String(next));
+        showGlobalToast(next ? 'API logs enabled' : 'API logs disabled');
+        return next;
+      });
+      return;
+    }
+
+    copyrightTapTimerRef.current = setTimeout(() => {
+      copyrightTapCountRef.current = 0;
+    }, API_LOGS_TAP_WINDOW_MS);
   }, []);
 
   useEffect(() => {
@@ -247,31 +281,31 @@ const Login = ({ navigation }) => {
   const onLoginSuccessApiHandlers = useCallback(async (userId, sponsorId) => {
 
     try {
-       await UserData(userId, sponsorId);
-       insertWorkFlowFolders();
-       insertWorkFlowlistFn();
-       localdbStepSummary();
-       getNoteTypeListHandler()
+       await withStep('Fetch & store user data', () => UserData(userId, sponsorId));
+       withStep('Insert workflow folders', () => insertWorkFlowFolders());
+       withStep('Insert workflow list', () => insertWorkFlowlistFn());
+       withStep('Insert step summary', () => localdbStepSummary());
+       withStep('Fetch note types', () => getNoteTypeListHandler());
 
       // const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
-      const equipAndManufacture = await getMaintenanceData();
-      const equipTypes = await getEquipmentTypesAndPreferences();
+      const equipAndManufacture = await withStep('Fetch maintenance data', () => getMaintenanceData());
+      const equipTypes = await withStep('Fetch equipment types & preferences', () => getEquipmentTypesAndPreferences());
       equipmentAssignArr(equipTypes?.objects);
       manufactureAssignArr(equipAndManufacture?.data[0]?.objects);
       InteractionManager.runAfterInteractions(()=>{
         // localdbMultiplePdfs(1);
-        localdbMultiplePdfs(2);
+        withStep('Sync PDFs (batch 2)', () => localdbMultiplePdfs(2));
       })
       await Promise.all([
-        localdbMultiplePdfs(1),
-        localdbAllTechnicians(),
-        localdbStepChoice(undefined),
-        downloadPreferences(),
-        downloadMasterFields(),
-        localdbSponsor(),
-        initialBrowseData(),
-        localdbAllCountries(),
-        getAllTagMaintanceData(),
+        withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs(1)),
+        withStep('Sync technicians', () => localdbAllTechnicians()),
+        withStep('Sync step choices', () => localdbStepChoice(undefined)),
+        withStep('Download preferences', () => downloadPreferences()),
+        withStep('Download master fields', () => downloadMasterFields()),
+        withStep('Sync sponsor data', () => localdbSponsor()),
+        withStep('Fetch initial browse data', () => initialBrowseData()),
+        withStep('Sync countries/states/cities', () => localdbAllCountries()),
+        withStep('Fetch tag maintenance data', () => getAllTagMaintanceData()),
         // initializeLicenses(),
         // initComPDF(),
       ]);
@@ -279,7 +313,12 @@ const Login = ({ navigation }) => {
       // Fetch and sync all attachments for sponsor (background task)
       InteractionManager.runAfterInteractions(async () => {
         if (sponsorId) {
-          const result = await syncAllAttachmentsAfterLogin(sponsorId).catch(() => ({ success: false, attachments: [] }));
+          let result;
+          try {
+            result = await withStep('Sync attachments', () => syncAllAttachmentsAfterLogin(sponsorId));
+          } catch (err) {
+            result = { success: false, attachments: [] };
+          }
           // Store API attachments in Zustand for instant display (with online URLs)
           if (result?.success && Array.isArray(result.attachments)) {
             useWorkOrderListStore.getState().setAttachmentsFromApi(result.attachments);
@@ -287,7 +326,7 @@ const Login = ({ navigation }) => {
         }
       });
 
-      initComPDF(); // background — no await needed
+      withStep('Initialize ComPDF', () => initComPDF()); // background — no await needed
     } catch (err) {
       throw err;
     }
@@ -311,13 +350,20 @@ const Login = ({ navigation }) => {
       // sync (workflows, PDFs, note types) that login kicked off without
       // awaiting. The work order screen hydrates its store straight from these
       // tables, so an early navigation shows an empty list.
-      await insertOrReplaceBulkObjects(res.data, {
+      await withStep('Save work orders to local DB', () => insertOrReplaceBulkObjects(res.data, {
         priority: WritePriority.HIGH,
-      });
+      }));
 
       const woTable = Array.isArray(res.data)
         ? res.data.find(t => t.tableName === 'work_order')
         : null;
+      const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
+
+      // background — no await needed
+      woIds.forEach(woId => {
+        downloadFormAttributeByWorkOrder(woId).catch(() => {});
+      });
+
       return Array.isArray(woTable?.objects) && woTable.objects.length > 0;
     } catch (error) {
       throw error;
@@ -365,7 +411,7 @@ const Login = ({ navigation }) => {
     };
     setLoginDetails(storageData);
 
-    storeLogo(responseData?.logo);
+    withStep('Store company logo', () => storeLogo(responseData?.logo));
     setisvalid(false);
 
         // Run DB and inserts safely — only clock in when work orders exist
@@ -409,13 +455,19 @@ const Login = ({ navigation }) => {
       );
       handleSubscribedPackages(res?.data?.packageAccess)
       setIsLoading(true);
+      if (apiLogsEnabled) {
+        useApiLogStore.getState().startCapture();
+      }
       await onlineLoginHandler(res);
     } catch (error) {
     } finally {
+      if (apiLogsEnabled) {
+        useApiLogStore.getState().stopCapture();
+      }
       setIsLoading(false);
       setSignInLoad(false);
     }
-  }, [username, password, isConnected, traningCheck, handleSubscribedPackages, onlineLoginHandler]);
+  }, [username, password, isConnected, traningCheck, handleSubscribedPackages, onlineLoginHandler, apiLogsEnabled]);
 
   const handlePwdEyeIcon = useCallback(() => {
     setPwdEye(prev => !prev);
@@ -619,7 +671,7 @@ const Login = ({ navigation }) => {
           </Text>
         </View>
         <View>
-          <Text style={styles.copyright}>
+          <Text style={styles.copyright} onPress={handleCopyrightTap}>
             {Strings.COPYRIGHT}
           </Text>
         </View>

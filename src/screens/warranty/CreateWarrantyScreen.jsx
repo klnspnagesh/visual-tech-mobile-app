@@ -85,7 +85,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   // TEMP: forcing Global to preview its field set — revert to warrantyNameParam when done testing.
   // const warrantyName = WARRANTY_TYPES.GLOBAL;
 
-  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
+  const canViewWarranty = getRolePermission('warranty.view');
   const canSaveWarranty = getRolePermission('warranty.details.actions.save');
   const canAddWarrantyCustomer = getRolePermission('warranty.details.customer.add');
   const canAddWarrantyEquipment = getRolePermission('warranty.details.equipment.add');
@@ -228,10 +228,10 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   }, [sono, interfacenumber, workComment, billComment, warrantyName]);
 
   useEffect(() => {
-    if (!canViewWarrantyDetails) {
+    if (!canViewWarranty) {
       navigation.goBack();
     }
-  }, [canViewWarrantyDetails]);
+  }, [canViewWarranty]);
 
   const handleChange = (key, value) => {
     setFormValues(prev => ({ ...prev, [key]: value }));
@@ -396,7 +396,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     pendingClaimResultRef.current = null;
   };
 
-  if (!canViewWarrantyDetails) {
+  if (!canViewWarranty) {
     return null;
   }
 

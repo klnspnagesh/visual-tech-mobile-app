@@ -73,7 +73,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     borderColor: Colors.red,
   },
 
-  timeText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), color: "#333", textAlign: "center" },
+  timeText: { fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize), color: "#333", textAlign: "center" },
 
   totalCol: {
     width: 60,

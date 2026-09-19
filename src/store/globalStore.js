@@ -238,11 +238,11 @@ export const useGlobalSessionStore = create(
         clearAsyncStorageExceptMode()
         removeAllLicenseKeys()
         clearLicenseCache()
-        await clockInOut('Clock Out');
+        // await clockInOut('Clock Out');
         await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); 
         if (Platform.OS === 'ios'){ await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack'); }
         else { await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack'); }
-        setPendingClockOut(true);             
+        // setPendingClockOut(true);             
       }
     }),
     {

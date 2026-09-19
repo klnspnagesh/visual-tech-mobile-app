@@ -90,10 +90,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   const hasWarrantyClaim = claimsList.length > 0;
   // ─────────────────────────────────────────────────────────────────────────
 
-  // Mirrors StepNameIconsHeader: module-level Warranty "View" plus the Details
-  // view flag. Keeps the navigation guard in step with the icon's visibility.
-  const canViewWarrantyDetails =
-    getRolePermission('warranty.view') && getRolePermission('warranty.details.view');
+  const canViewWarranty = getRolePermission('warranty.view');
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
@@ -132,7 +129,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
-    if (!canViewWarrantyDetails) return;
+    if (!canViewWarranty) return;
     SubNavigation({
       to: CREATEWARRANTY,
       navigation,
@@ -145,7 +142,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         linkedEquipment,
       },
     });
-  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarrantyDetails]);
+  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarranty]);
 
   const handleOpenAttachPicker = useCallback(() => {
     const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];

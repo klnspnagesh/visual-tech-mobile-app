@@ -81,7 +81,6 @@ export default function LaborTimeSheet({ route, navigation }) {
   const [clockText, setClockText] = useState('');
   const [isClockingIn, setIsClockingIn] = useState(false);
   const clockInLockRef = useRef(false);
-  const hasAutoExpanded = useRef(false);
   const isShareOpenRef = useRef(false);
 
   useEffect(() => {
@@ -128,6 +127,11 @@ export default function LaborTimeSheet({ route, navigation }) {
     const s = totalSeconds % 60;
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   };
+
+  const isClockOutStatus = (status) => (status || "").trim().toLowerCase() === "clock out";
+
+  const nowInStoredTimeConvention = () =>
+    moment.utc(moment().format("YYYY-MM-DDTHH:mm:ss.SSS"));
 
   const handleClockIn = async () => {
     if (clockInLockRef.current) return;
@@ -210,6 +214,23 @@ export default function LaborTimeSheet({ route, navigation }) {
 
   /* ── filtered data ── */
   const filteredData = useMemo(() => {
+    let base = data;
+    // arriving from work order details (sono set) scopes only the work order view to that work order
+    if (sono && selectedFilterType === "work_order") {
+      base = base.filter(
+        (item) =>
+          String(item.work_order_id) === String(sono) ||
+          String(item.work_order_interface_number) === String(sono)
+      );
+    }
+    if (!filterDate) return base;
+    return base.filter(
+      (item) => item.start_time && moment(item.start_time).isSame(moment(filterDate), "day")
+    );
+  }, [data, filterDate, sono, selectedFilterType]);
+
+
+  const dataForTotals = useMemo(() => {
     if (!filterDate) return data;
     return data.filter(
       (item) => item.start_time && moment(item.start_time).isSame(moment(filterDate), "day")
@@ -227,17 +248,26 @@ export default function LaborTimeSheet({ route, navigation }) {
     });
   }, [filteredData, woSort]);
 
-  /* ── total hours (flat) ── */
+  /* ── total hours (flat) ──
+     Display-only: a still-open record (start_time but no end_time yet) has its
+     end assumed to be "now" so the bottom total reflects elapsed time so far.
+     Clock-out records are excluded since their missing end_time isn't an open
+     session — it's just how a clock-out event is recorded. */
   const calculateTotalHours = useCallback(() => {
-    if (!filteredData.length) return "00:00:00";
+    if (!dataForTotals.length) return "00:00:00";
     let totalSeconds = 0;
-    filteredData.forEach((item) => {
-      if (!item.start_time || !item.end_time) return;
-      const diff = diffSecondsExact(item.start_time, item.end_time);
-      if (diff > 0) totalSeconds += diff;
+    dataForTotals.forEach((item) => {
+      if (!item.start_time) return;
+      if (item.end_time) {
+        const diff = diffSecondsExact(item.start_time, item.end_time);
+        if (diff > 0) totalSeconds += diff;
+      } else if (!isClockOutStatus(item.status)) {
+        const diff = diffSecondsExact(item.start_time, nowInStoredTimeConvention());
+        if (diff > 0) totalSeconds += diff;
+      }
     });
     return formatHMS(totalSeconds);
-  }, [filteredData]);
+  }, [dataForTotals]);
 
 
   const getDisplayedTotalHours = useCallback(() => {
@@ -336,20 +366,6 @@ export default function LaborTimeSheet({ route, navigation }) {
       };
     });
   }, [filteredData, calcWorkflowHours]);
-
-  useEffect(() => {
-    if (!sono || hasAutoExpanded.current || timeLogSections.length === 0) return;
-    const targetWO = timeLogSections.find(
-      (wo) =>
-        String(wo.work_order_id) === String(sono) ||
-        String(wo.work_order_interface_number) === String(sono)
-    );
-    if (!targetWO) return;
-    hasAutoExpanded.current = true;
-    setExpandedWorkflows(
-      new Set(targetWO.workflows.map((wf) => `${targetWO.work_order_id}-${wf.workflow_id}`))
-    );
-  }, [timeLogSections, sono]);
 
   /* ── grouped for activities view: workflow → WO → date → entries ── */
   const activitySections = useMemo(() => {
@@ -613,10 +629,10 @@ export default function LaborTimeSheet({ route, navigation }) {
       return;
     }
 
-    const [dispH, dispM, dispS] = getDisplayedTotalHours().split(":").map(Number);
-    const displayedSeconds = dispH * 3600 + dispM * 60 + dispS;
-    const liveSeconds = sumDurationSeconds(filteredData);
-    if (displayedSeconds !== liveSeconds) {
+
+    const expectedSeconds = baselineTotalSeconds ?? sumDurationSeconds(dataForTotals);
+    const liveSeconds = sumDurationSeconds(dataForTotals);
+    if (expectedSeconds !== liveSeconds) {
       showAppMessage(
         "Unresolved changes",
         "The total time no longer matches the original total. Edit the affected records to reconcile the total time before saving."
