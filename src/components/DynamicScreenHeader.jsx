@@ -23,7 +23,7 @@ import { getRolePermission } from '../utils/rolePermissions';
 
 const { width } = Dimensions.get('window');
 
-const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave, warehouseChecked, onWarehouseToggle }) => {
+const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave, warehouseChecked, onWarehouseToggle, filteredData }) => {
   const route = useRoute()
   const iconSizeValue = 22;
   const isSmallScreen = width < 375;
@@ -105,7 +105,40 @@ const handleSerialPartdata = (partNumber, item) => {
       if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
         return;
       }
-    
+
+      const onLocalSave = route?.params?.onLocalSave;
+      if (onLocalSave) {
+        const saveBatchId = Date.now();
+        const localItems = Object.entries(cartCounter)
+          .filter(([_, item]) => item?.isChange)
+          .map(([compositeKey, item]) => {
+            const section = filteredData?.find(
+              s => s.part_number + (s?.WhsCode || '') === compositeKey
+            );
+            const serialCosts = partSerialChecksApiData?.[item.part_number] || {};
+            const data = (section?.data || []).map(serialItem => {
+              const cost = serialCosts?.[serialItem.serialNo]?.cost;
+              return cost !== undefined ? { ...serialItem, edit_cost: cost } : serialItem;
+            });
+            return {
+              line_item_id: `local-${compositeKey}-${saveBatchId}`,
+              part_number: item.part_number,
+              description: item.description,
+              manufacturer_description: item.manufacturer_description,
+              manufacturer_code: item.manufacturer_code,
+              line_item_count: item.count,
+              net_price: item.net_price ?? 0,
+              quantity_on_hand: item.quantity_on_hand,
+              cost_method: item.costMethod,
+              WhsCode: item.whscode,
+              data,
+            };
+          });
+        onLocalSave(localItems);
+        handleCartNavigation();
+        return;
+      }
+
       const userId = useLoginDetailsStore.getState()?.[Strings.USERINTERFACENUMBER];
       const referenceType = String(notesTagsTypes.work_order);
       

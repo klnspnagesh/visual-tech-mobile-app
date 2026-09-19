@@ -1,7 +1,6 @@
 import Environment from '../config/Environment';
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from '../utils/constants';
 import { getToken } from '../store/globalStore';
-// import { Alert } from 'react-native';
 
 const getBaseUrl = () => Environment.middleWareUrl;
 
@@ -12,21 +11,13 @@ export const getVendorPrefix = warrantyName => {
   return '/hoshizaki';
 };
 
-// POST CLAIMS ----------/api/claims ----------------FOR WEIBELT
-// POST CLAIMS ----------/api/hoshizaki/claims ------FOR HOSHIZAKI
+
 const getClaimsUrl = warrantyName =>
-  // `${getBaseUrl()}${getVendorPrefix(warrantyName)}/claims`;
-
-
 `${getBaseUrl()}/warranty/claims?vendor=${encodeURIComponent(warrantyName)}`;
 
-// https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api/warranty/claims?vendor=globalwarranty
 
-// GET /jobs/${jobId}
-// GET /hoshizaki/jobs/${jobId}
-const getJobsUrl = (warrantyName, jobId) => `${getBaseUrl()}${getVendorPrefix(warrantyName)}/jobs/${jobId}`;
+const getJobsUrl = (jobId) => `${getBaseUrl()}/warranty/jobs/${jobId}`;
 
-//GET /CommonData/GetSponsorWarrantyErpNames    for showing in EquipmentInfo screen for selecting warranty name in case of multiple warranty names
 const getSponsorWarrantyErpNamesUrl = () => `${getBaseUrl()}/CommonData/GetSponsorWarrantyErpNames`;
 const getWarrantyAccountsUrl = (vendor, mfgCode) => {
   return `${getBaseUrl()}/warranty/accounts?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
@@ -34,6 +25,8 @@ const getWarrantyAccountsUrl = (vendor, mfgCode) => {
 
 const getWarrantyTypesUrl = (vendor, mfgCode) =>
   `${getBaseUrl()}/warranty/types?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
+
+const getAddAndUpdateWarrantyUrl = () => `${getBaseUrl()}/WorkOrder/AddAndUpdateWarranty`;
 
 
 
@@ -87,8 +80,48 @@ export const createWarrantyClaim = async (payload, warrantyName) => {
   return resJson;
 };
 
+// Saves/updates the warranty record on our own backend. Called right after
+// createWarrantyClaim so the warranty is persisted locally before the vendor
+// job is polled to completion in the background.
+export const addAndUpdateWarranty = async payload => {
+  const url = getAddAndUpdateWarrantyUrl();
+  console.log('[WarrantyClaim] AddAndUpdateWarranty request:', JSON.stringify(payload));
+  const response = await fetch(url, {
+    method: APIMETHODS.POST,
+    headers: {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `${BEARER_VALUE} ${getToken()}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const rawText = await response.text();
+  let resJson = null;
+  if (rawText) {
+    try {
+      resJson = JSON.parse(rawText);
+    } catch (_) {}
+  }
+
+  console.log(`[WarrantyClaim] AddAndUpdateWarranty response: httpStatus=${response.status} body=${rawText}`);
+
+  if (!response.ok) {
+    const error = new Error(resJson?.message || `Failed to save warranty (${response.status})`);
+    error.status = response.status;
+    error.data = resJson;
+    throw error;
+  }
+
+  return resJson;
+};
+
+
+
+
 export const getWarrantyClaimJob = async (jobId, warrantyName) => {
-  const url = getJobsUrl(warrantyName, jobId);
+  const url = getJobsUrl(jobId);
+  console.log(`[WarrantyClaimPoll] GET ${url}`);
   const response = await fetch(url, {
     method: APIMETHODS.GET,
     headers: {
@@ -106,6 +139,7 @@ export const getWarrantyClaimJob = async (jobId, warrantyName) => {
     } catch (_) {}
   }
 
+  console.log(`[WarrantyClaimPoll] jobId=${jobId} httpStatus=${response.status} body=${rawText}`);
 
   if (!response.ok) {
     const error = new Error(resJson?.message || `Failed to fetch warranty claim job (${response.status})`);
@@ -117,23 +151,44 @@ export const getWarrantyClaimJob = async (jobId, warrantyName) => {
   return resJson;
 };
 
-export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000 } = {}) => {
+// The job endpoint is observed to return a sequence like: pending -> 404 (not
+// yet indexed) -> ... -> done. Any non-"done" status, including a thrown
+// 404/network error, means "keep polling" - only an explicit "done" status
+// ends the loop.
+export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000, maxAttempts = 60 } = {}) => {
   let attempt = 0;
+  console.log(`[WarrantyClaimPoll] start jobId=${jobId} warrantyName=${warrantyName}`);
 
-  while (true) {
+  while (attempt < maxAttempts) {
     attempt += 1;
     let job;
     try {
       job = await getWarrantyClaimJob(jobId, warrantyName);
     } catch (error) {
+      console.log(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} error status=${error?.status} message=${error?.message} - retrying`);
       await sleep(intervalMs);
       continue;
     }
-    if (job?.status && job.status.toLowerCase() !== 'pending') {
-      return job;
+
+    // The jobs endpoint wraps the job resource under a "job" key
+    // (e.g. {"job":{"status":"pending",...}}), unlike the flat shape the
+    // initial claims POST returns - unwrap it so status checks see it.
+    const jobData = job?.job ?? job;
+    const status = String(jobData?.status ?? '').toLowerCase();
+    console.log(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} status=${status || '(none)'}`);
+
+    if (status === 'done') {
+      console.log(`[WarrantyClaimPoll] jobId=${jobId} done after ${attempt} attempt(s):`, JSON.stringify(jobData));
+      return jobData;
     }
+
     await sleep(intervalMs);
   }
+
+  console.log(`[WarrantyClaimPoll] jobId=${jobId} gave up after ${attempt} attempt(s) without a done status`);
+  const timeoutError = new Error(`Warranty claim job ${jobId} did not complete after ${attempt} attempts`);
+  timeoutError.jobId = jobId;
+  throw timeoutError;
 };
 
 
@@ -169,6 +224,9 @@ export const getWarrantyAccounts = async (vendor, mfgCode) => {
   return accounts.filter(acc => acc?.manufacturerCode === mfgCode);
 };
 
+
+
+
 export const getWarrantyTypes = async (vendor, mfgCode) => {
   const url = getWarrantyTypesUrl(vendor, mfgCode);
   const response = await fetch(url, {
@@ -194,12 +252,13 @@ export const getWarrantyTypes = async (vendor, mfgCode) => {
     error.data = resJson;
     throw error;
   }
-
-  // Unlike /warranty/accounts, `data` here is a flat array directly
-  // (confirmed via {"success":true,"vendor":"globalwarranty","data":[]}).
   const list = Array.isArray(resJson?.data) ? resJson.data : [];
   return list;
 };
+
+
+
+
 
 export const getSponsorWarrantyErpNames = async () => {
   const url = getSponsorWarrantyErpNamesUrl();

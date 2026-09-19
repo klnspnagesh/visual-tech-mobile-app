@@ -316,6 +316,7 @@ const searchFilterFunction = useCallback((text) => {
         disableSave={disableSave}
         warehouseChecked={warehouseChecked}
         onWarehouseToggle={() => setWarehouseChecked(prev => !prev)}
+        filteredData={filteredData}
       />
       <View style={styles.searchWrapper}>
         <View style={styles.searchView}>
