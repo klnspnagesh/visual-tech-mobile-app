@@ -407,7 +407,7 @@ export const getFilteredWoByDatesAsync = async (dates = [], page = 1, pageSize =
     WOStatus: null,
     Dates: dates,
     Page: page,
-    PageSize: pageSize,
+    count: pageSize,
   };
   try {
     // TODO: dummy route until the backend endpoint for date-filtered work orders is available
