@@ -662,7 +662,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     renderItem={({ item }) => {
       if (isDateFiltered) {
         if (!item.matched) {
-
+          const wo = item.workOrder;
           return (
             <EquipmentWoCard
               item={wo}
