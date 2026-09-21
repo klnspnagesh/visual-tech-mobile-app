@@ -185,13 +185,15 @@ const EquipmentCard = ({
   }, []);
 
     const { width } = useWindowDimensions();
-  
+
+  const [imageContainerWidth, setImageContainerWidth] = useState(0);
+
   const ITEM_SIZE =
     theme.iconSize.px44 + 7;
-  
+
   const numColumns = Math.max(
     1,
-    Math.floor(width / ITEM_SIZE)
+    Math.floor((imageContainerWidth || width) / ITEM_SIZE)
   );
 
     const overrideItemLayout = useCallback(
@@ -887,7 +889,7 @@ const renderAttachmentItem = useCallback(
 
     const imageSource = resolveImageSource(item, fileType);
     return (
-      <View style={{paddingVertical:3}}>
+      <View style={{paddingVertical:3, paddingHorizontal: 2}}>
         <Pressable
           testID={equipment_test_ids.equipment_card_attachment_item(item?.attachment_id ?? index)}
           accessible={true}
@@ -1055,7 +1057,10 @@ const goToEquipLink = async () => {
               instanceId={equipId}
             />
           )}
-            <View style={styles.equipmentImageContainer}>
+            <View
+              style={styles.equipmentImageContainer}
+              onLayout={e => setImageContainerWidth(e.nativeEvent.layout.width)}
+            >
               <FlashList
                 data={galleryAttachments}
                 renderItem={renderAttachmentItem}
