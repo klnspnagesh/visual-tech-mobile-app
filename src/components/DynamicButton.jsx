@@ -15,6 +15,7 @@ const DynamicButton = ({
   onPress,
   btnSizeValue = 20,
   style = {},
+  titleStyle = {},
   loading = false,
   disabled = false,
 
@@ -37,6 +38,7 @@ const DynamicButton = ({
         <Text
           style={[
             styles.buttonText,
+            titleStyle,
             loading && { opacity: 0 },
           ]}
         >

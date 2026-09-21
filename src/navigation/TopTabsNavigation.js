@@ -342,7 +342,7 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isReadOnly} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isWoCompleted} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
           break;
         case 'workflow':
           content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
@@ -392,7 +392,7 @@ const renderScene = useCallback(
         navigation={navigation}
         customerNameField={customerNameField}
         onGoToWorkflow={goToWorkflowTab}
-        // isReadOnly={isReadOnly}
+        isReadOnly={isReadOnly}
         // onReadOnlyPress={handleReadOnlyPress}
       />
 
@@ -429,7 +429,7 @@ const renderScene = useCallback(
 
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
-              <View style={styles.statusBox}>
+              <View style={styles.statusBox} pointerEvents={isWoCompleted ? 'none' : 'auto'}>
                 {/* {isReadOnly ? (
                   <Pressable onPress={handleReadOnlyPress} style={{ width: '100%' }}>
                     <View pointerEvents="none">

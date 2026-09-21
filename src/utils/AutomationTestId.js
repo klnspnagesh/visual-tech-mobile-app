@@ -519,6 +519,7 @@ export const ai_modal_test_ids = {
  
 export const parts_test_ids = {
   parts_catalog_card: 'parts_catalog_card',
+  parts_delete: 'parts_delete_button',
   parts_info_button: 'parts_info_button',
   parts_barcode_button: 'parts_barcode_button',
   parts_details_back: 'parts_details_back_button',

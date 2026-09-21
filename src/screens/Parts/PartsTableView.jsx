@@ -44,7 +44,7 @@ const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerial
           accessible={true}
           accessibilityLabel={parts_test_ids.parts_table_serial_checkbox(serialItem?.serialNo)}
           disabled={!canEditCart}
-          onPress={() => onSerialCheck?.(serialItem, serialDataKey, item.cost_method, item.description, item.WhsCode)}
+          onPress={() => onSerialCheck?.(serialItem, serialDataKey, item.cost_method, item.description, item.WhsCode, item)}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
           <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
