@@ -8,9 +8,6 @@ import {
   StyleSheet,
   Keyboard,
   Alert,
-  Animated,
-  Easing,
-  Platform,
 } from 'react-native';
 import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
@@ -36,7 +33,7 @@ import {
   inputErrors,
   manufactureAssignArr,
 } from '../../utils/constants';
-import db from '../../sqlDatabase/SqliteMainDb';
+import db, { ensurePerformanceIndexes } from '../../sqlDatabase/SqliteMainDb';
 import {
   transactionqueries,
   maintenancequeries,
@@ -139,10 +136,6 @@ const Login = ({ navigation }) => {
     setShowClockOutToast(false);
     setPendingClockOutFlag(false);
   };
-  // 1 = header fully expanded, 0 = collapsed (keyboard open)
-  const headerProgress = useRef(new Animated.Value(1)).current;
-
-
   useEffect(() => {
     getUserId();
     createQueryTables();
@@ -174,33 +167,6 @@ const Login = ({ navigation }) => {
       copyrightTapCountRef.current = 0;
     }, API_LOGS_TAP_WINDOW_MS);
   }, []);
-
-  useEffect(() => {
-    const animateHeader = (toValue, duration) => {
-      Animated.timing(headerProgress, {
-        toValue,
-        // Match the keyboard's own animation so the shrink/grow stays in sync.
-        duration: duration || 250,
-        easing: Easing.out(Easing.ease),
-        useNativeDriver: false, // animating layout height/size
-      }).start();
-    };
-
-    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-
-    const showSub = Keyboard.addListener(showEvt, e =>
-      animateHeader(0, e?.duration),
-    );
-    const hideSub = Keyboard.addListener(hideEvt, e =>
-      animateHeader(1, e?.duration),
-    );
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, [headerProgress]);
 
   const handleSelectMode = useCallback((mode) => {
     logout('ENV Select')
@@ -237,7 +203,12 @@ const Login = ({ navigation }) => {
           ...maintenancequeries.map(executeQuery),
           ...transactionqueries.map(executeQuery),
         ];
-        Promise.all(queryPromises).then(resolve).catch(reject);
+        Promise.all(queryPromises)
+          // The tables only exist from here on for a fresh install, so this is the
+          // first point the index statements in SqliteMainDb.js can succeed.
+          .then(() => ensurePerformanceIndexes())
+          .then(resolve)
+          .catch(reject);
       });
     });
   };
@@ -518,6 +489,7 @@ const Login = ({ navigation }) => {
     <View style={styles.container} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
+        bounces={false}
         showsVerticalScrollIndicator={false}
           style={styles.scroll}
           contentContainerStyle={s.contentContainer}
@@ -526,7 +498,7 @@ const Login = ({ navigation }) => {
           enableResetScrollToCoords={false}
           extraScrollHeight={orientation === 'LANDSCAPE' ? 80 : 20}
           extraHeight={orientation === 'LANDSCAPE' ? 80 : 20}>
-          <LoginHeader progress={headerProgress} />
+          <LoginHeader />
 
         <View style={LoginStyles.welcomeStyles}>
           <CustomText

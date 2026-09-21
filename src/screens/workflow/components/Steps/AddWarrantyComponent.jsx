@@ -412,7 +412,7 @@ const warrantyCardStyles = StyleSheet.create({
   },
   warrantyId: {
     fontSize: theme.fontSize.sm,
-    fontFamily: 'RobotoBold',
+    fontFamily: theme.fontFamily.bold,
     color: '#050709',
     flex: 1,
   },
@@ -427,16 +427,16 @@ const warrantyCardStyles = StyleSheet.create({
   statusText: {
     fontSize: theme.fontSize.sm,
     color: '#747A81',
-    fontFamily: 'Roboto',
+    fontFamily: theme.fontFamily.regular,
   },
   row: {
     fontSize:theme.fontSize.sm,
-    fontFamily: 'Roboto',
+    fontFamily: theme.fontFamily.regular,
     color: '#050709',
     marginTop: 2,
   },
   label: {
-    fontFamily: 'RobotoBold',
+    fontFamily: theme.fontFamily.bold,
   },
   twoCol: {
     flexDirection: 'row',
@@ -444,7 +444,7 @@ const warrantyCardStyles = StyleSheet.create({
     marginTop: 2,
   },
   remedyLabel: {
-    fontFamily: 'RobotoBold',
+    fontFamily: theme.fontFamily.bold,
     textDecorationLine: 'underline',
     
   },
