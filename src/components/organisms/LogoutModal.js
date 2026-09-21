@@ -70,12 +70,12 @@ const LogoutModal = ({
 
     // clearLicenseCache();
       lockPasscode();
-      naviga.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [{name: ENTERPASSCODE}],
-        }),
-      );
+      // naviga.dispatch(
+      //   CommonActions.reset({
+      //     index: 0,
+      //     routes: [{name: ENTERPASSCODE}],
+      //   }),
+      // );
 
     } catch (error) {}
   };
