@@ -20,12 +20,12 @@ import AddIcon from '../../assets/Images/AddIcon.svg';
 import RegistryIcon from '../../assets/Images/CartFilled.svg';
 import LaborIcon from '../../assets/Images/Technician.svg';
 import SaveIcon from '../../assets/Images/save.svg';
-import DynamicButton from '../../components/DynamicButton';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import { dynamic_screen_header_test_ids, create_warranty_screen_test_ids } from '../../utils/AutomationTestId';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
+import DynamicButton from '../../components/DynamicButton';
 import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
@@ -793,7 +793,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             disabled={submittingClaim}
             loading={submittingClaim}
             style={styles.postClaimsButton}
-            titleStyle={styles.postClaimsButtonText}
+            textStyle={styles.postClaimsButtonText}
+            iconStyle={styles.postClaimsButtonIcon}
           />
         </Animated.View>
       )}
@@ -1044,16 +1045,20 @@ export const styles = StyleSheet.create({
   },
   postClaimsButton: {
     width: '100%',
-    // backgroundColor: Colors.blue7,
+    borderWidth: 1,
     borderRadius: 8,
-    paddingVertical: 10,
     height: undefined,
+    paddingVertical: 10,
   },
   postClaimsButtonText: {
     color: '#000',
     fontSize: theme.fontSize.base,
     fontFamily: theme.fontFamily.bold,
     letterSpacing: 0.5,
+    // marginRight: 8,
+  },
+  postClaimsButtonIcon: {
+    marginLeft: 1,
   },
   claimResultBadge: {
     borderRadius: 12,

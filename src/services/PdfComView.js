@@ -1421,7 +1421,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
       {loading && <OverlayLoader visible={true} />}
       <CommonHeader
         title={route?.params?.action === 'view'
-          ? route?.params?.fileName
+          ? (route?.params?.title || route?.params?.fileName)
           : 'Pdf Screen'
         }
         onBackPress={handleBackButton}
