@@ -3,7 +3,7 @@ import { View, Text, Pressable, FlatList, StyleSheet } from 'react-native';
 import WorkflowIcon from '../../../assets/Images/WorkflowFilled.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import Colors from '../../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
 
 const INITIAL_WORKFLOWS = [
@@ -97,13 +97,13 @@ const styles = StyleSheet.create({
   rowText: {
     flex: 1,
     marginRight: 12,
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
   },
   emptyText: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.gray5,
     textAlign: 'center',
     marginTop: 24,

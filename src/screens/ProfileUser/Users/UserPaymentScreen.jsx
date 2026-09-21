@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Colors from '../../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../../utils/Values';
+import {theme} from '../../../theme';
 
 const UserPaymentScreen = () => (
   <View style={styles.comingSoon}>
@@ -19,8 +19,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   comingSoonText: {
-    fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.gray5,
     textAlign: 'center',
   },

@@ -44,6 +44,7 @@ import {
   LABORDETAILS,
   PARTSSCREEN,
   LABORSCREEN,
+  USERSCREEN,
   LABORTIMESHEET,
   EDITLABORTIMESHEET,
   GLOBALSEARCH,
@@ -94,6 +95,7 @@ import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
+import UserTopTabsNavigation from './UserTopTabsNavigation';
 import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
 import EditPaymentScreen from '../screens/payments/EditPaymentScreen';
 import { getPassCodePin } from '../screens/login/pinStore';
@@ -165,6 +167,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={LABORDETAILS} component={LaborDetails} />
       <ProtectedStack.Screen name={PARTSSCREEN} component={PartsScreen} />
       <ProtectedStack.Screen name={LABORSCREEN} component={LaborScreen} />
+      <ProtectedStack.Screen name={USERSCREEN} component={UserTopTabsNavigation} />
       <ProtectedStack.Screen name={Strings.EQUIPMENT_INFO} component={EquipmentInfo} />
       <ProtectedStack.Screen name={Strings.CHART_FULLSCREEN} component={ChartFullScreen} />
       <ProtectedStack.Screen name={Strings.WOLISTIMAGESCREEN} component={WoListImageScreen} />

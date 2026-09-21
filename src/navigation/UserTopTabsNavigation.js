@@ -21,7 +21,7 @@ import CreditCardIcon from '../assets/Images/Creditcard.svg';
 
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import { FontsFamily, FontsValues } from '../utils/Values';
+import {theme} from '../theme';
 import { scale } from '../utils/Responsive';
 import { dynamic_screen_header_test_ids } from '../utils/AutomationTestId';
 
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     fontSize: 20,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     letterSpacing: 0.5,
     textAlign: 'center',
@@ -354,8 +354,8 @@ const styles = StyleSheet.create({
     columnGap: scale(2),
   },
   tabLabel: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     marginTop: scale(2),
   },
   indicator: {

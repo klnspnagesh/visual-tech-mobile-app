@@ -6,7 +6,7 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import Colors from '../../../utils/Colors';
-import { FontsFamily } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import { dynamic_screen_header_test_ids } from '../../../utils/AutomationTestId';
 import UserDetailsScreen from './UserDetailsScreen';
 import UserSchedulesScreen from './UserSchedulesScreen';
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   autoClockInLabel: {
     marginRight: 8,
     fontSize: 14,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
   header: {
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     fontSize: 20,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     letterSpacing: 0.5,
     textAlign: 'center',
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
   },
   avatarInitials: {
     color: Colors.white,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     fontSize: 28,
   },
   avatarImage: {
@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'center',
     fontSize: 20,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 1,
   },
 });

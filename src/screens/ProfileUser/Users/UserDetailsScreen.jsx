@@ -6,7 +6,7 @@ import PersonsIcon from '../../../assets/Images/user.svg';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import SignatureScreen from '../../../components/signature/signature';
 import Colors from '../../../utils/Colors';
-import { FontsFamily } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
 import { getUserDetailsAsync } from '../../../services/UserService';
 
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   avatarInitials: {
     color: Colors.white,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     fontSize: 28,
   },
   avatarImage: {

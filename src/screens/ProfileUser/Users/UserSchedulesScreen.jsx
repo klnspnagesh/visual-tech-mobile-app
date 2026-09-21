@@ -8,7 +8,7 @@ import DynamicButton from '../../../components/DynamicButton';
 import CustomCheckbox from '../../../utils/CustomCheckbox';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../../utils/Colors';
-import { FontsFamily } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   autoClockInLabel: {
     marginRight: 8,
     fontSize: 14,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
 });

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Switch } from 'react-native';
-import CustomDropdown from '../../equipment/CustomDropDown';
+import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import PreferencesIcon from '../../../assets/Images/Preferences.svg';
 import ChatIcon from '../../../assets/Images/ChatOutline.svg';
 import PartsIcon from '../../../assets/Images/parts_Outline.svg';
 import LaborIcon from '../../../assets/Images/TimeLog.svg';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import Colors from '../../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
 import {
   DATE_RANGE_OPTIONS,
@@ -44,26 +44,25 @@ const UserPreferencesScreen = () => {
   const [commsExpanded, setCommsExpanded] = useState(true);
   const [partsExpanded, setPartsExpanded] = useState(true);
   const [laborExpanded, setLaborExpanded] = useState(true);
+  const [activeDropdownId, setActiveDropdownId] = useState(null);
 
   const handleChange = (key, value) => setFormValues(prev => ({ ...prev, [key]: value }));
 
   const colorsDisabled = formValues.useDefaultColors;
 
   const renderDropdownField = field => (
-    <View key={field.key}>
+    <View key={field.key} style={styles.dropdownWrapper}>
       <Text style={styles.fieldLabel}>{field.label}</Text>
-      <CustomDropdown
-        style={styles.dropdownWrapper}
-        placeholderStyle={styles.dropdownPlaceholder}
-        selectedTextStyle={styles.dropdownSelectedText}
-        iconStyle={styles.dropdownIcon}
+      <CustomSearchDropdown
+        dropDownLabel={field.key}
         data={field.options}
-        labelField="label"
-        valueField="value"
-        value={formValues[field.key]}
-        onChange={item => handleChange(field.key, item)}
+        dropdownNameLabel="label"
+        dropdownIdLabel="value"
+        value={formValues[field.key]?.label ?? ''}
+        onItemSelect={item => handleChange(field.key, item)}
         placeholder={field.placeholder}
-        renderItem={item => <Text style={styles.dropdownItemText}>{item.label}</Text>}
+        activeDropdownId={activeDropdownId}
+        onDropDownActive={id => setActiveDropdownId(id)}
       />
     </View>
   );
@@ -201,23 +200,23 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   fieldLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: theme.fontSize.base,
     marginVertical: 4,
   },
   dropdownWrapper: {
     marginBottom: 12,
   },
   dropdownPlaceholder: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.Placeholder,
   },
   dropdownSelectedText: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
   },
   dropdownIcon: {
@@ -225,8 +224,8 @@ const styles = StyleSheet.create({
     color: Colors.gray6,
   },
   dropdownItemText: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
   },
   colorsHeaderRow: {
@@ -236,8 +235,8 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   colorsHeaderTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: Colors.black,
   },
   useDefaultColorsRow: {
@@ -246,8 +245,8 @@ const styles = StyleSheet.create({
   },
   useDefaultColorsLabel: {
     marginRight: 8,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SEMISMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xs,
     color: Colors.black,
   },
   colorFieldWrapper: {
@@ -274,16 +273,16 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   colorHexText: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
   },
   colorHexTextDisabled: {
     color: Colors.gray4,
   },
   subheading: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: Colors.black,
     textDecorationLine: 'underline',
     marginTop: 10,
@@ -305,13 +304,13 @@ const styles = StyleSheet.create({
     paddingRight: 12,
   },
   toggleTitle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.base,
     color: Colors.black,
   },
   toggleSubtitle: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray3,
     marginTop: 2,
   },
