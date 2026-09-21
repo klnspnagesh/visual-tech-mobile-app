@@ -563,6 +563,7 @@ export const processWoAttachmentApi = async (workorderNo) => {
     const responseData = await response.json(); // Parse response data
 
     if (responseData?.length > 0) {
+      console.log('processWoAttachmentApi response:', responseData); // Debug log
       return responseData
     }
   } catch (error) {

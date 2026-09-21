@@ -60,16 +60,14 @@ import WoDateFilterSection from './workorder/WoDateFilterSection';
 const Workorder = ({navigation}) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
-  const { workOrdersById, transformWorkOrders, resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
+  const { resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
   const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
 
-  const network = InternetConnectionCheck();
   const isFirstLoad = useRef(true);
   const dateFilterListRef = useRef(null);
 
 
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
   const [isRefreshing, setisRefreshing] = useState(false);
   const [selectedWO, setSelectedWO] = useState(null);
   const [modalType, setModalType] = useState(null);
@@ -104,54 +102,6 @@ const Workorder = ({navigation}) => {
   };
 
 
-   
-const searchFilterFunction = (text = '') => {
-  const searchText = text.trim().toLowerCase();
-  // 🔄 Reset when search is cleared
-  if (!searchText) {
-     transformWorkOrders({
-    network,
-    filterFn: () => true,
-  });
-    setSearch(text);
-    return;
-  }
-  setSearch(text);
-  const searchResults = Object.values(workOrdersById)?.filter(item => {
-    if (!item) return false;
-
-    const address = item?.woAdress || {};
-
-    const valuesToSearch = [
-      item?.interfacenumber || item?.interface_number,
-      item?.id,
-      item?.description,
-      item?.name,
-      item?.Customer?.name,
-      address?.street_1,
-      address?.city || item?.city,
-      address?.state || item?.state,
-      address?.country || item?.country,
-      address?.zip || item?.zip_code,
-    ];
-
-    const fieldMatch = valuesToSearch.some(value =>
-      value?.toString().toLowerCase().includes(searchText)
-    );
-
-    const tagMatch = item?.tags?.some(tag =>
-      tag?.name?.toLowerCase().includes(searchText)
-    );
-
-    return fieldMatch || tagMatch;
-  });
-  transformWorkOrders({
-  network,
-  filterFn: ({ assignmentId }) => {
-    return searchResults.some(result => Number(result.assignmentId) === Number(assignmentId));
-  },
-});
-};
 
 const filterWorkOrdersByDateRange = useCallback(async () => {
   let res;
@@ -430,9 +380,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
               fontSize={fontSize}
               isRefreshing={isRefreshing}
               onRefresh={onRefresh}
-              network={network}
-              search={search}
-              onSearchChange={searchFilterFunction}
             />
 
             {modalType === "CUSTOMER" && selectedWO && (

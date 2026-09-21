@@ -9,12 +9,14 @@ import EquipmentWoCard from '../../equipment/workflows/EquipmentWoCard';
 import WoAssignmentCard from './WoAssignmentCard';
 import WoListSearchHeader from './WoListSearchHeader';
 import WoMainList from './WoMainList';
-import {getFilteredWoByDatesAsync, workorderListAsync} from '../../../services/AuthService';
-import {getLocalAssignmentDetails} from '../../../services/WorkOrderService';
+import {getFilteredWoByDatesAsync, getSearchedWoByDatesAsync, workorderListAsync} from '../../../services/AuthService';
+import {getLocalAssignmentDetails, getTechDataApi, ProcessTechDataApi, processWoAttachmentApi} from '../../../services/WorkOrderService';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {MathTruncStringHandler} from '../../../components/MathTruncHandler';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
+import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const getDownloadKey = (item) => `${item?.interface_number}-${item?.assignment_id ?? 'na'}`;
 
@@ -25,13 +27,12 @@ const WoDateFilterSection = ({
   fontSize,
   isRefreshing,
   onRefresh,
-  network,
-  search,
-  onSearchChange,
   listRef,
 }) => {
   const {workOrdersById} = useWorkOrderListStore.getState();
+  const network = InternetConnectionCheck();
 
+  const [search, setSearch] = useState('');
   const [datePickerStatus, setDatePickerStatus] = useState(false);
   const [selectedDates, setSelectedDates] = useState([]);
   const [dateFilteredResults, setDateFilteredResults] = useState(null);
@@ -56,7 +57,6 @@ const WoDateFilterSection = ({
   }, []);
 
   const handleDatesApply = useCallback(async (dates) => {
-    console.log('handleDatesApply - selected dates:', dates);
     setSelectedDates(dates);
     if (!dates?.length) {
       setDateFilteredResults(null);
@@ -100,6 +100,67 @@ const WoDateFilterSection = ({
     // TODO: wire up work order filtering with the selected filters
   }, []);
 
+  const searchFilterFunction = useCallback(async (text = '') => {
+    const searchText = text.trim().toLowerCase();
+    const {workOrdersById: currentWorkOrdersById, transformWorkOrders} = useWorkOrderListStore.getState();
+
+    if (!searchText) {
+      transformWorkOrders({network, filterFn: () => true});
+      setSearch(text);
+      setDateFilteredResults(null);
+      return;
+    }
+    setSearch(text);
+
+    const searchResults = Object.values(currentWorkOrdersById)?.filter(item => {
+      if (!item) return false;
+
+      const address = item?.woAdress || {};
+
+      const valuesToSearch = [
+        item?.interfacenumber || item?.interface_number,
+        item?.id,
+        item?.description,
+        item?.name,
+        item?.Customer?.name,
+        address?.street_1,
+        address?.city || item?.city,
+        address?.state || item?.state,
+        address?.country || item?.country,
+        address?.zip || item?.zip_code,
+      ];
+
+      const fieldMatch = valuesToSearch.some(value =>
+        value?.toString().toLowerCase().includes(searchText)
+      );
+
+      const tagMatch = item?.tags?.some(tag =>
+        tag?.name?.toLowerCase().includes(searchText)
+      );
+
+      return fieldMatch || tagMatch;
+    });
+
+    transformWorkOrders({
+      network,
+      filterFn: ({assignmentId}) =>
+        searchResults.some(result => Number(result.assignmentId) === Number(assignmentId)),
+    });
+
+    if (searchText.length < 3) {
+      setDateFilteredResults(null);
+      return;
+    }
+
+    try {
+      const res = await getSearchedWoByDatesAsync(text.trim());
+      setDateFilteredResults(res?.data || []);
+    } catch (error) {
+      console.log('getSearchedWoByDatesAsync - error:', error);
+      Alert.alert('Error', 'Failed to search work orders.');
+    }
+  }, [network]);
+
   const handleDownloadWorkOrder = useCallback(async (item) => {
     const woNo = item?.interface_number;
 
@@ -121,6 +182,19 @@ const WoDateFilterSection = ({
       let customerId = localAssignment?.customer_id ?? item?.customer_id;
       let interfaceNumber = localAssignment?.interface_number ?? woNo;
       if (!localAssignment) {
+        const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
+        const assignments = item?.assignments?.length ? item.assignments : [item];
+
+        for (const assignment of assignments) {
+          await ProcessTechDataApi({
+            TechCode: assignment?.technician_code,
+            TechDate: 'Today',
+            SponsorId: Sponsor,
+            WorkOrderNo: item?.interface_number,
+            rowid: assignment?.assignment_id,
+            Operation: '2',
+          });
+        }
         const workFlowRes = await workorderListAsync(woNo ?? '');
         if (!workFlowRes?.data?.length) {
           Alert.alert('', 'Something went wrong.');
@@ -128,6 +202,8 @@ const WoDateFilterSection = ({
         }
 
         await insertOrReplaceBulkObjects(workFlowRes?.data);
+
+        await processWoAttachmentApi(item?.interface_number).catch(error => console.error('processWoAttachmentApi error', error));
 
         const workOrderObjects = workFlowRes.data.find(({tableName}) => tableName === 'work_order')?.objects;
         if (!workOrderObjects?.[0]) {
@@ -227,7 +303,7 @@ const WoDateFilterSection = ({
           ListHeaderComponent={
             <WoListSearchHeader
               search={search}
-              onSearchChange={onSearchChange}
+              onSearchChange={searchFilterFunction}
               onCalendarPress={onCalendarPress}
               onFilterPress={onFilterPress}
             />
@@ -270,7 +346,7 @@ const WoDateFilterSection = ({
           isRefreshing={isRefreshing}
           onRefresh={onRefresh}
           search={search}
-          onSearchChange={onSearchChange}
+          onSearchChange={searchFilterFunction}
           onCalendarPress={onCalendarPress}
           onFilterPress={onFilterPress}
         />
