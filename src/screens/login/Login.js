@@ -644,7 +644,7 @@ const Login = ({ navigation }) => {
           </Text>
         </View>
         <View>
-          <Text style={styles.copyright} onPress={handleCopyrightTap}>
+          <Text style={styles.copyright} onPress={handleCopyrightTap} suppressHighlighting={true}>
             {Strings.COPYRIGHT}
           </Text>
         </View>

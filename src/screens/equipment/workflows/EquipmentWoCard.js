@@ -66,10 +66,10 @@ const EquipmentWoCard = ({item, fontSize, isFetching, onPress}) => {
           {item.work_order_date ? (
             <View style={Workorderstyles.statusMainView}>
               <View style={styles.dateInnerRow}>
-                <Text style={Workorderstyles.reqDate(fontSize)}>
+                {/* <Text style={Workorderstyles.reqDate(fontSize)}>
                   {moment(item.work_order_date).format('h:mm A')}
                 </Text>
-                <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text>
+                <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text> */}
                 <Text style={Workorderstyles.reqDate(fontSize)}>
                   {moment(item.work_order_date).format('MM/DD/YY')}
                 </Text>
