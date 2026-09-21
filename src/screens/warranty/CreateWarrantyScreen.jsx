@@ -20,12 +20,12 @@ import AddIcon from '../../assets/Images/AddIcon.svg';
 import RegistryIcon from '../../assets/Images/CartFilled.svg';
 import LaborIcon from '../../assets/Images/Technician.svg';
 import SaveIcon from '../../assets/Images/save.svg';
-import DynamicButton from '../../components/DynamicButton';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import { dynamic_screen_header_test_ids, create_warranty_screen_test_ids } from '../../utils/AutomationTestId';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
+import DynamicButton from '../../components/DynamicButton';
 import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
@@ -733,7 +733,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         </View>
 
         {/* Labor Section */}
-        {/* <View style={styles.section}>
+        <View style={styles.section}>
           <SectionHeader
             Icon={LaborIcon}
             title="Labor"
@@ -755,7 +755,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               laborLines.map(line => (
                 <View key={line.work_order_timesheet_id ?? line.interface_number} style={styles.laborCard}>
                   <View style={styles.laborIconCircle}>
-                    <Icon name="time-outline" size={16} color={Colors.black3} />
+                    <Icon name="time-outline" size={theme.iconSize.xs} color={Colors.black3} />
                   </View>
                   <Text style={styles.laborInterfaceNumber} numberOfLines={1}>
                     {line.technician_name || line.interface_number}
@@ -773,13 +773,13 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                     onPress={() => handleRemoveLaborLine(line.work_order_timesheet_id)}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
-                    <Icon name="trash-outline" size={20} color={Colors.black} />
+                    <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
                   </Pressable>
                 </View>
               ))
             )
           )}
-        </View> */}
+        </View>
       </KeyboardAwareScrollView>
 
       {canSaveWarranty && (
@@ -793,7 +793,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             disabled={submittingClaim}
             loading={submittingClaim}
             style={styles.postClaimsButton}
-            titleStyle={styles.postClaimsButtonText}
+            textStyle={styles.postClaimsButtonText}
+            iconStyle={styles.postClaimsButtonIcon}
           />
         </Animated.View>
       )}
@@ -992,7 +993,7 @@ export const styles = StyleSheet.create({
   },
   laborHours: {
     fontFamily: theme.fontFamily.regular,
-    fontSize: 11,
+    fontSize: theme.fontSize.px11,
     color: Colors.gray6,
     marginTop: 2,
   },
@@ -1044,16 +1045,20 @@ export const styles = StyleSheet.create({
   },
   postClaimsButton: {
     width: '100%',
-    // backgroundColor: Colors.blue7,
+    borderWidth: 1,
     borderRadius: 8,
-    paddingVertical: 10,
     height: undefined,
+    paddingVertical: 10,
   },
   postClaimsButtonText: {
     color: '#000',
     fontSize: theme.fontSize.base,
     fontFamily: theme.fontFamily.bold,
     letterSpacing: 0.5,
+    // marginRight: 8,
+  },
+  postClaimsButtonIcon: {
+    marginLeft: 1,
   },
   claimResultBadge: {
     borderRadius: 12,

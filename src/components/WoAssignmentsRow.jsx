@@ -51,7 +51,7 @@ const WoAssignmentsRow = ({assignments}) => {
         <View key={assignment?.assignment_id ?? i} style={styles.card}>
           <View style={styles.headerRow}>
             <Avatar.Text
-              size={26}
+              size={25}
               label={getTechnicianInitials(assignment?.technician_name, assignment?.technician_code)}
               style={styles.avatar}
               labelStyle={styles.avatarLabel}
@@ -121,12 +121,14 @@ const styles = StyleSheet.create({
   },
   avatar: {
     backgroundColor: Colors.blue7,
+    height: 30, width: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center',  
   },
   avatarLabel: {
     fontSize: theme.fontSize.px13,
     color: Colors.white,
     fontFamily:theme.fontFamily.medium,
     textAlign: 'center',
+    // lineHeight: undefined,
   },
   tech: {
     flex: 1,

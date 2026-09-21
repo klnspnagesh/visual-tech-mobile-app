@@ -189,7 +189,7 @@ const handlePhoneIcon = async () => {
                 />
               ) : (
                 <Avatar.Text
-                  size={30}
+                  size={25}
                   label={getAvatarInitials(item)}
                   style={styles.avatar}
                   labelStyle={styles.labelStyles}
@@ -292,8 +292,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.tochableColor,
     justifyContent: 'center',
     alignItems: 'center',
+    height: 30, width: 30, borderRadius: 15,
   },
-  labelStyles: { color: Colors.black },
+  labelStyles: { color: Colors.black,textAlign: 'center',},
   contactIconsView: {
     flexDirection: 'row',
     alignItems: 'center',

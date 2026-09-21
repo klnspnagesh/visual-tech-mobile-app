@@ -380,11 +380,11 @@ const loadMoreCustomers = async () => {
             <View style={styles.avatarNameView}>
               <View style={{ flexDirection: 'row' }}>
                 <Pressable>
-                  <View>
+                
                     <View style={styles.mainView}>
                       <View style={styles.mainView2}>
                         <Avatar.Text
-                          size={avatariconSizeValue}
+                          size={25}
                           label={getNameInitials(item?.name)}
                           style={styles.avatar}
                           labelStyle={{
@@ -393,7 +393,7 @@ const loadMoreCustomers = async () => {
                         />
                       </View>
                     </View>
-                  </View>
+                
                 </Pressable>
 
                 <View style={styles.custCardTextView(orientation)}>
@@ -696,7 +696,11 @@ searchInputWrapper: {
   },
   avatar: {
     backgroundColor: Colors.tochableColor ,
-    height:30,width:30
+    height:30,width:30,
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',  
+
   },
   avatarView: {
     flex: 1,

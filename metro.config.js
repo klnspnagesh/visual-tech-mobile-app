@@ -68,7 +68,6 @@ const config = {
       'svg',
     ],
   },
-  resetCache: true,
 };
 
 module.exports = withRozenite(mergeConfig(defaultConfig, config), { enabled: process.env.WITH_ROZENITE === 'true' ,

@@ -76,3 +76,37 @@ describe('device classification', () => {
     expect(withViewport(600, 900, () => load().isTablet())).toBe(true);
   });
 });
+
+describe('scaleControl() - thumb-sized controls, not screen-sized', () => {
+  // The camera shutter: scale() made it 147pt on an iPad and 186pt on an iPad
+  // Pro against 68pt on a phone, because it is linear in screen width.
+  const SHUTTER = 68;
+
+  it('leaves the phone baseline untouched', () => {
+    expect(withViewport(375, 812, () => load().scaleControl(SHUTTER))).toBe(SHUTTER);
+  });
+
+  it('caps growth on a tablet instead of scaling linearly', () => {
+    const linear = withViewport(810, 1080, () => load().scale(SHUTTER));
+    const capped = withViewport(810, 1080, () => load().scaleControl(SHUTTER));
+    expect(linear).toBeGreaterThan(140); // the bug
+    expect(capped).toBeLessThanOrEqual(SHUTTER * 1.25);
+    expect(capped).toBeGreaterThan(SHUTTER); // still a little bigger
+  });
+
+  it('does not keep growing on an even larger screen', () => {
+    const ipad = withViewport(810, 1080, () => load().scaleControl(SHUTTER));
+    const ipadPro = withViewport(1024, 1366, () => load().scaleControl(SHUTTER));
+    expect(ipadPro).toBe(ipad);
+  });
+
+  it('is orientation-independent like the other helpers', () => {
+    expect(withViewport(1080, 810, () => load().scaleControl(SHUTTER))).toBe(
+      withViewport(810, 1080, () => load().scaleControl(SHUTTER)),
+    );
+  });
+
+  it('honours a custom growth cap', () => {
+    expect(withViewport(810, 1080, () => load().scaleControl(100, 1))).toBe(100);
+  });
+});
