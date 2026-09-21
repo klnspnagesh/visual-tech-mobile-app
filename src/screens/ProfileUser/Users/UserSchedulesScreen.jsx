@@ -15,6 +15,9 @@ const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 
 const emptyShift = () => ({ startTime: '', endTime: '', breakMinutes: '', note: '' });
 
+const renderCalendarLogo = () => <CalendarIcon width={18} height={18} />;
+const NOOP = () => {};
+
 const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockInEnabled, onAutoClockInChange }) => {
   const [daysExpanded, setDaysExpanded] = useState(true);
   const [timePickerVisible, setTimePickerVisible] = useState(false);
@@ -81,11 +84,11 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             label="Start Time"
             placeholder="Select"
             value={shift.startTime ?? ''}
-            onChangeText={() => {}}
+            onChangeText={NOOP}
             multiline={false}
             editable={false}
             rightIconRequire
-            LogoComponent={() => <CalendarIcon width={18} height={18} />}
+            LogoComponent={renderCalendarLogo}
           />
         </Pressable>
         <Pressable style={styles.scheduleRowItem} onPress={() => openTimePicker(day, shiftIndex, 'endTime')}>
@@ -93,11 +96,11 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             label="End Time"
             placeholder="Select"
             value={shift.endTime ?? ''}
-            onChangeText={() => {}}
+            onChangeText={NOOP}
             multiline={false}
             editable={false}
             rightIconRequire
-            LogoComponent={() => <CalendarIcon width={18} height={18} />}
+            LogoComponent={renderCalendarLogo}
           />
         </Pressable>
         <View style={styles.scheduleRowItem}>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, Image, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions } from 'react-native';
 import PenIcon from '../../../assets/Images/signature.svg';
 import EditIcon from '../../../assets/Images/EditPencil.svg';
@@ -8,6 +8,7 @@ import SignatureScreen from '../../../components/signature/signature';
 import Colors from '../../../utils/Colors';
 import { FontsFamily } from '../../../utils/Values';
 import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
+import { getUserDetailsAsync } from '../../../services/UserService';
 
 const AVATAR_SIZE = 100;
 
@@ -24,15 +25,49 @@ const getInitials = name => {
   return parts.map(part => part[0]).join('').substring(0, 2).toUpperCase();
 };
 
-const UserDetailsScreen = ({ formValues, onChange, expanded, loading }) => {
+const renderPenLogo = () => <PenIcon width={20} height={20} />;
+const NOOP = () => {};
+const SIGNATURE_DATA = { name: 'Profile', step_instructions: '' };
+const SIGNATURE_TYPE = { master_form: true };
+
+const UserDetailsScreen = ({ formValues, onChange, expanded }) => {
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   const [fieldsExpanded, setFieldsExpanded] = useState(true);
+  const [loading, setLoading] = useState(true);
   const { height: windowHeight } = useWindowDimensions();
 
-  const handleSignatureSave = async signature => {
-    onChange('signature', signature);
-    setSignatureModalVisible(false);
-  };
+  useEffect(() => {
+    const fetchUserDetails = async () => {
+      try {
+        const resp = await getUserDetailsAsync();
+        const user = resp?.data?.user;
+        if (user) {
+          onChange('firstName', user.first_name ?? '');
+          onChange('lastName', user.last_name ?? '');
+          onChange('email', user.email_id ?? '');
+          onChange('phoneNumber', user.telephone ?? '');
+          onChange('userImage', user.user_image ?? '');
+        }
+      } catch (error) {
+        console.log(error, 'UserDetailsScreen - getUserDetailsAsync fetch error');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUserDetails();
+  }, [onChange]);
+
+  const handleSignatureSave = useCallback(
+    signature => {
+      onChange('signature', signature);
+      setSignatureModalVisible(false);
+    },
+    [onChange],
+  );
+
+  const toggleFieldsExpanded = useCallback(() => setFieldsExpanded(v => !v), []);
+  const openSignatureModal = useCallback(() => setSignatureModalVisible(true), []);
+  const closeSignatureModal = useCallback(() => setSignatureModalVisible(false), []);
 
   if (!expanded) return null;
 
@@ -54,7 +89,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading }) => {
         title="Details"
         showAdd={false}
         expanded={fieldsExpanded}
-        onToggle={() => setFieldsExpanded(v => !v)}
+        onToggle={toggleFieldsExpanded}
       />
       {fieldsExpanded && (
         <>
@@ -83,16 +118,16 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading }) => {
               multiline={false}
             />
           ))}
-          <Pressable onPress={() => setSignatureModalVisible(true)}>
+          <Pressable onPress={openSignatureModal}>
             <CustomTextInputField
               label="Signature"
               placeholder="Tap to sign"
               value={formValues.signature ? 'Signed' : ''}
-              onChangeText={() => {}}
+              onChangeText={NOOP}
               multiline={false}
               editable={false}
               rightIconRequire
-              LogoComponent={() => <PenIcon width={20} height={20} />}
+              LogoComponent={renderPenLogo}
             />
           </Pressable>
         </>
@@ -101,10 +136,10 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading }) => {
       {signatureModalVisible && (
         <SignatureScreen
           isVisible={signatureModalVisible}
-          onClose={() => setSignatureModalVisible(false)}
+          onClose={closeSignatureModal}
           onSave={handleSignatureSave}
-          signatureData={{ name: 'Profile', step_instructions: '' }}
-          signatureType={{ master_form: true }}
+          signatureData={SIGNATURE_DATA}
+          signatureType={SIGNATURE_TYPE}
           existingSignatureUri={formValues.signature ?? ''}
         />
       )}
@@ -112,7 +147,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded, loading }) => {
   );
 };
 
-export default UserDetailsScreen;
+export default React.memo(UserDetailsScreen);
 
 const styles = StyleSheet.create({
   section: {
