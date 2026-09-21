@@ -45,18 +45,21 @@ function AppContent() {
   }, [isPasscodeVerified, shakeEnabled]);
 
   const initialize = async () => {
-    await initEnvironment();
+    try {
+      await initEnvironment();
 
-    if (!useGlobalSessionStore.persist.hasHydrated()) {
-      await new Promise<void>(resolve => {
-        const unsub = useGlobalSessionStore.persist.onFinishHydration(() => {
-          unsub();
-          resolve();
+      if (!useGlobalSessionStore.persist.hasHydrated()) {
+        await new Promise<void>(resolve => {
+          const unsub = useGlobalSessionStore.persist.onFinishHydration(() => {
+            unsub();
+            resolve();
+          });
         });
-      });
+      }
+    } catch (err) {
+    } finally {
+      setIsCheckingSchema(false);
     }
-
-    setIsCheckingSchema(false);
 
     if (useGlobalSessionStore.getState().isLoggedIn) {
       try {
