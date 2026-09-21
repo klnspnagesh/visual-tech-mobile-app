@@ -1,15 +1,14 @@
  
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
-  Image,
   RefreshControl,
   useWindowDimensions,
 } from 'react-native';
 import LibraryStyles from './LibraryStyles';
 import Strings from '../../utils/Strings';
-import { IconSizes, increaseIconSize } from '../../utils/Values';
+import {theme} from '../../theme';
 import Loader from '../../utils/Loader';
 import {
   SMALLIMAGE,
@@ -19,21 +18,25 @@ import {
   notesTagsTypes,
 } from '../../utils/constants';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import ImageFilled from '../../assets/Images/Galleryimg.png';
-import DocFilled from '../../assets/Images/docImg.png';
+import GalleryIcon from '../../assets/Images/Gallery.svg';
+import FileIcon from '../../assets/Images/File.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import {
-  isDoc,
+  isAudio,
+  isEmailFile,
+  isImage,
   isPdf,
-  isText,
-  isXml,
+  isVideo,
+  isViewableDocument,
 } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import { showGlobalToast } from '../../utils/GlobalToast';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { filterAttachmentsByType, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getEmailPreviewErrorMessage, mergeAttachmentsById, openEmailPreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -58,8 +61,14 @@ const Library = ({ route, navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [galleryViewMode, setGalleryViewMode] = useState('list');
   const [docsViewMode, setDocsViewMode] = useState('list');
-  const hasLoadedRef = useRef(false);
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  // State, not a ref: mutating a ref doesn't re-run effects, so a store update
+  // (e.g. a delete propagating from another device) landing in the brief window
+  // before getPreviousWorkorders' initial fetch finishes was silently dropped by
+  // the reactive effect below — with no automatic catch-up, since nothing about a
+  // ref change triggers a re-render. Real state re-fires that effect the instant
+  // this flips true, picking up whatever the store currently holds.
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const iconSizeValue = 22;
   const canDeleteMediaCenterAttachment = getRolePermission('workOrders.details.tabs.mediaCenter.delete');
  
  
@@ -76,13 +85,11 @@ const Library = ({ route, navigation }) => {
   const availableWidth = measuredWidth > 0
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const THUMB_SIZE = theme.iconSize.px45;
   const ITEM_SIZE = THUMB_SIZE + 20;
   // Grid items match list thumb size; pack as many columns as fit
   const GRID_ITEM_WIDTH = THUMB_SIZE;
   const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
-
-
 
   const showWorkOrderMediaHandle = useCallback(() => {
     const shouldExpandAll = !(GalleryExpanded && dExpanded);
@@ -112,31 +119,35 @@ const Library = ({ route, navigation }) => {
     setLoading(true);
     const woId = route?.params?.sono;
     try {
-      const attachmentList = await getWorkOrderAttachments(woId);
-      if (attachmentList.length > 0) {
-        setWorkorderAttachments(prev => {
-          const dbNames = new Set(
-            attachmentList.map(a => String(a.attachment_name ?? a.file_name ?? ''))
-          );
-          const pending = (prev ?? []).filter(item => {
-            const name = String(item.attachment_name ?? item.file_name ?? item.filename ?? '');
-            return name && !dbNames.has(name);
-          });
-          return [...attachmentList, ...pending];
-        });
-      } else {
-        // DB is empty — fetch directly from API so thumbnails show without needing a manual refresh
-        const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order);
-        const resultArr = Array.isArray(result) ? result : [];
-        const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
-          .map(a => ({ ...a, work_order_id: MathTruncStringHandler(woId) }));
-        const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
-        const downloaded = await originalWoDownLoadAttachments(attachments, woId);
-        await insertAttachmentLinks(links);
-        setWorkorderAttachments(downloaded?.length ? downloaded : attachments);
-      }
-      hasLoadedRef.current = true;
-    } catch (err) { }
+      // DB is the complete history for this work order; the store is only a partial,
+      // incrementally-built cache (whatever arrived via this session's login-sync or
+      // live socket pushes) — merge it on top instead of trusting it alone, otherwise
+      // a store that only has 1 recent attachment would hide the other 3 from DB.
+      const workOrderAttachments = await getWorkOrderAttachments(woId);
+      let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+
+      // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
+      // to handle any stale store data that might still have wrong reference_type
+      storeAttachments = storeAttachments.filter(att =>
+        att.reference_type === notesTagsTypes.work_order ||
+        att.reference_type === notesTagsTypes.work_order_step
+      );
+
+      const merged = mergeAttachmentsById(workOrderAttachments, storeAttachments);
+
+      // Deduplicate at source (fixes iOS race condition where same data flows twice)
+      const deduped = Array.from(
+        new Map((merged || []).map(item => [
+          String(item?.id ?? item?.attachment_id),
+          item
+        ])).values()
+      );
+
+      setWorkorderAttachments(deduped);
+      setHasLoaded(true);
+    } catch (err) {
+      console.error('[Library] Error fetching attachments:', err);
+    }
     finally {
       setLoading(false);
     }
@@ -144,7 +155,56 @@ const Library = ({ route, navigation }) => {
   React.useEffect(() => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders]);
- 
+
+  // Re-sync when WebSocket attachment event updates the shared Zustand store.
+  // Recompute fresh from DB + store every time (same pattern as WoListAttachments.js)
+  // instead of merging onto `prev` — merging onto our own previously-derived state
+  // is a union-only accumulation that can never drop a stale/incomplete entry once
+  // it's in there, which showed up as a lingering duplicate after sync. A fresh
+  // DB+store recompute is a pure function of current ground truth every time.
+  //
+  // NOTE (2026-08-24): a 400ms debounce was tried here to fix a live-render-only
+  // glitch (blank gaps / missing timestamp on the newest row while staying on
+  // screen during an active sync — self-corrects on refresh, so the underlying
+  // DB/store data was never wrong). Confirmed via device testing that debouncing
+  // did NOT fix it, so it was reverted back to firing immediately. See
+  // [[project_attachment_sync_display_bugs]] memory for full history — the glitch
+  // is still unresolved; don't re-try debouncing without a new theory.
+  const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
+  useEffect(() => {
+    if (!hasLoaded) return; // skip the pre-initial-load snapshot
+    const woId = route?.params?.sono;
+    if (!woId) return;
+
+    (async () => {
+      try {
+        const dbAttachments = await getWorkOrderAttachments(woId);
+        let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+
+        // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
+        // to handle any stale store data that might still have wrong reference_type
+        storeAttachments = storeAttachments.filter(att =>
+          att.reference_type === notesTagsTypes.work_order ||
+          att.reference_type === notesTagsTypes.work_order_step
+        );
+
+        const merged = mergeAttachmentsById(dbAttachments, storeAttachments);
+
+        // Deduplicate at source (fixes iOS race condition)
+        const deduped = Array.from(
+          new Map((merged || []).map(item => [
+            String(item?.id ?? item?.attachment_id),
+            item
+          ])).values()
+        );
+
+        setWorkorderAttachments(deduped);
+      } catch (err) {
+        console.error('[Library] Error re-syncing attachments from store update:', err);
+      }
+    })();
+  }, [attachmentsById, route?.params?.sono, hasLoaded]);
+
   useEffect(() => {
     const listener = EventRegister.addEventListener(
       'EventListener for Library add',
@@ -182,11 +242,29 @@ const Library = ({ route, navigation }) => {
   const mediaAttachments = useMemo(() => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
     const filtered = filterAttachmentsByType(validAttachments, "media");
-    return filtered.filter(item => item?.file_type?.toLowerCase() !== 'signature');
+    const noSignatures = filtered.filter(item => item?.file_type?.toLowerCase() !== 'signature');
+
+    // Deduplicate by id to ensure no duplicates in display (iOS-specific race condition fix)
+    const deduped = Array.from(
+      new Map(noSignatures.map(item => [
+        String(item?.id ?? item?.attachment_id),
+        item
+      ])).values()
+    );
+    return deduped;
   }, [workorderAttachments]);
   const documentAttachments = useMemo(() => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
-    return filterAttachmentsByType(validAttachments, "document");
+    const filtered = filterAttachmentsByType(validAttachments, "document");
+
+    // Deduplicate by id to ensure no duplicates in display (iOS-specific race condition fix)
+    const deduped = Array.from(
+      new Map(filtered.map(item => [
+        String(item?.id ?? item?.attachment_id),
+        item
+      ])).values()
+    );
+    return deduped;
   }, [workorderAttachments]);
  
   const handleImageIndex = useCallback(activeIndex => {
@@ -197,12 +275,14 @@ const Library = ({ route, navigation }) => {
   const NavigateToImage = useCallback((it, index) => {
     if (isPdf(it.file_type)) {
       showPdfFun(it);
-    } else if (
-      isText(it.file_type) ||
-      isDoc(it?.file_type) ||
-      isXml(it?.file_type)
-    ) {
-      FileViewer.open(it?.original_file_path).catch(() => { });
+    } else if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    } else if (isViewableDocument(it?.file_type)) {
+      FileViewer.open(it?.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+    } else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the image/video gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
     } else {
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
@@ -311,7 +391,13 @@ const Library = ({ route, navigation }) => {
             sectionType: type,
             items: items.slice(i, i + GRID_COLUMNS).map((item, j) => ({
               type,
-              key: item?.attachment_id ?? type + "_" + (i + j),
+              // Stringify — attachment_id is a string when the item came from DB
+              // (VARCHAR column) but a number when it came from the socket/store,
+              // and the same photo flips between those shapes across syncs. An
+              // unstable key type confuses FlashList's cell recycling (one item
+              // renders twice, another drops) even though the underlying data is
+              // correctly deduped.
+              key: String(item?.attachment_id ?? type + "_" + (i + j)),
               item: item || {},
               index: i + j,
             })),
@@ -323,7 +409,7 @@ const Library = ({ route, navigation }) => {
         header,
         ...items.map((item, index) => ({
           type,
-          key: item?.attachment_id ?? type + "_" + index,
+          key: String(item?.attachment_id ?? type + "_" + index),
           item: item || {},
           index,
         })),
@@ -400,20 +486,8 @@ const overrideItemLayout = useCallback(
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => (
-        <Image
-          source={ImageFilled}
-          resizeMode="contain"
-          style={LibraryStyles.forwardIcon(iconSize)}
-        />
-      )}
-      renderDocsIcon={() => (
-        <Image
-          source={DocFilled}
-          resizeMode="contain"
-          style={LibraryStyles.forwardIconDocs(iconSize)}
-        />
-      )}
+      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
+      renderDocsIcon={() => <FileIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: -6 }} />}
       gridItemWidth={GRID_ITEM_WIDTH}
       gridColumns={GRID_COLUMNS}
       thumbSize={THUMB_SIZE}
@@ -451,7 +525,7 @@ const overrideItemLayout = useCallback(
         <FlashList
           data={listData}
           renderItem={renderItem}
-          keyExtractor={(item) => item.key}
+          keyExtractor={(item) => item.key.toString()}
           estimatedItemSize={ITEM_SIZE}
           numColumns={1}
           overrideItemLayout={overrideItemLayout}

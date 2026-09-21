@@ -1,4 +1,5 @@
 import {
+  AppState,
   Image,
   Modal,
   Platform,
@@ -8,14 +9,12 @@ import {
   TouchableWithoutFeedback,
   View,
   useWindowDimensions,
+  NativeModules,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import {theme} from '../../../../theme';
 import {
   alignProps,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
   ModalPositions,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
@@ -29,23 +28,94 @@ import Workorderstyles from '../WorkorderStyles';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
-import Orientation from 'react-native-orientation-locker';
 import DynamicButton from '../../../../components/DynamicButton';
 import ShareIcon from '../../../../assets/Images/share.svg';
 import QrIcon from '../../../../assets/Images/QrCode.svg';
+import { HandleModeChange } from '../../../../utils/OrientationChange';
 
+const ROTATION_DEBOUNCE_MS = 400;
+const { ShareOverlayModule } = NativeModules;
 
 const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
   const { width, height } = useWindowDimensions();
 
   const isLandscape = width > height;
 
-
   const modalWidth = isLandscape ? width * 0.6 : width * 0.9;
+
+  const orientation = HandleModeChange();
+  const prevOrientationRef = useRef(orientation);
+  const [modalDisplayed, setModalDisplayed] = useState(true);
+  const quickShareActiveRef = useRef(false);
+
+  // On Android, dismissSystemShareSheet relaunches the Activity, which genuinely takes
+  // the app through background/foreground, so AppState 'active' is a reliable signal
+  // that the share chooser closed. On iOS the share sheet is presented in-process, so
+  // AppState never leaves 'active' while it's up - we ask the native module directly
+  // instead of trusting a JS-side flag there.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') {
+        quickShareActiveRef.current = false;
+      }
+    });
+    return () => subscription.remove();
+  }, []);
+
+  const isQuickShareActive = async () => {
+    if (Platform.OS === 'ios' && ShareOverlayModule?.isShareSheetPresented) {
+      try {
+        return await ShareOverlayModule.isShareSheetPresented();
+      } catch (e) {
+        return false;
+      }
+    }
+    return quickShareActiveRef.current;
+  };
+
+  useEffect(() => {
+    if (prevOrientationRef.current === orientation) return;
+    prevOrientationRef.current = orientation;
+
+    let cancelled = false;
+    let timer;
+
+    (async () => {
+      const wasQuickShareActive = await isQuickShareActive();
+      if (cancelled) return;
+
+      if (wasQuickShareActive) {
+        // Android's chooser is a separate Activity that gets torn down when the host
+        // Activity is recreated on rotation, so it has to be explicitly relaunched.
+        // UIActivityViewController survives rotation on iOS by itself; forcing a
+        // dismiss + relaunch there just races with UIKit's own rotation handling and
+        // stacks a duplicate sheet on top instead of replacing it, so leave it alone.
+        if (Platform.OS === 'android') {
+          ShareOverlayModule?.dismissSystemShareSheet?.();
+          timer = setTimeout(() => {
+            if (!cancelled) handleQuickShare();
+          }, ROTATION_DEBOUNCE_MS);
+        }
+        return;
+      }
+
+      if (!visible) return;
+
+      setModalDisplayed(false);
+      timer = setTimeout(() => {
+        if (!cancelled) setModalDisplayed(true);
+      }, ROTATION_DEBOUNCE_MS);
+    })();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [orientation, visible]);
 
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const { iconSize, fontSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -68,31 +138,15 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
     }, 3000);
   };
 
-
   const handleQRModalClose = () => {
     setQRModal(false);
   };
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
-
-
+  const iconSizeValue = 24;
 
 const handleQuickShare = async () => {
-  Orientation.getOrientation(async (orientation) => {
-    if (orientation.includes('LANDSCAPE')) {
-      Orientation.lockToLandscape();
-    } else {
-      Orientation.lockToPortrait();
-    }
-
-    try {
-      await shareFun(item,custId);
-    } finally {
-      setTimeout(() => {
-        Orientation.unlockAllOrientations();
-      }, 1500);
-    }
-  });
+  quickShareActiveRef.current = true;
+  await shareFun(item, custId);
 };
 
   return (
@@ -101,7 +155,7 @@ const handleQuickShare = async () => {
       animationType={ModalPositions.FADE}
       transparent={true}
       propagateSwipe={true}
-      visible={visible}
+      visible={visible && modalDisplayed}
       hardwareAccelerated={true}
       statusBarTranslucent={true}
       // onRequestClose={close}
@@ -144,7 +198,7 @@ const handleQuickShare = async () => {
                   style={styles.copyIconWrapper}>
                   <Icon
                     name={isCopied ? 'check-circle' : 'content-copy'}
-                    size={24}
+                    size={theme.iconSize.base}
                     color={isCopied ? 'green' : 'black'}
                   />
                 </Pressable>
@@ -229,7 +283,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: moderateScale(5),
     padding: moderateScale(5),
-    fontSize:increaseFontSize(FontsValues.SMALLMEDIUM,fontSize),
+    fontSize:theme.fontSize.px17,
   }),
   textclipStyle: {
     width: '92%',
@@ -252,8 +306,8 @@ const styles = StyleSheet.create({
   },
 
   textStyleHeading: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.px17,
     letterSpacing: 0.5,
     color: 'black',
   }),

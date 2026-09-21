@@ -1,4 +1,5 @@
 import React, { memo, useEffect, useRef, useState } from "react";
+import {theme} from '../../../../theme';
 import { View, Pressable } from "react-native";
 import Svg, { Circle, Line } from "react-native-svg";
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -98,11 +99,11 @@ const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
       <Pressable testID={workflows_test_ids.workflow_timer_button(woWorkflowId)} accessible={true} accessibilityLabel={workflows_test_ids.workflow_timer_button(woWorkflowId)} onPress={() => handleClick(woWorkflowId)}>
         <View style={wrapperStyle}>
           {TimerObj === "running" ? (
-          <Icon name="access-time" size={26} color={Colors.black2} />
+          <Icon name="access-time" size={theme.iconSize.px26} color={Colors.black2} />
           ) : TimerObj === "pause" ? (
-            <Icon name="pause-circle-filled" size={26} color={Colors.black2} />
+            <Icon name="pause-circle-filled" size={theme.iconSize.px26} color={Colors.black2} />
           ) : (
-            <Icon name="play-circle-filled" size={26} color={Colors.black2} />
+            <Icon name="play-circle-filled" size={theme.iconSize.px26} color={Colors.black2} />
           )}
         </View>
       </Pressable>

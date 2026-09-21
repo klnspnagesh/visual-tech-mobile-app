@@ -1,16 +1,14 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
   SearchDimensions,
   ChangePswdModal,
   UpdateAppModal,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../../utils/Values';
 import {Varaitions} from '../../../../utils/constants';
 
@@ -18,8 +16,8 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
   statusText: fontSize => ({
     color: Colors.shadow,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     paddingHorizontal: 8,
     paddingVertical: 5,
   }),
@@ -61,15 +59,15 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
   },
   container: {flex: 1, backgroundColor: Colors.modalbgColor},
   filterIcon: iconSize => ({
-    width: increaseIconSize(15, iconSize),
-    height: increaseIconSize(15, iconSize),
+    width: scaleIconBox(15),
+    height: scaleIconBox(15),
     marginVertical: 5,
     marginRight: 5,
   }),
   comTypeStyle: fontSize => ({
     color: Colors.shadow,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     paddingHorizontal: 5,
     paddingVertical: 5,
   }),

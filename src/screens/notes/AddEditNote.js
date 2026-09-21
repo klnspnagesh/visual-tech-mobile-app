@@ -23,17 +23,11 @@ import {
   notesTagsTypes,
   WINDOWHEIGHT,
 } from '../../utils/constants';
+import {theme} from '../../theme';
 import {
   FlexProps,
-  FontStyle,
-  FontWeight,
-  FontsFamily,
-  FontsValues,
   IconNames,
-  IconSizes,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -81,8 +75,7 @@ const AddEditNote = ({navigation, route}) => {
     isEdited,
     params,
   } = route.params;
-  const {saveFlagForTabRender} = useTabData();
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -604,7 +597,7 @@ const AddEditNote = ({navigation, route}) => {
             hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
             <Icon
               name={Strings.ARROWBACK}
-              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+              size={theme.iconSize.px22}
               color={Colors.shadow}
             />
           </Pressable>
@@ -688,7 +681,7 @@ const AddEditNote = ({navigation, route}) => {
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        size={theme.iconSize.px22}
                         color={flag ? Colors.shadow : Colors.red}
                       />
                     </View>
@@ -705,7 +698,7 @@ const AddEditNote = ({navigation, route}) => {
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        size={theme.iconSize.px22}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
@@ -724,7 +717,7 @@ const AddEditNote = ({navigation, route}) => {
                       hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
                       <Icon
                         name={Strings.ADD}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        size={theme.iconSize.px22}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </Pressable>
@@ -740,7 +733,7 @@ const AddEditNote = ({navigation, route}) => {
                     hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
                     <Icon
                       name={Strings.ADD}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                      size={theme.iconSize.px22}
                       color={flag ? Colors.shadow : Colors.gray1}
                     />
                   </Pressable>
@@ -758,7 +751,7 @@ const AddEditNote = ({navigation, route}) => {
                     <View>
                       <Icon
                         name={Strings.ADD}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        size={theme.iconSize.px22}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
@@ -776,7 +769,7 @@ const AddEditNote = ({navigation, route}) => {
                   <View>
                     <Icon
                       name={Strings.ADD}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                      size={theme.iconSize.px22}
                       color={flag ? Colors.shadow : Colors.gray1}
                     />
                   </View>
@@ -800,7 +793,7 @@ const AddEditNote = ({navigation, route}) => {
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        size={theme.iconSize.px22}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
@@ -817,7 +810,7 @@ const AddEditNote = ({navigation, route}) => {
                     <View style={styles.bookIcon}>
                       <Icon
                         name={IconNames.BOOK}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        size={theme.iconSize.px22}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
@@ -837,7 +830,7 @@ const AddEditNote = ({navigation, route}) => {
                       <View>
                         <Icon
                           name={Strings.ADD}
-                          size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                          size={theme.iconSize.px22}
                           color={flag ? Colors.shadow : Colors.gray1}
                         />
                       </View>
@@ -855,7 +848,7 @@ const AddEditNote = ({navigation, route}) => {
                     <View>
                       <Icon
                         name={Strings.ADD}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        size={theme.iconSize.px22}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
@@ -874,7 +867,7 @@ const AddEditNote = ({navigation, route}) => {
                     <View>
                       <Icon
                         name={Strings.ADD}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        size={theme.iconSize.px22}
                         color={flag ? Colors.shadow : Colors.gray1}
                       />
                     </View>
@@ -892,7 +885,7 @@ const AddEditNote = ({navigation, route}) => {
                   <View>
                     <Icon
                       name={Strings.ADD}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                      size={theme.iconSize.px22}
                       color={flag ? Colors.shadow : Colors.gray1}
                     />
                   </View>
@@ -918,9 +911,9 @@ const AddEditNote = ({navigation, route}) => {
                   )}>{`${customerName}`}</Text>
                 <Text
                   style={{
-                    fontFamily: FontsFamily.SOFIAPROBOLD,
-                    fontStyle: FontStyle.NORMAL,
-                    fontWeight: FontWeight.WEIGHT_800,
+                    fontFamily: theme.fontFamily.bold,
+                    fontStyle: theme.fontStyle.normal,
+                    fontWeight: theme.fontWeight.heavy,
                     color: Colors.INBLACK,
                     marginTop: 1,
                   }}>{`#${route?.params?.custNo}`}</Text>
@@ -1014,11 +1007,11 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.blue7,
   }),
   headerCustText: (fontSize, orientation) => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontWeight: FontWeight.WEIGHT_800,
+    fontFamily: theme.fontFamily.bold,
+    fontStyle: theme.fontStyle.normal,
+    fontWeight: theme.fontWeight.heavy,
     color: Colors.INBLACK,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     display: FlexProps.FLEX,
     flex: 0,
     flexGrow: 0,
@@ -1029,11 +1022,11 @@ const styles = StyleSheet.create({
         : (WINDOWWIDTH * 50) / 100,
   }),
   headerWoText: (fontSize, orientation) => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontWeight: FontWeight.WEIGHT_800,
+    fontFamily: theme.fontFamily.bold,
+    fontStyle: theme.fontStyle.normal,
+    fontWeight: theme.fontWeight.heavy,
     color: Colors.INBLACK,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     display: FlexProps.FLEX,
     flex: 0,
     flexGrow: 0,
@@ -1053,8 +1046,8 @@ const styles = StyleSheet.create({
   },
   noteEditText: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xl,
+    fontFamily: theme.fontFamily.bold,
   }),
   noViewDisplay: orientation => ({
     display:

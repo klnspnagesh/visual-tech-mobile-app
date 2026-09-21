@@ -2184,26 +2184,28 @@ export const HandleSeriesSubChildrenOnly = data => {
   return groupedResult; //  Returns only child steps
 };
 
-export const getSeriesCompletedstepsFormatted = async step => {
+export const getSeriesCompletedstepsFormatted = async (step, sono) => {
   const {series_number, work_order_workflow_id} = step;
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
+    const isNested = Number(work_order_workflow_id) === 0;
+
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT 
-              ws.workflow_step_id, ws.workflow_id, ws.series_number, ws.step_name, 
+          `SELECT
+              ws.workflow_step_id, ws.workflow_id, ws.series_number, ws.step_name,
               ws.step_required, ws.image_required, ws.note_required, ws.step_type,
-              wows.work_order_workflow_step_id, wows.work_order_workflow_id, 
+              wows.work_order_workflow_step_id, wows.work_order_workflow_id,
               wows.work_order_id, wows.step_complete
            FROM workflow_step ws
-           JOIN work_order_workflow_step wows 
+           JOIN work_order_workflow_step wows
                ON ws.workflow_step_id = wows.workflow_step_id
-           WHERE ws.series_number = ? AND wows.work_order_workflow_id = ? 
+           WHERE ws.series_number = ? AND ${isNested ? 'wows.work_order_id = ?' : 'wows.work_order_workflow_id = ?'}
                  AND wows.sponsor_id = ?
            ORDER BY ws.line_number ASC`,
-          [series_number, work_order_workflow_id, loggedInSponsor],
+          [series_number, isNested ? MathTruncStringHandler(sono) : work_order_workflow_id, loggedInSponsor],
           (innerTx, res) => {
             if (res.rows.length === 0) {
               console.warn('No workflow steps found for:', {
@@ -2525,24 +2527,6 @@ export const checkForIncompletedSteps = async step => {
 
     const { stepsById } = useWorkflowDataStore.getState();
     const allSteps = Object.values(stepsById);
-
-    // If this step is nested inside another step's wostepsids (e.g. a
-    // signature step under a dropdown/automation step), it's a "child" step —
-    // only its siblings at that same level need to be complete. A required
-    // ancestor further up (e.g. a Create Series parent the dropdown itself
-    // lives under) should not block it.
-    const immediateParent = allSteps.find(s =>
-      (s?.wostepsids || []).some(id => toId(id) === currentStepId)
-    );
-
-    if (immediateParent) {
-      return (immediateParent.wostepsids || []).some(id => {
-        const siblingId = toId(id);
-        if (siblingId === null || siblingId === currentStepId) { return false; }
-        const sibling = allSteps.find(s => toId(s?.workorder_step_id) === siblingId);
-        return !!sibling?.step_required && sibling?.step_complete !== 1;
-      });
-    }
 
     const workflowId = toId(step?.work_order_workflow_id);
     const effectiveWorkflowId = workflowId && workflowId !== '0'

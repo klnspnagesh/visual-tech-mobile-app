@@ -9,6 +9,7 @@ import {
   getRoundedDDHHMM,
 } from '../utils/constants';
 import {
+  deleteSupersededStepCompleteTransactions,
   hasAlphabets,
   insertTransactionFromObject,
   priorityValc,
@@ -33,6 +34,7 @@ import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { generateUuidV32 } from './Uuid';
+import { processFormAttributePath, updateWorkflowStepOriginalPathUrl } from '../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -112,6 +114,8 @@ export const UpdateWorkorderstep = async (inpObj, isAutomationTrigger = false) =
       transaction_data: JSON.stringify(UpdatedObject),
       priority: priorityValc(transactionType.TYPE_ADD),
     }
+
+    await deleteSupersededStepCompleteTransactions(UpdatedObject.workorder_step_id, inpObj?.uuid_id);
 
     if(!isConnected){
       await insertTransactionFromObject(transaction_object);
@@ -655,6 +659,74 @@ export const automationWorkflowsApiCall = async (
     }
 
     const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('Error in automationWorkflowsApiCall:', error);
+    throw error;
+  }
+};
+
+export const downloadFormAttribute = async (work_order_workflow_step_id, woId) => {
+  try {
+    const requestUrl =
+      Environment.middleWareUrl + `/Maintenance/FormStep/${work_order_workflow_step_id}`;
+
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.GET,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.status}`);
+    }
+
+    const resJson = await response.json();
+    let original_path_url;
+    if(resJson.success){
+      const {form_attribute, name} = resJson?.data;
+      original_path_url = await processFormAttributePath(work_order_workflow_step_id, name, form_attribute);
+      await updateWorkflowStepOriginalPathUrl(work_order_workflow_step_id, woId, original_path_url);
+    }
+    return original_path_url;
+  } catch (error) {
+    console.error('Error in automationWorkflowsApiCall:', error);
+    throw error;
+  }
+};
+
+export const downloadFormAttributeByWorkOrder = async (woId) => {
+  try {
+    const requestUrl =
+      Environment.middleWareUrl + `/Maintenance/FormStep/WorkOrder/${woId}`;
+
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.GET,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.status}`);
+    }
+
+    const resJson = await response.json();
+    if (resJson.success) {
+      const data = resJson?.data;
+      const formAttributes = Array.isArray(data) ? data : data ? [data] : [];
+      await Promise.all(
+        formAttributes.map(async ({ work_order_workflow_step_id, name, form_attribute }) => {
+          const original_path_url = await processFormAttributePath(work_order_workflow_step_id, name, form_attribute);
+          await updateWorkflowStepOriginalPathUrl(work_order_workflow_step_id, woId, original_path_url);
+        })
+      );
+    }
     return resJson;
   } catch (error) {
     console.error('Error in automationWorkflowsApiCall:', error);

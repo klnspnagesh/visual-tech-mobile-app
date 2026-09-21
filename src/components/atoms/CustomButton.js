@@ -1,4 +1,5 @@
 import {Image, Pressable, Text} from 'react-native';
+import {theme} from '../../theme';
 import React from 'react';
 
 const CustomButton = ({
@@ -19,14 +20,15 @@ const CustomButton = ({
     <Pressable
       testID={testID}
       accessibilityLabel={testID}
+      accessible={true}
       style={btnStyle}
       onPress={onClick}>
       {props.text && <Text style={textStyle}>{props.text}</Text>}
-      {Icon && <Icon width={20} height={20} style={iconStyle} />}
+      {Icon && <Icon width={theme.iconSize.sm} height={theme.iconSize.sm} style={iconStyle} />}
       {IconUrl && <Image source={IconUrl} style={iconStyle} />}
       {!preffix && imageUrl && <Image source={imageUrl} style={imageStyle} />}
     </Pressable>
   );
 };
 
-export default CustomButton;
+export default React.memo(CustomButton);

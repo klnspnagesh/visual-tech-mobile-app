@@ -1,18 +1,14 @@
 import { StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
-import {
-  FontsValues,
-  FontsFamily,
-  LettersSpacing,
+import {theme} from '../../theme';
+import {
   JustifyContentProps,
   FlexProps,
   alignProps,
   UpdateAppModal,
   SearchDimensions,
   AttachmentDimensions,
-  ChangePswdModal,
-  FontStyle,
-  increaseFontSize,
+  ChangePswdModal,
 } from '../../utils/Values';
 import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
 import { scale } from '../../utils/Responsive';
@@ -53,7 +49,7 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    fontSize: theme.fontSize.xl,
     borderBottomWidth: 1,
     paddingHorizontal: 10,
     marginTop: 10,
@@ -65,7 +61,7 @@ const Loginstyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
 
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    fontSize: theme.fontSize.xl,
     paddingHorizontal: 5,
     marginTop: 5,
     borderBottomColor: Colors.shadowColor,
@@ -77,7 +73,7 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    fontSize: theme.fontSize.xl,
     paddingHorizontal: 5,
     borderBottomColor: Colors.shadowColor,
   }),
@@ -86,7 +82,7 @@ const Loginstyles = StyleSheet.create({
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    fontSize: theme.fontSize.xl,
     paddingHorizontal: 10,
     marginRight: 0,
     // marginLeft: orientation === Varaitions.LANDSCAPE ? -6 : 0,
@@ -94,26 +90,26 @@ const Loginstyles = StyleSheet.create({
     borderBottomColor: Colors.inptContainerColor,
   }),
   welcomeText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.FONTSIZE24, fontSize),
+    fontSize: theme.fontSize.xxl,
     color: Colors.black2,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     // lineHeight: 28,
     fontWeight: '400',
     letterSpacing: 1,
   }),
   forgotText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.lARGE, fontSize),
+    fontSize: theme.fontSize.px22,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
 
     // fontWeight: '400',
     // letterSpacing: 0.6,
   }),
 
     forgotInputText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     // color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.1,
     marginTop:10,
   }),
@@ -135,28 +131,28 @@ const Loginstyles = StyleSheet.create({
   }),
 
   errorText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     color: Colors.red2,
-    letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    letterSpacing: theme.letterSpacing.tight,
+    fontFamily: theme.fontFamily.regular,
   }),
 
   signintocontinue: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.gray_7,
-    letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.ROBOTO,
+    letterSpacing: theme.letterSpacing.tight,
+    fontFamily: theme.fontFamily.base,
     // lineHeight: 16,
     fontWeight: '400',
   }),
 
     ForgotPassText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     textAlign:'center',
     marginTop:scale(10),
     // color: Colors.gray_7,
-    letterSpacing: LettersSpacing.NORMAL,
-    // fontFamily: FontsFamily.ROBOTO,
+    letterSpacing: theme.letterSpacing.tight,
+    // fontFamily: theme.fontFamily.base,
     // // lineHeight: 16,
     // fontWeight: '400',
   }),
@@ -165,8 +161,8 @@ const Loginstyles = StyleSheet.create({
     paddingVertical: 0,
     paddingHorizontal: flag ? 5 : 0,
     color: Colors.gray_7,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.medium,
   }),
   errorStyle: {
     color: Colors.red2,
@@ -190,10 +186,10 @@ const Loginstyles = StyleSheet.create({
     borderRadius: 8,
   }),
   buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.white,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
   button: {
     shadowOffset: {
@@ -256,9 +252,9 @@ const Loginstyles = StyleSheet.create({
   poweredByStyles: { height: '18%', alignItems: 'center', justifyContent: 'center', marginTop: scale(10)},
   imageStyles: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   logoTextView: {
-    fontSize: FontsValues.FONT30,
+    fontSize: theme.fontSize.display,
     color: Colors.white,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   },
   bodyContainer: {
     // flex: 1,
@@ -283,26 +279,26 @@ const Loginstyles = StyleSheet.create({
   },
   loadingText: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.gray_7,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   }),
   remembertxt: {
-    fontSize: FontsValues.SMALL,
+    fontSize: theme.fontSize.sm,
     textDecorationColor: Colors.blue7,
     color: Colors.gray_7,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   },
   pin: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     color: Colors.gray_7,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     fontWeight: '100',
   }),
   fogotpasTxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     color: Colors.gray_7,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     textDecorationLine: 'underline',
     marginTop: 10,
   }),
@@ -321,24 +317,19 @@ const Loginstyles = StyleSheet.create({
   copyrightView: {
     // top: WINDOWHEIGHT / 4.7,
   },
-  pinforgot: (orientation, usePasswordLogin) => ({
+  pinforgot: (orientation) => ({
     marginTop: scale(10),
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent:
-      usePasswordLogin === true
-        ? JustifyContentProps.SPACEBETWEEN
-        : orientation === Varaitions.LANDSCAPE
-          ? JustifyContentProps.FLEXEND
-          : JustifyContentProps.FLEXEND,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    justifyContent:JustifyContentProps.SPACEBETWEEN,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
   }),
   copyright: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: UpdateAppModal.MARGINTOP_12,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: FontStyle.NORMAL,
+    fontFamily: theme.fontFamily.regular,
+    fontStyle: theme.fontStyle.normal,
     marginBottom: UpdateAppModal.MARGINTOP30,
     color: Colors.grey12,
   }),
@@ -390,9 +381,9 @@ const Loginstyles = StyleSheet.create({
   },
 
   cancelButton: (orientation, fontSize) => ({
-    fontFamily: FontsFamily.ROBOTO,
-    fontStyle: FontStyle.NORMAL,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.base,
+    fontStyle: theme.fontStyle.normal,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
     textDecorationLine:'underline',
     // paddingHorizontal: orientation === Varaitions.LANDSCAPE ? '5%' : '4.8%',
@@ -400,9 +391,9 @@ const Loginstyles = StyleSheet.create({
     flexGrow: 0,
   }),
   text: (orientation, fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontStyle: theme.fontStyle.normal,
+    fontSize: theme.fontSize.xs,
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.white,
     marginTop:
@@ -412,9 +403,9 @@ const Loginstyles = StyleSheet.create({
   }),
 
   forgottext: (orientation, fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontStyle: theme.fontStyle.normal,
+    fontSize: theme.fontSize.base,
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.white,
     letterSpacing: 1,
@@ -436,8 +427,8 @@ const Loginstyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? UpdateAppModal.MARGNTOP25
         : UpdateAppModal.MARGINTOP45,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: FontStyle.NORMAL,
+    fontFamily: theme.fontFamily.regular,
+    fontStyle: theme.fontStyle.normal,
   }),
   resetcopyRight: (orientation, fontSize) => ({
     alignSelf: alignProps.ITEMSCENTER,
@@ -446,8 +437,8 @@ const Loginstyles = StyleSheet.create({
       orientation === Varaitions.LANDSCAPE
         ? UpdateAppModal.MARGNTOP25
         : UpdateAppModal.MARGINTOP65,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: FontStyle.NORMAL,
+    fontFamily: theme.fontFamily.regular,
+    fontStyle: theme.fontStyle.normal,
   }),
 
   Welcome_view: {
@@ -467,8 +458,8 @@ const Loginstyles = StyleSheet.create({
   COPYRIGHT_TEXT: {
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontStyle: FontStyle.NORMAL,
+    fontFamily: theme.fontFamily.regular,
+    fontStyle: theme.fontStyle.normal,
     color: Colors.grey12,
   },
   overlay: {
@@ -481,10 +472,10 @@ const Loginstyles = StyleSheet.create({
   loadingTextt: {
     marginTop: 14,
     textAlign: 'center',
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     lineHeight: 18,
     color: Colors.grey12,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   },
 });
 export default Loginstyles;

@@ -1,13 +1,13 @@
 import {Dimensions, StyleSheet, Text,View,Pressable, ActivityIndicator} from 'react-native'
 import React, {useEffect, useMemo, useState} from 'react'
-import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
+import {theme} from '../theme';
+import { alignProps, FlexProps, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
 import ArrowIcon from '../assets/Images/arrow.svg';
 import ShareIcon from '../assets/Images/share.svg';
 import BarCodeIcon from '../assets/Images/Bar_code_outline.svg';
 import CartIcon from '../assets/Images/Cart.svg';
 import SaveIcon from '../assets/Images/save.svg';
-import { useFontSize } from './FontSizeContext';
 import usePartsStore from '../store/PartsStore';
 import {  Badge } from 'react-native-paper';
 import { addPartToCartApi } from '../services/PartsService';
@@ -23,10 +23,9 @@ import { getRolePermission } from '../utils/rolePermissions';
 
 const { width } = Dimensions.get('window');
 
-const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave, warehouseChecked, onWarehouseToggle }) => {
+const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave, warehouseChecked, onWarehouseToggle, filteredData }) => {
   const route = useRoute()
-  const { iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
@@ -37,9 +36,6 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
   const [cartModalVisible, setCartModalVisible] = useState(false);
   
-
-
-
 
    const handleBackPress = () => { 
     
@@ -62,7 +58,6 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
     }
   }
 
-
   const totalPartsCount = useMemo(
     () => Object.values(cartCounter || {}).reduce((acc, curr) => acc + (curr?.count || 0), 0),
     [cartCounter]
@@ -73,7 +68,6 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
       setCartModalVisible(false);
     }
   }, [totalPartsCount, cartModalVisible]);
-
 
 const handleSerialPartdata = (partNumber, item) => {
   
@@ -111,7 +105,40 @@ const handleSerialPartdata = (partNumber, item) => {
       if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
         return;
       }
-    
+
+      const onLocalSave = route?.params?.onLocalSave;
+      if (onLocalSave) {
+        const saveBatchId = Date.now();
+        const localItems = Object.entries(cartCounter)
+          .filter(([_, item]) => item?.isChange)
+          .map(([compositeKey, item]) => {
+            const section = filteredData?.find(
+              s => s.part_number + (s?.WhsCode || '') === compositeKey
+            );
+            const serialCosts = partSerialChecksApiData?.[item.part_number] || {};
+            const data = (section?.data || []).map(serialItem => {
+              const cost = serialCosts?.[serialItem.serialNo]?.cost;
+              return cost !== undefined ? { ...serialItem, edit_cost: cost } : serialItem;
+            });
+            return {
+              line_item_id: `local-${compositeKey}-${saveBatchId}`,
+              part_number: item.part_number,
+              description: item.description,
+              manufacturer_description: item.manufacturer_description,
+              manufacturer_code: item.manufacturer_code,
+              line_item_count: item.count,
+              net_price: item.net_price ?? 0,
+              quantity_on_hand: item.quantity_on_hand,
+              cost_method: item.costMethod,
+              WhsCode: item.whscode,
+              data,
+            };
+          });
+        onLocalSave(localItems);
+        handleCartNavigation();
+        return;
+      }
+
       const userId = useLoginDetailsStore.getState()?.[Strings.USERINTERFACENUMBER];
       const referenceType = String(notesTagsTypes.work_order);
       
@@ -162,13 +189,10 @@ const handleSerialPartdata = (partNumber, item) => {
     handleBulkDataCartCounter({ type: 'RESET_CART' });
   };
 
-
-
   const handleCartNavigation = () => {
      navigation.goBack();
     handleBulkDataCartCounter({ type: 'RESET_CART' });
   }
-
 
   const handleCancel = () =>{
     setMessageModalVisible(false);
@@ -205,8 +229,8 @@ const handleSerialPartdata = (partNumber, item) => {
  
 
         <ArrowIcon
-          width={28}
-          height={28}
+          width={theme.iconSize.lg}
+          height={theme.iconSize.lg}
         />
       </Pressable>
       <Text style={[styles.headerTitle, { fontSize: titleSize }]}>
@@ -254,7 +278,7 @@ const handleSerialPartdata = (partNumber, item) => {
               <CartIcon width={iconSizeValue} height={iconSizeValue}/>
               
             </Pressable>
-            {canSaveCart && (
+            {canSaveCart && totalPartsCount > 0 && (
               <Pressable
                 testID={dynamic_screen_header_test_ids.save_button}
                 accessible={true}
@@ -286,7 +310,6 @@ const handleSerialPartdata = (partNumber, item) => {
       </View> 
       
 
-
     
     {headerTitle === 'Parts Catalog' && (
       <BarcodeScanner
@@ -313,7 +336,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.blue7,
   },
   headerTitle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     letterSpacing: 0.5
   },
@@ -332,7 +355,7 @@ badgeStyle:{
   },
   counterText: { 
 color: Colors.white, 
- fontFamily: FontsFamily.SOFIAPROMEDIUM
+ fontFamily: theme.fontFamily.medium
  },
   pressedOpacity: {
     opacity: 0.5,

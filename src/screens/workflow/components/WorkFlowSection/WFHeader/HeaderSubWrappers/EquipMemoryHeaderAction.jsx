@@ -11,7 +11,7 @@ import { WorkFlowStyles } from '../../../../WorkFlowStyles';
 import { ADDEQUIPMENT, CREATEEQUIPMENT, Status } from '../../../../../../utils/constants';
 import { SubNavigation } from '../../../../../../navigation/SubNavigation';
 import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentServices';
-import { increaseIconSize } from '../../../../../../utils/Values';
+import { scaleIconBox } from '../../../../../../utils/Values';
 import { fetchAssignmentStatusFromdb } from '../../../../../../services/StatusChangeService';
 import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlowTimer';
 import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
@@ -42,7 +42,7 @@ const EquipMemoryHeaderAction = ({
     const isCompleted = workflowHeaderRouteParams?.jobStatus === Status.COMPLETED;
     const [createEqpenable, setCreateEqpenable] = useState(false);
     const { subscribedPackages } = UseAppContext();
-    const iconSizeValue = increaseIconSize(24, iconSize);
+    const iconSizeValue = 24;
     const assignmentStatus = useLabourStore(state => state.assignmentStatus);
     const canUseWorkflowTimer = getRolePermission('workOrders.details.tabs.workflows.timer');
     const canViewWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.view');
@@ -162,7 +162,7 @@ const EquipMemoryHeaderAction = ({
             }
 
 
-            {/* VIEW FORM BUTTON — a viewing action, stays tappable when read-only */}
+            {/* VIEW FORM BUTTON */}
             <ViewFormIconButton
                 formItem={pendingFormSteps}
                 navigation={navigation}
@@ -171,6 +171,8 @@ const EquipMemoryHeaderAction = ({
                 interfacenumber={workflowHeaderRouteParams?.interfacenumber}
                 viewFormRequired={analyzedData?.viewFormRequired}
                 assignmentId={assignmentId}
+                isReadOnly={isReadOnly}
+                onReadOnlyPress={onReadOnlyPress}
             />
 
             {/* EQUIPMENT ICONS */}
@@ -187,8 +189,8 @@ const EquipMemoryHeaderAction = ({
                             <Image
                                 source={require('../../../../../../assets/Images/EditEqptimg.png')}
                                 style={{
-                                    height: increaseIconSize(24, iconSize),
-                                    width: increaseIconSize(24, iconSize),
+                                    height: scaleIconBox(24),
+                                    width: scaleIconBox(24),
                                     resizeMode: 'contain',
                                 }}
                             />

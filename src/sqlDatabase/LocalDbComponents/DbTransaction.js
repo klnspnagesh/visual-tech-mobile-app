@@ -9,9 +9,11 @@ import RecentLogsList from './RecentLogsList';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SortModal from './SortModal';
-import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps, SearchDimensions } from '../../utils/Values';
 import SortIcon from '../../assets/Images/sortUp.svg';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
+import Search from '../../screens/workorder/search/Search';
  
 const DbTransaction = ({navigation}) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -23,6 +25,7 @@ const DbTransaction = ({navigation}) => {
   const [sortOrder, setSortOrder] = useState('asc');
   const [tableSortOrder, setTableSortOrder] = useState('asc');
     const [reqTypeSortOrder, setreqTypeSortOrder] = useState('asc');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const buttonRef = useRef(null);
 
@@ -158,6 +161,20 @@ const handleSort = (key) => {
   setModalVisible(false); // close modal
 };
 
+const filteredTransactionData = transactionData.filter(item => {
+  if (!searchQuery) return true;
+  const query = searchQuery.toLowerCase();
+  const searchableValues = [
+    item?.server_id,
+    item?.client_id,
+    item?.table_name,
+    item?.transaction_type,
+    item?.request_uri,
+  ];
+  return searchableValues.some(
+    value => value !== null && value !== undefined && String(value).toLowerCase().includes(query),
+  );
+});
 
   return (
      <View style={styles.container}>
@@ -167,7 +184,25 @@ const handleSort = (key) => {
         selectedOption={selectedOption}
       />
       {selectedOption.key === dropdownOptions[1].key && transactionData?.length > 0 && (
-        <View style={{ alignItems: 'flex-end', padding: 10 }}>
+        <View style={styles.searchSortRow}>
+          <View style={styles.searchFlex}>
+            <Search
+              automationTestId={local_db_test_ids.db_transaction_search}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder={Strings.SEARCH}
+              borderWidth={1}
+              borderColor={Colors.gray4}
+              elevation={5}
+              width={'100%'}
+              height={SearchDimensions.HEIGHT}
+              backgroundColor={Colors.white}
+              borderBottomWidth={4}
+              borderBottomColor={Colors.shadowColor}
+              isIconVisible={true}
+              inputStyle={styles.searchInputText}
+            />
+          </View>
           <Pressable
             ref={buttonRef}
             testID={local_db_test_ids.db_transaction_sort_button}
@@ -178,8 +213,8 @@ const handleSort = (key) => {
             style={styles.sortBtn}>
             <Text style={styles.sortText}>Sort</Text>
             <SortIcon
-              width={20}
-              height={20}
+              width={theme.iconSize.sm}
+              height={theme.iconSize.sm}
               style={{ marginLeft: 5 }}
             />
           </Pressable>
@@ -227,9 +262,14 @@ const handleSort = (key) => {
         transactionData?.length > 0 ? (
           <FlatList
             contentContainerStyle={styles.listContent}
-            data={transactionData}
+            data={filteredTransactionData}
             keyExtractor={(_, index) => index.toString()}
             renderItem={({item}) => <TransactionList item={item} />}
+            ListEmptyComponent={
+              <View style={styles.noData}>
+                <Text>No Data found</Text>
+              </View>
+            }
           />
         ) : (
           <View style={styles.noData}>
@@ -252,7 +292,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   listContent: {
-    padding: 10,
+    paddingHorizontal: 10,
   },
   noData: {
     flex: 1,
@@ -281,15 +321,29 @@ const styles = StyleSheet.create({
     alignItems:alignProps.ITEMSCENTER,
   },
   sortBy: {
-    fontSize: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
     paddingHorizontal: 5,
     color:Colors.black
   },
+  searchSortRow: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    padding: 10,
+  },
+  searchFlex: {
+    flex: 1,
+  },
+  searchInputText: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
+    height: SearchDimensions.HEIGHT,
+  },
   sortBtn: {
-    height: 30,
-    width: 70,
+    height: SearchDimensions.HEIGHT,
+    width: 90,
+    marginLeft: 10,
     backgroundColor: '#f2f2f2',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -300,8 +354,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: Colors.black,
     letterSpacing: 0.5,
-    fontSize: 16,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium
   },
   bottomline: {
     width: '90%',
@@ -310,8 +364,8 @@ const styles = StyleSheet.create({
   },
   textStyle: {
     marginTop: 2,
-    fontSize: 17,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.px17,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
     padding: 5,
     color:Colors.black

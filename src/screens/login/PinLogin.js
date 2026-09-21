@@ -5,7 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   BackHandler,
-  Pressable
+  Pressable,
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
 import LoginHeader from '../../components/organisms/LoginHeader';
@@ -13,21 +13,23 @@ import {
   setSponsorCountry,
 } from '../../services/LocalStorage';
 import { useFontSize } from '../../components/FontSizeContext';
-import { alignProps, FlexProps, FontsValues, increaseFontSize, JustifyContentProps } from '../../utils/Values';
-import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps } from '../../utils/Values';
 import { HandleModeChange } from '../../utils/OrientationChange';
-import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import {  passcodeKeyPad, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import { fetchSponsorCountryDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
 import Colors from '../../utils/Colors';
 import { hasPassCodePin, setPassCodePin, getPassCodePin } from './pinStore';
 import Strings from '../../utils/Strings';
-
+import { useGlobalSessionStore } from '../../store/globalStore';
+import PasscodeKeypad from './PasscodeKeypad';
 
 const codeLength = 4;
 
-const PinLogin = ({   }) => {
+const PinLogin = () => {
   const { fontSize } = useFontSize();
-  const { handleIsFromPinManager, handlePinVerification } = UseAppContext();
+  const completePinSetup = useGlobalSessionStore((state) => state.completePinSetup)
+  const verifyPasscode = useGlobalSessionStore((state) => state.verifyPasscode)
 
   const [value, setValue] = useState('');
   const [mode, setMode] = useState('loading'); // 'create' | 'confirm' | 'verify'
@@ -37,14 +39,13 @@ const PinLogin = ({   }) => {
   const [showNewPinMessage, setShowNewPinMessage] = useState(false);
 
   const orientation = HandleModeChange();
-  const runningRef = useRef(false);
   const mountedRef = useRef(true);
 
   useEffect(() => {
     mountedRef.current = true;
 
     const initialLoad = async () => {
-      try {
+  
         fetchSponsorCountryDetails(async ({ country, callingCode }) => {
           await setSponsorCountry(country, callingCode);
         }, () => {});
@@ -55,20 +56,12 @@ const PinLogin = ({   }) => {
         if (exists) {
           setMode('verify');
           setErrText('Enter passcode');
-          setShowNewPinMessage(false);
         } else {
           setMode('create');
           setErrText('Enter new passcode');
-          setShowNewPinMessage(false);
         }
         setSubErrText('');
         setValue('');
-      } catch {
-        setMode('verify');
-        setErrText('Enter passcode');
-        setSubErrText('');
-        setValue('');
-      }
     }
     
     initialLoad();
@@ -102,8 +95,6 @@ const PinLogin = ({   }) => {
   };
 
   const submitIfComplete = async (nextValue) => {
-    if (nextValue.length !== codeLength || runningRef.current || mode === 'loading') return;
-    runningRef.current = true;
     try {
       if (mode === 'create') {
         setFirstEntry(nextValue);
@@ -112,15 +103,13 @@ const PinLogin = ({   }) => {
         setErrText('Verify your new passcode');
         setSubErrText('');
         setShowNewPinMessage(true);
-        runningRef.current = false;
         return;
       }
 
       if (mode === 'confirm') {
         if (nextValue === firstEntry) {
-          await setPassCodePin(nextValue);
-          handlePinVerification(true);
-          handleIsFromPinManager?.(false);
+          completePinSetup()
+          setPassCodePin(nextValue);
         } else {
           setErrText('Passcode did not match');
           setSubErrText('Please try again.');
@@ -129,7 +118,6 @@ const PinLogin = ({   }) => {
             resetToCreate();
           }, 900);
         }
-        runningRef.current = false;
         return;
       }
 
@@ -137,8 +125,7 @@ const PinLogin = ({   }) => {
         const storedPin = await getPassCodePin();
         const ok = storedPin && nextValue === storedPin;
         if (ok) {
-          handlePinVerification(true);
-          handleIsFromPinManager?.(false);
+          verifyPasscode()
         } else {
           setErrText('Incorrect passcode');
           setSubErrText('Try again.');
@@ -147,28 +134,34 @@ const PinLogin = ({   }) => {
             resetToVerify();
           }, 700);
         }
-        runningRef.current = false;
         return;
       }
     } catch {
-      runningRef.current = false;
       resetToVerify();
     }
   };
 
   const onDigitPress = (num) => {
-    setValue(prev => {
-      if (prev.length >= codeLength) return prev;
-      return prev + String(num);
-    });
-  };
+  let completedPin = '';
 
-  useEffect(() => {
-    if (value.length === codeLength) {
-      submitIfComplete(value);
+  setValue(prev => {
+    if (prev.length >= codeLength) return prev;
+
+    const newValue = prev + String(num);
+
+    if (newValue.length === codeLength) {
+      completedPin = newValue;
     }
-  }, [value, mode]);
 
+    return newValue;
+  });
+
+  if (completedPin) {
+    requestAnimationFrame(() => {
+      submitIfComplete(completedPin);
+    });
+  }
+};
 
   const handleDelete = () => {
     setValue(prev => (prev.length ? prev.slice(0, -1) : prev));
@@ -176,25 +169,8 @@ const PinLogin = ({   }) => {
 
   const handleSetNewPin = () => resetToCreate();
 
-  const renderCustomNumberPad = () => {
-    const rows = [[1,2,3],[4,5,6],[7,8,9],[0]];
-    return (
-      <View style={{ marginTop: 5 }}>
-        {rows.map((row, rowIndex) => (
-          <View key={rowIndex} style={{ flexDirection: 'row', justifyContent: 'center' }}>
-            {row.map(num => (
-              <Pressable key={num} style={styles.numPadStyle} onPress={() => onDigitPress(num)}>
-                <Text style={{ fontSize: 24, color: '#000', fontWeight: 'bold' }}>{num}</Text>
-              </Pressable>
-            ))}
-          </View>
-        ))}
-      </View>
-    );
-  };
-
   return (
-    <View style={{ flex: 1 }} edges={['bottom','left','right']}>
+    <View style={styles.container} edges={['bottom', 'left', 'right']}>
       <ScrollView
         scrollEnabled={Strings.LANDSCAPE === orientation}
         contentContainerStyle={[
@@ -203,10 +179,10 @@ const PinLogin = ({   }) => {
         ]}
         bounces={false}
       >
-        <View style={{ flex: 1, backgroundColor: 'white' }}>
+        <View style={styles.scrollViewInnerContainer}>
           <LoginHeader />
 
-          <View style={{ marginTop: 5 }}>
+          <View style={styles.passCodeContainer}>
             <Text style={styles.PinCodeTextTitle(fontSize)}>{errText}</Text>
             <Text style={styles.PinCodeTextSubTitle(fontSize)}>{subErrText}</Text>
             <CodeField
@@ -223,9 +199,8 @@ const PinLogin = ({   }) => {
               )}
               returnKeyType="done"
             />
-
-            {renderCustomNumberPad()}
-          </View>
+            </View>
+          <PasscodeKeypad onDigitPress={onDigitPress}/>
 
           <View style={styles.mainSubView}>
             <View style={styles.footerContainer(orientation)}>
@@ -251,10 +226,10 @@ const PinLogin = ({   }) => {
 
 export default PinLogin;
 
-
-
-
 const styles = StyleSheet.create({
+  container:{
+     flex: 1 
+  },
   scrollViewContainer: {
     flexGrow: 1,
     position: 'relative',
@@ -264,6 +239,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
+  scrollViewInnerContainer:{
+     flex: 1, backgroundColor: 'white' 
+  },
   numberPad: {
     flexDirection: FlexProps.DIRECTIONROW,
     flexWrap: 'wrap',
@@ -272,13 +250,13 @@ const styles = StyleSheet.create({
   },
   PinCodeTextTitle: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.SIZE25, fontSize),
+    fontSize: theme.fontSize.px25,
     fontWeight: '500',
     color:Colors.black
   }),
   PinCodeTextSubTitle: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     fontWeight: '300',
     marginTop: 5,
     color:Colors.black
@@ -304,7 +282,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   renderCell: {
-    fontSize: 35,
+    fontSize: theme.fontSize.px35,
     textAlign: 'center',
     marginHorizontal: 10,
     paddingVertical: 5,
@@ -321,4 +299,7 @@ const styles = StyleSheet.create({
         ? '80%'
         : (WINDOWWIDTH * 90) / 100,
   }),
+  passCodeContainer:{
+     marginTop: 5 
+  },
 });

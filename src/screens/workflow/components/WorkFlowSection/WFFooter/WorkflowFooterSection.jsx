@@ -5,7 +5,8 @@ import WoStatusUpdateModal2 from "../../../WorkFlowModals/WoStatusUpdateModal2";
 import { useFontSize } from "../../../../../components/FontSizeContext";
 import { WorkFlowStyles } from "../../../WorkFlowStyles";
 import { ORIGINALWOMASTERFIELDS, Status } from "../../../../../utils/constants";
-import { FlexProps, increaseIconSize } from "../../../../../utils/Values";
+import { FlexProps, scaleIconBox } from "../../../../../utils/Values";
+import { theme } from "../../../../../theme";
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 import useWorkOrderDetailsStore from "../../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore";
@@ -46,13 +47,15 @@ function WorkflowFooterSection({
             }
             style={styles.flexIconRow}
           >
-            <Image
-              source={require("../../../../../assets/Images/UnFilledDoc.png")}
-              style={styles.UnFilledDoc(iconSize)}
-            />
+
             <Text style={WorkFlowStyles.dropdownStatusTxt(fontSize)}>
               Update Work Order Status
             </Text>
+
+              <Image
+              source={require("../../../../../assets/Images/UnFilledDoc.png")}
+              style={styles.UnFilledDoc(iconSize)}
+            />
           </Pressable>
         </View>
       </View>
@@ -82,10 +85,20 @@ export default memo(WorkflowFooterSection);
 
 const styles = StyleSheet.create({
   UnFilledDoc: iconSize => ({
-    height: increaseIconSize(17, iconSize),
-    width: increaseIconSize(13, iconSize),
+    height: scaleIconBox(17),
+    width: scaleIconBox(13),
+    marginLeft: 8,
     marginRight: 5,
     resizeMode: 'contain',
   }),
-flexIconRow:{flexDirection: FlexProps.DIRECTIONROW,padding:5,justifyContent:'center',alignItems:'center'},
+  // Fills the button so the whole padded area is tappable, and carries the
+  // horizontal padding that gives the label consistent breathing room.
+  flexIconRow: {
+    // flex: 1,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: theme.control.paddingX,
+    paddingVertical: theme.spacing.xs,
+  },
 });

@@ -13,7 +13,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 import MaterialIcon from "react-native-vector-icons/MaterialIcons";
 
 import Colors from "../../utils/Colors";
-import { FontsFamily } from "../../utils/Values";
+import {theme} from '../../theme';
 import { labor_test_ids } from "../../utils/AutomationTestId";
 
 export default function EditLabourTimeScreen({ route, navigation }) {
@@ -75,13 +75,13 @@ export default function EditLabourTimeScreen({ route, navigation }) {
           accessibilityLabel={labor_test_ids.labor_edit_time_back}
           onPress={navigation.goBack}
           style={styles.headerSide}>
-          <Icon name="close" size={24} color={Colors.black} />
+          <Icon name="close" size={theme.iconSize.base} color={Colors.black} />
         </Pressable>
 
         <Text style={styles.headerTitle}>Edit Time Log</Text>
 
         <Pressable style={styles.headerSide}>
-          <MaterialIcon name="save" size={26} color={Colors.black} />
+          <MaterialIcon name="save" size={theme.iconSize.px26} color={Colors.black} />
         </Pressable>
       </View>
 
@@ -97,7 +97,7 @@ export default function EditLabourTimeScreen({ route, navigation }) {
           <Text style={styles.dropdownText}>
             {selectedWorkflow ?? "Select a workflow"}
           </Text>
-          <Icon name="chevron-down" size={20} color="#555" />
+          <Icon name="chevron-down" size={theme.iconSize.sm} color="#555" />
         </Pressable>
 
         {/* Activity Dropdown */}
@@ -105,7 +105,7 @@ export default function EditLabourTimeScreen({ route, navigation }) {
           <Text style={styles.dropdownText}>
             {selectedActivity ?? "Select an activity"}
           </Text>
-          <Icon name="chevron-down" size={20} color="#555" />
+          <Icon name="chevron-down" size={theme.iconSize.sm} color="#555" />
         </Pressable>
 
         {/* Start / End Time Row */}
@@ -127,7 +127,7 @@ export default function EditLabourTimeScreen({ route, navigation }) {
                 accessibilityLabel={labor_test_ids.labor_edit_time_reset_start}
                 onPress={() => resetTime("start")}
                 hitSlop={8}>
-                <Icon name="reload" size={18} color="#555" />
+                <Icon name="reload" size={theme.iconSize.px18} color="#555" />
               </Pressable>
             </Pressable>
           </View>
@@ -149,7 +149,7 @@ export default function EditLabourTimeScreen({ route, navigation }) {
                 accessibilityLabel={labor_test_ids.labor_edit_time_reset_end}
                 onPress={() => resetTime("end")}
                 hitSlop={8}>
-                <Icon name="reload" size={18} color="#555" />
+                <Icon name="reload" size={theme.iconSize.px18} color="#555" />
               </Pressable>
             </Pressable>
           </View>
@@ -205,8 +205,8 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     textAlign: "center",
-    fontSize: 16,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
     letterSpacing: 0.4,
   },
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
   },
 
   dropdownText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: "#888",
   },
 
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   },
 
   timeLabel: {
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     fontWeight: "600",
     color: "#333",
     marginBottom: 6,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   },
 
   timeValue: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: "#222",
     fontWeight: "500",
   },
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     minHeight: 80,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: "#333",
     backgroundColor: "#fafafa",
   },
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
 
   changeBtnText: {
     color: "#fff",
-    fontSize: 15,
+    fontSize: theme.fontSize.md,
     fontWeight: "600",
     letterSpacing: 0.3,
   },

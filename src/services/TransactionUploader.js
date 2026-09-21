@@ -1,4 +1,4 @@
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { GconsoleLog } from '../Helpers/Helpers';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
@@ -10,6 +10,7 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
+  notesTagsTypes,
   referenceType,
   tableName,
   transactionType,
@@ -22,6 +23,11 @@ import {
 } from './DbInteractor';
 import { uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
+
+const isNetworkError = err => {
+  const msg = String(err?.message || err || '');
+  return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
+};
 
 export const uploadTransactions = async (
 ) => {
@@ -40,6 +46,7 @@ export const uploadTransactions = async (
     while (true) {
       let transaction = await getTransactions(failedTransactionIds);
       transaction = transaction[0] ? transaction[0] : null;
+      // console.log(transaction,`process 1` )
       if (!transaction) {
         break;
       }
@@ -65,7 +72,7 @@ export const uploadTransactions = async (
 
         // console.log(transType,
         //   clientUuid,
-        //   fetchOptions,'process 2')
+        //   fetchOptions,`process 2 ${transaction.transaction_id}`)
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
@@ -82,7 +89,7 @@ export const uploadTransactions = async (
           );
         }
         const result = await response.json();
-        // console.log(result, 'result>>>>>>', transType);
+        // console.log(result, `process 3 `);
         try{
 
         const baseData = result?.data ?? result ?? null;
@@ -96,8 +103,10 @@ export const uploadTransactions = async (
                 ...(result?.workflow_response?.length && { workflow_response: result.workflow_response, updated_workflows: result.updated_workflows }),
                 ...(result?.steps?.length && { steps: result.steps }),
               }
+            : transaction?.table_name === tableName.equipment
+            ? result
             : baseData;
-            
+
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
           clientUuid,
@@ -108,17 +117,24 @@ export const uploadTransactions = async (
           transaction?.transaction_data,
           transaction?.request_uri,
         );
-        console.log('process 3')
+        // console.log(`process 4 ${transaction.transaction_id}`)
       }catch(err){
         // console.log(err,'transactionUploader_console')
+        console.error('Error occurred while processing transaction:', err);
       }
 
       } catch (err) {
-        GconsoleLog(
+        console.log(
           'Skipping transaction due to failure:',
           transaction.transaction_id,
           err,
         );
+
+        const netState = await NetInfo.fetch();
+        const networkDown = !netState.isConnected || netState.isInternetReachable === false || isNetworkError(err);
+        if (networkDown) {
+          break;
+        }
 
         // Leave the transaction in the queue for the next sync attempt, but
         // don't retry it in this run so one bad transaction can't block
@@ -134,8 +150,6 @@ export const uploadTransactions = async (
 
     // resetAllWorkOrdersFromStore();
     // await fetchOpenWoList()
-    // console.log('process finally')
-    
     setIsOfflineSyncing(false);
     // transactionProcessFunctionComplete?.();
     // EventRegister.emit('check-sync-status');
@@ -177,8 +191,8 @@ const buildPayload = async (transaction, token) => {
       device_id: referenceType?.device_id,
       action: action.POST,
       uuid: transaction.client_id,
-      reference_type: referenceType.WORK_ORDER,
-      data: jsonData,
+      reference_type: notesTagsTypes?.work_order,
+      data: {...jsonData, work_order_id: transaction.transaction_type === transactionType?.TYPE_ADD ? 0 : jsonData?.work_order_id},
     };
 
     transType =
@@ -190,11 +204,13 @@ const buildPayload = async (transaction, token) => {
 
     bodyData = {
       device_local_db_id: transaction.transaction_id,
-      device_id: referenceType?.device_id,
+      device_id: jsonData?.device_id,
       action: action.POST,
       uuid: transaction.client_id,
       reference_type: referenceType.EQUIPMENT,
-      data: jsonData?.data,
+      data: {...jsonData?.data, equipment_id: transaction.transaction_type === transactionType?.TYPE_ADD ? 0 : jsonData?.data?.equipment_id},
+      work_order_id: jsonData?.work_order_id,
+      work_order_workflow_id: jsonData?.work_order_workflow_id,
     };
 
     transType =

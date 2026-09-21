@@ -1,15 +1,12 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  FontsValues,
   FlexProps,
   paddingValues,
   alignProps,
   ImageDimensions,
-  RadiusValues,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import { moderateScale, scale } from '../../utils/Responsive';
@@ -62,7 +59,7 @@ export const EquipmentStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: RadiusValues.RADIUS_10,
+    borderRadius: theme.radius.lg,
   },
   DetailsAddImage: {height: 13, width: 13, marginLeft: 4},
   DetailsTagsView: {
@@ -129,7 +126,7 @@ export const EquipmentStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.white,
-    borderRadius: RadiusValues.RADIUS_10,
+    borderRadius: theme.radius.lg,
     paddingHorizontal: paddingValues.PADDING_10,
     alignSelf: alignProps.ITEMSCENTER,
     borderWidth: 1,
@@ -140,14 +137,14 @@ export const EquipmentStyles = StyleSheet.create({
   txtInputStyle: {
     paddingLeft: paddingValues.PADDING_10,
     height: 44,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     width: '100%',
   },
   collapseHeaderbgColor: {backgroundColor: Colors.bgColor},
   noeqptTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     marginTop: 10,
   }),
   eqptMainView: {
@@ -157,7 +154,7 @@ export const EquipmentStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
   },
-  mainElseView: {paddingHorizontal: 5,},
+  mainElseView: {paddingHorizontal: 5, flex: 1},
   eqCardStyles: orientation => ({
     height: 'auto',
     borderWidth: 1,
@@ -170,10 +167,10 @@ export const EquipmentStyles = StyleSheet.create({
     // minWidth: (WINDOWWIDTH * 90) / 100,
   }),
   EqHeaderText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    fontSize: theme.fontSize.px17,
     color: 'black',
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     width:'auto'
   }),
   eqCardRowView: {
@@ -183,26 +180,26 @@ export const EquipmentStyles = StyleSheet.create({
   },
   eqSnoView: {flexDirection: 'row'},
   serNoText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.INBLACK,
   }),
   serNoValText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     marginLeft: 5,
     letterSpacing: 1,
     // width: 60,
   }),
   modelView: {flexDirection: FlexProps.DIRECTIONROW},
   modelText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.INBLACK,
   }),
   modelTextVal: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     marginLeft: 5,
     letterSpacing: 1,
     color: 'gray',
@@ -254,21 +251,21 @@ export const EquipmentStyles = StyleSheet.create({
   tagImgTxt: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
   }),
   addImgWhite: iconSize => ({
-    height: increaseIconSize(13, iconSize),
-    width: increaseIconSize(13, iconSize),
+    height: scaleIconBox(13),
+    width: scaleIconBox(13),
     marginLeft: 4,
   }),
   memoImg: iconSize => ({
-    height: increaseIconSize(24, iconSize),
-    width: increaseIconSize(24, iconSize),
+    height: scaleIconBox(24),
+    width: scaleIconBox(24),
     marginRight: 5,
   }),
   manualImg: iconSize => ({
-    height: increaseIconSize(24, iconSize),
-    width: increaseIconSize(24, iconSize),
+    height: scaleIconBox(24),
+    width: scaleIconBox(24),
     // marginTop: 4,
     // marginRight: 5,
   }),

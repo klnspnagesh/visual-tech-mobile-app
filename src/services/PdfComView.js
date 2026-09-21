@@ -36,7 +36,7 @@ import { processWorkflowCompletion } from '../screens/workflow/components/utils/
 import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/WorkflowAsyncStore';
 import { getAll, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
 import { useLoginDetailsStore } from '../store/globalStore';
-import { FontsFamily, FontsValues, increaseFontSize } from '../utils/Values';
+import {theme} from '../theme';
 import CheckRing from '../assets/Images/CheckRing.svg';
 import { useFontSize } from '../components/FontSizeContext';
 import { setPdfViewerOpen } from './PdfViewFlag';
@@ -55,7 +55,6 @@ const PdfComView = ({route, navigation}) => {
   const isConnected = useIsConnected();
   const {fontSize} = useFontSize();
   const share_icon = require('../assets/Images/Shareimg.png')
-  // const {saveFlagForTabRender} = useTabData();
   const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   const [versionCode, setVersionCode] = useState('');
   const [softRelaodCheck, setSoftRelaodCheck] = React.useState(false);
@@ -180,7 +179,6 @@ const PdfComView = ({route, navigation}) => {
     };
   }, []);
 
-
   const onPageChanged = pageIndex => {};
 
   const validateAddInputStepValues = ({
@@ -237,7 +235,6 @@ const PdfComView = ({route, navigation}) => {
           </Text>
           </View>
         );
-
 
         return {
           success: false,
@@ -414,8 +411,6 @@ const PdfComView = ({route, navigation}) => {
       };
     }
   };
-
-
 
   const saveDocument = async () => {
     // const result = await readerRef.current?.save();
@@ -1102,7 +1097,6 @@ const PdfComView = ({route, navigation}) => {
     }
   };
 
-
   const completeNonRequiredwoStep = async (item, stepFlag) => {
     try {
       // if (internetConnection) {
@@ -1262,7 +1256,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
     return {whereCondition, whereArgs};
   };
 
-
   const config = route?.params?.action === 'view'
     ? ComPDFKit.getDefaultConfig({
       modeConfig: {
@@ -1369,7 +1362,6 @@ MathTruncHandler(inputitem?.workorder_step_id),
     } else {
       navigation.goBack();
     }
-    // saveFlagForTabRender(true);
     allowNavigationRef.current = false;
     readerRef.current = null;
   };
@@ -1429,7 +1421,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
       {loading && <OverlayLoader visible={true} />}
       <CommonHeader
         title={route?.params?.action === 'view'
-          ? route?.params?.fileName
+          ? (route?.params?.title || route?.params?.fileName)
           : 'Pdf Screen'
         }
         onBackPress={handleBackButton}
@@ -1479,11 +1471,11 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   mediumTitle: {
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
   },
   body2: {
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
   },
   scaffold: {
     flex: 1,
@@ -1510,8 +1502,8 @@ const styles = StyleSheet.create({
   messageModalText: (fontSize) => ({
     color: Colors.red,
     marginBottom: 10,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
   })
 });
 

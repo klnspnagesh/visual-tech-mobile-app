@@ -1,4 +1,4 @@
-﻿import ReactNativeBlobUtil from 'react-native-blob-util';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   CONTENT_TYPE,
   ACCEPT,
@@ -101,9 +101,10 @@ export const loginAsync = async (username, password, companyId, uuidNo, inpObj, 
 
 
 export const fetchRolePermissionsAsync = async (userId) => {
+  const url = `${Environment.middleWareUrl}/Maintenance/user/role_permissions/fetch?user_id=${userId}`;
   try {
     const res = await fetch(
-      `${Environment.middleWareUrl}/Maintenance/user/role_permissions/fetch?user_id=${userId}`,
+      url,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -113,13 +114,16 @@ export const fetchRolePermissionsAsync = async (userId) => {
         },
       },
     );
+    // Read the body as text first so the raw response is loggable even when it
+    // is an error page or malformed JSON.
+    const body = await res.text();
     // null vs {} is meaningful to the caller: null means the API never
     // answered (offline, HTTP error) so the cached permissions stand, while {}
     // means it answered and this role is granted nothing - every check false.
     if (!res.ok) return null;
-    const json = await res.json();  
+    const json = body ? JSON.parse(body) : null;
     return json?.data ?? {};
-  } catch {
+  } catch (err) {
     return null;
   }
 };
@@ -208,7 +212,7 @@ export const reportBugApi = async (payload) => {
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     const jsonResponse = await response.json();
-    
+
     return jsonResponse;
   } catch (error) {
     throw error;
@@ -377,7 +381,7 @@ export const workorderListAsync = async workOrderNum => {
 //   const month = pad(now.getMonth() + 1); // Months are 0-based
 //   const day = pad(now.getDate());
 
-function getFormattedDate() {
+export function getFormattedDate() {
   const date = new Date();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
@@ -443,7 +447,7 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
     const TechncianDate = beforeLockTime
       ? beforeLockTime
       : getCurrentTimeWithOffset();
- 
+
     const bodyData = `{
       "TechCode": "${Tech_Id}",
       "TechDate": "${TechncianDate}",
@@ -456,23 +460,23 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
         method: "POST",
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json; charset=utf-8", 
+          "Content-Type": "application/json; charset=utf-8",
           Authorization: `Bearer ${getToken()}`,
         },
-        body: bodyData, 
+        body: bodyData,
       }
     );
- 
+
     // 🔍 Debug response
     const text = await response.text();
- 
+
     if (!response.ok) {
       throw new Error(`API Error: ${response.status}`);
     }
- 
+
     const responseData = JSON.parse(text);
     return responseData;
- 
+
   } catch (error) {
     console.error("ERROR =>", error);
     throw error;
@@ -1039,7 +1043,7 @@ export const getAiNotesApiHandler = async (text) => {
     const resJson = await response.json();
     return resJson?.data || "";
   } catch (error) {
-   
+
     throw error;
   }
 };

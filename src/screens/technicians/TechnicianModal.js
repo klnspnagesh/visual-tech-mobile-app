@@ -8,10 +8,8 @@ import {
   useWindowDimensions,
   StyleSheet,
 } from 'react-native';
+import {theme} from '../../theme';
 import {
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
   ModalPositions,
 } from '../../utils/Values';
 import CustomText from '../../components/atoms/CustomText';
@@ -30,12 +28,12 @@ import { scale } from '../../utils/Responsive';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
 
 const TechnicianModal = ({...props}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const orientation = HandleModeChange();
 
   const {width, height} = useWindowDimensions();
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
 
 const modalWidth =
   orientation === Varaitions.LANDSCAPE
@@ -103,7 +101,6 @@ const modalWidth =
               </Pressable>
             </View>
 
-
             
             {/* Buttons */}
             <View style={styles.buttonsRow}>
@@ -170,10 +167,7 @@ const styles = StyleSheet.create({
   }),
 
   nameText: fontSize => ({
-    fontSize: increaseFontSize(
-      FontsValues.MEDIUM,
-      fontSize,
-    ),
+    fontSize: theme.fontSize.lg,
   }),
 
   buttonsRow: {

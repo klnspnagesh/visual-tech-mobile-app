@@ -23,6 +23,7 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import NestedWorkflowSection from './NestedWorkflowSection';
 import RecursiveStep from '../WorkFlowSection/SectionStepRenderItems';
+import {theme} from '../../../../theme';
 
 const EMPTY_CHILDREN = Object.freeze([]);
 
@@ -391,7 +392,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   paymentButtonText: {
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     color: '#333',
   },
 });

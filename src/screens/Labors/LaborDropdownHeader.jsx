@@ -6,14 +6,14 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { labor_test_ids } from "../../utils/AutomationTestId";
 import { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
 import { useFontSize } from "../../components/FontSizeContext";
-import { FontsValues, increaseFontSize, increaseIconSize } from "../../utils/Values";
+import {theme} from '../../theme';
 
 const LaborDropdownHeader = memo(
   ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText, isClockingIn }) => {
-    const { fontSize, iconSize } = useFontSize();
+    const { fontSize } = useFontSize();
     const styles = getStyles(fontSize);
-    const iconSizeValue = increaseIconSize(20, iconSize);
-    const closeIconSize = increaseIconSize(18, iconSize);
+    const iconSizeValue = 20;
+    const closeIconSize = 18;
 
     return (
       <View style={styles.filterRow}>
@@ -28,9 +28,9 @@ const LaborDropdownHeader = memo(
                 onOpenTypesDropdown({ x, y, width, height });
               });
             }}
-            style={styles.filterBtn}
+            style={[styles.filterBtn, styles.shrinkBtn]}
           >
-            <Text style={styles.filterText}>
+            <Text style={styles.filterText} numberOfLines={1} ellipsizeMode="tail">
               {TYPE_OPTIONS.find((o) => o.key === selectedFilterType)?.label ?? "Work Order #"}
             </Text>
             <Icon name="chevron-down" size={iconSizeValue} color="#000" style={{ marginLeft: 4 }} />
@@ -41,9 +41,9 @@ const LaborDropdownHeader = memo(
             accessible={true}
             accessibilityLabel={labor_test_ids.labor_time_filter_today}
             onPress={onDatePress}
-            style={[styles.filterBtn, { marginLeft: 8 }]}
+            style={[styles.filterBtn, styles.shrinkBtn, { marginLeft: 8 }]}
           >
-            <Text style={styles.filterText}>
+            <Text style={styles.filterText} numberOfLines={1} ellipsizeMode="tail">
               {filterDate ? moment(filterDate).format("MM/DD/YYYY") : "Today"}
             </Text>
             {filterDate ? (
@@ -68,9 +68,9 @@ const LaborDropdownHeader = memo(
           accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}
           onPress={onClockIn}
           disabled={isClockingIn}
-          style={[styles.filterBtn, isClockingIn && styles.filterBtnDisabled]}
+          style={[styles.filterBtn, styles.clockInBtn, isClockingIn && styles.filterBtnDisabled]}
         >
-          <Text style={styles.filterText}>{clockText}</Text>
+          <Text style={styles.filterText} numberOfLines={1}>{clockText}</Text>
           {isClockingIn ? (
             <ActivityIndicator size="small" color="#000" style={{ marginLeft: 4 }} />
           ) : (
@@ -88,6 +88,7 @@ const getStyles = (fontSize = 0) => StyleSheet.create({
   filterRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: 12,
     marginVertical: 10,
   },
@@ -95,13 +96,24 @@ const getStyles = (fontSize = 0) => StyleSheet.create({
   filterLeftGroup: {
     flexDirection: "row",
     alignItems: "center",
+    flexShrink: 1,
+    marginRight: 8,
+  },
+
+  shrinkBtn: {
+    flexShrink: 1,
+    minWidth: 72,
+  },
+
+  clockInBtn: {
+    flexShrink: 0,
   },
 
   filterBtn: {
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: 6,
-    paddingHorizontal: 14,
+    paddingHorizontal: 6,
     borderWidth: 1,
     borderColor: "#ccc",
     borderRadius: 10,
@@ -112,5 +124,5 @@ const getStyles = (fontSize = 0) => StyleSheet.create({
     opacity: 0.6,
   },
 
-  filterText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), fontWeight: "500", color: "#000" },
+  filterText: { fontSize: theme.fontSize.sm, fontWeight: "500", color: "#000" },
 });

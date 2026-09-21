@@ -1,13 +1,12 @@
 import React from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
+  scaleIconBox,
 } from '../../../utils/Values';
 import WarrantyIcon from '../../../assets/Images/ShieldCheckBlack.svg';
 
@@ -48,63 +47,72 @@ const EquipmentWarrantyClaims = ({
   const isCollapsed = !hideHeader && collapseStates?.warranty;
 
   return (
-    <View style={{paddingHorizontal: 5, marginTop: 8}}>
+    <View style={{marginTop: 8}}>
       {!hideHeader && (
         <Pressable
           onPress={() => {
             setCollapseState('warranty', !collapseStates.warranty);
           }}>
-          <View style={styles.addViewStyle}>
-            <WarrantyIcon width={iconSizeValue} height={iconSizeValue} />
-            <Text style={styles.addTextStyles(fontSize)}>
-              {/* {`Warranty (${claimsList.length})`} */}
-              {`Warranty`}
-            </Text>
+          <View
+            style={{
+              flexDirection: FlexProps.DIRECTIONROW,
+              justifyContent: JustifyContentProps.SPACEBETWEEN,
+            }}>
+            <View style={styles.addViewStyle}>
+              <WarrantyIcon width={iconSizeValue} height={iconSizeValue} />
+              <Text style={styles.addTextStyles(fontSize)}>
+                {/* {`Warranty (${claimsList.length})`} */}
+                {`Warranty`}
+              </Text>
+            </View>
+            <View style={{width: scaleIconBox(iconSizeValue), marginRight: 10, marginTop: 10}} />
           </View>
         </Pressable>
       )}
       {!isCollapsed && (
-        isLoading ? (
+        <View style={{paddingHorizontal: 5}}>
+          {isLoading ? (
             <View style={styles.loadingContainer}>
-            <ActivityIndicator
-              size="small"
-              color={Colors.blue7}
-            />
- 
-            <Text style={styles.emptyText(fontSize)}>
-              Fetching warranty claims, this may take a moment...
-            </Text>
- 
-          </View>
-        ) : claimsList.length ? (
-          claimsList.map((claim, index) => {
-            const status = claim?.claim?.status;
-            const statusColors = getStatusPillColors(status);
-            return (
-              <View key={index} style={styles.claimResultCard}>
-                <View style={styles.claimHeaderRow}>
-           
-                  {!!status && (
-                    <View style={[styles.statusPill, {borderWidth: statusColors.borderWidth, borderColor: statusColors.borderColor, borderRadius: statusColors.borderRadius}]}>
-                      <Text style={styles.statusPillText(fontSize, statusColors.text)}>{status}</Text>
-                    </View>
-                  )}
-                </View>
+              <ActivityIndicator
+                size="small"
+                color={Colors.blue7}
+              />
 
-                       <Text style={styles.claimTitle(fontSize)} numberOfLines={1}>
+              <Text style={styles.emptyText(fontSize)}>
+                Fetching warranty claims, this may take a moment...
+              </Text>
+
+            </View>
+          ) : claimsList.length ? (
+            claimsList.map((claim, index) => {
+              const status = claim?.claim?.status;
+              const statusColors = getStatusPillColors(status);
+              return (
+                <View key={index} style={styles.claimResultCard}>
+                  <View style={styles.claimHeaderRow}>
+
+                    {!!status && (
+                      <View style={[styles.statusPill, {borderWidth: statusColors.borderWidth, borderColor: statusColors.borderColor, borderRadius: statusColors.borderRadius}]}>
+                        <Text style={styles.statusPillText(fontSize, statusColors.text)}>{status}</Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <Text style={styles.claimTitle(fontSize)} numberOfLines={1}>
                     {claim?.claim?.claimNumber}
                   </Text>
-                {CLAIM_DETAIL_FIELDS.map(({label, getValue}) => (
-                  <Text key={label} style={styles.claimDetailLine(fontSize)}>
-                    {label}: {String(getValue(claim) ?? '')}
-                  </Text>
-                ))}
-              </View>
-            );
-          })
-        ) : (
-          <Text style={styles.emptyText(fontSize)}>Claims not found</Text>
-        )
+                  {CLAIM_DETAIL_FIELDS.map(({label, getValue}) => (
+                    <Text key={label} style={styles.claimDetailLine(fontSize)}>
+                      {label}: {String(getValue(claim) ?? '')}
+                    </Text>
+                  ))}
+                </View>
+              );
+            })
+          ) : (
+            <Text style={styles.emptyText(fontSize)}>Claims not found</Text>
+          )}
+        </View>
       )}
     </View>
   );
@@ -117,11 +125,11 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   emptyText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray6,
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: 4,
   }),
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -132,8 +140,8 @@ const styles = StyleSheet.create({
     marginLeft: 2,
   },
   addTextStyles: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
@@ -155,8 +163,8 @@ const styles = StyleSheet.create({
   claimTitle: fontSize => ({
     flex: 1,
     marginRight: 8,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black,
   }),
   statusPill: {
@@ -165,13 +173,13 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   statusPillText: (fontSize, color) => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color,
   }),
   claimDetailLine: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
     paddingVertical: 3,
   }),

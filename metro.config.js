@@ -33,6 +33,27 @@ const config = {
     babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },
   resolver: {
+    /**
+     * Icons drawn from .svg assets scale with the app-wide icon setting, so
+     * those files get the wrapper in src/theme/ScaledSvg.js instead of the
+     * real package. Scoped to .svg importers on purpose: hand-written
+     * react-native-svg code (the chart screens) keeps the real Svg, and the
+     * wrapper's own require of 'react-native-svg' is not redirected back onto
+     * itself.
+     */
+    resolveRequest: (context, moduleName, platform) => {
+      if (
+        moduleName === 'react-native-svg' &&
+        context.originModulePath &&
+        context.originModulePath.endsWith('.svg')
+      ) {
+        return {
+          type: 'sourceFile',
+          filePath: path.resolve(__dirname, 'src/theme/ScaledSvg.js'),
+        };
+      }
+      return context.resolveRequest(context, moduleName, platform);
+    },
     assetExts: [
       ...defaultConfig.resolver.assetExts.filter(ext => ext !== 'svg'),
       'ttf',
@@ -47,10 +68,9 @@ const config = {
       'svg',
     ],
   },
-  resetCache: true,
 };
 
 module.exports = withRozenite(mergeConfig(defaultConfig, config), { enabled: process.env.WITH_ROZENITE === 'true' ,
-  include: ['@rozenite/network-activity-plugin', '@rozenite/sqlite-plugin'],
+  include: ['@rozenite/network-activity-plugin', '@rozenite/sqlite-plugin', '@rozenite/react-navigation-plugin'],
 
 });

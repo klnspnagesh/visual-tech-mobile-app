@@ -23,6 +23,7 @@ import Animated, {
   useDerivedValue,
 } from "react-native-reanimated";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
+import {theme} from '../../../../theme';
 
 const FullScreenWithZoom = ({ route, navigation }) => {
   const { uri } = route.params;
@@ -168,7 +169,7 @@ const FullScreenWithZoom = ({ route, navigation }) => {
             accessibilityLabel={wo_list_image_test_ids.fullscreen_zoom_reset}
             onPress={resetView}
             style={styles.resetTouchable}>
-            <Icon name="refresh" size={18} color="white" />
+            <Icon name="refresh" size={theme.iconSize.px18} color="white" />
             <Text style={styles.resetText}>Reset</Text>
           </TouchableOpacity>
         </Animated.View>
@@ -197,7 +198,7 @@ const styles = StyleSheet.create({
   },
   closeText: {
     color: "white",
-    fontSize: 26,
+    fontSize: theme.fontSize.px26,
   },
   image: {
     flex: 1,
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
   },
   resetText: {
     color: "white",
-    fontSize: 15,
+    fontSize: theme.fontSize.md,
     fontWeight: "600",
   },
 });

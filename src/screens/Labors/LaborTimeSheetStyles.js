@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { FontsFamily, FontsValues, increaseFontSize } from "../../utils/Values";
+import {theme} from '../../theme';
 import Colors from "../../utils/Colors";
 
 export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
@@ -17,7 +17,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   headerText: {
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     fontWeight: "bold",
     color: "#333",
     textAlign: "center",
@@ -62,17 +62,18 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     borderWidth: 1,
     borderColor: "#eee",
     paddingVertical: 2,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
     borderRadius: 6,
     backgroundColor: "#fafafa",
     justifyContent: "center",
+    width: 86,
   },
 
   timeColFlagged: {
     borderColor: Colors.red,
   },
 
-  timeText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), color: "#333", textAlign: "center" },
+  timeText: { fontSize: theme.fontSize.px13, color: "#333", textAlign: "center" },
 
   totalCol: {
     width: 60,
@@ -90,10 +91,10 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     backgroundColor: "#fafafa",
   },
 
-  totalColText: { fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize), color: "#555", fontWeight: "600", textAlign: "center" },
+  totalColText: { fontSize: theme.fontSize.px13, color: "#555", fontWeight: "600", textAlign: "center" },
 
-  woText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), fontWeight: "600", color: Colors.blue7, textDecorationLine: "underline", flex: 1 },
-  activityText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), color: "#444", fontWeight: "700", textAlign: "center" },
+  woText: { fontSize: theme.fontSize.sm, fontWeight: "600", color: Colors.blue7, textDecorationLine: "underline", flex: 1 },
+  activityText: { fontSize: theme.fontSize.sm, color: "#444", fontWeight: "700", textAlign: "center" },
   statusDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "#444", marginLeft: 4 },
 
   card: {
@@ -106,7 +107,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   emptyView: { padding: 20, alignItems: "center" },
-  emptyText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), color: "#777" },
+  emptyText: { fontSize: theme.fontSize.sm, color: "#777" },
 
   /* ── page header ── */
   mainView: {
@@ -143,9 +144,9 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   headerTextView: {
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   },
 
@@ -168,7 +169,6 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   floatingBottom: {
-    // width: "60%",
     paddingVertical: 12,
     paddingHorizontal: 16,
     backgroundColor: Colors.blue7,
@@ -192,14 +192,14 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   bottomLabel: {
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    fontSize: theme.fontSize.px17,
     letterSpacing: 0.5,
     fontWeight: "600",
     color: "white",
   },
 
   bottomValue: {
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     fontWeight: "bold",
     color: "#fff",
   },
@@ -226,7 +226,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   woCardHeaderText: {
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     fontWeight: "700",
     color: "#fff",
   },
@@ -271,14 +271,14 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
 
   /* WO link text */
   woLinkText: {
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     fontWeight: "700",
     color: Colors.blue7,
     textDecorationLine: "underline",
   },
 
   woHeaderText: {
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     fontWeight: "700",
     color: Colors.blue7,
     textDecorationLine: "underline",
@@ -286,7 +286,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   woNameText: {
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     fontWeight: "bold",
     color: Colors.blue7,
     marginTop: 2,
@@ -313,19 +313,19 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   wfName: {
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     fontWeight: "600",
     color: "#222",
     flex: 1,
   },
 
   totalHrsLabel: {
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     color: "#555",
   },
 
   totalHrsValue: {
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     fontWeight: "700",
     color: "#222",
   },
@@ -337,7 +337,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   dateGroupText: {
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     color: "#666",
     fontWeight: "600",
     marginBottom: 2,
@@ -354,7 +354,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
 
   entryStatusCol: {
     flex: 1.2,
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     color: "#333",
   },
 
@@ -381,7 +381,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
 
   entryTimeDash: {
     width: 90,
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     color: "#aaa",
     textAlign: "center",
     borderWidth: 1,
@@ -393,7 +393,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   entryTime: {
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     color: "#333",
     textAlign: "center",
   },

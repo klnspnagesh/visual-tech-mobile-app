@@ -13,7 +13,8 @@ import {
 import { WoDetailsStyles } from './WoDetailsStyles';
 import moment from 'moment';
 import Colors from '../../utils/Colors';
-import { alignProps, FlexProps, FontsValues, increaseFontSize, increaseIconSize, JustifyContentProps,FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps } from '../../utils/Values';
 import {
   Varaitions,
   ORIGINALWOMASTERFIELDS,
@@ -27,7 +28,6 @@ import { Avatar } from 'react-native-paper';
 import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentTechnicians } from './WorkorderContainer/AssignSectionData/useAssignSplitData';
 
-
 const LunchWoDetails = ({ route, navigation }) => {
   const {
     sono,
@@ -37,8 +37,8 @@ const LunchWoDetails = ({ route, navigation }) => {
     assignmentId,
   } = route?.params;
 
-  const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const { fontSize } = useFontSize();
+  const iconSizeValue = 20;
 
   const [DetailsExpanded, setDetailsExpanded] = useState(false);
   const [WoTechinicians, setWoTechinicians] = useState([]);
@@ -46,7 +46,7 @@ const LunchWoDetails = ({ route, navigation }) => {
   const [initialLoading, setInitialLoading] = useState(false);
   const TechData = useAssignmentTechnicians(assignmentId);
 
-  const avatariconSizeValue = increaseIconSize(30, iconSize);
+  const avatariconSizeValue = 30;
 
   const scheduledTime = Array.isArray(TechData)
     ? TechData[0]?.scheduled_time
@@ -67,7 +67,6 @@ const LunchWoDetails = ({ route, navigation }) => {
       return nameArray[0].substring(0, 2);
     }
   };
-
 
 useEffect(() => { 
   const fetchData = async () => {
@@ -91,8 +90,6 @@ const isFieldVisible = fieldName =>
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN,
   );
 
-
-
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';
     const parts = dateStr.split('-');
@@ -104,10 +101,6 @@ const isFieldVisible = fieldName =>
     }
     return dateStr;
   };
-
-
-
-
 
   const wolinkedTechs = useCallback(async (res) => {
         const technicianId = res?.technician_code;
@@ -133,14 +126,9 @@ const isFieldVisible = fieldName =>
         });
   }, []);
 
-
-
-
-
   const toggleInfoHandler = (isExpanded) => {
     setDetailsExpanded(isExpanded)
   }
-
 
   const isScheduledVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
@@ -149,12 +137,10 @@ const isFieldVisible = fieldName =>
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
     !!scheduledTime;
 
-
   const handleTechnicianData = async (res) => {
     const workordertechs = await wolinkedTechs(res);
     setWoTechinicians(workordertechs ? [workordertechs] : []);
   }
-
 
   return (
     <ScrollView
@@ -191,11 +177,11 @@ const isFieldVisible = fieldName =>
             <CollapseBody>
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={styles.woBillHeadingView}>
-                  <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                  <Text style={styles.woBillHeadingText(fontSize)}>
                     Task Number :
                   </Text>
                   <View style={{ flexShrink: 1 }}>
-                    <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                    <Text style={styles.woBillVaule(fontSize)}>
                       {' '}{interfacenumber}
                     </Text>
                   </View>
@@ -216,19 +202,18 @@ const isFieldVisible = fieldName =>
                     </View>
                   )}
 
-
                 </View>
               </View>
 
               <View style={WoDetailsStyles.detailsMainView}>
 
                 <View style={styles.woBillHeadingView}>
-                  <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                  <Text style={styles.woBillHeadingText(fontSize)}>
                     Code :
                   </Text>
 
                   <View style={{ flexShrink: 1 }}>
-                    <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                    <Text style={styles.woBillVaule(fontSize)}>
                      Lunch
                     </Text>
                   </View>
@@ -245,9 +230,6 @@ const isFieldVisible = fieldName =>
                 )}
 
               </View>
-
-
-
 
               {isTechnicianVisible && (
                 <>
@@ -279,7 +261,6 @@ const isFieldVisible = fieldName =>
                             </View>
                           </View>
 
-
                           <Text
                             numberOfLines={1}
                             style={WoDetailsStyles.WOtypeTxttech(fontSize)}>
@@ -293,9 +274,6 @@ const isFieldVisible = fieldName =>
               )}
             </CollapseBody>
           </Collapse>
-
-
-
 
         </View>
       )}
@@ -355,15 +333,15 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginTop: 4,
   },
-  woBillHeadingText: (fontSize, FontsFamily) => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+  woBillHeadingText: fontSize => ({
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
     color: Colors.black2,
     marginRight: 6,
     }),
-  woBillVaule: (fontSize, FontsFamily) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  woBillVaule: fontSize => ({
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.5,
     color: Colors.black2,
   })

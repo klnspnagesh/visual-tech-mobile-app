@@ -7,7 +7,8 @@ import { SubNavigation } from '../../../../navigation/SubNavigation'
 import EquipmentIcon from '../../../../assets/Images/equipment.svg';
 import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
-import { equipmentDeleteProp, IconSizes, increaseIconSize } from '../../../../utils/Values'
+import {theme} from '../../../../theme';
+import { equipmentDeleteProp } from '../../../../utils/Values'
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFontSize } from '../../../../components/FontSizeContext'
 import EquipmentCard from '../../../equipment/components/EquipmentCard'
@@ -25,7 +26,6 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 import { workflows_test_ids } from '../../../../utils/AutomationTestId'
 
-
 const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assignmentId }) => {;
   // Automation steps have work_order_workflow_id = 0; fall back to parent ID
   const workflowId = MathTruncHandler(item.work_order_workflow_id);
@@ -39,7 +39,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
     visible: false,
     message: [],
   });
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
   // ── New store selectors for attach picker ─────────────────────────────────
@@ -204,14 +204,15 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
               disabled={statusData?.complete_status == 1}
               style={styles.mb1}>
               <View style={WorkFlowStyles.galleryView}>
-                <Icon
-                  name={'add'}
-                  size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
-                  style={WorkFlowStyles.manual}
-                />
-                <Text style={WorkFlowStyles.galleryText(fontSize)}>
+              
+                <Text style={styles.eqptTxt}>
                   Add Equipment
                 </Text>
+                  <Icon
+                  name={'add'}
+                  size={theme.iconSize.sm}
+                  style={styles.ml3}
+                />
               </View>
             </Pressable>
           </View>
@@ -244,4 +245,9 @@ export default React.memo(WorkFlowCreateEquipmentComponent);
 const styles = StyleSheet.create({
   ml3: { marginLeft: 3 },
   mb1: { marginBottom: 1 },
+    eqptTxt: {
+    color: 'black',
+    letterSpacing: 0.5,
+    fontSize: theme.fontSize.sm,
+  },
 });

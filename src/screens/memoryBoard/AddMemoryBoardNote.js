@@ -12,15 +12,11 @@ import {
   Pressable,
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  LettersSpacing,
   JustifyContentProps,
   alignProps,
   FlexProps,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Colors from '../../utils/Colors';
@@ -53,7 +49,7 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -65,7 +61,7 @@ const AddMemoryBoardNote = ({
   const isConnected = useIsConnected();
   const memoryNoteRef = useRef(null);
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = 20;
  
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
@@ -375,8 +371,8 @@ const styles = StyleSheet.create({
   settingsmodalView:orientation=>({
     width:
       orientation===Varaitions.LANDSCAPE
-        ?'60%'
-        :'90%',
+        ?'75%'
+        :'95%',
     backgroundColor:Colors.white,
     borderRadius:10,
     padding:10,
@@ -387,16 +383,19 @@ const styles = StyleSheet.create({
   settingstxtView:{
     flexDirection:'row',
     justifyContent:'space-between',
+    alignItems:'center',
+    height:25,
+    overflow:'hidden',
   },
  
   headertext:fontSize=>({
-    fontSize:increaseFontSize(14,fontSize),
-    fontFamily:FontsFamily.SOFIAPROBOLD,
+    fontSize:theme.fontSize.sm,
+    fontFamily:theme.fontFamily.bold,
   }),
  
   label:{
-    marginTop:5,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    // marginTop:5,
+    fontFamily:theme.fontFamily.medium,
   },
  
   memorycontainer:orientation=>({
@@ -404,18 +403,20 @@ const styles = StyleSheet.create({
     borderRadius:8,
     marginTop:5,
     borderColor:'gray',
-    minHeight:orientation===Varaitions.LANDSCAPE ? (isTablet() ? 100 : 60) : (isTablet() ? 140 : 96),
+    minHeight:orientation===Varaitions.LANDSCAPE ? (isTablet() ? 140 : 90) : (isTablet() ? 220 : 160),
   }),
  
 input: {
   flex: 1,
   padding: 5,
   textAlignVertical: 'top', // 👈 important
+  color: Colors.black,
 },
   remaining:{
     position:'absolute',
     right:5,
     bottom:5,
+    color: Colors.black,
   },
  
   buttons:{
@@ -447,15 +448,15 @@ input: {
     alignItems:'center',
   },
   buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
   buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
 }); 

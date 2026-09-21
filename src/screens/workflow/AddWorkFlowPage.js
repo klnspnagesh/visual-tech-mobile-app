@@ -10,13 +10,8 @@ import {
 } from 'react-native';
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
-} from '../../utils/Values';
+import {theme} from '../../theme';
+
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
@@ -91,8 +86,8 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
+import {processStepInstructionAttachments} from '../../services/AttachmentServices';
 import Environment from '../../config/Environment';
-import { useWorkflowContext } from './WorkflowContext';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
@@ -104,7 +99,7 @@ import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { processStepInstructionAttachments } from '../../services/AttachmentServices';
+// Attachments are now synced after login - no need for individual sync calls
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import EquipmentSelectionModal from '../equipment/modals/EquipmentSelectionModal';
 import { addEquipmentForNewWorkorderWorkflows, updateEquipmentForExistedWorkorderWorkflows } from '../../services/EquipmentServices';
@@ -148,7 +143,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     getFolderCounts,
     getSelectedWorkflows,
   } = useAddWorkflowSelectionStore();
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   
   const {sono} = route?.params;
   const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
@@ -193,7 +188,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const isAnyInputFocused = useRef(false);
   const dragOccurredRef = useRef(false);
   const isConnected = useIsConnected();
-  const {handleScrollVerticalPostion} = useWorkflowContext();
   
 
   NetInfo.fetch().then(state => {
@@ -232,7 +226,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   }, [sono]);
 
   useEffect(() => () => storeClear(), []);
-
 
   useEffect(() => {
     if (trigger) {
@@ -321,8 +314,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     );
   }
 
-
-
   const localdbaddWorkFlows = async () => {
     try {
       setIndicatorLoad(true);
@@ -385,8 +376,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     folderDropdownRef.current?.initializeCounts(getFolderCounts());
   }, [combinedWorkflows]);
 
-
-
   const handleLineNumberUpdate = async (newdragarray) => {
     if (Array.isArray(newdragarray) && newdragarray.length > 0) {
       const mappedlineArr = newdragarray.map((it, index) => ({
@@ -432,7 +421,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       handleHeaderData,
       'WORKFLOW_SCROLL_POSITIONS',
     );
-    handleScrollVerticalPostion(position);
   };
 
   const PostWorkFlows = async (overrideSelectedWorkflows = null) => {
@@ -502,7 +490,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       setSpinnerSave(false);
     }
   };
-
 
   const insertData = async (
     selOptions,
@@ -893,7 +880,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     }
   };
 
-
   const handleDeleteWorkflow = async it => {
     setdeleteobj(it);
     setdelWorkflowId(it.workflow_id);
@@ -1056,7 +1042,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     storeUpdateNote(workOrderWorkflowId, newNotes);
   }
 
-
   const renderItem = ({ item, drag, isActive }) => {
     const itemKey = item?.work_order_workflow_id || item?.uuid_id;
     const isCollapsed = collapsedItems[itemKey] || false;
@@ -1153,7 +1138,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               >
                 <Icon
                   name="trash"
-                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  size={theme.iconSize.sm}
                   // color={iconColor}
                   style={trashIconStyle}
                 />
@@ -1170,14 +1155,14 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                    testID={workflows_test_ids.workflow_add_equipment(itemKey)}
                    accessible={true}
                    accessibilityLabel={workflows_test_ids.workflow_add_equipment(itemKey)}>
-                    <EquipmentAddIcon width={22} height={22} />
+                    <EquipmentAddIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
                   </Pressable>
                 ) : (
                   <Pressable onPress={equipDropdownPress}
                    testID={workflows_test_ids.workflow_edit_equipment(itemKey)}
                    accessible={true}
                    accessibilityLabel={workflows_test_ids.workflow_edit_equipment(itemKey)}>
-                    <EquipmentEditIcon width={22} height={22} />
+                    <EquipmentEditIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
                   </Pressable>
                 )}
                </View>
@@ -1187,14 +1172,14 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                   testID = {workflows_test_ids.workflow_note_edit(itemKey)}
                   accessible={true}
                   accessibilityLabel={workflows_test_ids.workflow_note_edit(itemKey)}>
-                    <EditPencil width={22} height={22} />
+                    <EditPencil width={theme.iconSize.px22} height={theme.iconSize.px22} />
                   </Pressable>
               ) : (
                   <Pressable onPress={openAddEditNoteModal}
                    testID = {workflows_test_ids.workflow_note_add(itemKey)}
                    accessible={true}
                    accessibilityLabel={workflows_test_ids.workflow_note_add(itemKey)}>
-                    <Notepad width={22} height={22} />
+                    <Notepad width={theme.iconSize.px22} height={theme.iconSize.px22} />
                   </Pressable>
               )}
                 </View>
@@ -1217,7 +1202,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               >
                 <Icon
                   name="trash"
-                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  size={theme.iconSize.sm}
                   style={trashIconStyle}
                 />
               </Pressable>
@@ -1250,7 +1235,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             )}
           </View>
 
-
           <Pressable style={styles.equipCardRemove} 
           onPress={() => {
             setSelectedEquipInfo(item?.selected_equipment);
@@ -1259,16 +1243,15 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             testID = {workflows_test_ids.workflow_equip_Info(itemKey)}
             accessible={true}
             accessibilityLabel={workflows_test_ids.workflow_equip_Info(itemKey)}>
-            <EquipinfoIcon width={increaseIconSize(IconSizes.SEMILARGE, iconSize)} height={increaseIconSize(IconSizes.SEMILARGE, iconSize)} />
+            <EquipinfoIcon width={theme.iconSize.px23} height={theme.iconSize.px23} />
           </Pressable>
-
 
           <Pressable style={styles.equipCardRemove} 
            onPress={handleRemoveEquipment}
            testID = {workflows_test_ids.workflow_remove_eqpt(itemKey)}
            accessible={true}
            accessibilityLabel={workflows_test_ids.workflow_remove_eqpt(itemKey)}>
-            <Icon name="trash" size={increaseIconSize(IconSizes.SEMILARGE, iconSize)} color={Colors.black2} />
+            <Icon name="trash" size={theme.iconSize.px23} color={Colors.black2} />
           </Pressable>
         </View>
       )}
@@ -1278,12 +1261,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     );
   };
 
-
   const onDragEnd = ({ data }) => {
     storeReorder(data);
     dragOccurredRef.current = true;
   };
-
 
   let previousOffset = 0;
  const handleSyncPress = () => {
@@ -1350,7 +1331,7 @@ const HandleWrkflwErrClose = () => {
                     onPress={handleBackButton}
                   >
                     <View style={{ opacity: spinnerSave ? 0.2 : 1 }}>
-                      <ArrowIcon width={26} height={26} />
+                      <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
                     </View>
                   </Pressable>
 
@@ -1373,11 +1354,11 @@ const HandleWrkflwErrClose = () => {
                       accessibilityLabel={workflows_test_ids.workflow_add}
                       onPress={() => folderDropdownRef.current?.saveSelection()}
                     >
-                      <AddIconSvg width={26} height={26} />
+                      <AddIconSvg width={theme.iconSize.px26} height={theme.iconSize.px26} />
                     </Pressable>
                   ) : (
                     <Pressable testID={workflows_test_ids.workflow_save} accessible={true} accessibilityLabel={workflows_test_ids.workflow_save} onPress={handleButtonClick}>
-                      <SaveIcon width={26} height={26} />
+                      <SaveIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
                     </Pressable>
                   )
                 )}
@@ -1659,8 +1640,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   workflowCountText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     marginTop:4
   }),
@@ -1669,8 +1650,8 @@ const styles = StyleSheet.create({
   findByIdView: {flexDirection: 'row', flex: 2, alignItems:'center'},
   mapSelectedworkflows: {flexDirection: 'row', width: '100%',alignItems: 'center',padding:scale(4), gap: 8},
   labeltxt: (isAttachContent, fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     // letterSpacing: 0.5,
     position: 'relative',
     color: isAttachContent ? '#C5C5C5' : Colors.Icon_black,
@@ -1687,8 +1668,8 @@ const styles = StyleSheet.create({
 
   trashblur: {marginTop: 0},
   selectedopts: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     letterSpacing: 0.5,
     color: Colors.Icon_black,
     // marginTop: 8,
@@ -1697,24 +1678,24 @@ const styles = StyleSheet.create({
   }),
   trashnoblur: {marginTop: 0},
   workflownametxt: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.base,
     letterSpacing: 0.5,
     color: Colors.black3,
     marginTop: 1,
   }),
   addIconView: {paddingLeft: 15, paddingRight: 3},
   contentText1: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.2,
     paddingHorizontal: 2,
   }),
   contentView: {padding: 5},
   addworkflowtext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: 'black',
   }),
   addworkflowView: {
@@ -1752,13 +1733,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   equipCardTitle: (fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.Icon_black,
   }),
   equipCardDetail: (fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   }),
   equipCardRemove: {
@@ -1784,15 +1765,15 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   discardTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 16,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: Colors.black,
     marginBottom: scale(8),
     textAlign: 'left',
   },
   discardMessage: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
     color: Colors.gray1,
     marginBottom: scale(20),
     lineHeight: scale(19),
@@ -1812,9 +1793,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
       },
         btnText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontFamily:
-      FontsFamily.SOFIAPROMEDIUM,
+      theme.fontFamily.medium,
   },
   workflowNoteMainView: {
     flexDirection: 'row',

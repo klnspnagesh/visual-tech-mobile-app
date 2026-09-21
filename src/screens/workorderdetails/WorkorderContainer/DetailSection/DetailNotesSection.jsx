@@ -10,7 +10,7 @@ import BlackIcon from '../../../../assets/Images/EditPencil.svg';
 import AddIconSvg from '../../../../assets/Images/AddIcon.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import { IconSizes, increaseIconSize } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { NOTES } from '../../../../utils/constants';
@@ -38,9 +38,8 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
     state => state.deleteNoteById
   );
 
-
-  const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const { fontSize } = useFontSize();
+  const iconSizeValue = 24;
   const canViewWoNotes = getRolePermission('workOrders.details.notes.view');
   const canCreateWoNotes = getRolePermission('workOrders.details.notes.create');
   const [isNoteModalVisible, setNoteModalVisible] = useState(false);
@@ -67,7 +66,6 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
     });
   }
 
-
     function mapSourceToTarget(sourceObj) {
     const noteData = sourceObj.data.note;
     const targetObj = {
@@ -88,7 +86,6 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
     };
     return targetObj;
   }
-
 
   const handleNotesModal = () => {
     if (!canCreateWoNotes) return;
@@ -132,7 +129,6 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
     },
     [notesByIdMap, sono],
   );
-
 
   if (!canViewWoNotes) {
     return null;
@@ -193,7 +189,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                           />
                             {/* <Icon
                               name={Strings.ADDPLUS}
-                              size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                              size={theme.iconSize.px25}
                               color={Colors.shadow}
                               style={WoDetailsStyles.iconView}
                             /> */}

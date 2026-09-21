@@ -7,7 +7,6 @@ import {
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import {
-  increaseIconSize,
   ModalPositions,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
@@ -23,8 +22,8 @@ import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbCo
 import { notes_test_ids } from '../../../utils/AutomationTestId';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
-  const {fontSize,iconSize} = useFontSize();
-    const iconSizeValue = increaseIconSize(22, iconSize);
+  const {fontSize} = useFontSize();
+    const iconSizeValue = 22;
   const orientation = HandleModeChange();
   const [deleting, setDeleting] = React.useState(false);
   const deleteNote = async noteId => {

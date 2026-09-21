@@ -3,18 +3,14 @@ import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SearchStyles} from './SearchStyles';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
   AttachmentDimensions,
-  FontsFamily,
   IconNames,
-  IconSizes,
   JustifyContentProps,
-  LettersSpacing,
   alignProps,
-  increaseIconSize,
 } from '../../../utils/Values';
 import CustomIcon from '../../../components/atoms/CustomIcon';
-import {useFontSize} from '../../../components/FontSizeContext';
 import FilterIcon from '../../../assets/Images/Filter.svg';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
@@ -43,7 +39,6 @@ const Search = ({
   onFilterPress,
   isFilterActive,
 }) => {
-  const {iconSize} = useFontSize();
   return (
     <View
       style={[
@@ -61,13 +56,13 @@ const Search = ({
       {isIconVisible && isSearch === undefined ? (
         <Icon
           name={IconNames.SEARCH}
-          size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
+          size={theme.iconSize.px18}
           color={iconColor || Colors.black2}
         />
       ) : (
         <CustomIcon
           imageUrl={require(GlobalSearchIcon)}
-          imageStyle={styles.settingsIcon(IconSizes.SMALL, IconSizes.SMALL)}
+          imageStyle={styles.settingsIcon(theme.iconSize.sm, theme.iconSize.sm)}
         />
       )}
       <TextInput
@@ -89,8 +84,8 @@ const Search = ({
         <Pressable onPress={onFilterPress} style={styles.filterSlot} hitSlop={8}>
           <View style={[styles.filterDivider]} />
           <FilterIcon
-            width={20}
-            height={20}
+            width={theme.iconSize.sm}
+            height={theme.iconSize.sm}
             color={isFilterActive ? Colors.blue7 : Colors.black3}
           />
         </Pressable>
@@ -109,8 +104,8 @@ const styles = StyleSheet.create({
   headerTextStyle: (textColor, textSize) => ({
     color: textColor,
     fontSize: textSize,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.bold,
+    letterSpacing: theme.letterSpacing.tight,
   }),
   headerVTStyle: {
     width: '85%',

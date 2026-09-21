@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Modal, View, TouchableOpacity, Text, StyleSheet, Alert, ActivityIndicator, TextInput, Platform, PermissionsAndroid, Keyboard } from 'react-native';
+import { Modal, View, Pressable, Text, StyleSheet, Alert, ActivityIndicator, TextInput, Platform, PermissionsAndroid, Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import Geolocation from 'react-native-geolocation-service';
 import { getMapsFromLatitudeLongitude, getMapsFromAddress } from './MapUtil';
 import { scale } from '../../utils/Responsive';
-import { FontsFamily, FontsValues } from '../../utils/Values';
+import {theme} from '../../theme';
 import { molecules_common_test_ids } from '../../utils/AutomationTestId';
+import DirectionsIcon from '../../assets/Images/MapsGoIcon.svg';
 
 const MAP_TYPES = [
   { label: 'Standard', value: 'standard' },
@@ -24,7 +25,7 @@ const GEO_OPTIONS_LOW = { enableHighAccuracy: false, timeout: 20000, maximumAge:
 
 // Memoized map type button — avoids re-rendering all 3 buttons when only active changes
 const MapTypeButton = React.memo(({ type, isActive, onPress }) => (
-  <TouchableOpacity
+  <Pressable
     testID={molecules_common_test_ids.map_modal_type_button(type.value)}
     accessible={true}
     accessibilityLabel={molecules_common_test_ids.map_modal_type_button(type.value)}
@@ -34,7 +35,7 @@ const MapTypeButton = React.memo(({ type, isActive, onPress }) => (
     <Text style={[styles.mapTypeTxt, isActive && styles.mapTypeTxtActive]}>
       {type.label}
     </Text>
-  </TouchableOpacity>
+  </Pressable>
 ));
 
 const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
@@ -317,7 +318,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
             onSubmitEditing={handleSearch}
             returnKeyType="search"
           />
-          <TouchableOpacity
+          <Pressable
             testID={molecules_common_test_ids.map_modal_search_button}
             accessible={true}
             accessibilityLabel={molecules_common_test_ids.map_modal_search_button}
@@ -326,18 +327,24 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
             disabled={searching}>
             {searching
               ? <ActivityIndicator color="#fff" size="small" />
-              : <Text style={styles.searchBtnTxt}>Go</Text>}
-          </TouchableOpacity>
+              : (
+                <View style={styles.searchBtnContent}>
+                  <Text style={styles.searchBtnTxt}>Go</Text>
+                  <DirectionsIcon width={theme.iconSize.base} height={theme.iconSize.base} fill="#fff" />
+                </View>
+              )
+              }
+          </Pressable>
         </View>
 
-        <TouchableOpacity
+        <Pressable
           testID={molecules_common_test_ids.map_modal_close_button}
           accessible={true}
           accessibilityLabel={molecules_common_test_ids.map_modal_close_button}
           style={closeBtnStyle}
           onPress={onClose}>
           <Text style={styles.closeTxt}>✕</Text>
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={mapTypeContainerStyle}>
           {MAP_TYPES.map((type) => (
@@ -350,7 +357,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
           ))}
         </View>
 
-        <TouchableOpacity
+        <Pressable
           testID={molecules_common_test_ids.map_modal_current_location_button}
           accessible={true}
           accessibilityLabel={molecules_common_test_ids.map_modal_current_location_button}
@@ -359,11 +366,11 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
           disabled={locating}>
           {locating
             ? <ActivityIndicator color="#007AFF" size="small" />
-            : <Icon name="my-location" size={22} color="#007AFF" />}
-        </TouchableOpacity>
+            : <Icon name="my-location" size={theme.iconSize.px22} color="#007AFF" />}
+        </Pressable>
 
         <View style={styles.saveContainer}>
-          <TouchableOpacity
+          <Pressable
             testID={molecules_common_test_ids.map_modal_save_button}
             accessible={true}
             accessibilityLabel={molecules_common_test_ids.map_modal_save_button}
@@ -373,10 +380,10 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
             {saving
               ? <ActivityIndicator color="#fff" size="small" />
               : <View style={styles.saveRow}>
-                  <Icon name="save" size={22} style={styles.saveIcon} color="#fff" />
-                  <Text style={styles.saveTxt}>save</Text>
+                  <Text style={styles.saveTxt}>Save</Text>
+                  <Icon name="save" size={theme.iconSize.px22} style={styles.saveIcon} color="#fff" />
                 </View>}
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     </Modal>
@@ -386,32 +393,33 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   map: { flex: 1 },
-  saveRow: { flexDirection: 'row', gap: scale(4) },
-  saveIcon: { marginTop: 3 },
+  saveRow: { flexDirection: 'row', alignItems: 'center', gap: scale(4) },
+  saveIcon: {},
   searchContainer: {
     position: 'absolute', top: 60, left: 16, right: 16,
     flexDirection: 'row', backgroundColor: '#fff', borderRadius: 10,
     overflow: 'hidden', shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5,
   },
-  searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#000' },
+  searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: theme.fontSize.sm, color: '#000' },
   searchBtn: {
     backgroundColor: '#007AFF', paddingHorizontal: 16,
     justifyContent: 'center', alignItems: 'center', minWidth: 48,
   },
-  searchBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  searchBtnTxt: { color: '#fff', fontWeight: '700', fontSize: theme.fontSize.sm },
+  searchBtnContent: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   closeBtn: {
     position: 'absolute', top: 8, right: 16,
     backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20,
   },
-  closeTxt: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  closeTxt: { color: '#fff', fontSize: theme.fontSize.sm, fontWeight: '600' },
   saveContainer: { position: 'absolute', bottom: 36, right: 16, alignItems: 'center' },
   saveBtn: {
     backgroundColor: '#007AFF', paddingVertical: scale(6),
     borderRadius: 28, minWidth: scale(100), alignItems: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 5,
   },
-  saveTxt: { color: '#fff', fontSize: FontsValues.LARGEMEDIUM, fontFamily: FontsFamily.SOFIAPROMEDIUM, letterSpacing: 0.5 },
+  saveTxt: { color: '#fff', fontSize: theme.fontSize.px19, fontFamily: theme.fontFamily.medium, letterSpacing: 0.5, textAlignVertical: 'center', includeFontPadding: false },
   mapTypeContainer: {
     position: 'absolute', top: 8, left: 16, flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 8, overflow: 'hidden',
@@ -419,7 +427,7 @@ const styles = StyleSheet.create({
   },
   mapTypeBtn: { paddingHorizontal: 12, paddingVertical: 8 },
   mapTypeBtnActive: { backgroundColor: '#007AFF' },
-  mapTypeTxt: { fontSize: FontsValues.SMALLSEMI, fontFamily: FontsFamily.SOFIAPROMEDIUM, color: '#333', letterSpacing: 0.5 },
+  mapTypeTxt: { fontSize: theme.fontSize.md, fontFamily: theme.fontFamily.medium, color: '#333', letterSpacing: 0.5 },
   mapTypeTxtActive: { color: '#fff' },
   blueDotOuter: {
     width: 24, height: 24, borderRadius: 12,

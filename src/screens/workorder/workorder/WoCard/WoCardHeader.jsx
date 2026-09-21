@@ -5,7 +5,8 @@ import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
-import { FlexProps, FontsFamily, FontsValues, increaseFontSize, increaseIconSize, JustifyContentProps, LettersSpacing } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { FlexProps, JustifyContentProps } from '../../../../utils/Values';
 import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
 import MemoryBoardModalPreview from '../../../memoryBoard/MemoryBoardModalPreview';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
@@ -13,8 +14,6 @@ import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
-
-
 
 const WoCardHeader = ({
   name,
@@ -25,11 +24,11 @@ const WoCardHeader = ({
   navigation,
   item,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
   const isLandscape = orientation === 'LANDSCAPE';
   const statusData = useLabourStore(state => state.statusData);
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
     const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? sono : interfaceNumber;
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
   // Persist the preview-open flag in the store (keyed by assignId) rather than in
@@ -40,7 +39,6 @@ const WoCardHeader = ({
   const MemoryBoardPreview = useWorkOrderListStore(state => !!state.workOrdersById[assignId]?.memoryPreviewOpen);
   const isRecentViewExist = useWorkOrderListStore(state => state.workOrdersById[assignId]?.isRecentViewExist);
   const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
-
 
   const handleCloseAddMemoryBoardModal = useCallback(() => {
     setAddMemoryBoardModalVisible(false);
@@ -166,18 +164,18 @@ namenumView: {
 },
 
   woNameText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: theme.letterSpacing.tight,
+    fontFamily: theme.fontFamily.bold,
     flexShrink: 1,
   }),
   woNameTextname: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     color: Colors.black2,
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     marginLeft: 4,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     flexShrink: 0,
   }),
 mBordView: {

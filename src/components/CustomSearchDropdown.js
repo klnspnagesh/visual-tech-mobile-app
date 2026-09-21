@@ -13,12 +13,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import Colors from '../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  IconSizes,
-} from '../utils/Values';
+import {theme} from '../theme';
+
 import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
@@ -30,12 +26,27 @@ import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 const isTabletDevice = DeviceInfo.isTablet()
 const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
-const EmptyListComponent = (filteredData, textInput,originalData) => {
-   if (originalData?.length === 0) {
-    return <Text style={{ textAlign: 'center' }}>Enter Text to Browse Models</Text>;
+const EmptyListComponent = (filteredData, textInput, originalData, isSearching) => {
+   if (isSearching) {
+    return (
+      <View style={styles.emptyListWrapperStyle}>
+        <ActivityIndicator size="small" color={Colors.blue7} />
+      </View>
+    );
+  }
+  else if (originalData?.length === 0 && textInput?.length <= 0) {
+    return (
+      <View style={styles.emptyListWrapperStyle}>
+        <Text style={{ textAlign: 'center' }}>Enter Text to Browse Models</Text>
+      </View>
+    );
   }
   else if (filteredData?.length === 0 && textInput?.length > 0) {
-    return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
+    return (
+      <View style={styles.emptyListWrapperStyle}>
+        <Text style={{ textAlign: 'center' }}>No Match Found</Text>
+      </View>
+    );
   }
 };
 
@@ -79,7 +90,7 @@ const CustomSearchDropdown = forwardRef(
     if(!preferancesVisibilty){
       return null;
     }
-    const { fontSize, iconSize } = useFontSize();
+    const { fontSize } = useFontSize();
     const orientation = HandleModeChange();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
@@ -88,6 +99,7 @@ const CustomSearchDropdown = forwardRef(
     const [filteredData, setFilteredData] = useState(data ?? []);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
+    const [isSearching, setIsSearching] = useState(false);
     const debounceRef = useRef(null);
 
     useEffect(() => {
@@ -136,24 +148,42 @@ const CustomSearchDropdown = forwardRef(
         const filtered = dropdownList?.filter(item => {
           const nameMatch = item[dropdownNameLabel] != null && item[dropdownNameLabel].toString().toLowerCase().includes(lowerText);
           const descriptionMatch = item[dropDownDescription] != null && item[dropDownDescription].toString().toLowerCase().includes(lowerText);
-          return nameMatch || descriptionMatch;
+          const combinedText = item[dropDownDescription]
+            ? `${item[dropdownNameLabel]} - ${item[dropDownDescription]}`.toLowerCase()
+            : `${item[dropdownNameLabel]}`.toLowerCase();
+          const combinedMatch = combinedText.includes(lowerText);
+          return nameMatch || descriptionMatch || combinedMatch;
         });
         setFilteredData(filtered ?? []);
       } else {
         if (debounceRef.current) {
           clearTimeout(debounceRef.current);
         }
-        debounceRef.current = setTimeout(() => {
+        if (!text?.trim()) {
+          setIsSearching(false);
           getModelOnSearch(text, dropDownLabel);
+          return;
+        }
+        setIsSearching(true);
+        debounceRef.current = setTimeout(async () => {
+          try {
+            await getModelOnSearch(text, dropDownLabel);
+          } finally {
+            setIsSearching(false);
+          }
         }, 600);
       }
     };
 
     const itemSelectHandler = item => {
       onItemSelect(item);
-      const baseName = getDisplayValue ? getDisplayValue(item) : item[dropdownNameLabel];
-      const desc = item[dropDownDescription];
-      setTextInput(desc ? `${baseName} - ${desc}` : `${baseName}`);
+      if (getDisplayValue) {
+        setTextInput(getDisplayValue(item) ?? '');
+      } else {
+        const baseName = item[dropdownNameLabel];
+        const desc = item[dropDownDescription];
+        setTextInput(desc ? `${baseName} - ${desc}` : `${baseName}`);
+      }
       setActiveDropdownId(null);
       onDropDownActive(null);
       textInputRef.current?.blur();
@@ -163,6 +193,7 @@ const CustomSearchDropdown = forwardRef(
         clearTimeout(debounceRef.current);
         debounceRef.current = null;
       }
+      setIsSearching(false);
     };
 
     const dropDownHandler = () => {
@@ -265,7 +296,12 @@ const CustomSearchDropdown = forwardRef(
             }}
             onBlur={() => {
               if (value !== undefined && value?.toLowerCase() !== textInput?.toLowerCase() && !isApiSearch) {
-                onItemSelect({})
+                // onItemSelect({})
+                if (!textInput?.trim()) {
+                  onItemSelect({});
+                } else {
+                  setTextInput(value);
+                }
                 // setTextInput(value);
               }
               // setActiveDropdownId(null);
@@ -287,7 +323,7 @@ const CustomSearchDropdown = forwardRef(
                 setFilteredData(totalList);
               }}
               style={{ marginRight: 6 }}>
-              <RefreshIcon width={20} height={20} />
+              <RefreshIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
             </Pressable>
           )}
           <Pressable
@@ -300,7 +336,7 @@ const CustomSearchDropdown = forwardRef(
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
-              size={increaseFontSize(IconSizes.VERYSMALL, iconSize)}
+              size={theme.iconSize.xs}
             />
           </Pressable>
         </Pressable>
@@ -322,7 +358,7 @@ const CustomSearchDropdown = forwardRef(
                   onPress={() => itemSelectHandler(item)}>
 
                   <Text style={{color:Colors.black}}>{item[dropdownNameLabel]}</Text>
-                  {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
+                  {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: theme.fontSize.px11}}>{item[dropDownDescription]}</Text>}
                 </Pressable>
               )}
               keyExtractor={(_, index) => index.toString()}
@@ -342,7 +378,7 @@ const CustomSearchDropdown = forwardRef(
               estimatedItemSize={68}
               keyboardShouldPersistTaps={'handled'}
               ListEmptyComponent={() =>
-                EmptyListComponent(filteredData, textInput,data)
+                EmptyListComponent(filteredData, textInput, data, isSearching)
               }
               onEndReached={loadMoreOnScroll}
               onEndReachedThreshold={0.7}
@@ -368,10 +404,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   }),
   dropdownLabelStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     // paddingHorizontal: 8
   }),
   textInputContainer: (isHighlight, handleDropdown, isDisabled) => ({
@@ -390,7 +426,7 @@ const styles = StyleSheet.create({
     // height: 40,
     flex:1,
     //  width: isLabelRequired ? '95%' : '92%',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing:0.5,
     overflow:'hidden',
@@ -540,9 +576,15 @@ const styles = StyleSheet.create({
   },
   charLimitWarning: {
     color: Colors.red,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     marginTop: 2,
     marginLeft: 4,
   },
+  emptyListWrapperStyle: {
+    height: 32,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  }
 });
  

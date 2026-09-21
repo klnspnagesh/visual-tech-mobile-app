@@ -10,7 +10,7 @@ import {
   Pressable
 } from 'react-native';
 import React, {useState, useMemo} from 'react';
-import {FontsFamily, FontsValues} from '../../utils/Values';
+import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import JSONTree from 'react-native-json-tree';
@@ -21,6 +21,15 @@ import RNShare from 'react-native-share';
 import FileViewer from 'react-native-file-viewer';
 import Orientation from 'react-native-orientation-locker';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
+
+const TransactionTextData = ({labelName, labelValue}) => {
+  return (
+    <View style={styles.row}>
+      <Text style={styles.labelText}>{labelName} : </Text>
+      <Text style={styles.valueText}>{labelValue}</Text>
+    </View>
+  );
+};
 
 export default function TransactionList({item}) {
   const {fontSize} = useFontSize();
@@ -237,7 +246,6 @@ const requestStoragePermission = async () => {
     }
   };
 
-
   return (
     <View style={containerStyle}>
       <Pressable
@@ -266,40 +274,26 @@ const requestStoragePermission = async () => {
               accessibilityLabel={local_db_test_ids.transaction_list_share(itemId)}
               onPress={handleShare}
               style={{marginRight: 10, marginTop: 4}}>
-              <ShareIcon width={22} height={22} />
+              <ShareIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
             </Pressable>
             {/* <TouchableOpacity onPress={handleExportCSV} style={{marginTop: 4}}>
-              <Icon name="download-outline" size={22} color={Colors.black} />
+              <Icon name="download-outline" size={theme.iconSize.px22} color={Colors.black} />
             </TouchableOpacity> */}
           </View>
         </View>
 
-        <View style={styles.row}>
-          <Text style={styles.labelText}>Request Url : </Text>
-          <Text style={styles.valueText}>
-            {
-              item?.request_uri?.split(
-                'https://vtapi-dev.azurewebsites.net/',
-              )[1]
-            }
-          </Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.labelText}>Status : </Text>
-          <Text style={styles.valueText}>
-            {item?.server_sync === 1 ? '200' : '500'}
-          </Text>
-        </View>
-
-        <View style={styles.row}>
-          <Text style={styles.labelText}>Client Id : </Text>
-          <Text style={styles.valueText}>{item?.client_id}</Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.labelText}>Table Name : </Text>
-          <Text style={styles.valueText}>{item?.table_name}</Text>
-        </View>
+        <TransactionTextData
+          labelName={'Request Url'}
+          labelValue={
+            item?.request_uri?.split('https://vtapi-dev.azurewebsites.net/')[1]
+          }
+        />
+        <TransactionTextData
+          labelName={'Status'}
+          labelValue={item?.server_sync === 1 ? '200' : '500'}
+        />
+        <TransactionTextData labelName={'Client Id'} labelValue={item?.client_id} />
+        <TransactionTextData labelName={'Table Name'} labelValue={item?.table_name} />
       </Pressable>
       {expanded && (
         <View style={{marginTop: 10, flex: 1}}>
@@ -329,8 +323,8 @@ const requestStoragePermission = async () => {
 
 const styles = StyleSheet.create({
   titleText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.LARGEMEDIUM,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.px19,
     marginTop: 4,
     color: Colors.blue7,
   },
@@ -341,21 +335,22 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   labelText: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.darkGray,
   },
   valueText: {
     flexShrink: 1,
     flex: 1,
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: '#000',
   },
   containerView: {borderWidth: 1,
       borderColor: '#e7dcdc',
       borderRadius: 8,
-      marginTop: 10,
+      marginBottom:'10',
+      // marginTop: 10,
       backgroundColor: '#fff',
       elevation: 1,
       padding: 8,}

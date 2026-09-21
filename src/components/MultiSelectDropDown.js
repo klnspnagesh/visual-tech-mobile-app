@@ -11,13 +11,8 @@ import {
   Platform,
 } from 'react-native';
 import Colors from '../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  IconSizes,
-  increaseIconSize,
-} from '../utils/Values';
+import {theme} from '../theme';
+
 import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
@@ -27,6 +22,7 @@ import { HandleModeChange } from '../utils/OrientationChange';
 import { Varaitions } from '../utils/constants';
 import { Dimensions } from 'react-native';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
+import DynamicButton from './DynamicButton';
 
 const { width, height: screenHeight } = Dimensions.get('screen');
 const IS_TABLET = Math.min(width, screenHeight) >= 768; // iPads & Android tablets
@@ -69,7 +65,7 @@ const MultiSelectDropDown = forwardRef(
     if (!preferancesVisibilty) {
       return;
     }
-    const { fontSize, iconSize } = useFontSize();
+    const { fontSize } = useFontSize();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
@@ -81,19 +77,14 @@ const MultiSelectDropDown = forwardRef(
     const [componentHeight, setComponentHeight] = useState(0);
     const [selectedItems, setSelectedItems] = useState(initItems);
     const [savedSelectedItems, setSavedSelectedItems] = useState(initItems);
-    const iconSizeValue = increaseIconSize(20, iconSize);
+    const iconSizeValue = 20;
       const orientation = HandleModeChange();
-
-
-
 
     const onLayout = (event) => {
       const { height } = event.nativeEvent.layout;
       setComponentHeight(height);
     };
     const remainingHeight = height - componentHeight;
-
-
 
     const textInputHandler = (text) => {
       if (!handleDropdown) {
@@ -118,7 +109,6 @@ const MultiSelectDropDown = forwardRef(
       setFilteredData(filtered);
     };
 
-
     useEffect(() => {
       if (value && Array.isArray(value)) {
         setSelectedItems(value);
@@ -131,7 +121,6 @@ const MultiSelectDropDown = forwardRef(
       }
       setFilteredData(data || []);
     }, [value, data]);
-
 
     const toggleSelectHandler = (item) => {
       setSelectedItems(prev => {
@@ -149,9 +138,6 @@ const MultiSelectDropDown = forwardRef(
         return updated;
       });
     };
-
-
-
 
     const dropDownHandler = () => {
       if (handleDropdown) {
@@ -265,7 +251,7 @@ const MultiSelectDropDown = forwardRef(
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
-              size={increaseFontSize(IconSizes.VERYSMALL, iconSize)}
+              size={theme.iconSize.xs}
  
             />
           </Pressable>
@@ -321,7 +307,6 @@ const MultiSelectDropDown = forwardRef(
                       )}
                     </View>
 
-
                     <View style={{ flex: 1 }}>
                       <Text
                         style={styles.labelDrpDown}
@@ -345,14 +330,13 @@ const MultiSelectDropDown = forwardRef(
               ListEmptyComponent={() => EmptyListComponent(filteredData, textInput)}
             />
 
-
             {!hideActions && (
               <View style={styles.bottomFixedContainer}>
-                <Pressable
+                <DynamicButton
                   testID={reusable_component_test_ids.multi_select_dropdown_cancel(dropDownLabel)}
-                  accessible={true}
-                  accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_cancel(dropDownLabel)}
-                  style={[styles.bottomButton]}
+                  title={Strings.CANCEL}
+                  Icon={CloseMainIcon}
+                  btnSizeValue={iconSizeValue}
                   onPress={() => {
                     setSelectedItems(savedSelectedItems);
                     setTextInput(
@@ -364,18 +348,13 @@ const MultiSelectDropDown = forwardRef(
                     onDropDownActive(null);
                     Keyboard.dismiss();
                   }}
-                >
-                  <View style={styles.iconStyle}>
-                    <Text style={styles.bottomButtonText}>Cancel</Text>
-                    <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
-                  </View>
-                </Pressable>
+                />
 
-                <Pressable
+                <DynamicButton
                   testID={reusable_component_test_ids.multi_select_dropdown_save(dropDownLabel)}
-                  accessible={true}
-                  accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_save(dropDownLabel)}
-                  style={[styles.bottomButton]}
+                  title={Strings.SAVE}
+                  Icon={SaveIcon}
+                  btnSizeValue={iconSizeValue}
                   onPress={() => {
                     setSavedSelectedItems(selectedItems);
                     setTextInput(selectedItems.map(i => i[dropdownNameLabel]).join(', '));
@@ -385,12 +364,7 @@ const MultiSelectDropDown = forwardRef(
                     onDropDownActive(null);
                     Keyboard.dismiss();
                   }}
-                >
-                  <View style={styles.iconStyle}>
-                    <Text style={styles.bottomButtonText}>Save</Text>
-                    <SaveIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
-                  </View>
-                </Pressable>
+                />
               </View>
             )}
           </View>
@@ -407,14 +381,12 @@ const styles = StyleSheet.create({
     // marginHorizontal: margin,
     marginTop: 4,
   }),
-  labelDrpDown:{ color: 'black', fontFamily: FontsFamily.SOFIAPRO },
-  iconStyle: { flexDirection: 'row' },
-  saveClose: { marginLeft: 4 },
+  labelDrpDown:{ color: 'black', fontFamily: theme.fontFamily.regular },
   dropdownLabelStyle: (fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
   }),
   textInputContainer: (isHighlight, handleDropdown, isDisabled,orientation) => ({
    
@@ -430,7 +402,7 @@ minHeight:Platform.OS === 'ios' && 40,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     flex: 1,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing: 0.5,
     backgroundColor: handleDropdown ? '#fff' : undefined,
@@ -470,22 +442,6 @@ dropdownWrapper:
       position: 'relative',
     };
   },
-  bottomButton: {
-    flex: 1,
-    marginHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderBottomWidth: 3,
-    borderColor: Colors.gray4
-  },
-
-  bottomButtonText: {
-    color: 'black',
-    fontWeight: '600',
-    fontSize: 15,
-  },
   dropdownList: {
     flexGrow: 1,
   },
@@ -496,7 +452,7 @@ dropdownWrapper:
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
   },
-  checkMark:{ color: 'white', fontSize: 12 },
+  checkMark:{ color: 'white', fontSize: theme.fontSize.xs },
   bottomFixedContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -507,12 +463,13 @@ dropdownWrapper:
     backgroundColor: 'white',
     paddingVertical: 10,
     alignItems: 'center',
+    gap: 12,
     zIndex: 10,
   },
-DescriptionText:{color:Colors.INGRAY, fontSize: 11},
+DescriptionText:{color:Colors.INGRAY, fontSize: theme.fontSize.px11},
   charLimitWarning: {
     color: Colors.red,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     marginTop: 2,
     marginLeft: 4,
   },
