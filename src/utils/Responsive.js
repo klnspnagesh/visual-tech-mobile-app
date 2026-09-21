@@ -55,6 +55,23 @@ export const moderateScale = (size, factor = 0.5) =>
   size + (scale(size) - size) * factor;
 
 /**
+ * scaleControl()
+ * ---------------------------------------------------------
+ * For a fixed-purpose control whose size is about the human finger, not the
+ * screen: a camera shutter, a FAB, a toggle knob.
+ *
+ * scale() is linear in screen width, so on a 810pt iPad it turns a 68pt
+ * shutter button into 147pt, and 186pt on an iPad Pro. A thumb is the same
+ * size on every device, so these grow a little for comfort and then stop.
+ *
+ * USE FOR: shutter buttons, floating actions, anything sized to be pressed.
+ * NOT FOR: margins, padding or containers - those genuinely should track the
+ * screen, so use scale() / moderateScale().
+ */
+export const scaleControl = (size, maxGrowth = 1.25) =>
+  Math.round(size * Math.min(getBaseDimension() / guidelineBaseWidth, maxGrowth));
+
+/**
  * responsiveFont()
  * ---------------------------------------------------------
  * Snaps a size to the device's pixel grid so it renders crisply.

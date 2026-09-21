@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   addcustText: fontSize => ({
     fontSize: theme.fontSize.lg,
     letterSpacing: 0.5,
-    fontFamily: 'Roboto Bold',
+    fontFamily: theme.fontFamily.bold,
     color: 'black',
   }),
 

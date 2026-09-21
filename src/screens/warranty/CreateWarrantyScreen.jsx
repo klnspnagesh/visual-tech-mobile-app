@@ -755,7 +755,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               laborLines.map(line => (
                 <View key={line.work_order_timesheet_id ?? line.interface_number} style={styles.laborCard}>
                   <View style={styles.laborIconCircle}>
-                    <Icon name="time-outline" size={16} color={Colors.black3} />
+                    <Icon name="time-outline" size={theme.iconSize.xs} color={Colors.black3} />
                   </View>
                   <Text style={styles.laborInterfaceNumber} numberOfLines={1}>
                     {line.technician_name || line.interface_number}
@@ -773,7 +773,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                     onPress={() => handleRemoveLaborLine(line.work_order_timesheet_id)}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
-                    <Icon name="trash-outline" size={20} color={Colors.black} />
+                    <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
                   </Pressable>
                 </View>
               ))
@@ -992,7 +992,7 @@ export const styles = StyleSheet.create({
   },
   laborHours: {
     fontFamily: theme.fontFamily.regular,
-    fontSize: 11,
+    fontSize: theme.fontSize.px11,
     color: Colors.gray6,
     marginTop: 2,
   },
