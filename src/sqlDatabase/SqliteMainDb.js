@@ -1,7 +1,13 @@
 import SQLite from 'react-native-sqlite-storage';
 import { EventRegister } from 'react-native-event-listeners';
 
-// SQLite.DEBUG(true);
+// Logs EVERY statement (SQL + params) to the JS console. Loading a workflow runs
+// ~700 statements, and with a debugger attached each log is serialised and shipped
+// over the inspector bridge on the JS thread -- enough on its own to add seconds to
+// the Workflows tab. It was also unconditional, so release builds paid for it too.
+// Flip to true when you need the query trace back.
+const SQL_VERBOSE_LOGGING = false;
+SQLite.DEBUG(__DEV__ && SQL_VERBOSE_LOGGING);
 
 const openDatabase = () => {
   return SQLite.openDatabase({
@@ -30,6 +36,40 @@ const applyPerformancePragmas = () => {
 };
 
 applyPerformancePragmas();
+
+// The schema shipped with no indexes at all, so every lookup was a full table scan.
+// These cover the hot read paths behind the Workflows tab (getAttachmentByWoId,
+// getnotesDetails, getwoworkflowstep, getSpecificWfStepByStepId), each of which runs
+// once or more per workflow step.
+//
+// attachment.id is TEXT while attachment_link.attachment_id is INTEGER, which is why
+// the join has to cast. The expression index below is what lets that cast be served
+// by an index instead of scanning -- it must match the join expression exactly.
+const PERFORMANCE_INDEXES = [
+  'CREATE INDEX IF NOT EXISTS idx_attachment_link_ref ON attachment_link(reference_type, reference_id)',
+  'CREATE INDEX IF NOT EXISTS idx_attachment_link_attachment ON attachment_link(attachment_id)',
+  'CREATE INDEX IF NOT EXISTS idx_attachment_ref ON attachment(reference_type, reference_id)',
+  'CREATE INDEX IF NOT EXISTS idx_attachment_id_int ON attachment(CAST(id AS INTEGER))',
+  'CREATE INDEX IF NOT EXISTS idx_note_reference_id ON note(reference_id)',
+  'CREATE INDEX IF NOT EXISTS idx_wo_wf_step_wo_wf ON work_order_workflow_step(work_order_id, work_order_workflow_id, sponsor_id)',
+  'CREATE INDEX IF NOT EXISTS idx_wo_wf_step_wo_sponsor ON work_order_workflow_step(work_order_id, sponsor_id)',
+  'CREATE INDEX IF NOT EXISTS idx_wo_workflow_wo ON work_order_workflow(work_order_id, sponsor_id)',
+];
+
+// Safe to call repeatedly: every statement is IF NOT EXISTS. On a fresh install the
+// tables don't exist until login creates them, so the statements simply fail and
+// Login.js calls this again once createQueryTables() has run.
+export const ensurePerformanceIndexes = () =>
+  Promise.all(
+    PERFORMANCE_INDEXES.map(
+      sql =>
+        new Promise(resolve => {
+          db.executeSql(sql, [], () => resolve(true), () => resolve(false));
+        }),
+    ),
+  );
+
+ensurePerformanceIndexes();
 
 let writeTransactionCount = 0;
 let isWriting = false;
