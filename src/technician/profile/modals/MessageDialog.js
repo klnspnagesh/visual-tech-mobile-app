@@ -193,8 +193,8 @@ const styles = {
   headerText: fontSize => ({
     width: '100%',
     height: 32,
-    fontFamily: 'SF Pro Text',
-    fontWeight: '700',
+    fontFamily: theme.fontFamily.bold,
+    fontWeight: theme.fontWeight.bold,
     fontSize: theme.fontSize.px13,
     lineHeight: 16,
     color: '#000000',
@@ -243,8 +243,8 @@ const styles = {
   buttonText: fontSize => ({
     height: 16,
     textAlign: 'center',
-    fontFamily: 'SF Pro Text',
-    fontWeight: '500',
+    fontFamily: theme.fontFamily.medium,
+    fontWeight: theme.fontWeight.medium,
     fontSize: theme.fontSize.px13,
     lineHeight: 16,
     color: '#000000',
