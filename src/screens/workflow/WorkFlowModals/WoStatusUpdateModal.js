@@ -13,16 +13,11 @@ import {
   Keyboard,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  LettersSpacing,
-  IconSizes,
   FlexProps,
   ModalPositions,
   JustifyContentProps,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
   SearchDimensions,
   alignProps,
 } from '../../../utils/Values';
@@ -52,7 +47,6 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-
 const WoStatusUpdateModal = ({
   modalVisible,
   handleModal,
@@ -63,7 +57,7 @@ const WoStatusUpdateModal = ({
   handleWorkFlowHeaderModal,
   onGoToWorkflow,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const insets = useSafeAreaInsets();
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
@@ -121,7 +115,7 @@ const WoStatusUpdateModal = ({
   const itemColumnWidth = actualFlatListWidth / numColumns;
   const flatListKey = `flatlist-${numColumns}`;
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
 
   useEffect(() => {
     Keyboard.dismiss();
@@ -129,8 +123,6 @@ const WoStatusUpdateModal = ({
     setSelectedStatus(status);
     setStatusUpdagte(status);
   }, [orientation, status]);
-
-
 
   const handleStatusChange = async (newstatus, statusColor) => {
     const updatedStatus = allStatus.find(it => it.status === newstatus);
@@ -215,7 +207,6 @@ const WoStatusUpdateModal = ({
     }
   };
 
-
   // useEffect(() => {
   //   if (modalVisible) {
   //     setSearch('');
@@ -225,8 +216,6 @@ const WoStatusUpdateModal = ({
   //   }
   // }, [modalVisible]);
   
-
-
 
   // at top-level (outside component or inside component but outside useEffect)
 
@@ -276,7 +265,6 @@ useEffect(() => {
     handleStatusChange(status);
   };
 
-
   const searchFilterFunction = text => {
     setSearch(text);
     const trimmedText = text.trim().toLowerCase();
@@ -295,11 +283,9 @@ useEffect(() => {
     setFilteredStatus(newData);
   };
 
-
   if (!isDataLoaded) {
   return null; // ✅ nothing rendered until data fetched
 }
-
 
   const WoStatusModalHeader = ({ fontSize, iconSizeValue, onClose }) => {
     return (
@@ -328,7 +314,6 @@ useEffect(() => {
     );
   };
 
-
   const renderStatusItem = ({ item }) => {
     return (
       <Pressable
@@ -342,7 +327,7 @@ useEffect(() => {
         <View style={{flexDirection:'row'}}>
         <Icon
           name={selectedStatus === item.status ? 'ellipse' : 'ellipse-outline'}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          size={theme.iconSize.sm}
           color={Colors.black}
           style={styles.iconStyle}
         />
@@ -350,8 +335,8 @@ useEffect(() => {
           style={{
             flexShrink: 1,
             color: item?.color?.length > 0 ? item?.color : Colors.STATUS_DEFAULT_COLOR,
-            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-            fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+            fontFamily: theme.fontFamily.medium,
+            fontSize: theme.fontSize.sm,
             flexWrap: 'wrap',
           }}
         >
@@ -363,7 +348,6 @@ useEffect(() => {
     );
   };
 
-
   const renderEmptyList = () => {
     return (
       <View style={styles.noDataFoundView}>
@@ -371,7 +355,6 @@ useEffect(() => {
       </View>
     );
   };
-
 
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
@@ -406,7 +389,6 @@ useEffect(() => {
 
   const isChangeStatusDisabled = filteredStatus.length === 0 || loading;
 
-
   // Portrait keeps the original behavior unchanged: stay centered, shrink the available
   // space via marginBottom so the modal re-centers higher up.
   // Landscape (any platform) un-centers instead, so the modal top-aligns and moves up —
@@ -431,7 +413,6 @@ useEffect(() => {
   const numRows = Math.ceil(Math.max(filteredStatus.length, 1) / numColumns);
   const estimatedListH = numRows * ESTIMATED_ROW_HEIGHT + 16; // +16 for paddingVertical:8
   const modalHeight = Math.min(estimatedListH + fixedOverhead, modalMaxHeight);
-
 
   const LAYOUT_TOLERANCE = 1;
   const onHeaderLayout = e => {
@@ -535,10 +516,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     paddingHorizontal: 5,
   }),
   settingstxtView: {
@@ -552,9 +533,9 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   }),
   changeStatusText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   centeredView: isLandscapeKeyboardVisible => ({
     flex: 1,
@@ -605,8 +586,8 @@ const styles = StyleSheet.create({
     marginVertical: 5,
   },
   searchInputStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     height: 42,
     marginTop: 2,
   },
@@ -619,7 +600,7 @@ noDataFoundView: {
 },
   noDataText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, 0),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
   },
 });

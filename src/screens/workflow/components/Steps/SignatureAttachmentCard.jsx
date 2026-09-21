@@ -5,7 +5,8 @@ import { Avatar } from 'react-native-paper';
 import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
-import { FontsFamily, YEARMONTHDATE, increaseFontSize, FontsValues } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { YEARMONTHDATE } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import PenIcon from '../../../../assets/Images/signature.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
@@ -111,14 +112,14 @@ const SignatureAttachmentCard = ({ attachment, onEdit, onDelete }) => {
             accessible={true}
             accessibilityLabel={workflows_test_ids.workflow_signature_card_edit(attachmentId)}
             onPress={onEdit} hitSlop={10} style={styles.actionBtn}>
-            <PenIcon width={20} height={20} />
+            <PenIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
           </Pressable>
           <Pressable
             testID={workflows_test_ids.workflow_signature_card_delete(attachmentId)}
             accessible={true}
             accessibilityLabel={workflows_test_ids.workflow_signature_card_delete(attachmentId)}
             onPress={onDelete} hitSlop={10} style={styles.actionBtn}>
-            <DeleteIcon width={18} height={18} />
+            <DeleteIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
           </Pressable>
         </View>
       </View>
@@ -133,7 +134,7 @@ const SignatureAttachmentCard = ({ attachment, onEdit, onDelete }) => {
               size={22}
             />
           ) : (
-            <UserCircleIcon width={22} height={22} />
+            <UserCircleIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
           )}
           <Text style={styles.signerName(fontSize)} numberOfLines={1}>
             {techName || ''}
@@ -207,18 +208,18 @@ const styles = StyleSheet.create({
   },
   avatarLabel: {
     color: 'black',
-    fontSize: 11,
+    fontSize: theme.fontSize.px11,
   },
   signerName: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     flexShrink: 1,
     marginLeft: 8,
   }),
   signerDate: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray10,
     marginLeft: 8,
   }),

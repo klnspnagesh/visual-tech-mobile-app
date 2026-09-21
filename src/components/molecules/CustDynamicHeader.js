@@ -8,11 +8,9 @@ import {
   Platform,
 } from 'react-native';
 import RNFS from 'react-native-fs';
+import {theme} from '../../theme';
 import {
-  FontsValues,
-  FontsFamily,
   FlexProps,
-  increaseFontSize,
   alignProps,
 } from '../../utils/Values';
 import {HandleModeChange} from '../../utils/OrientationChange';
@@ -50,7 +48,6 @@ import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyn
 import DataSyncModal from '../organisms/DataSyncModal';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
-
 
 const CustDynamicHeader = ({route, navigation, title}) => {
   const canEditCustomer = getRolePermission('customers.details.edit');
@@ -568,7 +565,7 @@ const renderNameView = useCallback(
             accessible={true}
             accessibilityLabel={customer_test_ids.customer_info_edit}
             onPress={handleIconPress}>
-            <EditPencilIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
+            <EditPencilIcon width={theme.iconSize.base} height={theme.iconSize.base}  style={{marginRight:scale(4)}}/>
           </Pressable>
         ) : null;
  
@@ -579,7 +576,7 @@ const renderNameView = useCallback(
             accessible={true}
             accessibilityLabel={customer_test_ids.customer_library_add}
             onPress={getActionOnHeader}>
-            <GalleryAddIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
+            <GalleryAddIcon width={theme.iconSize.base} height={theme.iconSize.base}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );
  
@@ -595,7 +592,7 @@ const renderNameView = useCallback(
             accessible={true}
             accessibilityLabel={customer_test_ids.customer_equipment_add}
             onPress={handleAddEquipmentPress}>
-            <AddIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
+            <AddIcon width={theme.iconSize.base} height={theme.iconSize.base}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );
  
@@ -621,7 +618,7 @@ const closeSyncErrorModal = () => {
             accessibilityLabel={customer_test_ids.customer_header_back_button}
             style={styles.backButtonView}
             onPress={handleBackPress}>
-            <ArrowIcon width={26} height={26} />
+            <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
           </Pressable>
 
           {!isConnected && (
@@ -752,8 +749,8 @@ nameSubView: {
   alignSelf: 'center',        // ✅ prevent stretching
 },
 title1: (fontSize, orientation) => ({
-  fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-  fontFamily: FontsFamily.SOFIAPROBOLD,
+  fontSize: theme.fontSize.lg,
+  fontFamily: theme.fontFamily.bold,
   color: Colors.black3,
 
   flexShrink: orientation === Varaitions.LANDSCAPE ? 0 : 1,
@@ -761,8 +758,8 @@ title1: (fontSize, orientation) => ({
 }),
 
 title2: (fontSize) => ({
-  fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-  fontFamily: FontsFamily.SOFIAPROBOLD,
+  fontSize: theme.fontSize.px19,
+  fontFamily: theme.fontFamily.bold,
   color: Colors.black3,
 
   flexShrink: 0,   // ✅ always visible

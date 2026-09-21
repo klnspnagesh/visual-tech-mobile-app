@@ -2,6 +2,7 @@ import NetInfo from '@react-native-community/netinfo';
 
 import {
   action,
+  notesTagsTypes,
   referenceType,
   tableName,
   transactionType,
@@ -37,7 +38,7 @@ export const createWorkOrderasync = async (
     const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
     const requestUrl =
-      Environment.ninePackUrl + '/workorder/add/workorderwithuuid';
+      Environment.middleWareUrl + '/CommonIntegrations/Workorder';
 
     const actionTypeAdd = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
     const actionType = actionTypeAdd ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT
@@ -58,7 +59,7 @@ export const createWorkOrderasync = async (
       device_id: referenceType.device_id,
       action: action?.POST,
       uuid: activeUuid,
-      reference_type: referenceType.WORK_ORDER,
+       reference_type: notesTagsTypes?.work_order,
       data: createWorkOrderData,
     };
 

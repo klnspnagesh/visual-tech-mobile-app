@@ -350,9 +350,9 @@ export default function WorkflowModalHost({
       let res;
       if (isConnected) {
         res = await wostatusasync(sono, newstatus);
-        updateOfflineStatus(sono, newstatus);
+        updateOfflineStatus(sono, newstatus, assignmentId);
       } else {
-        updateOfflineStatus(sono, newstatus);
+        updateOfflineStatus(sono, newstatus, assignmentId);
         res = {
           success: true,
           data: { wrk_ord_nbr: sono, status: newstatus },

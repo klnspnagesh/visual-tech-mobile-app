@@ -1,11 +1,8 @@
 import React from 'react';
 import {View, Text,StyleSheet, Image, Pressable, ActivityIndicator} from 'react-native';
+import {theme} from '../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from './Values';
 import {WINDOWWIDTH} from './constants';
 import {useFontSize} from '../components/FontSizeContext';
@@ -17,7 +14,7 @@ import {utils_shared_test_ids} from './AutomationTestId';
 const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handleShare}) => {
   const {fontSize, iconSize} = useFontSize();
   const BACK_ICON = require('../assets/Images/Backimg.png');
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const isViewMode = action === 'view';
   return (
     <View style={styles.container}>
@@ -63,8 +60,8 @@ const styles = StyleSheet.create({
   },
   backbutton: iconSize => ({
     marginTop: 3,
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: scaleIconBox(theme.iconSize.px25),
+    height: scaleIconBox(theme.iconSize.px25),
   }),
   backButtonView: {
     flex: 1,
@@ -77,10 +74,10 @@ const styles = StyleSheet.create({
     height: 38,
   },
   backButtonText: {
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
   },
   title: {
-    fontSize: 20,
+    fontSize: theme.fontSize.xl,
     fontWeight: 'bold',
     width: (WINDOWWIDTH * 70) / 100,
     alignItems: 'center',
@@ -94,8 +91,8 @@ const styles = StyleSheet.create({
   },
   titleColor: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px19,
+    fontFamily: theme.fontFamily.bold,
   }),
   saveButton: {
     flex: 1,

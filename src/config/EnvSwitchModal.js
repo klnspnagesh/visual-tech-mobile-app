@@ -10,7 +10,8 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setEnvironmentMode } from '../config/Environment';
 import Colors from '../utils/Colors';
-import { FlexProps, FontsFamily, JustifyContentProps } from '../utils/Values';
+import {theme} from '../theme';
+import { FlexProps, JustifyContentProps } from '../utils/Values';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import Strings from '../utils/Strings';
 import { VERSION } from '@env';
@@ -36,7 +37,6 @@ const MODES = [
 ];
 
 const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
-  const [showEnvOptions, setShowEnvOptions] = useState(false);
   const [currentMode, setCurrentMode] = useState('production');
    const {handleResetAppContext} = UseAppContext()
 
@@ -69,7 +69,7 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
                   accessible={true}
                   accessibilityLabel={env_switch_modal_test_ids.env_switch_modal_close}
                   onPress={onClose}>
-                  <CloseIcon width={20} height={20} style={{ color: Colors.black }} />
+                  <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} style={{ color: Colors.black }} />
                 </Pressable>
               </View>
                 <View style={styles.envRow}>
@@ -116,16 +116,9 @@ const styles = StyleSheet.create({
     padding:15
   },
   title: {
-    fontSize: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
     color:Colors.black,
-  },
-  trainingCard: {
-    padding: 15,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderRadius: 8,
-    backgroundColor:Colors.white,
   },
   envRow: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -133,11 +126,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#f2f2f2',
     padding: 10,
     borderRadius: 8,
-  },
-  traingRow: {
-     backgroundColor: '#f2f2f2',
-    padding: 10,
-      borderRadius: 8,
   },
   envCard: {
     width: '49%',
@@ -148,29 +136,29 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   modeTitle: {
-    fontSize: 17,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.px17,
+    fontFamily: theme.fontFamily.medium,
     // marginBottom: 8,
     color:Colors.black,
     
   },
   modeDesc: {
-    fontSize: 13,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.px13,
+    fontFamily: theme.fontFamily.regular,
     color: '#444',
     marginBottom: 10,
   },
   versionText: {
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     textAlign: 'center',
     marginTop: 10,
     color: Colors.black,
-    fontFamily:FontsFamily.SOFIAPROREGULAR
+    fontFamily:theme.fontFamily.regular
   },
   copyRight:{
     textAlign:'center',
-    fontSize:13,
-    fontFamily:FontsFamily.SOFIAPROREGULAR
+    fontSize:theme.fontSize.px13,
+    fontFamily:theme.fontFamily.regular
   }
 });
 

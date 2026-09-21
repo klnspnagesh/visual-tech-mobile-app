@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../utils/Values';
+import {theme} from '../../theme';
 import { getAdditionalChargeFields } from '../../services/PaymentService';
 import { payments_test_ids } from '../../utils/AutomationTestId';
+import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
 
 const buildChargesList = data =>
   Array.from({ length: 10 }, (_, i) => {
@@ -55,21 +56,30 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
         {loading ? (
           <ActivityIndicator style={styles.loader} size="small" color={Colors.blue7} />
         ) : null}
-        {charges.filter(item => item.label !== '').map(item => (
-          <View key={item.id} style={styles.chargeRow}>
-            <Text style={[styles.chargeLabel, styles.colDesc]}>{item.label}</Text>
+        {!loading && charges?.filter(item => item?.label !== '').length === 0 ? (
+          <Text style={styles.emptyText}>No additional charges configured.</Text>
+        ) : null}
+        {charges?.filter(item => item?.label !== '').map(item => (
+          <View key={item?.id} style={styles.chargeRow}>
+            <Text style={[styles.chargeLabel, styles.colDesc]}>{item?.label}</Text>
             <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
               <Text style={styles.dollarSign}>$</Text>
-              {readOnly || item.label === 'Total Labor' ? (
-                <Text style={[styles.amountInput, styles.readOnlyAmount]}>{item.amount}</Text>
+              {readOnly || item?.label === 'Total Labor' ? (
+                <Text style={[styles.amountInput, styles.readOnlyAmount]}>{item?.amount}</Text>
               ) : (
                 <TextInput
                   testID={payments_test_ids.additional_charge_amount_input(item?.id)}
                     accessible={true}
                     accessibilityLabel={payments_test_ids.additional_charge_amount_input(item?.id)}
                   style={styles.amountInput}
-                  value={item.amount}
-                  onChangeText={val => updateAmount(item.id, val)}
+                  value={item?.amount}
+                  onChangeText={val => updateAmount(item?.id, val)}
+                  onFocus={() => {
+                    if (Platform.OS === 'ios') showKeyboardDone();
+                  }}
+                  onBlur={() => {
+                    if (Platform.OS === 'ios') hideKeyboardDone();
+                  }}
                   placeholder="Input Value"
                   placeholderTextColor={Colors.gray3}
                   keyboardType="decimal-pad"
@@ -90,7 +100,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: Colors.gray5,
     marginHorizontal: 14,
-    // marginTop: 10,
     borderRadius: 6,
     overflow: 'hidden',
   },
@@ -103,14 +112,14 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 4,
   },
   tableHeaderLeft: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     paddingVertical: 8,
   },
   tableHeaderRight: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     paddingVertical: 8,
     textAlign: 'right',
@@ -137,8 +146,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   chargeLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   amountInputWrap: {
@@ -151,8 +160,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   dollarSign: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginRight: 4,
   },
@@ -160,8 +169,8 @@ const styles = StyleSheet.create({
     marginRight: 20,
   },
   amountInput: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     flex: 1,
     padding: 0,
@@ -176,5 +185,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 1,
+  },
+  emptyText: {
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
+    color: Colors.gray3,
+    textAlign: 'center',
+    paddingVertical: 14,
   },
 });

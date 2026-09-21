@@ -11,7 +11,6 @@ import {
 import { DetailModalStyles } from './DetailModalStyles';
 import {
   ModalPositions,
-  increaseIconSize,
 } from '../../../utils/Values';
 import { DocumentPickerTabs, ORIGINALWOMASTERFIELDS } from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
@@ -64,9 +63,9 @@ const DetailHeaderModal = ({
 }) => {
   let orientation = HandleModeChange();
 
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] =
@@ -336,12 +335,12 @@ const DetailHeaderModal = ({
           () => {},
         );
         if (result?.attachmentRecord) {
-          const {attachmentRecord, sasUrl} = result;
+          const { attachmentRecord, sasUrl, localPath } = result;
           const local_id = Date.now().toString();
           EventRegister.emit('EventListener for Library add', {
             ...attachmentRecord,
             file_path: attachmentRecord?.path_url,
-            original_file_path: sasUrl,
+            original_file_path: localPath || sasUrl,
             id: attachmentRecord?.attachment_id,
             local_id,
           });
@@ -407,11 +406,11 @@ const DetailHeaderModal = ({
         () => {},
       );
       if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
+        const { attachmentRecord, sasUrl, localPath } = result;
         EventRegister.emit('EventListener for Library add', {
           ...attachmentRecord,
           file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
+          original_file_path: localPath || sasUrl,
           id: attachmentRecord?.attachment_id,
           local_id,
         });

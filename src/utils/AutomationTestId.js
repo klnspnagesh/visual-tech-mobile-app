@@ -4,11 +4,15 @@ export const work_order_test_ids = {
   work_order_name_input: 'work_order_name_text_input',
   work_order_work_comment: 'work_order_work_comment_text_input',
   work_order_bill_comment: 'work_order_bill_comment_text_input',
+  work_order_email: 'work_order_email_text_input',
   all_customer_search_input: 'all_customer_search_text_input',
   all_customer_search_button: 'all_customer_search_button',
   create_work_order_save: 'work_order_save_button',
   work_order_edit: 'work_order_edit_button',
   work_order_list_search_input: 'work_order_list_search_input',
+  work_order_list_view_toggle_list: 'work_order_list_view_toggle_list',
+  work_order_list_view_toggle_grid: 'work_order_list_view_toggle_grid',
+  work_order_list_table_row: (id) => `work_order_list_table_row_${id}`,
   work_order_details_memory_board: 'work_order_details_memory_board_button',
   work_order_details_blue_memory_board: 'work_order_details_memory_board_button_blue',
   work_order_tag_add_button: 'work_order_tag_add_button',
@@ -187,6 +191,11 @@ export const equipment_test_ids = {
   equipment_header_title_toggle: 'equipment_header_title_toggle',
   equipment_header_add_icon: 'equipment_header_add_icon',
   equipment_header_share: 'equipment_header_share',
+  equipment_workflow_view_toggle_list: 'equipment_workflow_view_toggle_list',
+  equipment_workflow_view_toggle_grid: 'equipment_workflow_view_toggle_grid',
+  equipment_list_view_toggle_list: 'equipment_list_view_toggle_list',
+  equipment_list_view_toggle_grid: 'equipment_list_view_toggle_grid',
+  equipment_list_table_row: (id) => `equipment_list_table_row_${id}`,
 }
  
  
@@ -224,6 +233,8 @@ export const customer_test_ids = {
   customer_creation_cancel: 'customer_creation_cancel',
   customer_creation_save: 'customer_creation_save',
   customer_settings_wo_card: (id) => `customer_settings_wo_card_${id}`,
+  customer_settings_view_toggle_list: 'customer_settings_view_toggle_list',
+  customer_settings_view_toggle_grid: 'customer_settings_view_toggle_grid',
   customer_edit_additional_date_field: (fieldId) => `customer_edit_additional_date_field_${fieldId}`,
   customer_edit_location_icon: 'customer_edit_location_icon',
   customer_edit_address_field: 'customer_edit_address_field',
@@ -280,6 +291,10 @@ export const reusable_component_test_ids = {
   multi_select_dropdown_item: (label, id) => `multi_select_dropdown_item_${String(label).replace(/\s+/g, '_').toLowerCase()}_${id}`,
   multi_select_dropdown_cancel: (label) => `multi_select_dropdown_cancel_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
   multi_select_dropdown_save: (label) => `multi_select_dropdown_save_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
+  signature_pad_container: 'signature_pad_container',
+  signature_canvas: 'signature_canvas',
+  signature_pad_dashed_border: 'signature_pad_dashed_border',
+  signature_close_button: 'signature_close_button',
 }
  
 export const workflows_test_ids = {
@@ -363,8 +378,33 @@ export const workflows_test_ids = {
  
 export const login_test_ids = {
   user_name_input: 'login_user_name_input',
-  password_input: 'login_password_input', 
+  password_input: 'login_password_input',
   nine_pack_logo: 'login_nine_pack_logo',
+  training_checkbox: 'login_training_checkbox',
+  forgot_password_link: 'login_forgot_password_link',
+  sign_in_button: 'login_sign_in_button',
+};
+
+export const passcode_test_ids = {
+  keypad_digit: (num) => `passcode_keypad_digit_${num}`,
+  back_button: 'passcode_back_button',
+  delete_button: 'passcode_delete_button',
+  login_via_password_link: 'passcode_login_via_password_link',
+};
+
+export const reset_password_test_ids = {
+  old_password_input: 'reset_password_old_password_input',
+  new_password_input: 'reset_password_new_password_input',
+  confirm_password_input: 'reset_password_confirm_password_input',
+  submit_button: 'reset_password_submit_button',
+  reset_button: 'reset_password_reset_button',
+  cancel_button: 'reset_password_cancel_button',
+};
+
+export const forgot_password_test_ids = {
+  username_email_input: 'forgot_password_username_email_input',
+  send_button: 'forgot_password_send_button',
+  cancel_button: 'forgot_password_cancel_button',
 };
  
 export const notes_test_ids = {
@@ -447,6 +487,11 @@ export const utils_shared_test_ids = {
   report_bug_attachment_remove: (index) => `report_bug_attachment_remove_${index}`,
   report_bug_upload_images: 'report_bug_upload_images_button',
   report_bug_remove_all: 'report_bug_remove_all_button',
+  report_bug_attach_picker_backdrop: 'report_bug_attach_picker_backdrop',
+  report_bug_attach_picker_camera: 'report_bug_attach_picker_camera',
+  report_bug_attach_picker_video: 'report_bug_attach_picker_video',
+  report_bug_attach_picker_gallery: 'report_bug_attach_picker_gallery',
+  report_bug_attach_picker_files: 'report_bug_attach_picker_files',
 };
 
 export const message_dialog_test_ids = {
@@ -469,6 +514,7 @@ export const ai_modal_test_ids = {
  
 export const parts_test_ids = {
   parts_catalog_card: 'parts_catalog_card',
+  parts_delete: 'parts_delete_button',
   parts_info_button: 'parts_info_button',
   parts_barcode_button: 'parts_barcode_button',
   parts_details_back: 'parts_details_back_button',

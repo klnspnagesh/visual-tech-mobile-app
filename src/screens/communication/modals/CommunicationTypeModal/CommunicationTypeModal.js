@@ -14,7 +14,7 @@ import {
   ModalProperties,
 } from '../../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes, increaseIconSize} from '../../../../utils/Values';
+import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {useFontSize} from '../../../../components/FontSizeContext';
@@ -83,7 +83,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
                 ? Com_Status_Modal_Values.ellipse_Icon
                 : Com_Status_Modal_Values.ellipse_outline_Icon
             }
-            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+            size={theme.iconSize.sm}
             color={Colors.grey35}
             style={CommunicationTypeModalStyle.statusIcon}
           />

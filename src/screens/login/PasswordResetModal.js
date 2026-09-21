@@ -5,41 +5,17 @@ import {
   Text,
   StyleSheet,
   Image,
-  Platform,
   Pressable,
 } from 'react-native';
-import {LogoutNavigation} from '../../navigation/SubNavigation';
-import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import { FontsFamily } from '../../utils/Values';
-import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
-import ReactNativeBlobUtil from 'react-native-blob-util';
+import {theme} from '../../theme';
+import { useGlobalSessionStore } from '../../store/globalStore';
 
-const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
-  const state = UseAppContext();
-  const {handleUsePasswordLoginHide,
-    handleIsFromPinManager, handlePinVerification} = state;
+const PasswordResetModal = ({visible, closeModal}) => {
+    const logout = useGlobalSessionStore((state)=>state.logout)
   const handleLogout = async () => {
-    await clearAsyncStorageExceptMode();
-    await clearAllTableData();
     closeModal();
-    LogoutNavigation({
-      to: Strings.AUTHPAGE,
-      params: '',
-      navigation: navigation,
-    });
-    await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath).then(data => { });
-    Platform.OS === 'ios'
-      ? await ReactNativeBlobUtil.fs
-        .unlink(RNFS.DocumentDirectoryPath + '/ninepack')
-        .then(data => { })
-      : await ReactNativeBlobUtil.fs
-        .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
-        .then(data => { });
-        handleUsePasswordLoginHide();
-        handlePinVerification(false);
-        await handleIsFromPinManager(false);
+    logout()
   };
 
   return (
@@ -48,7 +24,7 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
       transparent={true}
       visible={visible}
       supportedOrientations={['portrait', 'landscape']}
-      onRequestClose={() => closeModal()}>
+      onRequestClose={closeModal}>
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           <Text style={styles.title}>Password Reset</Text>
@@ -93,16 +69,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   title: {
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     textAlign: 'left',
     color: Colors.black,
   },
   message: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: '#555',
     textAlign: 'left',
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily:theme.fontFamily.medium,
     lineHeight: 20, // Adds better readability
   },
   button: {
@@ -123,8 +99,8 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: Colors.black2,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     marginRight: 5,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily:theme.fontFamily.medium,
   },
 });

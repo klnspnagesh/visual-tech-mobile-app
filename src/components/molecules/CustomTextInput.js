@@ -2,25 +2,22 @@ import React from 'react';
 import {View, Text, TextInput, StyleSheet, Image} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
   AttachmentDimensions,
-  IconSizes,
   JustifyContentProps,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import {CustomTextInput_Values} from '../../utils/constants';
-import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import { scale } from '../../utils/Responsive';
-
 
 const RenderIcon = ({
   imageurl,
   iconSizeValue,
 }) => {
   if (!imageurl) return null;
-
 
   if (React.isValidElement(imageurl)) {
     return (
@@ -44,7 +41,6 @@ const RenderIcon = ({
     </View>
   );
 };
-
 
 const CustomTextInput = ({
   placeholder,
@@ -71,8 +67,7 @@ const CustomTextInput = ({
   accessibilityLabel,
   accessible
 }) => {
-  const {iconSize} = useFontSize();
-  const finalIconSize = increaseIconSize(IconSizes.LARGE, iconSize);
+  const finalIconSize = scaleIconBox(theme.iconSize.px25);
   const pwdIconTestID = testID ? `${testID}_pwd_toggle` : undefined;
 
   return (
@@ -114,7 +109,7 @@ const CustomTextInput = ({
           accessible={true}
           accessibilityLabel={pwdIconTestID}
           name={pwdIcon}
-          size={increaseIconSize(pwdSize, iconSize)}
+          size={pwdSize}
           style={styles.iconStyle(placeholder)}
           color={pwdIconColor}
           onPress={handlePwdSecure}
@@ -125,7 +120,7 @@ const CustomTextInput = ({
   );
 };
 
-export default CustomTextInput;
+export default React.memo(CustomTextInput);
 
 const styles = StyleSheet.create({
   inputanderror: pwdIcon => ({

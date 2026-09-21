@@ -1,14 +1,10 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  LettersSpacing,
   FlexProps,
   alignProps,
   JustifyContentProps,
-  FontWeight,
-  increaseFontSize,
 } from '../../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 import { isTablet } from 'react-native-device-info';
@@ -95,9 +91,9 @@ export const DetailModalStyles = StyleSheet.create({
     marginTop: 4,
   },
   headertext: {
-    fontSize: FontsValues.lARGE,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px22,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingTop: 10,
     paddingHorizontal: 10,
@@ -144,16 +140,16 @@ export const DetailModalStyles = StyleSheet.create({
     borderRadius: 8,
   },
   buttonText: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   },
   buttonText2: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   },
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -162,21 +158,21 @@ export const DetailModalStyles = StyleSheet.create({
   completeWoView: {paddingHorizontal: 15, marginTop: 6},
   completeWoTxt: {
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.SEMILARGE,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xl,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
   },
   deleteWoTxt: {
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     marginTop: 10,
   },
   deleteWoTxtname: {
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.MEDIUM,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: 'red',
     marginTop: 10,
   },
@@ -197,9 +193,9 @@ export const DetailModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertextaddnote: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingTop: 10,
     paddingHorizontal: 10,
@@ -246,16 +242,16 @@ export const DetailModalStyles = StyleSheet.create({
     borderRadius: 8,
   },
   addnotebuttonText: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   },
   addnotebuttonText2: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   },
   addnotebuttons: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -301,14 +297,14 @@ export const DetailModalStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   photovideoattachTxt: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black3,
   },
   recrdTxt: {
     marginTop: 7,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black3,
     marginRight: 8,
   },
@@ -322,8 +318,8 @@ export const DetailModalStyles = StyleSheet.create({
     padding: 5,
   },
   smallModalTxt: {
-    fontSize: 12,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.Icon_black,
   },
   sortingViews: {
@@ -344,7 +340,7 @@ export const DetailModalStyles = StyleSheet.create({
     marginLeft: 10,
     marginTop: 5,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
   },
   sortImg: {marginTop: 1},
@@ -367,7 +363,7 @@ export const DetailModalStyles = StyleSheet.create({
   buttonTxt: {
     color: Colors.white,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   AddCancelBtnView: {
     marginTop: 10,
@@ -397,8 +393,8 @@ export const DetailModalStyles = StyleSheet.create({
   },
   checkboxTop: {marginTop: 2},
   flowname: {
-    fontSize: 16,
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black3,
   },
   nameandcheckBoxView: {
@@ -423,7 +419,7 @@ export const DetailModalStyles = StyleSheet.create({
   noMatchesFoundText: {
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     color: Colors.gray,
   },
   headerModal: {
@@ -433,26 +429,26 @@ export const DetailModalStyles = StyleSheet.create({
   },
   woheadericon: {marginLeft: 4},
   sharetxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     marginLeft: 10,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
-    // fontWeight: FontWeight.BOLD,
+    // fontWeight: theme.fontWeight.bold,
     letterSpacing: 0.5,
   }),
   sharecompletedtxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    fontSize: theme.fontSize.px17,
     marginLeft: 6,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    // fontWeight: FontWeight.BOLD,
+    fontFamily: theme.fontFamily.medium,
+    // fontWeight: theme.fontWeight.bold,
     letterSpacing: 0.5,
     color: '#ebe9e6',
   }),
   sharetxtcomplete: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     marginLeft: 6,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    // fontWeight: FontWeight.BOLD,
+    fontFamily: theme.fontFamily.medium,
+    // fontWeight: theme.fontWeight.bold,
     letterSpacing: 0.5,
     color: '#ebe9e6',
   }),
@@ -463,10 +459,10 @@ export const DetailModalStyles = StyleSheet.create({
   searchImage: {marginTop: 8, marginStart: 2, height: 15, width: 15},
   editText: {
     paddingHorizontal: 4,
-    fontSize: FontsValues.SEMIMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: theme.fontSize.base,
+    letterSpacing: theme.letterSpacing.wide,
     color: Colors.details,
-    fontWeight: FontWeight.WEIGHT_600,
+    fontWeight: theme.fontWeight.semibold,
     marginTop: 3,
   },
 });

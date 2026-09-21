@@ -1,18 +1,15 @@
 import {StyleSheet} from 'react-native';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
   CustModal,
   FlexProps,
   alignProps,
   SearchDimensions,
   JustifyContentProps,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {COM_TAB} from '../../../utils/constants';
-
 
 export const CommunicationRenderItemStyle = StyleSheet.create({
   openChatButton: {
@@ -22,9 +19,9 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
   },
   authorText: fontSize => ({
     marginLeft: 5,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: theme.fontSize.xs,
     color: Colors.details,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
   authorTextWidth: {
     width: SearchDimensions.WIDTH60,
@@ -35,14 +32,14 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   convDateText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.details,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   conversationName: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   rowAlign: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -85,12 +82,12 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     width: CustModal.CALLCHATLOCHEIGHT,
   }),
   userIconStyle: iconSize => ({
-    width: increaseIconSize(35, iconSize),
-    height: increaseIconSize(35, iconSize),
+    width: scaleIconBox(35),
+    height: scaleIconBox(35),
   }),
   smallIconStyle: iconSize => ({
-    width: increaseIconSize(8, iconSize),
-    height: increaseIconSize(10, iconSize),
+    width: scaleIconBox(8),
+    height: scaleIconBox(10),
   }),
 
   lastMessageStyle: {

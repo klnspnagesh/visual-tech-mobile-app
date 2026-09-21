@@ -8,24 +8,23 @@ import {
   FlatList,
   Pressable
 } from 'react-native';
-import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, LettersSpacing } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import DynamicScreenHeader from '../../components/DynamicScreenHeader';
 import Strings from '../../utils/Strings';
 import LaborIcon from '../../assets/Images/Technician.svg';
 import MiscIcon from '../../assets/Images/miscoutline.svg';
-import { useFontSize } from '../../components/FontSizeContext';
 import DynamicButton from '../../components/DynamicButton';
 import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const { width } = Dimensions.get('window');
 
 const LaborDetails = ({ navigation }) => {
-  const { iconSize } = useFontSize();
   const isSmallScreen = width < 375;
   const fontSize = isSmallScreen ? 14 : 16;
   const sectionTitleSize = isSmallScreen ? 16 : 18;
-  const btnSizeValue = increaseIconSize(20, iconSize);
+  const btnSizeValue = 20;
 
   const labor = {
     serviceCategory: 'Hot Side Labor',
@@ -47,7 +46,6 @@ const LaborDetails = ({ navigation }) => {
       size: 'file_size',
     },
   };
-
 
   const renderHeader = () => (
     <>
@@ -203,7 +201,7 @@ const styles = StyleSheet.create({
     marginTop: 8
   },
   sectionTitle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
   fieldRow: {
@@ -211,14 +209,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   label: {
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
     width: 160,
   },
   value: {
     flex: 1,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPRO
+    fontFamily: theme.fontFamily.regular
   },
   footer: {
     marginTop: 16,
@@ -254,8 +252,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText2: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }
 });

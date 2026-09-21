@@ -8,11 +8,9 @@ import {
 } from 'react-native';
 import {
   ModalPositions,
-  increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import {WorningNotSelectedModalStyles} from './WorningNotSeinModalStyles';
-import {useFontSize} from '../../../components/FontSizeContext';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import ArrowIcon from '../../../assets/Images/arrowLeft.svg';
 import DynamicButton from '../../../components/DynamicButton';
@@ -21,8 +19,7 @@ import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalSt
 import Strings from '../../../utils/Strings';
 
 const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
-    const {iconSize} = useFontSize();
-    const iconSizeValue = increaseIconSize(20, iconSize);
+    const iconSizeValue = 20;
 
   return (
     <View>

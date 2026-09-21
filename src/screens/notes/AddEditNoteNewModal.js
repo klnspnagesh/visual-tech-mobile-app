@@ -20,15 +20,11 @@ import {
   Varaitions,
   notesTagsTypes,
 } from '../../utils/constants';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  LettersSpacing,
   JustifyContentProps,
   alignProps,
   FlexProps,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
@@ -84,8 +80,8 @@ const AddEditNoteNewModal = React.memo(({
   route,
   isAddWorkflowNotes
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const {userDetails} = UseAppContext();
+  const {fontSize} = useFontSize();
+  const userDetails = useLoginDetailsStore.getState()?.userDetails
   const [noteLoading, setNoteLoading] = useState(false);
   const [discription, setDiscription] = useState('');
   const [title, setTitle] = useState('');
@@ -121,15 +117,13 @@ const AddEditNoteNewModal = React.memo(({
     {key: 'time', label: 'Time'},
   ];
 
-
   const insets = useSafeAreaInsets();
   const {width, height} = useWindowDimensions()
   const orientation = HandleModeChange();
   const uuid = Uuid();
   const isConnected = useIsConnected();
   const noteRef = useRef(null);
-  const iconSizeValue = increaseIconSize(20, iconSize);
-
+  const iconSizeValue = 20;
 
   const getWorkOrdersDetails = useCallback(async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];;
@@ -151,7 +145,6 @@ const AddEditNoteNewModal = React.memo(({
       keyboardDidHideListener.remove();
     };
   }, [keyboardVisible]);
-
 
   useEffect(() => {
     getWorkOrdersDetails();
@@ -694,7 +687,6 @@ const AddEditNoteNewModal = React.memo(({
     }
   }, [openModal]);
 
-
   const buildStampPreview = () => buildEnabledStampParts().join('  |  ');
 
  const aiHandler = async () => {
@@ -825,7 +817,6 @@ const AddEditNoteNewModal = React.memo(({
                 </View>
               )}
 
-
             {selectedTypeValue && (
               <View style={styles.stampToggleRow}>
                 {stampToggles.map(({ key, label }) => {
@@ -882,12 +873,11 @@ const AddEditNoteNewModal = React.memo(({
 
             {selectedTypeValue && (
               <View style={{flexDirection: 'row',alignItems: 'center',justifyContent: 'flex-end', paddingHorizontal: 10}}>
-              <Text style={{fontSize: 12}}>
+              <Text style={{fontSize: theme.fontSize.xs}}>
                 {buildStampPreview()}
               </Text>
             </View>
           )}
-
 
             <View style={styles.buttons}>
               <DynamicButton
@@ -960,10 +950,10 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -1036,9 +1026,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.customBtnColor,
   },
   stampToggleText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
+    fontSize: theme.fontSize.px13,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   }),
   stampToggleTextActive: {
     color: Colors.white,
@@ -1068,9 +1058,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   dropdownTriggerText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   }),
   dropdownList: {
     position: 'absolute',
@@ -1096,8 +1086,8 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.gray4,
   },
   dropdownItemText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   }),
 });

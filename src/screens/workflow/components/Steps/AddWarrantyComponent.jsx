@@ -19,7 +19,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
-import { FontsFamily, FontsValues } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { getEquipmentClaimsBySerialNumber } from '../../../../services/EquipmentServices';
@@ -32,6 +32,7 @@ import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListSto
 const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) => {
+  console.log('AddWarrantyComponent item:', item);
   const { fontSize } = useFontSize();
   const expanded  = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
@@ -97,7 +98,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   const hasWarrantyClaim = claimsList.length > 0;
   // ─────────────────────────────────────────────────────────────────────────
 
-  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
+  const canViewWarranty = getRolePermission('warranty.view');
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
@@ -222,9 +223,13 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
-    if (!canViewWarrantyDetails) return;
+    if (!canViewWarranty) return;
     if (isAoSmith) {
       handleGenerateAoSmithPdf();
+      return;
+    }
+    if (!isConnected) {
+      Alert.alert('Network unavailable', 'Please check your internet connection to add a warranty claim.');
       return;
     }
     SubNavigation({
@@ -239,7 +244,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         linkedEquipment,
       },
     });
-  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarrantyDetails, isAoSmith, handleGenerateAoSmithPdf]);
+  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarranty, isAoSmith, isConnected, handleGenerateAoSmithPdf]);
 
   const handleOpenAttachPicker = useCallback(() => {
     const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
@@ -304,7 +309,6 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
           Content :
         </Text>
       </View>
-
 
         <View style={warrantyCardStyles.card}>
           <View style={warrantyCardStyles.headerRow}>
@@ -407,7 +411,7 @@ const warrantyCardStyles = StyleSheet.create({
     marginBottom: 3,
   },
   warrantyId: {
-    fontSize: FontsValues.SMALL,
+    fontSize: theme.fontSize.sm,
     fontFamily: 'RobotoBold',
     color: '#050709',
     flex: 1,
@@ -421,12 +425,12 @@ const warrantyCardStyles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   statusText: {
-    fontSize: FontsValues.SMALL,
+    fontSize: theme.fontSize.sm,
     color: '#747A81',
     fontFamily: 'Roboto',
   },
   row: {
-    fontSize:FontsValues.SMALL,
+    fontSize:theme.fontSize.sm,
     fontFamily: 'Roboto',
     color: '#050709',
     marginTop: 2,

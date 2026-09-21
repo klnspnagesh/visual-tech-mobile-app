@@ -1,9 +1,17 @@
 import React from 'react';
 import {View, Text, ScrollView, StyleSheet} from 'react-native';
 import {Avatar} from 'react-native-paper';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import moment from 'moment';
 import Colors from '../utils/Colors';
-import {FontsFamily, FontsValues} from '../utils/Values';
+import {theme} from '../theme';
+import {BACKEND_TO_UI, ICONS} from '../utils/constants';
+import ThumbIcon from '../assets/Images/thumb_up_outline.svg';
+
+const getAssignmentStatusIcon = assignment_status => {
+  const uiLabel = BACKEND_TO_UI[assignment_status?.toUpperCase?.()];
+  return uiLabel ? ICONS[uiLabel] : undefined;
+};
 
 const getTechnicianInitials = (name, code) => {
   const source = name || code || '';
@@ -28,12 +36,6 @@ const formatAssignmentTime = stime => {
   return moment({hour}).format('h:mm A');
 };
 
-// Horizontal row of per-technician assignment cards for a work order card.
-// Rendered as a sibling of the card's tappable area (never nested inside a
-// Pressable/TouchableHighlight) — a horizontal ScrollView nested inside a
-// tappable ancestor has to win the touch responder away from it on every
-// drag, which is unreliable. As a sibling, drags here never contend with
-// the card's own tap gesture.
 const WoAssignmentsRow = ({assignments}) => {
   if (!assignments?.length) return null;
   return (
@@ -42,7 +44,9 @@ const WoAssignmentsRow = ({assignments}) => {
       nestedScrollEnabled
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}>
-      {assignments.map((assignment, i) => (
+      {assignments?.map((assignment, i) => {
+        const statusIconName = getAssignmentStatusIcon(assignment?.assign_status ?? assignment?.status);
+        return (
         <View key={assignment?.assignment_id ?? i} style={styles.card}>
           <View style={styles.headerRow}>
             <Avatar.Text
@@ -52,29 +56,45 @@ const WoAssignmentsRow = ({assignments}) => {
               labelStyle={styles.avatarLabel}
             />
             <Text style={styles.tech} numberOfLines={1}>
-              {assignment?.technician_name ?? assignment?.technician_code ?? '-'}
+        {assignment?.technician_name ?? assignment?.technician_code ?? '-'}
             </Text>
+   {statusIconName && (
+  <Icon
+    name={statusIconName}
+    size={theme.iconSize.px22}
+    color={Colors.gray2}
+  />
+)}
           </View>
-          <Text style={styles.detail}>
-            {assignment?.sdate ? moment(assignment.sdate).format('MM/DD/YY') : '-'}
-            {assignment?.stime != null ? `  ${formatAssignmentTime(assignment.stime)}` : ''}
-          </Text>
-          {!!assignment?.bill_comment && (
+          <View style={styles.detailRow}>
             <Text style={styles.detail} numberOfLines={1}>
+              {assignment?.sdate ? moment(assignment.sdate).format('MM/DD/YY') : '-'}
+            </Text>
+            <View style={styles.badgesRow}>
+              {assignment?.stime != null && (
+                <View style={styles.timeBadge}>
+                  <Text style={styles.timeText}>{formatAssignmentTime(assignment.stime)}</Text>
+                </View>
+              )}
+              {!!assignment?.duration && (
+                <View style={styles.durationBadge}>
+                  <Text style={styles.durationText}>{assignment.duration}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+          {!!assignment?.bill_comment && (
+            <Text style={[styles.detail, styles.comment]} numberOfLines={1}>
               {assignment.bill_comment}
             </Text>
           )}
         </View>
-      ))}
+        );
+      })}
     </ScrollView>
   );
 };
 
-// Memoized so a parent card re-rendering (e.g. toggling its own fetching
-// spinner) doesn't re-render this row too, as long as its `assignments`
-// prop is the same reference — which it is in all three callers, since
-// each builds its work order list through a useMemo/state array that only
-// produces a new `assignments` array when the underlying data actually changes.
 export default React.memo(WoAssignmentsRow);
 
 const styles = StyleSheet.create({
@@ -84,9 +104,9 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   card: {
-    minWidth: 140,
-    maxWidth: 200,
-    paddingHorizontal: 6,
+    minWidth: 220,
+    maxWidth: 300,
+    paddingHorizontal: 8,
     paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
@@ -102,20 +122,56 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   avatarLabel: {
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: theme.fontSize.px13,
     color: Colors.white,
+    fontFamily:theme.fontFamily.medium,
+    textAlign: 'center',
   },
   tech: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 4,
   },
   detail: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.gray3,
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: theme.fontSize.px13,
+  },
+  comment: {
     marginTop: 4,
-    marginLeft: 6,
+  },
+  badgesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  timeBadge: {
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    backgroundColor: Colors.gray5,
+  },
+  timeText: {
+    fontFamily: theme.fontFamily.regular,
+    color: Colors.gray2,
+    fontSize: theme.fontSize.xxs,
+  },
+  durationBadge: {
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    backgroundColor: Colors.gray6_5,
+  },
+  durationText: {
+    fontFamily: theme.fontFamily.regular,
+    color: Colors.gray2,
+    fontSize: theme.fontSize.xxs,
   },
 });

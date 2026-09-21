@@ -1,18 +1,133 @@
-﻿import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
+﻿import {getUserFromStorageAsync} from '../services/LocalStorage';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
-import {insertAttachment, updateSignatureAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {insertAttachment, updateSignatureAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {notesTagsTypes, PREFERENCES} from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
-import { getAttachmentSasUrlByPathUrl } from '../services/AttachmentServices';
+import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import { cacheAttachmentsLocally } from '../services/AttachmentServices';
+import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
+
+// Session-scoped tombstone of attachment ids this device has seen deleted via
+// socket. A delayed/backlogged UPDATE event for an attachment can arrive AFTER
+// its DELETE event (socket events are fire-and-forget, unordered — see
+// UseSocketInit.js), and since insertAttachment unconditionally creates the row
+// if missing (see the UPDATE-fallback below), that stale UPDATE would otherwise
+// resurrect an attachment the user just deleted moments ago. Capped at a small
+// size (FIFO eviction) — this only needs to cover events still in flight around
+// the time of a delete, not a permanent record; a genuinely old stale UPDATE
+// (e.g. from a previous session) is already handled by a full resync on login.
+const recentlyDeletedAttachmentIds = new Set();
+const RECENTLY_DELETED_CAP = 200;
+const markAttachmentDeleted = (id) => {
+  const key = normalizeId(id);
+  if (key == null) return;
+  recentlyDeletedAttachmentIds.add(key);
+  if (recentlyDeletedAttachmentIds.size > RECENTLY_DELETED_CAP) {
+    recentlyDeletedAttachmentIds.delete(recentlyDeletedAttachmentIds.values().next().value);
+  }
+};
+// normalizeId (not String()) so an Android-formatted id matches its iOS-formatted
+// counterpart — see AttachmentUtils.js.
+const wasRecentlyDeleted = (id) => {
+  const key = normalizeId(id);
+  return key != null && recentlyDeletedAttachmentIds.has(key);
+};
+
+// Same tombstone pattern as above, but for attachment_link rows (keyed by
+// attachment_link_id) — insertAttachmentLinkRecords does an unconditional INSERT
+// OR REPLACE with no existing-row check, so a delayed/redelivered INSERT could
+// otherwise resurrect a link this device already deleted.
+const recentlyDeletedAttachmentLinkIds = new Set();
+const markAttachmentLinkDeleted = (id) => {
+  const key = normalizeId(id);
+  if (key == null) return;
+  recentlyDeletedAttachmentLinkIds.add(key);
+  if (recentlyDeletedAttachmentLinkIds.size > RECENTLY_DELETED_CAP) {
+    recentlyDeletedAttachmentLinkIds.delete(recentlyDeletedAttachmentLinkIds.values().next().value);
+  }
+};
+const wasAttachmentLinkRecentlyDeleted = (id) => {
+  const key = normalizeId(id);
+  return key != null && recentlyDeletedAttachmentLinkIds.has(key);
+};
+
+// Mirrors the INSERT-side "update the workflow store" block below (SocketChangesFunction,
+// ~line 143) but for removal — a step attachment deleted on another device would otherwise
+// keep showing in an already-open workflow step gallery, since RenderWorkFlowAttachments.jsx
+// renders from this store slice rather than re-querying the DB on every event.
+const removeAttachmentFromWorkflowStore = (referenceType, referenceId, attachmentId) => {
+  if (referenceType !== notesTagsTypes.work_order_step || referenceId == null || attachmentId == null) {
+    return;
+  }
+  const { stepsById, updateStep } = useWorkflowDataStore.getState();
+  const step = stepsById[referenceId];
+  if (!step) {
+    return;
+  }
+  const currentAttachments = step.attachment_list || [];
+  // DB-sourced entries in this list (from RenderWorkFlowAttachments.jsx's initial
+  // getAttachmentsByReferenceIdAndType merge) carry attachment_id as a string (SQLite
+  // rows come back that way), while this socket payload's id is a number — String()
+  // both sides so "12345" and 12345 still match, same normalization mergeAttachmentsById
+  // already relies on elsewhere for this exact DB-string-vs-socket-number mismatch.
+  const targetId = String(attachmentId);
+  const filtered = currentAttachments.filter(
+    att => String(att.id) !== targetId && String(att.attachment_id) !== targetId
+  );
+  if (filtered.length !== currentAttachments.length) {
+    updateStep(referenceId, { attachment_list: filtered });
+  }
+};
+
+// Manually insert attachment_link records (socketInsertBulkObjects doesn't handle UPDATE properly).
+// Shared by both wire shapes: a standalone `attachment_link` push, and the `attachment_link`
+// element that rides along inside a combined `[attachment, attachment_link]` array — a new
+// attachment upload that fans out to multiple references (e.g. work order + step + customer)
+// arrives as ONE array with both elements, not as two separate socket pushes.
+const insertAttachmentLinkRecords = async (linkObjects) => {
+  for (const link of linkObjects) {
+    if (wasAttachmentLinkRecentlyDeleted(link?.attachment_link_id)) {
+      continue;
+    }
+    try {
+      await new Promise((resolve, reject) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `INSERT OR REPLACE INTO attachment_link
+             (attachment_link_id, attachment_id, reference_id, reference_type, is_primary, created_date, created_by, sponsor_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              link.attachment_link_id,
+              link.attachment_id,
+              link.reference_id,
+              link.reference_type,
+              link.primary || link.is_primary || '0',
+              link.created_date,
+              link.created_by,
+              link.sponsor_id,
+            ],
+            () => {
+                resolve(true);
+            },
+            (_, error) => {
+              reject(error);
+            }
+          );
+        });
+      });
+    } catch (err) {
+      // Error inserting attachment_link
+    }
+  }
+};
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
@@ -22,9 +137,11 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   }
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
     if(data[0].tableName === 'attachment_link'){
-      const device_id = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID];
-      if(Number(device_id) === data?.[0]?.objects?.[0]?.created_by) {
-        return;
+      const linkObjects = data?.[0]?.objects ?? [];
+      if(linkObjects.length > 0) {
+        await insertAttachmentLinkRecords(linkObjects);
+        await saveFlagForSocketRender({ flag: true, data });
+        return true;
       }
     }
     const socketData = await socketInsertBulkObjects(
@@ -34,48 +151,144 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
     return socketData;
   } else {
     let attachments = data[0]?.objects ? data[0]?.objects : [];
-    for (let attachment of attachments) {
-      const localfileattachmentsthumbnail = await storeLocalDeviceAttachments(
-        attachment.filename,
-        attachment.thumbnail_content,
-      );
-      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
-        attachment.content,
-      );
 
+    for (let rawAttachment of attachments) {
+      const attachment = {
+        ...rawAttachment,
+        id: rawAttachment.id ?? rawAttachment.attachment_id,
+        file_name: rawAttachment.file_name ?? rawAttachment.filename,
+      };
+      const thumbnailUrl = attachment?.thumbnail_url ?? null;
+      const originalUrl = unwrapDoubleEncodedSasUrl(attachment?.attachmentsas ?? attachment?.original_path_url ?? null);
+
+      let handledAsSignatureUpdate = false;
       if(attachment?.file_type === 'Signature' && data[0]?.operation === 'UPDATE'){
         const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
         const signatureAttachment = items?.find(i => i?.file_type?.includes('Signature'))
         if (signatureAttachment) {
-          attachment = {
-            ...attachment,
-             file_path: localfileattachmentsthumbnail,
-             original_file_path: localfileattachmentsoriginal
-          }
-            await updateSignatureAttachment(attachment, signatureAttachment);
+          await updateSignatureAttachment(
+            attachment,
+            signatureAttachment,
+            attachment?.path_url,
+            originalUrl,
+            thumbnailUrl,
+          );
+          handledAsSignatureUpdate = true;
         }
-      }else{
-        if (isVideo(attachment?.file_type)) {
-          const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment?.attachment_id);
-          if(!sasUrl) continue;
+        // else: no local signature row yet (this device missed the original INSERT)
+        // — fall through to the general insert path below instead of dropping the
+        // update; insertAttachment is itself step-type-aware and creates it safely.
+      }
+      if(!handledAsSignatureUpdate){
+        // An UPDATE for an attachment id not yet in the local DB used to be discarded
+        // outright, on the theory that it meant this device already deleted it — only
+        // a genuine INSERT was allowed to create a row. That silently and PERMANENTLY
+        // dropped legitimate attachments whose INSERT event was lost in transit under
+        // a rapid multi-file batch upload (observed: a burst of ~10 files lost 3 INSERT
+        // events outright, with only their UPDATE arriving — those attachments never
+        // appeared, with no way to recover them). So insertAttachment is now called
+        // unconditionally here (it already no-ops if the row exists) — whichever event,
+        // INSERT or UPDATE, arrives first creates the row from its own payload.
+        //
+        // That alone reintroduced the original problem this discard was guarding
+        // against: a delayed/backlogged UPDATE for an attachment can arrive AFTER its
+        // DELETE (events are unordered fire-and-forget), and would resurrect an
+        // attachment the user just deleted. The tombstone check below restores that
+        // protection without bringing back the permanent-data-loss bug — skip the
+        // insert only for ids we've actually seen deleted this session; anything else
+        // (a genuinely lost INSERT) still falls through and gets created.
+        if (wasRecentlyDeleted(attachment?.id)) {
+          continue;
+        }
+
+        // Show instantly with the signed remote URLs, then cache locally in the
+        // background through cacheAttachmentsLocally — the same entry point the
+        // login sync and the upload path use. It caches the original of EVERY
+        // attachment type (videos included) off `attachmentsas`, so an attachment
+        // that syncs in is available offline without being opened.
+        try {
           await insertAttachment(
             attachment,
             attachment?.path_url,
-            sasUrl,
+            originalUrl,
+            thumbnailUrl,
           );
-        } else {
-          await insertAttachment(
-            attachment,
-            localfileattachmentsthumbnail,
-            localfileattachmentsoriginal,
-          );
+        } catch (err) {
+          // DB insert failed
         }
+
+        const storeUpdateData = {
+          ...attachment,
+          original_path_url: originalUrl,
+          thumbnail_url: thumbnailUrl,
+        };
+        // Only add work-order-related attachments to the work order store
+        // Equipment/customer attachments should NOT be in the work order store
+        if (attachment?.reference_type === notesTagsTypes.work_order || attachment?.reference_type === notesTagsTypes.work_order_step) {
+          useWorkOrderListStore.getState().upsertAttachment(storeUpdateData);
+        }
+        cacheAttachmentsLocally(
+          [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
+        ).catch(err =>
+          console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
+        );
+
         if (attachment?.reference_type === notesTagsTypes.work_order_step || attachment?.reference_type === notesTagsTypes.work_order) {
           const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
           getWoStatsBasedOnId(attachment?.work_order_id, { attachment: true });
+
+          // For step attachments, update the workflow store
+          if (attachment?.reference_type === notesTagsTypes.work_order_step && attachment?.reference_id) {
+            const { stepsById, updateStep } = useWorkflowDataStore.getState();
+            const step = stepsById[attachment.reference_id];
+
+            // If step is loaded, add attachment to its store list (for instant display)
+            if (step) {
+              const currentAttachments = step.attachment_list || [];
+              // DB-sourced entries carry attachment_id, never id (RenderWorkFlowAttachments.jsx
+              // hits the same gotcha) — checking att.id alone let this event append a duplicate.
+              const incomingIdKey = normalizeId(attachment.id);
+              const attachmentExists = currentAttachments.some(
+                att => normalizeId(att.id) === incomingIdKey || normalizeId(att.attachment_id) === incomingIdKey
+              );
+              if (!attachmentExists) {
+                const attachmentForStep = {
+                  id: attachment.id,
+                  attachment_id: attachment.id,
+                  file_name: attachment.file_name,
+                  filename: attachment.file_name,
+                  attachment_name: attachment.file_name,
+                  file_type: attachment.file_type,
+                  reference_type: attachment.reference_type,
+                  reference_id: attachment.reference_id,
+                  path_url: attachment.path_url,
+                  thumbnail_url: attachment.thumbnail_url,
+                  original_path_url: originalUrl,
+                  created_date: attachment.created_date,
+                };
+                updateStep(attachment.reference_id, { attachment_list: [...currentAttachments, attachmentForStep] });
+              }
+            } else {
+              // Step not loaded — RenderWorkFlowAttachments will fetch from DB when step renders
+            }
+          }
+        } else if (attachment?.reference_type === notesTagsTypes.equipment) {
+          // Trigger real-time refresh in EquipmentLibrary
+          useEquipmentAttachmentStore.getState().triggerSync();
         }
     }
+    }
+    // A multi-reference upload (e.g. a work-order-step photo that also fans out to the
+    // work order and the customer) arrives as ONE array: [attachment, attachment_link, ...] —
+    // not as two separate socket pushes. Without this, every non-primary link (most
+    // importantly the customer one, which CustLibrary.js has no other way to learn about)
+    // never reaches the local attachment_link table on a device receiving this over the socket.
+    const linkEntries = data.filter(entry => entry?.tableName === 'attachment_link');
+    for (const linkEntry of linkEntries) {
+      const linkObjects = linkEntry?.objects ?? [];
+      if (linkObjects.length > 0) {
+        await insertAttachmentLinkRecords(linkObjects);
+      }
     }
     await saveFlagForSocketRender({
       flag: true,
@@ -125,6 +338,20 @@ export const SocketDataDeleteFunction = async (
         values,
         async (_, result) => {
           if (result.rowsAffected > 0) {
+            if (tableName === 'attachment' && obj?.id != null) {
+              markAttachmentDeleted(obj.id);
+              // Only remove from work order store if it's a work-order-related attachment
+              // Equipment/customer attachments aren't in the work order store anyway
+              if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
+                useWorkOrderListStore.getState().removeAttachmentById(obj.id);
+                removeAttachmentFromWorkflowStore(obj?.reference_type, obj?.reference_id, obj.id);
+              } else if (obj?.reference_type === notesTagsTypes.equipment) {
+                // Trigger real-time refresh in EquipmentLibrary when equipment attachment deleted
+                useEquipmentAttachmentStore.getState().triggerSync();
+              }
+            } else if (tableName === 'attachment_link' && obj?.attachment_link_id != null) {
+              markAttachmentLinkDeleted(obj.attachment_link_id);
+            }
             await saveFlagForSocketRender({flag: true, data});
           }
         },
@@ -132,6 +359,95 @@ export const SocketDataDeleteFunction = async (
       );
     });
   }
+};
+
+// Mirrors SocketDataDeleteFunction, but for the bundled fan-out shape the backend uses for
+// a delete that touches multiple tables in one push — an array of {tableName, operation,
+// objects} records, e.g. [{tableName:'attachment', operation:'DELETE', ...}, {tableName:
+// 'attachment_link', operation:'DELETE', ...}] — the same shape already handled for INSERT
+// in SocketChangesFunction/insertAttachmentLinkRecords above. Deletes by primary key
+// (attachment.id / attachment_link.attachment_link_id) rather than matching every field,
+// since the delete payload only carries a subset of the row's columns.
+export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) => {
+  const netState = await NetInfo.fetch();
+
+  if (!netState.isConnected) {
+    return false;
+  }
+
+  let anyDeleted = false;
+
+  for (const entry of data) {
+    if (entry?.operation !== 'DELETE') continue;
+    const {tableName, objects} = entry;
+    if (!Array.isArray(objects) || objects.length === 0) continue;
+
+    if (tableName === 'attachment') {
+      for (const obj of objects) {
+        const attachId = obj?.id ?? obj?.attachment_id;
+        if (attachId == null) continue;
+        // Wrapped like insertAttachmentLinkRecords — if db.transaction throws
+        // synchronously for this item, don't let it abort the rest of the array
+        // (remaining attachment ids, and the whole attachment_link branch below).
+        try {
+          await new Promise((resolve, reject) => {
+            db.transaction(tx => {
+              tx.executeSql(
+                'DELETE FROM attachment WHERE id = ?',
+                [attachId],
+                (_, result) => {
+                  if (result.rowsAffected > 0) {
+                    anyDeleted = true;
+                    markAttachmentDeleted(attachId);
+                    if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
+                      useWorkOrderListStore.getState().removeAttachmentById(attachId);
+                      removeAttachmentFromWorkflowStore(obj?.reference_type, obj?.reference_id, attachId);
+                    } else if (obj?.reference_type === notesTagsTypes.equipment) {
+                      useEquipmentAttachmentStore.getState().triggerSync();
+                    }
+                  }
+                  resolve();
+                },
+                (_, error) => reject(error),
+              );
+            });
+          });
+        } catch (err) {
+          // Error deleting this attachment — continue with the rest of the array.
+        }
+      }
+    } else if (tableName === 'attachment_link') {
+      for (const obj of objects) {
+        const linkId = obj?.attachment_link_id;
+        if (linkId == null) continue;
+        try {
+          await new Promise((resolve, reject) => {
+            db.transaction(tx => {
+              tx.executeSql(
+                'DELETE FROM attachment_link WHERE attachment_link_id = ?',
+                [linkId],
+                (_, result) => {
+                  if (result.rowsAffected > 0) {
+                    anyDeleted = true;
+                    markAttachmentLinkDeleted(linkId);
+                  }
+                  resolve();
+                },
+                (_, error) => reject(error),
+              );
+            });
+          });
+        } catch (err) {
+          // Error deleting this attachment_link — continue with the rest of the array.
+        }
+      }
+    }
+  }
+
+  if (anyDeleted) {
+    await saveFlagForSocketRender({flag: true, data});
+  }
+  return anyDeleted;
 };
 
 export const memoryBoardDeleteFunction = async (

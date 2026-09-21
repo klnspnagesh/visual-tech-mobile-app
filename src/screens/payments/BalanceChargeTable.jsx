@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../utils/Values';
+import {theme} from '../../theme';
 import useInputFocusScroll from '../../Hooks/useInputFocusScroll';
 import { payments_test_ids } from '../../utils/AutomationTestId';
+import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
 
 const BalanceChargeTable = ({
   previousAmount = '0.00',
@@ -53,7 +54,13 @@ const BalanceChargeTable = ({
                   style={styles.amountInput}
                   value={currentAmount}
                   onChangeText={onCurrentAmountChange}
-                  onFocus={handleFocus}
+                  onFocus={() => {
+                    handleFocus();
+                    if (Platform.OS === 'ios') showKeyboardDone();
+                  }}
+                  onBlur={() => {
+                    if (Platform.OS === 'ios') hideKeyboardDone();
+                  }}
                   placeholder="Input Value"
                   placeholderTextColor={Colors.gray3}
                   keyboardType="decimal-pad"
@@ -98,14 +105,14 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 4,
   },
   tableHeaderLeft: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     paddingVertical: 8,
   },
   tableHeaderRight: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     paddingVertical: 8,
     textAlign: 'right',
@@ -137,8 +144,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   chargeLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   amountInputWrap: {
@@ -151,8 +158,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   dollarSign: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginRight: 4,
   },
@@ -160,8 +167,8 @@ const styles = StyleSheet.create({
     marginRight: 20,
   },
   amountInput: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     flex: 1,
     padding: 0,
@@ -170,8 +177,8 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   },
   errorText: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.red,
     textAlign: 'right',
     paddingRight: 34,

@@ -8,15 +8,11 @@ import {
   Text,
 } from 'react-native';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
-  LettersSpacing,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
   paddingValues,
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
@@ -39,12 +35,11 @@ import CheckRingIcon from '../../assets/Images/CheckRing.svg';
 import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import {CommonActions, useNavigation} from '@react-navigation/native';
 import DynamicButton from '../DynamicButton';
-import { clearLicenseCache, removeAllLicenseKeys } from '../../screens/login/pinStore';
+import { useGlobalSessionStore } from '../../store/globalStore';
 import { clockInOut } from '../../services/StatusChangeService';
 import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 import { clearGlobalSearchState } from '../../store/GlobalSearchStore';
 import { settings_modal_test_ids } from '../../utils/AutomationTestId';
-
 
 const LogoutModal = ({
   handlePswdModal,
@@ -55,19 +50,10 @@ const LogoutModal = ({
   isclockedIn,
 }) => {
   const naviga = useNavigation();
-  const {fontSize, iconSize} = useFontSize();
-  const state = UseAppContext();
-  const {
-    handleCloseLogoutModal,
-    hasPin,
-    handleHideResetPin,
-    usePasswordLogin,
-    handleShowResetPin,
-    handleClearPassword,
-    handlePinVerification,
-  } = state;
+  const {fontSize} = useFontSize();
+  const lockPasscode = useGlobalSessionStore((state)=> state.lockPasscode)
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = 20;
   const [clockOutLoading, setClockOutLoading] = useState(false);
   const logoutFun = async (withClockOut = false) => {
     try {
@@ -83,7 +69,7 @@ const LogoutModal = ({
 //  await removeAllLicenseKeys();
 
     // clearLicenseCache();
-      handlePinVerification(false);
+      lockPasscode();
       naviga.dispatch(
         CommonActions.reset({
           index: 0,
@@ -91,32 +77,6 @@ const LogoutModal = ({
         }),
       );
 
-      handleCloseLogoutModal();
-      handleHideResetPin();
-      // if (hasPin && usePasswordLogin) {
-
-      //   // SubNavigation({
-      //   //   to: ENTERPASSCODE,
-      //   //   params: '',
-      //   //   navigation: navigation,
-      //   // });
-
-      // } else {
-      //   // db.transaction(tx => {
-      //   //   dropqueries.forEach(query => {
-      //   //     tx.executeSql(query, [], (_, _resultSet) => {});
-      //   //   });
-      //   // });
-
-      //   setTimeout(() => {
-      //     LogoutNavigation({
-      //       to: Strings.AUTHPAGE,
-      //       params: '',
-      //       navigation: navigation,
-      //     });
-      //     handleCloseLogoutModal();
-      //   }, 500);
-      // }
     } catch (error) {}
   };
 
@@ -126,7 +86,7 @@ const LogoutModal = ({
     try {
       await logoutFun(true);
       handleSettingsModal?.();
-      handleShowResetPin();
+      // handleShowResetPin();
     } finally {
       setClockOutLoading(false);
     }
@@ -140,11 +100,6 @@ const LogoutModal = ({
     }
   };
 
-  const closeModal = () => {
-    handlePswdModal();
-    handleCloseLogoutModal();
-  }
-
   const hadleLogout = async () => {
     await logoutFun(false);
     handleSettingsModal?.();
@@ -155,7 +110,7 @@ const LogoutModal = ({
     if(isclockedIn){
       hadleLogout();
     } else {
-      closeModal();
+     handlePswdModal()
     }
   }
 
@@ -190,11 +145,11 @@ const LogoutModal = ({
                     text={Strings.LOGOUT}
                   />
                   <Pressable
-                    onPress={closeModal}
+                    onPress={handlePswdModal}
                     disabled={clockOutLoading}
                     hitSlop={styles.closeHitSlop}
                     style={styles.closeButton}>
-                    <CloseIcon width={20} height={20} />
+                    <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
                   </Pressable>
                 </View>
 
@@ -264,18 +219,18 @@ const styles = StyleSheet.create({
     right: 10,
   },
   headertextLogout: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     // marginTop: 10,
     textAlign: alignProps.ITEMSCENTER,
   }),
 
   SubtitleLogout: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.gray1,
     textAlign: alignProps.ITEMSCENTER,
     marginTop: 8,

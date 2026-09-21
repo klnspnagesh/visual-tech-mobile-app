@@ -1,6 +1,5 @@
 import React from 'react';
-import {View, Text, Modal, StyleSheet, ScrollView,} from 'react-native';
-
+import {View, Text, Modal, StyleSheet, ScrollView, ActivityIndicator,} from 'react-native';
 
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
@@ -8,7 +7,8 @@ import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkFlowModalStyles } from './WorkFlowModalStyles';
-import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, JustifyContentProps, LettersSpacing, ModalPositions } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { alignProps, FlexProps, JustifyContentProps, ModalPositions } from '../../../utils/Values';
 import { WINDOWHEIGHT } from '../../../utils/constants';
 import CheckRing from '../../../assets/Images/CheckRing.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
@@ -30,6 +30,8 @@ const ShowMessageModal = ({
     secondaryButtonIcon,
     primaryButtonImageUrl,
     secondaryButtonImageUrl,
+    isLoading,
+    centerMessage,
 }) => {
   const {fontSize} = useFontSize();
 
@@ -49,11 +51,15 @@ const ShowMessageModal = ({
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={styles.modalView}>
                 <View style={styles.contentView}>
-                  <ScrollView style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
-                    <Text style={styles.message(fontSize)}>
+                            <View style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
+                    <Text style={[styles.message(fontSize), centerMessage && styles.messageCentered]}>
                       {showMessage}
                     </Text>
-                  </ScrollView>
+                  </View>
+                  {isLoading && (
+                    <ActivityIndicator size="large" color={Colors.blue7} style={styles.loadingIndicator} />
+                  )}
+                  {!isLoading && (
                   <View style={[styles.buttonRow, multipleActions && styles.buttonRowMultiple]}>
                   {multipleActions &&
                     <View style={[styles.customButtonView, styles.customButtonViewMultiple]}>
@@ -82,6 +88,7 @@ const ShowMessageModal = ({
                     />
                   </View>
                   </View>
+                  )}
                 </View>
               </View>
             </View>
@@ -123,33 +130,40 @@ const styles = StyleSheet.create({
     // elevation: 5,
   },
   buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
     // textTransform: alignProps.UPPERCASE,
   }),
   buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: theme.letterSpacing.wider,
+    fontFamily: theme.fontFamily.medium,
     marginRight: 6,
     // textTransform: alignProps.UPPERCASE,
   }),
   buttonText3: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
     // textTransform: alignProps.UPPERCASE,
   }),
     message: fontSize => ({
-        textAlign: 'center',
-        fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        textAlign: 'left',
+        fontSize: theme.fontSize.px19,
+        fontFamily: theme.fontFamily.medium,
         color: Colors.black3,
     }),
+    messageCentered: {
+        textAlign: 'center',
+    },
+    loadingIndicator: {
+        alignSelf: 'center',
+        marginBottom: 10,
+    },
   modalView: {
     backgroundColor: Colors.white,
     width: '97%',

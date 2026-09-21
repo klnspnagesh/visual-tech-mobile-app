@@ -12,14 +12,12 @@ import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
   AttachmentDimensions,
-  FlexProps,
-  FontsFamily,
-  FontsValues,
+  FlexProps,
   JustifyContentProps,
-  ModalPositions,
-  increaseFontSize,
+  ModalPositions,
 } from '../../../../utils/Values';
 import {ErrorMsgModalStyles} from '../../../workflow/WorkFlowModals/ErrorMsgModalStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
@@ -100,14 +98,14 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   taginfoTxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingHorizontal: 19,
   }),
   tagFullName: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     paddingHorizontal: 19,
     marginTop: 10,

@@ -7,14 +7,14 @@ import {
   ActivityIndicator,
   BackHandler,
 } from 'react-native';
-import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps, RegistryCategories } from '../../utils/Values';
 import CartIcon from '../../assets/Images/CartFilled.svg';
 import ListIcon from '../../assets/Images/RowView.svg';
 import GridIcon from '../../assets/Images/TableView.svg';
 import QrIcon from '../../assets/Images/QrCode.svg';
 import CollectPaymentIcon from '../../assets/Images/InvoiceFilled.svg';
 import IncurredExpensesQRModal from '../payments/PaymentModals/IncurredExpensesQRModal';
-import { useFontSize } from '../../components/FontSizeContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import AddCartItemModal from '../../Models/AddCartModal';
 import Colors from '../../utils/Colors';
@@ -34,15 +34,14 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { registry_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const Registry = ({ navigation, route }) => {
+const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
   const canAddToCart = getRolePermission('parts.cart.add');
   const canSaveCart = getRolePermission('parts.cart.save');
   const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
-  const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const [addCartModal, setAddCartModal] = useState(false);
   const [CartViewExpanded, setCartViewExpanded] = useState(true);
   const [ProposalViewExpanded, setProposalViewExpanded] = useState(true);
@@ -89,8 +88,6 @@ const Registry = ({ navigation, route }) => {
     return () => EventRegister.removeEventListener(sub);
   }, []);
 
-
-
   const funExpand = item => {
     switch (item) {
       case RegistryCategories.CART:
@@ -119,6 +116,7 @@ const Registry = ({ navigation, route }) => {
   }
 
   const toggleAddCartModal = () => {
+    if (isReadOnly) return onReadOnlyPress?.();
     if (hideSaveIcon) {
       navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: route?.params, navigation });
       setNavWarningModalVisible(true);
@@ -147,15 +145,8 @@ const prepopulateCart = (apiData) => {
     return acc;
   }, {});
   RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart});
-
-  // Reset to empty so the save payload only includes serials the user
-  // explicitly checks/unchecks in this session. Pre-existing matched serials
-  // must NOT be included — re-sending them causes the API to reject or
-  // double-count them. Display state comes from productData (item.matched),
-  // not from this store, so nothing breaks visually.
   RegistrySetPartSerialChecksApiData({});
 };
-
 
   const getPartsinCartList = async (isLoad) => {
     setLoading(isLoad);   
@@ -174,24 +165,25 @@ const prepopulateCart = (apiData) => {
   };
 
   const handleCartResponse = (response) => {
-   if(response?.length > 0) {
-        setProductData(response);
-        prepopulateCart(response)
+   const cartItems = (response || []).filter(item => {
+     const isSerialTracked = partsCostMethod.includes(String(item?.cost_method ?? ''));
+     return isSerialTracked || (item?.line_item_count || 0) > 0;
+   });
+   if(cartItems.length > 0) {
+        setProductData(cartItems);
+        prepopulateCart(cartItems)
       } else {
         setProductData([]);
-        RegistryHandleBulkDataCartCounter({type:"RESET_CART"})
+        RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:{}})
         handleBulkDataCartCounter({ type: 'RESET_CART' });
       }
   }
-
 
   useEffect(() => {
     if (isFocused) {
       getPartsinCartList(true)
     }
   }, [isFocused])
-
-
 
   const totalPartsCount = Object.values(RegistrycartCounter || {}).reduce(
     (acc, curr) => acc + (curr?.count || 0),
@@ -201,14 +193,13 @@ const prepopulateCart = (apiData) => {
   
   
 
-
-
   const closeMessageModal = () => {
     setMessageModalVisible(false);
     setShowMessage('');
   };
 
  const handleSave = async () => {
+  if (isReadOnly) return onReadOnlyPress?.();
   if(disableSave) return
   try {
     setSaveLoading(true)
@@ -309,7 +300,6 @@ const handleSerialPartdata = (lineItemId, item) => {
   }
 }
 
-
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
       <Pressable 
@@ -319,7 +309,7 @@ const handleSerialPartdata = (lineItemId, item) => {
         onPress={() => setViewMode('list')}
         style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]}
       >
-        <ListIcon width={24} height={24} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
+        <ListIcon width={theme.iconSize.base} height={theme.iconSize.base} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
       </Pressable>
       <Pressable
        testID={registry_test_ids.registry_grid}
@@ -328,7 +318,7 @@ const handleSerialPartdata = (lineItemId, item) => {
         onPress={() => setViewMode('grid')}
         style={[styles.toggleBtn, viewMode === 'grid' && styles.toggleBtnActive]}
       >
-        <GridIcon width={24} height={24} fill={viewMode === 'grid' ? '#1A1A1A' : '#757575'} />
+        <GridIcon width={theme.iconSize.base} height={theme.iconSize.base} fill={viewMode === 'grid' ? '#1A1A1A' : '#757575'} />
       </Pressable>
     </View>
   );
@@ -360,8 +350,9 @@ useEffect(() => {
 
   return (
     <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
-         <View style={styles.header}>
-          <View>
+         {totalPartsCount > 0 && (
+           <View style={styles.header}>
+            <View>
   <Text style={styles.headerTitle}>
           $ Incurred Expenses
           </Text>
@@ -378,11 +369,14 @@ useEffect(() => {
                 testID={registry_test_ids.registry_collect_payment}
                 accessible={true}
                 accessibilityLabel={registry_test_ids.registry_collect_payment}
-                onPress={() => navigation.navigate(APPLY_COLLECT_PAYMENTS, {
-                woObject: route?.params?.woObject,
-                customerName: route?.params?.customerName,
-                custNo: route?.params?.custNo,
-              })} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
+                onPress={() => {
+                  if (isReadOnly) return onReadOnlyPress?.();
+                  navigation.navigate(APPLY_COLLECT_PAYMENTS, {
+                    woObject: route?.params?.woObject,
+                    customerName: route?.params?.customerName,
+                    custNo: route?.params?.custNo,
+                  });
+                }} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
                 <CollectPaymentIcon
                   width={iconSizeValue}
                   height={iconSizeValue}
@@ -396,8 +390,9 @@ useEffect(() => {
               />
             </View> */}
           </View>
-      
+
       </View>
+         )}
     <View style={styles.header}>
    
       <Pressable
@@ -425,7 +420,7 @@ useEffect(() => {
               accessible={true}
               accessibilityLabel={registry_test_ids.registry_save}
               onPress={handleSave}>
-              {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
+              {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />}
             </Pressable>
           )}
           {canAddToCart && (
@@ -435,7 +430,7 @@ useEffect(() => {
               accessibilityLabel={registry_test_ids.registry_add_parts}
               style={styles.toggleBtn}
               onPress={toggleAddCartModal}>
-              <PartsIcon width={26} height={26} />
+              <PartsIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
             </Pressable>
           )}
         </View>
@@ -448,7 +443,9 @@ useEffect(() => {
         onRefresh={onRefresh}
         isRefresh={isRefresh}
         setDisableSave={setDisableSave}
-        viewMode={viewMode} 
+        viewMode={viewMode}
+        isReadOnly={isReadOnly}
+        onReadOnlyPress={onReadOnlyPress}
         />
 
       
@@ -513,9 +510,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerTitle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
-    fontSize: 18
+    fontSize: theme.fontSize.lg
   },
   addButton: {
     borderRadius: 20,

@@ -6,20 +6,20 @@ import {
 } from 'react-native';
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
-import { IconSizes, increaseIconSize } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import {notesTagsTypes, PDF, PDFCOMVIEW} from '../../../utils/constants';
-import db from '../../../sqlDatabase/SqliteMainDb';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
-import { getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentDetailsByFilenameForCustomer, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { isDoc, isPdf, isText } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isEmailFile, isPdf, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { filterAttachmentsByType } from '../../../components/molecules/AttachmentUtils';
+import { showGlobalToast } from '../../../utils/GlobalToast';
+import { filterAttachmentsByType, getEmailPreviewErrorMessage, normalizeId, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
 import DocFilled from '../../../assets/Images/docImg.png';
@@ -28,12 +28,19 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-
 const CustLibrary = ({ route, navigation }) => {
 
   const { iconSize } = useFontSize();
   const ContextData = WorkOrderUseContext();
   const { getFlagForSocketRender } = useWebSocket();
+  // "Latest wins" guard: getCustomerAttachments fires on every live socket event
+  // (delete, insert-fanout, ContextData.attachmentTableUpdate). Multiple overlapping
+  // calls can resolve out of order (e.g. under SQLite contention from a busy sync
+  // batch) — an older, slower call finishing after a newer one silently overwrote
+  // galleryAttachments with stale data, resurrecting an already-deleted attachment.
+  // Every call gets a ticket; only the result of the most-recently-started call is
+  // ever applied.
+  const custFetchSeqRef = React.useRef(0);
 
   const [GalleryExpanded, setGalleryExpanded] = useState(true);
   const [dExpanded, setdExpanded] = useState(true);
@@ -58,11 +65,24 @@ const CustLibrary = ({ route, navigation }) => {
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
 
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const THUMB_SIZE = theme.iconSize.px45;
   const ITEM_SIZE = THUMB_SIZE + 7;
 
   const GRID_ITEM_WIDTH = THUMB_SIZE;
   const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
+
+  // Only the genuine first load for a given customer should show the full-screen
+  // spinner. getCustomerAttachments also re-runs on every live websocket sync
+  // (ContextData.attachmentTableUpdate) — toggling `loading` there replaced the
+  // FlashList with <Loader/> on every sync, producing a visible flash each time a
+  // new attachment arrived. Library.js's live-sync effect never touches `loading`
+  // at all; mirror that here.
+  const hasLoadedOnceRef = React.useRef(false);
+  const trackedCustItemRef = React.useRef(route?.params?.custItem);
+  if (trackedCustItemRef.current !== route?.params?.custItem) {
+    trackedCustItemRef.current = route?.params?.custItem;
+    hasLoadedOnceRef.current = false;
+  }
 
   const showCustomerLibraryHandle = React.useCallback(
     async newStatus => {
@@ -101,81 +121,50 @@ const CustLibrary = ({ route, navigation }) => {
     } catch (err) { }
   }, [navigation]);
 
-  const getCustomerAttachments = React.useCallback(() => {
-    setLoading(true);
-    db.transaction(tx => {
-      // LEFT JOIN with the customer filter inside ON so al.* is NULL when no
-      // matching link exists. WHERE keeps:
-      //   1. Attachments found via attachment_link (work-order → customer)
-      //   2. Attachments uploaded directly to customer that may not have a link yet
-      tx.executeSql(
-        `SELECT
-           a.id, a.path_url, a.original_path_url,a.thumbnail_url, a.file_name, a.file_type,
-           COALESCE(al.reference_type, a.reference_type) AS reference_type,
-           COALESCE(al.reference_id,   a.reference_id)   AS reference_id,
-           a.created_date, a.work_order_id,
-           MAX(al.is_primary) AS is_primary
-         FROM attachment a
-         LEFT JOIN attachment_link al
-           ON (CAST(a.id AS INTEGER) = al.attachment_id OR CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT))
-           AND al.reference_id   = ?
-           AND al.reference_type = ?
-         WHERE (al.attachment_id IS NOT NULL
-            OR (a.reference_id = ? AND a.reference_type = ?))
-         AND a.file_type NOT LIKE 'signature%'
-         GROUP BY a.id
-         ORDER BY a.created_date ASC`,
-        [route?.params?.custItem, notesTagsTypes.customer,
-         route?.params?.custItem, notesTagsTypes.customer],
-        async (_, resultSet) => {
-          const custAttachments = [];
-
-          for (let i = 0; i < resultSet.rows.length; i++) {
-            const rowItem = resultSet.rows.item(i);
-            const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
-
-            // let sasUrl = null;
-            // if (!isLocalPath && rowItem?.path_url) {
-            //   sasUrl = await getAttachmentSasUrlByPathUrl(rowItem.path_url, rowItem.id);
-            //   if (isVideoFile && !sasUrl) continue;
-            // }
-
-            const resolvedUrl = rowItem?.original_path_url;
-
-            custAttachments.push({
-  attachment_name: rowItem?.file_name,
-  attachment_type: rowItem?.file_type,
-  file_type: rowItem?.file_type,
-  id: rowItem?.id,
-  reference_type: rowItem?.reference_type,
-  reference_id: rowItem?.reference_id,
-
-  // local cached path only
-  local_file_path: isLocalPath
-    ? rowItem?.path_url
-    : null,
-
-  // original file
-  original_file_path: resolvedUrl,
-
-  // IMPORTANT
-  thumbnail_url: rowItem?.thumbnail_url || resolvedUrl,
-
-  workorder_id: rowItem?.work_order_id,
-  created_date: rowItem?.created_date,
-});
-          }
-          setGalleryAttachments(custAttachments);
-          setLoading(false);
-        },
-        (_, _error) => {
-          setLoading(false);
-        },
+  // Attachments are matched via attachment_link (reference_id + reference_type), not the
+  // attachment's own raw fields — a single attachment can carry several links (e.g. its
+  // true home is a work order, but it also fans out to this customer).
+  // getAttachmentsByReferenceIdAndType is the same shared, link-aware query every other
+  // attachment list screen uses (Library.js, WoListAttachments.js, EquipmentCard.js,
+  // EquipmentLibrary.js, RenderWorkFlowAttachments.jsx) — read-only, doesn't touch
+  // insert/delete/socket/store.
+  const getCustomerAttachments = React.useCallback(async () => {
+    // Only show the full-screen spinner on the genuine first load for this
+    // customer — a live-sync-triggered refetch (via ContextData.attachmentTableUpdate)
+    // should update the list in place, same as Library.js's live-sync effect does.
+    const isFirstLoad = !hasLoadedOnceRef.current;
+    if (isFirstLoad) {
+      setLoading(true);
+      hasLoadedOnceRef.current = true;
+    }
+    const seq = ++custFetchSeqRef.current;
+    try {
+      const attachments = await getAttachmentsByReferenceIdAndType(
+        route?.params?.custItem,
+        notesTagsTypes.customer,
       );
-    },
-    (_, error) => {
-      setLoading(false);
-    });
+      const custAttachments = (attachments || [])
+        .filter(a => a?.file_type?.toLowerCase?.() !== 'signature')
+        .map(a => ({
+          ...a,
+          // Downstream list/key/dedup code in this screen keys off `id`/`workorder_id`,
+          // not the `attachment_id`/`work_order_id` fields the shared query returns.
+          id: a.attachment_id,
+          attachment_type: a.file_type,
+          workorder_id: a.work_order_id,
+        }));
+      // A newer call has since started — this result is stale, discard it rather
+      // than let it overwrite the newer (more correct) state.
+      if (seq !== custFetchSeqRef.current) return;
+      setGalleryAttachments(custAttachments);
+    } catch (_error) {
+      if (seq !== custFetchSeqRef.current) return;
+      setGalleryAttachments([]);
+    } finally {
+      if (isFirstLoad) {
+        setLoading(false);
+      }
+    }
   }, [
     route?.params?.custItem,
     route?.params?.wonum,
@@ -233,6 +222,12 @@ const CustLibrary = ({ route, navigation }) => {
 
   const setSocketUpdate = React.useCallback(
     async (_fetchFlag, workOrderData) => {
+      // SocketDataDeleteFunction (single-link deletes) sends a plain {tableName,
+      // objects} object here, not an array like every other socket path — normalize
+      // it so the array-shaped handling below also reacts to it.
+      if (workOrderData && !Array.isArray(workOrderData)) {
+        workOrderData = [workOrderData];
+      }
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
         if (
@@ -240,21 +235,95 @@ const CustLibrary = ({ route, navigation }) => {
           firstEntry?.tableName === 'attachment'
         ) {
           const newNotes = workOrderData[0]?.objects[0];
+          const targetId = newNotes?.id ?? newNotes?.attachment_id;
+          // normalizeId, not String(): a DB-read id can come back ".0"-suffixed on iOS.
+          const targetIdKey = normalizeId(targetId);
           const attachSocket = await getAttachmentDetailsByFilenameForCustomer(
             newNotes?.reference_type,
             newNotes?.reference_id,
           );
-          setGalleryAttachments(prev => [...prev, attachSocket[0]]);
+          // Dedup by id — getCustomerAttachments (triggered separately by
+          // ContextData.attachmentTableUpdate) can reload the same attachment from
+          // DB around the same time; without this check both survive side by side,
+          // one with full DB fields (created_date, thumbnail_url) and one without
+          // (this query doesn't select them), producing a visible duplicate.
+          setGalleryAttachments(prev => {
+            // getAttachmentDetailsByFilenameForCustomer returns every attachment for
+            // this customer, not just the one this event is about — attachSocket[0]
+            // (the oldest, per the query's ORDER BY) had no relation to targetId, so
+            // an unrelated attachment could get inserted/updated here instead of the
+            // one this INSERT event actually describes. Find the row matching this
+            // event's own id.
+            const incoming = attachSocket.find(a => normalizeId(a?.id) === targetIdKey) ?? null;
+            if (!incoming) return prev;
+            const existsIndex = prev.findIndex(item => normalizeId(item?.id) === normalizeId(incoming?.id));
+            if (existsIndex !== -1) {
+              const updated = [...prev];
+              updated[existsIndex] = incoming;
+              return updated;
+            }
+            return [...prev, incoming];
+          });
+        }
+        // An attachment added on a work order/step/equipment (another device) fans out to
+        // THIS customer via an attachment_link record — but the server delivers it bundled in
+        // the SAME array as the attachment element (e.g. [attachment, attachment_link, ...]),
+        // not as a separate socket push. So scan every entry, not just firstEntry/workOrderData[0]
+        // — the original attachment-insert branch above carries the work_order/step/equipment
+        // reference_type, never customer, so it can never match this page on its own. Without
+        // reacting here, the new photo only ever appears after a manual refresh/remount, once
+        // getCustomerAttachments re-queries the DB and finds the link that landed in the meantime.
+        const linkEntry = workOrderData.find(
+          entry => entry?.operation === 'INSERT' && entry?.tableName === 'attachment_link'
+        );
+        if (linkEntry) {
+          const links = linkEntry?.objects ?? [];
+          const targetsThisCustomer = links.some(
+            link =>
+              String(link?.reference_id) === String(route?.params?.custItem) &&
+              Number(link?.reference_type) === Number(notesTagsTypes.customer)
+          );
+          if (targetsThisCustomer) {
+            getCustomerAttachments();
+          }
+        }
+
+        // An attachment deleted on another device fires the same saveFlagForSocketRender
+        // signal INSERT does (SocketArrayDeleteFunction), but this handler only ever acted
+        // on INSERT — leaving a deleted attachment showing here until a manual remount.
+        const deletedAttachmentEntry = workOrderData.find(
+          entry => entry?.operation === 'DELETE' && entry?.tableName === 'attachment'
+        );
+        if (deletedAttachmentEntry) {
+          const deletedObjs = deletedAttachmentEntry?.objects ?? [];
+          const targetsThisCustomer = deletedObjs.some(
+            obj =>
+              String(obj?.reference_id) === String(route?.params?.custItem) &&
+              Number(obj?.reference_type) === Number(notesTagsTypes.customer)
+          );
+          if (targetsThisCustomer) {
+            getCustomerAttachments();
+          }
+        }
+
+        const deletedLinkEntry = workOrderData.find(
+          entry => entry?.operation === 'DELETE' && entry?.tableName === 'attachment_link'
+        );
+        if (deletedLinkEntry) {
+          // attachment_link delete payloads only carry attachment_link_id, not
+          // reference_id/reference_type (unlike the insert payload above), so we can't
+          // tell locally whether this link targeted this customer — refetch to stay
+          // correct rather than risk dropping a still-valid attachment via a wrong guess.
+          getCustomerAttachments();
         }
       }
     },
-    [galleryAttachments],
+    [galleryAttachments, route?.params?.custItem, getCustomerAttachments],
   );
 
   useEffect(() => {
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
-
 
   const handleImageIndex = useCallback((activeIndex) => {
     setImageindex(activeIndex);
@@ -326,19 +395,29 @@ const CustLibrary = ({ route, navigation }) => {
       showPdfFun(attachment);
       return;
     }
-    if (isText(attachment.file_type) || isDoc(attachment.file_type)) {
-      FileViewer.open(attachment.original_file_path).catch(() => { });
+    if (isEmailFile(attachment.file_type, attachment?.attachment_name ?? attachment?.file_name ?? attachment?.filename)) {
+      openEmailPreview(navigation, attachment, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
       return;
     }
-    const mediaOnly = galleryAttachments.filter(att => {
-      const t = att?.file_type?.toLowerCase() || '';
-      return (
-        t.includes("image/") ||
-        t.includes("video/") ||
-        t.includes("audio/") ||
-        t.includes("signature")
-      );
-    });
+    if (isViewableDocument(attachment.file_type)) {
+      FileViewer.open(attachment.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+      return;
+    }
+    const isMediaType = t => (
+      t.includes("image/") ||
+      t.includes("video/") ||
+      t.includes("audio/") ||
+      t.includes("signature")
+    );
+    if (!isMediaType(attachment?.file_type?.toLowerCase() || '')) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the media gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
+    const mediaOnly = galleryAttachments.filter(att =>
+      isMediaType(att?.file_type?.toLowerCase() || '')
+    );
     const mediaIndex = mediaOnly.findIndex(
       x => x.attachment_name === attachment.attachment_name
     );
@@ -363,7 +442,6 @@ const CustLibrary = ({ route, navigation }) => {
   const documentAttachments = useMemo(() => {
     return filterAttachmentsByType(galleryAttachments, "document");
   }, [galleryAttachments]);
-
 
   const listData = useMemo(() => {
     const buildSection = (type, title, items, expanded, sectionViewMode) => {
@@ -468,7 +546,7 @@ const CustLibrary = ({ route, navigation }) => {
         <Image
           source={DocFilled}
           resizeMode="contain"
-          style={LibraryStyles.forwardIconDocs(iconSize)}
+          style={[LibraryStyles.forwardIcon(iconSize), { marginLeft: 0 }]}
         />
       )}
       gridItemWidth={GRID_ITEM_WIDTH}

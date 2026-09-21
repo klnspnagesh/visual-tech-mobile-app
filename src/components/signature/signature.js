@@ -3,13 +3,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
     ModalPositions,
-    IconSizes,
     JustifyContentProps,
     alignProps,
-    increaseIconSize,
-    FontsFamily,
+  scaleIconBox,
     FlexProps,
 } from '../../utils/Values';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
@@ -21,6 +20,7 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { scale } from '../../utils/Responsive';
+import { reusable_component_test_ids } from '../../utils/AutomationTestId';
  
 const signatureWebStyle = `
   .m-signature-pad {
@@ -217,7 +217,7 @@ const SignatureScreen = ({
     const viewportHeight = Math.min(winW, winH);
  
  
-    const btnSizeValue = increaseIconSize(22, iconSize);
+    const btnSizeValue = 22;
  
     const handleSignature = async (signature) => {
         if (!signature || signature === 'data:,') {
@@ -264,7 +264,13 @@ const SignatureScreen = ({
                         : ''
                         }
                         </Text>
-                        <Pressable onPress={onClose} disabled={isLoading}>
+                        <Pressable
+                            onPress={onClose}
+                            disabled={isLoading}
+                            testID={reusable_component_test_ids.signature_close_button}
+                            accessible={true}
+                            accessibilityLabel={reusable_component_test_ids.signature_close_button}
+                        >
                             <CustomIcon
                                 imageUrl={CloseImg}
                                 imageStyle={styles.closeImgStyle(iconSize)}
@@ -273,12 +279,12 @@ const SignatureScreen = ({
                     </View>
  
                     <View>
-                        <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:FontsFamily.SOFIAPROREGULAR}}>{signatureData?.name}</Text></Text>
+                        <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.name}</Text></Text>
                     </View>
                
                     <View>
                         {signatureData?.step_instructions.length > 0 &&
-                            <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:FontsFamily.SOFIAPROREGULAR}}>{signatureData?.step_instructions}</Text></Text>}
+                            <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.step_instructions}</Text></Text>}
                     </View>
                     <View style={styles.container}>
                         <View style={styles.preview}>
@@ -301,6 +307,9 @@ const SignatureScreen = ({
                                 marginBottom: 5,
                             }}
                             //  pointerEvents={isLoading ? 'none' : 'auto'}
+                            testID={reusable_component_test_ids.signature_pad_container}
+                            accessible={true}
+                            accessibilityLabel={reusable_component_test_ids.signature_pad_container}
                         >
                             <View style={{ flex: 1 }} pointerEvents={isLoading ? 'none' : 'auto'}>
                                 {canvasReady && (
@@ -316,11 +325,14 @@ const SignatureScreen = ({
                                         webStyle={signatureWebStyle}
                                         penColor="black"
                                         dataURL={existingSignatureUri || ''}
+                                        testID={reusable_component_test_ids.signature_canvas}
+                                        accessible={true}
+                                        accessibilityLabel={reusable_component_test_ids.signature_canvas}
                                     />
                                 )}
                             </View>
- 
-                            <View style={styles.dashedBorder} pointerEvents="none" />
+
+                            <View style={styles.dashedBorder} pointerEvents="none" testID={reusable_component_test_ids.signature_pad_dashed_border} />
  
                            
                        
@@ -365,8 +377,8 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
     },
     closeImgStyle: iconSize => ({
-        height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-        width: increaseIconSize(IconSizes.MEDIUM, iconSize),
+        height: scaleIconBox(theme.iconSize.px22),
+        width: scaleIconBox(theme.iconSize.px22),
         marginLeft: 5,
     }),
     modalContainer: {
@@ -413,13 +425,13 @@ const styles = StyleSheet.create({
         // padding: 10,
     },
     headerText: {
-        fontSize: 18,
+        fontSize: theme.fontSize.lg,
         fontWeight: 'bold',
         color: '#080808',
     },
     stepName: {
-        // fontSize: 12,
-        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        // fontSize: theme.fontSize.xs,
+        fontFamily: theme.fontFamily.medium,
         // fontWeight:"bold"
     },
     footer: isLandscape => ({

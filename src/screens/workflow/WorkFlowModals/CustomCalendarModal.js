@@ -17,6 +17,7 @@ import {
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import {theme} from '../../../theme';
 
 
 const ITEM_HEIGHT = 40;
@@ -305,7 +306,7 @@ const styles = StyleSheet.create({
     maxHeight: '80%',
   }),
   modalTitle: {
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     fontWeight: '600',
     textAlign: 'center',
     marginBottom: 10,
@@ -332,13 +333,13 @@ const styles = StyleSheet.create({
   height: ITEM_HEIGHT,
   textAlign: 'center',
   textAlignVertical: 'center',
-  fontSize: 16,
+  fontSize: theme.fontSize.base,
   color: '#000',
 },
   scrollItemSelected: {
     color: Colors.blue7,
     fontWeight: 'bold',
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
   },
   buttonRow: {
     flexDirection: 'row',

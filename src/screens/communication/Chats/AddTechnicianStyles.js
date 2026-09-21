@@ -1,11 +1,9 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
 } from '../../../utils/Values';
 
 export const AddTechnicianStyles = StyleSheet.create({
@@ -13,9 +11,9 @@ export const AddTechnicianStyles = StyleSheet.create({
   customTextStyle: fontSize => ({
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     letterSpacing: 1.2,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
   }),
   customTextView: {
     height: 25,

@@ -8,16 +8,12 @@ import {
   StyleSheet,
 } from 'react-native';
 import {Varaitions} from '../../utils/constants';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  LettersSpacing,
   JustifyContentProps,
   alignProps,
   FlexProps,
-  increaseFontSize,
-  FontsValues,
-  increaseIconSize,
-  IconSizes,
+  scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import CustomText from '../atoms/CustomText';
@@ -90,10 +86,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -119,13 +115,13 @@ const styles = StyleSheet.create({
   },
   profileInfo: fontSize => ({
     marginTop: 5,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: '#585A5B',
   }),
   closeImgStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: scaleIconBox(theme.iconSize.sm),
+    width: scaleIconBox(theme.iconSize.sm),
     marginLeft: 5,
   }),
 });

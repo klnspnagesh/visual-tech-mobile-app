@@ -1,22 +1,29 @@
-import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import { View, Pressable, Text, Image } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Pressable, Text } from 'react-native';
 import styles from './WoCardStyles';
-import { saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
 import Workorderstyles from '../WorkorderStyles';
-import { EQUIPMENT, MEDIA, TOP_TABS_NAVIGATION, WORK_FLOW } from '../../../../utils/constants';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
+import { EQUIPMENT, MEDIA, WORK_FLOW } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
-import Vektor from '../../../../assets/Images/Eqptimg.png';
 import WrenchIcon from '../../../../assets/Images/WrenchOutline.svg';
 import MediaIcon from '../../../../assets/Images/bookOutline.svg';
+import EqptOutlineIcon from '../../../../assets/Images/EqptOutline.svg';
 import CustomText from '../../../../components/atoms/CustomText';
 import WoListAttachments from '../WoListAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';
-import { increaseIconSize } from '../../../../utils/Values';
 import { shallow, useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import { theme } from '../../../../theme';
 
+/**
+ * One size for all three icons, so the row reads as a set. These are .svg
+ * components, so the <Svg> wrapper scales them with the user's icon setting -
+ * do NOT wrap this in scaleIconBox(), which would apply that scale a second
+ * time. See src/theme/README.md.
+ */
+const STAT_ICON_SIZE = theme.iconSize.sm;
+
+const STAT_HIT_SLOP = { top: 6, bottom: 10, left: 0, right: 0 };
 
 const WoCardStatsRow = ({
   woId,
@@ -28,8 +35,7 @@ const WoCardStatsRow = ({
   
   const [attachments, setAttachments] = useState([]);
   const [attachCount, setAttachCount] = useState(0);
-  const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const { fontSize } = useFontSize();
   const HandleAttachCount = count => {
     setAttachCount(count);
   };
@@ -84,82 +90,60 @@ useEffect(() => {
   }
 }, [woStatFlags]);
 
+  // One definition for all three, so they cannot drift apart again.
+  const stats = [
+    {
+      key: 'workflow',
+      testID: work_order_test_ids.work_order_card_workflows,
+      Icon: WrenchIcon,
+      label: Strings.WORKFLOW,
+      count: workflowCount,
+      route: WORK_FLOW,
+    },
+    {
+      key: 'equipment',
+      testID: work_order_test_ids.work_order_card_equipment,
+      Icon: EqptOutlineIcon,
+      label: Strings.EQUIPMENTS,
+      count: equipmentCount,
+      route: EQUIPMENT,
+    },
+    {
+      key: 'media',
+      testID: work_order_test_ids.work_order_card_media,
+      Icon: MediaIcon,
+      label: Strings.MEDIA,
+      count: attachCount,
+      route: MEDIA,
+    },
+  ];
+
   return (
     <View style={styles.statsRow}>
-      <View style={Workorderstyles.woEquipLibMainView}>
-        <Pressable
-        testID={work_order_test_ids.work_order_card_workflows}
-        accessible={true}
-        accessibilityLabel={work_order_test_ids.work_order_card_workflows}
-         style={styles.touchWrapper}
-          hitSlop={{ top: 0, bottom: 10, left: 10, right: 0 }}
-          onPress={async () => {
-            await navigateTo(WORK_FLOW)();
-          }}>
-          <View style={Workorderstyles.woEqipLibInsideView}>
-            <View style={Workorderstyles.wrenchIconstyle(iconSize)}>
-              <WrenchIcon
-                width={iconSizeValue}
-                height={iconSizeValue}
-              />
+      <View style={styles.statsGroup}>
+        {stats.map(({ key, testID, Icon, label, count, route }) => (
+          <Pressable
+            key={key}
+            testID={testID}
+            accessible={true}
+            accessibilityLabel={testID}
+            accessibilityRole="button"
+            style={styles.statItem}
+            hitSlop={STAT_HIT_SLOP}
+            onPress={async () => {
+              await navigateTo(route)();
+            }}>
+            <Icon width={STAT_ICON_SIZE} height={STAT_ICON_SIZE} />
+            <View style={styles.statTextContainer}>
+            <Text style={styles.statText} numberOfLines={1}>
+              {`${label}`}
+            </Text>
+            <Text style={styles.startCount} numberOfLines={1}>
+              {`(${count})`}
+            </Text>
             </View>
-
-            <CustomText
-              txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-              text={`${Strings.WORKFLOW}${workflowCount > 1 || workflowCount < 1
-                  ? ''
-                  : ''
-                }  (${workflowCount})`}
-            />
-          </View>
-        </Pressable>
-        <Pressable
-        testID={work_order_test_ids.work_order_card_equipment}
-        accessible={true}
-        accessibilityLabel={work_order_test_ids.work_order_card_equipment}
-           style={styles.touchWrapper}
-          hitSlop={{ top: 0, bottom: 10, left: 0, right: 0 }}
-          onPress={async () => {
-            await navigateTo(EQUIPMENT)();
-          }}>
-          <View style={Workorderstyles.woEqipLibInsideView}>
-            <Image
-              source={Vektor}
-              style={Workorderstyles.eqptIconStyle(iconSize)}
-            />
-
-            <View>
-              <CustomText
-                txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                text={`Equipment (${equipmentCount})`}
-              />
-            </View>
-          </View>
-        </Pressable>
-
-        <Pressable
-        testID={work_order_test_ids.work_order_card_media}
-        accessible={true}
-        accessibilityLabel={work_order_test_ids.work_order_card_media}
-           style={styles.touchWrapper}
-          hitSlop={{ top: 0, bottom: 10, left: 0, right: 0 }}
-          onPress={async () => {
-            await navigateTo(MEDIA)();
-          }}>
-          <View style={Workorderstyles.woEqipLibInsideView}>
-            <View style={Workorderstyles.libraryIcon(iconSize)}>
-              <MediaIcon
-                width={iconSizeValue}
-                height={iconSizeValue}
-              />
-            </View>
-
-            <CustomText
-              txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-              text={`${Strings.MEDIA} (${attachCount})`}
-            />
-          </View>
-        </Pressable>
+          </Pressable>
+        ))}
       </View>
       {description ? (
         <View style={Workorderstyles.descriptionView}>

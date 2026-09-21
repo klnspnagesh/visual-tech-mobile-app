@@ -7,20 +7,22 @@ import {
 } from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../theme';
 import {
   IconNames,
-  IconSizes,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { SubNavigation } from '../../navigation/SubNavigation';
-import { PDFCOMVIEW } from '../../utils/constants';
-import { getFileCategory, isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
+import { getFileCategory, isAudio, isEmailFile, isImage, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import Strings from '../../utils/Strings';
+import { showGlobalToast } from '../../utils/GlobalToast';
+import { getEmailPreviewErrorMessage, openEmailPreview, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { gateStepAction } from './components/utils/CompletionUtils/wfCompleteEvaluation';
@@ -52,7 +54,6 @@ const WorkFlowAttachments = ({
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
   const [containerWidth, setContainerWidth] = useState(0);
-
 
   /* ===============================
      LOAD ATTACHMENTS (FILTER SIGNATURES)
@@ -86,8 +87,8 @@ const WorkFlowAttachments = ({
   /* =====================================================
      ✅ DYNAMIC WIDTH LOGIC — measured from actual container
      ===================================================== */
-  const ICON_SIZE = increaseIconSize(IconSizes.SIZE44, iconSize);
-  const ITEM_MARGIN = 4;
+  const ICON_SIZE = theme.iconSize.px44;
+  const ITEM_MARGIN = 8;
   const baseItemWidth = ICON_SIZE + ITEM_MARGIN;
 
   let imagesPerRow = containerWidth > 0
@@ -139,15 +140,24 @@ const WorkFlowAttachments = ({
 
   const NavigateToImage = (it, index) => {
     if (!canViewWorkflowAttachments) return;
-    if (it?.file_type?.startsWith('application/')) {
+    // Must come before the application/ check — .msg's mime type matches that too.
+    if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    }
+    else if (it?.file_type?.startsWith('application/')) {
       closeModal();
       showPdfFun(it);
       return;
     }
-    else if (isText(it?.file_type) || isDoc(it?.file_type)) {
+        else if (isViewableDocument(it?.file_type)) {
           FileViewer.open(it?.path_url || it?.file_path)
             .then(() => { })
-            .catch(error => { });
+            .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+        }
+        else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
+          // Unrecognized file_type (e.g. an extension Android has no mime mapping
+          // for, like .bat) — don't route it into the image/video gallery, it isn't one.
+          showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
         }
         else{
            SetWoImage(it);
@@ -239,8 +249,6 @@ const WorkFlowAttachments = ({
     }
   };
 
-
-
   const getImageSource = thumbnail => {
     if (thumbnail?.includes('application/pdf'))
       return require('../../assets/Images/pdfimg.jpg');
@@ -260,13 +268,9 @@ const WorkFlowAttachments = ({
       : { uri: thumbnail };
   };
 
-
   const handleImageExpand = () => {
   setImageViewExpanded(true);
 };
-
-
-
 
   /* ===============================
      RENDER
@@ -291,6 +295,7 @@ const WorkFlowAttachments = ({
       accessibilityLabel={workflows_test_ids.workflow_attachment_item(it?.attachment_id ?? it?.attachment_name ?? index)}
       onPress={() => NavigateToImage(it, index)}
       onLongPress={() => HandleAttachmentDeleteModal(it)}
+      style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
     >
       <Image
         source={imageSource}
@@ -345,6 +350,7 @@ const WorkFlowAttachments = ({
         NavigateToImage(it, firstRowCount + start + index)
       }
       onLongPress={() => HandleAttachmentDeleteModal(it)}
+      style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
     >
       <Image
         source={imageSource}
@@ -364,7 +370,7 @@ const WorkFlowAttachments = ({
                   onPress={() => setImageViewExpanded(false)}>
                   <Icon
                     name={IconNames.CHEVRONUPOUTLINE}
-                    size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                    size={theme.iconSize.px22}
                     color={Colors.black2}
                     style={Workorderstyles.imgLstIcon}
                   />
@@ -408,7 +414,6 @@ const WorkFlowAttachments = ({
         />
       )}
 
-
     </View>
   );
 };
@@ -423,7 +428,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'nowrap',
     alignItems: 'center',
-    marginBottom: 3,
+    columnGap: 8,
+    marginBottom: 8,
   },
 
   /* EXPANDED ROWS — WRAP */
@@ -431,15 +437,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    marginBottom: 3,
+    columnGap: 8,
+    marginBottom: 8,
   },
 
   imgStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE44, iconSize),
-    width: increaseIconSize(IconSizes.SIZE44, iconSize),
-    margin: 2,
+    height: scaleIconBox(theme.iconSize.px44),
+    width: scaleIconBox(theme.iconSize.px44),
     borderRadius: 3,
   }),
+  // White/near-white images are invisible against the white background
+  // without a shadow.
+  imageShadow: {
+    backgroundColor: '#fff',
+    borderRadius: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
 });
 
 export default React.memo(WorkFlowAttachments);

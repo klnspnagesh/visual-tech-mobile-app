@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -8,15 +8,12 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
+import {theme} from '../../../theme';
 import {
-  increaseFontSize,
-  FontsFamily,
-  FontsValues,
   FlexProps,
   alignProps,
   JustifyContentProps,
   SearchDimensions,
-  increaseIconSize,
 } from '../../../utils/Values';
 import {
   customerCommonDataDownload,
@@ -57,7 +54,7 @@ import { scale } from '../../../utils/Responsive';
 import SaveSVGIcon from '../../../assets/Images/AddIcon.svg';
 
 const AllCustomers = ({ route, navigation }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [loading, setLoading] = useState(false);
   const [customerList, setCustomerList] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -76,7 +73,7 @@ const [onCustomerPress, setOnCustomerPress] = useState(false);
 const [hasSearched, setHasSearched] = useState(false);
   const orientation = HandleModeChange();
   const [defaultCustomer, setDefaultCustomer] = useState(null);
-    const closeIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
+    const closeIconSize = 22;
 
   const searchDebounceRef = React.useRef(null);
 const DEBOUNCE_DELAY = 1200; // ms
@@ -122,7 +119,6 @@ useEffect(() => {
 
   const customerExistorNot = async item => {
     if (!item || !item.customer_id) {
-      console.warn('Invalid customer or customer_id');
       return;
     }
     return new Promise(resolve => {
@@ -148,7 +144,6 @@ useEffect(() => {
       });
     });
   };
-
 
 const handleSearchChange = text => {
   setSearchTerm(text);
@@ -207,7 +202,6 @@ const getCustomerOnSearch = async (value, isManual = false) => {
   }
 };
 
-
 const loadMoreCustomers = async () => {
 
   if (loadingMore || !hasMore || filteredCustomerList.length >= totalCount || !isConnected) return;
@@ -239,8 +233,6 @@ const loadMoreCustomers = async () => {
     setLoadingMore(false);
   }
 };
-
-
 
   const goBackFun = () => {
     navigation.goBack();
@@ -357,7 +349,7 @@ const loadMoreCustomers = async () => {
     [route.params, navigation],
   );
 
-  const avatariconSizeValue = increaseIconSize(30, iconSize);
+  const avatariconSizeValue = 30;
 
   const getNameInitials = (name) => {
   if (!name) return '';
@@ -370,7 +362,6 @@ const loadMoreCustomers = async () => {
     return nameArray[0].substring(0, 2);
   }
 };
-
 
   const renderCustomer = ({ item }) => (
     <View style={styles.main}>
@@ -478,7 +469,6 @@ const loadMoreCustomers = async () => {
         return 'Search customer';
     }
   };
-
 
   const handleSearchSubmit = () => {
   if (searchTerm?.length < 3) {
@@ -642,9 +632,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   addcustText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   }),
   mainView:{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' },
@@ -655,9 +645,9 @@ const styles = StyleSheet.create({
     justifyContent:'center'
   },
   nameText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     paddingHorizontal: 10,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
     width: (WINDOWWIDTH * 80) / 100,
   }),
@@ -672,7 +662,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   noResultsText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     color: Colors.black,
     marginTop: 10,
   }),
@@ -724,8 +714,8 @@ searchInputWrapper: {
     justifyContent: 'space-between',
   },
 searchInputStyle: {
-  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  fontSize: 15,
+  fontFamily: theme.fontFamily.medium,
+  fontSize: theme.fontSize.md,
   height: 42,
 },
   mainView2:{ flexDirection: 'row', alignItems: 'center' },
@@ -775,8 +765,8 @@ ribbonBody: {
 },
 ribbonText: {
   color: Colors.white,
-  fontSize: FontsValues.FONTSIZE13,
-  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  fontSize: theme.fontSize.px13,
+  fontFamily: theme.fontFamily.medium,
   letterSpacing: 1,
   paddingRight: 4,
 },

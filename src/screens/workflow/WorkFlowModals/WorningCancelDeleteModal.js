@@ -1,4 +1,5 @@
 import React from 'react';
+import {theme} from '../../../theme';
 import {
   View,
   Text,
@@ -9,7 +10,6 @@ import {
 
 import {
   ModalPositions,
-  increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
@@ -29,8 +29,8 @@ const WorningCancelDeleteModal = ({
   navigation,
   takeAction,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const {fontSize} = useFontSize();
+  const iconSizeValue = 22;
   return (
     <View>
       <Modal
@@ -62,7 +62,7 @@ const WorningCancelDeleteModal = ({
                       accessible={true}
                       accessibilityLabel={workflow_modal_test_ids.workflow_cancel_delete_close}
                       onPress={onClose}>
-                      <CloseIcon width={24} height={24} />
+                      <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
                     </Pressable>
                   </View>
                 </View>

@@ -1,16 +1,12 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../utils/Colors';
-import {
-  FontsFamily,
-  FontStyle,
+import {theme} from '../../theme';
+import {
   SearchDimensions,
-  paddingValues,
-  FontsValues,
-  LettersSpacing,
+  paddingValues,
   alignProps,
   FlexProps,
-  WINDOWWIDTH,
-  increaseFontSize,
+  WINDOWWIDTH,
 } from '../../utils/Values';
 
 const NotesStyles = StyleSheet.create({
@@ -35,9 +31,9 @@ const NotesStyles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   descTxt2: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
+    letterSpacing: theme.letterSpacing.tight,
     color: Colors.black3,
     paddingHorizontal: 10,
   }),
@@ -137,7 +133,7 @@ const NotesStyles = StyleSheet.create({
   txtInputStyle: {
     paddingLeft: paddingValues.PADDING_10,
     height: 44,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     width: '100%',
   },
   collapseHeaderbgColor: {backgroundColor: Colors.bgColor},
@@ -259,32 +255,32 @@ const NotesStyles = StyleSheet.create({
   saveMargin: {marginLeft: 15, marginTop: 7},
   saveMargin2: {marginTop: 12},
   statusInprgs: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
+    fontFamily: theme.fontFamily.bold,
+    fontStyle: theme.fontStyle.normal,
     color: Colors.inprgsStatustxt,
     marginTop: 5,
     marginStart: 10,
   },
   lineInprgs: {height: 5, backgroundColor: Colors.inprgsStatustxt},
   statusTodo: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
+    fontFamily: theme.fontFamily.bold,
+    fontStyle: theme.fontStyle.normal,
     color: Colors.todostatustxt,
     marginTop: 5,
     marginStart: 10,
   },
   lineTodo: {height: 5, backgroundColor: Colors.todostatustxt},
   statusHold: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
+    fontFamily: theme.fontFamily.bold,
+    fontStyle: theme.fontStyle.normal,
     color: Colors.white,
     marginTop: 5,
     marginStart: 10,
   },
   lineHold: {height: 5, backgroundColor: Colors.white},
   statusComplited: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
+    fontFamily: theme.fontFamily.bold,
+    fontStyle: theme.fontStyle.normal,
     color: Colors.cmptdStatustxt,
     marginTop: 5,
     marginStart: 10,
@@ -303,7 +299,7 @@ const NotesStyles = StyleSheet.create({
   jobStatusStyle: fontSize => ({
     alignSelf: alignProps.FLEXEND,
     marginRight: 1,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.blue7,
   }),
 
@@ -334,8 +330,8 @@ const NotesStyles = StyleSheet.create({
 
   searchTop2: {marginTop: 15},
   headerText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
     color: Colors.black,
   }),
   viewNoteBouttom: {

@@ -644,9 +644,9 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
 export const updateStepComplete = async (work_order_step_id, flag) => {
   const uuidNo = await generateUuiduuidv4();
   // const isConnected = await InternetConnectionCheck();
-  
+
   workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
-  
+
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -763,7 +763,7 @@ export const updateStepCompleteOffline = async data => {
       tx => {
         if (data?.work_order_workflow_step_id) {
           tx.executeSql(
-            `UPDATE work_order_workflow_step 
+            `UPDATE work_order_workflow_step
              SET content_note = ?, step_complete = ?, choice_result = ? 
              WHERE work_order_workflow_step_id = ?`,
             [
@@ -1634,8 +1634,7 @@ export const deleteNotesBasedOnStepIds = async (stepIds, reference_type, workOrd
   });
 };
  
-// Delete step records by their instance IDs — mirrors deleteWorkOrderStepsBasedOnWorkOrderWorkflowId.
-export const deleteWorkOrderStepsByIds = async (stepIds) => {
+export const resetWorkOrderStepsByIds = async (stepIds) => {
   if (!stepIds || stepIds.length === 0) { return; }
   const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);
   if (cleanIds.length === 0) { return; }
@@ -1643,7 +1642,9 @@ export const deleteWorkOrderStepsByIds = async (stepIds) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `DELETE FROM work_order_workflow_step WHERE work_order_workflow_step_id IN (${ph})`,
+        `UPDATE work_order_workflow_step
+         SET choice_result = NULL, content_note = NULL, step_complete = 0, attachment_id_list = NULL
+         WHERE work_order_workflow_step_id IN (${ph})`,
         cleanIds,
         (_, resultSet) => resolve(resultSet.rowsAffected),
         (_, e) => reject(e),

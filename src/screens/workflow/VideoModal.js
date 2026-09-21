@@ -6,11 +6,9 @@ import {
   useCameraPermission,
 } from 'react-native-vision-camera';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {useFontSize} from '../../components/FontSizeContext';
+import {theme} from '../../theme';
 import {
-  IconSizes,
   ModalPositions,
-  increaseIconSize,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
@@ -27,7 +25,6 @@ const VideoModal = ({
   isSaving
 }) => {
   const cameraRef = useRef(null);
-  const {iconSize} = useFontSize();
   const [recordSeconds, setRecordSeconds] = useState(0);
 
   useEffect(() => {
@@ -115,7 +112,7 @@ const VideoModal = ({
             onPress={() => {
               handleVideoModal();
             }}>
-            <Icon name="close" size={28} color={Colors.white} />
+            <Icon name="close" size={theme.iconSize.lg} color={Colors.white} />
           </Pressable>
           {/* Record Button */}
           <Pressable
@@ -141,7 +138,7 @@ const VideoModal = ({
             style={[styles.switchButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]} onPress={switchCameraFun}>
             <Icon
               name="camera-reverse"
-              size={increaseIconSize(IconSizes.SIZE30, iconSize)}
+              size={theme.iconSize.xl}
               color={Colors.white}
             />
           </Pressable>
@@ -207,7 +204,7 @@ const styles = StyleSheet.create({
   recText: {
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     letterSpacing: 1,
   },
   switchButton: {
@@ -240,7 +237,7 @@ const styles = StyleSheet.create({
   timerText: {
     color: '#fff',
     fontWeight: 'bold',
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     letterSpacing: 1,
   },
    loaderContainer: {

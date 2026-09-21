@@ -9,8 +9,7 @@ import {
 import IonIcon from 'react-native-vector-icons/Ionicons';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CancelButton from '../../../assets/Images/CloseMain.svg';
-import { useFontSize } from '../../../components/FontSizeContext';
-import { FontsFamily, FontsValues, increaseIconSize } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import { update_modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import DynamicButton from '../../../components/DynamicButton';
 
@@ -31,8 +30,7 @@ const LunchUpdateModal = ({
   actions = [],
   isPrevAssignment
 }) => {
-  const { iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const [loadingKey, setLoadingKey] = useState(null);
 
   const handleAction = async (actionKey) => {
@@ -119,10 +117,7 @@ please complete the assignment that is already in progress.`}
   );
 };
 
-
 export default React.memo(LunchUpdateModal);
-
-
 
 const styles = StyleSheet.create({
   overlay: {
@@ -149,9 +144,11 @@ const styles = StyleSheet.create({
     borderColor: '#ddd',
   },
   headerTitle: {
-    fontSize: FontsValues.SMALLMEDIUM,
-    FontsFamily:FontsFamily.SOFIAPROMEDIUM,
-    fontWeight:'600'
+    fontSize: theme.fontSize.px17,
+    // Was `FontsFamily:` here - not a real style prop, so the face never
+    // actually applied. Corrected to fontFamily, which is plainly the intent.
+    fontFamily: theme.fontFamily.medium,
+    fontWeight: '600',
   },
 
   /* Body */
@@ -159,8 +156,8 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   description: {
-    fontSize: FontsValues.SMALLSEMI,
-    fontFamily:FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.md,
+    fontFamily:theme.fontFamily.regular,
     lineHeight: 20,
   },
 
@@ -181,7 +178,7 @@ const styles = StyleSheet.create({
     height: 44,
   },
   footerText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontWeight: '600',
     color: '#fff',
   },

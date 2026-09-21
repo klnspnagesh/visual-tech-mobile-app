@@ -37,7 +37,18 @@ import Loader from "../../../../utils/Loader";
 import VideoLoader from "./VideoLoader";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
 import { normalizeMediaUri } from "../../../../utils/MediaUri";
+import useIsConnected from "../../../../components/atoms/useIsConnected";
+import useAttachmentDownloadStore, {
+  selectDownloadProgress,
+} from "../../../../store/AttachmentDownloadStore";
+import {theme} from '../../../../theme';
  
+// A still-image path can never play. WoListAttachments maps `file_path` to
+// thumbnail_url, so without this filter the post-failure fallback picked the
+// .jpeg thumbnail and AVFoundation reported -11828 "media format is not
+// supported" instead of trying the real video URL further down the list.
+const IMAGE_PATH_RE = /\.(jpe?g|png|gif|webp|heic|heif|bmp)(\?|#|$)/i;
+
 const formatTime = (t) => {
   if (isNaN(t) || t < 0) return "0:00";
   const m = Math.floor(t / 60);
@@ -222,7 +233,7 @@ const source = useMemo(() => {
     activeObject?.file_path?.trim(),
     activeObject?.original_path_url?.trim(),
     activeObject?.path_url?.trim(),
-  ].filter(Boolean);
+  ].filter(Boolean).filter(p => !IMAGE_PATH_RE.test(p));
 
   const localPath = candidates.find(p =>
     p.startsWith("file://") ||
@@ -248,6 +259,15 @@ useEffect(() => {
   }
 }, [source]);
  
+  // A remote source with no connectivity can never produce a frame, so detect it
+  // up front rather than letting the player fail silently.
+  const isConnected = useIsConnected();
+  const downloadProgress = useAttachmentDownloadStore(
+    selectDownloadProgress(activeObject?.id ?? activeObject?.attachment_id),
+  );
+  const sourceIsRemote = !!source?.uri && source.uri.startsWith('http');
+  const notAvailableOffline = sourceIsRemote && isConnected === false;
+
   const retryVideo = useCallback(() => {
     setHasError(false);
     setIsLoading(true);
@@ -558,13 +578,34 @@ useEffect(() => {
         ]}
         onTouchStart={resetControlsTimeout}
       >
-        {(isLoading || hasError) && (
+        {(isLoading || hasError || notAvailableOffline) && (
           <View style={styles.overlay}>
-            {hasError ? (
+            {notAvailableOffline ? (
+              // Offline with only a remote url to play from. Left alone, ExoPlayer
+              // just initialises against an unreachable URL and paints an empty
+              // surface — a blank screen that looks identical to a broken video.
+              // Say what is actually happening instead.
+              <View style={styles.errorContent}>
+                <Icon name="cloud-offline" size={theme.iconSize.giant} color="#ff9500" />
+                <Text style={[styles.errorText, styles.offlineTitleText]}>
+                  {downloadProgress
+                    ? Number.isFinite(Number(downloadProgress.percent))
+                      ? `Not available offline yet — downloading ${Math.round(
+                          Number(downloadProgress.percent),
+                        )}%`
+                      : 'Not available offline yet — downloading'
+                    : 'Not available offline yet'}
+                </Text>
+                <Text style={styles.offlineHintText}>
+                  This video has not finished downloading to this device.
+                  Reconnect to play it now, or wait for the download to finish.
+                </Text>
+              </View>
+            ) : hasError ? (
               <View style={styles.errorContent}>
                 <Icon
                   name="alert-circle"
-                  size={60}
+                  size={theme.iconSize.giant}
                   color="#ff3b30"
                 />
                 <Text style={styles.errorText}>
@@ -641,11 +682,11 @@ useEffect(() => {
             >
               {hasEnded ? (
                 <View style={styles.replayContainer}>
-                  <Icon name="refresh-circle" size={60} color="#fff" />
+                  <Icon name="refresh-circle" size={theme.iconSize.giant} color="#fff" />
                   <Text style={styles.replayText}>Replay</Text>
                 </View>
               ) : paused ? (
-                <Icon name="play" size={50} color="#fff" />
+                <Icon name="play" size={theme.iconSize.px50} color="#fff" />
               ) : null}
             </Pressable>
  
@@ -668,7 +709,7 @@ useEffect(() => {
               >
                 <Icon
                   name={paused ? "play" : "pause"}
-                  size={24}
+                  size={theme.iconSize.base}
                   color="#fff"
                 />
               </Pressable>
@@ -703,7 +744,7 @@ useEffect(() => {
                         ? "volume-low"
                         : "volume-high"
                   }
-                  size={22}
+                  size={theme.iconSize.px22}
                   color="#fff"
                 />
               </Pressable>
@@ -751,7 +792,7 @@ useEffect(() => {
                       ? "contract"
                       : "expand"
                   }
-                  size={26}
+                  size={theme.iconSize.px26}
                   color="#fff"
                 />
               </Pressable>
@@ -787,7 +828,7 @@ useEffect(() => {
             >
               <Icon
                 name="close"
-                size={32}
+                size={theme.iconSize.px32}
                 color="#fff"
               />
             </Pressable>
@@ -862,7 +903,7 @@ const styles = StyleSheet.create({
   },
   replayText: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: "600",
     marginTop: 6,
   },
@@ -915,15 +956,28 @@ const styles = StyleSheet.create({
   loadingText: {
     color: "#fff",
     marginTop: 10,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
   },
   errorContent: {
     alignItems: "center",
   },
   errorText: {
     color: "#ff3b30",
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     marginTop: 10,
+  },
+  offlineTitleText: {
+    color: "#ff9500",
+    textAlign: "center",
+    paddingHorizontal: 16,
+  },
+  offlineHintText: {
+    color: "#e5e5e5",
+    fontSize: theme.fontSize.px13,
+    marginTop: 8,
+    textAlign: "center",
+    paddingHorizontal: 24,
+    lineHeight: 18,
   },
   retryButton: {
     backgroundColor: "#ff3b30",
@@ -934,7 +988,7 @@ const styles = StyleSheet.create({
   },
   retryText: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
   },
  
   audioBar: {

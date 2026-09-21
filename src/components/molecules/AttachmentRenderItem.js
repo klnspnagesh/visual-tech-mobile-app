@@ -35,6 +35,7 @@ const AttachmentRenderItem = ({
         title={item.title}
         count={item.count}
         containerStyle={styles.stickyHeader}
+        iconWrapStyle={isGallery ? styles.galleryIconWrap : undefined}
         rightContent={
           item.count > 0
             ? (
@@ -94,6 +95,9 @@ const AttachmentRenderItem = ({
 const styles = StyleSheet.create({
   stickyHeader: {
     backgroundColor: '#fff',
+  },
+  galleryIconWrap: {
+    marginLeft: 3,
   },
   gridRow: {
     flexDirection: 'row',
