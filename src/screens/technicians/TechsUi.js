@@ -38,10 +38,10 @@ useEffect(() => {
       style={styles.main}>
       <View style={styles.imageText}>
         <Avatar.Text
-          size={35}
+          size={25}
           label={getInitials(it?.name)}
-          style={{ backgroundColor: Colors.tochableColor }}
-          labelStyle={{ color: Colors.black }}
+          style={styles.avatar}
+          labelStyle={styles.avatarLabel}
         />
         <View style={styles.textColumn}>
           <Text style={styles.nameText(fontSize)} numberOfLines={1}>{it?.name}</Text>
@@ -60,6 +60,17 @@ useEffect(() => {
 export default TechsUi;
 
 const styles = StyleSheet.create({
+  avatar: {
+    backgroundColor: Colors.tochableColor,
+    height: 30, 
+    width: 30,
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',  
+  },
+  avatarLabel: {
+    color: Colors.black,
+  },
   main: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
