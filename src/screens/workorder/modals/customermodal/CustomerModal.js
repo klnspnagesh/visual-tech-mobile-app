@@ -126,7 +126,7 @@ const CustomerModal = ({
                         />
                       ) : (
                         <Avatar.Text
-                          size={30}
+                          size={25}
                           label={getNameInitials(primary_contact_name)}
                           style={styles.avatar}
                           labelStyle={styles.labelStyles}
@@ -289,11 +289,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.tochableColor,
     height: 30,
     width: 30,
+    borderRadius: 15,
     justifyContent: 'center',
     alignItems: 'center',
   },
   labelStyles: {
-    color: Colors.black,
+  color: Colors.black,
   },
   touchWrapper: {
     // padding: scale(4),

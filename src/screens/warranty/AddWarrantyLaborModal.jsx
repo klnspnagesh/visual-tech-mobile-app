@@ -18,6 +18,7 @@ import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { getTechnicianAync } from '../../services/TechnicianService';
+import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 
 const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const [technicianList, setTechnicianList] = useState([]);
@@ -26,6 +27,11 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const [hours, setHours] = useState('');
   const [rate, setRate] = useState('');
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const [technicianError, setTechnicianError] = useState('');
+  const [hoursError, setHoursError] = useState('');
+  const [rateError, setRateError] = useState('');
+  const [errorModal, setErrorModal] = useState(false);
+  const [modalErrors, setModalErrors] = useState([]);
   const techniciansFetchedRef = useRef(false);
 
   const handleDropdownActive = id => {
@@ -56,6 +62,11 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
     setHours('');
     setRate('');
     setActiveDropdownId(null);
+    setTechnicianError('');
+    setHoursError('');
+    setRateError('');
+    setModalErrors([]);
+    setErrorModal(false);
   };
 
   const handleCancel = () => {
@@ -63,10 +74,32 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
     onClose();
   };
 
-  const isValid = !!technician && Number(hours) > 0 && rate !== '' && Number(rate) >= 0;
+  const HandleCloseErrorModal = () => {
+    setErrorModal(false);
+    setModalErrors([]);
+  };
 
   const handleSave = () => {
-    if (!isValid) return;
+    const nextTechnicianError = technician ? '' : 'Technician is required';
+    const nextHoursError = Number(hours) > 0 ? '' : 'Hours must be greater than 0';
+    const nextRateError = rate !== '' && Number(rate) >= 0 ? '' : 'Rate is required';
+
+    setTechnicianError(nextTechnicianError);
+    setHoursError(nextHoursError);
+    setRateError(nextRateError);
+
+    const missingFieldNames = [
+      nextTechnicianError && 'Technician',
+      nextHoursError && 'Hours',
+      nextRateError && 'Rate',
+    ].filter(Boolean);
+
+    if (missingFieldNames.length > 0) {
+      setModalErrors(missingFieldNames);
+      setErrorModal(true);
+      return;
+    }
+
     const numericHours = Number(hours);
     const numericRate = Number(rate);
     onSave({
@@ -88,7 +121,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
       onRequestClose={handleCancel}
     >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.overlay}
       >
         <View style={styles.container}>
@@ -97,9 +130,9 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
             <Pressable
               onPress={handleCancel}
               hitSlop={8}
-              style={styles.closeButton}
+              // style={styles.closeButton}
             >
-              <CloseIcon width={16} height={16} />
+              <CloseIcon width={24} height={24} />
             </Pressable>
           </View>
 
@@ -113,11 +146,15 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               dropdownNameLabel="name"
               dropdownIdLabel="technician_code"
               value={technician?.name ?? ''}
-              onItemSelect={item => setTechnician(item)}
+              onItemSelect={item => {
+                setTechnician(item);
+                setTechnicianError('');
+              }}
               onDropDownActive={handleDropdownActive}
               activeDropdownId={activeDropdownId}
               setActiveDropdownId={setActiveDropdownId}
               dropdownContainerStyle={{ height: 220, maxHeight: 220 }}
+              fieldError={technicianError}
             />
 
             <CustomTextInputField
@@ -125,9 +162,13 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               required
               placeholder="Enter Hours"
               value={hours}
-              onChangeText={text => setHours(text.replace(/[^0-9.]/g, ''))}
+              onChangeText={text => {
+                setHours(text.replace(/[^0-9.]/g, ''));
+                setHoursError('');
+              }}
               keyboardType="numeric"
               multiline={false}
+              errorBorder={!!hoursError}
             />
 
             <CustomTextInputField
@@ -135,9 +176,13 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               required
               placeholder="Enter Rate"
               value={rate}
-              onChangeText={text => setRate(text.replace(/[^0-9.]/g, ''))}
+              onChangeText={text => {
+                setRate(text.replace(/[^0-9.]/g, ''));
+                setRateError('');
+              }}
               keyboardType="numeric"
               multiline={false}
+              errorBorder={!!rateError}
             />
           </ScrollView>
 
@@ -148,20 +193,26 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               btnSizeValue={16}
               onPress={handleCancel}
               style={styles.cancelButton}
-              titleStyle={styles.footerButtonText}
             />
             <DynamicButton
               title="Save"
               Icon={SaveIcon}
               btnSizeValue={16}
               onPress={handleSave}
-              disabled={!isValid}
               style={styles.saveButton}
-              titleStyle={styles.footerButtonText}
             />
           </View>
         </View>
       </KeyboardAvoidingView>
+
+      {errorModal && (
+        <WorkOrderErrorModal
+          errorModal={errorModal}
+          HandleCloseErrorModal={HandleCloseErrorModal}
+          modalErrors={modalErrors}
+          onErrorPress={HandleCloseErrorModal}
+        />
+      )}
     </Modal>
   );
 };
@@ -188,12 +239,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: Colors.blue7,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    padding:10,
+    // backgroundColor: Colors.blue7,
+    // paddingVertical: 14,
+    // paddingHorizontal: 16,
   },
   headerText: {
-    color: Colors.white,
+    color: Colors.black,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
   },
@@ -208,28 +260,24 @@ const styles = StyleSheet.create({
   body: {
     flexGrow: 0,
     flexShrink: 1,
-    padding: 16,
+    margin:10
+    // padding: 16,
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
     gap: 10,
     paddingHorizontal: 16,
     paddingBottom: 16,
   },
   cancelButton: {
+    flex: 1,
     width: undefined,
     paddingHorizontal: 16,
-    backgroundColor: Colors.blue7,
-    borderColor: Colors.blue7,
   },
   saveButton: {
+    flex: 1,
     width: undefined,
     paddingHorizontal: 16,
-    backgroundColor: Colors.blue7,
-    borderColor: Colors.blue7,
-  },
-  footerButtonText: {
-    color: Colors.white,
   },
 });
