@@ -733,7 +733,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         </View>
 
         {/* Labor Section */}
-        {/* <View style={styles.section}>
+        <View style={styles.section}>
           <SectionHeader
             Icon={LaborIcon}
             title="Labor"
@@ -779,7 +779,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               ))
             )
           )}
-        </View> */}
+        </View>
       </KeyboardAwareScrollView>
 
       {canSaveWarranty && (
