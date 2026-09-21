@@ -230,7 +230,7 @@ const PartsCatalogCard = ({
                     style={styles.readOnlyDeleteButton}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
-                    <Icon name="trash-outline" size={20} color={Colors.black} />
+                    <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
                   </Pressable>
                 )}
                 <View style={styles.qtyBadge}>
