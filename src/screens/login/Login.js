@@ -8,9 +8,6 @@ import {
   StyleSheet,
   Keyboard,
   Alert,
-  Animated,
-  Easing,
-  Platform,
 } from 'react-native';
 import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
@@ -135,10 +132,6 @@ const Login = ({ navigation }) => {
     setShowClockOutToast(false);
     setPendingClockOutFlag(false);
   };
-  // 1 = header fully expanded, 0 = collapsed (keyboard open)
-  const headerProgress = useRef(new Animated.Value(1)).current;
-
-
   useEffect(() => {
     logout("Login UseEffect")
     AsyncStorage.getItem('APP_MODE').then(mode => {
@@ -169,33 +162,6 @@ const Login = ({ navigation }) => {
     }, API_LOGS_TAP_WINDOW_MS);
   }, []);
 
-  useEffect(() => {
-    const animateHeader = (toValue, duration) => {
-      Animated.timing(headerProgress, {
-        toValue,
-        // Match the keyboard's own animation so the shrink/grow stays in sync.
-        duration: duration || 250,
-        easing: Easing.out(Easing.ease),
-        useNativeDriver: false, // animating layout height/size
-      }).start();
-    };
-
-    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-
-    const showSub = Keyboard.addListener(showEvt, e =>
-      animateHeader(0, e?.duration),
-    );
-    const hideSub = Keyboard.addListener(hideEvt, e =>
-      animateHeader(1, e?.duration),
-    );
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, [headerProgress]);
-
   const handleSelectMode = useCallback((mode) => {
     logout('ENV Select')
     setCurrentMode(mode);
@@ -212,7 +178,6 @@ const Login = ({ navigation }) => {
     setisvalid(false);
     seterrTxt('');
   }, []);
-
 
 
   const UserData = useCallback(async (userId, sponsorId) => {
@@ -504,6 +469,7 @@ const Login = ({ navigation }) => {
     <View style={styles.container} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
+        bounces={false}
         showsVerticalScrollIndicator={false}
           style={styles.scroll}
           contentContainerStyle={s.contentContainer}
@@ -512,7 +478,7 @@ const Login = ({ navigation }) => {
           enableResetScrollToCoords={false}
           extraScrollHeight={orientation === 'LANDSCAPE' ? 80 : 20}
           extraHeight={orientation === 'LANDSCAPE' ? 80 : 20}>
-          <LoginHeader progress={headerProgress} />
+          <LoginHeader />
 
         <View style={LoginStyles.welcomeStyles}>
           <CustomText

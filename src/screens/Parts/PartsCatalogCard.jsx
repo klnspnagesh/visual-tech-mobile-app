@@ -49,6 +49,7 @@ const PartsCatalogCard = ({
   readOnly,
   isWoCompleted,
   isReadOnly,
+  showDeleteWhenReadOnly,
 }) => {
  
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
@@ -219,8 +220,22 @@ const PartsCatalogCard = ({
               </Text>
             </View>
             {readOnly ? (
-              <View style={[styles.floatingContainer, styles.qtyBadge]}>
-                <Text style={styles.qtyText}>{value}</Text>
+              <View style={[styles.floatingContainer, styles.readOnlyQtyDeleteRow]}>
+                {showDeleteWhenReadOnly && onDeletePress && (
+                  <Pressable
+                    testID={parts_test_ids.parts_delete}
+                    accessible={true}
+                    accessibilityLabel={parts_test_ids.parts_delete}
+                    onPress={() => onDeletePress(product)}
+                    style={styles.readOnlyDeleteButton}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
+                  </Pressable>
+                )}
+                <View style={styles.qtyBadge}>
+                  <Text style={styles.qtyText}>{value}</Text>
+                </View>
               </View>
             ) : (
               <View style={styles.floatingContainer}>
@@ -269,7 +284,7 @@ const PartsCatalogCard = ({
                   ""
                 }
                 defaultEditCost={item?.edit_cost}
-                onPress={() => onSerialCheck(item, serialKey, section?.cost_method, section?.description, section?.WhsCode)}
+                onPress={() => onSerialCheck(item, serialKey, section?.cost_method, section?.description, section?.WhsCode, section)}
                 onChangeText={(cost) => onEditCost(cost, item, section)}
                 costMethod={section?.cost_method}
                 costErrorMsg={partSerialChecksApiData?.[serialKey]?.[item?.serialNo]?.errorMsg}
@@ -416,5 +431,18 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
     color: Colors.blue7,
     fontSize: isTablet() ? responsiveFont(10) : responsiveFont(16),
+  },
+  readOnlyQtyDeleteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  readOnlyDeleteButton: {
+    borderWidth: 1.5,
+    borderColor: Colors.blue7,
+    borderRadius: 10,
+    padding: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

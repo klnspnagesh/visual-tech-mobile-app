@@ -15,6 +15,9 @@ const DynamicButton = ({
   onPress,
   btnSizeValue = 20,
   style = {},
+  textStyle,
+  iconStyle,
+  titleStyle,
   loading = false,
   disabled = false,
 
@@ -37,13 +40,15 @@ const DynamicButton = ({
         <Text
           style={[
             styles.buttonText,
+            titleStyle,
+            textStyle,
             loading && { opacity: 0 },
           ]}
         >
           {title}
         </Text>
         {Icon && !loading && (
-          <Icon width={btnSizeValue} height={btnSizeValue} />
+          <Icon width={btnSizeValue} height={btnSizeValue} style={iconStyle} />
         )}
       </View>
       {loading && (
