@@ -16,6 +16,7 @@ import {
   getTechDataApi,
   processWoAttachmentApi,
   getHighestAssignment,
+  getLocalAssignmentDetails,
 } from '../../services/WorkOrderService';
 import {
   formattedDateHandler,
@@ -74,6 +75,8 @@ import WoFilterModal from './modals/wofiltermodal/WoFilterModal';
 import WoCalendarModal from './modals/calendarmodal/WoCalendarModal';
 import EquipmentWoCard from '../equipment/workflows/EquipmentWoCard';
 
+const getDownloadKey = (item) => `${item?.interface_number}-${item?.assignment_id ?? 'na'}`;
+
 const Workorder = ({navigation}) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
@@ -113,11 +116,12 @@ const Workorder = ({navigation}) => {
     setDatePickerStatus(prev => !prev);
   }, []);
 
+
   const handleDatesApply = useCallback(async (dates) => {
     setSelectedDates(dates);
-    setDatePickerStatus(false);
     if (!dates?.length) {
       setDateFilteredResults(null);
+      setDatePickerStatus(false);
       return;
     }
     try {
@@ -130,58 +134,64 @@ const Workorder = ({navigation}) => {
       setDateFilteredResults([]);
     } finally {
       setLoading(false);
+      setDatePickerStatus(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [network]);
 
-  // Downloads a work order surfaced by the date filter (raw API shape, not yet
-  // in the store) so its card can flip from EquipmentWoCard to the normal WoCard.
-  // workorderListAsync hits the same /CommonData/GetTechData endpoint as
-  // getTechDataApi, but always scoped to the CURRENT logged-in technician + today
-  // — exactly who's doing this download — so there's no need to loop
-  // ProcessTechDataApi across every assignment/tech first like the old flow did.
+
   const handleDownloadWorkOrder = useCallback(async (item) => {
-    const key = item?.interface_number;
+    const woNo = item?.interface_number;
+
+    const downloadKey = getDownloadKey(item);
     if (!network) {
       Alert.alert('Error', 'Please connect to the internet to download this work order.');
       return;
     }
+    if (!item?.assignment_id) {
+      Alert.alert('', 'No assignment found for this work order.');
+      return;
+    }
 
-    setDownloadingKeys(prev => new Set(prev).add(key));
+    setDownloadingKeys(prev => new Set(prev).add(downloadKey));
     try {
-      const workFlowRes = await workorderListAsync(key ?? '');
-      if (!workFlowRes?.data?.length) {
-        Alert.alert('', 'Something went wrong.');
-        return;
-      }
+      const localAssignment = await getLocalAssignmentDetails(item.assignment_id);
 
-      // Local DB needs these rows before fetchDetails (below) can read them back out.
-      await insertOrReplaceBulkObjects(workFlowRes.data);
+      let workOrderId = localAssignment?.work_order_id;
+      let customerId = localAssignment?.customer_id ?? item?.customer_id;
+      let interfaceNumber = localAssignment?.interface_number ?? woNo;
+      if (!localAssignment) {
+        const workFlowRes = await workorderListAsync(woNo ?? '');
+        if (!workFlowRes?.data?.length) {
+          Alert.alert('', 'Something went wrong.');
+          return;
+        }
 
-      // await processWoAttachmentApi(key).catch(error =>
-      //   console.log('[Workorder] processWoAttachmentApi error:', error),
-      // );
+        await insertOrReplaceBulkObjects(workFlowRes?.data);
 
-      const workOrderObjects = workFlowRes.data.find(({tableName}) => tableName === 'work_order')?.objects;
+        const workOrderObjects = workFlowRes.data.find(({tableName}) => tableName === 'work_order')?.objects;
+        if (!workOrderObjects?.[0]) {
+          Alert.alert('', 'No assignment found for this work order.');
+          return;
+        }
 
-
-      if (!workOrderObjects?.[0] || !item?.assignment_id) {
-        Alert.alert('', 'No assignment found for this work order.');
-        return;
+        workOrderId = workOrderObjects[0]?.work_order_id;
+        customerId = workOrderObjects[0]?.customer_id;
+        interfaceNumber = workOrderObjects[0]?.interface_number;
       }
 
       const navWoData = await fetchDetails(
-        workOrderObjects[0]?.work_order_id,
-        workOrderObjects[0]?.customer_id,
-        workOrderObjects[0]?.interface_number,
+        workOrderId,
+        customerId,
+        interfaceNumber,
         item?.status,
         item.assignment_id,
         null,
       );
-console.log('handleDownloadWorkOrder - navWoData:', navWoData);
       const assignmentKey = MathTruncStringHandler(
         navWoData?.assignmentId ?? item.assignment_id,
       );
+      useWorkOrderListStore.getState().setHasAdHocDownloads(true);
       const alreadyInStore = !!useWorkOrderListStore.getState().assignments[assignmentKey];
       if (!alreadyInStore) {
         await useWorkOrderListStore.getState().addAssignmentWithDetails(navWoData);
@@ -192,7 +202,7 @@ console.log('handleDownloadWorkOrder - navWoData:', navWoData);
     } finally {
       setDownloadingKeys(prev => {
         const next = new Set(prev);
-        next.delete(key);
+        next.delete(downloadKey);
         return next;
       });
     }
@@ -532,10 +542,16 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
   const isDateFiltered = dateFilteredResults !== null;
 
-  const findWorkOrderByInterfaceNumber = (interfaceNumber) =>
-    Object.entries(workOrdersById).find(([, wo]) => {
+
+  const findWorkOrderAssignmentMatch = (interfaceNumber, assignmentId) =>
+    Object.entries(workOrdersById).find(([storeAssignmentId, wo]) => {
       const stored = wo?.interfacenumber ?? wo?.interface_number;
-      return String(stored) === String(interfaceNumber);
+      if (String(stored) !== String(interfaceNumber)) return false;
+      if (assignmentId == null) return true;
+      return (
+        String(storeAssignmentId) === String(assignmentId) ||
+        String(wo?.assignmentId) === String(assignmentId)
+      );
     });
 
 
@@ -553,21 +569,18 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     if (!isDateFiltered) return null;
     const flattened = [];
     for (const wo of dateFilteredResults) {
-      const match = findWorkOrderByInterfaceNumber(wo?.interface_number);
-      if (match) {
-        flattened.push({
-          matched: true,
-          assignmentId: match[0],
-          key: `wo-${wo?.interface_number}`,
-        });
-        continue;
-      }
       const assignments = wo?.assignments?.length ? wo.assignments : [null];
       assignments.forEach((assignment, idx) => {
+        const key = `wo-${wo?.interface_number}-${assignment?.assignment_id ?? idx}`;
+        const match = findWorkOrderAssignmentMatch(wo?.interface_number, assignment?.assignment_id);
+        if (match) {
+          flattened.push({ matched: true, assignmentId: match[0], key });
+          return;
+        }
         flattened.push({
           matched: false,
           workOrder: buildAssignmentWorkOrder(wo, assignment),
-          key: `wo-${wo?.interface_number}-${assignment?.assignment_id ?? idx}`,
+          key,
         });
       });
     }
@@ -576,7 +589,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   }, [isDateFiltered, dateFilteredResults, workOrdersById]);
 
   const listData = isDateFiltered ? flattenedDateFilteredResults : allWoAssignAndWoIds;
-console.log('Workorder.js - listData length:', listData);
+
   return (
     <View style={Workorderstyles.mainView}>
       <View style={Workorderstyles.mainView}>
@@ -605,7 +618,7 @@ console.log('Workorder.js - listData length:', listData);
     onRefresh={onRefresh}
     keyboardShouldPersistTaps="always"
     contentContainerStyle={styles.contanerContainer}
-    ListHeaderComponent={<View style={[styles.listHeaderStyle,{display:Object.values(workOrdersById)?.length > 0 ? "flex" : "none"}]}>
+    ListHeaderComponent={<View style={styles.listHeaderStyle}>
         {/* {(allWoAssignAndWoIds?.length > 0 || search.length > 0) && (
           <View style={{marginTop: 6, paddingHorizontal: scale(6)}}> */}
             <View style={styles.searchRow}>
@@ -649,14 +662,13 @@ console.log('Workorder.js - listData length:', listData);
     renderItem={({ item }) => {
       if (isDateFiltered) {
         if (!item.matched) {
-          const wo = item.workOrder;
-          console.log('Rendering EquipmentWoCard for date-filtered work order:', wo);
+
           return (
             <EquipmentWoCard
               item={wo}
               fontSize={fontSize}
-              isFetching={downloadingKeys.has(wo?.interface_number)}
-              isDownloading={downloadingKeys.has(wo?.interface_number)}
+              isFetching={downloadingKeys.has(getDownloadKey(wo))}
+              isDownloading={downloadingKeys.has(getDownloadKey(wo))}
               onPress={handleDownloadWorkOrder}
               onDownloadPress={handleDownloadWorkOrder}
             />

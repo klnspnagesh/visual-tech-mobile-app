@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
+  ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
 import {Calendar} from 'react-native-calendars';
@@ -29,6 +30,9 @@ const buildDateRange = (start, end) => {
 const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
   const {width, height} = useWindowDimensions();
   const isLandscape = width > height;
+
+
+  const [isApplying, setIsApplying] = useState(false);
 
   const [periods, setPeriods] = useState(() =>
     [...new Set(initialDates.map(date => moment(date).format('YYYY-MM-DD')))]
@@ -100,7 +104,7 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
     [periods],
   );
 
-  const handleApply = () => {
+  const handleApply = async () => {
     const dates = [
       ...new Set(
         periods.flatMap(period =>
@@ -108,8 +112,13 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
         ),
       ),
     ].sort();
-    onApply?.(dates);
-    onClose();
+    try {
+      setIsApplying(true);
+
+      await onApply?.(dates);
+    } finally {
+      setIsApplying(false);
+    }
   };
 
   return (
@@ -129,8 +138,9 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
               accessible={true}
               accessibilityLabel={work_order_test_ids.work_order_list_calendar_close}
               onPress={onClose}
+              disabled={isApplying}
               hitSlop={8}>
-              <Icon name="close" size={scale(20)} color={Colors.black3} />
+              <Icon name="close" size={scale(20)} color={isApplying ? Colors.gray4 : Colors.black3} />
             </Pressable>
           </View>
 
@@ -150,13 +160,23 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
           </View>
 
           <View style={styles.footer}>
-            <Pressable style={styles.resetBtn} onPress={handleReset}>
+            <Pressable
+              style={[styles.resetBtn, isApplying && styles.btnDisabled]}
+              onPress={handleReset}
+              disabled={isApplying}>
               <Text style={styles.resetText}>Reset</Text>
             </Pressable>
-            <Pressable style={styles.applyBtn} onPress={handleApply}>
-              <Text style={styles.applyText}>
-                Apply{totalSelectedDays > 0 ? ` (${totalSelectedDays})` : ''}
-              </Text>
+            <Pressable
+              style={[styles.applyBtn, isApplying && styles.btnDisabled]}
+              onPress={handleApply}
+              disabled={isApplying}>
+              {isApplying ? (
+                <ActivityIndicator size="small" color={Colors.white} />
+              ) : (
+                <Text style={styles.applyText}>
+                  Apply{totalSelectedDays > 0 ? ` (${totalSelectedDays})` : ''}
+                </Text>
+              )}
             </Pressable>
           </View>
         </View>
@@ -210,6 +230,9 @@ const styles = StyleSheet.create({
     marginTop: scale(16),
     gap: scale(12),
     flexShrink: 0,
+  },
+  btnDisabled: {
+    opacity: 0.5,
   },
   resetBtn: {
     flex: 1,

@@ -17,6 +17,7 @@ import {
   insertTransactionFromObject,
   priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {attachmentIdMatchVariants, attachmentIdPlaceholders} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
 import Environment, { secretKeys } from '../config/Environment';
@@ -672,6 +673,35 @@ export const checkRecordExists = async (interfaceNumber) => {
           });
         },
         (_, error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
+
+export const getLocalAssignmentDetails = async (referenceId) => {
+  if (referenceId == null) return null;
+
+  const variants = attachmentIdMatchVariants(referenceId);
+  if (!variants.length) return null;
+
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT a.work_order_id, a.interface_number, wo.customer_id
+         FROM assignment a
+         LEFT JOIN work_order wo ON wo.work_order_id = a.work_order_id
+         WHERE a.reference_id IN (${attachmentIdPlaceholders(variants)})
+         LIMIT 1`,
+        variants,
+        (_, results) => {
+          resolve(results.rows.length ? results.rows.item(0) : null);
+        },
+        (_, error) => {
+          console.log('[getLocalAssignmentDetails] SQL error:', error, 'variants:', variants);
           reject(error);
           return false;
         }
