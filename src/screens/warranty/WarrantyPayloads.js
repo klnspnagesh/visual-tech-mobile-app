@@ -108,7 +108,7 @@ const buildGlobalWarrantyClaimPayload = ({
     complaint: "",
     // labor:[],
     // parts:[],
-      labor: laborLines.map(line => {
+    labor: laborLines.map(line => {
       const hours = Number(line?.work_hours ?? 0);
       const amount = Number(line?.charge_amount ?? 0);
       return {
