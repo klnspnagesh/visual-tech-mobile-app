@@ -236,6 +236,7 @@ const ensureUploadedAttachmentCached = async ({
   fileName,
   sourceUri,
   moveSource = false,
+  cacheId = null,
 }) => {
   const attachmentId = attachmentRecord?.attachment_id;
   if (!attachmentId) {
@@ -245,11 +246,23 @@ const ensureUploadedAttachmentCached = async ({
     return null;
   }
 
+  // A complete-form/signature step's local `attachment` row keeps ONE stable id
+  // across every re-upload (see insertAttachment's COMPLETEFORM/SIGNATURE branch
+  // in DbAttachments.js) — the server still mints a fresh `attachment_id` each
+  // time, but that id is never written to the row. Caching under the fresh id
+  // would write the edited bytes to a path the row doesn't reference, while the
+  // original upload's file keeps sitting at the stable id's path for
+  // reconcileCachedAttachments to re-adopt as "local" — silently reverting every
+  // edit. `cacheId` (the caller-resolved stable id) is what must be used to key
+  // the cache file and the DB path update.
+  const idForCache = cacheId ?? attachmentId;
+
   const localPath = await cacheUploadedAttachmentLocally({
-    attachmentId,
+    attachmentId: idForCache,
     fileName,
     sourceUri,
     moveSource,
+    forceOverwrite: cacheId != null,
   });
 
   if (!localPath) {
@@ -270,7 +283,7 @@ const ensureUploadedAttachmentCached = async ({
     [
       {
         ...attachmentRecord,
-        id: attachmentId,
+        id: idForCache,
         file_name: fileName,
         filename: fileName,
         attachmentsas: sasUrl,
@@ -353,6 +366,7 @@ const cacheUploadedAttachmentLocally = async ({
   fileName,
   sourceUri,
   moveSource = false,
+  forceOverwrite = false,
 }) => {
   if (!attachmentId || !sourceUri) {
     console.warn('[AttachmentCache] cannot cache upload — missing id or source', {
@@ -367,9 +381,18 @@ const cacheUploadedAttachmentLocally = async ({
 
   try {
     if (srcPath === destPath) return destPath;
-    if (await RNFS.exists(destPath)) {
+    const destExists = await RNFS.exists(destPath);
+    if (destExists && !forceOverwrite) {
       await updateAttachmentLocalPath(attachmentId, destPath);
       return destPath;
+    }
+    if (destExists) {
+      // forceOverwrite: a complete-form/signature step reuses this exact cache
+      // path on every re-upload (its local row keeps one stable id — see
+      // insertAttachment's COMPLETEFORM/SIGNATURE branch), so a file already
+      // being here is the expected steady state, not a sign the fresh bytes can
+      // be skipped. Replace it, or every edit after the first stays invisible.
+      await RNFS.unlink(destPath).catch(() => {});
     }
 
     // Do NOT gate on RNFS.exists(srcPath). A gallery pick can arrive as an asset
@@ -1462,6 +1485,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
     };
 
+    let cacheId = null;
     if (pendingUuid) {
       // Retry path: UPDATE the existing offline record in-place — no duplicate row.
       await updateAttachmentByUuid(
@@ -1476,9 +1500,13 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       await updateAttachmentLinkByAttachmentId(pendingUuid, attachmentRecord?.attachment_id)
         .catch(e => {});
     } else {
-      // Direct online path: insert fresh record.
-      await insertAttachment(recordToSave, recordToSave?.path_url, sasUrl, thumbnailUrl)
-        .catch(e => {});
+      // Direct online path: insert fresh record. A complete-form/signature
+      // re-upload updates its one stable row in place and hands back that
+      // row's unchanging local id — the cache must be keyed off it, not the
+      // fresh server attachment_id (see insertAttachment's COMPLETEFORM branch).
+      const insertResult = await insertAttachment(recordToSave, recordToSave?.path_url, sasUrl, thumbnailUrl)
+        .catch(e => null);
+      cacheId = insertResult?.localId ?? null;
     }
 
     // Same local cache as the online path — an attachment captured offline must
@@ -1489,6 +1517,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       attachmentRecord,
       sasUrl,
       thumbnailUrl,
+      cacheId,
       fileName: recordToSave?.file_name || recordToSave?.filename || fileName,
       sourceUri: uploadUri,
       moveSource: false,
@@ -1718,13 +1747,17 @@ try {
     // Insert first: cacheUploadedAttachmentLocally records the local path with an
     // UPDATE, so the row has to exist. path_url keeps the blob URL and
     // original_path_url keeps the SAS URL, so a lost local file still streams.
-    await insertAttachment(recordToSave, recordToSave.path_url, sasUrl, thumbnailUrl)
-      .catch(e => {});
+    // A complete-form/signature re-upload updates its one stable row in place
+    // (see insertAttachment) and hands back that row's unchanging local id —
+    // the cache must be keyed off it, not the fresh server attachment_id.
+    const insertResult = await insertAttachment(recordToSave, recordToSave.path_url, sasUrl, thumbnailUrl)
+      .catch(e => null);
 
     localCopyPath = await ensureUploadedAttachmentCached({
       attachmentRecord,
       sasUrl,
       thumbnailUrl,
+      cacheId: insertResult?.localId ?? null,
       fileName: uploadedFileName,
       sourceUri: uploadUri,
       moveSource: movingCompressedTemp,
