@@ -16,7 +16,8 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
-import { FontsFamily, ModalPositions } from '../../../../utils/Values';
+import { ModalPositions } from '../../../../utils/Values';
+import { theme } from '../../../../theme';
 import { WorkFlowModalStyles } from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     fontSize: 14,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     minHeight: 40,
     maxHeight: 120,
@@ -193,7 +194,7 @@ const styles = StyleSheet.create({
     color: Colors.red,
     fontSize: 12,
     marginTop: 4,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   disabledButton: {
     opacity: 0.5,
