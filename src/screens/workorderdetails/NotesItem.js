@@ -11,12 +11,12 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
 import { WoDetailsStyles } from './WoDetailsStyles';
+import {theme} from '../../theme';
 import {
   newFigmaScreens,
-  IconSizes,
   YEARMONTHDATE,
   IconNames,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 
@@ -84,7 +84,7 @@ const NotesItem = ({
       return {};
     }
   }, [item?.userDetails]);
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -238,8 +238,8 @@ useEffect(() => {
                   />
                 ) : (
                   <UserCircleIcon
-                    width={30}
-                    height={30}
+                    width={theme.iconSize.xl}
+                    height={theme.iconSize.xl}
                   />
                 )}
 
@@ -268,7 +268,7 @@ useEffect(() => {
                     onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}
-                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                      size={theme.iconSize.px22}
                       color={Colors.shadow}
                       style={{ marginTop: 4 }}
                     />
@@ -400,8 +400,8 @@ useEffect(() => {
 };
 const styles = StyleSheet.create({
   chatUserImage: iconSize => ({
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    height: scaleIconBox(theme.iconSize.px25),
+    width: scaleIconBox(theme.iconSize.px25),
   }),
   custContentView: { marginTop: 3 },
   itemYou: fontSize => ({ marginLeft: 10 }),

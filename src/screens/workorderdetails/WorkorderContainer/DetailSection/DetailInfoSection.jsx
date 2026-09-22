@@ -18,7 +18,8 @@ import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import { alignProps, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { alignProps, FlexProps, JustifyContentProps } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
 import { BOTTOM_TAB_NAVIGATION, LABORTIMESHEET, notesTagsTypes, ORIGINALWOMASTERFIELDS, Varaitions, WINDOWWIDTH } from '../../../../utils/constants';
@@ -57,7 +58,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   
   if(!assignmentId)return null;
   
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [callingCode, setCallingCode] = useState('');
 
   useEffect(() => {
@@ -89,8 +90,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
       ? TechData[0]?.scheduled
       : TechData?.scheduled || '';
 
-    const avatariconSizeValue = increaseIconSize(28, iconSize);
-    const iconSizeValue = increaseIconSize(24, iconSize);
+    const avatariconSizeValue = 28;
+    const iconSizeValue = 24;
     const orientation = HandleModeChange();
     const rightViewRef = useRef(null);
     const tagsViewRef = useRef(null);
@@ -113,7 +114,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const [serviceId, setServiceId] = useState('');
     const [workflowId, setWorkflowId] = useState('');
     const [selectedItem, setSelectedItem] = useState(null);
-
 
     const [rightEndY, setRightEndY] = useState(0);
     const [tagsStartY, setTagsStartY] = useState(0);
@@ -156,7 +156,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const handleOpenMap = () => {
       openMapWithDestination(fullAddress);
     };
-
 
   const visibleFields = useMemo(() => {
     const map = {};
@@ -236,8 +235,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   const isBillCommentVisible = visibleFields[ORIGINALWOMASTERFIELDS.BILLCOMMENT] &&
     isFieldRoleVisible(ORIGINALWOMASTERFIELDS.BILLCOMMENT) &&
     !!woDetails?.bill_comment;
-
-
 
     const navigateToCommuncation = () => {
         // Navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -351,7 +348,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         setWorkflowId('');
     };
 
-
     const expandImagesHandler = () => {
         setExpanded(true)
     }
@@ -377,7 +373,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         setTechPhone(item?.phone);
     }
 
-
   const measure = () => {
     rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
       setRightEndY(pageY + height);
@@ -396,7 +391,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     });
 
   };
-
 
   const wolinkedTechs = useCallback(async () => {
     const uniqueTechData = Object.values(
@@ -449,9 +443,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     getAllTechnicians();
   }, []);
 
-
-
-
   const addTagButton = canCreateWoDetailsTag ? (
     <Pressable
      testID={work_order_test_ids.work_order_tag_add_button}
@@ -463,7 +454,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         <Text style={styles.tagText(fontSize)}>Add Tag</Text>
         <Icon
           name={Strings.ADDPLUS}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          size={theme.iconSize.sm}
           color={'black'}
         />
       </View>
@@ -567,7 +558,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
       },
     });
   };
-
 
     return (
       <>
@@ -907,12 +897,12 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
             {isWoCommentVisible && (
               <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
-                <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                <Text style={styles.woBillHeadingText(fontSize)}>
                   Work Comment :
                 </Text>
 
                 <View style={{ flexShrink: 1 }}>
-                  <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                  <Text style={styles.woBillVaule(fontSize)}>
                     {' '}
                     {woDetails?.work_comment}
                   </Text>
@@ -921,16 +911,14 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
               </View>
             )}
 
-
-
             {isBillCommentVisible && (
               <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
-                <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
+                <Text style={styles.woBillHeadingText(fontSize)}>
                   Bill Comment :
                 </Text>
                 <View style={{ flexShrink: 1 }}>
-                  <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
+                  <Text style={styles.woBillVaule(fontSize)}>
                     {' '}
                     {woDetails?.bill_comment}
                   </Text>
@@ -961,7 +949,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         <Text style={styles.tagText(fontSize)}>Add Technician</Text>
                         <Icon
                           name={Strings.ADDPLUS}
-                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                          size={theme.iconSize.sm}
                           color={'black'}
                         />
                       </View>
@@ -995,7 +983,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                               />
                             </View>
                           </View>
-
 
                           <Text
                             numberOfLines={1}
@@ -1077,7 +1064,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
 export default DetailInfoSection;
 
-
 const styles = StyleSheet.create({
   avatarMainView: {
     height: 40,
@@ -1102,14 +1088,14 @@ const styles = StyleSheet.create({
     height: 30, width: 30,
     justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER
   },
-  woBillHeadingText: (fontSize, FontsFamily) => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+  woBillHeadingText: fontSize => ({
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.md,
     color: Colors.black2,
   }),
-  woBillVaule: (fontSize, FontsFamily) => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  woBillVaule: fontSize => ({
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.5,
     color: Colors.black2,
   }),
@@ -1123,8 +1109,8 @@ const styles = StyleSheet.create({
   },
   tagText: (fontSize) => ({
   color: 'black',
-  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-  fontFamily: FontsFamily.SOFIAPRO,
+  fontSize: theme.fontSize.sm,
+  fontFamily: theme.fontFamily.regular,
   textAlign: 'center',
   marginLeft: 4,
 }),

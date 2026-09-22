@@ -8,14 +8,12 @@ import {
   Image,
 } from 'react-native';
 import {WoDetailsStyles} from '../workorderdetails/WoDetailsStyles';
+import {theme} from '../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
@@ -140,9 +138,9 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   addcustText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   }),
   borderLine: {borderWidth: 0.7, borderColor: Colors.black},
@@ -160,14 +158,14 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   nameText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     paddingHorizontal: 10,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   }),
   imageline: iconSize => ({
-    width: increaseIconSize(40, iconSize),
-    height: increaseIconSize(40, iconSize),
+    width: scaleIconBox(40),
+    height: scaleIconBox(40),
   }),
   loaderView: {
     flex: 1,

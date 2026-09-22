@@ -27,7 +27,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Colors from "../../../../utils/Colors";
 import Strings from "../../../../utils/Strings";
 import Toast from "../../../../utils/Toast";
-import { FontsFamily } from "../../../../utils/Values";
+import {theme} from '../../../../theme';
 import { HandleModeChange } from "../../../../utils/OrientationChange";
 import { PDFCOMVIEW, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
 
@@ -85,7 +85,7 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
     const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
-        <Text style={{ color: "red", textAlign: "center", fontSize: 16 }}>
+        <Text style={{ color: "red", textAlign: "center", fontSize: theme.fontSize.base }}>
           {hasUnauthenticatedUrl
             ? "File not downloaded.\nTurn on internet to view."
             : "Invalid Image path"}
@@ -139,7 +139,7 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
 
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
-        <Text style={{ color: "red", textAlign: "center", fontSize: 16 }}>
+        <Text style={{ color: "red", textAlign: "center", fontSize: theme.fontSize.base }}>
           {errorMessage}
         </Text>
       </View>
@@ -239,7 +239,6 @@ const AttachmentPager = memo(({
   </PagerView>
 ));
 
-
 export const WoListImageScreen = memo((props) => {
   const navigation = useNavigation();
 
@@ -303,7 +302,6 @@ export const WoListImageScreen = memo((props) => {
   const AttachmentCloseModal = useCallback(() => {
     setDeleteModal(false);
   }, []);
-
 
   useEffect(() => {
     const newList = props?.route?.params?.workOrderAttachments;
@@ -376,7 +374,6 @@ export const WoListImageScreen = memo((props) => {
 
     return () => cancelAnimationFrame(id);
   }, [Index, isRotating]);
-
 
   const referenceQueries = useMemo(() => ({
     "Work Order": {
@@ -535,7 +532,6 @@ export const WoListImageScreen = memo((props) => {
   }, [activeAttachment, fetchReferenceDataFromDb]);
 
   useEffect(fetchReferenceData, [fetchReferenceData]);
-
 
   const showToast = useCallback((msg, onPress = null) => {
     setToastMessage(msg);
@@ -776,8 +772,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#0008",
     color: "white",
     borderRadius: 6,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 14
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm
   },
 
   overlayBottom: {
@@ -806,7 +802,7 @@ const styles = StyleSheet.create({
       { translateY: -10 },
     ],
     color: "#fff",
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: "600",
     backgroundColor: "rgba(0,0,0,0.5)",
     paddingHorizontal: 10,

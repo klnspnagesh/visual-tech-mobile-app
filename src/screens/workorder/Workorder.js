@@ -19,14 +19,10 @@ import { getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
+import {theme} from '../../theme';
+import {
   SearchDimensions,
-  getPersistentDeviceId,
-  increaseFontSize,
-  increaseIconSize,
+  getPersistentDeviceId,
 } from '../../utils/Values';
 
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
@@ -62,7 +58,7 @@ import CustomText from '../../components/atoms/CustomText';
 import { scale } from '../../utils/Responsive';
 
 const Workorder = ({navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
   const { workOrdersById, transformWorkOrders, resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
   const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
@@ -411,12 +407,12 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     <View style={Workorderstyles.mainView}>
       <View style={Workorderstyles.mainView}>
         <Header
-          IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
-          IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+          IconWidth={theme.iconSize.px23}
+          IconHeight={theme.iconSize.px23}
           headerText={Strings.WORKORDERS}
           headerStyle={Workorderstyles.headerStyle}
           textColor={Colors.shadow}
-          textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
+          textSize={theme.fontSize.xl}
           navigation={navigation}
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
@@ -502,8 +498,8 @@ export default Workorder;
 const styles = StyleSheet.create({
   container: {flex: 1,backgroundColor:'white'},
   searchInputStyle: {
-                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                fontSize: 15,
+                fontFamily: theme.fontFamily.medium,
+                fontSize: theme.fontSize.md,
                 height: 42,
                 marginTop: 2,
               },

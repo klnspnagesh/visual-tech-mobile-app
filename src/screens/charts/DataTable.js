@@ -2,11 +2,8 @@ import React, {useMemo} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Colors from '../../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-} from '../../utils/Values';
+import {theme} from '../../theme';
+
 import {SERIES_COLORS} from './Charts';
 import {charts_test_ids} from '../../utils/AutomationTestId';
 
@@ -37,7 +34,7 @@ const DataTable = React.memo(
              
               <View style={[styles.tableStaticHeaderCell, {width: WO_COL_W}]}>
                 <Text style={styles.tableStaticHeaderText(fontSize)}>Work Order</Text>
-                <MaterialIcons name="arrow-drop-down" size={16} color={Colors.black} />
+                <MaterialIcons name="arrow-drop-down" size={theme.iconSize.xs} color={Colors.black} />
               </View>
             </Pressable>
             <Pressable
@@ -48,7 +45,7 @@ const DataTable = React.memo(
               <View style={[styles.tableStaticHeaderCell, {width: DATE_COL_W}]}>
                
                 <Text style={styles.tableStaticHeaderText(fontSize)}>Date</Text>
-                 <MaterialIcons name="calendar-today" size={14} color={Colors.black} />
+                 <MaterialIcons name="calendar-today" size={theme.iconSize.px14} color={Colors.black} />
               </View>
             </Pressable>
             <View style={[styles.tableStaticHeaderCell]}>
@@ -154,14 +151,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   tableHeaderText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.xs,
     color: Colors.white,
     textAlign: 'center',
   }),
     tableStaticHeaderText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.xs,
     color: Colors.black,
     textAlign: 'center',
   }),
@@ -175,8 +172,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tableCellText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xs,
     color: Colors.black2,
     textAlign: 'center',
   }),

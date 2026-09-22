@@ -117,6 +117,17 @@ export const attachmentIdPlaceholders = variants =>
   variants.map(() => '?').join(', ');
 
 export const getAttachmentByWoId = `
+  -- Two disjoint branches instead of one LEFT JOIN with an OR'd WHERE. The old
+  -- shape joined on (CAST(...) OR CAST(...) OR ...), which no index can serve, so
+  -- SQLite nested-loop scanned attachment x attachment_link on every call. This
+  -- runs twice per workflow step, so a 233-step work order paid it 466 times.
+  -- Branch 1: attachments reached through a matching link row.
+  -- Branch 2: attachments whose OWN reference matches and that have no link rows
+  -- at all -- the original's "al.attachment_link_id IS NULL" fallback for the race
+  -- where the link hasn't synced yet. An attachment cannot satisfy both, so
+  -- UNION ALL cannot duplicate. Placeholder order is unchanged (6 params:
+  -- refType, refId, refId, refType, refId, refType).
+  -- Needs the indexes created in SqliteMainDb.js to stay fast.
   SELECT
     a.id,
     a.path_url,
@@ -131,25 +142,38 @@ export const getAttachmentByWoId = `
     a.created_date,
     a.work_order_id,
     MAX(al.is_primary) AS is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON (
-      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
-      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-      OR a.id = al.attachment_id
-    )
-  WHERE (
-    (al.reference_id = ? AND al.reference_type = ?)
-    -- Fallback only for the race where this attachment's own link row hasn't synced
-    -- yet (LEFT JOIN found none at all — al.attachment_link_id IS NULL). Without that
-    -- guard, an attachment with an unrelated secondary link (e.g. also linked to a
-    -- customer) would keep that unrelated link's row in the result even when it
-    -- doesn't match this query, letting MAX(al.is_primary) pick up its is_primary
-    -- value instead of the link this query actually cares about.
-    OR (a.reference_id = ? AND a.reference_type = ? AND al.attachment_link_id IS NULL)
-  )
+  FROM attachment_link al
+  JOIN attachment a
+    ON CAST(a.id AS INTEGER) = al.attachment_id
+  WHERE al.reference_id = ? AND al.reference_type = ?
   GROUP BY a.id
-  ORDER BY a.created_date ASC, a.id ASC
+
+  UNION ALL
+
+  -- The echoed reference_type/reference_id are the WHERE-matched values, so
+  -- selecting the columns is identical to echoing the bound params again.
+  SELECT
+    a.id,
+    a.path_url,
+    a.original_path_url,
+    a.thumbnail_url,
+    a.file_name,
+    a.file_type,
+    a.reference_type AS reference_type,
+    a.reference_id AS reference_id,
+    a.reference_type AS home_reference_type,
+    a.reference_id AS home_reference_id,
+    a.created_date,
+    a.work_order_id,
+    NULL AS is_primary
+  FROM attachment a
+  WHERE a.reference_id = ? AND a.reference_type = ?
+    AND NOT EXISTS (
+      SELECT 1 FROM attachment_link al2
+      WHERE al2.attachment_id = CAST(a.id AS INTEGER)
+    )
+
+  ORDER BY created_date ASC, id ASC
 `;
 
 const countstar = 'count(*)';

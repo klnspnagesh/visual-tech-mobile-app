@@ -183,56 +183,57 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateTransactionFun(
         transID,
         JSON.stringify(data),
-        data?.data?.equipmentResponse?.equipment_id,
-        data?.data?.mobileTranslog?.transaction_id,
-        data?.data?.equipmentResponse?.interface_number,
+        data?.data?.equipment_id,
+        data?.mobileTranslog?.[0]?.transaction_id,
+        data?.data?.interface_number,
       );
       await UpdateTransactionInUUID(data, transID, clientId);
-      await updateEquipmentAfterSync(data?.data?.equipmentResponse, clientId);
-      await updateWorkorderEquipment(data?.data?.equipmentResponse, transID);
+      await updateEquipmentAfterSync(data?.data, clientId);
+      await updateWorkorderEquipment(data?.data, transID);
       await updateWorkorderWorkFlowEquipment(
-        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.equipment_id,
         clientId,
       );
       await EditTransactionFun(
         clientId,
         tableName,
-        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.equipment_id,
       );
       await updateDependcyEndPointsEquipment(
         clientId,
-        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.equipment_id,
       );
 
       await getUnsyncTagDataEquipment(
         clientId,
-        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.equipment_id,
       );
 
       await updateDependcyEndPointsMemoryBoard(
         clientId,
-        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.equipment_id,
       );
 
       await updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd(
         clientId,
-        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.equipment_id,
       );
 
       await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(
         clientId,
-        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.equipment_id,
       );
 
       await updateReferenceIdWithServerIdInAttachmentLink(
         clientId,
-        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.equipment_id,
       );
 
-      const woId = request_uri?.split('/')?.at(-2);
+      const parsedTransaction = JSON.parse(transactionData);
+      const woId = parsedTransaction?.work_order_id;
       if (woId) {
         const { upsertEquipmentById } = useWorkOrderListStore.getState();
-        upsertEquipmentById(data?.data?.equipmentResponse, woId);
+        upsertEquipmentById(data?.data, woId);
       }
 
       break;
@@ -246,20 +247,21 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
     
     case transactionType.TYPE_EDIT_EQUIPMENT:
-      await updateEquipmentAfterSyncEdit(data?.data?.equipmentResponse);
+      await updateEquipmentAfterSyncEdit(data?.data);
       await UpdateTransactionFun(
         transID,
         JSON.stringify(data),
-        data?.data?.equipmentResponse?.equipment_id,
-        data?.data?.mobileTranslog?.transaction_id,
-        data?.data?.equipmentResponse?.interface_number,
+        data?.data?.equipment_id,
+        data?.mobileTranslog?.[0]?.transaction_id,
+        data?.data?.interface_number,
       );
-      await updateWorkorderEquipment(data?.data?.equipmentResponse, transID);
+      await updateWorkorderEquipment(data?.data, transID);
       await UpdateTransactionInUUID(data, transID, clientId);
-      const workOrderId = request_uri?.split('/')?.at(-2);
+      const editTransaction = JSON.parse(transactionData);
+      const workOrderId =  editTransaction?.work_order_id;
       if (workOrderId) {
         const { upsertEquipmentById } = useWorkOrderListStore.getState();
-        upsertEquipmentById(data?.data?.equipmentResponse, workOrderId);
+        upsertEquipmentById(data?.data, workOrderId);
       }
       break;
 
@@ -485,7 +487,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_ADD_CONTACT:
-
       await UpdateTransactionFun(
         transID,
         JSON.stringify(data),
@@ -1184,11 +1185,14 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
               url = dataItem?.request_uri;
             } else if (tableName === 'contact') {
               let parsedData = JSON.parse(dataItem.transaction_data);
-              if(parsedData?.contact_id == clientId){
+              if(parsedData?.data?.contact_id == clientId){
                 parsedData = {
                   ...parsedData,
-                  contact_id: responseID,
-                }
+                  data: {
+                    ...parsedData.data,
+                    contact_id: responseID,
+                  },
+                };
               }
               transactionData = parsedData;
 
@@ -1257,7 +1261,7 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
             try {
               if (transData?.table_name === 'equipment') {
                 requestUrl = requestUrl?.replace(clientUuid, serverId);
-                transaction_data = transData?.transaction_data;
+                transaction_data = transData?.transaction_data?.replace(clientUuid, serverId);
                 updatePromises.push(
                   updateWorkorderEquipmentWOID(serverId, clientUuid),
                 );
@@ -1652,7 +1656,11 @@ const updateDependcyEndPointsWorkFlowEquipment = async (
                   new RegExp(clientUuid, 'g'),
                   serverId,
                 );
-
+                let UpdatedTransactionData = transaction_data.replace(
+                  new RegExp(clientUuid, 'g'),
+                  serverId,
+                );
+                transaction_data = UpdatedTransactionData
                 requestUrl = UpdatedExchangeId;
               } else {
                 continue;

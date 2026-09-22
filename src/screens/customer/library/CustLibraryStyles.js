@@ -1,18 +1,16 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsValues,
-  FontsFamily,
   FlexProps,
   alignProps,
-  increaseIconSize,
-  increaseFontSize,
+  scaleIconBox,
 } from '../../../utils/Values';
 
 const CustLibraryStyles = StyleSheet.create({
   typeText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.base,
     color: Colors.OOO,
     paddingLeft: 5,
     marginTop: 2,
@@ -24,8 +22,8 @@ const CustLibraryStyles = StyleSheet.create({
   forwardIcon: iconSize => ({
     marginTop: 2,
     marginLeft: 4,
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: scaleIconBox(20),
+    width: scaleIconBox(20),
   }),
   iconTxt: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
   mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW, paddingHorizontal: 5},

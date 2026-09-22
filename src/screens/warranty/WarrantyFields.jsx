@@ -1,4 +1,5 @@
 import LocationIcon from '../../assets/Images/location.svg';
+import {theme} from '../../theme';
 
 // Names must match the CPS claim-schema `chargeType` enum exactly — the
 // backend rejects the claim (ajv validation) if these drift from it.
@@ -33,7 +34,7 @@ export const CUSTOMER_FIELDS = [
   { key: 'customerEmail', label: 'Customer Email', keyboardType: 'email-address', editable: false },
   {
     key: 'address', label: 'Address', required: true, editable: false,
-    rightIconRequire: true, LogoComponent: () => <LocationIcon width={20} height={20} />,
+    rightIconRequire: true, LogoComponent: () => <LocationIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />,
   },
 ];
 
@@ -79,29 +80,30 @@ const HOSHIZAKI_INFO_FIELDS = [
 
 // TODO: fill in Global Warranty-specific fields
 const GLOBAL_INFO_FIELDS = [
-  { key: 'manufactureCode', label: 'Manufacture Code', required: true },
+  { key: 'manufactureCode', label: 'Manufacture Code', required: true, type: 'dropdown' },
   { key: 'serialNumber', label: 'Serial Number', required: true },
   { key: 'modelNumber', label: 'Model Number', required: true },
   { key: 'LaborRateCode', label: 'Labor Rate Code', required: true },
 
   { key: 'ServiceAgentName', label: 'Service Agent Name', required: true },
-  { key: 'AccountNumber', label: 'Account Number', required: true },
+  { key: 'AccountNumber', label: 'Account Number', required: true, type: 'dropdown' },
   { key: 'InvoiceNumber', label: 'Invoice Number', required: true },
   { key: 'RequestedBy', label: 'Requested By', required: true },
   { key: 'Complaint', label: 'Complaint', required: true },
-  { key: 'Correction', label: 'Complaint', required: true },
+  { key: 'Correction', label: 'Correction', required: true },
+  { key: 'warrantyType', label: 'Warranty Type', required: true, type: 'dropdown' },
+  { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
 
 export const getInfoFields = warrantyName => {
-  switch (String(warrantyName || '').trim().toLowerCase()) {
-    case WARRANTY_TYPES.HOSHIZAKI:
-      return HOSHIZAKI_INFO_FIELDS;
-    case WARRANTY_TYPES.GLOBAL:
-      return GLOBAL_INFO_FIELDS;
-    case WARRANTY_TYPES.WELBILT:
-    default:
-      return WELBILT_INFO_FIELDS;
+  const normalized = String(warrantyName || '').trim().toLowerCase();
+  if (normalized.includes(WARRANTY_TYPES.HOSHIZAKI)) {
+    return HOSHIZAKI_INFO_FIELDS;
   }
+  if (normalized.includes(WARRANTY_TYPES.GLOBAL)) {
+    return GLOBAL_INFO_FIELDS;
+  }
+  return WELBILT_INFO_FIELDS;
 };
 
 export const CONTACT_FIELDS = [

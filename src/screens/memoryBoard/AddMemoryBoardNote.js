@@ -12,15 +12,11 @@ import {
   Pressable,
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  LettersSpacing,
   JustifyContentProps,
   alignProps,
   FlexProps,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../utils/Values';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Colors from '../../utils/Colors';
@@ -53,7 +49,7 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -65,7 +61,7 @@ const AddMemoryBoardNote = ({
   const isConnected = useIsConnected();
   const memoryNoteRef = useRef(null);
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = 20;
  
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
@@ -393,13 +389,13 @@ const styles = StyleSheet.create({
   },
  
   headertext:fontSize=>({
-    fontSize:increaseFontSize(14,fontSize),
-    fontFamily:FontsFamily.SOFIAPROBOLD,
+    fontSize:theme.fontSize.sm,
+    fontFamily:theme.fontFamily.bold,
   }),
  
   label:{
     // marginTop:5,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily:theme.fontFamily.medium,
   },
  
   memorycontainer:orientation=>({
@@ -452,15 +448,15 @@ input: {
     alignItems:'center',
   },
   buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
   buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.black,
     color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
   }),
 }); 

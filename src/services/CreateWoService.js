@@ -1,8 +1,9 @@
 import NetInfo from '@react-native-community/netinfo';
-import { ninePackApi } from './ApiClient';
+import { middlewareApi } from './ApiClient';
 
 import {
   action,
+  notesTagsTypes,
   referenceType,
   tableName,
   transactionType,
@@ -39,8 +40,8 @@ export const createWorkOrderasync = async (
     isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
-    const workOrderPath = '/workorder/add/workorderwithuuid';
-    const requestUrl = Environment.ninePackUrl + workOrderPath;
+    const workOrderPath = '/CommonIntegrations/Workorder';
+    const requestUrl = Environment.middleWareUrl + workOrderPath;
 
     const actionTypeAdd = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
     const actionType = actionTypeAdd ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT
@@ -61,7 +62,7 @@ export const createWorkOrderasync = async (
       device_id: referenceType.device_id,
       action: action?.POST,
       uuid: activeUuid,
-      reference_type: referenceType.WORK_ORDER,
+       reference_type: notesTagsTypes?.work_order,
       data: createWorkOrderData,
     };
 
@@ -78,7 +79,7 @@ export const createWorkOrderasync = async (
 
       return res;
     } else {
-      const response = await ninePackApi.post(workOrderPath, obj);
+      const response = await middlewareApi.post(workOrderPath, obj);
 
       const responseData = response.data;
       if (responseData?.success === true) {

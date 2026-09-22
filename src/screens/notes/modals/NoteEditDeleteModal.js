@@ -9,7 +9,7 @@ import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {IconSizes, increaseIconSize} from '../../../utils/Values';
+import {theme} from '../../../theme';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { notes_test_ids } from '../../../utils/AutomationTestId';
@@ -25,7 +25,7 @@ const NoteEditDeleteModal = ({
   isDetailsNotes,
   handleDetailsSelectedNoteId,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const modalTopPosition = iconPosition - 29;
   const navigation = useNavigation();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);
@@ -91,7 +91,7 @@ const NoteEditDeleteModal = ({
                 <View style={WoDetailsStyles.iconandText}>
                   <Icon
                     name="pencil"
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                    size={theme.iconSize.sm}
                   />
                   <Text style={WoDetailsStyles.editText(fontSize)}>
                     {Strings.EDITION}
@@ -108,7 +108,7 @@ const NoteEditDeleteModal = ({
                 <View style={WoDetailsStyles.iconandText}>
                   <Icon
                     name="trash"
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                    size={theme.iconSize.sm}
                   />
                   <Text style={WoDetailsStyles.deleteText(fontSize)}>
                     {Strings.DELETION}
@@ -125,7 +125,7 @@ const NoteEditDeleteModal = ({
               <View style={WoDetailsStyles.iconandText3}>
                 <Icon
                   name="book"
-                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  size={theme.iconSize.sm}
                   style={WoDetailsStyles.mtop}
                 />
                 <Text style={WoDetailsStyles.editText(fontSize)}>

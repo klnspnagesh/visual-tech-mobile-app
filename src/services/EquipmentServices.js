@@ -73,17 +73,18 @@ export const addEquipmentFun = async (
 
     let obj = {
       device_local_db_id: 0, //client side transaction id
-      device_id: referenceType?.device_id,
+      device_id: "0",
       action: action?.POST,
       uuid: activeUuid,
       reference_type: referenceType?.EQUIPMENT,
       data: updatedRest,
+      work_order_id: MathTruncStringHandler(
+      workorder ??  0),
+      work_order_workflow_id: MathTruncStringHandler(workOrderWorkflowid ?? 0),
     };
 
-    const requestPath = `/equipment/trans/add/${technician}/${MathTruncStringHandler(
-      workorder,
-    )}/${workOrderWorkflowid}`;
-    const requestUrl = Environment.ninePackUrl + requestPath;
+    const requestPath = `/CommonIntegrations/Equipment`;
+    const requestUrl = Environment.middleWareUrl + requestPath;
 
     const transaction_object = {
       table_name: tableName?.equipment,
@@ -99,20 +100,20 @@ export const addEquipmentFun = async (
     let transactionResultId;
     if (isConnected) {
       try {
-        const response = await ninePackApi.post(requestPath, obj);
+        const response = await middlewareApi.post(requestPath, obj);
         const resJson = response.data;
-        const isSuccess = resJson?.data?.success;
+        const isSuccess = resJson?.success;
 
         if (isSuccess) {
           transactionResultId = await insertTransactionFromObject(
             {
               ...transaction_object,
-              server_transaction_id: resJson?.data?.data?.mobileTranslog?.transaction_id,
+              server_transaction_id: resJson?.mobileTranslog?.[0]?.transaction_id,
               server_sync: true,
-              server_id: resJson?.data?.data?.equipmentResponse?.equipment_id,
-              interface_number: resJson?.data?.data?.equipmentResponse?.interface_number,
+              server_id: resJson?.data?.equipment_id,
+              interface_number: resJson?.data?.interface_number,
             },
-            resJson?.data?.data?.uuidResponse
+            resJson?.uuidResponse
           )
         } else if (isSuccess === false) {
           transactionResultId = await insertTransactionFromObject(transaction_object, null)
@@ -133,13 +134,13 @@ export const addEquipmentFun = async (
     const getManufType = key => {
       return manufacture_type.find(item => item.manufacturer_id === key);
     };
-    if (res?.data?.success === false) {
+    if (res?.success === false) {
       return {
         success: false,
-        reason: res?.data?.reason,
+        reason: res?.reason,
       };
     }
-    const {equipmentResponse} = res?.data?.data || {};
+    const equipmentResponse = res?.data;
     const {
       uuid_id,
       customer_id,
@@ -362,7 +363,7 @@ export const handleBulkEquipmentSaveDelete = async (
             for (let i = 0; i < resJson?.data?.workOrderEquipment?.length;  i++) {
               insertTransactionFromObject({
                 ...transaction_object,
-                server_transaction_id: resJson?.data?.mobileTransLog[i]?.transaction_id,
+                server_transaction_id: resJson?.mobileTransLog[i]?.transaction_id,
                 server_sync: true,
                 server_id: resJson?.data?.workOrderEquipment[i]?.work_order_equipment_id,
               }, null, isConnected);

@@ -1,34 +1,36 @@
-// POST CLAIMS ----------/api/claims ----------------FOR WEIBELT
-// POST CLAIMS ----------/api/hoshizaki/claims ------FOR HOSHIZAKI
-
-
-// GET /jobs/${jobId}
-// GET /hoshizaki/jobs/${jobId} 
-
-
 //GET /CommonData/GetSponsorWarrantyErpNames    for showing in EquipmentInfo screen for selecting warranty name in case of multiple warranty names
 
-
-
-
-import { Alert } from 'react-native';
 import { middlewareApi } from './ApiClient';
 
 export const getVendorPrefix = warrantyName => {
-  const isWelbilt = String(warrantyName || '').trim().toLowerCase() === 'welbilt';
-  return isWelbilt ? '' : '/hoshizaki';
+  const normalized = String(warrantyName || '').trim().toLowerCase();
+  if (normalized === 'welbilt') return '';
+  if (normalized.includes('global')) return '/globalwarranty';
+  return '/hoshizaki';
 };
 
-const getClaimsUrl = warrantyName => `${getVendorPrefix(warrantyName)}/claims`;
+// vendor is now passed as a query param rather than a path prefix, so a single
+// route (unlike getVendorPrefix's path-based routing, still used for the
+// per-serial-number claims lookup in EquipmentServices.js) covers Welbilt,
+// Hoshizaki and the newer global-warranty vendor.
+const getClaimsUrl = warrantyName => `/warranty/claims?vendor=${encodeURIComponent(warrantyName)}`;
 
-const getJobsUrl = (warrantyName, jobId) => `${getVendorPrefix(warrantyName)}/jobs/${jobId}`;
+const getJobsUrl = jobId => `/warranty/jobs/${jobId}`;
 const getSponsorWarrantyErpNamesUrl = () => `/CommonData/GetSponsorWarrantyErpNames`;
+const getWarrantyAccountsUrl = (vendor, mfgCode) =>
+  `/warranty/accounts?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
+
+const getWarrantyTypesUrl = (vendor, mfgCode) =>
+  `/warranty/types?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
+
+const getAddAndUpdateWarrantyUrl = () => `/WorkOrder/AddAndUpdateWarranty`;
 
 
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-export const createWarrantyClaim = async (payload, warrantyName, { onSubmitted } = {}) => {
+// export const createWarrantyClaim = async (payload, warrantyName, { onSubmitted } = {}) => {
+export const createWarrantyClaim = async (payload, warrantyName) => {
   const url = getClaimsUrl(warrantyName);
 
   const response = await middlewareApi.post(url, payload);
@@ -43,26 +45,51 @@ export const createWarrantyClaim = async (payload, warrantyName, { onSubmitted }
   //   throw error;
   // }
 
-  if (resJson?.jobId && String(resJson?.status).toLowerCase() === 'pending') {
-    Alert.alert(
-      'Warranty claim submitted',
-      'Your warranty claim has been submitted and is being processed. You will be notified when the processing is complete.',
-      [{ text: 'OK', onPress: () => onSubmitted?.(resJson) }]
-    );
-    // try {
-    //   return await pollWarrantyClaimJob(resJson.jobId, warrantyName);
-    // } catch (pollError) {
-    //   console.log('createWarrantyClaim poll error:', pollError?.message, pollError?.lastJob);
-    //   if (pollError?.lastJob) return pollError.lastJob;
-    //   throw pollError;
-    // }
-  }
-
+  // if (resJson?.jobId && String(resJson?.status).toLowerCase() === 'pending') {
+  //   Alert.alert(
+  //     'Warranty claim submitted',
+  //     'Your warranty claim has been submitted and is being processed. You will be notified when the processing is complete.',
+  //     [{ text: 'OK', onPress: () => onSubmitted?.(resJson) }]
+  //   );
+  //   // try {
+  //   //   return await pollWarrantyClaimJob(resJson.jobId, warrantyName);
+  //   // } catch (pollError) {
+  //   //   console.log('createWarrantyClaim poll error:', pollError?.message, pollError?.lastJob);
+  //   //   if (pollError?.lastJob) return pollError.lastJob;
+  //   //   throw pollError;
+  //   // }
+  // }
+  // Pending-claim submission is now surfaced via ShowMessageModal in CreateWarrantyScreen instead of an Alert here.
   return resJson;
 };
 
+// Saves/updates the warranty record on our own backend. Called right after
+// createWarrantyClaim so the warranty is persisted locally before the vendor
+// job is polled to completion in the background.
+export const addAndUpdateWarranty = async payload => {
+  const url = getAddAndUpdateWarrantyUrl();
+  console.log('[WarrantyClaim] AddAndUpdateWarranty request:', JSON.stringify(payload));
+  try {
+    const response = await middlewareApi.post(url, payload);
+    console.log(`[WarrantyClaim] AddAndUpdateWarranty response: httpStatus=${response.status} body=${JSON.stringify(response.data)}`);
+    return response.data;
+  } catch (err) {
+    if (err.response) {
+      console.log(`[WarrantyClaim] AddAndUpdateWarranty response: httpStatus=${err.response.status} body=${JSON.stringify(err.response.data)}`);
+      const error = new Error(err.response.data?.message || `Failed to save warranty (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
+  }
+};
+
+
+
+
 export const getWarrantyClaimJob = async (jobId, warrantyName) => {
-  const url = getJobsUrl(warrantyName, jobId);
+  const url = getJobsUrl(jobId);
   try {
     const response = await middlewareApi.get(url);
     return response.data;
@@ -77,34 +104,91 @@ export const getWarrantyClaimJob = async (jobId, warrantyName) => {
   }
 };
 
-// Max attempts default (40) x default 3s interval => ~2 minutes total before giving up.
-// If a caller passes a custom intervalMs, the effective wait time changes accordingly;
-// 40 attempts keeps the total wait in the ~1.5-3 minute range for the default interval,
-// which is a reasonable amount of time for a user to wait on a warranty claim status check
-// before the app gives up and lets the caller react (rather than polling forever).
-export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000, maxAttempts = 40 } = {}) => {
+// The job endpoint is observed to return a sequence like: pending -> 404 (not
+// yet indexed) -> ... -> done. Any non-"done" status, including a thrown
+// 404/network error, means "keep polling" - only an explicit "done" status
+// ends the loop.
+export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000, maxAttempts = 60 } = {}) => {
   let attempt = 0;
   let lastJob;
+  console.log(`[WarrantyClaimPoll] start jobId=${jobId} warrantyName=${warrantyName}`);
 
   while (attempt < maxAttempts) {
     attempt += 1;
+    let job;
     try {
-      lastJob = await getWarrantyClaimJob(jobId, warrantyName);
+      job = await getWarrantyClaimJob(jobId, warrantyName);
     } catch (error) {
+      console.log(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} error status=${error?.status} message=${error?.message} - retrying`);
       await sleep(intervalMs);
       continue;
     }
-    if (lastJob?.status && lastJob.status.toLowerCase() !== 'pending') {
-      return lastJob;
+
+    // The jobs endpoint wraps the job resource under a "job" key
+    // (e.g. {"job":{"status":"pending",...}}), unlike the flat shape the
+    // initial claims POST returns - unwrap it so status checks see it.
+    const jobData = job?.job ?? job;
+    lastJob = jobData;
+    const status = String(jobData?.status ?? '').toLowerCase();
+    console.log(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} status=${status || '(none)'}`);
+
+    if (status === 'done') {
+      console.log(`[WarrantyClaimPoll] jobId=${jobId} done after ${attempt} attempt(s):`, JSON.stringify(jobData));
+      return jobData;
     }
+
     await sleep(intervalMs);
   }
 
-  console.error(`[WarrantyService] pollWarrantyClaimJob: gave up after ${maxAttempts} attempts for job ${jobId}`);
-  const timeoutError = new Error('Warranty claim status check timed out');
+  console.log(`[WarrantyClaimPoll] jobId=${jobId} gave up after ${attempt} attempt(s) without a done status`);
+  const timeoutError = new Error(`Warranty claim job ${jobId} did not complete after ${attempt} attempts`);
+  timeoutError.jobId = jobId;
+  // WarrantyInfo.jsx reads pollError.lastJob on timeout to show the last-seen
+  // job state - keep this alongside Feature's .jobId, don't drop it.
   timeoutError.lastJob = lastJob;
   throw timeoutError;
 };
+
+
+
+
+export const getWarrantyAccounts = async (vendor, mfgCode) => {
+  const url = getWarrantyAccountsUrl(vendor, mfgCode);
+  try {
+    const response = await middlewareApi.get(url);
+    const entities = response.data?.data?.payLoad?.entities || [];
+    const accounts = entities.flatMap(entity => entity?.lstLoginManufacturer || []);
+    return accounts.filter(acc => acc?.manufacturerCode === mfgCode);
+  } catch (err) {
+    if (err.response) {
+      const error = new Error(err.response.data?.message || `Failed to fetch warranty accounts (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
+  }
+};
+
+
+
+
+export const getWarrantyTypes = async (vendor, mfgCode) => {
+  const url = getWarrantyTypesUrl(vendor, mfgCode);
+  try {
+    const response = await middlewareApi.get(url);
+    return Array.isArray(response.data?.data) ? response.data.data : [];
+  } catch (err) {
+    if (err.response) {
+      const error = new Error(err.response.data?.message || `Failed to fetch warranty types (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
+  }
+};
+
 
 
 

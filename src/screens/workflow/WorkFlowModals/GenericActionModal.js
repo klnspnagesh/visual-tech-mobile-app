@@ -10,8 +10,7 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import TimeLogIcon from '../../../assets/Images/TimeLog.svg';
 import DiscardIcon from '../../../assets/Images/Refresh.svg';
-import { useFontSize } from '../../../components/FontSizeContext';
-import { increaseIconSize, FontsFamily, increaseFontSize, FontsValues } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
 import { ModalActions } from './ModalStrings';
@@ -27,9 +26,8 @@ const GenericActionModal = ({
   handleModal,
   iconMap = {},
 }) => {
-  const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
-  const buttonIconSize = increaseIconSize(20, iconSize);
+  const iconSizeValue = 22;
+  const buttonIconSize = 20;
 
   // Support both onClose and handleModal for backward compatibility
   const closeHandler = onClose || handleModal;
@@ -72,7 +70,7 @@ const GenericActionModal = ({
         <View style={styles.container}>
           {/* ===== Header ===== */}
           <View style={styles.header}>
-            <Text style={[styles.headerTitle, { fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize) }]}>
+            <Text style={[styles.headerTitle, { fontSize: theme.fontSize.lg }]}>
               {title}
             </Text>
             <Pressable
@@ -91,7 +89,7 @@ const GenericActionModal = ({
           {/* ===== Body ===== */}
           {description ? (
             <View style={styles.body}>
-              <Text style={[styles.description, { fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize) }]}>
+              <Text style={[styles.description, { fontSize: theme.fontSize.base }]}>
                 {description}
               </Text>
             </View>
@@ -148,9 +146,9 @@ const styles = StyleSheet.create({
     borderColor: '#ddd',
   },
   headerTitle: {
-    fontSize: FontsValues.MEDIUM,
+    fontSize: theme.fontSize.lg,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     flex: 1,
   },
 
@@ -160,10 +158,10 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   description: {
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     lineHeight: 20,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     fontWeight: '400',
   },
 
@@ -192,9 +190,9 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   footerText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontWeight: '600',
     color: '#fff',
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
 });

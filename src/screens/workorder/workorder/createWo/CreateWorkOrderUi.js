@@ -88,11 +88,9 @@ import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 
 import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoader';
 
+import {theme} from '../../../../theme';
 import {
   creationTypes,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../../utils/Values';
 import { generateUuidGlobal, generateUuiduuidv4, generateUuidV32 } from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
@@ -146,7 +144,6 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { openMapsWithPriority } from '../../../../components/molecules/MapUtil';
 import MapModal from '../../../../components/molecules/MapModal';
-
 
 let previousDate = new Date();
 
@@ -516,7 +513,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const autoWkflwData = Array.isArray(automation_workflows)
         ? automation_workflows : [];
 
-
       autoWkflwData?.flatMap(async innerArray => {
         await insertWorkflowData(innerArray);
       });
@@ -582,7 +578,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       });
     });
   }, []);
-
 
   React.useEffect(() => {
     getAllAssignments();
@@ -721,7 +716,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const allCountries = data?.allCountries || [];
       const allStates = data?.allStates || [];
       const allCities = data?.allCities || [];
-
 
       setgetWoType(workOrderTyperes);
       setstatusType(statusTypeRes);
@@ -915,7 +909,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     }
   };
 
-
   const handleDateConfirm = date => {
     const formattedDate = date.toISOString().split('T')[0];
     setvalidationErrors(prevState => ({
@@ -956,8 +949,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     setiscontactEmpty(false);
     setdataChanged(true);
   });
-
-
 
   const getUserFromStorage = React.useCallback(async (item) => {
     const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.DIVISION_COUNTRY];
@@ -1053,7 +1044,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     setdataChanged(true);
   };
 
-
   const handleCall = () => {
     const phoneNumber = customerContact?.telephone;
     if (!phoneNumber) {
@@ -1073,7 +1063,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       })
       .catch(err => console.error('An error occurred', err));
   };
-
 
   const handleChangeText = (value, item) => {
 
@@ -1101,7 +1090,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
     setdataChanged(true);
   };
-
 
   const handleModalSave = (responseLabel, responseValue) => {
 
@@ -1402,7 +1390,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           return;
         }
 
-
         if (
           hasEmptyNoteContent({
             description: workOrderData.description,
@@ -1482,7 +1469,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     }
   };
 
-
   const HandleCloseErrorModal = () => {
     setErrorModal(false);
     setModalErrors([]);
@@ -1559,7 +1545,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
     try {
       setaiLoading(true); // Show loader before API call
-
 
       const safeCall = async (val) => {
         if (typeof val === 'string' && val.trim()) {
@@ -1697,7 +1682,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     });
   };
 
-
   const getSelectedFieldDate = () =>
     resolveSelectedFieldDate(getAddFields, selectedAddFieldDate);
 
@@ -1780,9 +1764,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     });
     setDropdownScrollDisable(true)
   };
-
-
-
 
   const getCountryFromSponsor = async () => {
     try {
@@ -1873,7 +1854,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           it =>
             it?.request_code?.toLowerCase() === reasonTypeValue?.toLowerCase(),
         ) ?? {};
-
 
       if (creationType !== creationTypes.DUPLICATE) {
         setWorkOrderTypeObj(woTypeObj);
@@ -2020,8 +2000,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const dateIcon = React.useCallback(() => {
     return (
       <CalendarIcon
-        width={20}
-        height={20}
+        width={theme.iconSize.sm}
+        height={theme.iconSize.sm}
       />
     )
   }, []);
@@ -2030,14 +2010,11 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     return (
       <Icon
         name={'time'}
-        size={increaseIconSize(
-          IconSizes.LITTLESMALL,
-          iconSize,
-        )}
+        size={theme.iconSize.px15}
         color={'gray'}
       />
     )
-  }, [iconSize]);
+  }, []);
 
   const commentFieldsConfig = useMemo(
     () =>
@@ -2260,9 +2237,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const handleDisabledAdditionalField = item =>
     isAdditionalFieldDisabledUtil(item, { route, creationType, creationTypes });
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const zIndexHandler = (id) => activeDropdownId === id ? 999 : 0
-
 
   const showNoteWarning = message => {
     setNoteWarningMessage(message);
@@ -2317,15 +2293,11 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     setDataSyncModalVisible(false)
   }
 
-
   const personIcon = () => {
     return (
       <Icon
         name={'person'}
-        size={increaseIconSize(
-          IconSizes.LITTLESMALL,
-          iconSize,
-        )}
+        size={theme.iconSize.px15}
         color={'black'}
         style={{}}
       />
@@ -2384,8 +2356,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           right: 12,
         }}>
         <LocationIcon
-          width={20}
-          height={20}
+          width={theme.iconSize.sm}
+          height={theme.iconSize.sm}
         />
       </Pressable>
     );
@@ -2506,9 +2478,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     );
   };
 
-
-
-
   return (
     <>
       {mapModalVisible && (
@@ -2539,7 +2508,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                 CreateWoUiStyles.emailIcon,
                 { opacity: spinnerSave ? 0.1 : 1 },
               ]}>
-              <ArrowIcon width={28} height={28} />
+              <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
             </View>
 
           </Pressable>
@@ -2584,7 +2553,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                 accessibilityLabel={work_order_test_ids.create_work_order_save}
                 onPress={woValidationFun}
                 disabled={Boolean(activeDropdownId)}>
-                <SaveIcon width={26} height={26} />
+                <SaveIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
               </Pressable>
             ) : (
               <WorkflowSaveLoader />
@@ -2763,8 +2732,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                       preferancesVisibilty={isReasonFieldVisible}
                     />
                   </View>
-
-
 
                   {/* Description, Work Comment, Bill Comment */}
                   {renderCommentField(getCommentField(ORIGINALWOMASTERFIELDS.WODESCRIPTION))}

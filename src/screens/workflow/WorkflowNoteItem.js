@@ -11,13 +11,12 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import NoteEditDeleteModal from '../notes/modals/NoteEditDeleteModal';
 import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
+import {theme} from '../../theme';
 import {
   newFigmaScreens,
-  IconSizes,
   JustifyContentProps,
   YEARMONTHDATE,
   IconNames,
-  increaseIconSize,
   alignProps,
   FlexProps,
 } from '../../utils/Values';
@@ -64,7 +63,7 @@ const WorkflowNoteItem = ({
   onReCreateNote,
   stepItem,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [notesViewExpanded] = useState(true);
   const [showDeleteIcon, setShowDeleteIcon] = useState(false);
   const [noteDeleteModal, setNoteDeleteModal] = React.useState(false);
@@ -183,8 +182,8 @@ const WorkflowNoteItem = ({
                   />
                 ) : (
                   <UserCircleIcon
-                    width={30}
-                    height={30}
+                    width={theme.iconSize.xl}
+                    height={theme.iconSize.xl}
                   />
                 )}
                 </View>
@@ -230,7 +229,7 @@ const WorkflowNoteItem = ({
                     onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}
-                      size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                      size={theme.iconSize.xs}
                       color={Colors.shadow}
                       style={styles.mT5}
                     />

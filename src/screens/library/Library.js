@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import LibraryStyles from './LibraryStyles';
 import Strings from '../../utils/Strings';
-import { IconSizes, increaseIconSize } from '../../utils/Values';
+import {theme} from '../../theme';
 import Loader from '../../utils/Loader';
 import {
   SMALLIMAGE,
@@ -68,7 +68,7 @@ const Library = ({ route, navigation }) => {
   // ref change triggers a re-render. Real state re-fires that effect the instant
   // this flips true, picking up whatever the store currently holds.
   const [hasLoaded, setHasLoaded] = useState(false);
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const canDeleteMediaCenterAttachment = getRolePermission('workOrders.details.tabs.mediaCenter.delete');
  
  
@@ -85,13 +85,11 @@ const Library = ({ route, navigation }) => {
   const availableWidth = measuredWidth > 0
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const THUMB_SIZE = theme.iconSize.px45;
   const ITEM_SIZE = THUMB_SIZE + 20;
   // Grid items match list thumb size; pack as many columns as fit
   const GRID_ITEM_WIDTH = THUMB_SIZE;
   const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
-
-
 
   const showWorkOrderMediaHandle = useCallback(() => {
     const shouldExpandAll = !(GalleryExpanded && dExpanded);
@@ -488,8 +486,8 @@ const overrideItemLayout = useCallback(
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={25} height={25} />}
-      renderDocsIcon={() => <FileIcon width={25} height={25} style={{ marginLeft: -6 }} />}
+      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
+      renderDocsIcon={() => <FileIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: -6 }} />}
       gridItemWidth={GRID_ITEM_WIDTH}
       gridColumns={GRID_COLUMNS}
       thumbSize={THUMB_SIZE}

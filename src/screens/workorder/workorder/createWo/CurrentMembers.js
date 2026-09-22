@@ -1,14 +1,12 @@
 import React from 'react';
 import {View, Text,Image, StyleSheet, Pressable} from 'react-native';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {theme} from '../../../../theme';
 import {
-  FlexProps,
-  FontsFamily,
-  FontsValues,
+  FlexProps,
   SearchDimensions,
-  alignProps,
-  increaseFontSize,
-  increaseIconSize,
+  alignProps,
+  scaleIconBox,
 } from '../../../../utils/Values';
 import Search from '../../../workorder/search/Search';
 import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
@@ -63,7 +61,7 @@ const CurrentMembers = ({navigation}) => {
           width={'95%'}
           height={SearchDimensions.HEIGHT}
           backgroundColor={Colors.searchbgColor}
-          inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+          inputStyle={{fontFamily: theme.fontFamily.medium}}
           borderBottomWidth={2}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
@@ -104,16 +102,16 @@ export default CurrentMembers;
 
 const styles = StyleSheet.create({
   noneCurrentText: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
+    fontFamily: theme.fontFamily.base,
     fontWeight: '400',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     lineHeight: 16,
     color: '#3A3D41',
   }),
   currentMemText: fontSize => ({
-    fontFamily: FontsFamily.ROBOTO,
+    fontFamily: theme.fontFamily.base,
     fontWeight: '700',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     lineHeight: 16,
     color: 'background: #050709',
   }),
@@ -130,8 +128,8 @@ const styles = StyleSheet.create({
   },
 
   iconStyle: iconSize => ({
-    height: increaseIconSize(28, iconSize),
-    width: increaseIconSize(28, iconSize),
+    height: scaleIconBox(28),
+    width: scaleIconBox(28),
   }),
 
   addcust: {
@@ -142,9 +140,9 @@ const styles = StyleSheet.create({
   },
 
   addcustText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.5,
-    fontFamily: 'Roboto Bold',
+    fontFamily: theme.fontFamily.bold,
     color: 'black',
   }),
 
@@ -165,14 +163,14 @@ const styles = StyleSheet.create({
   },
 
   imageline: iconSize => ({
-    width: increaseIconSize(40, iconSize),
-    height: increaseIconSize(40, iconSize),
+    width: scaleIconBox(40),
+    height: scaleIconBox(40),
   }),
 
   nameText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     paddingHorizontal: 10,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   }),
 });

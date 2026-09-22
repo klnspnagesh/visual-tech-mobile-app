@@ -8,6 +8,7 @@ import { ContentTypes, Varaitions } from '../../../../utils/constants';
 import Colors from '../../../../utils/Colors';
 import { Dimensions } from "react-native";
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import {theme} from '../../../../theme';
 
 const {width, height} = Dimensions.get("window");
 
@@ -50,13 +51,13 @@ const BUFFER = width *0.02;
               > *</Text>
             )}
             {item?.type === ContentTypes.CREATESERIES && 
-            (<Text style={{ color: Colors.gray10,fontSize:12}}>{' '}({completed}/{total})</Text>)
+            (<Text style={{ color: Colors.gray10,fontSize:theme.fontSize.xs}}>{' '}({completed}/{total})</Text>)
             }
              {item?.resallowCustomerView && (
               <View>
             <EyeIcon
-              width={20}
-              height={20}
+              width={theme.iconSize.sm}
+              height={theme.iconSize.sm}
               style={styles.eyeWrapper} // Space and vertical alignment
             />
             </View>

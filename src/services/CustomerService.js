@@ -114,7 +114,7 @@ export const getCustomerPrimaryContactbyId = async Id => {
 
 export const CustomerContactAsyn = async data => {
   try {
-    const response = await ninePackApi.post('/customer/contact/add', data);
+    const response = await middlewareApi.post('/CommonIntegrations/Contact', data);
     return response.data;
   } catch (error) {
     throw error;
@@ -512,7 +512,7 @@ try {
 
 
 
-    const resJson = await ninePackApi.post('/customer/add/uuid', inpObj)
+    const resJson = await middlewareApi.post('/CommonIntegrations/Customer', inpObj)
       .then(resp => resp.data)
       .catch(err => {
         console.error('API error:', err);

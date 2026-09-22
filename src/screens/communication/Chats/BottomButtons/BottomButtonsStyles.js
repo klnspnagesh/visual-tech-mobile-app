@@ -1,10 +1,6 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-} from '../../../../utils/Values';
+import {theme} from '../../../../theme';
 
 export const BottomButtonsStyles = StyleSheet.create({
   container: {
@@ -24,9 +20,9 @@ export const BottomButtonsStyles = StyleSheet.create({
   }),
   canceltextStyle: fontSize => ({
     color: Colors.white,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     letterSpacing: 1.2,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
   }),
   beginChatbtnStyle: {
     backgroundColor: Colors.searchbgColor,
@@ -38,8 +34,8 @@ export const BottomButtonsStyles = StyleSheet.create({
   },
   beginChattextStyle: fontSize => ({
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     letterSpacing: 1.2,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
   }),
 });

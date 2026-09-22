@@ -12,12 +12,9 @@ import {
   NativeModules,
 } from 'react-native';
 import React, { useEffect, useRef, useState } from 'react';
+import {theme} from '../../../../theme';
 import {
   alignProps,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
   ModalPositions,
 } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
@@ -43,7 +40,6 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
   const { width, height } = useWindowDimensions();
 
   const isLandscape = width > height;
-
 
   const modalWidth = isLandscape ? width * 0.6 : width * 0.9;
 
@@ -119,7 +115,7 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
 
   const [qrModal, setQRModal] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
-  const { iconSize, fontSize } = useFontSize();
+  const { fontSize } = useFontSize();
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -142,14 +138,11 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
     }, 3000);
   };
 
-
   const handleQRModalClose = () => {
     setQRModal(false);
   };
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
-
-
+  const iconSizeValue = 24;
 
 const handleQuickShare = async () => {
   quickShareActiveRef.current = true;
@@ -205,7 +198,7 @@ const handleQuickShare = async () => {
                   style={styles.copyIconWrapper}>
                   <Icon
                     name={isCopied ? 'check-circle' : 'content-copy'}
-                    size={24}
+                    size={theme.iconSize.base}
                     color={isCopied ? 'green' : 'black'}
                   />
                 </Pressable>
@@ -290,7 +283,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: moderateScale(5),
     padding: moderateScale(5),
-    fontSize:increaseFontSize(FontsValues.SMALLMEDIUM,fontSize),
+    fontSize:theme.fontSize.px17,
   }),
   textclipStyle: {
     width: '92%',
@@ -313,8 +306,8 @@ const styles = StyleSheet.create({
   },
 
   textStyleHeading: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.px17,
     letterSpacing: 0.5,
     color: 'black',
   }),

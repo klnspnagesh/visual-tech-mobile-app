@@ -514,8 +514,8 @@ export const automationWorkflowsApiCall = async (
 
 export const downloadFormAttribute = async (work_order_workflow_step_id, woId) => {
   try {
-    const response = await ninePackApi.get(
-      `/pdf/formstep/${work_order_workflow_step_id}`,
+    const response = await middlewareApi.get(
+      `/Maintenance/FormStep/${work_order_workflow_step_id}`,
     );
 
     const resJson = response.data;
@@ -535,8 +535,11 @@ export const downloadFormAttribute = async (work_order_workflow_step_id, woId) =
 
 export const downloadFormAttributeByWorkOrder = async (woId) => {
   try {
-    const response = await ninePackApi.get(`/pdf/formsteps/workorder/${woId}`);
-
+    // This endpoint can take longer than the client's default 30s timeout
+    // (confirmed slow directly against Swagger) - previously raw fetch had
+    // no client-side timeout at all, so give this background prefetch call
+    // more room instead of aborting early.
+    const response = await middlewareApi.get(`/Maintenance/FormStep/WorkOrder/${woId}`, { timeout: 120000 });
     const resJson = response.data;
 
     if (resJson.success) {

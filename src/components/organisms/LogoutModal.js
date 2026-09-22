@@ -8,15 +8,11 @@ import {
   Text,
 } from 'react-native';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
-  LettersSpacing,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
   paddingValues,
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
@@ -45,7 +41,6 @@ import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 import { clearGlobalSearchState } from '../../store/GlobalSearchStore';
 import { settings_modal_test_ids } from '../../utils/AutomationTestId';
 
-
 const LogoutModal = ({
   handlePswdModal,
   navigation,
@@ -55,10 +50,10 @@ const LogoutModal = ({
   isclockedIn,
 }) => {
   const naviga = useNavigation();
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const lockPasscode = useGlobalSessionStore((state)=> state.lockPasscode)
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = 20;
   const [clockOutLoading, setClockOutLoading] = useState(false);
   const logoutFun = async (withClockOut = false) => {
     try {
@@ -98,7 +93,6 @@ const LogoutModal = ({
       navigation.goBack();
     }
   };
-
 
   const hadleLogout = async () => {
     await logoutFun(false);
@@ -149,7 +143,7 @@ const LogoutModal = ({
                     disabled={clockOutLoading}
                     hitSlop={styles.closeHitSlop}
                     style={styles.closeButton}>
-                    <CloseIcon width={20} height={20} />
+                    <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
                   </Pressable>
                 </View>
 
@@ -219,18 +213,18 @@ const styles = StyleSheet.create({
     right: 10,
   },
   headertextLogout: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     // marginTop: 10,
     textAlign: alignProps.ITEMSCENTER,
   }),
 
   SubtitleLogout: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.gray1,
     textAlign: alignProps.ITEMSCENTER,
     marginTop: 8,

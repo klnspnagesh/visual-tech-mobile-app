@@ -1,4 +1,4 @@
-﻿import ReactNativeBlobUtil from 'react-native-blob-util';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   CONTENT_TYPE,
   APIMETHODS,

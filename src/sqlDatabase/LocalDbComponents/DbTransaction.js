@@ -9,7 +9,8 @@ import RecentLogsList from './RecentLogsList';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SortModal from './SortModal';
-import { alignProps, FlexProps, FontsFamily, FontsValues, JustifyContentProps, SearchDimensions } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps, SearchDimensions } from '../../utils/Values';
 import SortIcon from '../../assets/Images/sortUp.svg';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
 import Search from '../../screens/workorder/search/Search';
@@ -175,7 +176,6 @@ const filteredTransactionData = transactionData.filter(item => {
   );
 });
 
-
   return (
      <View style={styles.container}>
       <THeader
@@ -213,8 +213,8 @@ const filteredTransactionData = transactionData.filter(item => {
             style={styles.sortBtn}>
             <Text style={styles.sortText}>Sort</Text>
             <SortIcon
-              width={20}
-              height={20}
+              width={theme.iconSize.sm}
+              height={theme.iconSize.sm}
               style={{ marginLeft: 5 }}
             />
           </Pressable>
@@ -321,8 +321,8 @@ const styles = StyleSheet.create({
     alignItems:alignProps.ITEMSCENTER,
   },
   sortBy: {
-    fontSize: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
     paddingHorizontal: 5,
     color:Colors.black
@@ -336,8 +336,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchInputText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     height: SearchDimensions.HEIGHT,
   },
   sortBtn: {
@@ -354,8 +354,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: Colors.black,
     letterSpacing: 0.5,
-    fontSize: 16,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.medium
   },
   bottomline: {
     width: '90%',
@@ -364,8 +364,8 @@ const styles = StyleSheet.create({
   },
   textStyle: {
     marginTop: 2,
-    fontSize: 17,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.px17,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
     padding: 5,
     color:Colors.black

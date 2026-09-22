@@ -6,7 +6,8 @@ import {
   Pressable,
 } from 'react-native';
 import { Checkbox } from 'react-native-paper';
-import { FontsFamily, JustifyContentProps } from '../utils/Values';
+import {theme} from '../theme';
+import { JustifyContentProps } from '../utils/Values';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../utils/Responsive';
@@ -55,7 +56,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
               disabled={disable || isWoCompleted}
               onPress={() => handleAddPress(item)}
               style={styles.animatedWrapper}>
-              <Icon name="add" size={24} color={Colors.white} />
+              <Icon name="add" size={theme.iconSize.base} color={Colors.white} />
             </Pressable>
           ) : vertical ? (
             <View style={styles.verticalLayout}>
@@ -68,7 +69,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                     onPress={() => onDeletePress(item)}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
-                    <Icon name="trash-outline" size={20} color={Colors.black} />
+                    <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
                   </Pressable>
                 </View>
               )}
@@ -82,7 +83,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                     style={styles.qtyButtonFull}
                     hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
                   >
-                    <Icon name="remove" size={22} color={Colors.blue7} />
+                    <Icon name="remove" size={theme.iconSize.px22} color={Colors.blue7} />
                   </Pressable>
                 )}
                 <TextInput
@@ -113,7 +114,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                     style={styles.qtyButtonFull}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
-                    <Icon name="add" size={22} color={Colors.blue7} />
+                    <Icon name="add" size={theme.iconSize.px22} color={Colors.blue7} />
                   </Pressable>
                 )}
               </View>
@@ -129,7 +130,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                     onPress={() => onDeletePress(item)}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
                   >
-                    <Icon name="trash-outline" size={20} color={Colors.black} />
+                    <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
                   </Pressable>
                 </View>
               )}
@@ -145,7 +146,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                   style={styles.qtyButtonFull}
                   hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
                 >
-                  <Icon name="remove" size={22} color={Colors.blue7} />
+                  <Icon name="remove" size={theme.iconSize.px22} color={Colors.blue7} />
                 </Pressable>
                 )}
                 <TextInput
@@ -176,7 +177,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                   style={styles.qtyButtonFull}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Icon name="add" size={22} color={Colors.blue7} />
+                  <Icon name="add" size={theme.iconSize.px22} color={Colors.blue7} />
                 </Pressable>
                 )}
               </View>
@@ -250,8 +251,8 @@ const styles = StyleSheet.create({
   qtyInput: {
     textAlign: 'center',
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: 16,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     justifyContent:'center',
     paddingVertical: 5,
     flex: 1

@@ -15,10 +15,9 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import moment from 'moment';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues, increaseFontSize, increaseIconSize } from '../../utils/Values';
+import {theme} from '../../theme';
 import { notesTagsTypes, Varaitions } from '../../utils/constants';
 import { HandleModeChange } from '../../utils/OrientationChange';
-import { useFontSize } from '../FontSizeContext';
 import CustomTextInputField from '../CustomTextInputField';
 import DynamicButton from '../DynamicButton';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
@@ -41,8 +40,7 @@ const CreateAssignmentScheduleModal = ({
   workOrder,
   interface_number,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const insets = useSafeAreaInsets();
 
   const [time, setTime] = useState(new Date());
@@ -147,7 +145,7 @@ const CreateAssignmentScheduleModal = ({
               <View style={styles.container(orientation, modalReady)}>
                 {/* ===== Header ===== */}
                 <View style={styles.header}>
-                  <Text style={[styles.headerTitle, { fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize) }]}>
+                  <Text style={[styles.headerTitle, { fontSize: theme.fontSize.lg }]}>
                     Create Scheduled Assignment
                   </Text>
                   <Pressable onPress={handleCancel} hitSlop={10}>
@@ -170,7 +168,7 @@ const CreateAssignmentScheduleModal = ({
                       editable={false}
                       multiline={false}
                       rightIconRequire
-                      LogoComponent={() => <TimeLogIcon width={20} height={20} />}
+                      LogoComponent={() => <TimeLogIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
                     />
                   </Pressable>
 
@@ -184,7 +182,7 @@ const CreateAssignmentScheduleModal = ({
                       editable={false}
                       multiline={false}
                       rightIconRequire
-                      LogoComponent={() => <CalendarIcon width={20} height={20} />}
+                      LogoComponent={() => <CalendarIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
                     />
                   </Pressable>
 
@@ -316,7 +314,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
   },
   scrollArea: {
@@ -335,8 +333,8 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: Colors.red,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     marginTop: 4,
   },
 });

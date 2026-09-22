@@ -8,9 +8,6 @@ import {
   StyleSheet,
   Keyboard,
   Alert,
-  Animated,
-  Easing,
-  Platform,
 } from 'react-native';
 import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
@@ -36,7 +33,7 @@ import {
   inputErrors,
   manufactureAssignArr,
 } from '../../utils/constants';
-import db from '../../sqlDatabase/SqliteMainDb';
+import db, { ensurePerformanceIndexes } from '../../sqlDatabase/SqliteMainDb';
 import {
   transactionqueries,
   maintenancequeries,
@@ -60,7 +57,8 @@ import {
   initialBrowseData,
 } from '../../services/WorkOrderService';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { alignProps, FontsFamily, SearchDimensions } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, SearchDimensions } from '../../utils/Values';
 import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects, { WritePriority } from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
@@ -138,10 +136,6 @@ const Login = ({ navigation }) => {
     setShowClockOutToast(false);
     setPendingClockOutFlag(false);
   };
-  // 1 = header fully expanded, 0 = collapsed (keyboard open)
-  const headerProgress = useRef(new Animated.Value(1)).current;
-
-
   useEffect(() => {
     getUserId();
     createQueryTables();
@@ -173,33 +167,6 @@ const Login = ({ navigation }) => {
       copyrightTapCountRef.current = 0;
     }, API_LOGS_TAP_WINDOW_MS);
   }, []);
-
-  useEffect(() => {
-    const animateHeader = (toValue, duration) => {
-      Animated.timing(headerProgress, {
-        toValue,
-        // Match the keyboard's own animation so the shrink/grow stays in sync.
-        duration: duration || 250,
-        easing: Easing.out(Easing.ease),
-        useNativeDriver: false, // animating layout height/size
-      }).start();
-    };
-
-    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-
-    const showSub = Keyboard.addListener(showEvt, e =>
-      animateHeader(0, e?.duration),
-    );
-    const hideSub = Keyboard.addListener(hideEvt, e =>
-      animateHeader(1, e?.duration),
-    );
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, [headerProgress]);
 
   const handleSelectMode = useCallback((mode) => {
     logout('ENV Select')
@@ -236,7 +203,12 @@ const Login = ({ navigation }) => {
           ...maintenancequeries.map(executeQuery),
           ...transactionqueries.map(executeQuery),
         ];
-        Promise.all(queryPromises).then(resolve).catch(reject);
+        Promise.all(queryPromises)
+          // The tables only exist from here on for a fresh install, so this is the
+          // first point the index statements in SqliteMainDb.js can succeed.
+          .then(() => ensurePerformanceIndexes())
+          .then(resolve)
+          .catch(reject);
       });
     });
   };
@@ -505,11 +477,11 @@ const Login = ({ navigation }) => {
 
   // Stable icon elements so the memoized CustomTextInput isn't invalidated each render.
   const userIconEl = useMemo(
-    () => <UserIcon width={24} height={24} color={Colors.gray3} />,
+    () => <UserIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />,
     [],
   );
   const passwordIconEl = useMemo(
-    () => <PasswordIcon width={24} height={24} color={Colors.gray3} />,
+    () => <PasswordIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />,
     [],
   );
 
@@ -517,6 +489,7 @@ const Login = ({ navigation }) => {
     <View style={styles.container} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
+        bounces={false}
         showsVerticalScrollIndicator={false}
           style={styles.scroll}
           contentContainerStyle={s.contentContainer}
@@ -525,7 +498,7 @@ const Login = ({ navigation }) => {
           enableResetScrollToCoords={false}
           extraScrollHeight={orientation === 'LANDSCAPE' ? 80 : 20}
           extraHeight={orientation === 'LANDSCAPE' ? 80 : 20}>
-          <LoginHeader progress={headerProgress} />
+          <LoginHeader />
 
         <View style={LoginStyles.welcomeStyles}>
           <CustomText
@@ -671,7 +644,7 @@ const Login = ({ navigation }) => {
           </Text>
         </View>
         <View>
-          <Text style={styles.copyright} onPress={handleCopyrightTap}>
+          <Text style={styles.copyright} onPress={handleCopyrightTap} suppressHighlighting={true}>
             {Strings.COPYRIGHT}
           </Text>
         </View>
@@ -734,13 +707,13 @@ const styles = StyleSheet.create({
   },
   versionText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
   },
   copyright: {
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
   },
 
@@ -753,9 +726,9 @@ const styles = StyleSheet.create({
 
   overlayFooterText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
-    fontSize: 11,
+    fontSize: theme.fontSize.px11,
   },
 
   clockOutToast: {
@@ -783,7 +756,7 @@ const styles = StyleSheet.create({
   clockOutToastText: {
     flex: 1,
     color: Colors.white,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     fontWeight: '500',
   },
   clockOutToastClose: {
@@ -791,7 +764,7 @@ const styles = StyleSheet.create({
   },
   clockOutToastCloseText: {
     color: Colors.white,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '600',
   },
 });

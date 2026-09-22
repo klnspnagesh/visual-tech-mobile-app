@@ -11,18 +11,14 @@ import {
   Pressable
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
-  LettersSpacing,
-  IconSizes,
   FlexProps,
   alignProps,
   ModalPositions,
   JustifyContentProps,
   IconNames,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
@@ -37,7 +33,7 @@ import CameraModal from '../../workflow/CameraModal';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
 const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [selectedImage, setSelectedImage] = useState([]);
@@ -120,7 +116,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
         {isSelected && (
           <Icon
             name="checkmark-circle"
-            size={20} // Adjust the size as needed
+            size={theme.iconSize.sm} // Adjust the size as needed
             color="green" // Adjust the color as needed
             style={styles.checkBox}
           />
@@ -156,10 +152,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         style={{}} onPress={handleCloseModal}>
                         <Icon
                           name={IconNames.CLOSE}
-                          size={increaseIconSize(
-                            IconSizes.LITTLESMALL,
-                            iconSize,
-                          )}
+                          size={theme.iconSize.px15}
                           style={styles.closeIcon}
                           color={Colors.shadow}
                         />
@@ -187,7 +180,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         onPress={handleTakeaPhoto}>
                         <Icon
                           name={IconNames.CAMERA}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          size={theme.iconSize.px25}
                           style={styles.closeIcon}
                           color={Colors.white}
                         />
@@ -209,7 +202,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         onPress={openDocumentPicker}>
                         <Icon
                           name={IconNames.GALLERYIMAGE}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          size={theme.iconSize.px25}
                           style={styles.closeIcon}
                           color={Colors.white}
                         />
@@ -231,7 +224,7 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         onPress={openDeviceDocuments}>
                         <Icon
                           name={IconNames.DOCUMENT}
-                          size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                          size={theme.iconSize.px25}
                           style={styles.closeIcon}
                           color={Colors.white}
                         />
@@ -337,10 +330,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: theme.fontSize.px17,
+    letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     alignSelf: JustifyContentProps.CONTENTCENTER,
   }),
 
@@ -375,8 +368,8 @@ const styles = StyleSheet.create({
     marginRight: 5,
     marginLeft: 40,
     resizeMode: 'contain',
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.sm),
+    height: scaleIconBox(theme.iconSize.sm),
   }),
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,

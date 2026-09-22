@@ -1,16 +1,13 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsValues,
-  FontsFamily,
-  LettersSpacing,
   CustModal,
   paddingValues,
   FlexProps,
   JustifyContentProps,
   alignProps,
   ToggleSwitchPositions,
-  increaseFontSize,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -42,32 +39,32 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   custdescTxtStyle: fontSize => ({
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
 
     textAlign: alignProps.ITEMSCENTER,
   }),
   custdescTxtStyle2: fontSize => ({
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     textAlign: alignProps.ITEMSCENTER,
   }),
   custdescTxtStyle3: fontSize => ({
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     textAlign: alignProps.ITEMSCENTER,
   }),
   ImageGallerytxt: fontSize => ({
     paddingHorizontal: 3,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
     marginLeft: 5,
     marginBottom: 3,
   }),
@@ -146,9 +143,9 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
     marginBottom: 3,
     marginRight: 5,
     marginLeft: 10,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: theme.letterSpacing.wide,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
   }),
@@ -167,9 +164,9 @@ export const NoteCannotBeSavedModalStyles = StyleSheet.create({
   buttonDiscardText: fontSize => ({
     marginBottom: 1,
     marginRight: 5,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: theme.letterSpacing.wide,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
   }),
