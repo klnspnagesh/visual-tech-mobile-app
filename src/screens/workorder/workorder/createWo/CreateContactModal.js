@@ -83,6 +83,7 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
  
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -209,7 +210,7 @@ const CreateContactModal = ({
     }));
   };
 
-  const handleValidation = () => {
+  const handleValidation = async () => {
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
     let isValid = true;
@@ -237,6 +238,16 @@ const CreateContactModal = ({
     if (!isPhoneFilled) {
       phoneError = handleMatchedMasterFieldValidation('telephone');
       if (phoneError) isValid = false;
+    } else if (isPhoneFieldEditable()) {
+      // Only block on a bad number when the user can actually correct it —
+      // otherwise a contact saved elsewhere with a bad number could never be
+      // edited from a read-only phone field.
+      const sponsorCountry = await getSponsorCountry();
+      const region = getCountryCodeFromName(sponsorCountry?.country);
+      if (!isValidPhoneNumber(rawPhNumber, region)) {
+        phoneError = true;
+        isValid = false;
+      }
     }
 
     if (!isEmailFilled) {
@@ -288,7 +299,7 @@ const CreateContactModal = ({
   const handleSaveData = async () => {
     Keyboard.dismiss();
     try {
-      const validate = handleValidation();
+      const validate = await handleValidation();
       if (!validate) return;
       let existed_uuid = ''
       if(editData?.contact_id){
@@ -324,7 +335,7 @@ const CreateContactModal = ({
         uuid: editData?.contact_id ? existed_uuid : uuidNo,
         reference_type: notesTagsTypes.contact,
         data: {
-          contact_id: editData?.contact_id ? editData.contact_id : 0,
+          contact_id: editData?.contact_id ? MathTruncStringHandler(editData.contact_id) : 0,
           customer_id: editData?.customer_id ? editData.customer_id : Number(cidNo),
           sponsor_id: loggedInSponsor,
           work_order_id: 0,
@@ -700,6 +711,9 @@ const CreateContactModal = ({
   const isFirstNameFieldVisible = isFieldVisible(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME);
   const isLastNameFieldVisible = isFieldVisible(ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME);
   const isTelephoneFieldVisible = isFieldVisible(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE);
+  const isPhoneFieldEditable = () =>
+    isTelephoneFieldVisible &&
+    !handleDisabledField(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE);
   const isEmailFieldVisible = isFieldVisible(ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL);
   const isNoteFieldVisible = isFieldVisible(ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE);
 

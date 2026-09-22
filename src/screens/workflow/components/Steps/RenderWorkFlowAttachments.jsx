@@ -24,6 +24,7 @@ import { removeSignatureFromThegeneratedPdf } from '../../WorkFlowUtils/viewForm
 import AttachmentDeleteModal from '../../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import { normalizeAttachmentId } from '../../../../utils/attachmentIdentity';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -100,8 +101,14 @@ const RenderWorkFlowAttachments = ({route,
             // filteredDb rows (from getAttachmentsByReferenceIdAndType) only ever carry
             // attachment_id, never id — dedupe on attachment_id on both sides so an
             // already-synced store attachment isn't appended a second time.
-            const dbIds = new Set(filteredDb.map(a => a.attachment_id));
-            const toAdd = storeAttachments.filter(a => !dbIds.has(a.attachment_id ?? a.id));
+            // Both sides go through normalizeAttachmentId: filteredDb rows come out of
+            // SQLite as "47375.0" on iOS while the store holds the API's 47375, so the
+            // raw Set lookup reported "not present" for a row that was present and
+            // re-added it on every remount.
+            const dbIds = new Set(filteredDb.map(a => normalizeAttachmentId(a.attachment_id ?? a.id)));
+            const toAdd = storeAttachments.filter(
+              a => !dbIds.has(normalizeAttachmentId(a.attachment_id ?? a.id)),
+            );
             const merged = [...filteredDb, ...toAdd];
             updateStep(item.workorder_step_id, { attachment_list: merged });
           } else {

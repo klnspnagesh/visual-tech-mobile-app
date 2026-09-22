@@ -59,6 +59,73 @@ try {
   // RNBackgroundDownloader load failed
 }
 
+/**
+ * References (reference_type:reference_id) with an upload in flight from THIS device.
+ *
+ * The server echoes an attachment INSERT back to the uploading device, and it can beat
+ * the upload's own HTTP response (measured on an iPad at 446 ms and 523 ms ahead). The
+ * socket handler cannot recognise that echo: the optimistic placeholder holds a client
+ * uuid and no attachment_id, and the payload's uuid_id is null, so the two share no key.
+ * It appended, and the upload's callback then turned the placeholder into a second copy
+ * of the same row. The uploader flags itself instead, and the socket defers to it.
+ *
+ * Same tombstone shape as recentlyDeletedAttachmentIds in SocketChanges.js. The TTL is
+ * what keeps a lost callback (backgrounding mid-upload is a known way to lose one) from
+ * suppressing socket updates for that reference forever.
+ */
+const uploadsInFlight = new Map();
+const UPLOAD_IN_FLIGHT_TTL_MS = 5 * 60 * 1000;
+
+const uploadInFlightKey = (referenceType, referenceId) => {
+  const id = normalizeId(referenceId);
+  if (referenceType == null || id == null) return null;
+  return `${referenceType}:${id}`;
+};
+
+const markUploadInFlight = (referenceType, referenceId) => {
+  const key = uploadInFlightKey(referenceType, referenceId);
+  if (!key) return null;
+  const entry = uploadsInFlight.get(key);
+  uploadsInFlight.set(key, {
+    count: (entry?.count ?? 0) + 1,
+    expiresAt: Date.now() + UPLOAD_IN_FLIGHT_TTL_MS,
+  });
+  return key;
+};
+
+const clearUploadInFlight = key => {
+  if (!key) return;
+  const entry = uploadsInFlight.get(key);
+  if (!entry) return;
+  if (entry.count <= 1) uploadsInFlight.delete(key);
+  else uploadsInFlight.set(key, { ...entry, count: entry.count - 1 });
+};
+
+/**
+ * The uploader's .then() — which swaps the placeholder for the server row — runs a
+ * microtask AFTER the upload function returns, so clearing the flag immediately would
+ * reopen the window. Holding it briefly lets that swap land first; after it, the
+ * socket's own id check takes over. An echo arriving inside the grace period is not
+ * lost, since the row is already in SQLite and shows on the next DB-backed render.
+ */
+const UPLOAD_IN_FLIGHT_GRACE_MS = 1500;
+const clearUploadInFlightSoon = key => {
+  if (!key) return;
+  setTimeout(() => clearUploadInFlight(key), UPLOAD_IN_FLIGHT_GRACE_MS);
+};
+
+export const isUploadInFlight = (referenceType, referenceId) => {
+  const key = uploadInFlightKey(referenceType, referenceId);
+  if (!key) return false;
+  const entry = uploadsInFlight.get(key);
+  if (!entry) return false;
+  if (entry.expiresAt <= Date.now()) {
+    uploadsInFlight.delete(key);
+    return false;
+  }
+  return true;
+};
+
 // Strip only NTFS-illegal chars — preserve spaces so the display name reads naturally.
 // Do NOT replace spaces with underscores; underscores are reserved for the _YYYYMMDD suffix.
 export const sanitizeDisplayName = name => {
@@ -1364,6 +1431,9 @@ const _buildPendingRecord = async (localUri, meta) => {
 const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = null) => {
   const isVideo = meta.is_video === true;
   let compressedUri;
+  // The offline-retry path reaches the server the same way the live path does, so
+  // it races the socket echo the same way and needs the same flag.
+  const inFlightKey = markUploadInFlight(meta?.reference_type, meta?.reference_id);
   try {
     // ── 1. Compress ───────────────────────────────────────────────────────
     if (isVideo) {
@@ -1521,6 +1591,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
   } catch (error) {
     throw error;
   } finally {
+    clearUploadInFlightSoon(inFlightKey);
     if (compressedUri && compressedUri !== localUri) {
       await RNFS.unlink(compressedUri).catch(() => {});
     }
@@ -1531,6 +1602,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
 const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {}) => {
   const { isVideo = false, maxSizeMB = 1500, onSpeed = null, onCompressionProgress = null } = options;
   const cleanOriginal = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
+  const inFlightKey = markUploadInFlight(meta?.reference_type, meta?.reference_id);
 
   if (isVideo) {
     const stat = await RNFS.stat(cleanOriginal);
@@ -1758,6 +1830,7 @@ try {
     onProgress?.(100);
     return { attachmentRecord, sasUrl, attachmentlinkRecords, localPath: localCopyPath };
   } finally {
+    clearUploadInFlightSoon(inFlightKey);
     if (compressedUri && compressedUri !== localUri) {
       const p = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
       await RNFS.unlink(p).catch(() => {});

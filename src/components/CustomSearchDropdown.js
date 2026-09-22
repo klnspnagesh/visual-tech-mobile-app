@@ -87,9 +87,6 @@ const CustomSearchDropdown = forwardRef(
     },
     ref,
   ) => {
-    if(!preferancesVisibilty){
-      return null;
-    }
     const { fontSize } = useFontSize();
     const orientation = HandleModeChange();
     const textInputRef = useRef(null);
@@ -245,6 +242,12 @@ const CustomSearchDropdown = forwardRef(
       handleDropdown &&
       ((data?.length < totalList?.length) || (filteredData?.length < totalList?.length) ||
         (Boolean(textInput?.trim()) && filteredData?.length === 0));
+
+    // Bail out after the hooks above have run: an early return before them
+    // changes the hook order when preferancesVisibilty flips.
+    if (!preferancesVisibilty) {
+      return null;
+    }
 
     return (
       <View
