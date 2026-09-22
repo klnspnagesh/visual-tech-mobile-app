@@ -90,6 +90,7 @@ const WoCardHeader = ({
           pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
           {isRecentViewExist ? (
             <Pressable
+             style={{padding:scale(4)}}
             testID={work_order_test_ids.work_order_memory_board_preview}
             accessible={true}
             accessibilityLabel={work_order_test_ids.work_order_memory_board_preview}
