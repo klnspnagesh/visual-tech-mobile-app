@@ -1,21 +1,28 @@
 import React from 'react'
+import {theme} from '../../theme';
 import { StyleSheet, Text, View, Pressable } from 'react-native'
 import { passcodeKeyPad } from '../../utils/constants'
 
-const PasscodeKeypad = ({onDigitPress}) => {
+const PasscodeKeypad = ({onDigitPress, getTestID}) => {
    return (
         <View style={styles.container}>
           {passcodeKeyPad.map((row, rowIndex) => (
             <View key={rowIndex} style={styles.loopContainer}>
-              {row.map((num, idx) => (
-                <Pressable
-                  key={idx}
-                  style={styles.keyContainer}
-                  onPress={() => onDigitPress(num)}
-                >
-                  <Text style={styles.keyValue}>{num}</Text>
-                </Pressable>
-              ))}
+              {row.map((num, idx) => {
+                const testID = getTestID ? getTestID(num) : undefined;
+                return (
+                  <Pressable
+                    key={idx}
+                    testID={testID}
+                    accessible={!!testID}
+                    accessibilityLabel={testID}
+                    style={styles.keyContainer}
+                    onPress={() => onDigitPress(num)}
+                  >
+                    <Text style={styles.keyValue}>{num}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
           ))}
         </View>
@@ -48,7 +55,7 @@ const styles = StyleSheet.create({
         shadowRadius: 5,
     },
     keyValue: { 
-        fontSize: 24, 
+        fontSize: theme.fontSize.xxl, 
         color: '#000', 
         fontWeight: 'bold' 
     }

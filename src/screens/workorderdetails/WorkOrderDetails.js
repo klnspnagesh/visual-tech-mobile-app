@@ -24,7 +24,8 @@ import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { alignProps, FlexProps, IconSizes,  increaseIconSize, JustifyContentProps } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, FlexProps, JustifyContentProps } from '../../utils/Values';
 import {
   Status,
   WINDOWWIDTH,
@@ -70,7 +71,6 @@ import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-
 const WorkOrderDetails = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
   const {
     sono,
@@ -82,7 +82,7 @@ const WorkOrderDetails = ({ route, navigation, isReadOnly, onReadOnlyPress }) =>
   } = route?.params;
 const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
   const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = 20;
   const [refreshing, setRefreshing] = useState(false);
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     useState(false);
@@ -126,7 +126,6 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
     }
   };
 
-
   const getWorkOrdersDetails = useCallback(async () => {
     try {
       const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
@@ -143,7 +142,6 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       setInitialLoading(false);
     }
   }, [ ]);
-
 
   const showWorkOrderDetailsHandle = useCallback(() => {
     const toggleHeaderState = useWorkOrderDetailsStore.getState().toggleHeaderState;
@@ -176,24 +174,16 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
 
   const {subscribedPackages} = UseAppContext()
 
-
-
-
   useEffect(() => { 
      triggerApiIfNeeded();
 
   }, [ getWorkOrdersDetails]);
-
-
 
   const triggerApiIfNeeded = () => {
 
     getWorkOrdersDetails();
     
   };
-
-
-
 
 const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
@@ -202,12 +192,10 @@ const isFieldVisible = fieldName =>
     ORIGINALWOMASTERFIELDS.CONTACT,
   );
 
-
   const closeShowMessageModalhandler = () => {
     setMessageModalVisible(false);
     setShowMessage('');
   }
-
 
     const communicationExpandHandler = () => {
     // funExpand(Strings.WODETAILSCOMMUNICATIONS)
@@ -245,7 +233,7 @@ style={{flex:1}}
       ) : (
         <View
           pointerEvents={
-            statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
+            statusData?.complete_status == 1 || isReadOnly ? Status.NONE : Status.AUTO
           }>
           {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />}
 
@@ -298,7 +286,7 @@ style={{flex:1}}
                             style={WoDetailsStyles.touchWrapper}>
                             <Icon
                               name={Strings.ADDPLUS}
-                              size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                              size={theme.iconSize.px25}
                               color={Colors.shadow}
                               style={WoDetailsStyles.iconStyle}
                             />
@@ -319,7 +307,6 @@ style={{flex:1}}
             handleModal={selComTypeModal}
             handleComModal={() => setSelComTypeModal(false)}
           />)}
-
 
             {messageModalVisible && (<ShowMessageModal
               handleMessageModal={closeShowMessageModalhandler}

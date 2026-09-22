@@ -5,7 +5,8 @@ import Workorderstyles from '../WorkorderStyles';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import CustomText from '../../../../components/atoms/CustomText';
 import Colors, { getContrastTextColor } from '../../../../utils/Colors';
-import { alignProps, FontsFamily, FontsValues, FontWeight, increaseFontSize, JustifyContentProps, LettersSpacing } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
+import { alignProps, JustifyContentProps } from '../../../../utils/Values';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
@@ -53,14 +54,11 @@ const WoCardAddress = ({assignId, address, statusData }) => {
             <CustomText
               txtStyle={{
                 color: textColor,
-                fontSize: increaseFontSize(
-                  FontsValues.VERYSMALL,
-                  fontSize,
-                ),
+                fontSize: theme.fontSize.xxs,
                 numberOfLines: 1,
-                fontFamily: FontsFamily.SOFIAPROREGULAR,
-                letterSpacing: LettersSpacing.EMTIGHT,
-                fontWeight: FontWeight.BOLD,
+                fontFamily: theme.fontFamily.regular,
+                letterSpacing: theme.letterSpacing.widest,
+                fontWeight: theme.fontWeight.bold,
               }}
               text={assignStatus || statusData?.status || ''}
             />

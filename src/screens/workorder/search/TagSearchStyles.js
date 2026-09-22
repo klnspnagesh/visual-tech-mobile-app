@@ -1,17 +1,13 @@
 import {Dimensions, StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontWeight,
-  FontsValues,
   paddingValues,
   JustifyContentProps,
-  FontsFamily,
   alignProps,
   SearchDimensions,
-  increaseFontSize,
-  increaseIconSize,
-  IconSizes,
+  scaleIconBox,
 } from '../../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 
@@ -37,16 +33,16 @@ export const TagSearchStyles = StyleSheet.create({
   img: iconSize => ({marginTop: 2}),
   text: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    fontWeight: FontWeight.BOLD,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
   }),
   imgView2: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 4},
   img2: iconSize => ({
     marginTop: 2,
     marginRight: 3,
     resizeMode: 'contain',
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.sm),
+    height: scaleIconBox(theme.iconSize.sm),
   }),
   line: {
     borderBottomWidth: 2,
@@ -57,9 +53,9 @@ export const TagSearchStyles = StyleSheet.create({
   searchView: {marginTop: 10, marginBottom: 10},
   tagSearchMsg: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.gray_7,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     marginTop: 10,
   }),
   searchHeaderView: {

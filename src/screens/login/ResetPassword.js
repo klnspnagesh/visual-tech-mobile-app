@@ -30,9 +30,11 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { scale } from '../../utils/Responsive';
-import { alignProps, FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps } from '../../utils/Values';
 import { VERSION } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { reset_password_test_ids } from '../../utils/AutomationTestId';
 
 const ResetPassword = ({ navigation }) => {
 
@@ -61,8 +63,6 @@ const logout = useGlobalSessionStore((state)=>state.logout)
   const [isSyncing, setIsSyncing] = React.useState(false);
   const [currentMode, setCurrentMode] = React.useState('');
 
-
-
     useEffect(() => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
@@ -89,8 +89,6 @@ const logout = useGlobalSessionStore((state)=>state.logout)
     setConfirmPassword(text);
     newUserPassRef.current.confirmPassword = text;
   };
-
-
 
   const handleSendPress = async () => {
     const {newName} = userVerifyRef.current;
@@ -137,8 +135,6 @@ const logout = useGlobalSessionStore((state)=>state.logout)
       setLoading(false);
     }
   };
-
-
 
   const handlePwdEyeIcon = () => {
     setPwdEye(!pwdEye);
@@ -210,7 +206,6 @@ const isWeakPassword = (password) => {
     if (newPass !== confirmPass) {
       return Strings.PASSWORDS_MISMATCH; 
     }
-
 
   const passwordStrengthRegex =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])(?!.*\s).{8,}$/;
@@ -286,10 +281,12 @@ logout()
     setShowMessage('');
   };
 
-
   const renderCancel = () => {
     return (
       <Pressable
+        testID={reset_password_test_ids.cancel_button}
+        accessible={true}
+        accessibilityLabel={reset_password_test_ids.cancel_button}
         onPress={navigation.goBack}>
           <View style={{flex:1,padding:scale(30),justifyContent:'center',alignItems:'center'}}>
         <CustomText
@@ -308,6 +305,9 @@ logout()
           <>
             <View style={LoginStyles.loginInputBox}>
               <CustomTextInput
+                testID={reset_password_test_ids.old_password_input}
+                accessibilityLabel={reset_password_test_ids.old_password_input}
+                accessible={true}
                 style={LoginStyles.customTIResetstyle(fontSize)}
                 placeholder={Strings.CONFIRMOLDPASSWORD}
                 inputStyle={LoginStyles.inputStyle(fontSize, true)}
@@ -318,7 +318,7 @@ logout()
                   }
                   setisValid(false);
                 }}
-                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
+                imageurl={<PasswordIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                 pwdSize={24}
@@ -346,6 +346,9 @@ logout()
             {!loading ? (
               <View style={LoginStyles.forgotsigninbutton(orientation)}>
                 <CustomButton
+                  testID={reset_password_test_ids.submit_button}
+                  accessibilityLabel={reset_password_test_ids.submit_button}
+                  accessible={true}
                   btnStyle={LoginStyles.customButton}
                   text={Strings.SUBMIT}
                   textStyle={LoginStyles.buttonText(fontSize)}
@@ -387,12 +390,15 @@ logout()
             }}>
             <View style={Loginstyles.resetPasswordInput}>
               <CustomTextInput
+                testID={reset_password_test_ids.new_password_input}
+                accessibilityLabel={reset_password_test_ids.new_password_input}
+                accessible={true}
                 style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                 placeholder={Strings.ENTERNEWPASSWORD}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={newPassword}
                 onChangeText={handlePasswordChange}
-                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
+                imageurl={<PasswordIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                 pwdSize={24}
@@ -402,12 +408,15 @@ logout()
 
             <View style={Loginstyles.resetPasswordInput}>
               <CustomTextInput
+                testID={reset_password_test_ids.confirm_password_input}
+                accessibilityLabel={reset_password_test_ids.confirm_password_input}
+                accessible={true}
                 style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                 placeholder={Strings.CONFIRMNEWPASSWORD}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={confirmPassword}
                 onChangeText={handleConfirmPasswordChange}
-                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
+                imageurl={<PasswordIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />}
                 secureText={pwdEyeConfirm}
                 pwdIcon={
                   pwdEyeConfirm === false ? Strings.EYE : Strings.EYE_OFF
@@ -427,6 +436,9 @@ logout()
               ) : (
                 <View style={LoginStyles.signinbutton}>
                   <CustomButton
+                    testID={reset_password_test_ids.reset_button}
+                     accessibilityLabel={reset_password_test_ids.reset_button}
+                     accessible={true}
                     btnStyle={LoginStyles.customButton}
                     text={Strings.RESETPASSWORD}
                     textStyle={LoginStyles.buttonText(fontSize)}
@@ -521,7 +533,7 @@ logout()
                       <Text
                         style={{
                           textAlign: alignProps.ITEMSCENTER,
-                          fontFamily: FontsFamily.SOFIAPROREGULAR,
+                          fontFamily: theme.fontFamily.regular,
                           color: Colors.grey12,
                         }}>
                         V{VERSION}{currentMode !== 'production' && ` - ${currentMode}`}
@@ -533,7 +545,7 @@ logout()
                                 style={{
                                   textAlign: alignProps.ITEMSCENTER,
                                   alignItems: alignProps.ITEMSCENTER,
-                                  fontFamily: FontsFamily.SOFIAPROREGULAR,
+                                  fontFamily: theme.fontFamily.regular,
                                   color: Colors.grey12,
                                 }}>
                                 {Strings.COPYRIGHT}

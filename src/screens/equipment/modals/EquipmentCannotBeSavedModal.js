@@ -12,7 +12,6 @@ import {
   ModalPositions,
   JustifyContentProps,
   FlexProps,
-  increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
@@ -32,8 +31,8 @@ const EquipmentCannotBeSavedModal = ({
   route,
   navigation,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const {fontSize} = useFontSize();
+  const iconSizeValue = 20;
   const handleDiscard = () => {
     let transformedData = {};
     const screen = route?.params?.screen;

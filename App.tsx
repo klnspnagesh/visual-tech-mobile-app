@@ -12,19 +12,19 @@ import Colors from './src/utils/Colors';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initEnvironment } from './src/config/Environment';
 import { PaperProvider } from 'react-native-paper';
-import { FontsFamily } from './src/utils/Values';
+import {theme} from './src/theme';
 import { useGlobalSessionStore, useLoginDetailsStore } from './src/store/globalStore';
 import { checkAppUpdate } from './src/utils/versionManager';
 import RNShake from 'react-native-shake';
 import ShakeReportModal from './src/utils/ShakeReportModal';
 import { navigationRef } from './src/navigation/NavigationRef';
+import { GlobalToastHost } from './src/utils/GlobalToast';
 import { useNetworkActivityDevTools } from '@rozenite/network-activity-plugin';
 import { useRozeniteSqlitePlugin } from '@rozenite/sqlite-plugin';
 import { rozeniteSqliteAdapter } from './src/sqlDatabase/RozeniteSqliteAdapter';
 import { setupDevOfflineMode } from './src/utils/DevOfflineMode';
 
 if (__DEV__ && Platform.OS === 'ios') { setupDevOfflineMode(); }
-
 
 LogBox.ignoreAllLogs();
 
@@ -43,7 +43,6 @@ function AppContent() {
     const subscription = RNShake.addListener(() => setShakeVisible(true));
     return () => subscription.remove();
   }, [isPasscodeVerified, shakeEnabled]);
-
 
   const initialize = async () => {
     await initEnvironment();
@@ -116,6 +115,7 @@ function AppContent() {
           setShakeEnabled={setShakeEnabled}
         />
       )}
+      <GlobalToastHost />
     </>
   );
 }
@@ -144,14 +144,14 @@ trainingSubView:{
   },
 dotView:{
   color: 'white', 
-  fontSize: 18, 
+  fontSize: theme.fontSize.lg, 
   marginRight: 8
   },
 trainingTextView:{
   textAlign: 'center',
   color:'white',
   flex: 1,
-  fontFamily:FontsFamily?.SOFIAPROMEDIUM,
+  fontFamily:theme.fontFamily.medium,
   letterSpacing:0.5,
   }
 });

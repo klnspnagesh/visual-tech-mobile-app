@@ -1,12 +1,10 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
 } from '../../../../utils/Values';
 
 export const TopTabsStyles = StyleSheet.create({
@@ -30,9 +28,9 @@ export const TopTabsStyles = StyleSheet.create({
   addtextStyle: (addMemembers, fontSize) => ({
     color: addMemembers ? Colors.black3 : Colors.details,
     fontFamily: addMemembers
-      ? FontsFamily.SOFIAPROBOLD
-      : FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+      ? theme.fontFamily.bold
+      : theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.25,
   }),
   recentbtnStyle: recentcalls => ({
@@ -48,9 +46,9 @@ export const TopTabsStyles = StyleSheet.create({
   recenttextStyle: (recentcalls, fontSize) => ({
     color: recentcalls ? Colors.black3 : Colors.details,
     fontFamily: recentcalls
-      ? FontsFamily.SOFIAPROBOLD
-      : FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+      ? theme.fontFamily.bold
+      : theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.25,
   }),
 });

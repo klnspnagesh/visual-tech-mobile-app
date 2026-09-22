@@ -14,7 +14,8 @@ import { Varaitions, WINDOWWIDTH } from '../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import { HandleModeChange } from '../../../utils/OrientationChange';
-import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { alignProps, FlexProps, JustifyContentProps } from '../../../utils/Values';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import UndoIcon from '../../../assets/Images/undo.svg';
@@ -99,7 +100,7 @@ const YesOrNoModal = memo(() => {
                 accessible={true}
                 accessibilityLabel={workflow_modal_test_ids.workflow_yesno_close}
                 style={styles.closeMain} onPress={handleUndoPress}>
-                <CloseIcon width={23} height={23} style={{ marginRight: 5 }} />
+                <CloseIcon width={theme.iconSize.px23} height={theme.iconSize.px23} style={{ marginRight: 5 }} />
               </Pressable>
             </View>
 
@@ -147,7 +148,7 @@ const YesOrNoModal = memo(() => {
                 onPress={handleUndoPress}>
                 <View style={styles.confirmBtn}>
                   <Text style={styles.confirmBtnText}>Undo</Text>
-                  <UndoIcon width={18} height={18} style={{ marginLeft: 6 }} />
+                  <UndoIcon width={theme.iconSize.px18} height={theme.iconSize.px18} style={{ marginLeft: 6 }} />
                 </View>
               </Pressable>
               <Pressable
@@ -157,7 +158,7 @@ const YesOrNoModal = memo(() => {
                 onPress={handleProceedPress}>
                 <View style={styles.confirmBtn}>
                   <Text style={styles.confirmBtnText}>Proceed</Text>
-                  <DeleteIcon width={18} height={18} style={{ marginLeft: 5 }} />
+                  <DeleteIcon width={theme.iconSize.px18} height={theme.iconSize.px18} style={{ marginLeft: 5 }} />
                 </View>
               </Pressable>
             </View>
@@ -186,7 +187,7 @@ const YesOrNoModal = memo(() => {
             <>
               <Icon
                 name="checkmark"
-                size={50}
+                size={theme.iconSize.px50}
                 color={Colors.black}
                 style={styles.checkmarkIcon}
               />
@@ -229,7 +230,7 @@ const YesOrNoModal = memo(() => {
                 style={[styles.actionButton, hasDoneItems && styles.actionButtonAfterList]}>
                 <Text style={styles.closeText}>Close</Text>
                 <View style={styles.iconWrapper}>
-                  <CloseRoundIcon width={18} height={18} />
+                  <CloseRoundIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
                 </View>
               </Pressable>
             </>
@@ -258,12 +259,12 @@ const styles = StyleSheet.create({
   }),
   modalText: {
     padding: 10,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '300',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   },
   closeText: {
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
   },
   actionButton: {
     width: isTablet() ? Platform.OS === 'ios' ? WINDOWWIDTH * 0.10 : WINDOWWIDTH * 0.12 : WINDOWWIDTH * 0.2,
@@ -297,7 +298,7 @@ const styles = StyleSheet.create({
   },
   confirmTitle: {
     padding: 8,
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
   closeMain: {
@@ -305,7 +306,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   messageText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     lineHeight: 22,
     letterSpacing: 0.5,
     textAlign: 'left',
@@ -337,7 +338,7 @@ const styles = StyleSheet.create({
   },
   confirmBtnText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: theme.fontFamily.black,
   },
   removalList: {
     maxHeight: 180,
@@ -353,7 +354,7 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     fontWeight: '600',
     color: Colors.gray4,
     marginTop: 4,
@@ -367,13 +368,13 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   bullet: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     lineHeight: 20,
     color: Colors.black,
     marginRight: 2,
   },
   removalText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     flex: 1,
     lineHeight: 20,
     color: Colors.black,

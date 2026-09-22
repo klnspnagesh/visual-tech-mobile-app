@@ -11,13 +11,8 @@ import {
   Platform,
 } from 'react-native';
 import Colors from '../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  IconSizes,
-  increaseIconSize,
-} from '../utils/Values';
+import {theme} from '../theme';
+
 import { useFontSize } from './FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
@@ -70,7 +65,7 @@ const MultiSelectDropDown = forwardRef(
     if (!preferancesVisibilty) {
       return;
     }
-    const { fontSize, iconSize } = useFontSize();
+    const { fontSize } = useFontSize();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
@@ -82,19 +77,14 @@ const MultiSelectDropDown = forwardRef(
     const [componentHeight, setComponentHeight] = useState(0);
     const [selectedItems, setSelectedItems] = useState(initItems);
     const [savedSelectedItems, setSavedSelectedItems] = useState(initItems);
-    const iconSizeValue = increaseIconSize(20, iconSize);
+    const iconSizeValue = 20;
       const orientation = HandleModeChange();
-
-
-
 
     const onLayout = (event) => {
       const { height } = event.nativeEvent.layout;
       setComponentHeight(height);
     };
     const remainingHeight = height - componentHeight;
-
-
 
     const textInputHandler = (text) => {
       if (!handleDropdown) {
@@ -119,7 +109,6 @@ const MultiSelectDropDown = forwardRef(
       setFilteredData(filtered);
     };
 
-
     useEffect(() => {
       if (value && Array.isArray(value)) {
         setSelectedItems(value);
@@ -132,7 +121,6 @@ const MultiSelectDropDown = forwardRef(
       }
       setFilteredData(data || []);
     }, [value, data]);
-
 
     const toggleSelectHandler = (item) => {
       setSelectedItems(prev => {
@@ -150,9 +138,6 @@ const MultiSelectDropDown = forwardRef(
         return updated;
       });
     };
-
-
-
 
     const dropDownHandler = () => {
       if (handleDropdown) {
@@ -266,7 +251,7 @@ const MultiSelectDropDown = forwardRef(
             <Icon
               name={handleDropdown ? Strings.ARROWUP : Strings.ARROWDOWN}
               color={Colors.black2}
-              size={increaseFontSize(IconSizes.VERYSMALL, iconSize)}
+              size={theme.iconSize.xs}
  
             />
           </Pressable>
@@ -322,7 +307,6 @@ const MultiSelectDropDown = forwardRef(
                       )}
                     </View>
 
-
                     <View style={{ flex: 1 }}>
                       <Text
                         style={styles.labelDrpDown}
@@ -345,7 +329,6 @@ const MultiSelectDropDown = forwardRef(
               keyboardShouldPersistTaps="handled"
               ListEmptyComponent={() => EmptyListComponent(filteredData, textInput)}
             />
-
 
             {!hideActions && (
               <View style={styles.bottomFixedContainer}>
@@ -398,12 +381,12 @@ const styles = StyleSheet.create({
     // marginHorizontal: margin,
     marginTop: 4,
   }),
-  labelDrpDown:{ color: 'black', fontFamily: FontsFamily.SOFIAPRO },
+  labelDrpDown:{ color: 'black', fontFamily: theme.fontFamily.regular },
   dropdownLabelStyle: (fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
   }),
   textInputContainer: (isHighlight, handleDropdown, isDisabled,orientation) => ({
    
@@ -419,7 +402,7 @@ minHeight:Platform.OS === 'ios' && 40,
   }),
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     flex: 1,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing: 0.5,
     backgroundColor: handleDropdown ? '#fff' : undefined,
@@ -469,7 +452,7 @@ dropdownWrapper:
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
   },
-  checkMark:{ color: 'white', fontSize: 12 },
+  checkMark:{ color: 'white', fontSize: theme.fontSize.xs },
   bottomFixedContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -483,10 +466,10 @@ dropdownWrapper:
     gap: 12,
     zIndex: 10,
   },
-DescriptionText:{color:Colors.INGRAY, fontSize: 11},
+DescriptionText:{color:Colors.INGRAY, fontSize: theme.fontSize.px11},
   charLimitWarning: {
     color: Colors.red,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     marginTop: 2,
     marginLeft: 4,
   },

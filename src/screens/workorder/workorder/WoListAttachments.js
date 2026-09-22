@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
 import { EventRegister } from 'react-native-event-listeners';
-import { IconSizes, increaseIconSize } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { scaleIconBox } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
 import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -29,16 +30,18 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from './workOrderUtils/WorkOrderUtils';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource, buildEditedImageSource, AttachmentImage } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource, buildEditedImageSource, AttachmentImage, getEmailPreviewErrorMessage, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import AttachmentDownloadBadge from '../../../components/molecules/AttachmentDownloadBadge';
+import { scale } from '../../../utils/Responsive';
 
 const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -381,7 +384,6 @@ const getIndexFromMaster = (attachment) => {
   );
 };
 
-
 const showPdfFun = async (attachObj, realIndex) => {
   try {
     let idx = realIndex ?? getIndexFromMaster(attachObj);
@@ -466,6 +468,22 @@ const showPdfFun = async (attachObj, realIndex) => {
       return;
     }
 
+    // .eml/.msg have no native viewer, and the system browser only downloads
+    // raw email content instead of rendering it — preview these in-app instead.
+    if (isEmailFile(fileType, currentItem?.attachment_name || currentItem?.filename || currentItem?.file_name)) {
+      openEmailPreview(navigation, currentItem, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+      return;
+    }
+
+    // Anything left is neither media nor a pdf — only hand it to a viewer when
+    // it's a recognized document/text type. An empty/unrecognized file_type (e.g.
+    // an extension Android has no mime mapping for, like .bat) would otherwise
+    // reach FileViewer.open()/the web viewer and silently fail to display.
+    if (!isViewableDocument(fileType)) {
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
+
     const fileToOpen = currentItem?.original_file_path || currentItem?.path_url;
     if (fileToOpen?.startsWith('http')) {
       SubNavigation({
@@ -479,12 +497,11 @@ const showPdfFun = async (attachObj, realIndex) => {
       });
       return;
     }
-    await FileViewer.open(fileToOpen);
+    await FileViewer.open(fileToOpen).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
   } catch (err) {
     console.error('showPdfFun error:', err);
   }
 };
-
 
  const handleImageIndex = activeIndex => {
   const nextValidIndex = galleryAttachments.findIndex((item, index) =>
@@ -495,8 +512,6 @@ const showPdfFun = async (attachObj, realIndex) => {
   );
   
 };
-
-
 
   const HandleAttachmentDeleteModal = (item,value) => {
     setisItLongPress(value)
@@ -598,19 +613,20 @@ const totalAvailableWidth = round(
 );
 
 const baseIconWidth = round(
-  increaseIconSize(IconSizes.SIZE48, iconSize)
+  theme.iconSize.huge
 );
 
 // excelandText (the actual <Image>) renders at SIZE44 while the surrounding
 // Pressable is sized to SIZE48 — the shadow must hug the image's own bounds,
 // not the larger touch-target box, or it reads as oversized/offset.
 const imageIconWidth = round(
-  increaseIconSize(IconSizes.SIZE44, iconSize)
+  theme.iconSize.px44
 );
 
 const totalAttachments = wolistImages?.data?.length || 0;
 
-const MIN_GAP = 6;
+const MIN_GAP = 4;
+const MAX_GAP = 6;
 
 // Spread the leftover width as EVEN gaps *between* the icons (space-between)
 // so a full row spans edge-to-edge — the last icon sits against the right
@@ -631,7 +647,7 @@ if (maxFit > 1 && dynamicGap < MIN_GAP) {
   dynamicGap = gapForCount(maxFit);
 }
 
-dynamicGap = Math.floor(dynamicGap);
+dynamicGap = Math.min(Math.floor(dynamicGap), MAX_GAP);
 
 const imagesPerRow = maxFit;
 const ellipsisNeeded = !showAll && totalAttachments > maxFit;
@@ -649,8 +665,11 @@ const numRows = Math.ceil(
   (remainingAttachments?.length || 0) / imagesPerRow
 );
 
-
   const renderAttachment = (it, index, globalIndex, rowItems) => {
+    if (!it) return null;
+    // getFileCategory returns the raw (possibly empty) file_type when it doesn't
+    // recognize it — still render the row with the generic file icon rather than
+    // hiding the attachment entirely.
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
     // buildEditedImageSource cache-busts an in-place-edited ninepack file (same
@@ -757,7 +776,7 @@ const numRows = Math.ceil(
                   marginLeft: dynamicGap,  // same gap as between images
                 },
               ]}>
-              <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
+              <Icon name={Strings.UPARROW} size={theme.iconSize.sm} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
             </Pressable>
           )}
         </View>
@@ -773,7 +792,7 @@ const numRows = Math.ceil(
           accessibilityLabel={work_order_test_ids.wo_attachment_collapse_full_row(assignId)}
           onPress={() => setShowAll(false)}
           style={[Workorderstyles.newView, { width: baseIconWidth, height: baseIconWidth }]}>
-          <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
+          <Icon name={Strings.UPARROW} size={theme.iconSize.sm} color={Colors.black2} style={Workorderstyles.imgLstIcon} />
         </Pressable>
       </View>
     )}
@@ -813,9 +832,10 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE44, iconSize),
-    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    height: scaleIconBox(theme.iconSize.px44),
+    width: scaleIconBox(theme.iconSize.px44),
     borderRadius: 2,
+    padding:2
   }),
   // White/near-white images are invisible against the card's white background
   // without a shadow — it must sit on the wrapper (not the Image) since the
@@ -830,11 +850,11 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   pdfwordIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+    height: scaleIconBox(theme.iconSize.huge),
+    width: scaleIconBox(theme.iconSize.huge),
   }),
   ellipsisText: {
-    fontSize: 20,
+    fontSize: theme.fontSize.xl,
     fontWeight: 'bold',
     marginTop: 5,
     color: 'black',

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../utils/Values';
+import {theme} from '../../theme';
 import { getRegistryDataAync } from '../../services/PartsService';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
@@ -83,7 +83,7 @@ const InvoiceCardData = ({ interfacenumber, sono,  charges = [] }) => {
               <Pressable onPress={() => toggleLineCheck(item?.key)}>
               </Pressable>
               <View style={styles.lineIconCircle}>
-                <Icon name={item.icon} size={14} color={Colors.black3} />
+                <Icon name={item.icon} size={theme.iconSize.px14} color={Colors.black3} />
               </View>
               <Text style={styles.lineType}>
                 {item?.label} ({item.count}){'  '}
@@ -92,7 +92,7 @@ const InvoiceCardData = ({ interfacenumber, sono,  charges = [] }) => {
               <Pressable onPress={() => toggleLineExpand(item?.key)}>
                 <Icon
                   name={expandedLines[item?.key] ? 'chevron-up' : 'chevron-down'}
-                  size={16}
+                  size={theme.iconSize.xs}
                   color={Colors.black3}
                 />
               </Pressable>
@@ -116,7 +116,7 @@ const InvoiceCardData = ({ interfacenumber, sono,  charges = [] }) => {
                 {timesheets.map(t => (
                   <View key={t.work_order_timesheet_id} style={styles.laborCard}>
                     <View style={styles.lineIconCircle}>
-                      <Icon name="time-outline" size={14} color={Colors.black3} />
+                      <Icon name="time-outline" size={theme.iconSize.px14} color={Colors.black3} />
                     </View>
                     <Text style={styles.laborInterfaceNumber} numberOfLines={1}>
                       {t.interface_number}
@@ -134,7 +134,7 @@ const InvoiceCardData = ({ interfacenumber, sono,  charges = [] }) => {
                 {miscItems?.map(c => (
                   <View key={c.id} style={styles.miscCard}>
                     <View style={styles.lineIconCircle}>
-                      <Icon name="pricetag-outline" size={14} color={Colors.black3} />
+                      <Icon name="pricetag-outline" size={theme.iconSize.px14} color={Colors.black3} />
                     </View>
                     <Text style={styles.miscItemLabel} numberOfLines={1}>{c.label}</Text>
                     <Text style={styles.miscItemAmount}>$ {parseFloat(c.amount).toFixed(2)}</Text>
@@ -173,8 +173,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   woName: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.base,
     color: Colors.black3,
   },
   lineRow: {
@@ -195,13 +195,13 @@ const styles = StyleSheet.create({
   },
   lineType: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.base,
     color: Colors.black3,
   },
   lineSubtotal: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: 13,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.px13,
     color: Colors.black3,
   },
   partsExpandedList: {
@@ -222,13 +222,13 @@ const styles = StyleSheet.create({
   },
   miscItemLabel: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   miscItemAmount: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   laborCard: {
@@ -245,16 +245,16 @@ const styles = StyleSheet.create({
   },
   laborInterfaceNumber: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   laborValuesCol: {
     alignItems: 'flex-end',
   },
   laborHours: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: 11,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.px11,
     color: Colors.gray6,
     marginTop: 2,
   },

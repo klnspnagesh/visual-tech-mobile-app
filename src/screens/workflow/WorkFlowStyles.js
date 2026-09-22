@@ -1,16 +1,11 @@
 import { Platform, StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  LettersSpacing,
   FlexProps,
   alignProps,
   JustifyContentProps,
-  FontWeight,
-  increaseFontSize,
-  increaseIconSize,
-  IconSizes,
+  scaleIconBox,
 } from '../../utils/Values';
 import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
 import { moderateScale, scale } from '../../utils/Responsive';
@@ -34,7 +29,6 @@ export const WorkFlowStyles = StyleSheet.create({
     // backgroundColor:'red'
 
   }),
-
 
   maxtxtInptStyle: flag => ({
     marginTop: 1,
@@ -89,8 +83,8 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   iconStyle: { marginTop: 4, marginLeft: 4 },
   headerTextStyle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
     color: Colors.shadow,
     paddingLeft: 5,
     marginTop: 1,
@@ -123,9 +117,9 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 4,
   },
   tagText: {
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: theme.fontSize.xxs,
     color: Colors.white,
-    letterSpacing: LettersSpacing.EMLARGE,
+    letterSpacing: theme.letterSpacing.loose,
   },
   threedots: {
     marginLeft: 3,
@@ -141,8 +135,8 @@ export const WorkFlowStyles = StyleSheet.create({
 },
   descView: { paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW },
   descTxt: {
-    fontSize: FontsValues.SEMISMALL,
-    letterSpacing: LettersSpacing.PXWIDE,
+    fontSize: theme.fontSize.xs,
+    letterSpacing: theme.letterSpacing.widest,
   },
   wfnameStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -165,14 +159,14 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   descTagTxt: fontSize => ({
     color: Colors.white,
-    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontSize: theme.fontSize.px13,
     textAlign: 'center',
     // marginTop: 4,
     // marginLeft: 3,
   }),
   tagImg: iconSize => ({
-    height: increaseIconSize(13, iconSize),
-    width: increaseIconSize(13, iconSize),
+    height: scaleIconBox(13),
+    width: scaleIconBox(13),
     marginTop: 5,
     marginLeft: 4,
   }),
@@ -200,26 +194,26 @@ export const WorkFlowStyles = StyleSheet.create({
   titleImgView: { height: 33, width: 33, borderRadius: 2 },
   titleImgViewdropdown: { height: 33, width: 33, borderRadius: 2 },
   titleAttachImgView: iconSize => ({
-    height: increaseIconSize(38, iconSize),
-    width: increaseIconSize(38, iconSize),
+    height: scaleIconBox(38),
+    width: scaleIconBox(38),
     borderRadius: 2,
     marginTop: 6,
   }),
   titleAttachCheckImgView: iconSize => ({
-    height: increaseIconSize(28, iconSize),
-    width: increaseIconSize(28, iconSize),
+    height: scaleIconBox(28),
+    width: scaleIconBox(28),
     borderRadius: 2,
     marginTop: 8,
   }),
   titleAttachImgYESView: iconSize => ({
-    height: increaseIconSize(36, iconSize),
-    width: increaseIconSize(36, iconSize),
+    height: scaleIconBox(36),
+    width: scaleIconBox(36),
     borderRadius: 2,
     marginTop: 6,
   }),
   titleAttachEqptView: iconSize => ({
-    height: increaseIconSize(28, iconSize),
-    width: increaseIconSize(28, iconSize),
+    height: scaleIconBox(28),
+    width: scaleIconBox(28),
     marginTop: 10,
     marginLeft: 5,
   }),
@@ -227,7 +221,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 12,
     paddingLeft: 10,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   },
   textInpt: {
     height: 38,
@@ -241,15 +235,15 @@ export const WorkFlowStyles = StyleSheet.create({
   titleImgpenView: { height: 30, width: 30 },
   titleofStep: {
     marginLeft: 6,
-    fontSize: 14,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     alignSelf: alignProps.SELFCENTER,
   },
   titleofStepDropdown: fontSize => ({
     marginLeft: 6,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     marginTop: 3,
   }),
@@ -261,8 +255,7 @@ export const WorkFlowStyles = StyleSheet.create({
   },
   cmpltBtnSubView: {
     height: 38,
-    width: (WINDOWWIDTH * 58) / 100,
-    // backgroundColor: Colors.bgColor,
+    // width: (WINDOWWIDTH * 58) / 100,
     borderRadius: 6,
     borderBottomWidth: 3,
     borderWidth: 1,
@@ -282,9 +275,9 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 8,
   },
   dropdownStatusTxt: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
   }),
   dropDownSubView: {
@@ -299,8 +292,8 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   required: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.red,
     // marginTop: 5,
     marginLeft: 25,
@@ -308,8 +301,8 @@ export const WorkFlowStyles = StyleSheet.create({
     textAlignVertical: 'center' 
   }),
     eyeRequired: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.red,
     // marginTop: 5,
     marginLeft: 25,
@@ -341,7 +334,7 @@ export const WorkFlowStyles = StyleSheet.create({
     width:33
   },
   timeArrowButton: {
-    fontSize: 20,
+    fontSize: theme.fontSize.xl,
     color: Colors.details
   },
   timeFrameView: {
@@ -375,7 +368,7 @@ export const WorkFlowStyles = StyleSheet.create({
   textInptStyle: { marginTop: 5, paddingVertical: 0, marginBottom: 5 },
   searchandtextView: { flexDirection: FlexProps.DIRECTIONROW,width:'100%'},
   searchinptStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     paddingVertical: 0,
   },
   loaderStyle: { marginTop: (WINDOWHEIGHT * 40) / 100 },
@@ -386,17 +379,17 @@ export const WorkFlowStyles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   workflownameView: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     letterSpacing: 0.3,
     paddingHorizontal: 10,
     marginTop: 8,
   }),
   workflowDateView: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.3,
     paddingHorizontal: 10,
   },
@@ -410,7 +403,7 @@ export const WorkFlowStyles = StyleSheet.create({
   labelText: fontSize => ({
     color: Colors.grey35,
     width: (WINDOWWIDTH * 71) / 100,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
   }),
   noWorkFlowsView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -469,14 +462,14 @@ export const WorkFlowStyles = StyleSheet.create({
   customText: {
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.detailsSearch,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   customText2: {
     marginTop: 6,
     width: 100,
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.detailsSearch,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   customText3: {
     marginLeft: 7,
@@ -484,13 +477,13 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 100,
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.detailsSearch,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   customTextPer: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
     color: Colors.detailsSearch,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xs,
     marginTop: 8,
     paddingHorizontal: 2,
   }),
@@ -513,8 +506,8 @@ export const WorkFlowStyles = StyleSheet.create({
     width: 20,
   },
   usericonadd: iconSize => ({
-    height: increaseIconSize(20, iconSize),
-    width: increaseIconSize(20, iconSize),
+    height: scaleIconBox(20),
+    width: scaleIconBox(20),
     marginTop: 4,
     resizeMode: 'contain',
   }),
@@ -537,13 +530,13 @@ export const WorkFlowStyles = StyleSheet.create({
     marginRight: 4,
   },
   attachment: iconSize => ({
-    hheight: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+    hheight: theme.iconSize.huge,
+    width: scaleIconBox(theme.iconSize.huge),
     marginLeft: 8,
   }),
   stepattachment: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
+    height: scaleIconBox(theme.iconSize.huge),
+    width: scaleIconBox(theme.iconSize.huge),
     marginRight: 5,
   }),
   attachmentView: {
@@ -566,23 +559,23 @@ export const WorkFlowStyles = StyleSheet.create({
   stepsCount: {
     marginTop: 8,
     paddingHorizontal: 5,
-    fontWeight: FontWeight.BOLD,
+    fontWeight: theme.fontWeight.bold,
   },
   OnlyNotesView: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
   },
   NOTESTEXT: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.shadow,
     paddingLeft: 5,
     marginTop: 1,
     textAlign: alignProps.ITEMSCENTER,
   }),
   StepNOTESTEXT: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.shadow,
     marginTop: 1,
     textAlign: alignProps.ITEMSCENTER,
@@ -624,19 +617,19 @@ export const WorkFlowStyles = StyleSheet.create({
   listionText: fontSize => ({
     color: Colors.INWHITE,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
   reconiseText: fontSize => ({
     marginTop: 5,
-    fontWeight: FontWeight.BOLD,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontWeight: theme.fontWeight.bold,
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
   reconiseText2: fontSize => ({
     marginTop: 4,
     paddingHorizontal: 12,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.5,
     borderWidth: 1,
     borderColor: Colors.DEFAULTGREY,
@@ -674,7 +667,7 @@ export const WorkFlowStyles = StyleSheet.create({
   camText: {
     color: Colors.black,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   manual: { marginRight: 5 },
   galleryView: {
@@ -692,22 +685,22 @@ export const WorkFlowStyles = StyleSheet.create({
   galleryText: fontSize => ({
     color: Colors.black,
     letterSpacing: 0.5,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     textAlign: alignProps.ITEMSCENTER,
   }),
   recognizedData: fontSize => ({
     marginTop: 5,
-    fontWeight: FontWeight.BOLD,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontWeight: theme.fontWeight.bold,
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
   emptyText: fontSize => ({
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 4,
     paddingHorizontal: 12,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     letterSpacing: 0.5,
     borderWidth: 1,
     borderColor: Colors.DEFAULTGREY,
@@ -719,21 +712,21 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
   yesSelected: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     // marginTop: 5,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   }),
   onelineText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     // textAlign: alignProps.ITEMSCENTER,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     marginTop: 3,
     // paddingVertical: 10,
   }),
   selected: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     textAlign: alignProps.ITEMSCENTER,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
   }),
   txtInptStyle: {
     marginTop: 1,
@@ -756,38 +749,38 @@ export const WorkFlowStyles = StyleSheet.create({
   editIconView2: { marginRight: 8 },
   editimgstyle: iconSize => ({
     resizeMode: 'contain',
-    height: increaseIconSize(24, iconSize),
-    width: increaseIconSize(24, iconSize),
+    height: scaleIconBox(24),
+    width: scaleIconBox(24),
     marginLeft: 5,
     marginTop: 2,
   }),
   pencilView: { marginRight: 10, marginTop: 1 },
   pencilImgstyle: iconSize => ({
     resizeMode: 'contain',
-    height: increaseIconSize(24, iconSize),
-    width: increaseIconSize(24, iconSize),
+    height: scaleIconBox(24),
+    width: scaleIconBox(24),
     marginLeft: 5,
     marginTop: 2,
   }),
   usericon: iconSize => ({
-    height: increaseIconSize(24, iconSize),
-    width: increaseIconSize(24, iconSize),
+    height: scaleIconBox(24),
+    width: scaleIconBox(24),
     marginTop: 4,
   }),
   userstepicon: iconSize => ({
-    height: increaseIconSize(23, iconSize),
-    width: increaseIconSize(23, iconSize),
+    height: scaleIconBox(23),
+    width: scaleIconBox(23),
     marginTop: 3,
   }),
 
   userIconView: { marginTop: 2 },
   eyeImg: iconSize => ({
-    height: increaseIconSize(15, iconSize),
-    width: increaseIconSize(15, iconSize),
+    height: scaleIconBox(15),
+    width: scaleIconBox(15),
     marginLeft: 3,
     marginTop: 8,
   }),
-  yesnobtn: { fontSize: 20, color: Colors.COLORSTEPS },
+  yesnobtn: { fontSize: theme.fontSize.xl, color: Colors.COLORSTEPS },
   btnstyle: { marginTop: 5 },
   btnWrapStyle: { marginLeft: 10 },
   topview: { marginTop: 5 },
@@ -804,7 +797,7 @@ export const WorkFlowStyles = StyleSheet.create({
     height: 100,
   },
   res: fontSize => ({ paddingHorizontal: 8, marginTop: 5, width: '80%' }),
-  labelview: { fontSize: 20, color: Colors.COLORSTEPS },
+  labelview: { fontSize: theme.fontSize.xl, color: Colors.COLORSTEPS },
   btnWrap: { marginLeft: 10 },
   yesRadiobtn: orientation => ({
     flex: 1,

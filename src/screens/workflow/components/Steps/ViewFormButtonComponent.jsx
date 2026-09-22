@@ -36,6 +36,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import RNFS from 'react-native-fs';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import {theme} from '../../../../theme';
 
 
 
@@ -779,8 +780,8 @@ const getCachedSplitFields = async () => {
                   View Form
                 </Text>
                 <EyeIcon
-                  width={20}
-                  height={20}
+                  width={theme.iconSize.sm}
+                  height={theme.iconSize.sm}
                   style={styles.eyeIcon} // Space and vertical alignment
                 />
 
@@ -825,7 +826,7 @@ const getCachedSplitFields = async () => {
                   }
                 </Text>
                 <View style={styles.ml6}>
-                  <SignatureIcon width={18} height={18} />
+                  <SignatureIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
                 </View>
               </View>
             </View>
@@ -914,7 +915,7 @@ const styles = StyleSheet.create({
   viewFormTxt: {
     color: 'black',
     letterSpacing: 0.5,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
   },
   signOffWorkflowContainer: (loading) => ({
 

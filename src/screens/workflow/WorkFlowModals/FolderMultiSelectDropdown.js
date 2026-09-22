@@ -14,7 +14,7 @@ import {
 import { FlashList } from '@shopify/flash-list';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import { getWorkFlowFoldersAsync } from '../../../services/WorkflowFolderServices';
 import WfWrenchIcon from '../../../assets/Images/WfWrench.svg';
@@ -31,7 +31,6 @@ const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
 
 // Smallest usable list height, in raw px (vertical space must not be width-scaled).
 const MIN_LIST_H = 80;
-
 
 // Returns only items whose entire ancestor chain is not collapsed.
 const getVisibleItems = (allItems, collapsedFolders) => {
@@ -85,7 +84,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
   return (
     <View style={[styles.fileRow, { paddingLeft: scale(12) + indent }]}>
       <View style={styles.fileLeft}>
-        <WfWrenchIcon width={24} height={24} style={styles.rowIcon} />
+        <WfWrenchIcon width={theme.iconSize.base} height={theme.iconSize.base} style={styles.rowIcon} />
         <View style={styles.fileNameRow}>
           <Text style={styles.fileName}>{item.name}</Text>
           {stepCount > 0 && (
@@ -381,7 +380,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     setPendingIncrementKey(null);
   }, [incrementItem]);
 
-
   const handleRemoveLatest = useCallback(() => {
     setItemCounts(new Map(originalCountsRef.current));
     setAdditionOrder([]);
@@ -399,7 +397,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       return next;
     });
   }, []);
-
 
   const renderListItem = useCallback(({ item }) => {
     const isFolder = item?.type === 'folder' || item?.type === 'subfolder';
@@ -446,7 +443,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     return () => cancelAnimationFrame(id);
   }, [windowWidth, windowHeight, measureWrapper]);
 
-
   const handleSearchBarLayout = useCallback(e => {
     setSearchBarHeight(e.nativeEvent.layout.height);
   }, []);
@@ -473,8 +469,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
             placeholder="Enter Search"
             backgroundColor={Colors.white}
             inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
+              fontFamily: theme.fontFamily.medium,
+              fontSize: theme.fontSize.md,
               height: 41,
               // paddingEnd: scale(82),
             }}
@@ -493,7 +489,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                   hitSlop={4}
                   testID={workflows_test_ids.workflow_folder_close}
                 >
-                  <CloseMainIcon width={24} height={24} />
+                  <CloseMainIcon width={theme.iconSize.base} height={theme.iconSize.base} />
                 </Pressable>
               )}
 
@@ -616,8 +612,8 @@ const styles = StyleSheet.create({
     justifyContent:'center',
   },
   emptyText: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: 14,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray3,
   },
 
@@ -641,13 +637,13 @@ const styles = StyleSheet.create({
     marginLeft: scale(4),
   },
   folderName: {
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: 14,
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     letterSpacing: 0.5,
   },
   folderDesc: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     fontSize: scale(10),
     color: Colors.gray2,
     marginTop: scale(1),
@@ -678,15 +674,15 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   fileName: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
     color: Colors.gray1,
     letterSpacing: 0.2,
     flexShrink: 1,
   },
   stepLabel: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 10,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xxs,
     marginTop: 2,
     backgroundColor: Colors.gray5,
     alignSelf: 'flex-start',
@@ -738,8 +734,8 @@ const styles = StyleSheet.create({
     borderLeftColor: Colors.blue7
   },
   qtyText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize:15,
+    fontFamily: theme.fontFamily.bold,
+    fontSize:theme.fontSize.md,
     color: Colors.black,
     textAlign: 'center',
     minWidth: 15,

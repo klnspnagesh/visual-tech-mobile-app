@@ -14,19 +14,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Colors from '../../../utils/Colors';
-import {
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  increaseIconSize,
-} from '../../../utils/Values';
-import { useFontSize } from '../../../components/FontSizeContext';
+import {theme} from '../../../theme';
+
 import DynamicButton from '../../../components/DynamicButton';
 import CustomTextInputField from '../../../components/CustomTextInputField';
-import Icon from 'react-native-vector-icons/Ionicons';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../assets/Images/save.svg';
 import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
+import LocationSVGIcon from '../../../assets/Images/location.svg';
 import { scale } from '../../../utils/Responsive';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
@@ -45,7 +40,6 @@ const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
 const EMPTY_ERRORS = { customerName: false, email: false, telephone: false, address: false };
 
 const CustomerCreation = ({ visible, onClose, onSave }) => {
-  const { fontSize, iconSize } = useFontSize();
 
   const [customerName, setCustomerName] = useState('');
   const [email, setEmail] = useState('');
@@ -71,10 +65,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const height = modalSize.height || window.height;
   const isLandscape = width > height;
 
-  const iconSizeValue = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
-  const headerFontSize = useMemo(() => increaseFontSize(FontsValues.MEDIUM, fontSize), [fontSize]);
-  const locationIconSize = useMemo(() => increaseIconSize(20, iconSize), [iconSize]);
-  const closeIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
+  const iconSizeValue = 22;
+  const headerFontSize = theme.fontSize.lg;
+  const locationIconSize = 20;
+  const closeIconSize = 22;
 
   const addressDisplay = useMemo(
     () => [address, city, addrState, zipCode, country].filter(Boolean).join(', '),
@@ -224,11 +218,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
       accessible={true}
       accessibilityLabel={customer_test_ids.customer_creation_map_icon}
       onPress={openMapModal}
-      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-      <Icon
-        name="location-outline"
-        size={locationIconSize}
-        color={Colors.gray3}
+      hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+      <LocationSVGIcon
+        width={locationIconSize}
+        height={locationIconSize}
         style={styles.locationIcon}
       />
     </Pressable>
@@ -457,7 +450,7 @@ const styles = StyleSheet.create({
   },
   headerText: (fontSize) => ({
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     fontSize,
   }),
   body: {
@@ -465,8 +458,8 @@ const styles = StyleSheet.create({
   },
   errorMsg: {
     color: Colors.red,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     marginTop: 2,
     marginLeft: 2,
   },

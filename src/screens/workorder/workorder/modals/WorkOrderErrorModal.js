@@ -7,9 +7,9 @@ import {
   StyleSheet,
   Pressable,
 } from 'react-native';
+import {theme} from '../../../../theme';
 import {
   alignProps,
-  increaseIconSize,
   JustifyContentProps,
   ModalPositions,
 } from '../../../../utils/Values';
@@ -19,7 +19,6 @@ import CustomIcon from '../../../../components/atoms/CustomIcon';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
-import {useFontSize} from '../../../../components/FontSizeContext';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 
 const WorkOrderErrorModal = ({
@@ -29,8 +28,7 @@ const WorkOrderErrorModal = ({
   modalErrors,
   onErrorPress,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const formatErrorLabel = (text) => {
   const map = {
     name: 'Name',
@@ -127,7 +125,7 @@ const styles = StyleSheet.create({
     padding: 5,
   },
   header: {
-    fontSize: 18,
+    fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color:Colors.black
   },

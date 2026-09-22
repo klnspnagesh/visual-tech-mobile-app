@@ -1,11 +1,8 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../../../utils/Colors';
+import {theme} from '../../../../../theme';
 import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../../../../utils/Values';
 
 export const MessageBoxStyle = StyleSheet.create({
@@ -22,8 +19,8 @@ export const MessageBoxStyle = StyleSheet.create({
     justifyContent: 'space-evenly',
   }),
   userIconImage: iconSize => ({
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.sm),
+    height: scaleIconBox(theme.iconSize.sm),
   }),
   messageBoxView: (userId, item) => ({
     alignItems: item.author === userId ? 'flex-start' : 'flex-end',
@@ -38,8 +35,8 @@ export const MessageBoxStyle = StyleSheet.create({
   MsgText: (userId, item, fontSize) => ({
     color: item.author === userId ? Colors.black2 : Colors.white,
     alignSelf: 'stretch',
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.12,
   }),
   userNameandDate: {
@@ -50,14 +47,14 @@ export const MessageBoxStyle = StyleSheet.create({
   userAvatar: (userId, item, fontSize) => ({
     color: item.author === userId ? Colors.black2 : Colors.white,
     marginRight: 8,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
     letterSpacing: 0.12,
   }),
   msgTime: (userId, item, fontSize) => ({
     color: item.author === userId ? Colors.gray_7 : Colors.white,
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.xxs,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.12,
   }),
 });

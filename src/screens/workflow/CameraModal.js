@@ -23,8 +23,9 @@ import Loader from '../../utils/Loader';
 import ImageResizer from 'react-native-image-resizer';
 import RNFS from 'react-native-fs';
 import {ModalPositions} from '../../utils/Values';
-import {scale} from '../../utils/Responsive';
+import {scale, scaleControl} from '../../utils/Responsive';
 import { openPhotoEditor as openNativeEditor } from '../../utils/PhotoEditor';
+import {theme} from '../../theme';
 import {
   update_modal_test_ids,
   workflows_test_ids,
@@ -312,7 +313,7 @@ const CameraModal = ({
             accessibilityLabel={update_modal_test_ids.cancel}
             style={styles.closeButton}
             onPress={handleClose}>
-            <Icon name="close" size={scale(28)} color={Colors.white} />
+            <Icon name="close" size={theme.iconSize.lg} color={Colors.white} />
           </Pressable>
 
           {/* Bottom bar */}
@@ -354,7 +355,7 @@ const CameraModal = ({
                       style={styles.removeButton}
                       onPress={() => removePhoto(index)}
                       hitSlop={{top: scale(4), bottom: scale(4), left: scale(4), right: scale(4)}}>
-                      <Icon name="close-circle" size={scale(18)} color={Colors.white} />
+                      <Icon name="close-circle" size={theme.iconSize.px18} color={Colors.white} />
                     </Pressable>
                   </View>
                 ))}
@@ -369,7 +370,7 @@ const CameraModal = ({
                   accessible={true}
                   accessibilityLabel={workflows_test_ids.workflow_camera_flip}
                   style={styles.flipButton} onPress={switchCameraFun}>
-                  <Icon name="camera-reverse" size={scale(28)} color={Colors.white} />
+                  <Icon name="camera-reverse" size={theme.iconSize.lg} color={Colors.white} />
                 </Pressable>
               </View>
 
@@ -416,9 +417,21 @@ const CameraModal = ({
 
 export default CameraModal;
 
-const THUMB = scale(58);
-const CAPTURE_OUTER = scale(68);
-const CAPTURE_INNER = scale(54);
+// These are controls sized to a thumb, not to the screen. scale() is linear in
+// screen width, which made the shutter 147pt on an iPad and 186pt on an iPad
+// Pro against 68pt on a phone. scaleControl lets them grow for comfort on a
+// bigger device and then stops. Phone sizes are unchanged.
+const THUMB = scaleControl(60);
+const CAPTURE_OUTER = scaleControl(58);
+const CAPTURE_INNER = scaleControl(44);
+
+// The ring has to be a proportion of the button, not of the screen. scale(5)
+// grew the border linearly - 11pt on an iPad, 14pt on an iPad Pro - while the
+// button itself stopped at 85pt, so the inner disc ended up wider than the
+// space left inside the ring and painted over it: the shutter rendered as one
+// solid white circle. 5/68 is the ratio the phone was drawn at, so phone sizes
+// are unchanged.
+const CAPTURE_BORDER = Math.round(CAPTURE_OUTER * (5 / 68));
 
 const styles = StyleSheet.create({
   container: {
@@ -442,7 +455,7 @@ const styles = StyleSheet.create({
     right: scale(16),
     backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: scale(20),
-    padding: scale(8),
+    padding: scaleControl(8),
     zIndex: 10,
   },
   bottomArea: {
@@ -513,7 +526,7 @@ const styles = StyleSheet.create({
     width: CAPTURE_OUTER,
     height: CAPTURE_OUTER,
     borderRadius: CAPTURE_OUTER / 2,
-    borderWidth: scale(5),
+    borderWidth: CAPTURE_BORDER,
     borderColor: Colors.white,
     justifyContent: 'center',
     alignItems: 'center',
@@ -529,19 +542,18 @@ const styles = StyleSheet.create({
   },
   flipButton: {
     backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: scale(30),
-    padding: scale(10),
+    borderRadius: scaleControl(30),
+    padding: scaleControl(10),
   },
   doneButton: {
     backgroundColor: Colors.white,
     borderRadius: scale(18),
-    paddingHorizontal: scale(12),
-    paddingVertical: scale(7),
+    padding: scaleControl(8),
   },
   doneText: {
     color: '#1a1a1a',
     fontWeight: '700',
-    fontSize: scale(13),
+    fontSize: theme.fontSize.md,
     },
   loaderContainer: {
     position: 'absolute',

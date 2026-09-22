@@ -50,11 +50,13 @@ import {
 } from '../../../services/EquipmentServices';
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import FileViewer from 'react-native-file-viewer';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
+import {theme} from '../../../theme';
+import { alignProps, equipmentDeleteProp, FlexProps, scaleIconBox, JustifyContentProps } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -70,13 +72,13 @@ import { isTablet } from 'react-native-device-info';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
-import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { resolveImageSource, buildEditedImageSource, AttachmentImage } from '../../../components/molecules/AttachmentUtils';
+import { resolveImageSource, buildEditedImageSource, AttachmentImage, getEmailPreviewErrorMessage, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
@@ -122,7 +124,7 @@ const EquipmentCard = ({
   const eqItem = CommonEquipObj(item);
   const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   const navigation = useNavigation();
   const equipId = String(item?.equipment_id ?? '');
   const storeEntry = useEquipmentCardStore(state => state.byId[equipId]);
@@ -171,7 +173,6 @@ const EquipmentCard = ({
   const [isItLongPress, setisItLongPress] = React.useState(false);
   const [currentMode,setCurrentMode]= useState('production')
 
-
     const getAppModeFromStorage = async () => {
     const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
     setCurrentMode(appMode);
@@ -184,17 +185,17 @@ const EquipmentCard = ({
     getAppModeFromStorage();
   }, []);
 
-
     const { width } = useWindowDimensions();
-  
+
+  const [imageContainerWidth, setImageContainerWidth] = useState(0);
+
   const ITEM_SIZE =
-    increaseIconSize(IconSizes.SIZE44, iconSize) + 7;
-  
+    theme.iconSize.px44 + 7;
+
   const numColumns = Math.max(
     1,
-    Math.floor(width / ITEM_SIZE)
+    Math.floor((imageContainerWidth || width) / ITEM_SIZE)
   );
-
 
     const overrideItemLayout = useCallback(
     (layout, item, index, maxColumns) => {
@@ -293,12 +294,9 @@ const EquipmentCard = ({
     setEquipmentId('');
   };
 
-
-
   const removeItem = (woId, recentViewId) => {
     setIsInMemoryBoard(false);
   };
-
 
       const checkMemoryBoard = useCallback( async () => {
       const flag = await findByEquipmentRcentViewExists(
@@ -617,14 +615,23 @@ const EquipmentCard = ({
     });
   };
   const NavigateToImage = (it, index) => {
-    if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
+    // Must come before the application/ check — .msg's mime type matches that too.
+    if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    } else if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
       AttachmentCloseModal()
-    }  else if (isText(it?.file_type) || isDoc(it?.file_type)) {
+    }
+    else if (isViewableDocument(it?.file_type)) {
           FileViewer.open(it?.local_file_path || it?.original_file_path)
             .then(() => { })
-            .catch(error => { });
-        } 
+            .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+        }
+    else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the image/video gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+    }
     else {
         navigation.navigate("WoListImageScreen", {
         activeObject:it,
@@ -744,7 +751,6 @@ const removeAttachment = (attachName, { updateIndex = true } = {}) => {
   });}
 };
 
-
 const handleEquipNav = () => {
     if (!canViewEquipmentDetails) return;
     setEqptinfoModalVisible(false);
@@ -821,7 +827,6 @@ const handleEquipNav = () => {
     });
   };
 
-
   const openWorkflowEquipmentWithGate = useCallback(async () => {
     if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
       await gateStepAction({
@@ -868,7 +873,6 @@ const handleEquipNav = () => {
   setEqptinfoModalVisible(true);
 };
 
-
   const addTagButton = canCreateTag && !hideActionIcons ? (
     <Pressable
     testID={equipment_test_ids.equipment_add_tag}
@@ -884,7 +888,7 @@ const handleEquipNav = () => {
         <Text style={styles.tagText(fontSize)}>Add Tag</Text>
         <Icon
           name={Strings.ADDPLUS}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          size={theme.iconSize.sm}
           color={'black'}
         />
       </View>
@@ -893,11 +897,12 @@ const handleEquipNav = () => {
 
 const renderAttachmentItem = useCallback(
   ({ item, index }) => {
-    if (!item?.file_type) return null;
+    if (!item) return null;
 
+    // getFileCategory returns the raw (possibly empty) file_type when it doesn't
+    // recognize it — still render the row with the generic file icon rather than
+    // hiding the attachment entirely.
     const fileType = getFileCategory(item?.file_type);
-    if (!fileType) return null;
-
 
     const handlePress = () => {
       NavigateToImage(item, index);
@@ -912,7 +917,7 @@ const renderAttachmentItem = useCallback(
     // Android's native image cache doesn't keep serving the pre-edit bitmap.
     const imageSource = buildEditedImageSource(resolveImageSource(item, fileType), item?.editTime);
     return (
-      <View style={{paddingVertical:3}}>
+      <View style={{paddingVertical:3, paddingHorizontal: 2}}>
         <Pressable
           testID={equipment_test_ids.equipment_card_attachment_item(item?.attachment_id ?? index)}
           accessible={true}
@@ -984,7 +989,7 @@ const goToEquipLink = async () => {
               {/* {eqptmanualCount > 0 && (
                 <Pressable onPress={handleManualPress}>
                   <View style={{ paddingHorizontal: 5 }}>
-                    <AnchorIcon width={25} height={25} />
+                    <AnchorIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />
                   </View>
                 </Pressable>
               )} */}
@@ -1066,7 +1071,6 @@ const goToEquipLink = async () => {
               </Text>
             </View>
 
-
           {cardViewExpanded === true && (
             <DynamicTagRow
               tags={tagsArr}
@@ -1081,7 +1085,10 @@ const goToEquipLink = async () => {
               instanceId={equipId}
             />
           )}
-            <View style={styles.equipmentImageContainer}>
+            <View
+              style={styles.equipmentImageContainer}
+              onLayout={e => setImageContainerWidth(e.nativeEvent.layout.width)}
+            >
               <FlashList
                 data={galleryAttachments}
                 renderItem={renderAttachmentItem}
@@ -1212,8 +1219,8 @@ const styles = StyleSheet.create({
     gap: scale(2),
   },
       excelandText: iconSize => ({
-      height: increaseIconSize(IconSizes.SIZE44, iconSize),
-      width: increaseIconSize(IconSizes.SIZE44, iconSize),
+      height: scaleIconBox(theme.iconSize.px44),
+      width: scaleIconBox(theme.iconSize.px44),
       borderRadius: 2,
     }),
     // White/near-white images are invisible against the card's white background
@@ -1241,8 +1248,8 @@ const styles = StyleSheet.create({
   },
   messageModalText: (fontSize) => ({
     color: Colors.red,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
   }),
   addTagView: {
     flexDirection: 'row',
@@ -1255,8 +1262,8 @@ const styles = StyleSheet.create({
   },
   tagText: (fontSize) => ({
     color: 'black',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     textAlign: 'center',
     marginLeft: 4,
   }),
@@ -1265,7 +1272,7 @@ const styles = StyleSheet.create({
     marginLeft: 7,
   },
   modalSerialText:{
-      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+      fontFamily: theme.fontFamily.medium,
       flexWrap: 'wrap',
       flexShrink: 1
     }

@@ -17,7 +17,7 @@ import ManualsIcon from '../assets/Images/Manuals.svg';
 import RegistryActive from "../assets/Images/RegistryActive.svg";
 import RegistryInActive from "../assets/Images/RegistryInActive.svg";
 import { scale,moderateScale,responsiveFont,isTablet } from '../utils/Responsive';
-import { FontsFamily, FontsValues } from '../utils/Values';
+import {theme} from '../theme';
 
 const ICONS = {
   details: [FileIcon, FileOutlineIcon],
@@ -124,8 +124,8 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily:FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.base,
+    fontFamily:theme.fontFamily.bold,
     marginTop:scale(2)
     // fontWeight: '700',
     // fontFamily: 'Roboto',

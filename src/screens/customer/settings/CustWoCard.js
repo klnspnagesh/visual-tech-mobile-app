@@ -2,7 +2,7 @@ import React from 'react';
 import {View, Text, TouchableHighlight, StyleSheet} from 'react-native';
 import moment from 'moment';
 import Colors from '../../../utils/Colors';
-import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
+import {theme} from '../../../theme';
 import {scale} from '../../../utils/Responsive';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {customer_test_ids} from '../../../utils/AutomationTestId';
@@ -66,10 +66,10 @@ const CustWoCard = ({item, fontSize, isFetching, custName, onPress}) => {
           {item.created_date ? (
             <View style={Workorderstyles.statusMainView}>
               <View style={styles.dateInnerRow}>
-                <Text style={Workorderstyles.reqDate(fontSize)}>
+                {/* <Text style={Workorderstyles.reqDate(fontSize)}>
                   {moment(item.created_date).format('h:mm A')}
                 </Text>
-                <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text>
+                <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text> */}
                 <Text style={Workorderstyles.reqDate(fontSize)}>
                   {moment(item.created_date).format('MM/DD/YY')}
                 </Text>
@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
   },
   statusBadgeText: fontSize => ({
     color: '#fff',
-    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.xxs,
+    fontFamily: theme.fontFamily.regular,
     fontWeight: 'bold',
   }),
   dateInnerRow: {

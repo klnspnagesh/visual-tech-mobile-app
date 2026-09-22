@@ -16,12 +16,7 @@ import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlow
 import EquipDynamicHeader from '../components/molecules/EquipDynamicHeader';
 import Colors from '../utils/Colors';
 import { useFontSize } from '../components/FontSizeContext';
-import {
-  increaseFontSize,
-  increaseIconSize,
-  FontsValues,
-  FontsFamily,
-} from '../utils/Values';
+import {theme} from '../theme';
 
 // icons
 import FileIcon from '../assets/Images/File.svg';
@@ -32,7 +27,6 @@ import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
 import { getRolePermission } from '../utils/rolePermissions';
-
 
 // --------------------------------------------------
 // Custom Tab Bar (converted from MyTabBar)
@@ -52,7 +46,7 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
     }).start();
   }, [navigationState.index, tabWidth]);
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
 
   const getIcon = (key, focused) => {
     switch (key) {
@@ -238,8 +232,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   detailsText: (focused, fontSize) => ({
-    fontFamily:FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily:theme.fontFamily.bold,
+    fontSize: theme.fontSize.md,
     color: focused ? Colors.black : Colors.grey35,
     marginTop: 2,
   }),

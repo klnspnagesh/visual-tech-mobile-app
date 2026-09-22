@@ -1,17 +1,15 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsValues,
-  FontsFamily,
   FlexProps,
   alignProps,
-  increaseFontSize,
 } from '../../../utils/Values';
 
 const EquipmentLibraryStyles = StyleSheet.create({
   typeText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: Colors.black,
     paddingLeft: 5,
     marginTop: 3,

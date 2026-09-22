@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 
 const RADIUS = 42;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -257,44 +258,44 @@ const styles = StyleSheet.create({
 
   // Center text variants
   percentNum: {
-    fontSize: 24,
+    fontSize: theme.fontSize.xxl,
     fontWeight: '600',
     color: '#111827',
     lineHeight: 28,
   },
   percentSign: {
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     fontWeight: '500',
     color: '#6b7280',
     marginBottom: 3,
     marginLeft: 1,
   },
   checkMark: {
-    fontSize: 26,
+    fontSize: theme.fontSize.px26,
     color: '#16a34a',
   },
   preparingDots: {
-    fontSize: 22,
+    fontSize: theme.fontSize.px22,
     color: '#534AB7',
     letterSpacing: 3,
   },
 
   // ── Text ──
   title: {
-    fontSize: 15,
+    fontSize: theme.fontSize.md,
     fontWeight: '600',
     color: '#111827',
     marginBottom: 4,
     textAlign: 'center',
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     color: '#6b7280',
     marginBottom: 14,
     textAlign: 'center',
   },
   footer: {
-    fontSize: 11,
+    fontSize: theme.fontSize.px11,
     color: '#9ca3af',
     textAlign: 'center',
   },

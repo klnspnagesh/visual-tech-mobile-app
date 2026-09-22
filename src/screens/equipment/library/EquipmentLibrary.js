@@ -12,13 +12,8 @@ import {
 } from 'react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
-import {
-  IconSizes,
-  increaseIconSize,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-} from '../../../utils/Values';
+import {theme} from '../../../theme';
+
 import Loader from '../../../utils/Loader';
 import { manufacture_type, notesTagsTypes, PDFCOMVIEW } from '../../../utils/constants';
 import { getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -36,11 +31,12 @@ import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { isDoc, isPdf, isText } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isAudio, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import { showGlobalToast } from '../../../utils/GlobalToast';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { filterAttachmentsByType } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getEmailPreviewErrorMessage, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 import { scale } from '../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
@@ -53,7 +49,7 @@ import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
-  const { setEquipmentManuals, equipmentManuals } = useState({});
+  const [equipmentManuals, setEquipmentManuals] = useState({});
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
 
@@ -86,7 +82,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
 
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const THUMB_SIZE = theme.iconSize.px45;
   const ITEM_SIZE = THUMB_SIZE + 20;
 
   const GRID_ITEM_WIDTH = THUMB_SIZE;
@@ -415,8 +411,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
     const list = sectionType === "doc" ? documentAttachments : mediaAttachments;
     if (isPdf(it?.file_type)) {
       showPdfFun(it);
-    } else if (isText(it?.file_type) || isDoc(it?.file_type)) {
-      FileViewer.open(it?.local_file_path || it?.original_file_path).catch(() => {});
+    } else if (isEmailFile(it?.file_type, it?.attachment_name || it?.filename || it?.file_name)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    } else if (isViewableDocument(it?.file_type)) {
+      FileViewer.open(it?.local_file_path || it?.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+    } else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the image/video gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
     } else {
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
@@ -510,7 +512,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={25} height={25} style={{ marginLeft: 2 }} />}
+      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: 2 }} />}
       renderDocsIcon={() => (
         <Image
           source={DocFilled}
@@ -553,7 +555,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       <AttachmentSectionHeader
         testID={equipment_test_ids.equipment_library_manuals_toggle}
         onPress={() => setManualsExpanded(prev => !prev)}
-        renderIcon={() => <AnchorIcon width={25} height={25} />}
+        renderIcon={() => <AnchorIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
         title={Strings.MANUALS}
         rightContent={
           <Pressable
@@ -564,7 +566,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
             style={[styles.retryButton, { opacity: manualsLoading ? 0.5 : 1 }]}
             disabled={manualsLoading || manualPressed}
           >
-            <MoleculeIcon width={24} height={24} />
+            <MoleculeIcon width={theme.iconSize.base} height={theme.iconSize.base} />
           </Pressable>
         }
       />
@@ -684,8 +686,8 @@ const styles = StyleSheet.create({
   },
   aiManualsLoadingText: fontSize => ({
     marginLeft: 10,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray6,
   }),
   retryContainer: {
@@ -693,8 +695,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   retryText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray6,
     textAlign: 'center',
   }),
@@ -703,8 +705,8 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   manualTypeText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black,
     paddingLeft: 5,
   }),
@@ -717,7 +719,7 @@ const styles = StyleSheet.create({
   manualName: {
     width: 60,
     textAlign: 'center',
-    fontSize: 10,
+    fontSize: theme.fontSize.xxs,
     color: 'blue',
     textDecorationLine: 'underline',
   },

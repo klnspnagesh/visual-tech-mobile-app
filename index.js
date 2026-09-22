@@ -2,6 +2,10 @@
  * @format
  */
 
+import './polyfills';
+// Swaps react-native's Text/TextInput for the app-wide scaling wrappers.
+// Must run before anything renders - see src/theme/installScaling.js.
+import './src/theme/installScaling';
 import {AppRegistry, Platform} from 'react-native';
 import App from './App';
 import {AppProvider} from './src/screens/AppContextLogin/LoginAppContext';

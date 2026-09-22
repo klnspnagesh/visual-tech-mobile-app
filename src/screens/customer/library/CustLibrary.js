@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
-import { IconSizes, increaseIconSize } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import {notesTagsTypes, PDF, PDFCOMVIEW} from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -16,9 +16,10 @@ import { getAttachmentDetailsByFilenameForCustomer, getAttachmentsByReferenceIdA
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { isDoc, isPdf, isText } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isEmailFile, isPdf, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { filterAttachmentsByType, mergeAttachmentsById, normalizeId } from '../../../components/molecules/AttachmentUtils';
+import { showGlobalToast } from '../../../utils/GlobalToast';
+import { filterAttachmentsByType, getEmailPreviewErrorMessage, mergeAttachmentsById, normalizeId, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
@@ -27,7 +28,6 @@ import LibraryStyles from '../../library/LibraryStyles';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 
 const CustLibrary = ({ route, navigation }) => {
 
@@ -66,7 +66,7 @@ const CustLibrary = ({ route, navigation }) => {
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
 
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const THUMB_SIZE = theme.iconSize.px45;
   const ITEM_SIZE = THUMB_SIZE + 7;
 
   const GRID_ITEM_WIDTH = THUMB_SIZE;
@@ -342,7 +342,6 @@ const CustLibrary = ({ route, navigation }) => {
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
-
   const handleImageIndex = useCallback((activeIndex) => {
     setImageindex(activeIndex);
     const currentAttachment = galleryAttachments[activeIndex];
@@ -413,19 +412,29 @@ const CustLibrary = ({ route, navigation }) => {
       showPdfFun(attachment);
       return;
     }
-    if (isText(attachment.file_type) || isDoc(attachment.file_type)) {
-      FileViewer.open(attachment.original_file_path).catch(() => { });
+    if (isEmailFile(attachment.file_type, attachment?.attachment_name ?? attachment?.file_name ?? attachment?.filename)) {
+      openEmailPreview(navigation, attachment, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
       return;
     }
-    const mediaOnly = galleryAttachments.filter(att => {
-      const t = att?.file_type?.toLowerCase() || '';
-      return (
-        t.includes("image/") ||
-        t.includes("video/") ||
-        t.includes("audio/") ||
-        t.includes("signature")
-      );
-    });
+    if (isViewableDocument(attachment.file_type)) {
+      FileViewer.open(attachment.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+      return;
+    }
+    const isMediaType = t => (
+      t.includes("image/") ||
+      t.includes("video/") ||
+      t.includes("audio/") ||
+      t.includes("signature")
+    );
+    if (!isMediaType(attachment?.file_type?.toLowerCase() || '')) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the media gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
+    const mediaOnly = galleryAttachments.filter(att =>
+      isMediaType(att?.file_type?.toLowerCase() || '')
+    );
     const mediaIndex = mediaOnly.findIndex(
       x => x.attachment_name === attachment.attachment_name
     );
@@ -450,7 +459,6 @@ const CustLibrary = ({ route, navigation }) => {
   const documentAttachments = useMemo(() => {
     return filterAttachmentsByType(galleryAttachments, "document");
   }, [galleryAttachments]);
-
 
   const listData = useMemo(() => {
     const buildSection = (type, title, items, expanded, sectionViewMode) => {

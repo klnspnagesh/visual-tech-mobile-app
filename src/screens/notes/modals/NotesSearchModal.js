@@ -1,12 +1,13 @@
 import React from 'react';
 import {View, Modal, Text, Pressable, Image, Platform, TouchableWithoutFeedback, Keyboard} from 'react-native';
+import {theme} from '../../../theme';
 import {ModalPositions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
 import CustomText from '../../../components/atoms/CustomText';
 import styles from './NoteDeleteModalStyles';
 import NotesStyles from '../../notes/notesStyles';
 const CloseImg = '../../../assets/Images/close.png';
-import {SearchDimensions, FontsFamily} from '../../../utils/Values';
+import {SearchDimensions} from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import NoteDelete2Styles from './NoteDeleteModalStyles';
@@ -85,7 +86,7 @@ const NotesSearchModal = ({
                     height={SearchDimensions.HEIGHT}
                     backgroundColor={Colors.searchbgColor}
                     placeholder={Strings.SEARCH}
-                    inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+                    inputStyle={{fontFamily: theme.fontFamily.medium}}
                     borderBottomWidth={2}
                     borderBottomColor={Colors.shadowColor}
                   />

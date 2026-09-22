@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import LibraryStyles from './LibraryStyles';
 import Strings from '../../utils/Strings';
-import { IconSizes, increaseIconSize } from '../../utils/Values';
+import {theme} from '../../theme';
 import Loader from '../../utils/Loader';
 import {
   SMALLIMAGE,
@@ -26,14 +26,17 @@ import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/Attachme
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import {
-  isDoc,
+  isAudio,
+  isEmailFile,
+  isImage,
   isPdf,
-  isText,
-  isXml,
+  isVideo,
+  isViewableDocument,
 } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import { showGlobalToast } from '../../utils/GlobalToast';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { filterAttachmentsByType, mergeAttachmentsById, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getEmailPreviewErrorMessage, mergeAttachmentsById, openEmailPreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -65,7 +68,7 @@ const Library = ({ route, navigation }) => {
   // ref change triggers a re-render. Real state re-fires that effect the instant
   // this flips true, picking up whatever the store currently holds.
   const [hasLoaded, setHasLoaded] = useState(false);
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const canDeleteMediaCenterAttachment = getRolePermission('workOrders.details.tabs.mediaCenter.delete');
  
  
@@ -82,13 +85,11 @@ const Library = ({ route, navigation }) => {
   const availableWidth = measuredWidth > 0
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
+  const THUMB_SIZE = theme.iconSize.px45;
   const ITEM_SIZE = THUMB_SIZE + 20;
   // Grid items match list thumb size; pack as many columns as fit
   const GRID_ITEM_WIDTH = THUMB_SIZE;
   const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
-
-
 
   const showWorkOrderMediaHandle = useCallback(() => {
     const shouldExpandAll = !(GalleryExpanded && dExpanded);
@@ -274,12 +275,14 @@ const Library = ({ route, navigation }) => {
   const NavigateToImage = useCallback((it, index) => {
     if (isPdf(it.file_type)) {
       showPdfFun(it);
-    } else if (
-      isText(it.file_type) ||
-      isDoc(it?.file_type) ||
-      isXml(it?.file_type)
-    ) {
-      FileViewer.open(it?.original_file_path).catch(() => { });
+    } else if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    } else if (isViewableDocument(it?.file_type)) {
+      FileViewer.open(it?.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+    } else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
+      // Unrecognized file_type (e.g. an extension Android has no mime mapping
+      // for, like .bat) — don't route it into the image/video gallery, it isn't one.
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
     } else {
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
@@ -486,8 +489,8 @@ const overrideItemLayout = useCallback(
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={25} height={25} />}
-      renderDocsIcon={() => <FileIcon width={25} height={25} style={{ marginLeft: -6 }} />}
+      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
+      renderDocsIcon={() => <FileIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: -6 }} />}
       gridItemWidth={GRID_ITEM_WIDTH}
       gridColumns={GRID_COLUMNS}
       thumbSize={THUMB_SIZE}

@@ -10,12 +10,12 @@ import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { alignProps, FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import PartsTableView from './PartsTableView';
 import { getRolePermission } from '../../utils/rolePermissions';
-
 
 const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,   loadMore,
   loadingMore,viewMode }) => {
@@ -65,7 +65,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         );
         clearSerialUncheckQueue();
     }, [pendingSerialUncheck]);
-
 
     const handleIncrement = (item) =>
         setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
@@ -150,19 +149,30 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         }
     };
 
-
     const onSerialPartBarcodeScanned = ({ scannedSerialPart, partNumber, costMethod, whscode }) => {
         handleSerialCheck(scannedSerialPart, partNumber, costMethod, undefined, whscode);
     };
 
-    const handleSerialCheck = async (item, partNumber, costMethod, description, whscode) => {
-        const isCurrentlyChecked = !!partSerialChecksApiData?.[partNumber]?.[item.serialNo]?.isChecked;
+    const handleSerialCheck = async (item, partNumber, costMethod, description, whscode, section) => {
+        const hasToggleRecord = Object.prototype.hasOwnProperty.call(
+            partSerialChecksApiData?.[partNumber] ?? {},
+            item.serialNo,
+        );
+        const isCurrentlyChecked = hasToggleRecord
+            ? !!partSerialChecksApiData[partNumber][item.serialNo]?.isChecked
+            : !!item.matched;
         const effectiveItem = { ...item, matched: isCurrentlyChecked };
         const isEnterTotalCost = costMethod === "7" && !isCurrentlyChecked;
+        const catalogFields = {
+            manufacturer_description: section?.manufacturer_description,
+            manufacturer_code: section?.manufacturer_code,
+            net_price: section?.net_price ?? section?.unit_price,
+            quantity_on_hand: section?.quantity_on_hand,
+        };
 
         if(costMethod !== "7" ) {
             stateUpdateHandler(effectiveItem, partNumber);
-            await cartHandler(effectiveItem, partNumber, costMethod, whscode, description);
+            await cartHandler(effectiveItem, partNumber, costMethod, whscode, description, catalogFields);
             serialCheck(effectiveItem, partNumber);
         }
         if(costMethod === "7" && !isCurrentlyChecked) {
@@ -173,6 +183,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 isChange: true,
                 costMethod: costMethod,
                 whscode,
+                description,
+                ...catalogFields,
             });
             serialCheck(effectiveItem, partNumber, isEnterTotalCost);
         }
@@ -184,6 +196,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 isChange: true,
                 costMethod: costMethod,
                 whscode,
+                description,
+                ...catalogFields,
             });
             serialCheck(effectiveItem, partNumber)
         }
@@ -197,7 +211,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 
     }
 
-    const cartHandler = async (item, partNumber, costMethod, whscode, description = "") => {
+    const cartHandler = async (item, partNumber, costMethod, whscode, description = "", catalogFields = {}) => {
         if(cartCounter[partNumber + (whscode || '')]?.count === 1 && item.matched){
             await deleteApiCallHandler({ part_number: partNumber, WhsCode: whscode });
             return;
@@ -209,6 +223,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             costMethod: costMethod,
             whscode,
             description,
+            ...catalogFields,
         });
     }
 
@@ -273,10 +288,9 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         const serialPartItem = scannedSerialPart?.data?.find(part => part.serialNo === barcode && !part.matched);
         if (serialPartItem) {
             
-            handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method, scannedSerialPart?.description, scannedSerialPart?.WhsCode);
+            handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method, scannedSerialPart?.description, scannedSerialPart?.WhsCode, scannedSerialPart);
         }
     }
-
 
     const handleCloseScanner = () => {
         setBarcodeScannerVisible(false);
@@ -548,9 +562,9 @@ const styles = StyleSheet.create({
     emptyText: {
         textAlign: 'center',
         marginTop: 20,
-        fontSize: 16,
+        fontSize: theme.fontSize.base,
         color: Colors.gray1,
-        fontFamily: FontsFamily.SOFIAPROMEDIUM,
+        fontFamily: theme.fontFamily.medium,
     },
     gridContainer: {
         flex: 1,

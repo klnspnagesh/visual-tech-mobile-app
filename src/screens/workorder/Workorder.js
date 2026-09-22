@@ -8,6 +8,7 @@ import {
   workorderListAsync,
   addDeviceDetailsfun,
   getModifiedWoByDate,
+  fetchRolePermissionsAsync,
 } from '../../services/AuthService';
 import {
   formattedDateHandler,
@@ -18,14 +19,10 @@ import { getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
+import {theme} from '../../theme';
+import {
   SearchDimensions,
-  getPersistentDeviceId,
-  increaseFontSize,
-  increaseIconSize,
+  getPersistentDeviceId,
 } from '../../utils/Values';
 
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
@@ -52,7 +49,7 @@ import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import { setRolePermissions, useLoginDetailsStore } from '../../store/globalStore';
 
 import LunchWoCard from './workorder/LunchWoCard';
 import WoCard from './workorder/WoCard/WoCard';
@@ -61,7 +58,7 @@ import CustomText from '../../components/atoms/CustomText';
 import { scale } from '../../utils/Responsive';
 
 const Workorder = ({navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
   const { workOrdersById, transformWorkOrders, resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
   const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
@@ -345,6 +342,16 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
 
 
+  const refreshRolePermissions = async () => {
+    try {
+      const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+      const rolePerms = await fetchRolePermissionsAsync(userId);
+      setRolePermissions(rolePerms);
+    } catch (error) {
+      console.error('Error in refreshRolePermissions:', error);
+    }
+  };
+
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
@@ -354,6 +361,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       );
       const res = await getModifiedWoByDate(0, TechncianDate);
       await insertOrReplaceBulkObjects(res?.data);
+      refreshRolePermissions();
       // await Promise.all(
       //   allWoAssignAndWoIds?.map(async (item) => {
 
@@ -399,12 +407,12 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     <View style={Workorderstyles.mainView}>
       <View style={Workorderstyles.mainView}>
         <Header
-          IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
-          IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+          IconWidth={theme.iconSize.px23}
+          IconHeight={theme.iconSize.px23}
           headerText={Strings.WORKORDERS}
           headerStyle={Workorderstyles.headerStyle}
           textColor={Colors.shadow}
-          textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
+          textSize={theme.fontSize.xl}
           navigation={navigation}
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
@@ -490,8 +498,8 @@ export default Workorder;
 const styles = StyleSheet.create({
   container: {flex: 1,backgroundColor:'white'},
   searchInputStyle: {
-                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                fontSize: 15,
+                fontFamily: theme.fontFamily.medium,
+                fontSize: theme.fontSize.md,
                 height: 42,
                 marginTop: 2,
               },

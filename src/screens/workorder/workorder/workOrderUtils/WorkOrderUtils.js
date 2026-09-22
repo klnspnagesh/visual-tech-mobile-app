@@ -1,6 +1,6 @@
 import {Buffer} from 'buffer';
 import {Platform} from 'react-native';
-import { AUDIO_TYPES, DOCUMENT_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
+import { AUDIO_TYPES, DOCUMENT_TYPES, EMAIL_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
@@ -43,7 +43,10 @@ export const getImageUri = imageData => {
 
 export const getFileCategory = (file_type = "") => {
   const ft = file_type?.toLowerCase();
-  const check = (list) => list.some(t => t.toLowerCase().includes(ft));
+  // Guard against an empty/unrecognized file_type (e.g. an extension Android has no
+  // mime mapping for, like .bat) — "".includes("") is vacuously true for every entry,
+  // which used to misclassify such files as the first category checked (images).
+  const check = (list) => !!ft && list.some(t => t.toLowerCase().includes(ft));
 
   if (check(IMAGE_TYPES)) return PICK_MEDIA.IMAGE;
   if (check(VIDEO_TYPES)) return PICK_MEDIA.VIDEO;
@@ -56,26 +59,42 @@ export const getFileCategory = (file_type = "") => {
 };
 
 export const isImage = (ft) =>
-  IMAGE_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase())) ||
-  ft?.toLowerCase().includes("signature");
+  !!ft && (IMAGE_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase())) ||
+  ft?.toLowerCase().includes("signature"));
 
   export const isAudio = (ft) =>
-  AUDIO_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
+  !!ft && AUDIO_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isVideo = (ft) =>
-  VIDEO_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
+  !!ft && VIDEO_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isPdf = (ft) =>
-  PDF_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
+  !!ft && PDF_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isText = (ft) =>
-  TEXT_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
+  !!ft && TEXT_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isDoc = (ft) =>
-  DOCUMENT_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
+  !!ft && DOCUMENT_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
 
   export const isXml = (ft) =>
-  XML_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
+  !!ft && XML_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()));
+
+  // .eml/.msg have no native viewer on either platform — these route to the
+  // system browser (Chrome/Safari) instead of FileViewer, so this is checked
+  // separately rather than folded into isViewableDocument.
+  // file_type isn't reliable for .msg, so also fall back to the extension.
+  export const isEmailFile = (ft, fileName) => {
+    if (ft && EMAIL_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()))) return true;
+    const name = fileName?.toLowerCase() || '';
+    return name.endsWith('.eml') || name.endsWith('.msg');
+  };
+
+// Single source of truth for "can FileViewer open this" (doc/text/xml) — used
+// before every FileViewer.open() call site so a supported type never has to be
+// kept in sync by hand across screens (that drift is what let XML silently stop
+// opening in some screens while still working in others).
+export const isViewableDocument = (ft) => isDoc(ft) || isText(ft) || isXml(ft);
 
   export const isAtleastOneRequiredAdditionalField = (data) => {
     return data?.some(item => item?.required);

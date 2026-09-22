@@ -7,16 +7,12 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
+import {theme} from '../../theme';
 import {
-  FontsValues,
-  FontsFamily,
   FlexProps,
-  FontWeight,
   SearchDimensions,
   JustifyContentProps,
-  IconSizes,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import {
   ADDEQUIPMENT,
@@ -55,9 +51,6 @@ import Orientation from 'react-native-orientation-locker';
 import { shareFun } from '../../services/WorkOrderService';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-
-
-
 const EquipDynamicHeader = ({
   route,
   navigation,
@@ -69,7 +62,7 @@ const EquipDynamicHeader = ({
   const statusData = useLabourStore(state => state.statusData);
 
   const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
@@ -99,7 +92,6 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
     filenameConflictCallbackRef.current = { resolve, reject };
     setFilenameConflict({ visible: true, name: attemptedName });
   });
-
 
   const isConnected = useIsConnected();
 
@@ -279,9 +271,6 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
     stopRecordingHandler()
   };
 
-
-
-
   const handleShare = async () => {
     const equipObj = route?.params?.equipObj;
     const custId = route?.params?.custNo ?? route?.params?.custNum ?? route?.params?.customer_id;
@@ -301,7 +290,6 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       }
     });
   };
-
 
   const handleBackButton = () => {
     navigation.goBack();
@@ -488,7 +476,7 @@ const handleimgChange = async (
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_icon}
               onPress={handleBackButton}>
-              <ArrowIcon width={28} height={28} />
+              <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
             </Pressable>
           </View>
           <Pressable
@@ -579,7 +567,7 @@ const handleimgChange = async (
                         });
                       }
                     }}>
-                    <AddIcon height={28} width={28} />
+                    <AddIcon height={theme.iconSize.lg} width={theme.iconSize.lg} />
                   </Pressable>
                 </View>
               ) : (
@@ -771,31 +759,31 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
     // fixed width so the title doesn't shift when tabs show a different number of icons
-    width: increaseIconSize(22, iconSize) * 2 + 16,
+    width: scaleIconBox(22) * 2 + 16,
     paddingRight: 10,
   }),
   eqinfoDetailsText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
     color: Colors.LibText,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
   }),
   eqinfoDetailsText2: {
-    fontWeight: FontWeight.BOLD,
+    fontWeight: theme.fontWeight.bold,
     color: Colors.INBLACK,
   },
   titleColor: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    fontWeight: FontWeight.BOLD,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.bold,
     // backgroundColor: 'red',
     // width: (WINDOWWIDTH * 50) / 100,
   }),
   backButtonIcon: iconSize => ({
     marginTop: 2,
-    width: increaseIconSize(IconSizes.LARGE, iconSize),
-    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: scaleIconBox(theme.iconSize.px25),
+    height: scaleIconBox(theme.iconSize.px25),
   }),
   headerDetails: {
     marginTop: 40,
@@ -823,8 +811,8 @@ const styles = StyleSheet.create({
   },
   editIconStyle: iconSize => ({
     // marginTop: 2,
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.px18),
+    height: scaleIconBox(theme.iconSize.px18),
     resizeMode: 'contain',
   }),
   backButtonView: {
@@ -835,9 +823,9 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   unitReferenceText: (fontSize) => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     flexShrink: 1,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+    fontSize: theme.fontSize.px19,
   }),
 });

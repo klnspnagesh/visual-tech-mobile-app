@@ -10,12 +10,11 @@ import {
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Colors from '../../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../../utils/Values';
+import {theme} from '../../../theme';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
-
 
 const Row = ({label, value}) => {
   if (value === null || value === undefined || value === '') return null;
@@ -64,7 +63,7 @@ const GlobalSearchContactModal = ({visible, onClose, loading, contactData}) => {
               accessibilityLabel={global_search_test_ids.global_search_contact_modal_close}
               onPress={onClose}
               hitSlop={8}>
-              <CloseIcon width={24} height={24} />
+              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
             </Pressable>
           </View>
 
@@ -124,7 +123,6 @@ const GlobalSearchContactModal = ({visible, onClose, loading, contactData}) => {
 
               {/* Audit */}
 
-
             </ScrollView>
           ) : null}
 
@@ -170,8 +168,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   headerTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.MEDIUM,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
     color: Colors.black3,
   },
   loader: {
@@ -194,8 +192,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMILARGE,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.xl,
     color: Colors.black,
   },
   badge: {
@@ -204,12 +202,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   badgeText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMISMALL,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xs,
   },
   name: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: Colors.black3,
     textAlign: 'center',
     marginBottom: 12,
@@ -220,8 +218,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   sectionTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMISMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.xs,
     color: Colors.blue7,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
@@ -235,14 +233,14 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.gray5,
   },
   rowLabel: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray3,
     width: 110,
   },
   rowValue: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     flex: 1,
   },

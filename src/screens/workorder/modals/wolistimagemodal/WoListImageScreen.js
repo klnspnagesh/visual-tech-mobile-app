@@ -30,16 +30,18 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Colors from "../../../../utils/Colors";
 import Strings from "../../../../utils/Strings";
 import Toast from "../../../../utils/Toast";
-import { FontsFamily } from "../../../../utils/Values";
+import {theme} from '../../../../theme';
 import { HandleModeChange } from "../../../../utils/OrientationChange";
 import { PDFCOMVIEW, referenceTypeLabels, Varaitions, notesTagsTypes } from "../../../../utils/constants";
 
 import {
   getFileCategory,
   isAudio,
+  isEmailFile,
   isImage,
   isPdf,
   isVideo,
+  isViewableDocument,
 } from "../../workorder/workOrderUtils/WorkOrderUtils";
 
 import VideoComponent from "./VideoComponent";
@@ -53,7 +55,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
-import { fileTypeMapping, buildCacheBustedUri } from "../../../../components/molecules/AttachmentUtils";
+import { fileTypeMapping, buildCacheBustedUri, getEmailPreviewErrorMessage, openEmailPreview } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { openPhotoEditor as openNativeEditor } from "../../../../utils/PhotoEditor";
@@ -120,7 +122,7 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
     const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
-        <Text style={{ color: "red", textAlign: "center", fontSize: 16 }}>
+        <Text style={{ color: "red", textAlign: "center", fontSize: theme.fontSize.base }}>
           {hasUnauthenticatedUrl
             ? "File not downloaded.\nTurn on internet to view."
             : "Invalid Image path"}
@@ -237,7 +239,7 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
 
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
-        <Text style={{ color: "red", textAlign: "center", fontSize: 16 }}>
+        <Text style={{ color: "red", textAlign: "center", fontSize: theme.fontSize.base }}>
           {errorMessage}
         </Text>
       </View>
@@ -365,7 +367,6 @@ const AttachmentPager = memo(({
   </PagerView>
 ));
 
-
 export const WoListImageScreen = memo((props) => {
   const navigation = useNavigation();
 
@@ -443,8 +444,6 @@ export const WoListImageScreen = memo((props) => {
     setDeleteModal(false);
   }, []);
 
-
-
   useEffect(() => {
     const newList = props?.route?.params?.workOrderAttachments;
 
@@ -519,7 +518,6 @@ export const WoListImageScreen = memo((props) => {
 
     return () => cancelAnimationFrame(id);
   }, [props.route.params, isRotating]);
-
 
   const referenceQueries = useMemo(() => ({
     "Work Order": {
@@ -689,7 +687,6 @@ export const WoListImageScreen = memo((props) => {
   }, [activeAttachment, fetchReferenceDataFromDb]);
 
   useEffect(fetchReferenceData, [fetchReferenceData]);
-
 
   const showToast = useCallback((msg, onPress = null) => {
     setToastMessage(msg);
@@ -874,11 +871,27 @@ export const WoListImageScreen = memo((props) => {
   }, [navigation]);
 
   const openFiles = useCallback((item) => {
+    // .eml/.msg have no native viewer, and the system browser only downloads
+    // raw email content instead of rendering it — preview these in-app instead.
+    if (isEmailFile(item?.file_type, item?.attachment_name ?? item?.file_name ?? item?.filename)) {
+      openEmailPreview(navigation, item, (reason) => showToast(getEmailPreviewErrorMessage(reason)));
+      return;
+    }
+    // file_type comes back empty/unrecognized for extensions Android has no mime
+    // mapping for (e.g. .bat) — FileViewer.open() then hands off to a generic intent
+    // (often the browser) that "succeeds" without actually showing anything, so we
+    // can't rely on its rejection to catch this. Gate on a known-openable type instead.
+    if (!isViewableDocument(item?.file_type)) {
+      showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+      return;
+    }
     try {
       const path = item?.original_file_path || item?.original_path_url;
-      FileViewer.open(path).catch(() => {});
-    } catch (err) {}
-  }, []);
+      FileViewer.open(path).catch(() => showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+    } catch (err) {
+      showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
+    }
+  }, [showToast, navigation]);
 
   const shouldPagerScroll = !isRotating;
 
@@ -897,7 +910,7 @@ export const WoListImageScreen = memo((props) => {
       // A real swipe — consume the flag and accept the new page.
       hasUserDraggedRef.current = false;
       setCurrentIndex(pos);
-      handleImageIndex(pos);
+      handleImageIndex?.(pos);
     } else {
       // No drag preceded this — a native layout artifact (e.g. from a
       // rename/edit replacing a page's content). Snap back to the page we
@@ -1051,6 +1064,7 @@ export const WoListImageScreen = memo((props) => {
       <GestureHandlerRootView style={styles.pageContainer(isLandscape)}>
         <RenderModalHeaderFooter
           onBack={ImageModal}
+          onClose={ImageModal}
           onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}
           onEdit={isImage(currentAttachment?.file_type) ? handleEditImage : undefined}
           workOrderAttachments={attachments?.length}
@@ -1149,8 +1163,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#0008",
     color: "white",
     borderRadius: 6,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 14
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm
   },
 
   centerText: {
@@ -1172,7 +1186,7 @@ const styles = StyleSheet.create({
       { translateY: -10 },
     ],
     color: "#fff",
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: "600",
     backgroundColor: "rgba(0,0,0,0.5)",
     paddingHorizontal: 10,

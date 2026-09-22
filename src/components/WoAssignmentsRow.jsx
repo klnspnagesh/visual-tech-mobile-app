@@ -4,7 +4,7 @@ import {Avatar} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import moment from 'moment';
 import Colors from '../utils/Colors';
-import {FontsFamily, FontsValues} from '../utils/Values';
+import {theme} from '../theme';
 import {BACKEND_TO_UI, ICONS} from '../utils/constants';
 import ThumbIcon from '../assets/Images/thumb_up_outline.svg';
 
@@ -36,7 +36,6 @@ const formatAssignmentTime = stime => {
   return moment({hour}).format('h:mm A');
 };
 
-
 const WoAssignmentsRow = ({assignments}) => {
   if (!assignments?.length) return null;
   return (
@@ -51,7 +50,7 @@ const WoAssignmentsRow = ({assignments}) => {
         <View key={assignment?.assignment_id ?? i} style={styles.card}>
           <View style={styles.headerRow}>
             <Avatar.Text
-              size={26}
+              size={25}
               label={getTechnicianInitials(assignment?.technician_name, assignment?.technician_code)}
               style={styles.avatar}
               labelStyle={styles.avatarLabel}
@@ -62,7 +61,7 @@ const WoAssignmentsRow = ({assignments}) => {
    {statusIconName && (
   <Icon
     name={statusIconName}
-    size={22}
+    size={theme.iconSize.px22}
     color={Colors.gray2}
   />
 )}
@@ -96,7 +95,6 @@ const WoAssignmentsRow = ({assignments}) => {
   );
 };
 
-
 export default React.memo(WoAssignmentsRow);
 
 const styles = StyleSheet.create({
@@ -122,18 +120,20 @@ const styles = StyleSheet.create({
   },
   avatar: {
     backgroundColor: Colors.blue7,
+    height: 30, width: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center',  
   },
   avatarLabel: {
-    fontSize: FontsValues.FONTSIZE13,
+    fontSize: theme.fontSize.px13,
     color: Colors.white,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontFamily:theme.fontFamily.medium,
     textAlign: 'center',
+    // lineHeight: undefined,
   },
   tech: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
   },
   detailRow: {
     flexDirection: 'row',
@@ -142,9 +142,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   detail: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.gray3,
-    fontSize: FontsValues.FONTSIZE13,
+    fontSize: theme.fontSize.px13,
   },
   comment: {
     marginTop: 4,
@@ -161,9 +161,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.gray5,
   },
   timeText: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray2,
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: theme.fontSize.xxs,
   },
   durationBadge: {
     borderRadius: 4,
@@ -172,8 +172,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.gray6_5,
   },
   durationText: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray2,
-    fontSize: FontsValues.VERYSMALL,
+    fontSize: theme.fontSize.xxs,
   },
 });

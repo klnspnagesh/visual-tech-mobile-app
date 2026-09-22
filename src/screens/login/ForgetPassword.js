@@ -20,17 +20,15 @@ import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import UserIcon from '../../assets/Images/user.svg';
-import { login_test_ids } from '../../utils/AutomationTestId';
-import { alignProps, FontsFamily } from '../../utils/Values';
+import { login_test_ids, forgot_password_test_ids } from '../../utils/AutomationTestId';
+import {theme} from '../../theme';
+import { alignProps } from '../../utils/Values';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { VERSION } from '@env';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
 import { scale } from '../../utils/Responsive';
 
-
-
 const ForgetPassword = ({ navigation }) => {
-
 
   const { fontSize } = useFontSize();
   const [username, setUsername] = useState('');
@@ -70,8 +68,6 @@ const ForgetPassword = ({ navigation }) => {
    const handleSelectMode = async (mode) => {
     setCurrentMode(mode);
   };
-
-
 
   const handleFieldChange = (value, type) => {
     if (type === 'email') {
@@ -142,7 +138,6 @@ const ForgetPassword = ({ navigation }) => {
         extraHeight={orientation === 'LANDSCAPE' ? 80 : 20}>
         <LoginHeader />
 
-
         <View style={LoginStyles.forgotStyles}>
           <CustomText
             txtStyle={LoginStyles.forgotText(fontSize)}
@@ -184,17 +179,19 @@ const ForgetPassword = ({ navigation }) => {
           }}>
           <View style={LoginStyles.loginInputBox}>
             <CustomTextInput
+              testID={forgot_password_test_ids.username_email_input}
+              accessibilityLabel={forgot_password_test_ids.username_email_input}
+              accessible={true}
               style={LoginStyles.customTIResetstyle(fontSize)}
               placeholder={'Username/Email/Phone number'}
               value={userEmail}
               inputStyle={LoginStyles.inputStyle(fontSize)}
               onChangeText={text => handleFieldChange(text, 'email')}
-              imageurl={<UserIcon width={24} height={24} color={Colors.gray3} />}
+              imageurl={<UserIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />}
               isUserIcon={true}
             />
           </View>
         </View>
-
 
         <View
           style={{
@@ -214,6 +211,9 @@ const ForgetPassword = ({ navigation }) => {
             ) : (
               <View style={LoginStyles.forgotsigninbutton(orientation)}>
                 <CustomButton
+                  testID={forgot_password_test_ids.send_button}
+                    accessibilityLabel={forgot_password_test_ids.send_button}
+                     accessible={true}
                   btnStyle={LoginStyles.customButton}
                   text={Strings.SEND}
                   textStyle={LoginStyles.buttonText(fontSize)}
@@ -225,7 +225,11 @@ const ForgetPassword = ({ navigation }) => {
         </View>
 
         <View style={{ padding:scale(10),justifyContent: 'center', alignItems: 'center' }}>
-          <Pressable onPress={navigation.goBack}>
+          <Pressable
+            testID={forgot_password_test_ids.cancel_button}
+            accessible={true}
+            accessibilityLabel={forgot_password_test_ids.cancel_button}
+            onPress={navigation.goBack}>
             <CustomText
               txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
               text={Strings.CANCEL}
@@ -256,7 +260,7 @@ const ForgetPassword = ({ navigation }) => {
           <Text
             style={{
               textAlign: alignProps.ITEMSCENTER,
-              fontFamily: FontsFamily.SOFIAPROREGULAR,
+              fontFamily: theme.fontFamily.regular,
               color: Colors.grey12,
             }}>
             V{VERSION}{currentMode !== 'production' && ` - ${currentMode}`}
@@ -267,7 +271,7 @@ const ForgetPassword = ({ navigation }) => {
             style={{
               textAlign: alignProps.ITEMSCENTER,
               alignItems: alignProps.ITEMSCENTER,
-              fontFamily: FontsFamily.SOFIAPROREGULAR,
+              fontFamily: theme.fontFamily.regular,
               color: Colors.grey12,
             }}>
             {Strings.COPYRIGHT}

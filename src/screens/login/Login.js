@@ -8,9 +8,6 @@ import {
   StyleSheet,
   Keyboard,
   Alert,
-  Animated,
-  Easing,
-  Platform,
 } from 'react-native';
 import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
@@ -36,7 +33,7 @@ import {
   inputErrors,
   manufactureAssignArr,
 } from '../../utils/constants';
-import db from '../../sqlDatabase/SqliteMainDb';
+import db, { ensurePerformanceIndexes } from '../../sqlDatabase/SqliteMainDb';
 import {
   transactionqueries,
   maintenancequeries,
@@ -60,7 +57,8 @@ import {
   initialBrowseData,
 } from '../../services/WorkOrderService';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { alignProps, FontsFamily, SearchDimensions } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps, SearchDimensions } from '../../utils/Values';
 import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects, { WritePriority } from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
@@ -82,6 +80,13 @@ import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
 import { getLoggedInStatusForClockIn, isCurrentTimeWithinSchedule } from '../../services/StatusChangeService';
+import { useApiLogStore, withStep } from '../../store/ApiLogStore';
+import { downloadFormAttributeByWorkOrder } from '../../services/WorkFlowService';
+import { showGlobalToast } from '../../utils/GlobalToast';
+
+const API_LOGS_ENABLED_KEY = 'API_LOGS_ENABLED';
+const API_LOGS_TAP_TARGET = 5;
+const API_LOGS_TAP_WINDOW_MS = 2000;
 
 const Login = ({ navigation }) => {
 
@@ -111,6 +116,10 @@ const Login = ({ navigation }) => {
   const [showClockOutToast, setShowClockOutToast] = useState(false);
   const clockOutTimerRef = useRef(null);
 
+  const [apiLogsEnabled, setApiLogsEnabled] = useState(false);
+  const copyrightTapCountRef = useRef(0);
+  const copyrightTapTimerRef = useRef(null);
+
   useEffect(() => {
     if (!pendingClockOut) return;
     setShowClockOutToast(true);
@@ -127,10 +136,6 @@ const Login = ({ navigation }) => {
     setShowClockOutToast(false);
     setPendingClockOutFlag(false);
   };
-  // 1 = header fully expanded, 0 = collapsed (keyboard open)
-  const headerProgress = useRef(new Animated.Value(1)).current;
-
-
   useEffect(() => {
     getUserId();
     createQueryTables();
@@ -138,34 +143,30 @@ const Login = ({ navigation }) => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
+    AsyncStorage.getItem(API_LOGS_ENABLED_KEY).then(value => {
+      setApiLogsEnabled(value === 'true');
+    });
   }, []);
 
-  useEffect(() => {
-    const animateHeader = (toValue, duration) => {
-      Animated.timing(headerProgress, {
-        toValue,
-        // Match the keyboard's own animation so the shrink/grow stays in sync.
-        duration: duration || 250,
-        easing: Easing.out(Easing.ease),
-        useNativeDriver: false, // animating layout height/size
-      }).start();
-    };
+  const handleCopyrightTap = useCallback(() => {
+    copyrightTapCountRef.current += 1;
+    clearTimeout(copyrightTapTimerRef.current);
 
-    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    if (copyrightTapCountRef.current >= API_LOGS_TAP_TARGET) {
+      copyrightTapCountRef.current = 0;
+      setApiLogsEnabled(prev => {
+        const next = !prev;
+        AsyncStorage.setItem(API_LOGS_ENABLED_KEY, String(next));
+        showGlobalToast(next ? 'API logs enabled' : 'API logs disabled');
+        return next;
+      });
+      return;
+    }
 
-    const showSub = Keyboard.addListener(showEvt, e =>
-      animateHeader(0, e?.duration),
-    );
-    const hideSub = Keyboard.addListener(hideEvt, e =>
-      animateHeader(1, e?.duration),
-    );
-
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, [headerProgress]);
+    copyrightTapTimerRef.current = setTimeout(() => {
+      copyrightTapCountRef.current = 0;
+    }, API_LOGS_TAP_WINDOW_MS);
+  }, []);
 
   const handleSelectMode = useCallback((mode) => {
     logout('ENV Select')
@@ -202,7 +203,12 @@ const Login = ({ navigation }) => {
           ...maintenancequeries.map(executeQuery),
           ...transactionqueries.map(executeQuery),
         ];
-        Promise.all(queryPromises).then(resolve).catch(reject);
+        Promise.all(queryPromises)
+          // The tables only exist from here on for a fresh install, so this is the
+          // first point the index statements in SqliteMainDb.js can succeed.
+          .then(() => ensurePerformanceIndexes())
+          .then(resolve)
+          .catch(reject);
       });
     });
   };
@@ -247,31 +253,31 @@ const Login = ({ navigation }) => {
   const onLoginSuccessApiHandlers = useCallback(async (userId, sponsorId) => {
 
     try {
-       await UserData(userId, sponsorId);
-       insertWorkFlowFolders();
-       insertWorkFlowlistFn();
-       localdbStepSummary();
-       getNoteTypeListHandler()
+       await withStep('Fetch & store user data', () => UserData(userId, sponsorId));
+       withStep('Insert workflow folders', () => insertWorkFlowFolders());
+       withStep('Insert workflow list', () => insertWorkFlowlistFn());
+       withStep('Insert step summary', () => localdbStepSummary());
+       withStep('Fetch note types', () => getNoteTypeListHandler());
 
       // const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
-      const equipAndManufacture = await getMaintenanceData();
-      const equipTypes = await getEquipmentTypesAndPreferences();
+      const equipAndManufacture = await withStep('Fetch maintenance data', () => getMaintenanceData());
+      const equipTypes = await withStep('Fetch equipment types & preferences', () => getEquipmentTypesAndPreferences());
       equipmentAssignArr(equipTypes?.objects);
       manufactureAssignArr(equipAndManufacture?.data[0]?.objects);
       InteractionManager.runAfterInteractions(()=>{
         // localdbMultiplePdfs(1);
-        localdbMultiplePdfs(2);
+        withStep('Sync PDFs (batch 2)', () => localdbMultiplePdfs(2));
       })
       await Promise.all([
-        localdbMultiplePdfs(1),
-        localdbAllTechnicians(),
-        localdbStepChoice(undefined),
-        downloadPreferences(),
-        downloadMasterFields(),
-        localdbSponsor(),
-        initialBrowseData(),
-        localdbAllCountries(),
-        getAllTagMaintanceData(),
+        withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs(1)),
+        withStep('Sync technicians', () => localdbAllTechnicians()),
+        withStep('Sync step choices', () => localdbStepChoice(undefined)),
+        withStep('Download preferences', () => downloadPreferences()),
+        withStep('Download master fields', () => downloadMasterFields()),
+        withStep('Sync sponsor data', () => localdbSponsor()),
+        withStep('Fetch initial browse data', () => initialBrowseData()),
+        withStep('Sync countries/states/cities', () => localdbAllCountries()),
+        withStep('Fetch tag maintenance data', () => getAllTagMaintanceData()),
         // initializeLicenses(),
         // initComPDF(),
       ]);
@@ -279,7 +285,12 @@ const Login = ({ navigation }) => {
       // Fetch and sync all attachments for sponsor (background task)
       InteractionManager.runAfterInteractions(async () => {
         if (sponsorId) {
-          const result = await syncAllAttachmentsAfterLogin(sponsorId).catch(() => ({ success: false, attachments: [] }));
+          let result;
+          try {
+            result = await withStep('Sync attachments', () => syncAllAttachmentsAfterLogin(sponsorId));
+          } catch (err) {
+            result = { success: false, attachments: [] };
+          }
           // Store API attachments in Zustand for instant display (with online URLs)
           if (result?.success && Array.isArray(result.attachments)) {
             useWorkOrderListStore.getState().setAttachmentsFromApi(result.attachments);
@@ -287,7 +298,7 @@ const Login = ({ navigation }) => {
         }
       });
 
-      initComPDF(); // background — no await needed
+      withStep('Initialize ComPDF', () => initComPDF()); // background — no await needed
     } catch (err) {
       throw err;
     }
@@ -311,13 +322,20 @@ const Login = ({ navigation }) => {
       // sync (workflows, PDFs, note types) that login kicked off without
       // awaiting. The work order screen hydrates its store straight from these
       // tables, so an early navigation shows an empty list.
-      await insertOrReplaceBulkObjects(res.data, {
+      await withStep('Save work orders to local DB', () => insertOrReplaceBulkObjects(res.data, {
         priority: WritePriority.HIGH,
-      });
+      }));
 
       const woTable = Array.isArray(res.data)
         ? res.data.find(t => t.tableName === 'work_order')
         : null;
+      const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
+
+      // background — no await needed
+      woIds.forEach(woId => {
+        downloadFormAttributeByWorkOrder(woId).catch(() => {});
+      });
+
       return Array.isArray(woTable?.objects) && woTable.objects.length > 0;
     } catch (error) {
       throw error;
@@ -365,7 +383,7 @@ const Login = ({ navigation }) => {
     };
     setLoginDetails(storageData);
 
-    storeLogo(responseData?.logo);
+    withStep('Store company logo', () => storeLogo(responseData?.logo));
     setisvalid(false);
 
         // Run DB and inserts safely — only clock in when work orders exist
@@ -409,13 +427,19 @@ const Login = ({ navigation }) => {
       );
       handleSubscribedPackages(res?.data?.packageAccess)
       setIsLoading(true);
+      if (apiLogsEnabled) {
+        useApiLogStore.getState().startCapture();
+      }
       await onlineLoginHandler(res);
     } catch (error) {
     } finally {
+      if (apiLogsEnabled) {
+        useApiLogStore.getState().stopCapture();
+      }
       setIsLoading(false);
       setSignInLoad(false);
     }
-  }, [username, password, isConnected, traningCheck, handleSubscribedPackages, onlineLoginHandler]);
+  }, [username, password, isConnected, traningCheck, handleSubscribedPackages, onlineLoginHandler, apiLogsEnabled]);
 
   const handlePwdEyeIcon = useCallback(() => {
     setPwdEye(prev => !prev);
@@ -453,11 +477,11 @@ const Login = ({ navigation }) => {
 
   // Stable icon elements so the memoized CustomTextInput isn't invalidated each render.
   const userIconEl = useMemo(
-    () => <UserIcon width={24} height={24} color={Colors.gray3} />,
+    () => <UserIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />,
     [],
   );
   const passwordIconEl = useMemo(
-    () => <PasswordIcon width={24} height={24} color={Colors.gray3} />,
+    () => <PasswordIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />,
     [],
   );
 
@@ -465,6 +489,7 @@ const Login = ({ navigation }) => {
     <View style={styles.container} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
+        bounces={false}
         showsVerticalScrollIndicator={false}
           style={styles.scroll}
           contentContainerStyle={s.contentContainer}
@@ -473,7 +498,7 @@ const Login = ({ navigation }) => {
           enableResetScrollToCoords={false}
           extraScrollHeight={orientation === 'LANDSCAPE' ? 80 : 20}
           extraHeight={orientation === 'LANDSCAPE' ? 80 : 20}>
-          <LoginHeader progress={headerProgress} />
+          <LoginHeader />
 
         <View style={LoginStyles.welcomeStyles}>
           <CustomText
@@ -548,11 +573,17 @@ const Login = ({ navigation }) => {
                 text={Strings.TRAINING}
               />
               <CustomCheckbox
+                testID={login_test_ids.training_checkbox}
+                 accessible={true}
+                 accessibilityLabel={login_test_ids.training_checkbox}
                 value={traningCheck === 1}
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
             </Pressable>
              <Pressable
+            testID={login_test_ids.forgot_password_link}
+            accessible={true}
+            accessibilityLabel={login_test_ids.forgot_password_link}
             disabled={isLoading}
             onPress={handleForgotPassword}>
             <Text style={s.fogotpasTxt}>
@@ -563,6 +594,9 @@ const Login = ({ navigation }) => {
             <View style={LoginStyles.signinbutton}>
               {!signInLoad ? (
                 <CustomButton
+                  testID={login_test_ids.sign_in_button}
+                  accessible={true}
+                  accessibilityLabel={login_test_ids.sign_in_button}
                   btnStyle={LoginStyles.customButton}
                   text={Strings.SIGNIN}
                   textStyle={s.buttonText}
@@ -610,7 +644,7 @@ const Login = ({ navigation }) => {
           </Text>
         </View>
         <View>
-          <Text style={styles.copyright}>
+          <Text style={styles.copyright} onPress={handleCopyrightTap} suppressHighlighting={true}>
             {Strings.COPYRIGHT}
           </Text>
         </View>
@@ -673,13 +707,13 @@ const styles = StyleSheet.create({
   },
   versionText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
   },
   copyright: {
     textAlign: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
   },
 
@@ -692,9 +726,9 @@ const styles = StyleSheet.create({
 
   overlayFooterText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,
-    fontSize: 11,
+    fontSize: theme.fontSize.px11,
   },
 
   clockOutToast: {
@@ -722,7 +756,7 @@ const styles = StyleSheet.create({
   clockOutToastText: {
     flex: 1,
     color: Colors.white,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     fontWeight: '500',
   },
   clockOutToastClose: {
@@ -730,7 +764,7 @@ const styles = StyleSheet.create({
   },
   clockOutToastCloseText: {
     color: Colors.white,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '600',
   },
 });

@@ -2,21 +2,21 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
+import CloseRoundIcon from '../../../../assets/Images/CloseRound.svg';
 import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import WoIcon from '../../../../assets/Images/ImagePath.svg';
 import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
-import { FontsFamily } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION, WORK_FLOW } from '../../../../utils/constants';
 import moment from 'moment';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 
-
 export const RenderModalHeaderFooter = React.memo(
-  ({ onBack, onDelete, onDownload, onEdit, onRename, workOrderAttachments, screenName, fileName }) => (
+  ({ onBack, onDelete, onDownload, onEdit, onRename, onClose, workOrderAttachments, screenName, fileName }) => (
     <View style={styles.headerContainer}>
       {/* LEFT — flex:1, same as RIGHT below, so both sides reserve equal width
           and the title is centred on the actual screen, not just centred in
@@ -29,7 +29,7 @@ export const RenderModalHeaderFooter = React.memo(
           accessibilityLabel={wo_list_image_test_ids.wo_image_header_back}
           onPress={onBack}
           hitSlop={10}>
-          <ArrowIcon width={25} height={25} />
+          <ArrowIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />
         </Pressable>
       </View>
 
@@ -58,7 +58,7 @@ export const RenderModalHeaderFooter = React.memo(
                 accessibilityLabel={wo_list_image_test_ids.wo_image_header_delete}
                 style={styles.iconPadding}
                 onPress={() => onDelete()}>
-                <DeleteIcon width={20} height={20} />
+                <DeleteIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
             )}
             {typeof onDownload === 'function' && (
@@ -68,18 +68,23 @@ export const RenderModalHeaderFooter = React.memo(
                 accessibilityLabel={wo_list_image_test_ids.wo_image_header_download}
                 style={styles.iconPadding}
                 onPress={onDownload}>
-                <DownloadIcon width={20} height={20} />
+                <DownloadIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
             )}
           </>
         )}
+        <Pressable
+          testID={wo_list_image_test_ids.wo_image_header_close}
+          accessible={true}
+          accessibilityLabel={wo_list_image_test_ids.wo_image_header_close}
+          style={styles.iconPadding}
+          onPress={onClose}>
+          <CloseRoundIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+        </Pressable>
       </View>
     </View>
   )
 );
-
-
-
 
 export const FooterSection = React.memo(({ activeObject, userName, formatedDate, referenceTypeName, referenceTypeObj, navigation, onClose,screenName, originalRefType, originalRefId,props }) => {
 
@@ -193,7 +198,7 @@ return (
             {referenceTypeLabels[originalRefType]} : {MathTruncStringHandler(originalRefId)}
           </Text>
           <View style={{ marginLeft: 5, flexDirection: 'row', flexShrink: 0 }}>
-            <WoIcon width={18} height={18} style={{marginLeft:4}}/></View>
+            <WoIcon width={theme.iconSize.px18} height={theme.iconSize.px18} style={{marginLeft:4}}/></View>
         </View>
         <View>
           <Text numberOfLines={2}>{referenceTypeName}</Text>
@@ -212,8 +217,6 @@ return (
     )
   );
 });
-
-
 
 const styles = StyleSheet.create({
   headerContainer: {
@@ -250,7 +253,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   title: {
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '600',
     color: Colors.black,
     textAlign: 'center',
@@ -268,15 +271,15 @@ const styles = StyleSheet.create({
   },
   footerText: {
     color: Colors.blue7,
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: theme.fontFamily.black,
   },
   uploadedText: {
     color: Colors.blue7,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   },
   userNameText: {
     color: Colors.blue7,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     flexShrink: 1,
   },
 });

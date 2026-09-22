@@ -20,7 +20,7 @@ import EqptIcon from '../assets/Images/equipment.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
-import { FontsFamily, FontsValues } from '../utils/Values';
+import {theme} from '../theme';
 import { getRolePermission } from '../utils/rolePermissions';
 
 // --------------------------------------------------
@@ -179,7 +179,7 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
               isLargeScreen && styles.landscapeItem,
             ]}
           >
-            <Icon height={24} width={24} />
+            <Icon height={theme.iconSize.base} width={theme.iconSize.base} />
             <Text
               style={[
                 styles.tabLabel,
@@ -195,7 +195,6 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
     </View>
   );
 };
-
 
 // --------------------------------------------------
 
@@ -218,10 +217,10 @@ const styles = StyleSheet.create({
   },
 
   tabLabel: {
-    fontSize: FontsValues.SMALLSEMI,
-    fontFamily:FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.md,
+    fontFamily:theme.fontFamily.bold,
     marginTop:scale(2),
-    paddingHorizontal:4
+    paddingHorizontal:3.9
   },
   indicator: {
   position: 'absolute',

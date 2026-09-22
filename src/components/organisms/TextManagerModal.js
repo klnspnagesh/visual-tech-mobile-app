@@ -1,39 +1,25 @@
-import React, {useState} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
-  TouchableWithoutFeedback,
+  useWindowDimensions,
   View,
 } from 'react-native';
-import DeviceInfo from 'react-native-device-info';
-import CustomText from '../atoms/CustomText';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
-  ChangePswdModal,
-  FontsFamily,
-  LettersSpacing,
-  increaseFontSize,
-  FontsValues,
-  IconSizes,
-  increaseIconSize,
   FlexProps,
-  alignProps,
   JustifyContentProps,
+  alignProps,
 } from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
-import {
-  FONTDECREASERANGE,
-  FONTDECREASERANGEPIXEL,
-  FONTINCREASERANGE,
-  FONTINCREASERANGEPIXEL,
-  WINDOWHEIGHT,
-  WINDOWWIDTH,
-  textManagerModalValues,
-} from '../../utils/constants';
+import {STEP_PX} from '../../theme/scaleConfig';
+import {textManagerModalValues} from '../../utils/constants';
 import Strings from '../../utils/Strings';
-
+import {isTablet, moderateScale, scale} from '../../utils/Responsive';
 
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
@@ -44,394 +30,336 @@ import LogoIcon from '../../assets/Images/9PackLogo.svg';
 import DynamicButton from '../DynamicButton';
 import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 
+/**
+ * Adjust Icon/Text - the app-wide size setting.
+ *
+ * Each press moves the reference size by STEP_PX - half a pixel on a phone, a
+ * whole one on a tablet. Everything else in the app moves by the same ratio,
+ * so the layout keeps its proportions - see src/theme/scaleConfig.js.
+ *
+ * The change applies live and is written to storage immediately, so it
+ * survives a restart or a crash; Cancel puts back whatever was set when the
+ * modal opened. Note that this modal's own text and icons are scaled by the
+ * same global wrappers as the rest of the app, which is what makes the "A"
+ * and the logo below an accurate preview rather than a mock-up.
+ */
 const TextManagerModal = ({handlePswdModal, handleModal}) => {
   const {
-    fontSize,
-    iconSize,
-    updateFontSize,
-    updateIconSize,
-    fontChnageSaveFun,
+    fontPx,
+    iconPx,
+    increaseFont,
+    decreaseFont,
+    increaseIcon,
+    decreaseIcon,
+    canIncreaseFont,
+    canDecreaseFont,
+    canIncreaseIcon,
+    canDecreaseIcon,
+    fontStep,
+    iconStep,
+    setSteps,
+    resetSizes,
   } = useFontSize();
 
-  const [fontSizeChange, setFontSizeChange] = useState(0);
-  const [iconSizeChange, setIconSizeChange] = useState(0);
+  // What to fall back to if the user cancels. Captured on open, not on mount:
+  // the modal stays mounted between visits.
+  const openedWith = useRef({fontStep, iconStep});
+  const wasVisible = useRef(false);
 
-  const [deviceName, setDeviceName] = useState('');
-
-  React.useEffect(() => {
-    const getDeviceName = async () => {
-      const name = await DeviceInfo.getDeviceName();
-      setDeviceName(name);
-    };
-
-    getDeviceName();
-  }, []);
+  useEffect(() => {
+    if (handleModal && !wasVisible.current) {
+      openedWith.current = {fontStep, iconStep};
+    }
+    wasVisible.current = handleModal;
+  }, [handleModal, fontStep, iconStep]);
 
   const handleCancel = () => {
-    updateFontSize(fontSize - fontSizeChange);
-    updateIconSize(iconSize - iconSizeChange);
-    setFontSizeChange(0); // Reset tracking state
-    setIconSizeChange(0); // Reset tracking state
-    handlePswdModal(); // Close the modal
-  };
-
-  const handleSaveButton = () => {
-    fontChnageSaveFun();
-    setFontSizeChange(0); // Reset tracking state
-    setIconSizeChange(0); // Reset tracking state
+    setSteps(openedWith.current.fontStep, openedWith.current.iconStep);
     handlePswdModal();
   };
 
-  const handleIncreaseFont = () => {
-    const increment = 0.5;
-    const isPixelDevice = deviceName.toLowerCase().includes('pixel');
-    const maxFontSize = isPixelDevice
-      ? FONTINCREASERANGEPIXEL
-      : FONTINCREASERANGE;
-
-    if (fontSize < maxFontSize) {
-      updateFontSize(fontSize + increment);
-      setFontSizeChange(fontSizeChange + increment);
-    }
+  const handleSaveButton = () => {
+    handlePswdModal();
   };
 
-  const handleIncreaseIcon = () => {
-    const increment = 0.5;
-    const isPixelDevice = deviceName.toLowerCase().includes('pixel');
-    const maxIconSize = isPixelDevice
-      ? FONTINCREASERANGEPIXEL
-      : FONTINCREASERANGE;
+  // useWindowDimensions re-renders on rotation, so the modal re-measures
+  // itself in landscape instead of keeping the width it had at launch.
+  const {width, height} = useWindowDimensions();
+  const isLandscape = width > height;
+  const tablet = isTablet();
 
-    if (iconSize < maxIconSize) {
-      updateIconSize(iconSize + increment);
-      setIconSizeChange(iconSizeChange + increment);
-    }
-  };
+  const containerWidth = tablet
+    ? isLandscape
+      ? '55%'
+      : '70%'
+    : isLandscape
+    ? '70%'
+    : '90%';
 
-  const handleDecreaseFont = () => {
-    const decrement = 0.5;
-    const isPixelDevice = deviceName.toLowerCase().includes('pixel');
-    const minFontSize = isPixelDevice
-      ? FONTDECREASERANGEPIXEL
-      : FONTDECREASERANGE;
+  const renderStepper = ({
+    label,
+    valuePx,
+    preview,
+    onIncrease,
+    onDecrease,
+    canIncrease,
+    canDecrease,
+    increaseTestID,
+    decreaseTestID,
+  }) => (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionLabel}>{label}</Text>
+        {/* <Text style={styles.valueText}>{`${valuePx} px`}</Text> */}
+      </View>
 
-    if (fontSize > minFontSize) {
-      updateFontSize(fontSize - decrement);
-      setFontSizeChange(fontSizeChange - decrement);
-    }
-  };
+      <View style={styles.stepperRow}>
+        <Pressable
+          testID={increaseTestID}
+          accessible={true}
+          accessibilityLabel={increaseTestID}
+          accessibilityRole="button"
+          accessibilityState={{disabled: !canIncrease}}
+          accessibilityHint={`Increases the size by ${STEP_PX} pixels`}
+          style={[styles.stepButton, !canIncrease && styles.stepButtonDisabled]}
+          disabled={!canIncrease}
+          onPress={onIncrease}>
+          <Text style={styles.stepButtonText}>
+            {textManagerModalValues.Increase}
+          </Text>
+          <ArrowUpIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+        </Pressable>
 
-  const handleDecreaseIcon = () => {
-    const decrement = 0.5;
-    const isPixelDevice = deviceName.toLowerCase().includes('pixel');
-    const minIconSize = isPixelDevice
-      ? FONTDECREASERANGEPIXEL
-      : FONTDECREASERANGE;
+        <View style={styles.previewBox}>{preview}</View>
 
-    if (iconSize > minIconSize) {
-      updateIconSize(iconSize - decrement);
-      setIconSizeChange(iconSizeChange - decrement);
-    }
-  };
-
-  const handleResetFontIcon = () => {
-    updateFontSize(0);
-    updateIconSize(0);
-  };
-
-  const iconSizeValue = increaseIconSize(20, iconSize);
+        <Pressable
+          testID={decreaseTestID}
+          accessible={true}
+          accessibilityLabel={decreaseTestID}
+          accessibilityRole="button"
+          accessibilityState={{disabled: !canDecrease}}
+          accessibilityHint={`Decreases the size by ${STEP_PX} pixels`}
+          style={[styles.stepButton, !canDecrease && styles.stepButtonDisabled]}
+          disabled={!canDecrease}
+          onPress={onDecrease}>
+          <Text style={styles.stepButtonText}>
+            {textManagerModalValues.Decrease}
+          </Text>
+          <ArrowDownIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+        </Pressable>
+      </View>
+    </View>
+  );
 
   return (
-    <View>
-      <Modal
-        animationType={textManagerModalValues.Fade}
-        supportedOrientations={['portrait', 'landscape']}
-        transparent={true}
-        propagateSwipe={true}
-        visible={handleModal}>
+    <Modal
+      animationType={textManagerModalValues.Fade}
+      supportedOrientations={['portrait', 'landscape']}
+      transparent={true}
+      propagateSwipe={true}
+      onRequestClose={handleCancel}
+      visible={handleModal}>
+      <Pressable
+        testID={settings_modal_test_ids.text_manager_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={settings_modal_test_ids.text_manager_modal_backdrop}
+        onPress={handleCancel}
+        style={styles.backdrop}>
         <Pressable
-          testID={settings_modal_test_ids.text_manager_modal_backdrop}
-          accessible={true}
-          accessibilityLabel={settings_modal_test_ids.text_manager_modal_backdrop}
-          onPress={handlePswdModal}
-          style={styles.modalfirst}>
-          <View style={styles.centeredView}>
-            <TouchableWithoutFeedback style={styles.pswdmodalView}>
-              <View style={styles.pswdmodalView}>
-                <View style={styles.headerView}>
-                  <CustomText
-                    txtStyle={styles.headertext}
-                    text={textManagerModalValues.HeaderText}
-                  />
-                  <Pressable
-                   testID={settings_modal_test_ids.text_manager_modal_close}
-                   accessible={true}
-                   accessibilityLabel={settings_modal_test_ids.text_manager_modal_close}
-                   onPress={handleCancel}
-                   hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}>
-                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </Pressable>
-                </View>
-                <View style={styles.middleView}>
-                  <View style={styles.viewTxt}>
-                    <View style={styles.fontTextView}>
-                      <CustomText
-                        txtStyle={styles.textdesc}
-                        text={textManagerModalValues.SubTextHeader}
-                      />
-                    </View>
-                    <View style={styles.piontsView}>
-                      <Text style={styles.pointsText}>{fontSize} pt</Text>
-                    </View>
-                  </View>
-                  <View style={styles.fontChangeView}>
-                    <View>
-                      <Pressable
-                        testID={settings_modal_test_ids.text_manager_increase_font}
-                        accessible={true}
-                        accessibilityLabel={settings_modal_test_ids.text_manager_increase_font}
-                        style={styles.customButton}
-                        onPress={handleIncreaseFont}>
-                        <Text style={styles.buttonText}>
-                          {textManagerModalValues.Increase}
-                        </Text>
-                        <ArrowUpIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </Pressable>
-                    </View>
-                    <View>
-                      <Text style={styles.letterView(fontSize)}>A</Text>
-                    </View>
-                    <View>
-                      <Pressable
-                        testID={settings_modal_test_ids.text_manager_decrease_font}
-                        accessible={true}
-                        accessibilityLabel={settings_modal_test_ids.text_manager_decrease_font}
-                        style={styles.customButton}
-                        onPress={handleDecreaseFont}>
-                        <Text style={styles.buttonText}>
-                          {textManagerModalValues.Decrease}
-                        </Text>
-                        <ArrowDownIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </Pressable>
-                    </View>
-                  </View>
-                  <View style={styles.viewTxt}>
-                    <View style={styles.fontTextView}>
-                      <CustomText
-                        txtStyle={styles.textdesc}
-                        text={textManagerModalValues.SubIconHeader}
-                      />
-                    </View>
-                    <View style={styles.piontsView}>
-                      <Text style={styles.pointsText}>{iconSize} pt</Text>
-                    </View>
-                  </View>
-                  <View style={styles.iconChangeView}>
-                    <View>
-                      <Pressable
-                        testID={settings_modal_test_ids.text_manager_increase_icon}
-                        accessible={true}
-                        accessibilityLabel={settings_modal_test_ids.text_manager_increase_icon}
-                        style={styles.customButton}
-                        onPress={handleIncreaseIcon}>
-                        <Text style={styles.buttonText}>
-                          {textManagerModalValues.Increase}
-                        </Text>
-                        <ArrowUpIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </Pressable>
-                    </View>
-                    <View>
-                      <LogoIcon width={iconSizeValue} height={iconSizeValue} />
-                    </View>
-                    <View>
-                      <Pressable
-                        testID={settings_modal_test_ids.text_manager_decrease_icon}
-                        accessible={true}
-                        accessibilityLabel={settings_modal_test_ids.text_manager_decrease_icon}
-                        style={styles.customButton}
-                        onPress={handleDecreaseIcon}>
-                        <Text style={styles.buttonText}>
-                          {textManagerModalValues.Decrease}
-                        </Text>
-                        <ArrowDownIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </Pressable>
-                    </View>
-                  </View>
-                </View>
-                <Pressable
-                  testID={settings_modal_test_ids.text_manager_reset}
-                  accessible={true}
-                  accessibilityLabel={settings_modal_test_ids.text_manager_reset}
-                  style={styles.resetView}
-                  onPress={handleResetFontIcon}>
-                  <Text style={styles.resetText}>Reset</Text>
-                </Pressable>
-                <View style={styles.footerView}>
-                  <DynamicButton
-                    testID={settings_modal_test_ids.text_manager_cancel_button}
-                    title={Strings.CANCEL}
-                    Icon={CloseMainIcon}
-                    btnSizeValue={iconSizeValue}
-                    onPress={handleCancel}
-                  />
-                  <DynamicButton
-                    testID={settings_modal_test_ids.text_manager_save_button}
-                    title={Strings.SAVE}
-                    Icon={SaveIcon}
-                    btnSizeValue={iconSizeValue}
-                    onPress={handleSaveButton}
-                  />
-                </View>
-              </View>
-            </TouchableWithoutFeedback>
+          // Swallows taps inside the card so they do not dismiss the modal.
+          onPress={() => {}}
+          style={[styles.card, {width: containerWidth}]}>
+          <View style={styles.headerView}>
+            <Text style={styles.headerText}>
+              {textManagerModalValues.HeaderText}
+            </Text>
+            <Pressable
+              testID={settings_modal_test_ids.text_manager_modal_close}
+              accessible={true}
+              accessibilityLabel={settings_modal_test_ids.text_manager_modal_close}
+              accessibilityRole="button"
+              onPress={handleCancel}
+              hitSlop={styles.hitSlop}>
+              <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+            </Pressable>
+          </View>
+
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+            bounces={false}>
+            {renderStepper({
+              label: textManagerModalValues.SubTextHeader,
+              valuePx: fontPx,
+              preview: <Text style={styles.previewLetter}>A</Text>,
+              onIncrease: increaseFont,
+              onDecrease: decreaseFont,
+              canIncrease: canIncreaseFont,
+              canDecrease: canDecreaseFont,
+              increaseTestID: settings_modal_test_ids.text_manager_increase_font,
+              decreaseTestID: settings_modal_test_ids.text_manager_decrease_font,
+            })}
+
+            {renderStepper({
+              label: textManagerModalValues.SubIconHeader,
+              valuePx: iconPx,
+              preview: (
+                <LogoIcon
+                  width={theme.iconSize.base}
+                  height={theme.iconSize.base}
+                />
+              ),
+              onIncrease: increaseIcon,
+              onDecrease: decreaseIcon,
+              canIncrease: canIncreaseIcon,
+              canDecrease: canDecreaseIcon,
+              increaseTestID: settings_modal_test_ids.text_manager_increase_icon,
+              decreaseTestID: settings_modal_test_ids.text_manager_decrease_icon,
+            })}
+
+            <Pressable
+              testID={settings_modal_test_ids.text_manager_reset}
+              accessible={true}
+              accessibilityLabel={settings_modal_test_ids.text_manager_reset}
+              accessibilityRole="button"
+              style={styles.resetView}
+              hitSlop={styles.hitSlop}
+              onPress={resetSizes}>
+              <Text style={styles.resetText}>Reset</Text>
+            </Pressable>
+          </ScrollView>
+
+          <View style={styles.footerView}>
+            <DynamicButton
+              testID={settings_modal_test_ids.text_manager_cancel_button}
+              title={Strings.CANCEL}
+              Icon={CloseMainIcon}
+              btnSizeValue={theme.iconSize.sm}
+              onPress={handleCancel}
+            />
+            <DynamicButton
+              testID={settings_modal_test_ids.text_manager_save_button}
+              title={Strings.SAVE}
+              Icon={SaveIcon}
+              btnSizeValue={theme.iconSize.sm}
+              onPress={handleSaveButton}
+            />
           </View>
         </Pressable>
-      </Modal>
-    </View>
+      </Pressable>
+    </Modal>
   );
 };
 
 export default TextManagerModal;
 
 const styles = StyleSheet.create({
-  iconChangeView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '70%',
-    alignSelf: alignProps.ITEMSCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-  },
-  fontChangeView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '70%',
-    alignSelf: alignProps.ITEMSCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-  },
-  modalfirst: {
+  backdrop: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
   },
-  headertext: {
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: FontsValues.MEDIUM,
-  },
-  pswdmodalView: {
+  card: {
     backgroundColor: Colors.white,
-    height: (WINDOWHEIGHT * 35) / 100,
-    width: ChangePswdModal.WIDTH,
-    borderRadius: 10,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-  },
-  textdesc: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.gray9,
-    textAlign: 'center',
-    width: '100%',
-    alignSelf: 'center',
-  },
-  viewTxt: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-    alignItems: 'center',
-  },
-  fontTextView: {
-    width: '80%',
-    // alignItems: 'flex-end',
+    borderRadius: moderateScale(10),
+    maxHeight: '85%',
+    paddingHorizontal: scale(14),
+    paddingVertical: scale(12),
   },
   headerView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: '15%',
-    width: '100%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    paddingHorizontal: 15,
+    marginBottom: moderateScale(6),
+  },
+  headerText: {
+    flex: 1,
+    letterSpacing: theme.letterSpacing.wide,
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.black3,
+    fontSize: theme.fontSize.lg,
+  },
+  scrollContent: {
+    paddingBottom: moderateScale(4),
+  },
+  section: {
+    marginTop: moderateScale(10),
+  },
+  sectionHeader: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  sectionLabel: {
+    flex: 1,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.wide,
+    color: Colors.gray9,
+    fontSize: theme.fontSize.md,
+    paddingRight: scale(8),
+  },
+  valueText: {
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.black,
+    fontSize: theme.fontSize.md,
+  },
+  stepperRow: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    marginTop: moderateScale(8),
+  },
+  stepButton: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    backgroundColor: Colors.inptContainerColor,
+    // minHeight rather than height: the label inside grows with the setting
+    // being adjusted, and a fixed box would clip it at the larger steps.
+    minHeight: moderateScale(40),
+    paddingHorizontal: scale(10),
+    paddingVertical: scale(4),
+    borderRadius: moderateScale(8),
+    borderWidth: 1,
+    borderColor: Colors.black,
+    gap: moderateScale(6),
+  },
+  stepButtonDisabled: {
+    opacity: 0.4,
+  },
+  stepButtonText: {
+    fontFamily: theme.fontFamily.medium,
+    color: Colors.black,
+    letterSpacing: theme.letterSpacing.wider,
+    fontSize: theme.fontSize.sm,
+  },
+  previewBox: {
+    flex: 1,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    paddingHorizontal: scale(6),
+  },
+  previewLetter: {
+    color: Colors.black,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
+  },
+  resetView: {
+    alignSelf: alignProps.FLEXEND,
+    marginTop: moderateScale(12),
+  },
+  resetText: {
+    color: Colors.black,
+    textDecorationLine: 'underline',
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
   },
   footerView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: '20%',
-    width: '100%',
     justifyContent: JustifyContentProps.SPACEAROUND,
     alignItems: alignProps.ITEMSCENTER,
-    paddingHorizontal: 10,
-    paddingBottom: 15,
+    marginTop: moderateScale(14),
   },
-  centeredView: {
-    flex: 1,
-    justifyContent: alignProps.ITEMSCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  customButton: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: 90,
-    alignSelf: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.inptContainerColor,
-    height: 40,
-    justifyContent: alignProps.ITEMSCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.black,
-    paddingRight: 5,
-  },
-  buttonText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-    fontSize: FontsValues.SMALL,
-    paddingLeft: 10,
-  },
-
-  letterView: fontSize => ({
-    color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-  }),
-
-  middleView: {
-    height: '60%',
-    width: '100%',
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-
-  resetView: {
-    alignItems: 'center',
-    alignSelf: 'flex-end',
-    width: '20%',
-  },
-  piontsView: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    width: '16%',
-  },
-  resetText: {
-    color: Colors?.black,
-    textDecorationLine: 'underline',
-    fontSize: FontsValues.MEDIUM,
-    textAlign: 'left',
-  },
-  pointsText: {
-    color: Colors?.black,
-    fontSize: FontsValues.MEDIUM,
-    textAlign: 'left',
-  },
+  hitSlop: {top: 10, bottom: 10, left: 10, right: 10},
 });

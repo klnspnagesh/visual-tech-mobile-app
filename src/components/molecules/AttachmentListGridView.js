@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { resolveImageSource, buildEditedImageSource, AttachmentImage } from './AttachmentUtils';
 import AttachmentDownloadBadge from './AttachmentDownloadBadge';
@@ -19,6 +19,7 @@ const formatAttachmentDate = (dateStr) => {
 };
 
 export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logTag, testID }) => {
+  if (!item) return null;
   // A freshly live-synced attachment (socket echo, arrives mid-session while this
   // screen is open) can land here before its file_type is populated/recognized.
   // Returning null for that row still leaves its FlashList-reserved height in
@@ -77,6 +78,7 @@ export const AttachmentGridThumb = ({
   delayLongPress,
   testID,
 }) => {
+  if (!item) return null;
   // See AttachmentListItem above for why this falls back to IMAGE instead of
   // bailing out — an unrecognized/missing file_type must never make the row
   // disappear while its grid cell space stays reserved.
@@ -135,14 +137,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   listFileName: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 13,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.px13,
     color: '#222',
     marginBottom: 4,
   },
   listDate: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: 11,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.px11,
     color: '#888',
   },
   listSeparator: {
@@ -163,8 +165,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#f0f0f0',
   },
   fileName: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: 10,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xxs,
     color: '#444',
     marginTop: 3,
     textAlign: 'center',

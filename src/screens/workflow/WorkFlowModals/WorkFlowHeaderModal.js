@@ -7,14 +7,11 @@ import {
   StyleSheet,
   Pressable
 } from 'react-native';
+import {theme} from '../../../theme';
 import {
   ModalPositions,
-  IconSizes,
   AttachmentDimensions,
-  FontsFamily,
-  increaseIconSize,
-  FontsValues,
-  increaseFontSize,
+  scaleIconBox,
 } from '../../../utils/Values';
 import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {ORIGINALWOMASTERFIELDS, Status, TAGSEARCH} from '../../../utils/constants';
@@ -42,6 +39,7 @@ import Colors from '../../../utils/Colors';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import useWorkflowDataStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowUIStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import { createActivityLine } from '../../../services/StatusChangeService';
 import { ModalStrings, ModalActions } from './ModalStrings';
 
@@ -59,7 +57,7 @@ const WorkFlowHeaderModal = ({
   assignmentId
 }) => {
   let orientation = HandleModeChange();
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
 
   const JobStatusValue = status;
   const item = {
@@ -68,7 +66,8 @@ const WorkFlowHeaderModal = ({
       assignId:assignmentId
   };
   const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
-  const [enableInstructions, setenableInstructions] = useState(true);
+  const showInstructions = useWorkflowUIStore(state => state.showInstructions);
+  const setShowInstructions = useWorkflowUIStore(state => state.setShowInstructions);
   const [showOpenSteps, setShowOpenSteps] = useState(false);
   const [stepMode, setStepMode] = useState('open');
   const [shareURL, setShareURL] = useState('');
@@ -80,15 +79,13 @@ const WorkFlowHeaderModal = ({
   const handleClick = () => {
     handleWorkFlowHeaderModal();
   };
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
   const handleUpdateStatus = () => {
     setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
   const handleShowInst = async () => {
-    const value = enableInstructions
-    EventRegister.emit('SHOW_INSTUCTIONS', value);
-    setenableInstructions(!value);
+    setShowInstructions(!showInstructions);
   };
 
   const handleShowOpenSteps = async () => {
@@ -113,14 +110,11 @@ const WorkFlowHeaderModal = ({
   React.useEffect(() => {
     if (title === Strings.MEDIACENTER2) {
       setShowOpenSteps(false);
-      setenableInstructions(false);
     }
     if (title === Strings.WODETAIL) {
       setShowOpenSteps(false);
-      setenableInstructions(false);
     }
   }, [title]);
-
 
   const checkAllWorkflowsCompleted = () => {
     const workflowsById = useWorkflowDataStore.getState().workflows;
@@ -205,7 +199,6 @@ const WorkFlowHeaderModal = ({
   `woid=${item?.id}&assign_id=${assignmentId}`
 );
 
-
     const Url =
       Environment.shareUrl +
       `#/WoDetails/${woidAndAssign}/${item?.Customer?.id}/${encodedUserName}/${encodedPass}/${company}/1/${enabledTraining}`;
@@ -271,7 +264,6 @@ const WorkFlowHeaderModal = ({
                   </View>
                 </Pressable>
 
-
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={
@@ -290,9 +282,9 @@ const WorkFlowHeaderModal = ({
                         styles.shareText(fontSize),
                         {minWidth: 160, textAlign: 'left'},
                       ]}>
-                      {enableInstructions
-                        ? 'Enable Instructions'
-                        : 'Disable Instructions'}
+                      {showInstructions
+                        ? 'Disable Instructions'
+                        : 'Enable Instructions'}
                     </Text>
                     </View>
                   </Pressable>
@@ -360,7 +352,6 @@ const WorkFlowHeaderModal = ({
                   </Pressable>
                 </View> */}
 
-
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({
@@ -422,21 +413,21 @@ const styles = StyleSheet.create({
   globalSearchIcon: iconSize => ({
     marginTop: 2,
     marginLeft: 5,
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.px18),
+    height: scaleIconBox(theme.iconSize.px18),
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   shareText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     marginLeft: 10,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
     color:Colors.black
   }),
     openText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     marginLeft: 10,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
   }),
 });

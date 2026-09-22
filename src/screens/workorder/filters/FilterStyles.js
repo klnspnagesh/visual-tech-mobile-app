@@ -1,15 +1,12 @@
 import {StyleSheet} from 'react-native';
+import {theme} from '../../../theme';
 import {
-  FontsFamily,
   AttachmentDimensions,
   alignProps,
   FlexProps,
   JustifyContentProps,
   SearchDimensions,
-  increaseFontSize,
-  FontsValues,
-  increaseIconSize,
-  IconSizes,
+  scaleIconBox,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {Varaitions} from '../../../utils/constants';
@@ -26,31 +23,31 @@ export const FilterStyles = StyleSheet.create({
   },
   commtxtStyle: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: theme.fontSize.xs,
     paddingLeft: 3,
     paddingRight: 8,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   txtStyle: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: theme.fontSize.xs,
     letterSpacing: 0.2,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontFamily: theme.fontFamily.bold,
   }),
   IconStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.px22),
+    height: scaleIconBox(theme.iconSize.sm),
     marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   calenderIconStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.px18),
+    height: scaleIconBox(theme.iconSize.px18),
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
   filterIconStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
-    height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.px15),
+    height: scaleIconBox(theme.iconSize.px15),
     marginTop: 2,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),

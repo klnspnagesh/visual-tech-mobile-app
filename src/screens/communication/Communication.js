@@ -1,13 +1,9 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {Text, View} from 'react-native';
 import Header from '../../components/molecules/Header';
-import {
-  FontsFamily,
-  FontsValues,
-  IconSizes,
-  SearchDimensions,
-  increaseFontSize,
-  increaseIconSize,
+import {theme} from '../../theme';
+import {
+  SearchDimensions,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import {CommunicationsStyles} from './CommunicationStyles';
@@ -45,10 +41,8 @@ import {readMailsFromCust} from '../../services/AuthService';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import CallConfirmationModal from './modals/CallConfirmationModal/CallConfirmationModal';
 import {useIsFocused} from '@react-navigation/native';
-import {useFontSize} from '../../components/FontSizeContext';
 
 const Communication = ({route, navigation}) => {
-  const {fontSize, iconSize} = useFontSize();
   const [search, setSearch] = useState('');
   const [token, setToken] = useState('');
   const [sono, setSono] = useState('');
@@ -281,12 +275,12 @@ const Communication = ({route, navigation}) => {
   return (
     <View style={CommunicationsStyles.mainView}>
       <Header
-        IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
-        IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+        IconWidth={theme.iconSize.px23}
+        IconHeight={theme.iconSize.px23}
         headerText={Strings.COMMUNICATION}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
-        textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
+        textSize={theme.fontSize.xl}
         navigation={navigation}
         cummunication={true}
         backArrowButton={route?.params?.backArrowButton}
@@ -303,7 +297,7 @@ const Communication = ({route, navigation}) => {
         borderWidth={1}
         elevation={5}
         borderColor={Colors.gray4}
-        inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+        inputStyle={{fontFamily: theme.fontFamily.medium}}
         borderBottomWidth={4}
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}

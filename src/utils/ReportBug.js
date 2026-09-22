@@ -8,22 +8,28 @@ import {
   ScrollView,
   ActivityIndicator,
   Pressable,
+  Modal,
 } from 'react-native';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { HandleModeChange } from '../utils/OrientationChange';
 import { reportBugApi } from '../services/AuthService';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import { alignProps, FlexProps, FontsFamily, FontsValues, JustifyContentProps } from './Values';
+import {theme} from '../theme';
+import { alignProps, FlexProps, IconNames, JustifyContentProps } from './Values';
 import { pick, types, isCancel } from '@react-native-documents/picker';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import RNFS from 'react-native-fs';
 import Strings from './Strings';
 import WorkOrderErrorModal from '../screens/workorder/workorder/modals/WorkOrderErrorModal';
 import { isDoc, isPdf, isText } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import { SubNavigation } from '../navigation/SubNavigation';
-import { PDFCOMVIEW } from './constants';
+import { PDFCOMVIEW, PickerTypes } from './constants';
 import { utils_shared_test_ids } from './AutomationTestId';
+import { requestPickerPermission } from '../components/Permissions/permissionPickerHelper';
+import DynamicButton from '../components/DynamicButton';
+import AttachIcon from '../assets/Images/AttachContent.svg';
 
 const ReportBug = ({ navigation }) => {
   const orientation = HandleModeChange();
@@ -41,6 +47,7 @@ const ReportBug = ({ navigation }) => {
   const [errorModal, setErrorModal] = useState(false);
   const [modalErrors, setModalErrors] = useState([]);
   const [dynamicFieldErrors, setDynamicFieldErrors] = React.useState({});
+  const [attachPickerVisible, setAttachPickerVisible] = useState(false);
 
   const isLandscape = orientation === 'LANDSCAPE';
   const containerWidth =  '95%';
@@ -74,7 +81,66 @@ const ReportBug = ({ navigation }) => {
       attachments: attachments.filter(Boolean),
     };
   }
-  const handleImageUpload = async () => {
+  const handleImageUpload = () => {
+    setAttachPickerVisible(true);
+  };
+
+  const addPickedFiles = files => {
+    if (!files.length) return;
+    setUploadedImages(prev => [...prev, ...files]);
+    setUploadError('');
+  };
+
+  const handleTakePhoto = async () => {
+    setAttachPickerVisible(false);
+    const granted = await requestPickerPermission(PickerTypes.PICKERIMAGE);
+    if (!granted) return;
+    const result = await launchCamera({ mediaType: 'photo', saveToPhotos: false });
+    if (result.didCancel) return;
+    if (result.errorCode) {
+      setUploadError('Failed to capture photo.');
+      return;
+    }
+    const files = (result.assets || [])
+      .filter(a => !!a?.uri)
+      .map(a => ({ uri: a.uri, name: a.fileName || 'photo.jpg', type: a.type || 'image/jpeg' }));
+    addPickedFiles(files);
+  };
+
+  const handleTakeVideo = async () => {
+    setAttachPickerVisible(false);
+    const granted = await requestPickerPermission(PickerTypes.PICKERVIDEO);
+    if (!granted) return;
+    const result = await launchCamera({ mediaType: 'video', videoQuality: 'high', durationLimit: 180 });
+    if (result.didCancel) return;
+    if (result.errorCode) {
+      setUploadError('Failed to capture video.');
+      return;
+    }
+    const files = (result.assets || [])
+      .filter(a => !!a?.uri)
+      .map(a => ({ uri: a.uri, name: a.fileName || 'video.mp4', type: a.type || 'video/mp4' }));
+    addPickedFiles(files);
+  };
+
+  const handlePickFromGallery = async () => {
+    const granted = await requestPickerPermission(PickerTypes.DOCUMENT);
+    if (!granted) return;
+    setAttachPickerVisible(false);
+    const result = await launchImageLibrary({ mediaType: 'mixed', selectionLimit: 10, includeBase64: false });
+    if (result.didCancel) return;
+    if (result.errorCode) {
+      setUploadError('Failed to pick from gallery.');
+      return;
+    }
+    const files = (result.assets || [])
+      .filter(a => !!a?.uri)
+      .map(a => ({ uri: a.uri, name: a.fileName || 'unknown', type: a.type || 'application/octet-stream' }));
+    addPickedFiles(files);
+  };
+
+  const handlePickFiles = async () => {
+    setAttachPickerVisible(false);
     try {
       const results = await pick({
         type: [
@@ -93,8 +159,7 @@ const ReportBug = ({ navigation }) => {
         name: res.name || 'unknown',
         type: res.type || 'application/octet-stream',
       }));
-      setUploadedImages(prev => [...prev, ...files]);
-      setUploadError('');
+      addPickedFiles(files);
     } catch (err) {
       if (isCancel(err)) {
         console.error('isCancel', err);
@@ -303,7 +368,7 @@ const openPreview = async (file, index) => {
             accessible={true}
             accessibilityLabel={utils_shared_test_ids.report_bug_back}
             onPress={() => navigation.goBack()}>
-            <Icon name="close" size={24} color={Colors.black} style={{ paddingHorizontal: 10 }} />
+            <Icon name="close" size={theme.iconSize.base} color={Colors.black} style={{ paddingHorizontal: 10 }} />
           </Pressable>
           <Text style={styles.title}>Report Technical Problem</Text>
           <Pressable
@@ -315,7 +380,7 @@ const openPreview = async (file, index) => {
             {isSubmitting ? (
               <ActivityIndicator size="small" color={Colors.blue7} style={{ paddingHorizontal: 10 }} />
             ) : (
-              <Icon name="send" size={20} color={Colors.black} style={{ paddingHorizontal: 10 }} />
+              <Icon name="send" size={theme.iconSize.sm} color={Colors.black} style={{ paddingHorizontal: 10 }} />
             )}
           </Pressable>
         </View>
@@ -378,44 +443,45 @@ const openPreview = async (file, index) => {
                     preview = (
                       <Image
                         source={{ uri: file.uri }}
-                        style={{ width: 60, height: 60, borderRadius: 8 }}
+                        style={styles.thumbImage}
                       />
                     );
                   } else if (file.type?.startsWith('video/')) {
                     preview = (
                       <Image
                         source={require('../assets/Images/videoimage.png')}
-                        style={{ width: 60, height: 60, borderRadius: 8 }}
+                        style={styles.thumbImage}
                       />
                     );
                   } else if (file.type?.startsWith('audio/')) {
                     preview = (
                       <Image
                         source={require('../assets/Images/audio.png')}
-                        style={{ width: 60, height: 60, borderRadius: 8 }}
+                        style={styles.thumbImage}
                       />
                     );
                   } else if (file.type?.includes('pdf')) {
                     preview = (  <Image
                         source={require('../assets/Images/pdf-page.png')}
-                        style={{ width: 60, height: 60, borderRadius: 8 }}
+                        style={styles.thumbImage}
                       />);
                   } else {
                     preview = (  <Image
                         source={require('../assets/Images/Notes.png')}
-                        style={{ width: 60, height: 60, borderRadius: 8 }}
+                        style={styles.thumbImage}
                       />);
                   }
- 
+
                   return (
                     <View key={index} style={{ margin: 5 }}>
                       <View style={{ position: 'relative', alignItems: 'center' }}>
-   
+
                         <Pressable
                           testID={utils_shared_test_ids.report_bug_attachment_preview(index)}
                           accessible={true}
                           accessibilityLabel={utils_shared_test_ids.report_bug_attachment_preview(index)}
-                          onPress={() => openPreview(file, index)}>
+                          onPress={() => openPreview(file, index)}
+                          style={styles.thumbWrapper}>
                           {preview}
                         </Pressable>
                         <Pressable
@@ -431,7 +497,7 @@ const openPreview = async (file, index) => {
                             borderRadius: 12,
                             padding: 2,
                           }}>
-                          <Icon name="close" size={14} color="white" />
+                          <Icon name="close" size={theme.iconSize.px14} color="white" />
                         </Pressable>
                       </View>
                     </View>
@@ -439,15 +505,16 @@ const openPreview = async (file, index) => {
                 })}
               </View>
             )}
-            <Pressable
+            <DynamicButton
               testID={utils_shared_test_ids.report_bug_upload_images}
               accessible={true}
               accessibilityLabel={utils_shared_test_ids.report_bug_upload_images}
+              title="Upload Images"
+              Icon={AttachIcon}
+              btnSizeValue={20}
               style={styles.uploadButton}
-              onPress={handleImageUpload}>
-              <Text style={styles.uploadButtonText}>Upload Images</Text>
-              <Icon name="attach" size={24} color={Colors.black} />
-            </Pressable>
+              onPress={handleImageUpload}
+            />
  
             {uploadedImages.length > 0 && (
               <Pressable
@@ -484,6 +551,69 @@ const openPreview = async (file, index) => {
           />
         )}
       </ScrollView>
+      <Modal
+        visible={attachPickerVisible}
+        supportedOrientations={['portrait', 'landscape']}
+        transparent={true}
+        animationType={'fade'}>
+        <Pressable
+          testID={utils_shared_test_ids.report_bug_attach_picker_backdrop}
+          accessible={true}
+          accessibilityLabel={utils_shared_test_ids.report_bug_attach_picker_backdrop}
+          style={styles.pickerModalContainer}
+          onPress={() => setAttachPickerVisible(false)}>
+          <View style={styles.pickerModalContent}>
+            <Pressable
+              testID={utils_shared_test_ids.report_bug_attach_picker_camera}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.report_bug_attach_picker_camera}
+              onPress={handleTakePhoto}>
+              <View style={styles.pickerIconView}>
+                <View style={styles.pickerCircle}>
+                  <Icon name={IconNames.CAMERA} size={theme.iconSize.lg} color={Colors.white} />
+                </View>
+                <Text style={styles.pickerLabel}>{Strings.CAMERA}</Text>
+              </View>
+            </Pressable>
+            <Pressable
+              testID={utils_shared_test_ids.report_bug_attach_picker_video}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.report_bug_attach_picker_video}
+              onPress={handleTakeVideo}>
+              <View style={styles.pickerIconView}>
+                <View style={styles.pickerCircle}>
+                  <Icon name={IconNames.YOUTUBE} size={theme.iconSize.base} color={Colors.PICKERVIDEO} />
+                </View>
+                <Text style={styles.pickerLabel}>{Strings.VIDEO}</Text>
+              </View>
+            </Pressable>
+            <Pressable
+              testID={utils_shared_test_ids.report_bug_attach_picker_gallery}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.report_bug_attach_picker_gallery}
+              onPress={handlePickFromGallery}>
+              <View style={styles.pickerIconView}>
+                <View style={styles.pickerCircle}>
+                  <Icon name={IconNames.DOCUMENT} size={theme.iconSize.lg} color={Colors.white} />
+                </View>
+                <Text style={styles.pickerLabel}>{Strings.GALLERY}</Text>
+              </View>
+            </Pressable>
+            <Pressable
+              testID={utils_shared_test_ids.report_bug_attach_picker_files}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.report_bug_attach_picker_files}
+              onPress={handlePickFiles}>
+              <View style={styles.pickerIconView}>
+                <View style={styles.pickerCircle}>
+                  <Icon name={IconNames.FOLDER} size={theme.iconSize.lg} color={Colors.white} />
+                </View>
+                <Text style={styles.pickerLabel}>{Strings.FILES}</Text>
+              </View>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 };
@@ -499,10 +629,10 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.blue7,
     width: '100%',
   },
-  title: {fontSize: 18,fontWeight: '600',color:Colors.black},
+  title: {fontSize: theme.fontSize.lg,fontWeight: '600',color:Colors.black},
   form: {marginTop: 20,alignSelf: 'center'},
   field: {marginBottom: 16},
-  label: {fontSize: 14, fontWeight: '600', color: Colors.black, marginBottom: 6 },
+  label: {fontSize: theme.fontSize.sm, fontWeight: '600', color: Colors.black, marginBottom: 6 },
   input: {
     borderWidth: 1,
     borderColor: Colors.gray3,
@@ -523,21 +653,60 @@ const styles = StyleSheet.create({
   },
   uploadSection: { marginTop: 16 },
   imageList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 },
+  // Matches WoListAttachments' imageShadow card look exactly (border + elevation).
+  thumbWrapper: {
+    backgroundColor: Colors.white,
+    borderRadius: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.35,
+    shadowRadius: 2,
+    elevation: 4,
+  },
+  thumbImage: { width: 44, height: 44, borderRadius: 2 },
   uploadButton: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    width: '100%',
+    height: 44,
     borderWidth: 1,
-    borderColor: Colors.gray3,
+    // borderColor: Colors.gray3,
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 16,
     backgroundColor: Colors.white,
     marginTop: 12,
   },
-  uploadButtonText: { marginRight: 6, fontSize: FontsValues.SEMIMEDIUM, color: Colors.black,fontFamily:FontsFamily.SOFIAPROMEDIUM },
   clearAllBtn: { marginTop: 8, alignSelf: 'flex-end' },
-  clearAllText: { fontSize: 12, color: Colors.gray5, textDecorationLine: 'underline' },
-  errorText: { color: Colors.red2, fontSize: 12, marginTop: 4 },
+  clearAllText: { fontSize: theme.fontSize.xs, color: Colors.gray5, textDecorationLine: 'underline' },
+  errorText: { color: Colors.red2, fontSize: theme.fontSize.xs, marginTop: 4 },
+  pickerModalContainer: {
+    flex: 1,
+    justifyContent: JustifyContentProps.FLEXEND,
+    backgroundColor: Colors.modalbgColor,
+  },
+  pickerModalContent: {
+    backgroundColor: Colors.PickerbgColor,
+    height: 150,
+    width: '100%',
+    paddingHorizontal: 20,
+    borderTopLeftRadius: 50,
+    borderTopRightRadius: 50,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: 'center',
+  },
+  pickerIconView: { alignItems: 'center', width: 100, height: 100 },
+  pickerCircle: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 30,
+    height: 50,
+    width: 50,
+    backgroundColor: Colors.black3,
+    borderRadius: 25,
+  },
+  pickerLabel: { color: Colors.white, textAlign: alignProps.ITEMSCENTER },
 });
  

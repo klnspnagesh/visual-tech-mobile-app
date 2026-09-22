@@ -1,6 +1,6 @@
 import React from 'react';
 import {View, Image, Text, FlatList,Pressable} from 'react-native';
-import {IconSizes, increaseIconSize} from '../../../utils/Values';
+import {theme} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import {
   Collapse,
@@ -118,7 +118,7 @@ const EquipmentNotes = ({route, navigation}) => {
                         ? Strings.ARROWUP
                         : Strings.CHEVRONDOWNOUTLINE
                     }
-                    size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                    size={theme.iconSize.xs}
                     color={Colors.shadow}
                     style={WoDetailsStyles.iconsView}
                   />
@@ -150,7 +150,7 @@ const EquipmentNotes = ({route, navigation}) => {
                       }}>
                       <Icon
                         name={'add'}
-                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                        size={theme.iconSize.px25}
                         color={Colors.shadow}
                         style={WoDetailsStyles.iconStyle}
                       />

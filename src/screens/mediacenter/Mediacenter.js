@@ -13,13 +13,8 @@ import Colors from '../../utils/Colors';
 import Header from '../../components/molecules/Header';
 import { CommunicationsStyles } from '../communication/CommunicationStyles';
 import { useFontSize } from '../../components/FontSizeContext';
-import {
-  increaseFontSize,
-  increaseIconSize,
-  IconSizes,
-  FontsValues,
-  FontsFamily,
-} from '../../utils/Values';
+import {theme} from '../../theme';
+
 import { ActivityIndicator } from 'react-native-paper';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -90,8 +85,8 @@ const Mediacenter = ({ navigation }) => {
   const itemsPerRow = Math.max(1, Math.floor((width - CONTAINER_PADDING) / MIN_ITEM_SIZE));
   const ITEM_SIZE = (width - CONTAINER_PADDING) / itemsPerRow;
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE50, iconSize);
+  const iconSizeValue = 24;
+  const THUMB_SIZE = theme.iconSize.px50;
 
   // Fix #1: destructure individual stable values instead of passing the object as a dep
   const {
@@ -114,7 +109,6 @@ const Mediacenter = ({ navigation }) => {
       [key]: !prev[key],
     }));
   }, []);
-
 
   const getAllAttachments = useCallback(() => {
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -183,7 +177,6 @@ const Mediacenter = ({ navigation }) => {
       }, null, resolve);
     });
   }, []);
-
 
   const getMemoryInfo = useCallback(async () => {
     try {
@@ -409,7 +402,7 @@ const Mediacenter = ({ navigation }) => {
           >
             {galleryHasMore
               ? <Text style={styles.ellipsisText}>...</Text>
-              : <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />}
+              : <Icon name={Strings.UPARROW} size={theme.iconSize.sm} color={Colors.black2} style={Workorderstyles.imgLstIcon} />}
           </Pressable>
         )}
       </View>
@@ -464,7 +457,7 @@ const Mediacenter = ({ navigation }) => {
             >
               {docsHasMore
                 ? <Text style={styles.ellipsisText}>...</Text>
-                : <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />}
+                : <Icon name={Strings.UPARROW} size={theme.iconSize.sm} color={Colors.black2} style={Workorderstyles.imgLstIcon} />}
             </Pressable>
           )}
         </View>
@@ -550,7 +543,7 @@ const Mediacenter = ({ navigation }) => {
       //   rightContent = (
       //     <Pressable style={styles.clockInBtn}>
       //       <Text style={styles.clockInText}>Clock In</Text>
-      //       <Icon name="time-outline" size={20} color={Colors.black} />
+      //       <Icon name="time-outline" size={theme.iconSize.sm} color={Colors.black} />
       //     </Pressable>
       //   );
       // }
@@ -591,12 +584,12 @@ const Mediacenter = ({ navigation }) => {
   return (
     <View style={MediacenterStyles.mainView}>
       <Header
-        IconWidth={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
-        IconHeight={increaseIconSize(IconSizes.SEMILARGE, iconSize)}
+        IconWidth={theme.iconSize.px23}
+        IconHeight={theme.iconSize.px23}
         headerText={Strings.FILEROOM}
         headerStyle={CommunicationsStyles.headerStyle}
         textColor={Colors.shadow}
-        textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
+        textSize={theme.fontSize.xl}
         navigation={navigation}
       />
       <FlashList
@@ -619,10 +612,9 @@ const Mediacenter = ({ navigation }) => {
 };
 export default React.memo(Mediacenter);
 
-
 const styles = StyleSheet.create({
   ellipsisText: {
-    fontSize: 20,
+    fontSize: theme.fontSize.xl,
     fontWeight: 'bold',
     marginTop: scale(4),
     color: 'black',
@@ -640,8 +632,8 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   clockInText: {
-    fontSize: 14,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
 });

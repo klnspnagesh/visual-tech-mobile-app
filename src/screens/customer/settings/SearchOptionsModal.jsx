@@ -7,18 +7,15 @@ import {
 } from 'react-native';
 import React, { useState, memo } from 'react';
  
+import {theme} from '../../../theme';
 import {
   alignProps,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
   JustifyContentProps,
   ModalPositions,
 } from '../../../utils/Values';
  
 import { isTablet } from 'react-native-device-info';
 import Colors from '../../../utils/Colors';
-import { useFontSize } from '../../../components/FontSizeContext';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
  
 const SearchOptionsModal = ({
@@ -28,7 +25,6 @@ const SearchOptionsModal = ({
   onSelectingOption,
   selectedOption,
 }) => {
-  const { fontSize } = useFontSize();
  
   /* -------------------- STATE -------------------- */
   const [selectedKey, setSelectedKey] = useState(selectedOption || null);
@@ -64,7 +60,7 @@ const SearchOptionsModal = ({
  
         <Text
           style={styles.labelText(
-            increaseFontSize(FontsValues.MEDIUM, fontSize)
+            theme.fontSize.lg
           )}
         >
           {item.label}
@@ -162,7 +158,7 @@ const styles = StyleSheet.create({
   labelText: (fontSize) => ({
     marginLeft: 10,
     color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     fontSize,
     letterSpacing: 0.25,
   }),

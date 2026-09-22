@@ -1,5 +1,6 @@
 import React from 'react';
 import {View, Text, StyleSheet, Pressable} from 'react-native';
+import {theme} from '../theme';
 
 const CustomCheckbox = ({value, onValueChange, label, disabled, testID}) => {
   return (
@@ -50,7 +51,7 @@ const styles = StyleSheet.create({
 
   checkmark: {
     color: '#ffffff',
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '700',
     lineHeight: 18, // Ensures the checkmark is centered vertically
   },
