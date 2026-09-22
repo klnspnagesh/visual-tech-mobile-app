@@ -86,7 +86,7 @@ const PartsDetails = ({ navigation, route }) => {
           ]}
         >
           <Image
-             source={partDetails?.partslogo}
+             source={partDetails?.image_url ? {uri: partDetails?.image_url} : partDetails?.partslogo}
             style={styles.productImage}
             resizeMode="contain"
           />
