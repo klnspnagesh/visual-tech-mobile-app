@@ -28,6 +28,7 @@ const WoDateFilterSection = ({
   isRefreshing,
   onRefresh,
   listRef,
+  getAssaignmentViaOpen
 }) => {
   const {workOrdersById} = useWorkOrderListStore.getState();
   const network = InternetConnectionCheck();
@@ -61,6 +62,8 @@ const WoDateFilterSection = ({
     if (!dates?.length) {
       setDateFilteredResults(null);
       setDatePickerStatus(false);
+      const assignmentFilterMode = useWorkOrderListStore.getState().assignmentFilterMode;
+      await getAssaignmentViaOpen(assignmentFilterMode == 'open' ? true: false);
       return;
     }
 
@@ -291,6 +294,12 @@ const WoDateFilterSection = ({
 
   return (
     <View style={styles.container}>
+      <WoListSearchHeader
+        search={search}
+        onSearchChange={searchFilterFunction}
+        onCalendarPress={onCalendarPress}
+        onFilterPress={onFilterPress}
+      />
       { isDateFiltered ? (
         <FlatList
           data={flattenedDateFilteredResults}
@@ -300,14 +309,6 @@ const WoDateFilterSection = ({
           onRefresh={onRefresh}
           keyboardShouldPersistTaps="always"
           contentContainerStyle={styles.contanerContainer}
-          ListHeaderComponent={
-            <WoListSearchHeader
-              search={search}
-              onSearchChange={searchFilterFunction}
-              onCalendarPress={onCalendarPress}
-              onFilterPress={onFilterPress}
-            />
-          }
           renderItem={({ item }) => {
             if (!item.matched) {
               const wo = item.workOrder;
@@ -345,10 +346,6 @@ const WoDateFilterSection = ({
           openModal={openModal}
           isRefreshing={isRefreshing}
           onRefresh={onRefresh}
-          search={search}
-          onSearchChange={searchFilterFunction}
-          onCalendarPress={onCalendarPress}
-          onFilterPress={onFilterPress}
         />
       )}
 

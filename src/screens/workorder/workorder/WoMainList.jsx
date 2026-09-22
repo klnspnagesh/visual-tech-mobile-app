@@ -4,23 +4,16 @@ import Workorderstyles from './WorkorderStyles';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import WoAssignmentCard from './WoAssignmentCard';
-import WoListSearchHeader from './WoListSearchHeader';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import {useFontSize} from '../../../components/FontSizeContext';
 
-// The primary, zustand-driven work-order list. Kept free of anything related
-// to the date-filter/download feature (that all lives in WoDateFilterSection)
-// so this stays simple and cheap to re-render.
+
 
 const WoMainList = ({
   navigation,
   openModal,
   isRefreshing,
   onRefresh,
-  search,
-  onSearchChange,
-  onCalendarPress,
-  onFilterPress,
 }) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
@@ -36,14 +29,6 @@ const WoMainList = ({
         onRefresh={onRefresh}
         keyboardShouldPersistTaps="always"
         contentContainerStyle={styles.contanerContainer}
-        ListHeaderComponent={
-          <WoListSearchHeader
-            search={search}
-            onSearchChange={onSearchChange}
-            onCalendarPress={onCalendarPress}
-            onFilterPress={onFilterPress}
-          />
-        }
         renderItem={({item}) => (
           <WoAssignmentCard
             assignmentId={item?.assignmentId}

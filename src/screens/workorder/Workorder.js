@@ -380,6 +380,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
               fontSize={fontSize}
               isRefreshing={isRefreshing}
               onRefresh={onRefresh}
+              getAssaignmentViaOpen={getAssaignmentViaOpen}
             />
 
             {modalType === "CUSTOMER" && selectedWO && (
