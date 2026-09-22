@@ -4,6 +4,34 @@ import { produce, original } from 'immer';
 import useWorkflowUIStore from './WorkflowUIStore';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { dedupeAttachmentList } from '../../../../utils/attachmentIdentity';
+
+/**
+ * Collapse a step's attachment_list to one entry per attachment, after the write.
+ *
+ * This runs outside the immer producer on purpose: by then the state holds plain
+ * objects, so merging two entries cannot leak a revoked draft proxy into the store.
+ *
+ * It is the safety net behind the in-flight guard in AttachmentServices, and it is
+ * what catches the cases that guard cannot see: the DB-vs-store "47386.0" / 47386
+ * mismatch on remount, and any writer added later. dedupeAttachmentList returns the
+ * same array reference when there was nothing to collapse, so the common path does
+ * not write twice or re-render.
+ */
+const dedupeStepAttachments = (set, get, stepId) => {
+    const list = get().stepsById?.[stepId]?.attachment_list;
+    if (!Array.isArray(list) || list.length < 2) return;
+
+    const deduped = dedupeAttachmentList(list);
+    if (deduped === list) return;
+
+    set(
+        produce(draft => {
+            const step = draft.stepsById[stepId];
+            if (step) step.attachment_list = deduped;
+        })
+    );
+};
 
 const useWorkflowDataStore = create((set, get) => ({
 
@@ -82,7 +110,7 @@ const useWorkflowDataStore = create((set, get) => ({
     },
 
 
-    mergeWorkflowSteps: (workflowId, { stepsById, stepsByWorkflowId }) =>
+    mergeWorkflowSteps: (workflowId, { stepsById, stepsByWorkflowId }) => {
         set(
             produce(draft => {
                 if (stepsById) {
@@ -94,7 +122,15 @@ const useWorkflowDataStore = create((set, get) => ({
                     draft.stepsByWorkflowId[workflowId] = stepsByWorkflowId[workflowId];
                 }
             })
-        ),
+        );
+        // A DB refetch replaces steps wholesale and can reintroduce the
+        // SQLite-vs-store id mismatch, so each refreshed step is collapsed again.
+        if (stepsById) {
+            for (const stepId of Object.keys(stepsById)) {
+                dedupeStepAttachments(set, get, stepId);
+            }
+        }
+    },
 
     addOrUpdateWorkflows: (updatesArray) =>
   set(
@@ -124,7 +160,7 @@ const useWorkflowDataStore = create((set, get) => ({
   ),
 
 
-    updateStep: (stepId, updater) =>
+    updateStep: (stepId, updater) => {
         set(
             produce(draft => {
                 const step = draft.stepsById[stepId];
@@ -139,7 +175,9 @@ const useWorkflowDataStore = create((set, get) => ({
                     Object.assign(step, updater);
                 }
             })
-        ),
+        );
+        dedupeStepAttachments(set, get, stepId);
+    },
 
     updateWorkflow: (workflowId, updater) =>
     set(
@@ -205,7 +243,7 @@ const useWorkflowDataStore = create((set, get) => ({
             delete draft.stepsByWorkflowId[Number(workflowId)];
         })),
 
-    updateStepArray: (stepId, key, fn) =>
+    updateStepArray: (stepId, key, fn) => {
         set(
             produce(draft => {
                 const step = draft.stepsById[stepId];
@@ -216,7 +254,12 @@ const useWorkflowDataStore = create((set, get) => ({
                 // ⚡ Caller decides EVERYTHING (filter, remove, transform, delete, etc.)
                 step[key] = fn(current);
             })
-        ),
+        );
+        // Only an attachment_list write can introduce an attachment duplicate; a
+        // tags/notes update on a step that happens to hold attachments should not
+        // pay for a dedupe pass.
+        if (key === 'attachment_list') dedupeStepAttachments(set, get, stepId);
+    },
 
 
     removeStepsByIds: (stepIds) =>
