@@ -50,9 +50,10 @@ import {
 import { buildWarrantyClaimPayload as buildWarrantyClaimPayloadForForm } from './WarrantyPayloads';
 import AddWarrantyLaborModal from './AddWarrantyLaborModal';
 
-export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle }) => (
+export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle, disabled }) => (
   <Pressable
     onPress={onToggle}
+    disabled={disabled}
     style={({ pressed }) => [styles.sectionHeader, pressed && styles.pressed]}
     testID={create_warranty_screen_test_ids.section_header(title)}
     accessible={true}
@@ -66,6 +67,7 @@ export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onTo
       {showAdd && (
         <Pressable
           onPress={e => { e.stopPropagation?.(); onAddPress(); }}
+          disabled={disabled}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           style={({ pressed }) => pressed && styles.pressed}
           testID={create_warranty_screen_test_ids.section_header_add_button(title)}
@@ -429,10 +431,16 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   }
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: activeDropdownId ? 'rgba(0,0,0,.2)' : Colors.white },
+      ]}
+    >
       <View style={styles.header}>
         <Pressable
           onPress={() => navigation.goBack()}
+          disabled={Boolean(activeDropdownId)}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
           testID={dynamic_screen_header_test_ids.back_button}
@@ -451,7 +459,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         {canSaveWarranty ? (
           <Pressable
             onPress={handlePostClaims}
-            disabled={submittingClaim}
+            disabled={submittingClaim || Boolean(activeDropdownId)}
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
             style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
             testID={create_warranty_screen_test_ids.post_claims_button}
@@ -507,6 +515,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             }}
             expanded={customerExpanded}
             onToggle={() => setCustomerExpanded(v => !v)}
+            disabled={Boolean(activeDropdownId)}
           />
           {customerExpanded && CUSTOMER_FIELDS.map(field => (
             <CustomTextInputField
@@ -518,7 +527,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               onChangeText={val => handleChange(field.key, val)}
               keyboardType={field.keyboardType}
               multiline={false}
-              editable={field.editable}
+              editable={field.editable && !activeDropdownId}
               rightIconRequire={field.rightIconRequire}
               LogoComponent={field.LogoComponent}
               errorBorder={highlightedFields.includes(field.key)}
@@ -553,6 +562,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             onAddPress={HandleAddEquipment}
             expanded={equipmentExpanded}
             onToggle={() => setEquipmentExpanded(v => !v)}
+            disabled={Boolean(activeDropdownId)}
           />
           {equipmentExpanded && (
             Object.keys(selectedEquipment || {}).length > 0 ? (
@@ -576,7 +586,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                   ) : null}
                 </View>
                 {canRemoveWarrantyEquipment && (
-                  <Pressable style={styles.equipCardRemove} onPress={handleRemoveEquipment}>
+                  <Pressable
+                    style={styles.equipCardRemove}
+                    onPress={handleRemoveEquipment}
+                    disabled={Boolean(activeDropdownId)}
+                  >
                     <Icon name="trash" size={theme.iconSize.px22} color={Colors.black2} />
                   </Pressable>
                 )}
@@ -603,6 +617,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             showAdd={false}
             expanded={infoExpanded}
             onToggle={() => setInfoExpanded(v => !v)}
+            disabled={Boolean(activeDropdownId)}
           />
           {infoExpanded && infoFields.map(field =>
             field.type === 'dropdown' ? (
@@ -649,6 +664,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                   setActiveDateField(field.key);
                   setDatePickerVisible(true);
                 }}
+                disabled={Boolean(activeDropdownId)}
               >
                 <CustomTextInputField
                   label={field.label}
@@ -672,7 +688,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                 value={formValues[field.key] ?? ''}
                 onChangeText={val => handleChange(field.key, val)}
                 multiline={false}
-                editable={canEditWarrantyInfo}
+                editable={canEditWarrantyInfo && !activeDropdownId}
                 errorBorder={highlightedFields.includes(field.key)}
               />
             )
@@ -696,6 +712,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             })}
             expanded={partsExpanded}
             onToggle={() => setPartsExpanded(v => !v)}
+            disabled={Boolean(activeDropdownId)}
           />
           {partsExpanded && (
             registryParts.length === 0 ? (
@@ -708,8 +725,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               </View>
             ) : (
               registryParts.map(part => (
+                <View key={String(part.line_item_id)} style={styles.dimWrapper}>
                 <PartsCatalogCard
-                  key={String(part.line_item_id)}
                   product={part}
                   value={part.line_item_count}
                   partslogo={partslogo}
@@ -738,6 +755,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                   section={part}
                   sectionId={part.line_item_id}
                 />
+                {activeDropdownId && <View style={styles.dimOverlay} pointerEvents="auto" />}
+                </View>
               ))
             )
           )}
@@ -752,6 +771,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             onAddPress={() => setLaborModalVisible(true)}
             expanded={laborExpanded}
             onToggle={() => setLaborExpanded(v => !v)}
+            disabled={Boolean(activeDropdownId)}
           />
           {laborExpanded && (
             laborLines.length === 0 ? (
@@ -764,7 +784,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               </View>
             ) : (
               laborLines.map(line => (
-                <View key={line.work_order_timesheet_id ?? line.interface_number} style={styles.laborCard}>
+                <View key={line.work_order_timesheet_id ?? line.interface_number} style={styles.dimWrapper}>
+                <View style={styles.laborCard}>
                   <View style={styles.laborIconCircle}>
                     <Icon name="time-outline" size={theme.iconSize.xs} color={Colors.black3} />
                   </View>
@@ -782,10 +803,13 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                   <Pressable
                     style={styles.laborDeleteButton}
                     onPress={() => handleRemoveLaborLine(line.work_order_timesheet_id)}
+                    disabled={Boolean(activeDropdownId)}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
                     <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
                   </Pressable>
+                </View>
+                {activeDropdownId && <View style={styles.dimOverlay} pointerEvents="auto" />}
                 </View>
               ))
             )
@@ -930,6 +954,18 @@ export const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 4,
     overflow: 'hidden',
+  },
+  dimWrapper: {
+    position: 'relative',
+  },
+  dimOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,.2)',
+    borderRadius: 8,
   },
   equipCardInfo: {
     flex: 1,
