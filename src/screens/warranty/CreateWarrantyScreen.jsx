@@ -5,7 +5,7 @@ import {
   StyleSheet,
   Pressable,
   Platform,
-  Animated,
+  ActivityIndicator,
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -25,7 +25,6 @@ import {theme} from '../../theme';
 import { dynamic_screen_header_test_ids, create_warranty_screen_test_ids } from '../../utils/AutomationTestId';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
-import DynamicButton from '../../components/DynamicButton';
 import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
@@ -146,17 +145,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [claimSubmittedModal, setClaimSubmittedModal] = useState(false);
   const pendingClaimResultRef = useRef(null);
 
-  const footerSlide = useRef(new Animated.Value(300)).current;
   const initializedRef = useRef(false);
 
   useEffect(() => {
     if (!initializedRef.current) {
       initializedRef.current = true;
-      Animated.timing(footerSlide, {
-        toValue: 0,
-        duration: 800,
-        useNativeDriver: true,
-      }).start();
       (async () => {
         const logo = await getUserFromStorageAsync('companyLogo');
         setPartslogo(logo ? { uri: `file://${logo}` } : require('../../assets/Images/nlogo.png'));
@@ -446,16 +439,34 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           accessible={true}
           accessibilityLabel={dynamic_screen_header_test_ids.back_button}
         >
-          <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
+          <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
         </Pressable>
-        <Text style={styles.headerTitle}>
+        <Text style={styles.headerTitle} numberOfLines={1}>
           {warrantyName
             ? /warranty/i.test(warrantyName)
               ? warrantyName
               : `${warrantyName} warranty`
             : 'Create Warranty'}
         </Text>
-        <View style={styles.headerSpacer} />
+        {canSaveWarranty ? (
+          <Pressable
+            onPress={handlePostClaims}
+            disabled={submittingClaim}
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+            style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+            testID={create_warranty_screen_test_ids.post_claims_button}
+            accessible={true}
+            accessibilityLabel={create_warranty_screen_test_ids.post_claims_button}
+          >
+            {submittingClaim ? (
+              <ActivityIndicator size="small" color={Colors.blue7} />
+            ) : (
+              <SaveIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
+            )}
+          </Pressable>
+        ) : (
+          <View style={styles.headerSpacer} />
+        )}
       </View>
 
       <KeyboardAwareScrollView
@@ -782,23 +793,6 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         </View>
       </KeyboardAwareScrollView>
 
-      {canSaveWarranty && (
-        <Animated.View style={[styles.footer, { transform: [{ translateX: footerSlide }] }]}>
-          <DynamicButton
-            testID={create_warranty_screen_test_ids.post_claims_button}
-            title="Save"
-            Icon={SaveIcon}
-            btnSizeValue={18}
-            onPress={handlePostClaims}
-            disabled={submittingClaim}
-            loading={submittingClaim}
-            style={styles.postClaimsButton}
-            textStyle={styles.postClaimsButtonText}
-            iconStyle={styles.postClaimsButtonIcon}
-          />
-        </Animated.View>
-      )}
-
       <DateTimePickerModal
         isVisible={datePickerVisible}
         mode="date"
@@ -850,8 +844,10 @@ export const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   backButton: {
-    padding: 5,
-    marginLeft: 5,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerSpacer: {
     width: 38,
@@ -1037,28 +1033,6 @@ export const styles = StyleSheet.create({
   },
   datePlaceholder: {
     color: Colors.black,
-  },
-  footer: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: Colors.white,
-  },
-  postClaimsButton: {
-    width: '100%',
-    borderWidth: 1,
-    borderRadius: 8,
-    height: undefined,
-    paddingVertical: 10,
-  },
-  postClaimsButtonText: {
-    color: '#000',
-    fontSize: theme.fontSize.base,
-    fontFamily: theme.fontFamily.bold,
-    letterSpacing: 0.5,
-    // marginRight: 8,
-  },
-  postClaimsButtonIcon: {
-    marginLeft: 1,
   },
   claimResultBadge: {
     borderRadius: 12,
