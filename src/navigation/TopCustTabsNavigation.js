@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.md,
     fontFamily:theme.fontFamily.bold,
     marginTop:scale(2),
-    paddingHorizontal:4
+    paddingHorizontal:3.9
   },
   indicator: {
   position: 'absolute',

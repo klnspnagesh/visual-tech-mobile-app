@@ -300,8 +300,8 @@ export default CameraModal;
 // Pro against 68pt on a phone. scaleControl lets them grow for comfort on a
 // bigger device and then stops. Phone sizes are unchanged.
 const THUMB = scaleControl(60);
-const CAPTURE_OUTER = scaleControl(68);
-const CAPTURE_INNER = scaleControl(54);
+const CAPTURE_OUTER = scaleControl(58);
+const CAPTURE_INNER = scaleControl(44);
 
 // The ring has to be a proportion of the button, not of the screen. scale(5)
 // grew the border linearly - 11pt on an iPad, 14pt on an iPad Pro - while the
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
     right: scale(16),
     backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: scale(20),
-    padding: scale(8),
+    padding: scaleControl(8),
     zIndex: 10,
   },
   bottomArea: {
@@ -404,19 +404,18 @@ const styles = StyleSheet.create({
   },
   flipButton: {
     backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: scale(30),
-    padding: scale(10),
+    borderRadius: scaleControl(30),
+    padding: scaleControl(10),
   },
   doneButton: {
     backgroundColor: Colors.white,
     borderRadius: scale(18),
-    paddingHorizontal: scale(12),
-    paddingVertical: scale(7),
+    padding: scaleControl(8),
   },
   doneText: {
     color: '#1a1a1a',
     fontWeight: '700',
-    fontSize: scale(13),
+    fontSize: theme.fontSize.md,
     },
   loaderContainer: {
     position: 'absolute',
