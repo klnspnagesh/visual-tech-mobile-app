@@ -12,6 +12,8 @@ export const work_order_test_ids = {
   work_order_list_search_input: 'work_order_list_search_input',
   work_order_list_calendar_button: 'work_order_list_calendar_button',
   work_order_list_calendar_close: 'work_order_list_calendar_close',
+  work_order_list_calendar_reset: 'work_order_list_calendar_reset',
+  work_order_list_calendar_apply: 'work_order_list_calendar_apply',
   work_order_list_filter_button: 'work_order_list_filter_button',
   work_order_list_filter_close: 'work_order_list_filter_close',
   work_order_list_download: (interfaceNumber) => `work_order_list_download_${interfaceNumber}`,

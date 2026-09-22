@@ -203,7 +203,7 @@ const WoDateFilterSection = ({
 
         await insertOrReplaceBulkObjects(workFlowRes?.data);
 
-        await processWoAttachmentApi(item?.interface_number).catch(error => console.error('processWoAttachmentApi error', error));
+        processWoAttachmentApi(item?.interface_number).catch(error => console.error('processWoAttachmentApi error', error));
 
         const workOrderObjects = workFlowRes.data.find(({tableName}) => tableName === 'work_order')?.objects;
         if (!workOrderObjects?.[0]) {

@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
-  ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
 import {Calendar} from 'react-native-calendars';
@@ -15,6 +14,9 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {scale} from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import {work_order_test_ids} from '../../../../utils/AutomationTestId';
+import DynamicButton from '../../../../components/DynamicButton';
+import ResetIcon from '../../../../assets/Images/Refresh.svg';
+import ApplyIcon from '../../../../assets/Images/CheckmarkFilled.svg';
 
 const buildDateRange = (start, end) => {
   const dates = [];
@@ -160,24 +162,20 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
           </View>
 
           <View style={styles.footer}>
-            <Pressable
-              style={[styles.resetBtn, isApplying && styles.btnDisabled]}
+            <DynamicButton
+              testID={work_order_test_ids.work_order_list_calendar_reset}
+              title="Reset"
+              Icon={ResetIcon}
               onPress={handleReset}
-              disabled={isApplying}>
-              <Text style={styles.resetText}>Reset</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.applyBtn, isApplying && styles.btnDisabled]}
+              disabled={isApplying}
+            />
+            <DynamicButton
+              testID={work_order_test_ids.work_order_list_calendar_apply}
+              title={`Apply${totalSelectedDays > 0 ? ` (${totalSelectedDays})` : ''}`}
+              Icon={ApplyIcon}
               onPress={handleApply}
-              disabled={isApplying}>
-              {isApplying ? (
-                <ActivityIndicator size="small" color={Colors.white} />
-              ) : (
-                <Text style={styles.applyText}>
-                  Apply{totalSelectedDays > 0 ? ` (${totalSelectedDays})` : ''}
-                </Text>
-              )}
-            </Pressable>
+              loading={isApplying}
+            />
           </View>
         </View>
       </View>
@@ -225,40 +223,10 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center',
     marginTop: scale(16),
     gap: scale(12),
     flexShrink: 0,
-  },
-  btnDisabled: {
-    opacity: 0.5,
-  },
-  resetBtn: {
-    flex: 1,
-    height: scale(48),
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resetText: {
-    fontSize: scale(15),
-    fontWeight: '600',
-    color: Colors.black3,
-  },
-  applyBtn: {
-    flex: 1,
-    height: scale(48),
-    borderRadius: 24,
-    backgroundColor: Colors.blue7,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  applyText: {
-    fontSize: scale(15),
-    fontWeight: '600',
-    color: Colors.white,
   },
 });

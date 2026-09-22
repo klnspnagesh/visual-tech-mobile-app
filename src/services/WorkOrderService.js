@@ -561,9 +561,9 @@ export const processWoAttachmentApi = async (workorderNo) => {
       throw new Error('Network response was not ok');
     }
     const responseData = await response.json(); // Parse response data
+      console.log('processWoAttachmentApi response:', responseData); // Debug log
 
     if (responseData?.length > 0) {
-      console.log('processWoAttachmentApi response:', responseData); // Debug log
       return responseData
     }
   } catch (error) {
