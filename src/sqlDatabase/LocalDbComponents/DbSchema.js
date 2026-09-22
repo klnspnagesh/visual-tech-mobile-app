@@ -1,4 +1,4 @@
-import db from '../SqliteMainDb';
+import db, { ensurePerformanceIndexes } from '../SqliteMainDb';
 import DeviceInfo from 'react-native-device-info';
 import { fetchMobileSchemaAsync } from '../../services/AuthService';
 import { clearAllTableData } from './ClearAllData';
@@ -36,6 +36,9 @@ export const createLocalTables = (transactionqueries, maintenancequeries) =>
 export const applyFreshSchema = async () => {
   const schema = await fetchMobileSchemaAsync();
   await createLocalTables(schema.transactionqueries, schema.maintenancequeries);
+  // Tables only exist from here on for a fresh install, so this is the first
+  // point the index statements in SqliteMainDb.js can succeed.
+  await ensurePerformanceIndexes();
   await saveUserInLocalStorageAsync(schema.version, SCHEMA_VERSION_KEY);
   await saveUserInLocalStorageAsync(DeviceInfo.getVersion(), APP_VERSION_KEY);
 };
