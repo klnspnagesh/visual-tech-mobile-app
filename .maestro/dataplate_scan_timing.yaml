@@ -1,0 +1,40 @@
+appId: com.vtmapp
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: ".*(Work Orders|Passcode).*"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: ".*Passcode.*"
+    commands:
+      - tapOn:
+          point: "34%,62%"
+      - tapOn:
+          point: "34%,62%"
+      - tapOn:
+          point: "34%,62%"
+      - tapOn:
+          point: "34%,62%"
+      - waitForAnimationToEnd:
+          timeout: 8000
+- extendedWaitUntil:
+    visible: ".*Equipment.*"
+    timeout: 25000
+- tapOn: ".*Equipment.*"
+- tapOn:
+    point: "95%,7%"
+- tapOn: "Create New Equipment"
+- tapOn:
+    point: "85%,6%"
+- tapOn: "Camera"
+- extendedWaitUntil:
+    visible: "Next"
+    timeout: 25000
+- tapOn: "Next"
+- extendedWaitUntil:
+    visible: "OCR Results"
+    timeout: 20000
+- takeScreenshot: ocr_results
+- tapOn: "Cancel"

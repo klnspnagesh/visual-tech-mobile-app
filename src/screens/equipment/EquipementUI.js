@@ -1034,7 +1034,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     // A) OCR the raw (edge-cropped, NON-preprocessed) image.
     const rawText = await ocrPath(lastImage);
 
-    // B) OCR the Python-preprocessed (glare/illumination-corrected) image.
+    // B) OCR the preprocessed (glare/illumination-corrected) image.
     let ppText = null;
     let ppBase64 = null;
     let preprocessedPath = null;

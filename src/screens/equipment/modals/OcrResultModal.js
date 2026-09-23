@@ -11,13 +11,10 @@ import {
 import Colors from '../../../utils/Colors';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
 } from '../../../utils/Values';
-import { useFontSize } from '../../../components/FontSizeContext';
+import { theme } from '../../../theme';
 
 const FIELD_LABELS = {
   // Dataplate OCR parsed fields
@@ -49,8 +46,6 @@ const OcrResultModal = ({
   onConfirm,
   onCancel,
 }) => {
-  const { fontSize } = useFontSize();
-
   const isRawMode = rawOcrText !== null && rawOcrText !== undefined;
 
   const fields = !isRawMode
@@ -67,8 +62,8 @@ const OcrResultModal = ({
         <Pressable style={styles.backdropTapArea} onPress={onCancel} />
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <Text style={styles.title(fontSize)}>OCR Results</Text>
-            <Text style={styles.subtitle(fontSize)}>
+            <Text style={styles.title}>OCR Results</Text>
+            <Text style={styles.subtitle}>
               Review extracted data before applying
             </Text>
           </View>
@@ -77,25 +72,25 @@ const OcrResultModal = ({
             style={styles.scroll}
             keyboardShouldPersistTaps="handled">
             {!hasContent ? (
-              <Text style={styles.emptyText(fontSize)}>
+              <Text style={styles.emptyText}>
                 No data could be extracted from the image.
               </Text>
             ) : isRawMode ? (
               <View style={styles.row}>
-                <Text style={styles.label(fontSize)}>Extracted Text</Text>
-                <Text style={styles.value(fontSize)}>{rawOcrText}</Text>
+                <Text style={styles.label}>Extracted Text</Text>
+                <Text style={styles.value}>{rawOcrText}</Text>
               </View>
             ) : (
               fields.map(({ key, label, value }) => (
                 <View key={key} style={styles.row}>
-                  <Text style={styles.label(fontSize)}>{label}</Text>
-                  <Text style={styles.value(fontSize)}>{value}</Text>
+                  <Text style={styles.label}>{label}</Text>
+                  <Text style={styles.value}>{value}</Text>
                 </View>
               ))
             )}
             {!isRawMode && !!debugEdgeCropBase64 && (
               <View style={styles.row}>
-                <Text style={styles.label(fontSize)}>
+                <Text style={styles.label}>
                   OpenCV edge detection (debug) — {edgeDetectorCropped ? 'cropped a quad' : 'no confident quad found, used full scan'}
                 </Text>
                 <Image
@@ -107,7 +102,7 @@ const OcrResultModal = ({
             )}
             {!isRawMode && !!debugImageBase64 && (
               <View style={styles.row}>
-                <Text style={styles.label(fontSize)}>Image sent to OCR (debug)</Text>
+                <Text style={styles.label}>Image sent to OCR (debug)</Text>
                 <Image
                   source={{ uri: `data:image/jpeg;base64,${debugImageBase64}` }}
                   style={styles.debugImage}
@@ -117,20 +112,20 @@ const OcrResultModal = ({
             )}
             {!isRawMode && !!debugRawText?.trim() && (
               <View style={styles.row}>
-                <Text style={styles.label(fontSize)}>Raw OCR Text (debug)</Text>
-                <Text style={styles.value(fontSize)}>{debugRawText}</Text>
+                <Text style={styles.label}>Raw OCR Text (debug)</Text>
+                <Text style={styles.value}>{debugRawText}</Text>
               </View>
             )}
           </ScrollView>
 
           <View style={styles.buttons}>
             <Pressable style={styles.cancelBtn} onPress={onCancel}>
-              <Text style={styles.cancelText(fontSize)}>Cancel</Text>
+              <Text style={styles.cancelText}>Cancel</Text>
             </Pressable>
             <Pressable
               style={[styles.confirmBtn, !hasContent && styles.disabledBtn]}
               onPress={hasContent ? onConfirm : undefined}>
-              <Text style={styles.confirmText(fontSize)}>Apply</Text>
+              <Text style={styles.confirmText}>Apply</Text>
             </Pressable>
           </View>
         </View>
@@ -163,17 +158,17 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: 12,
   },
-  title: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.LARGE || 18, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  title: {
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
-  }),
-  subtitle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL || 13, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+  },
+  subtitle: {
+    fontSize: theme.fontSize.px13,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray4 || '#888',
     marginTop: 2,
-  }),
+  },
   scroll: {
     flexShrink: 1,
     marginBottom: 16,
@@ -189,24 +184,24 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#f0f0f0',
   },
-  label: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL || 12, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  label: {
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.gray4 || '#888',
     marginBottom: 2,
-  }),
-  value: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM || 14, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+  },
+  value: {
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
-  }),
-  emptyText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM || 14, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+  },
+  emptyText: {
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.gray4 || '#888',
     textAlign: alignProps.ITEMSCENTER,
     paddingVertical: 20,
-  }),
+  },
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -230,14 +225,14 @@ const styles = StyleSheet.create({
   disabledBtn: {
     opacity: 0.4,
   },
-  cancelText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM || 14, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  cancelText: {
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
-  }),
-  confirmText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM || 14, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  },
+  confirmText: {
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.white,
-  }),
+  },
 });
