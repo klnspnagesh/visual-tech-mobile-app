@@ -292,7 +292,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         activeWo?.reference_type ?? notesTagsTypes.work_order,
       );
       if (!navWoData?.id && !navWoData?.isTaskLunch) {
-        showToast('Work order details are not available offline.');
         return;
       }
       await addAssignmentWithDetails(navWoData);
