@@ -85,11 +85,11 @@ export const checkStepRules = ({
   autoCheck,
 }) => {
   let Equipments = [];
-
+  const realWfId = item.work_order_workflow_id == 0 ? item?.parent_work_order_workflow_id : item.work_order_workflow_id
   // ⚡ Lazy-load store ONLY if needed
   if (item.type === ContentTypes.CREATEEQUIPMENT) {
     const workflowsById = useWorkflowDataStore.getState().workflowsById;
-    Equipments = workflowsById[item.work_order_workflow_id]?.Equipments || [];
+    Equipments = workflowsById[realWfId]?.Equipments || [];
   }
 
 

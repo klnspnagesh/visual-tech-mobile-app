@@ -445,10 +445,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       const freshStep = useWorkflowDataStore.getState().stepsById[choiceStepItem.workorder_step_id];
       await completeStepLevel({
         ...(freshStep || choiceStepItem),
-        ...(matchedChoice && {
-          image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
-          note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
-        }),
+        // ...(matchedChoice && {
+        //   image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
+        //   note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
+        // }),
       });
     }
     } catch (error) {
