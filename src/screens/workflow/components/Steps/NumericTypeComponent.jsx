@@ -135,6 +135,16 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
   normalizeServerNote(item?.content_note)
 );
 
+  // Reads the in-progress edit for a step, falling back to what the server
+  // sent. Always a string: the raw buffer entry is undefined until the user
+  // types, and callers split()/replace() the result.
+  const getBufferedValue = (stepItem) =>
+    String(
+      inputBuffer.current[String(stepItem?.workorder_step_id ?? '')] ??
+        normalizeServerNote(stepItem?.content_note) ??
+        '',
+    );
+
   const getDisplayValue = (item) => {
     const id = String(item?.workorder_step_id ?? '');
     if (!id) return '';
@@ -589,7 +599,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
             phoneNumber: inputErrors?.phoneNumberInput,
           }));
           errors = false;
-          inputBuffer.current[String(newitem?.workorder_step_id ?? '')] = input;
+          inputBuffer.current[String(item?.workorder_step_id ?? '')] = input;
           input = '';
         } else {
           setGenericFieldError(prev => ({
@@ -612,7 +622,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
             email: inputErrors?.emailInput,
           }));
           errors = false;
-          inputBuffer.current[String(newitem?.workorder_step_id ?? '')] = input;
+          inputBuffer.current[String(item?.workorder_step_id ?? '')] = input;
           input = '';
         } else {
           setGenericFieldError(prev => ({
@@ -626,7 +636,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         item?.numeric_type === 'General Fields' &&
         item?.numeric_unit === 'Max/Min input'
       ) {
-        const parts = (inputBuffer.current[String(item?.workorder_step_id ?? '')]).split('-');
+        const parts = getBufferedValue(item).split('-');
         const min = parseFloat(parts[0]);
         const max = parseFloat(parts[1]);
   
@@ -1666,7 +1676,7 @@ const isGeneralTextInput =
                               textAlign="left"
                               submitBehavior="submit"
                               onSubmitEditing={() => {
-                                const parts = (inputBuffer.current[String(item?.workorder_step_id ?? '')]).split('-');
+                                const parts = getBufferedValue(item).split('-');
                                 if (parts[1]?.trim()?.length <= 0) {
                                   maxInputRef.current?.focus();
                                 } else {
@@ -1707,7 +1717,7 @@ const isGeneralTextInput =
                               textAlign="left"
                               submitBehavior="submit"
                               onSubmitEditing={() => {
-                                const parts = (inputBuffer.current[String(item?.workorder_step_id ?? '')]).split('-');
+                                const parts = getBufferedValue(item).split('-');
                                 if (parts[0]?.trim()?.length <= 0) {
                                   minInputRef.current?.focus();
                                 } else {

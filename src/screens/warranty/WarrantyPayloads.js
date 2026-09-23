@@ -106,27 +106,23 @@ const buildGlobalWarrantyClaimPayload = ({
     wo:"",
     // wo: interfacenumber || (sono ? String(sono) : ''),
     complaint: "",
-    labor:[],
-    parts:[],
-    // labor: laborLines.map(line => {
-    //   const hours = Number(line?.work_hours ?? 0);
-    //   const amount = Number(line?.charge_amount ?? 0);
-    //   return {
-    //     TechnicianName: line?.technician_name || line?.interface_number || '',
-    //     Hours: hours,
-    //     // GW wants a rate, the timesheet stores a line total — derive it
-    //     // when the row has hours to divide by, and only fall back to the
-    //     // raw amount when it does not (a zero-hour row's total IS its rate
-    //     // as far as GW's math is concerned).
-    //     ChargeRate: line?.charge_rate ?? (hours > 0 ? amount / hours : amount),
-    //   };
-    // }),
-    // parts: registryParts.map(part => ({
-    //   ItemNumber: part?.part_number || '',
-    //   ItemDescription: part?.description || '',
-    //   Quantity: Number(part?.line_item_count ?? 1),
-    //   UnitPrice: Number(part?.net_price ?? part?.unit_price ?? part?.price ?? 0),
-    // })),
+    // labor:[],
+    // parts:[],
+    labor: laborLines.map(line => {
+      const hours = Number(line?.work_hours ?? 0);
+      const amount = Number(line?.charge_amount ?? 0);
+      return {
+        TechnicianName: line?.technician_name || line?.interface_number || '',
+        Hours: hours,
+        ChargeRate: line?.charge_rate ?? (hours > 0 ? amount / hours : amount),
+      };
+    }),
+    parts: registryParts.map(part => ({
+      ItemNumber: part?.part_number || '',
+      ItemDescription: part?.description || '',
+      Quantity: Number(part?.line_item_count ?? 1),
+      UnitPrice: Number(part?.net_price ?? part?.unit_price ?? part?.price ?? 0),
+    })),
     submit: formValues.submitToPortal === 'Yes',
   };
 };

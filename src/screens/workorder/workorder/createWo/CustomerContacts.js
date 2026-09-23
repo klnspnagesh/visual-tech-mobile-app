@@ -22,7 +22,7 @@ import { getContactList } from '../../../../services/CreateWoService';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { getSponsorCountry} from '../../../../services/LocalStorage';
-import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import parsePhoneNumberFromString from 'libphonenumber-js';
 import { ContactDisplayFields, getCountryCodeFromName } from '../../../../utils/constants';
 import { updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';
 import { updateCustomerContactId, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
@@ -79,40 +79,34 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
 }, [searchQuery, customerAllContactsList]);
 
 const fetchFormattedPhone = async (contactList) => {
-try {
-  const sponsorCountry = await getSponsorCountry();
+  if (!Array.isArray(contactList)) return;
 
-  const updatedContacts = await Promise.all(
-    contactList.map(async (item) => {
-    try {
-      if (!item) {
-        console.warn('Skipping invalid contact item:', item);
-        return item; 
-      }
-      const parsedNumber = parsePhoneNumberFromString(
-        item?.telephone,
-        getCountryCodeFromName(sponsorCountry?.country) || 'US'
-      );
-      const formattedPhone =
-        parsedNumber && isValidPhoneNumber(parsedNumber.number)
-          ? parsedNumber.formatNational()
-          : item?.telephone;
+  try {
+    // Resolved once, not per contact.
+    const sponsorCountry = await getSponsorCountry();
+    const region = getCountryCodeFromName(sponsorCountry?.country);
 
-      return {
-        ...item,
-        formattedPhone,
-      };
-    } catch (error) {
-      console.error('Error formatting phone number for item:', item, error);
-      return item; 
-    }
-    })
-  );
+    setFilteredData(
+      contactList.map(item => {
+        const telephone = item?.telephone;
+        // A missing/blank number is normal, and parsePhoneNumberFromString
+        // throws a TypeError on anything that isn't a string.
+        if (typeof telephone !== 'string' || !telephone.trim()) return item;
 
-  setFilteredData(updatedContacts);
-} catch (error) {
-  console.error('Error fetching formatted phone numbers:', error);
-}
+        const parsedNumber = parsePhoneNumberFromString(telephone, region);
+        return {
+          ...item,
+          formattedPhone: parsedNumber?.isValid()
+            ? parsedNumber.formatNational()
+            : telephone,
+        };
+      }),
+    );
+  } catch (error) {
+    // Show the contacts unformatted rather than leaving the list stale.
+    console.error('Error formatting contact phone numbers:', error);
+    setFilteredData(contactList);
+  }
 };
 
   const getCustomerContactsList = React.useCallback(async () => {

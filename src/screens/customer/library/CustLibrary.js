@@ -8,6 +8,7 @@ import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
 import {theme} from '../../../theme';
 import {notesTagsTypes, PDF, PDFCOMVIEW} from '../../../utils/constants';
+import {dedupeAttachmentList} from '../../../utils/attachmentIdentity';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
@@ -206,7 +207,12 @@ const CustLibrary = ({ route, navigation }) => {
               return prevState.map(item => item?.uuid_uuid === newStatus?.uuid_uuid ? newStatus : item);
             }
           }
-          return [...prevState, newStatus];
+          // Deduped on the way in — same reason as EquipmentAttachmentStore: the
+          // local_id/uuid_uuid branches above cannot tie a DB-sourced row (this
+          // screen refetches and replaces the list on socket/table updates) to the
+          // same row arriving from the upload response, and the append then showed
+          // it twice. Normalizing the server id collapses the pair.
+          return dedupeAttachmentList([...prevState, newStatus]);
         });
       },
     );
