@@ -35,17 +35,14 @@ import {
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import EquipmentUiStyles from './EquipmentUiStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
+import {theme} from '../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   IconNames,
-  IconSizes,
   JustifyContentProps,
   LibraryCategories,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
+  scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
@@ -248,7 +245,7 @@ const EquipementUI = ({
   );
 
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = 22;
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
     if (data?.equipObj?.equipment_id !== undefined) {
@@ -534,8 +531,8 @@ getAttachmentByWoId,
         serial_number: equipSeqNo,
         install_date: installDate,
         warranty_date: warrantyDate,
-        active: selectedStatus?.statusId,
-        unit_reference: equipObject?.unit_reference || 0,
+        active: String(selectedStatus?.statusId ?? ''),
+        unit_reference: String(equipObject?.unit_reference ?? '0'),
         equipmentAdditionalField: addtionalFields,
         IsConnected: IsConnected,
       };
@@ -690,7 +687,6 @@ getAttachmentByWoId,
     }
   }, [params?.type]);
 
-
 const getEquipTypeandManufacture = React.useCallback(async () => {
   try {
     let equipTypesAndManufacturers;
@@ -782,7 +778,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   equipObject?.installed_date,
   equipObject?.active,
 ]);
-
 
   React.useEffect(() => {
     getEquipTypeandManufacture();
@@ -1153,7 +1148,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
    
   }, [openCamera,openGallery]);
 
-
   const normalizeAIDate = (dateStr) => {
   if (!dateStr) return '';
 
@@ -1519,8 +1513,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   //   SetWoImage(it);
   // };
 
-
-
   const showPdfFun = async dataObj => {
     if (dataObj?.file_type.includes('application/pdf')) {
       FileViewer.open(dataObj?.original_file_path).catch(() => { });
@@ -1545,15 +1537,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           specificStepItem:attachmentItem.reference_id
       });
 
-
       // setImageModalVisible(true);
       // setImageindex(fullIndex);
       // SetWoImage(attachment);
 
     }
   };
-
-
 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
@@ -1641,7 +1630,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     setHighlightedFields(higlitField);
   };
 
-
   const handleSerialNumberChange = text => {
 
    let formattedText = text.replace(/^\s+/, "");
@@ -1659,13 +1647,11 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     setSerial(formattedText);
   };
 
-
 const handleNoteChange = (text) => {
 
   let formattedText = text.replace(/^\s+/, "");
   
   formattedText = formattedText.replace(/\s{2,}$/, ' ');
-
 
   const higlitField = highlightedFields.filter(
     it => it !== equipementUI_keys.Note,
@@ -1675,9 +1661,6 @@ const handleNoteChange = (text) => {
   setHighlightedFields(higlitField);
   setEquipNote(formattedText);
 };
-
-
-
 
   const isEditingExistingEquipment = params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment';
 
@@ -1782,7 +1765,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
     }, 300);
   }
   };
-
 
   const handleEquipmentLocationChange = (text) => {
 
@@ -2260,8 +2242,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
   const dateIcon = () => {
     return (
       <CalendarIcon
-        width={20}
-        height={20}
+        width={theme.iconSize.sm}
+        height={theme.iconSize.sm}
       />
     )
   }
@@ -2296,7 +2278,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 style={[
                   Platform.OS === 'ios' && { zIndex: dropdownZIndex ? 0 : 999},
                 ]}>
-
 
                             {/* EQUIPMENT TYPE DROPDOWN */}
               <CustomSearchDropdown
@@ -2355,7 +2336,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 maxLength={getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, 100)}
                 
               />
-
 
               {/*............. MODEL NUMBER.......... */}
               <CustomSearchDropdown
@@ -2759,7 +2739,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                       <Icon
                         name={IconNames.CHEVRONUPOUTLINE}
-                        size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+                        size={theme.iconSize.px22}
                         color={Colors.black2}
                         style={Workorderstyles.imgLstIcon}
                       />
@@ -2924,20 +2904,20 @@ const styles = StyleSheet.create({
     // paddingHorizontal: 5,
   },
   addTextStyles: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
   }),
   addImageStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    height: increaseIconSize(IconSizes.MEDIUM, iconSize),
+    width: scaleIconBox(theme.iconSize.px22),
+    height: scaleIconBox(theme.iconSize.px22),
     resizeMode: 'contain',
   }),
   addGalleryStyle: iconSize => ({
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
+    width: scaleIconBox(theme.iconSize.px18),
+    height: scaleIconBox(theme.iconSize.px18),
     resizeMode: 'contain',
     marginLeft: 2,
   }),
@@ -2949,8 +2929,8 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
       excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE44, iconSize),
-    width: increaseIconSize(IconSizes.SIZE44, iconSize),
+    height: scaleIconBox(theme.iconSize.px44),
+    width: scaleIconBox(theme.iconSize.px44),
     borderRadius: 2,
   }),
   // White/near-white images are invisible against the white background

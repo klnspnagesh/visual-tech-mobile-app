@@ -1,5 +1,7 @@
 import { StyleSheet } from "react-native";
-import { moderateScale, scale } from "../../../../utils/Responsive";
+import { scale } from "../../../../utils/Responsive";
+import Colors from "../../../../utils/Colors";
+import {theme} from '../../../../theme';
 
 const styles = StyleSheet.create({
   cardContainer: {
@@ -17,14 +19,14 @@ const styles = StyleSheet.create({
     marginTop: 10
   },
   addressText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: "#555"
   },
   scheduleRow: {
     marginTop: 10
   },
   scheduleText: {
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: "#555"
   },
   actionsRow: {
@@ -36,9 +38,53 @@ const styles = StyleSheet.create({
       paddingHorizontal: scale(4),
       justifyContent: 'center',
       alignItems: 'center',
-      
+
       // paddingVertical:scale(1)
     },
+
+  /**
+   * The Workflows / Equipment / Media row under a work order card.
+   *
+   * Each item takes an equal third of the row rather than being spaced by its
+   * own content, so the three stay aligned whatever the labels and counts are,
+   * and on any screen width.
+   */
+  statsRow: {
+    marginTop: scale(4),
+  },
+  statsGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  statItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(2),
+    paddingVertical: scale(2),
+    paddingHorizontal: scale(2),
+  },
+  statText: {
+    textDecorationLine: 'underline',
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
+    color: Colors.LibText,
+    // Lets a long label ellipsize inside its third instead of pushing the
+    // other two items out of alignment.
+    flexShrink: 1,
+  },
+    startCount: {
+    textDecorationLine: 'underline',
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
+    color: Colors.LibText,
+  },
+  statTextContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
 
 export default styles;  

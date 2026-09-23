@@ -6,13 +6,10 @@ import {
   View,
 } from 'react-native';
 import React, { useState } from 'react';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
   JustifyContentProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../utils/Values';
 import {Status} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
@@ -34,8 +31,8 @@ const AddEquipHeader = ({
   pageName,
   creation_type,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const {fontSize} = useFontSize();
+  const iconSizeValue = 24;
    const isConnected = useIsConnected();
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
    const handleSyncPress = () => {
@@ -56,7 +53,7 @@ const closeSyncErrorModal = () => {
             onPress={!bulkSave ? uiBackHandler : undefined}
             activeOpacity={bulkSave ? 1 : 0.7}
             style={bulkSave ? {opacity: 0.5} : null}>
-            <ArrowIcon width={28} height={28} />
+            <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
           </Pressable>
           {!isConnected && <CommonSyncIcon
             SyncErrorMsgModal={handleSyncPress}
@@ -158,14 +155,14 @@ const styles = StyleSheet.create({
   },
   titleColor: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
     letterSpacing: 0.18,
   }),
   subtitleColor: fontSize => ({
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.14,
     paddingHorizontal: 5,
   }),

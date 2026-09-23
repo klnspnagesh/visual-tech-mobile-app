@@ -12,7 +12,7 @@ import {
 
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
-import { increaseIconSize, ModalPositions } from '../../../utils/Values';
+import { ModalPositions } from '../../../utils/Values';
 import { WorkFlowModalStyles } from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -34,8 +34,8 @@ const ContactDeleteModal = ({
      setdeleteCartLoader
 }) => {
     const orientation = HandleModeChange();
-    const { fontSize,iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+    const { fontSize } = useFontSize();
+  const iconSizeValue = 22;
 
   const handleDeleteCartItem = () => {
   handleDeleteItem(); // parent controls loader

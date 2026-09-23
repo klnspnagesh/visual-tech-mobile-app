@@ -13,21 +13,16 @@ import {
 import CustomText from '../../../components/atoms/CustomText';
 import Colors, { getContrastTextColor } from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
+import {theme} from '../../../theme';
 import {
   alignProps,
-  FontsFamily,
-  FontsValues,
-  FontWeight,
-  increaseFontSize,
   JustifyContentProps,
-  LettersSpacing,
 } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
 import 'react-native-get-random-values';
 import { shallow, useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
-
 
 const LunchWoCard = ({ navigation, assignmentId }) => {
   const { fontSize } = useFontSize();
@@ -61,7 +56,6 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
     }
     return dateStr;
   };
-
 
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -121,19 +115,15 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
               <CustomText
                 txtStyle={{
                   color: textColor,
-                  fontSize: increaseFontSize(
-                    FontsValues.VERYSMALL,
-                    fontSize,
-                  ),
+                  fontSize: theme.fontSize.xxs,
                   numberOfLines: 1,
-                  fontFamily: FontsFamily.SOFIAPROREGULAR,
-                  letterSpacing: LettersSpacing.EMTIGHT,
-                  fontWeight: FontWeight.BOLD,
+                  fontFamily: theme.fontFamily.regular,
+                  letterSpacing: theme.letterSpacing.widest,
+                  fontWeight: theme.fontWeight.bold,
                 }}
                 text={Strings.LUNCH}
               />
             </View>
-
 
           </View>
           <View style={Workorderstyles.statusMainView}>

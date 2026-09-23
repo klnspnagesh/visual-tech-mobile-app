@@ -15,6 +15,23 @@ buildscript {
         DocumentScanner_compileSdkVersion = compileSdkVersion
         DocumentScanner_targetSdkVersion = targetSdkVersion
         DocumentScanner_minSdkVersion = minSdkVersion
+
+        // Fix for libraries that try to resolve react-native location using node
+        REACT_NATIVE_NODE_MODULES_DIR = "${rootProject.projectDir}/../node_modules/react-native"
+
+        def getNodePath = {
+            def nodePath = "node"
+            if (org.apache.tools.ant.taskdefs.condition.Os.isFamily(org.apache.tools.ant.taskdefs.condition.Os.FAMILY_MAC)) {
+                ["/usr/local/bin/node", "/opt/homebrew/bin/node"].each {
+                    if (new File(it).exists()) {
+                        nodePath = it
+                        return
+                    }
+                }
+            }
+            return nodePath
+        }
+        nodePath = getNodePath()
     }
     repositories {
         google()
@@ -34,6 +51,12 @@ buildscript {
 }
 
 allprojects {
+    ext {
+        // Ensure all subprojects can see the React Native directory and node path
+        REACT_NATIVE_NODE_MODULES_DIR = "${rootProject.projectDir}/../node_modules/react-native"
+        nodePath = rootProject.ext.has("nodePath") ? rootProject.ext.get("nodePath") : "node"
+    }
+
     repositories {
         google()
         mavenCentral()

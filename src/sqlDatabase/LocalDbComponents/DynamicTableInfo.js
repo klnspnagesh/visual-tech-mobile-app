@@ -9,12 +9,10 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import ShareIcon from '../../assets/Images/share.svg';
+import {theme} from '../../theme';
 import {
   alignProps,
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
   JustifyContentProps,
   SearchDimensions,
 } from '../../utils/Values';
@@ -27,7 +25,6 @@ import Search from '../../screens/workorder/search/Search';
 import RNFS from 'react-native-fs';
 import RNShare from 'react-native-share';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
-
 
 const DynamicTableInfo = ({ route }) => {
   const navigation = useNavigation();
@@ -43,7 +40,6 @@ const DynamicTableInfo = ({ route }) => {
       prev.includes(index) ? prev.filter(i => i !== index) : [...prev, index],
     );
   };
-
 
   const renderItemText = (item) => {
     const title = totalObj?.title;
@@ -91,7 +87,6 @@ const DynamicTableInfo = ({ route }) => {
     );
   };
 
-
   React.useEffect(() => {
     if (!searchQuery) {
       setExpandedItems([]);
@@ -109,7 +104,6 @@ const DynamicTableInfo = ({ route }) => {
 
     setExpandedItems(matchedIndexes);
   }, [searchQuery, filteredData]);
-
 
 const sortObjectKeys = (obj) => {
   if (Array.isArray(obj)) return obj.map(sortObjectKeys);
@@ -162,7 +156,6 @@ const handleShare = async (item) => {
   }
 };
 
-
   const filteredData = Array.isArray(totalObj?.content)
     ? totalObj?.content?.filter(item => {
       if (!searchQuery) return true; // show all if search is empty
@@ -186,7 +179,6 @@ const handleShare = async (item) => {
       .replace(/^./, char => char.toUpperCase()); // capitalize first letter
   };
 
-
   return (
     <View style={styles.mainView}>
       <View style={styles.subMainView}>
@@ -197,7 +189,7 @@ const handleShare = async (item) => {
           onPress={() => navigation.goBack()}
           style={styles.backButton}
           hitSlop={styles.hitSlopStyle}>
-          <Icon name={Strings.ARROWBACK} size={24} color={Colors.shadow} />
+          <Icon name={Strings.ARROWBACK} size={theme.iconSize.base} color={Colors.shadow} />
         </Pressable>
 
         <View style={styles.titleStyle}>
@@ -226,7 +218,6 @@ const handleShare = async (item) => {
         />
         </View>
 
-
       <FlatList
         data={filteredData}
         keyExtractor={(item, index) => index.toString()}
@@ -252,7 +243,7 @@ const handleShare = async (item) => {
                   accessible={true}
                   accessibilityLabel={local_db_test_ids.dynamic_table_item_share(index)}
                   onPress={() => handleShare(item)} style={{ marginLeft: 10 }}>
-                  <ShareIcon width={22} height={22} />
+                  <ShareIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
                 </Pressable>
               </View>
               {expandedItems.includes(index) && (
@@ -309,7 +300,7 @@ const styles = StyleSheet.create({
   },
   noDataText: {
     textAlign: 'center',
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     color: 'gray',
   },
   row: {
@@ -332,7 +323,7 @@ const styles = StyleSheet.create({
     borderColor: '#CCCCCC',
   },
   noDataText: {
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     color: 'gray',
   },
   row: {
@@ -348,7 +339,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   itemName: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color: Colors.black,
     width: '90%',
@@ -356,12 +347,12 @@ const styles = StyleSheet.create({
   itemDetails: fontSize => ({
     letterSpacing: 0.5,
     width: '100%',
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.md,
   }),
   headerTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.px19,
     color: Colors.blue7,
     paddingLeft: 10,
     marginTop: 1,
@@ -378,7 +369,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color: Colors.black,
   }),
@@ -388,14 +379,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   subinputStyle: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 15,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
     height: 42,
     marginTop: 2,
   },
   mainStyle: {
-    fontSize: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
   hitSlopStyle:{ top: 10, bottom: 10, left: 10, right: 10 },

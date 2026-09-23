@@ -1,20 +1,16 @@
 import {StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
 import {
-  FontsValues,
-  FontsFamily,
-  LettersSpacing,
   CustModal,
   paddingValues,
   FlexProps,
   JustifyContentProps,
   alignProps,
   ToggleSwitchPositions,
-  increaseFontSize,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import { moderateScale } from '../../../utils/Responsive';
-
 
 export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
   mainView: {
@@ -51,33 +47,33 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   custdescTxtStyle: fontSize => ({
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.regular,
     textAlign: alignProps.ITEMSCENTER,
   }),
   custdescTxtStyle2: fontSize => ({
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.regular,
     textAlign: alignProps.ITEMSCENTER,
   }),
   custdescTxtStyle3: {
-    letterSpacing: LettersSpacing.NORMAL,
+    letterSpacing: theme.letterSpacing.tight,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     textAlign: alignProps.ITEMSCENTER,
   },
   ImageGallerytxt: fontSize => ({
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     paddingHorizontal: 4,
     letterSpacing: 0.5,
   }),
@@ -115,12 +111,12 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   calltxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   chatViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -132,12 +128,12 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   chatTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   locationViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -150,12 +146,12 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   locationTxtStyle: {
-    fontSize: FontsValues.SEMISMALL,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     marginLeft: 5,
     lineHeight: 18,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: theme.letterSpacing.tight,
   },
   iconTop: {marginTop: 15,flexDirection:'row',justifyContent:'space-evenly'},
   button1: {
@@ -178,9 +174,9 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     marginBottom: 4,
     marginRight: 5,
     marginLeft: 10,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: FontsValues.SMALLSEMI,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: theme.letterSpacing.wide,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
   },
@@ -205,9 +201,9 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
   buttonDiscardText: fontSize => ({
     marginBottom: 2,
     marginRight: 5,
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    letterSpacing: theme.letterSpacing.wide,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
   }),
@@ -221,8 +217,8 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
         flexDirection: 'row',
       },
     btnText: {
-      fontSize: 14,
+      fontSize: theme.fontSize.sm,
       fontFamily:
-        FontsFamily.SOFIAPROMEDIUM,
+        theme.fontFamily.medium,
     },
 });

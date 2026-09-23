@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import Colors from '../utils/Colors';
-import { FontsFamily, FontsValues } from '../utils/Values';
+import {theme} from '../theme';
 import { scale, responsiveFont } from '../utils/Responsive';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../assets/Images/CloseRound.svg';
@@ -23,8 +23,6 @@ import { getWarehouseListByTech } from '../services/PartsService';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
-
-
 
 const PartsFilterModal = ({ visible, onClose, onApply }) => {
   const [partNumber, setPartNumber] = useState('');
@@ -112,7 +110,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               accessibilityLabel={parts_test_ids.parts_filter_modal_close}
               onPress={onClose}
               hitSlop={8}>
-              <CloseIcon width={24} height={24} />
+              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
             </Pressable>
           </View>
 
@@ -235,7 +233,7 @@ const styles = StyleSheet.create({
     // marginBottom: scale(12),
   },
   title: {
-      fontSize: FontsValues.MEDIUM,
+      fontSize: theme.fontSize.lg,
     fontWeight: '600',
   },
   sectionHeaderRow: {
@@ -245,10 +243,10 @@ const styles = StyleSheet.create({
     // marginBottom: scale(4),
   },
   label: {
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.5,
     color: Colors.black,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: theme.fontSize.base,
     marginVertical: 4,
   },
   resetText: {

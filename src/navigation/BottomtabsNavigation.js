@@ -31,18 +31,14 @@ import {
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
+import {theme} from '../theme';
 import {
-  increaseIconSize,
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  LettersSpacing,
 } from '../utils/Values';
 import {getCurrentTimeWithOffset, getUserFromStorageAsync} from '../services/LocalStorage';
 import {SubNavigation} from './SubNavigation';
 import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
-import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
 import {
   useRolePermission,
@@ -75,6 +71,7 @@ import { LogoutNavigation } from './SubNavigation';
 import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import LogOutIcon from '../assets/Images/logout-white.svg';
+import { useGlobalSessionStore } from '../store/globalStore';
 
 const Tab = createBottomTabNavigator();
 
@@ -123,10 +120,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     canViewWorkOrdersList ||
     (isCommunicationTabEnable && canViewCommunication) ||
     canViewFileRoom;
-
+  const logout = useGlobalSessionStore((state)=> state.logout)
   const {saveFlagForSocketRender} = useWebSocket();
-  const {iconSize} = useFontSize()
-  const dynamicSize = increaseIconSize(25, iconSize);
+  const dynamicSize = 25;
   const iconSizeValue = {width: dynamicSize, height: dynamicSize}
   const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
     let socketData = false;
@@ -202,8 +198,6 @@ useEffect(() => {
     } catch (_) {}
   }, 10000);
 
-
-
   
   return () => clearTimeout(clockInTimerRef.current);
 }, [pendingClockIn]);
@@ -237,7 +231,6 @@ useEffect(() => {
   disconnectSocketRef.current = disconnectSocket;
   saveFlagRef.current = saveFlagForSocketRender;
 }, [initializeSocket, disconnectSocket, saveFlagForSocketRender]);
-
 
 // ── AppState listener ─────────────────────────────────────────────
 useEffect(() => {
@@ -323,20 +316,10 @@ if (!beforeLockTime) {
     setupSocket();
   }, []);
 
-  const handleReturnToLogin = async () => {
-    try {
-      await clearAllTableData();
-      await clearAsyncStorageExceptMode();
+  const handleReturnToLogin = () => {
+    
       handleResetAppContext();
-      try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
-      try {
-        if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
-        else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
-      } catch {}
-      LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
-    } catch (error) {
-      console.error('Error during logout:', error);
-    }
+      logout()
   };
 
   return (
@@ -435,8 +418,8 @@ const styles = StyleSheet.create({
   noAccessText: {
     textAlign: 'center',
     color: Colors.grey12,
-    fontSize: FontsValues.SMALL,
-    fontFamily:FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily:theme.fontFamily.regular,
     marginBottom: 20,
   },
   returnLoginButton: {
@@ -455,9 +438,9 @@ const styles = StyleSheet.create({
   },
   returnLoginButtonText: {
     color: Colors.white,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontWeight: '600',
-    letterSpacing: LettersSpacing.EMWIDER,
+    letterSpacing: theme.letterSpacing.wider,
     textAlign: 'center',
   },
   clockInToast: {
@@ -485,7 +468,7 @@ const styles = StyleSheet.create({
   clockInToastText: {
     flex: 1,
     color: Colors.white,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     fontWeight: '500',
   },
   clockInToastUndo: {
@@ -493,7 +476,7 @@ const styles = StyleSheet.create({
   },
   clockInToastUndoText: {
     color: Colors.white,
-    fontSize: 13,
+    fontSize: theme.fontSize.px13,
     fontWeight: '700',
     textDecorationLine: 'underline',
   },
@@ -502,7 +485,7 @@ const styles = StyleSheet.create({
   },
   clockInToastCloseText: {
     color: Colors.white,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '600',
   },
 });

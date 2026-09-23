@@ -208,7 +208,7 @@ export const CustomerContactAsyn = async data => {
       Accept: 'application/json',
       Authorization: `Bearer ${getToken()}`,
     };
-    const url = Environment.ninePackUrl + '/customer/contact/add';
+    const url = Environment.middleWareUrl + '/CommonIntegrations/Contact';
     const response = await fetch(url, {
       method: 'POST',
       headers: headers,
@@ -639,7 +639,7 @@ try {
 
     const resJson = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
-        Environment.ninePackUrl + '/customer/add/uuid',
+        Environment.middleWareUrl + '/CommonIntegrations/Customer',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,

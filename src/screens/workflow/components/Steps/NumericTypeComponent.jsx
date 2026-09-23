@@ -11,7 +11,7 @@ import { mobileNumberValidation, emailValidation } from '../../../../utils/Mobil
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import { generateUuidGlobal } from '../../../../services/Uuid';
 import { ContentTypes, inputErrors, mappingsMeasurement, notesTagsTypes, numericUnitShortcuts, Varaitions } from '../../../../utils/constants';
-import { FontsFamily } from '../../../../utils/Values';
+import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
@@ -34,7 +34,6 @@ import CheckRing from '../../../../assets/Images/CheckRing.svg';
 import { useWorkflowContext } from '../../WorkflowContext';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
-
 
 const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
 }) => {
@@ -145,11 +144,8 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
 
     const isFocused = focusedIdsRef.current.has(id);
 
-
     return buf ?? serverNote ?? '';
   };
-
-
 
   const completeStepLevel = useCallback(async specificStep => {
     try {
@@ -225,7 +221,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
           step_complete: stepComplete,
         });
 
-
         const stepWorkflowId = MathTruncHandler(stepUpdate.work_order_workflow_id);
         const resolvedStepWorkflowId = stepWorkflowId == 0
           ? MathTruncHandler(stepUpdate.parent_work_order_workflow_id)
@@ -248,7 +243,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
       return stepUpdate;
     } catch (error) { }
   };
-
 
   const validateMaxMinStepValue = (value) => {
     const parts = value?.split('-');
@@ -933,7 +927,6 @@ const onKeyboardClose = () => {
     )
   );
 
-
 const isGeneralTextInput =
   item?.numeric_type === 'General Fields' &&
   item?.numeric_unit === 'Text Input';
@@ -958,7 +951,6 @@ const isGeneralTextInput =
     });
   }, [item, route, sono, openAttachNoteModal]);
   // ─────────────────────────────────────────────────────────────────────────
-
 
   const formatDateUnit = (numeric_unit) => {
     if (numeric_unit === 'Month/Day/Year') {
@@ -1790,7 +1782,6 @@ const isGeneralTextInput =
   numberOfLines={isGeneralTextOrEmail ? 4 : 1}
 /> */}
 
-
 {/* <TextInput
   testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
   style={[
@@ -2191,17 +2182,17 @@ const styles = StyleSheet.create({
   genericFeildContainer: { flexDirection: 'row', marginTop: 3, marginBottom: 4 },
   selectStartDataTxt: {
     marginHorizontal: 10,
-    fontSize: 15,
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: theme.fontSize.md,
+    fontFamily: theme.fontFamily.regular,
     color: Colors.black,
   },
   selectStartDataTxtColor: { color: "#CCC" },
   dateTimeContainerView: { flexDirection: 'row', alignItems: 'center', marginTop: 5, marginBottom: 4 },
   weekDayTxt: (content_note) => ({
     marginHorizontal: 10,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     color: content_note ? 'black' : '#CCCCCC',
-    fontFamily: FontsFamily.SOFIAPRO,
+    fontFamily: theme.fontFamily.regular,
   }),
   letterSpacing0_5: { letterSpacing: 0.5 },
   monthYearContainer: { flexDirection: 'row', alignItems: 'center', marginTop: 3, marginBottom: 4 },
@@ -2215,8 +2206,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.bgColor,
   },
-  selectStartTime: { fontSize: 15, letterSpacing: 0.5, fontFamily: FontsFamily.SOFIAPRO, color: Colors.black },
-  selectStartTimeMedium: { fontSize: 15, letterSpacing: 0.5, fontFamily: FontsFamily.SOFIAPROMEDIUM },
+  selectStartTime: { fontSize: theme.fontSize.md, letterSpacing: 0.5, fontFamily: theme.fontFamily.regular, color: Colors.black },
+  selectStartTimeMedium: { fontSize: theme.fontSize.md, letterSpacing: 0.5, fontFamily: theme.fontFamily.medium },
   selectedStartTimeOne: {
     marginLeft: 10,
     height: 28,
@@ -2266,7 +2257,7 @@ const styles = StyleSheet.create({
   mb4: { marginBottom: 4 },
   dateRangeContainer: { flexDirection: 'row', alignItems: 'center', marginTop: 3, marginBottom: 4 },
   dateRangeFieldsColumn: { alignItems: 'flex-start', marginTop: 3, marginBottom: 4 },
-  dateRangeToLabel: { marginVertical: 6, fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM},
+  dateRangeToLabel: { marginVertical: 6, fontSize: theme.fontSize.md, fontFamily: theme.fontFamily.medium},
   dateRangeToLabelView: {width: 260, alignItems: 'center'},
   dateTimeSingleBox: {
     height: 36,
@@ -2291,14 +2282,14 @@ const styles = StyleSheet.create({
   }),
   timeFrameInnerView: { flexDirection: 'row', alignItems: 'center' },
   timeFrameToLabel: { marginVertical: 6 },
-  timerFrameText: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: Colors.black },
-  timeFrameTextwithColor: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' },
-  betweenTextStyle: { fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM, textAlign: 'center' },
+  timerFrameText: { fontSize: theme.fontSize.md, fontFamily: theme.fontFamily.regular, color: Colors.black },
+  timeFrameTextwithColor: { fontSize: theme.fontSize.md, fontFamily: theme.fontFamily.regular, color: '#CCC' },
+  betweenTextStyle: { fontSize: theme.fontSize.md, fontFamily: theme.fontFamily.medium, textAlign: 'center' },
   rowGap: { flexDirection: 'row', gap: 12 },
   ml4: { marginLeft: 4 },
   width58p: { width: "57%" },
   numericUnitContainer: { flexWrap: 'wrap', flexDirection: 'row' },
-  numericUnitText: { borderWidth: 1, padding: 5, borderRadius: 8, marginLeft: 1, borderColor: Colors.bgColor, fontSize: 12 },
+  numericUnitText: { borderWidth: 1, padding: 5, borderRadius: 8, marginLeft: 1, borderColor: Colors.bgColor, fontSize: theme.fontSize.xs },
   dynamicMarginLeft: (numeric_type) => ({
     marginLeft: numeric_type === 'Text Field' ? 5 : 0,
     left: Platform.OS == 'ios' ? 1 : 0,

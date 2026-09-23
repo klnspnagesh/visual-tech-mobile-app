@@ -1,18 +1,16 @@
 import {StyleSheet} from 'react-native';
+import {theme} from '../../theme';
 import {
-  FontsValues,
-  FontsFamily,
   FlexProps,
   JustifyContentProps,
-  increaseFontSize,
 } from '../../utils/Values';
 import { attachmentScreenBase } from '../../components/molecules/AttachmentUtils';
 
 const MediacenterStyles = StyleSheet.create({
   ...attachmentScreenBase,
   typeText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: '#000',
     paddingLeft: 5,
   }),

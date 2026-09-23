@@ -4,9 +4,9 @@ import DynamicScreenHeader from '../../components/DynamicScreenHeader'
 import Search from '../workorder/search/Search'
 import Strings from '../../utils/Strings'
 import Colors from '../../utils/Colors'
-import { FontsFamily, SearchDimensions } from '../../utils/Values'
+import {theme} from '../../theme';
+import { SearchDimensions } from '../../utils/Values'
 import LaborsCatalogCard from './LaborsCatalogCard'
-
 
 const LaborScreen = ({ navigation }) => {
   return (
@@ -24,8 +24,8 @@ const LaborScreen = ({ navigation }) => {
           height={SearchDimensions.HEIGHT}
           backgroundColor={Colors.white}
           inputStyle={{
-            fontFamily: FontsFamily.SOFIAPROMEDIUM,
-            fontSize: 15,
+            fontFamily: theme.fontFamily.medium,
+            fontSize: theme.fontSize.md,
             height: 42,
             marginTop: 2,
           }}

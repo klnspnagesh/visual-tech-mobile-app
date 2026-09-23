@@ -30,7 +30,8 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { scale } from '../../utils/Responsive';
-import { alignProps, FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
+import { alignProps } from '../../utils/Values';
 import { VERSION } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { reset_password_test_ids } from '../../utils/AutomationTestId';
@@ -62,8 +63,6 @@ const logout = useGlobalSessionStore((state)=>state.logout)
   const [isSyncing, setIsSyncing] = React.useState(false);
   const [currentMode, setCurrentMode] = React.useState('');
 
-
-
     useEffect(() => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
@@ -90,8 +89,6 @@ const logout = useGlobalSessionStore((state)=>state.logout)
     setConfirmPassword(text);
     newUserPassRef.current.confirmPassword = text;
   };
-
-
 
   const handleSendPress = async () => {
     const {newName} = userVerifyRef.current;
@@ -138,8 +135,6 @@ const logout = useGlobalSessionStore((state)=>state.logout)
       setLoading(false);
     }
   };
-
-
 
   const handlePwdEyeIcon = () => {
     setPwdEye(!pwdEye);
@@ -211,7 +206,6 @@ const isWeakPassword = (password) => {
     if (newPass !== confirmPass) {
       return Strings.PASSWORDS_MISMATCH; 
     }
-
 
   const passwordStrengthRegex =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])(?!.*\s).{8,}$/;
@@ -287,7 +281,6 @@ logout()
     setShowMessage('');
   };
 
-
   const renderCancel = () => {
     return (
       <Pressable
@@ -325,7 +318,7 @@ logout()
                   }
                   setisValid(false);
                 }}
-                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
+                imageurl={<PasswordIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                 pwdSize={24}
@@ -405,7 +398,7 @@ logout()
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={newPassword}
                 onChangeText={handlePasswordChange}
-                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
+                imageurl={<PasswordIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                 pwdSize={24}
@@ -423,7 +416,7 @@ logout()
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={confirmPassword}
                 onChangeText={handleConfirmPasswordChange}
-                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
+                imageurl={<PasswordIcon width={theme.iconSize.base} height={theme.iconSize.base} color={Colors.gray3} />}
                 secureText={pwdEyeConfirm}
                 pwdIcon={
                   pwdEyeConfirm === false ? Strings.EYE : Strings.EYE_OFF
@@ -540,7 +533,7 @@ logout()
                       <Text
                         style={{
                           textAlign: alignProps.ITEMSCENTER,
-                          fontFamily: FontsFamily.SOFIAPROREGULAR,
+                          fontFamily: theme.fontFamily.regular,
                           color: Colors.grey12,
                         }}>
                         V{VERSION}{currentMode !== 'production' && ` - ${currentMode}`}
@@ -552,7 +545,7 @@ logout()
                                 style={{
                                   textAlign: alignProps.ITEMSCENTER,
                                   alignItems: alignProps.ITEMSCENTER,
-                                  fontFamily: FontsFamily.SOFIAPROREGULAR,
+                                  fontFamily: theme.fontFamily.regular,
                                   color: Colors.grey12,
                                 }}>
                                 {Strings.COPYRIGHT}

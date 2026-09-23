@@ -10,14 +10,12 @@ import Registry from '../screens/Registry/Registry';
 
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
-import { increaseIconSize } from '../utils/Values';
 import { BACKEND_TO_UI, completedStatus, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
 
 import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
-import { useFontSize } from '../components/FontSizeContext';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
@@ -63,7 +61,6 @@ const LibraryComponent = ({ params, navigation }) => (
 const TopTabsNavigation = ({ route, navigation }) => {
 const { workorderPreferences } = route.params;
 const customerNameField = workorderPreferences?.find(item => item.master_field === ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || {};
-  const { iconSize } = useFontSize();
   const { subscribedPackages } = UseAppContext();
   const layout = useWindowDimensions();
 
@@ -75,7 +72,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const canViewMediaCenterTab = getRolePermission('workOrders.details.tabs.mediaCenter.view');
   const canViewRegistryTab = getRolePermission('workOrders.details.tabs.registry');
 
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
 
   const tabIconDimensions = {
     width: iconSizeValue,
@@ -345,7 +342,7 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isReadOnly} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isWoCompleted} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
           break;
         case 'workflow':
           content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
@@ -395,7 +392,7 @@ const renderScene = useCallback(
         navigation={navigation}
         customerNameField={customerNameField}
         onGoToWorkflow={goToWorkflowTab}
-        // isReadOnly={isReadOnly}
+        isReadOnly={isReadOnly}
         // onReadOnlyPress={handleReadOnlyPress}
       />
 
@@ -432,7 +429,7 @@ const renderScene = useCallback(
 
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
-              <View style={styles.statusBox}>
+              <View style={styles.statusBox} pointerEvents={isWoCompleted ? 'none' : 'auto'}>
                 {/* {isReadOnly ? (
                   <Pressable onPress={handleReadOnlyPress} style={{ width: '100%' }}>
                     <View pointerEvents="none">

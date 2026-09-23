@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Colors, {SERIES_COLORS} from '../../utils/Colors';
-import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
+import {theme} from '../../theme';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import ChartTooltip from '../../components/ChartTooltip';
 import { charts_test_ids } from '../../utils/AutomationTestId';
@@ -95,7 +95,7 @@ const YAxis = React.memo(({yLabels, rightEdgeX, plotH}) => (
             textAnchor="end"
             fontSize={9}
             fill={Colors.gray10}
-            fontFamily={FontsFamily.SOFIAPROREGULAR}>
+            fontFamily={theme.fontFamily.regular}>
             {Math.round(val)}
           </SvgText>
         </G>
@@ -245,7 +245,7 @@ export const LineChart = React.memo(
               textAnchor="end"
               fontSize={9}
               fill={Colors.gray10}
-              fontFamily={FontsFamily.SOFIAPROREGULAR}
+              fontFamily={theme.fontFamily.regular}
               transform={`rotate(-45, ${lx}, ${ly})`}>
               {s.label}
             </SvgText>
@@ -410,7 +410,7 @@ export const BarChart = React.memo(
               />
               <SvgText
                 x={PAD_LEFT - 4} y={y + 4} textAnchor="end" fontSize={9}
-                fill={Colors.gray10} fontFamily={FontsFamily.SOFIAPROREGULAR}>
+                fill={Colors.gray10} fontFamily={theme.fontFamily.regular}>
                 {Math.round(val)}
               </SvgText>
             </G>
@@ -427,7 +427,7 @@ export const BarChart = React.memo(
               textAnchor="end"
               fontSize={9}
               fill={Colors.gray10}
-              fontFamily={FontsFamily.SOFIAPROREGULAR}
+              fontFamily={theme.fontFamily.regular}
               transform={`rotate(-45, ${lx}, ${ly})`}>
               {s.label}
             </SvgText>
@@ -596,7 +596,7 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
               textAnchor="middle"
               fontSize={9}
               fill="white"
-              fontFamily={FontsFamily.SOFIAPROBOLD}>
+              fontFamily={theme.fontFamily.bold}>
               {slices[0].pct}%
             </SvgText>
           ) : (
@@ -609,7 +609,7 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
                   textAnchor="middle"
                   fontSize={9}
                   fill="white"
-                  fontFamily={FontsFamily.SOFIAPROBOLD}>
+                  fontFamily={theme.fontFamily.bold}>
                   {s.pct}%
                 </SvgText>
               ) : null,
@@ -645,8 +645,8 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   noDataText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.gray10,
   }),
   pieContainer: {
@@ -677,8 +677,8 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   legendText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xs,
     color: Colors.black2,
   }),
 });

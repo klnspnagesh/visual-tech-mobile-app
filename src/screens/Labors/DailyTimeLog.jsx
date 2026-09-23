@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import Colors from '../../utils/Colors';
-import { FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
 import { scale } from '../../utils/Responsive';
 import LaborTypeTime from './LaborTypeTime';
 import LaborTypeWO from './LaborTypeWO';
@@ -22,14 +22,14 @@ const CardHeader = memo(({ isExpanded, label, onToggle, onNavigate }) => (
     accessibilityLabel={labor_test_ids.labor_daily_card_toggle(label)}
     style={timeLogCardStyles.timeLogCardHeader}
     onPress={onToggle}>
-    <Icon name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={16} color={Colors.gray1} />
+    <Icon name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={theme.iconSize.xs} color={Colors.gray1} />
     <Text style={[timeLogCardStyles.timeLogCardTitle, { flex: 1, marginLeft: 6 }]}>{label}</Text>
     <Pressable
       testID={labor_test_ids.labor_daily_card_navigate(label)}
       accessible={true}
       accessibilityLabel={labor_test_ids.labor_daily_card_navigate(label)}
       onPress={onNavigate}>
-      <Icon name="arrow-forward" size={16} color={Colors.gray1} />
+      <Icon name="arrow-forward" size={theme.iconSize.xs} color={Colors.gray1} />
     </Pressable>
   </Pressable>
 ));
@@ -174,13 +174,9 @@ const timeLogCardStyles = StyleSheet.create({
     borderBottomColor: Colors.gray5,
   },
   timeLogCardTitle: {
-    fontSize: 13,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: theme.fontSize.px13,
+    fontFamily: theme.fontFamily.bold,
     color: Colors.gray1,
   },
 });
-
-
-
-
 

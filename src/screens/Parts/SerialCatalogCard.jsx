@@ -5,6 +5,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 import { scale } from "../../utils/Responsive";
 import { parts_test_ids } from "../../utils/AutomationTestId";
 import { getRolePermission } from "../../utils/rolePermissions";
+import {theme} from '../../theme';
 
 export default function SerialCatalogCard({
   serialNo,
@@ -38,7 +39,7 @@ export default function SerialCatalogCard({
             disabled={!canEditCart}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
-              {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
+              {isChecked && <Icon name="checkmark" size={theme.iconSize.px12} color="#fff" />}
             </View>
           </Pressable>
         </View>
@@ -81,7 +82,7 @@ const styles = StyleSheet.create({
     paddingVertical: scale(4),
   },
   title: {
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: "700",
     color: "#222",
   },
@@ -95,14 +96,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#dcdcdc",
     borderRadius: 8,
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: "500", width: 100,
     color: "#222",
     padding:6,
     
   },
   cost: {
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: "700",
     width: 100,
     color: "#222"
@@ -128,7 +129,7 @@ const styles = StyleSheet.create({
   },
   error:{
     color: "red",
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     marginTop: 5,
     marginLeft: 8
   }

@@ -2,7 +2,6 @@ import React, { memo, useMemo, useCallback } from "react";
 import { View, StyleSheet, Pressable } from "react-native";
 import { ContentTypes } from "../../../../utils/constants";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
-import { increaseIconSize } from "../../../../utils/Values";
 import AnchorIcon from "../../../../assets/Images/RedPencil.svg";
 import BlackIcon from "../../../../assets/Images/BlackPencil.svg";
 import EditPencilIcon from "../../../../assets/Images/EditPencil.svg";
@@ -43,7 +42,7 @@ const RenderNoteIconButton = ({ item, sono, assignmentId }) => {
       ? WorkFlowStyles.editimgstyle(iconSize)
       : WorkFlowStyles.pencilImgstyle(iconSize);
 
-    const computedIconSize = increaseIconSize(24, iconSize);
+    const computedIconSize = 24;
 
     return {
       hasNotes: hasNotesCheck,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { FontsFamily } from '../../utils/Values';
+import {theme} from '../../theme';
 
 const AttachmentSectionHeader = ({
   onPress,
@@ -58,8 +58,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   title: {
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: 14,
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.sm,
     color: '#000',
     letterSpacing: 0.2,
     marginLeft: 2,

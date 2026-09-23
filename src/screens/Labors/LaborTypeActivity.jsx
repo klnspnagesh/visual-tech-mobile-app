@@ -8,7 +8,6 @@ import Colors from "../../utils/Colors";
 import { getStyles } from "./LaborTimeSheetStyles";
 import { TimeEntryRow } from "./LaborTimeSheetShared";
 import { useFontSize } from "../../components/FontSizeContext";
-import { increaseIconSize } from "../../utils/Values";
 import { labor_test_ids } from "../../utils/AutomationTestId";
 
 const calcTotalTime = (items) => {
@@ -46,7 +45,7 @@ function LaborTypeActivity({
 }) {
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
-  const iconSizeValue = increaseIconSize(14, iconSize);
+  const iconSizeValue = 14;
   const renderItem = useCallback(
     ({ item: section, index: sIdx }) => {
       return (

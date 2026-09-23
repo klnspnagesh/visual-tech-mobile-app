@@ -16,7 +16,7 @@ import ShareIcon from '../../../assets/Images/share.svg';
 import QrCodeIcon from '../../../assets/Images/QrCode.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import Colors from '../../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../../utils/Values';
+import {theme} from '../../../theme';
 import { WINDOWWIDTH } from '../../../utils/constants';
 import IncurredExpensesQRModal from './IncurredExpensesQRModal';
 
@@ -66,7 +66,7 @@ const SendPaymentRequestModal = ({
           <View style={styles.header}>
             <Text style={styles.headerTitle}>Send payment request</Text>
             <Pressable onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <CloseOverlay width={22} height={22} />
+              <CloseOverlay width={theme.iconSize.px22} height={theme.iconSize.px22} />
             </Pressable>
           </View>
 
@@ -98,7 +98,7 @@ const SendPaymentRequestModal = ({
               <Text style={styles.messageText}>{message}</Text>
             )}
             <Pressable onPress={() => setEditingMessage(true)} style={styles.editIcon}>
-              <Icon name="pencil-outline" size={18} color={Colors.gray6} />
+              <Icon name="pencil-outline" size={theme.iconSize.px18} color={Colors.gray6} />
             </Pressable>
           </View>
 
@@ -109,7 +109,7 @@ const SendPaymentRequestModal = ({
             <Pressable onPress={handleCopyLink} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Icon
                 name={copied ? 'checkmark-outline' : 'copy-outline'}
-                size={20}
+                size={theme.iconSize.sm}
                 color={copied ? Colors.green : Colors.gray6}
               />
             </Pressable>
@@ -144,11 +144,11 @@ const SendPaymentRequestModal = ({
           <View style={styles.sendRow}>
             <Pressable style={styles.sendButton} onPress={() => {}}>
               <Text style={styles.sendButtonText}>Chat</Text>
-              <Icon name="chatbubble-outline" size={18} color={Colors.black3} />
+              <Icon name="chatbubble-outline" size={theme.iconSize.px18} color={Colors.black3} />
             </Pressable>
             <Pressable style={styles.sendButton} onPress={() => {}}>
               <Text style={styles.sendButtonText}>Email</Text>
-              <Icon name="mail-outline" size={18} color={Colors.black3} />
+              <Icon name="mail-outline" size={theme.iconSize.px18} color={Colors.black3} />
             </Pressable>
           </View> */}
         </View>
@@ -181,8 +181,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   headerTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.base,
     color: Colors.black,
   },
   // Invoice card
@@ -200,8 +200,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   invoiceIdText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.md,
     color: Colors.black3,
   },
   pendingBadge: {
@@ -212,25 +212,25 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   pendingBadgeText: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SEMISMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xs,
     color: '#F6A609',
   },
   customerText: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginBottom: 4,
   },
   balanceText: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   // Sections
   sectionLabel: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
     marginHorizontal: 12,
     marginTop: 4,
@@ -249,15 +249,15 @@ const styles = StyleSheet.create({
   },
   messageText: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SEMISMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     lineHeight: 20,
   },
   messageInput: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SEMISMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
     lineHeight: 20,
     padding: 0,
@@ -276,8 +276,8 @@ const styles = StyleSheet.create({
   },
   linkText: {
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.blue7,
     textDecorationLine: 'underline',
   },
@@ -309,8 +309,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
   },
   sendButtonText: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: FontsValues.SEMISMALL,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xs,
     color: Colors.black3,
   },
 });

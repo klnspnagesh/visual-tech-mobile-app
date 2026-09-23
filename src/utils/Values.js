@@ -1,134 +1,25 @@
-import { Platform } from 'react-native';
+import { PixelRatio } from 'react-native';
 import {WINDOWWIDTH, WINDOWHEIGHT} from './constants';
 import * as Keychain from 'react-native-keychain';
 import { v4 as uuidv4 } from 'uuid';
-import { scale } from './Responsive';
+import { getIconScale } from '../theme/scaleStore';
 
-export let FontsValues = {
-  VERYSMALL: 10,
-  MINISMALL: 11,
-  SEMISMALL: 12,
-  FONTSIZE13: 13,
-  SMALL: 14,
-  SMALLSEMI: 15,
-  SEMIMEDIUM: 16,
-  SMALLMEDIUM: 17,
-  MEDIUM: 18,
-  LARGEMEDIUM: 19,
-  SEMILARGE: 20,
-  MEDIUMLARGE: 21,
-  lARGE: 22,
-  EXTRALARGE: 23,
-  FONTSIZE24: 24,
-  SIZE25: 25,
-  SEMISMALL13: 13,
-  SIZE30: 30,
-};
-
-export const increaseFontSize = (currentSize, increaseSize) => {
-  const currentFontSize = Object.values(FontsValues).find(
-    size => size === currentSize,
-  );
-
-  if (currentFontSize !== undefined) {
-    const increasedFontSize = currentFontSize + increaseSize;
-
-    return increasedFontSize;
-  } else {
-    return undefined;
-  }
-};
-
-export const FontsFamily = Platform.select({
-  ios: {
-    SOFIAPROBOLD: 'Roboto-Bold',
-    SOFIAPRO: 'Roboto-Regular',
-    SOFIAPROSEMIBOLD: 'Roboto-Black',
-    SOFIAPROREGULAR: 'Roboto-Regular',
-    SOFIAPROMEDIUM: 'Roboto-Medium',
-    ROBOTO: 'Roboto',
-  },
-  android: {
-    SOFIAPROBOLD: 'RobotoBold',
-    SOFIAPRO: 'Roboto',
-    SOFIAPROSEMIBOLD: 'RobotoBlack',
-    SOFIAPROREGULAR: 'Roboto',
-    SOFIAPROMEDIUM: 'RobotoMedium',
-    ROBOTO: 'Roboto',
-  },
-});
-
-export const RadiusValues = {
-  RADIUS_8: 8,
-  RADIUS_10: 10,
-  RADIUS_5: 5,
-};
-
-export const FontStyle = {
-  NORMAL: 'normal',
-};
-
-export const FontWeight = {
-  WEIGHT_800: '800',
-  WEIGHT_600: '600',
-  WEIGHT_400: '400',
-  WEIGHT_700: '700',
-  WEIGHT_300: '300',
-  WEIGHT_500: '500',
-  BOLD: 'bold',
-};
-
-export const LettersSpacing = {
-  NORMAL: 0.2,
-  EMWIDE: 0.4,
-  EMSMALLWide: 0.5,
-  EMWIDER: 0.6,
-  EMTIGHT: 0.8,
-  PXWIDE: 0.8,
-  EMLARGE: 1.5,
-  MEDIUM: 0.3,
-};
-
-export const IconSizes = {
-  TINY: 11,
-  ICONSIZE13: 13,
-  LITTLESMALL: 15,
-  ICONSIZE14: 14,
-  VERYSMALL: 16,
-  SIZE17: 17,
-  SEMISMALL: 18,
-  SMALL: 20,
-  SMALL2: 14,
-  MEDIUM: 22,
-  SEMILARGE: 23,
-  LARGE: 25,
-  LITTLELARGE: 26,
-  EXTRAL: 28,
-  MEDIUMLARGE: 30,
-  MEDIUMSMALLLARGE: 33,
-  EXTRALARGE: 60,
-  SIZE40: 40,
-  SIZE38: 38,
-  SIZE30: 30,
-  ICONFIGMA: 24,
-  SIZE48: 48,
-  SIZE50: 50,
-  SIZE45: 45,
-  SIZE43: 43,
-  SIZE44: 44,
-};
-
-export const increaseIconSize = (currentSize, increaseSize) => {
-  const currentIconSize = Object.values(IconSizes).find(
-    size => size === currentSize,
-  );
-  if (currentIconSize !== undefined) {
-    const increasedIconSize = currentIconSize + increaseSize;
-    return increasedIconSize;
-  } else {
-    return undefined;
-  }
-};
+/**
+ * Scales a container that has to track the icon inside it: the fixed
+ * width/height of an avatar circle, a touch target, an Image-based icon.
+ *
+ * Reads the live scale rather than capturing it, so it must be called from
+ * inside a style factory - `styles.avatar(iconSize)` - not from a
+ * module-level StyleSheet.create, which only ever runs once. The component
+ * re-renders when the setting changes because it reads useFontSize().
+ */
+export const scaleIconBox = currentSize =>
+  typeof currentSize === 'number'
+    ? // Same rounding the <Text> wrapper applies to an icon glyph. With
+      // Math.round, a half-pixel step left a 20px box at 20 while the glyph
+      // inside it grew, so the two drifted apart.
+      PixelRatio.roundToNearestPixel(currentSize * getIconScale())
+    : currentSize;
 
 export const IconNames = {
   BOOK: 'book',

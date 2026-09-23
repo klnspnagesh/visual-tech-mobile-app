@@ -1,5 +1,5 @@
 import {StyleSheet} from 'react-native';
-import {FontsFamily} from '../../../utils/Values';
+import {theme} from '../../../theme';
 import Colors from '../../../utils/Colors';
 
 export const CommunicationListStyles = StyleSheet.create({
@@ -7,6 +7,6 @@ export const CommunicationListStyles = StyleSheet.create({
     paddingLeft: 10,
     paddingVertical: 10,
     color: Colors.details,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
   }),
 });

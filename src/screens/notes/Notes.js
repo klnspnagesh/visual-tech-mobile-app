@@ -13,15 +13,11 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
 import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import {
-  SearchDimensions,
-  FontsFamily,
-  NoteDifferentiation,
-  FontStyle,
-  FontWeight,
-  FontsValues,
-  alignProps,
-  increaseFontSize,
+  SearchDimensions,
+  NoteDifferentiation,
+  alignProps,
   FlexProps,
 } from '../../utils/Values';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
@@ -441,7 +437,7 @@ const Notes = ({route, navigation}) => {
              accessibilityLabel={notes_test_ids.notes_page}
              onPress={() => navigation.goBack()}
              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-              <ArrowIcon width={28} height={28} />
+              <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
             </Pressable>
           ) : (
             <Pressable
@@ -450,7 +446,7 @@ const Notes = ({route, navigation}) => {
               accessibilityLabel={notes_test_ids.notes_page}
               onPress={handleBackNavigation}
                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
-              <ArrowIcon width={28} height={28} />
+              <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
             </Pressable>
           )}
           <View style={NotesStyles.headerMainView}>
@@ -467,7 +463,7 @@ const Notes = ({route, navigation}) => {
             hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={openNewNoteModal}>
             <View style={NotesStyles.iconViewTopMargin}>
-              <AddIcon width={28} height={28} />
+              <AddIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
             </View>
           </Pressable>
           )}
@@ -503,7 +499,7 @@ const Notes = ({route, navigation}) => {
               style={{
                 alignSelf: alignProps.FLEXEND,
                 marginRight: 1,
-                fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                fontSize: theme.fontSize.sm,
                 color: Colors.blue7,
               }}>
               {prevStatus}
@@ -526,7 +522,7 @@ const Notes = ({route, navigation}) => {
             elevation={5}
             borderColor={Colors.gray4}
             placeholder={Strings.SEARCH}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+            inputStyle={{fontFamily: theme.fontFamily.medium}}
             borderBottomWidth={4}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
@@ -621,21 +617,21 @@ export default Notes;
 const styles = StyleSheet.create({
   workOrderText: fontSize => ({
     // width: (WINDOWWIDTH * 80) / 100,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontStyle: FontStyle.NORMAL,
-    fontWeight: FontWeight.WEIGHT_800,
+    fontFamily: theme.fontFamily.bold,
+    fontStyle: theme.fontStyle.normal,
+    fontWeight: theme.fontWeight.heavy,
     color: Colors.INBLACK,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     flexShrink: 0,
     alignItems: alignProps.ITEMSCENTER,
   }),
   custname: (fontSize, isCustomerNotes, isLandscape) => ({
     maxWidth: isLandscape ? undefined : isCustomerNotes ? (WINDOWWIDTH * 70) / 100 : (WINDOWWIDTH * 80) / 100,
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontStyle: FontStyle.NORMAL,
-    fontWeight: isCustomerNotes ? FontWeight.WEIGHT_800 : '',
+    fontFamily: theme.fontFamily.regular,
+    fontStyle: theme.fontStyle.normal,
+    fontWeight: isCustomerNotes ? theme.fontWeight.heavy : '',
     color: isCustomerNotes ? Colors.INBLACK : Colors.LibText,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontSize: theme.fontSize.base,
     flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
   }),

@@ -1,7 +1,7 @@
 import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import Colors from '../../utils/Colors';
-import {FontsFamily, FontsValues} from '../../utils/Values';
+import {theme} from '../../theme';
 import {scale} from '../../utils/Responsive';
 import {charts_test_ids} from '../../utils/AutomationTestId';
 
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   title: {
-    fontSize: 16,
+    fontSize: theme.fontSize.base,
     fontWeight: '700',
     textDecorationLine: 'underline',
     marginLeft: 4,
@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   toggleText: isDisabled => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: FontsValues.SMALL,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: isDisabled ? Colors.blue7 : Colors.black2,
   }),
 });

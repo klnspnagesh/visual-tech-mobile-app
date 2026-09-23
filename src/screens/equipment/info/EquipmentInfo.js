@@ -16,15 +16,11 @@ import {
   notesTagsTypes,
 } from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {theme} from '../../../theme';
 import {
   FlexProps,
-  FontsFamily,
-  FontsValues,
-  IconSizes,
   JustifyContentProps,
   alignProps,
-  increaseFontSize,
-  increaseIconSize,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
@@ -125,7 +121,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const [claimsData, setClaimsData] = useState(null);
   const [claimsNotFound, setClaimsNotFound] = useState(false);
   const [claimsLoading, setClaimsLoading] = useState(false);
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
   const {sono} = route?.params;
@@ -156,7 +152,7 @@ const EquipmentInfo = ({route, navigation}) => {
         
 
   const equiObject = CommonEquipObj(data);
-  const iconSizeValue = increaseIconSize(24, iconSize);
+  const iconSizeValue = 24;
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
@@ -275,8 +271,6 @@ const EquipmentInfo = ({route, navigation}) => {
     getMemoryInfo();
   }, [getMemoryInfo]);
 
-
-
   const getWorkorders = async () => {
     const equipId = route?.params?.equipmentId;
     if (!isConnected) return;
@@ -355,7 +349,6 @@ const EquipmentInfo = ({route, navigation}) => {
     getEquipmentMemoryBoard();
   }, []);
 
-
   const formatViewDate = dateStr => {
     if (!dateStr) return 'Select Date';
     const parts = dateStr.split('-');
@@ -376,16 +369,16 @@ const EquipmentInfo = ({route, navigation}) => {
             <View style={styles.addFieldsUi}>
               <Text
                 style={{
-                  fontFamily: FontsFamily.SOFIAPRO,
-                  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+                  fontFamily: theme.fontFamily.regular,
+                  fontSize: theme.fontSize.md,
                   color: Colors.black3,
                 }}>
                 {item?.name} : {' '}
               </Text>
               <Text
                 style={{
-                  fontFamily: FontsFamily.SOFIAPRO,
-                  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+                  fontFamily: theme.fontFamily.regular,
+                  fontSize: theme.fontSize.md,
                   color: Colors.black2,
                 }}>
                 {item?.control_type === 'Date'
@@ -442,7 +435,6 @@ const EquipmentInfo = ({route, navigation}) => {
     setEquipTags(updateTagArr);
   };
 
-
   const visibleFields = useMemo(() => {
   if (!showHideFields) return {};
 
@@ -471,14 +463,11 @@ const EquipmentInfo = ({route, navigation}) => {
   );
 }, [showHideFields, equiObject, canViewNoteField, canViewLocationField, canViewInstallDateField, canViewModelNumberField, canViewSerialNumberField, canViewWarrantyDateField, canViewEquipmentTypeField, canViewManufacturerCodeField]);
 
-
-
   const filteredAdditionalFields = useMemo(() => {
   return additionalFields?.filter(
     field => field?.additional && field?.value?.trim() !== '' && field?.view
   ) || [];
 }, [additionalFields]);
-
 
   const sortedFilteredFields = useMemo(() => {
   return [...filteredAdditionalFields].sort((a, b) => a.field_id - b.field_id);
@@ -505,13 +494,12 @@ const EquipmentInfo = ({route, navigation}) => {
         <Text style={styles.tagText(fontSize)}>Add Tag</Text>
         <Icon
           name={Strings.ADDPLUS}
-          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          size={theme.iconSize.sm}
           color={'black'}
         />
       </View>
     </Pressable>
   );
-
 
   return (
     <View style={EquipmentInfoStyles.topMainView}>
@@ -736,11 +724,11 @@ const EquipmentInfo = ({route, navigation}) => {
             )}
             {/* {workordersData && (
               <View style={{margin: 8, padding: 8, backgroundColor: '#f5f5f5', borderRadius: 6}}>
-                <Text style={{fontFamily: FontsFamily.SOFIAPRO, fontWeight: 'bold', marginBottom: 4, color: Colors.black3}}>
+                <Text style={{fontFamily: theme.fontFamily.regular, fontWeight: 'bold', marginBottom: 4, color: Colors.black3}}>
                   Workorders by Equipment
                 </Text>
                 <ScrollView horizontal>
-                  <Text style={{fontFamily: 'monospace', fontSize: 11, color: Colors.black2}}>
+                  <Text style={{fontFamily: 'monospace', fontSize: theme.fontSize.px11, color: Colors.black2}}>
                     {JSON.stringify(workordersData, null, 2)}
                   </Text>
                 </ScrollView>
@@ -824,8 +812,8 @@ const styles = StyleSheet.create({
     marginLeft: 2,
   },
   addTextStyles: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: theme.fontFamily.black,
+    fontSize: theme.fontSize.lg,
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
@@ -833,8 +821,8 @@ const styles = StyleSheet.create({
 
   noteTextStyle: fontSize => ({
     color: Colors.black,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.14,
   }),
   EquipView: {
@@ -850,33 +838,33 @@ const styles = StyleSheet.create({
   },
   labelText: fontSize => ({
     minWidth: 80,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontSize: theme.fontSize.md,
     textAlign: 'right',
     paddingRight: 10,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.14,
   }),
   valueText: fontSize => ({
     flex: 1,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     textAlign: 'left',
     color: Colors.black2,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.14,
   }),
   requiredStyles: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.14,
       color: Colors.black2,
     // padding: 2,
   }),
     requiredDescStyles: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: theme.fontSize.sm,
     color: Colors.gray10,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.14,
     padding: 2,
   }),
@@ -901,8 +889,8 @@ const styles = StyleSheet.create({
     },
     tagText: (fontSize) => ({
       color: 'black',
-      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-      fontFamily: FontsFamily.SOFIAPRO,
+      fontSize: theme.fontSize.sm,
+      fontFamily: theme.fontFamily.regular,
       textAlign: 'center',
       marginLeft: 4,
     }),
