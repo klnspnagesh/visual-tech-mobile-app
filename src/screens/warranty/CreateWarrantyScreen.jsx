@@ -261,10 +261,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         try {
           const types = await getWarrantyTypes(warrantyVendor, item.name);
           const mapped = types.map(t => ({ id: t.WarrantyCode, name: t.WarrantyCode, description: t.WarrantyDesc, raw: t }));
-          console.log('[CreateWarrantyScreen] warrantyTypeOptions:', JSON.stringify(mapped));
           setWarrantyTypeOptions(mapped);
         } catch (error) {
-          console.log('[CreateWarrantyScreen] getWarrantyTypes error:', error?.status, error?.message, JSON.stringify(error?.data));
+          console.error('[CreateWarrantyScreen] getWarrantyTypes error:', error?.status, error?.message, JSON.stringify(error?.data));
         }
       })(),
     ]);
@@ -384,9 +383,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     setSubmittingClaim(true);
     try {
       const payload = buildWarrantyClaimPayload();
-      console.log('[WarrantyClaim] submitting claim payload:', JSON.stringify(payload));
+
       const response = await createWarrantyClaim(payload, warrantyName);
-      console.log('[WarrantyClaim] submit response:', JSON.stringify(response));
+
 
       try {
         const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID] ?? 0;
@@ -404,7 +403,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           modified_by: userId,
         });
       } catch (saveError) {
-        console.log('[WarrantyClaim] AddAndUpdateWarranty error:', saveError?.message);
+        console.error('[WarrantyClaim] AddAndUpdateWarranty error:', saveError?.message);
       }
 
       if (response?.jobId && String(response?.status).toLowerCase() === 'pending') {
@@ -414,7 +413,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         navigateToWarrantyInfo(response);
       }
     } catch (error) {
-      console.log('[WarrantyClaim] submit error:', error?.message);
+      console.error('[WarrantyClaim] submit error:', error?.message);
     } finally {
       setSubmittingClaim(false);
     }
