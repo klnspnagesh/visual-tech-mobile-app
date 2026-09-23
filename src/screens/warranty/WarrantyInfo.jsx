@@ -22,7 +22,7 @@ import EquipmentCard from '../equipment/components/EquipmentCard';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { getRolePermission } from '../../utils/rolePermissions';
-import { getInfoFields } from './WarrantyFields';
+import { getInfoFields } from './utils/WarrantyFields';
 
 const getInfoDisplayFields = warrantyName =>
   getInfoFields(warrantyName).map(field => ({

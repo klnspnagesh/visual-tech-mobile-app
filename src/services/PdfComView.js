@@ -1381,7 +1381,9 @@ MathTruncHandler(inputitem?.workorder_step_id),
     saveDocument();
   }
  const handleShare = async () => {
-   const newPath = `${RNFS.CachesDirectoryPath}/${route?.params?.fileName || 'Sample.pdf'}`;
+   const rawFileName = route?.params?.fileName || 'Sample';
+   const shareFileName = rawFileName.toLowerCase().endsWith('.pdf') ? rawFileName : `${rawFileName}.pdf`;
+   const newPath = `${RNFS.CachesDirectoryPath}/${shareFileName}`;
           const exists = await RNFS.exists(newPath);
           if (exists) {
             await RNFS.unlink(newPath);
