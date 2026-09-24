@@ -1226,7 +1226,9 @@ export const ORIGINALCUSTOMERMASTERFIELDS = {
 };
 
 export const getCountryCodeFromName = (rawCountryName = '') => {
-  const normalized = rawCountryName.trim().toLowerCase().replace(/\./g, '');
+  // Callers pass values straight out of AsyncStorage/SQLite, which are null
+  // (not undefined) when unset — the default parameter above wouldn't apply.
+  const normalized = String(rawCountryName ?? '').trim().toLowerCase().replace(/\./g, '');
 
   const map = {
     'canada': 'CA',

@@ -62,9 +62,6 @@ const MultiSelectDropDown = forwardRef(
     },
     ref,
   ) => {
-    if (!preferancesVisibilty) {
-      return;
-    }
     const { fontSize } = useFontSize();
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
@@ -187,6 +184,12 @@ const MultiSelectDropDown = forwardRef(
         textInputRef.current?.focus();
       }
     };
+
+    // Bail out after the hooks above have run: an early return before them
+    // changes the hook order when preferancesVisibilty flips.
+    if (!preferancesVisibilty) {
+      return null;
+    }
 
     return (
       <View
