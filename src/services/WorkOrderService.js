@@ -543,6 +543,33 @@ export const ProcessTechDataApi = async (data) => {
   }
 }
 
+export const ProcessTechEnrichedDataApi = async (data) => {
+
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl + `/CommonData/ProcessTechDataSync`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(data)
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json(); // Parse response data
+console.log(responseData, 'fjgddrhg', response);
+    return responseData
+  } catch (error) {
+    throw error;
+  }
+}
+
 export const processWoAttachmentApi = async (workorderNo) => {
   try {
     const response = await fetch(

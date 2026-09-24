@@ -10,7 +10,7 @@ import WoAssignmentCard from './WoAssignmentCard';
 import WoListSearchHeader from './WoListSearchHeader';
 import WoMainList from './WoMainList';
 import {getFilteredWoByDatesAsync, getSearchedWoByDatesAsync, workorderListAsync} from '../../../services/AuthService';
-import {getLocalAssignmentDetails, getTechDataApi, ProcessTechDataApi, processWoAttachmentApi} from '../../../services/WorkOrderService';
+import {getLocalAssignmentDetails, getTechDataApi, ProcessTechDataApi, ProcessTechEnrichedDataApi, processWoAttachmentApi} from '../../../services/WorkOrderService';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {MathTruncStringHandler} from '../../../components/MathTruncHandler';
@@ -185,19 +185,11 @@ const WoDateFilterSection = ({
       let customerId = localAssignment?.customer_id ?? item?.customer_id;
       let interfaceNumber = localAssignment?.interface_number ?? woNo;
       if (!localAssignment) {
-        const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
-        const assignments = item?.assignments?.length ? item.assignments : [item];
-
-        for (const assignment of assignments) {
-          await ProcessTechDataApi({
-            TechCode: assignment?.technician_code,
-            TechDate: 'Today',
-            SponsorId: Sponsor,
-            WorkOrderNo: item?.interface_number,
-            rowid: assignment?.assignment_id,
-            Operation: '2',
-          });
+        const enrichedData = await ProcessTechEnrichedDataApi(item);
+        if(!enrichedData?.success){
+          console.warn('not processed yet...')
         }
+
         const workFlowRes = await workorderListAsync(woNo ?? '');
         if (!workFlowRes?.data?.length) {
           Alert.alert('', 'Something went wrong.');
