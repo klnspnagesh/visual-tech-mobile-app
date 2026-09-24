@@ -770,7 +770,7 @@ const closeSyncErrorModal = () => {
                 }
               ]}
             >
-              {onClose
+              {onClose && title !== APPLY_COLLECT_PAYMENTS
                 ? <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
                 : <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
               }

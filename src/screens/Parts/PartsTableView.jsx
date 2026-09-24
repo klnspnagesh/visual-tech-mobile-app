@@ -317,7 +317,6 @@ const PartsTableView = ({
                             testID={parts_test_ids.parts_table_description_link(item?.part_number)}
                             accessible={true}
                             accessibilityLabel={parts_test_ids.parts_table_description_link(item?.part_number)}
-                            ellipsizeMode="tail"
                             style={[styles.description, { width: descWidth }, !canViewPartsDetails && styles.descriptionPlain]}
                             onPress={canViewPartsDetails ? () => navigateToPartsDetails?.(item) : undefined}
                           >
@@ -335,8 +334,6 @@ const PartsTableView = ({
                             testID={parts_test_ids.parts_table_description_link(item?.part_number)}
                             accessible={true}
                             accessibilityLabel={parts_test_ids.parts_table_description_link(item?.part_number)}
-                            // numberOfLines={1}
-                            ellipsizeMode="tail"
                             style={[styles.description, { width: descWidth }, !canViewPartsDetails && styles.descriptionPlain]}
                             onPress={canViewPartsDetails ? () => navigateToPartsDetails?.(item) : undefined}
                           >
@@ -581,8 +578,9 @@ const styles = StyleSheet.create({
   rowContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: ROW_HEIGHT,
+    minHeight: ROW_HEIGHT,
     paddingHorizontal: 10,
+    paddingVertical: 6,
   },
 
   partNumber: {
