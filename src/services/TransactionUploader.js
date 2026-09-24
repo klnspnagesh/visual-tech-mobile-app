@@ -124,7 +124,7 @@ export const uploadTransactions = async (
       }
 
       } catch (err) {
-        console.log(
+        console.error(
           'Skipping transaction due to failure:',
           transaction.transaction_id,
           err,
