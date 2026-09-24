@@ -51,12 +51,14 @@ export const work_order_test_ids = {
   work_order_details_location_icon: 'work_order_details_location_icon',
   work_order_details_info_toggle: 'work_order_details_info_toggle',
   work_order_details_timesheet_icon: 'work_order_details_timesheet_icon',
+  work_order_details_signature_icon: 'work_order_details_signature_icon',
   work_order_details_phone_icon: 'work_order_details_phone_icon',
   work_order_details_chat_icon: 'work_order_details_chat_icon',
   work_order_details_add_technician: 'work_order_details_add_technician',
   work_order_details_technician_item: (id) => `work_order_details_technician_item_${id}`,
   work_order_details_communication_toggle: 'work_order_details_communication_toggle',
   work_order_details_readonly_overlay: 'work_order_details_readonly_overlay',
+  library_readonly_overlay: 'library_readonly_overlay',
   work_order_details_notes_toggle: 'work_order_details_notes_toggle',
   work_order_details_contacts_toggle: 'work_order_details_contacts_toggle',
   work_order_details_add_contact: 'work_order_details_add_contact',
@@ -295,6 +297,12 @@ export const reusable_component_test_ids = {
   signature_canvas: 'signature_canvas',
   signature_pad_dashed_border: 'signature_pad_dashed_border',
   signature_close_button: 'signature_close_button',
+  customer_signature_close_button: 'customer_signature_close_button',
+  customer_signature_pad_container: 'customer_signature_pad_container',
+  customer_signature_canvas: 'customer_signature_canvas',
+  customer_signature_edit_button: 'customer_signature_edit_button',
+  customer_signature_clear_button: 'customer_signature_clear_button',
+  customer_signature_save_button: 'customer_signature_save_button',
 }
  
 export const workflows_test_ids = {

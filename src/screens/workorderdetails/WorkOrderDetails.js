@@ -71,7 +71,7 @@ import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const WorkOrderDetails = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
+const WorkOrderDetails = ({ route, navigation, isReadOnly, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature }) => {
   const {
     sono,
     custNo,
@@ -234,8 +234,9 @@ style={{flex:1}}
         <View
           pointerEvents={
             statusData?.complete_status == 1 || isReadOnly ? Status.NONE : Status.AUTO
-          }>
-          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />}
+          }
+        >
+          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} />}
 
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} onInputFocus={onInputFocus}/>}
           <AdditionalFields
@@ -317,7 +318,7 @@ style={{flex:1}}
             />)}
         </View>
       )}
-      {/* {isReadOnly && (
+      {isReadOnly && (
         <Pressable
           testID={work_order_test_ids.work_order_details_readonly_overlay}
           accessible={true}
@@ -325,7 +326,7 @@ style={{flex:1}}
           style={StyleSheet.absoluteFillObject}
           onPress={onReadOnlyPress}
         />
-      )} */}
+      )}
     </ScrollView>
     </KeyboardAvoidingView>
   );
