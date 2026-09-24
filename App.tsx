@@ -13,8 +13,9 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initEnvironment } from './src/config/Environment';
 import { PaperProvider } from 'react-native-paper';
 import {theme} from './src/theme';
-import { useGlobalSessionStore, useLoginDetailsStore } from './src/store/globalStore';
-import { checkAppUpdate } from './src/utils/versionManager';
+import { useGlobalSessionStore, useLoginDetailsStore, setToken } from './src/store/globalStore';
+import { getAuthToken } from './src/screens/login/pinStore';
+import { checkAndApplySchemaUpdate } from './src/sqlDatabase/LocalDbComponents/DbSchema';
 import RNShake from 'react-native-shake';
 import ShakeReportModal from './src/utils/ShakeReportModal';
 import { navigationRef } from './src/navigation/NavigationRef';
@@ -31,12 +32,11 @@ LogBox.ignoreAllLogs();
 function AppContent() {
   
 
-  const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
   const enabledTraining = useLoginDetailsStore(state => state.enabled_training);
-  const logout = useGlobalSessionStore((state)=> state.logout)
   const isPasscodeVerified = useGlobalSessionStore((state)=> state.isPasscodeVerified)
   const [shakeVisible, setShakeVisible] = useState(false);
   const [shakeEnabled, setShakeEnabled] = useState(true);
+  const [isCheckingSchema, setIsCheckingSchema] = useState(true);
 
   useEffect(() => {
     if (!isPasscodeVerified || !shakeEnabled) return;
@@ -45,13 +45,31 @@ function AppContent() {
   }, [isPasscodeVerified, shakeEnabled]);
 
   const initialize = async () => {
-    await initEnvironment();
-    const isUpdated = await checkAppUpdate();
-    if(isUpdated){
-      logout('isUpdated')
-      setLoginDetails({enabled_training: false,});
+    try {
+      await initEnvironment();
+
+      if (!useGlobalSessionStore.persist.hasHydrated()) {
+        await new Promise<void>(resolve => {
+          const unsub = useGlobalSessionStore.persist.onFinishHydration(() => {
+            unsub();
+            resolve();
+          });
+        });
+      }
+    } catch (err) {
+    } finally {
+      setIsCheckingSchema(false);
     }
-    
+
+    if (useGlobalSessionStore.getState().isLoggedIn) {
+      try {
+        const token = await getAuthToken();
+        if (token) {
+          setToken(token);
+          await checkAndApplySchemaUpdate();
+        }
+      } catch (err) {}
+    }
   };
 
   useEffect(() => {
@@ -97,7 +115,7 @@ function AppContent() {
                 <TabDataProvider>
                   <WebSocketProvider>
                     <PaperProvider>
-                      <Navigation />
+                      {isCheckingSchema ? null : <Navigation />}
                     </PaperProvider>
                   </WebSocketProvider>
                 </TabDataProvider>

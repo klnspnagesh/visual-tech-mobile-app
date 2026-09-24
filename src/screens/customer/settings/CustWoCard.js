@@ -68,8 +68,8 @@ const CustWoCard = ({item, fontSize, isFetching, custName, onPress}) => {
               <View style={styles.dateInnerRow}>
                 {/* <Text style={Workorderstyles.reqDate(fontSize)}>
                   {moment(item.created_date).format('h:mm A')}
-                </Text>
-                <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text> */}
+                </Text> */}
+                {/* <Text style={Workorderstyles.reqONDate(fontSize)}>on</Text> */}
                 <Text style={Workorderstyles.reqDate(fontSize)}>
                   {moment(item.created_date).format('MM/DD/YY')}
                 </Text>
