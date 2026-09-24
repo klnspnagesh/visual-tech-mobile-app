@@ -33,7 +33,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
         onChargesChange?.(list);
         onDataLoaded?.(data);
       })
-      .catch(err => console.log('getAdditionalChargeFields error:', err))
+      .catch(err => console.error('getAdditionalChargeFields error:', err))
       .finally(() => setLoading(false));
   }, [interfacenumber]);
 

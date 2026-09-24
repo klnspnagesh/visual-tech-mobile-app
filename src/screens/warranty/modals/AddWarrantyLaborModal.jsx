@@ -37,7 +37,6 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const handleDropdownActive = id => {
     setActiveDropdownId(id);
     if (techniciansFetchedRef.current) {
-      console.log('[AddWarrantyLaborModal] technicians already fetched, count:', technicianList.length);
       return;
     }
     techniciansFetchedRef.current = true;
@@ -46,11 +45,10 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
     getTechnicianAync()
       .then(res => {
         const list = res?.data ?? res ?? [];
-        console.log('[AddWarrantyLaborModal] technicians fetched, count:', list.length, JSON.stringify(list).slice(0, 500));
         setTechnicianList(list);
       })
       .catch(error => {
-        console.log('[AddWarrantyLaborModal] technicians fetch error:', error?.message);
+        console.error('[AddWarrantyLaborModal] technicians fetch error:', error?.message);
         techniciansFetchedRef.current = false;
         setTechnicianList([]);
       })
