@@ -31,7 +31,10 @@ export const localdbStepChoice = async (stepChoice) => {
     'created_by',
     'modified_by',
     'created_date',
-    'modified_date'
+    'modified_date',
+    'image_required',
+    'note_required',
+    'master_form_field'
   ];
 
   // Format items safely
@@ -47,6 +50,9 @@ export const localdbStepChoice = async (stepChoice) => {
     modified_by: item.modified_by ?? 0,
     created_date: item.created_date ?? new Date().toISOString(),
     modified_date: item.modified_date ?? new Date().toISOString(),
+    image_required: item.image_required ?? null,
+    note_required: item.note_required ?? null,
+    master_form_field: item.master_form_field ?? '',
   }));
 
   // Split into smaller batches to avoid SQLite limits
@@ -66,7 +72,10 @@ export const localdbStepChoice = async (stepChoice) => {
              contact_list = excluded.contact_list,
              response_workflow_id = excluded.response_workflow_id,
              modified_by = excluded.modified_by,
-             modified_date = excluded.modified_date`,
+             modified_date = excluded.modified_date,
+             image_required = excluded.image_required,
+             note_required = excluded.note_required,
+             master_form_field = excluded.master_form_field`,
           params,
           (_tx, _results) => {},
           (_tx, error) => console.error('❌ Batch insert failed', error)
