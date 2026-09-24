@@ -701,7 +701,7 @@ export default function LaborTimeSheet({ route, navigation }) {
         failOnCancel: false,
       });
     } catch (err) {
-      console.log('Share error:', err);
+      console.error('Share error:', err);
     } finally {
       isShareOpenRef.current = false;
     }
