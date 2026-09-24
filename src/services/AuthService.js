@@ -421,6 +421,80 @@ export function getFormattedDate() {
 
 //   return `${year}-${month}-${day}`;
 // };
+export const getFilteredWoByDatesAsync = async (dates = [], page = 1, pageSize = 20) => {
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    CallType: null,
+    WOStatus: null,
+    Dates: dates,
+    Page: page,
+    count: pageSize,
+  };
+  try {
+    // TODO: dummy route until the backend endpoint for date-filtered work orders is available
+    const response = await fetch(
+      Environment.middleWareUrl + `/VTSWorkOrders/SearchWorkOrderFromErp`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+    console.log('Filtered Work Orders Response:', responseData); // Debug log
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getSearchedWoByDatesAsync = async (workOrderNum, page = 1, pageSize = 20) => {
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+
+  const inpObj = {
+    technician_code: Tech_Id,
+    workorder_id: workOrderNum || null,
+    Page: page,
+    count: pageSize,
+  };
+  try {
+    // TODO: dummy route until the backend endpoint for date-filtered work orders is available
+    const response = await fetch(
+      Environment.middleWareUrl + `/VTSWorkOrders/SearchWorkOrderByWorkorderId`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+    console.log('Filtered Work Orders Response:', responseData); // Debug log
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const initialworkorderListAsync = async workOrderNum => {
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
 

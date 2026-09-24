@@ -1,0 +1,82 @@
+import React from 'react';
+import {Pressable, StyleSheet, View} from 'react-native';
+import Search from '../search/Search';
+import Strings from '../../../utils/Strings';
+import Colors from '../../../utils/Colors';
+import {theme} from '../../../theme';
+import {SearchDimensions} from '../../../utils/Values';
+import {scale} from '../../../utils/Responsive';
+import {work_order_test_ids} from '../../../utils/AutomationTestId';
+import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
+import FilterIcon from '../../../assets/Images/Filter.svg';
+
+
+const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPress}) => (
+  <View style={styles.listHeaderStyle}>
+    <View style={styles.searchRow}>
+      <Search
+        onChangeText={onSearchChange}
+        placeholder={Strings.SEARCH}
+        value={search}
+        borderWidth={1}
+        borderColor={Colors.gray4}
+        elevation={5}
+        height={SearchDimensions.HEIGHT}
+        backgroundColor={Colors.white}
+        inputStyle={styles.searchInputStyle}
+        containerStyle={styles.searchFlex}
+        borderBottomWidth={4}
+        borderBottomColor={Colors.shadowColor}
+        isIconVisible={true}
+        automationTestId={work_order_test_ids.work_order_list_search_input}
+      />
+      <Pressable
+        testID={work_order_test_ids.work_order_list_calendar_button}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.work_order_list_calendar_button}
+        style={styles.headerIconButton}
+        hitSlop={8}
+        onPress={onCalendarPress}>
+        <CalendarIcon width={24} height={24} />
+      </Pressable>
+      {/* <Pressable
+        testID={work_order_test_ids.work_order_list_filter_button}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.work_order_list_filter_button}
+        style={styles.headerIconButton}
+        hitSlop={8}
+        onPress={onFilterPress}>
+        <FilterIcon width={20} height={20} color={Colors.black3} />
+      </Pressable> */}
+    </View>
+  </View>
+);
+
+export default React.memo(WoListSearchHeader);
+
+const styles = StyleSheet.create({
+  searchInputStyle: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
+    height: 42,
+    marginTop: 2,
+  },
+  listHeaderStyle: {marginTop: 6, marginHorizontal: scale(6)},
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+  },
+  searchFlex: {
+    flex: 1,
+    width: undefined,
+    alignSelf: 'auto',
+    marginRight: scale(6),
+  },
+  headerIconButton: {
+    marginLeft: scale(4),
+    paddingHorizontal: scale(8),
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

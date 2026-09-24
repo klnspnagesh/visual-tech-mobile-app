@@ -1,4 +1,5 @@
 import {useRef, useEffect, useCallback} from 'react';
+import {AppState} from 'react-native';
 import {io} from 'socket.io-client';
 import Environment from '../../config/Environment';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
@@ -9,14 +10,80 @@ import Strings from '../../utils/Strings';
 import {upsertDivision} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import { useLoginDetailsStore, getToken } from '../../store/globalStore';
 
-export const useSocketInit = onUpdateEvent => {
- 
-  // ✅ Converted to custom hook
+/** Device's IANA zone, or null — the server falls back rather than guessing. */
+const getDeviceTimezone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Device's local calendar date as YYYY-MM-DD.
+ *
+ * Built from the formatter, never from a Date parsed out of a date-only
+ * string — `new Date('2026-09-22')` is UTC midnight, and reading it back with
+ * local getters is what shifts the day by one.
+ */
+export const getLocalDate = () => {
+  const now = new Date();
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now);
+  } catch {
+    const p = n => String(n).padStart(2, '0');
+    return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+  }
+};
+
+/**
+ * @param onUpdateEvent  applies an incoming change batch (unchanged)
+ * @param onResync       pulls the current scope. Called on reconnect,
+ *                       foreground and local date rollover — none of which any
+ *                       socket event can announce. Optional: existing callers
+ *                       that pass only onUpdateEvent keep working.
+ */
+export const useSocketInit = (onUpdateEvent, onResync) => {
   const socketRef = useRef(null);
+  const deviceIdRef = useRef(null);
+  const batchDataRef = useRef([]);
+  const batchTimerRef = useRef(null);
+  const syncDateRef = useRef(getLocalDate());
+  const onResyncRef = useRef(onResync);
+
+  // Held in a ref so reconnect handlers never close over a stale callback.
+  useEffect(() => {
+    onResyncRef.current = onResync;
+  }, [onResync]);
+
+  const flushBatch = useCallback(() => {
+    if (batchTimerRef.current) {
+      clearTimeout(batchTimerRef.current);
+      batchTimerRef.current = null;
+    }
+    batchDataRef.current = [];
+  }, []);
+
+  /**
+   * Scope is one day, so at local midnight the correct set of work orders
+   * changes while no row changes — nothing will ever be pushed to say so.
+   */
+  const checkDateRollover = useCallback(() => {
+    const today = getLocalDate();
+    if (today !== syncDateRef.current) {
+      syncDateRef.current = today;
+      onResyncRef.current?.({reason: 'date-rollover', date: today});
+    }
+  }, []);
+
   const initializeSocket = useCallback(
-    async token => {
+    async deviceId => {
       const network = await InternetConnectionCheck();
       if (!network) {
         console.warn(
@@ -25,22 +92,56 @@ export const useSocketInit = onUpdateEvent => {
         return;
       }
 
-      if (socketRef.current && socketRef.current.connected) {
-        socketRef.current.off('updateEvent');
-        return; // ✅ Prevent multiple initializations while allowing reconnection if disconnected
+      deviceIdRef.current = deviceId;
+
+      // Reuse the existing socket. This previously removed the 'updateEvent'
+      // listener and returned, leaving a live socket with no handler — the app
+      // silently stopped applying updates until a restart.
+      if (socketRef.current) {
+        if (!socketRef.current.connected) socketRef.current.connect();
+        return;
       }
 
       socketRef.current = io(Environment.ninePackUrl, {
         reconnection: true,
         reconnectionAttempts: Infinity, // ✅ Set max reconnection attempts
         reconnectionDelay: 2000, // ✅ Delay between reconnections
+        reconnectionDelayMax: 30000,
+        // Re-evaluated on every (re)connection attempt, so a socket that drops
+        // and retries hours later sends a current token, clock and zone rather
+        // than replaying what was captured at first connect.
+        auth: cb => {
+          try {
+            cb({
+              token: getToken(),
+              deviceId: deviceIdRef.current,
+              deviceTime: new Date().toISOString(),
+              deviceTimezone: getDeviceTimezone(),
+            });
+          } catch (err) {
+            // cb must always fire — socket.io sends no CONNECT packet until it
+            // does, so skipping it hangs the socket in "connecting" silently.
+            console.warn('Auth payload failed:', err?.message);
+            cb({token: null, deviceId: deviceIdRef.current});
+          }
+        },
       });
 
       socketRef.current.on('connect', () => {
-        socketRef.current.emit('join', `device-${token}`);
+        // Remove once the server binds the room from the authenticated
+        // handshake (SOCKET_AUTH_REQUIRED=true). Removing it before then
+        // breaks every device still on an older build.
+        socketRef.current.emit('join', `device-${deviceIdRef.current}`);
+
+        // A reconnect means an unknown period offline; whatever was missed is
+        // only recoverable by pulling.
+        checkDateRollover();
+        onResyncRef.current?.({reason: 'reconnect', date: getLocalDate()});
       });
-      let batchData = []; // Temporary batch data
-      let batchTimer = null; // Timer to delay saving batched records
+
+      socketRef.current.on('connect_error', err => {
+        console.warn('Socket connect_error:', err?.message);
+      });
 
       const shouldProcessEvent = (eventData) => {
         const table = eventData?.[0]?.tableName;
@@ -116,12 +217,13 @@ export const useSocketInit = onUpdateEvent => {
           data[0]?.tableName === 'work_order_workflow' &&
           data.length <= 2
         ) {
-          batchData.push(data);
-          if (!batchTimer) {
-            batchTimer = setTimeout(() => {
-              onUpdateEvent(batchData);
-              batchData = [];
-              batchTimer = null;
+          batchDataRef.current.push(data);
+          if (!batchTimerRef.current) {
+            batchTimerRef.current = setTimeout(() => {
+              const batch = batchDataRef.current;
+              batchDataRef.current = [];
+              batchTimerRef.current = null;
+              onUpdateEvent(batch);
             }, 1000);
           }
         } else {
@@ -129,27 +231,18 @@ export const useSocketInit = onUpdateEvent => {
         }
       });
 
-      socketRef.current.on('disconnect', () => {
-        console.warn('Socket disconnected. Attempting to reconnect...>>>>>');
-        setTimeout(async () => {
-          if (socketRef.current && !socketRef.current.connected) {
-            try {
-              const token = await getUserFromStorageAsync(
-                BottomTabValues.DeviceId,
-              );
-              if (token) {
-                initializeSocket(token);
-              } else {
-                console.warn(
-                  'No token found, cannot reinitialize socket.>>>>>>',
-                );
-              }
-            } catch (error) {}
-          }
-        }, 2000);
+      // No manual re-init here. socket.io already retries with backoff; calling
+      // initializeSocket from this handler built a *second* socket and
+      // abandoned the first, so every drop doubled the listeners and the
+      // event processing.
+      socketRef.current.on('disconnect', reason => {
+        console.warn('Socket disconnected:', reason);
+        flushBatch();
+        // The one case the client has to restart itself.
+        if (reason === 'io server disconnect') socketRef.current?.connect();
       });
     },
-    [onUpdateEvent],
+    [onUpdateEvent, checkDateRollover, flushBatch],
   );
 
   const processWorkflowUpdateBatch = async dataArray => {
@@ -206,12 +299,38 @@ export const useSocketInit = onUpdateEvent => {
   };
 
   const disconnectSocket = useCallback(() => {
+    flushBatch();
     if (socketRef.current) {
-      socketRef.current.off('updateEvent');
+      socketRef.current.removeAllListeners();
       socketRef.current.disconnect();
       socketRef.current = null;
     }
-  }, []);
+  }, [flushBatch]);
+
+  // Foreground is the other moment the device may have missed everything, and
+  // the moment the technician is most likely to be looking at stale data.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', async state => {
+      if (state !== 'active') return;
+
+      checkDateRollover();
+      onResyncRef.current?.({reason: 'foreground', date: getLocalDate()});
+
+      if (socketRef.current && !socketRef.current.connected) {
+        socketRef.current.connect();
+      } else if (!socketRef.current) {
+        const deviceId = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+        if (deviceId) initializeSocket(deviceId);
+      }
+    });
+    return () => sub.remove();
+  }, [checkDateRollover, initializeSocket]);
+
+  // Catches midnight while the app sits open in the foreground.
+  useEffect(() => {
+    const id = setInterval(checkDateRollover, 60000);
+    return () => clearInterval(id);
+  }, [checkDateRollover]);
 
   useEffect(() => {
     return () => {

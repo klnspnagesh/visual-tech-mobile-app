@@ -135,7 +135,7 @@ const DynamicHeader = ({
   const RegistrycartCounter = useRegistryStore(state => state.RegistrycartCounter);
   const RegistryHandleBulkDataCartCounter = useRegistryStore(state => state.RegistryHandleBulkDataCartCounter);
   const { handleBulkDataCartCounter } = usePartsStore();
-  const { workOrdersById, removeAssignmentById, assignmentFilterMode } = useWorkOrderListStore.getState();
+  const { workOrdersById, removeAssignmentById, assignmentFilterMode, hasAdHocDownloads } = useWorkOrderListStore.getState();
 
   const HeaderName = () => {
     
@@ -704,7 +704,7 @@ const navigateToCustomerScreen = () => {
 
 const pruneAssignmentIfTerminal = () => {
 
-  if (assignmentFilterMode === 'all') return;
+  if (assignmentFilterMode === 'all' || hasAdHocDownloads) return;
 
   Object.keys(workOrdersById).forEach(id => {
     const assignStatus = workOrdersById[id]?.assignStatus;
