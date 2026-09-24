@@ -25,7 +25,7 @@ import {
   getInfoFields,
 } from './utils/WarrantyFields';
 import { buildWarrantyClaimPayload as buildWarrantyClaimPayloadForForm } from './utils/WarrantyPayloads';
-import AddWarrantyLaborModal from './AddWarrantyLaborModal';
+import AddWarrantyLaborModal from './modals/AddWarrantyLaborModal';
 import WarrantyCustomerSection from './components/sections/CustomerSection';
 import WarrantyEquipmentSection from './components/sections/EquipmentSection';
 import WarrantyInfoFieldsSection from './components/sections/InfoFieldsSection';

@@ -25,7 +25,7 @@ const BalanceChargeTable = ({
     <View style={styles.balancesTable}>
       <View style={styles.tableHeader}>
         <Text style={[styles.tableHeaderLeft, styles.colDesc]}>Balances</Text>
-        <Text style={[styles.tableHeaderRight, styles.colAmount]}>Amount</Text>
+        <Text style={[styles.tableHeaderRight, styles.colAmountHeader]}>Amount</Text>
       </View>
 
       <View>
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
     paddingVertical: 8,
-    textAlign: 'right',
+    textAlign: 'center',
   },
   colDesc: {
     flex: 1,
@@ -126,6 +126,10 @@ const styles = StyleSheet.create({
     width: 130,
     paddingRight: 14,
     paddingLeft: 8,
+  },
+  colAmountHeader: {
+    width: 130,
+    marginRight: 20,
   },
   chargeRow: {
     flexDirection: 'row',
