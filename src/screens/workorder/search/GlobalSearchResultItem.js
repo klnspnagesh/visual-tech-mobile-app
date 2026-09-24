@@ -1,4 +1,5 @@
 import React from 'react';
+import moment from 'moment';
 import {theme} from '../../../theme';
 import {View, Text, Pressable, ActivityIndicator} from 'react-native';
 import Colors from '../../../utils/Colors';
@@ -6,8 +7,10 @@ import DownloadIcon from '../../../assets/Images/download.svg';
 import HighlightText from './HighlightText';
 import {SECTIONS} from './GlobalSearchConstants';
 import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
+import Workorderstyles from '../workorder/WorkorderStyles';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
 import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
+import {useFontSize} from '../../../components/FontSizeContext';
 
 // Renders one row of the global search results list — either a section
 // header (Work Orders / Contacts / Customers / Equipment) or a result row.
@@ -15,6 +18,8 @@ import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
 // this component only decides what to display and forwards taps via props.
 const GlobalSearchResultItem = React.memo(
   ({item, highlightQuery, isInDb, isDownloading, onPress, onDownloadPress, onToggleSection}) => {
+    const {fontSize} = useFontSize();
+
     if (item._type === 'section_header') {
       return (
         <Pressable
@@ -33,12 +38,13 @@ const GlobalSearchResultItem = React.memo(
     const ItemIcon = section?.Icon;
     let title = '';
     const lines = [];
-    if (item._type === 'work_orders') {
+    const isWorkOrder = item._type === 'work_orders';
+    let woAddress = '';
+    if (isWorkOrder) {
       title = item.name;
-      if (item.description) lines.push(item.description);
-      if (item.status) lines.push(`Status: ${item.status}`);
-      if (item.address) lines.push(item.address);
-      if (item.interface_number) lines.push(item.interface_number);
+      woAddress = [item.address, item.city, item.state, item.country, item.zip_code]
+        .filter(Boolean)
+        .join(', ');
     } else if (item._type === 'contacts') {
       title = `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
       if (item?.telephone || item?.telephone_2) {
@@ -76,22 +82,76 @@ const GlobalSearchResultItem = React.memo(
           disabled={isDownloading}
           onPress={onPress}>
           <View style={styles.resultContent}>
-            <View style={styles.resultTitleRow}>
-              {ItemIcon && <ItemIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
-              <HighlightText
-                style={styles.resultTitle}
-                text={title}
-                highlight={highlightQuery}
-              />
-            </View>
-            {lines.map((line, i) => (
-              <HighlightText
-                key={i}
-                style={styles.resultDetail}
-                text={line}
-                highlight={highlightQuery}
-              />
-            ))}
+            {isWorkOrder ? (
+              <>
+                <View style={styles.woTitleRow}>
+                  {ItemIcon && <ItemIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
+                  <HighlightText
+                    style={[Workorderstyles.woNameText2(fontSize), styles.woNameSize]}
+                    text={title}
+                    highlight={highlightQuery}
+                  />
+                  <Text style={[Workorderstyles.woNameTextname(fontSize), styles.woInterfaceNumberSize]}>
+                    #{item.interface_number || item.work_order_id}
+                  </Text>
+                </View>
+
+                {!!item.status && (
+                  <View style={styles.woStatusColumn}>
+                    <View style={styles.woStatusBadge}>
+                      <Text style={styles.woStatusBadgeText(fontSize)}>{item.status}</Text>
+                    </View>
+                  </View>
+                )}
+
+                {!!woAddress && (
+                  <View style={Workorderstyles.addressView()}>
+                    <HighlightText
+                      style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}
+                      text={woAddress}
+                      highlight={highlightQuery}
+                    />
+                  </View>
+                )}
+
+                {!!item.created_date && (
+                  <View style={Workorderstyles.statusMainView}>
+                    <Text style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}>
+                      {moment(item.created_date).format('MM/DD/YY')}
+                    </Text>
+                  </View>
+                )}
+
+                {!!item.description && (
+                  <View style={Workorderstyles.descriptionView}>
+                    <HighlightText
+                      style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}
+                      text={item.description}
+                      highlight={highlightQuery}
+                    />
+                  </View>
+                )}
+              </>
+            ) : (
+              <>
+                <View style={styles.resultTitleRow}>
+                  {ItemIcon && <ItemIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
+                  <HighlightText
+                    style={styles.resultTitle}
+                    text={title}
+                    highlight={highlightQuery}
+                  />
+                </View>
+                {lines.map((line, i) => (
+                  <HighlightText
+                    key={i}
+                    style={styles.resultDetail}
+                    text={line}
+                    highlight={highlightQuery}
+                  />
+                ))}
+              </>
+            )}
           </View>
           {/* Contacts and work orders always hit the API on tap (no persistent
               download icon — work orders always re-fetch rather than checking

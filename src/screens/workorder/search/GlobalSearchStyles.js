@@ -194,6 +194,39 @@ export const GlobalSearchStyles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     marginTop: 2,
   },
+  woTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  woNameSize: {
+    fontSize: theme.fontSize.sm,
+  },
+  woInterfaceNumberSize: {
+    fontSize: theme.fontSize.xs,
+  },
+  woDetailSize: {
+    fontSize: theme.fontSize.xs,
+  },
+  woStatusColumn: {
+    alignItems: 'flex-start',
+    marginTop: 4,
+  },
+  woStatusBadge: {
+    height: 20,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 5,
+    backgroundColor: Colors.blue7,
+  },
+  woStatusBadgeText: fontSize => ({
+    color: '#fff',
+    fontSize: theme.fontSize.xxs,
+    fontFamily: theme.fontFamily.regular,
+    fontWeight: 'bold',
+  }),
   emptyMsg: {
     textAlign: 'center',
     color: Colors.searchColor,

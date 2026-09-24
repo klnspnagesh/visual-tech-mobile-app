@@ -687,7 +687,7 @@ const RenderCurrentEquipment = () => {
           scrollEnabled={currentCount > 2}
           ListEmptyComponent={() => (
             <Text style={styles.noListHeading(fontSize)}>
-              No Current Equipment found
+             {Strings.NOCURRENTEQPTAVAILABLE}
             </Text>
           )}
         />
@@ -706,13 +706,13 @@ const RenderCustomerEquipment = () => {
         </Text>
       </View>
 
-      {equipList?.length > 3 && (
-        <View style={{  marginTop: 8 }}>
+      {equipList?.length > 5 && (
+        <View style={{  marginTop: 8, }}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
             value={searchText}
-            // width={'98%'}
+             width={'99%'}
             height={SearchDimensions.HEIGHT}
             borderWidth={1}
             borderColor={Colors.gray4}
@@ -750,7 +750,7 @@ const RenderCustomerEquipment = () => {
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={() => (
             <Text style={styles.noListHeading(fontSize)}>
-              No Customer Equipment found
+              {Strings.NOCUSTEQUIPTAVAILABLE}
             </Text>
           )}
         />
@@ -889,12 +889,9 @@ color:Colors.black
     backgroundColor:'white'
   }),
   noListHeading: fontSize => ({
-    color: Colors.black,
-    fontSize: theme.fontSize.md,
-    fontFamily: theme.fontFamily.black,
-    paddingHorizontal: 5,
-    letterSpacing: 0.5,
-    textAlign:'center'
+    textAlign: alignProps.ITEMSCENTER,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
   }),
   messageModalText: (fontSize) => ({
     color: Colors.red,
