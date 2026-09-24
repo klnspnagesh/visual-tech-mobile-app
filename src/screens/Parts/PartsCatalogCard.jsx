@@ -12,6 +12,7 @@ import {theme} from '../../theme';
 import CartItemCounter from '../../components/CartItemCounter';
 import BarCodeIcon from '../../assets/Images/Bar_code_outline.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { useNavigation } from '@react-navigation/native';
 import { partsCostMethod } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
@@ -51,7 +52,7 @@ const PartsCatalogCard = ({
   isReadOnly,
   showDeleteWhenReadOnly,
 }) => {
- 
+  const navigation = useNavigation();
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
   const canEditCart = getRolePermission('parts.cart.edit');
   // Reactive read: the card can outlive the permissions landing (rehydrate +
@@ -100,6 +101,30 @@ const PartsCatalogCard = ({
     handleAddPress(item);
   };
  
+  const handleImagePress = () => {
+    // partslogo is either a { uri } object (downloaded company logo) or a
+    // bundled require() asset — resolveAssetSource normalizes both to a uri
+    // the viewer's <Image source={{ uri }}> can load.
+    const fallbackSource = product?.image_url ? { uri: product.image_url } : partslogo;
+    const uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
+    if (!uri) return;
+
+    const attachment = {
+      id: product?.part_number,
+      original_file_path: uri,
+      file_type: 'image/jpeg',
+      attachment_name: itemType,
+    };
+    navigation.navigate('WoListImageScreen', {
+      activeObject: attachment,
+      workOrderAttachments: [attachment],
+      Index: 0,
+      handleImageIndex: () => {},
+      deleteAttachment: () => {},
+      screenName: 'PartsCatalog',
+    });
+  };
+
   const handleManualChangeGuarded = (item, text) => {
     const num = Number(text);
     if (!isReadOnly && stock != null && num > stock) {
@@ -158,13 +183,19 @@ const PartsCatalogCard = ({
  
         {/* TOP ROW : IMAGE + DETAILS */}
         <View style={{ flexDirection: 'row' }}>
-          <View style={styles.imageContainer}>
+          <Pressable
+            testID={parts_test_ids.parts_catalog_card_image}
+            accessible={true}
+            accessibilityLabel={parts_test_ids.parts_catalog_card_image}
+            onPress={handleImagePress}
+            style={styles.imageContainer}
+          >
             <Image
               source={product?.image_url ? { uri: product.image_url } : partslogo}
               style={{ height: 64, width: 64 }}
               resizeMode="contain"
             />
-          </View>
+          </Pressable>
  
           <View style={styles.content}>
             <Text style={styles.title}>

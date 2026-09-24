@@ -958,8 +958,8 @@ export const getMultiplePdfs = async (flagValue) => {
       return []; // return an empty array in case of error
     });
 
-  // Now iterate over the array of PDFs and fetch data for each master_form_id
-  const pdfDataPromises = pdfres.map(async it => {
+  // Fetched a few at a time — all at once was OOM-crashing on large PDFs.
+  const fetchPdfData = async it => {
     try {
       const response = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
@@ -983,10 +983,15 @@ export const getMultiplePdfs = async (flagValue) => {
     } catch (err) {
       return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
     }
-  });
+  };
 
-  // Wait for all PDF fetches to complete
-  const pdfDataResults = await Promise.all(pdfDataPromises);
+  const PDF_FETCH_BATCH_SIZE = 3;
+  const pdfDataResults = [];
+  for (let i = 0; i < pdfres.length; i += PDF_FETCH_BATCH_SIZE) {
+    const batch = pdfres.slice(i, i + PDF_FETCH_BATCH_SIZE);
+    const batchResults = await Promise.all(batch.map(fetchPdfData));
+    pdfDataResults.push(...batchResults);
+  }
 
   // Return the data for each PDF
   return pdfDataResults;

@@ -377,7 +377,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         technician_code: workOrderData?.technician_code,
         work_order_id:
           route?.params?.sono && creationType !== creationTypes.DUPLICATE
-            ? MathTruncHandler(route?.params?.sono)
+            ? String(MathTruncStringHandler(route?.params?.sono))
             : IsConnected === false
               ? uuid
               : 0,
@@ -390,13 +390,13 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         address: workOrderData.address || customerDefaultValue?.address || '',
         city: workOrderData?.city || customerDefaultValue?.city || '',
         state: workOrderData?.state || customerDefaultValue?.state || '',
-        zip_code: workOrderData?.zip_code || customerDefaultValue?.zip_code || '',
+        zip_code: String(workOrderData?.zip_code || customerDefaultValue?.zip_code || ''),
         country: workOrderData?.country || customerDefaultValue?.country || '',
         reason: workOrderData?.reason?.length > 0 ? workOrderData?.reason : '',
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
-        contact_id: MathTruncStringHandler(customerContact?.contact_id) ?? 0,
+        contact_id: String(MathTruncStringHandler(customerContact?.contact_id)) ?? 0,
         uuid_id: newWorkorder
           ? uuid
           : existed_uuid,
@@ -846,7 +846,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                 country: getCountryName(workOrderDetails?.cust_country, allCountries),
                 state: getState(workOrderDetails?.cust_state, allStates),
                 city: getCity(workOrderDetails?.cust_city, allCities),
-                zip_code: MathTruncHandler(workOrderDetails?.cust_zip_code),
+                zip_code: String(MathTruncStringHandler(workOrderDetails?.cust_zip_code)) || '',
                 reason: resolveReasonType(workOrderDetails?.reason),
                 work_order_additional_fields: route?.params?.type === 'Edit' ? updatedFields : getAddFields,
                 scheduled: moment(workOrderDetails.scheduled).local().format('YYYY-MM-DD'),
