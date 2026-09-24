@@ -152,7 +152,7 @@ export default {
   GATECODE: 'Gate Code',
   SPANISHPREFFERED: 'Spanish Preferred',
   SERIALNUMBER: 'SERIAL NUMBER :',
-  NOEQUIPMENTS: 'No Equipment',
+  NOEQUIPMENTS: 'No equipment available',
   NONOTES: 'No Notes',
   NOCOMMUNICATION: 'No Communications',
   HISTORY: 'History',

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
+import { theme } from '../../theme';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
 import CreditCardIcon from '../../assets/Images/Creditcard.svg';
@@ -113,8 +115,16 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         onScroll={onScrollUpdate}
         scrollEventThrottle={16}
         style={{}}
+        stickyHeaderIndices={[0]}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
         showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps="handled">
+
+        {/* Sticky Work Order title */}
+        <View style={styles.stickyTitleWrap}>
+          <Text style={styles.woName}>
+            Work Order# {interfacenumber ?? sono}
+          </Text>
+        </View>
 
         {/* Invoices */}
         <View style={styles.invoicesSection}>
@@ -128,6 +138,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
             custNo={custNo}
             assignmentId={assignmentId}
             charges={charges}
+            hideTitle
           />
         </View>
 
@@ -208,6 +219,16 @@ const styles = StyleSheet.create({
   },
   invoicesSection: {
     paddingHorizontal: 14,
+  },
+  stickyTitleWrap: {
+    backgroundColor: Colors.white,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  woName: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.base,
+    color: Colors.black3,
   },
   footer: {
     borderTopWidth: 1,

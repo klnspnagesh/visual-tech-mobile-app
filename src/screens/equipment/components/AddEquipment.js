@@ -707,12 +707,12 @@ const RenderCustomerEquipment = () => {
       </View>
 
       {equipList?.length > 3 && (
-        <View style={{ width: '99%', marginTop: 8 }}>
+        <View style={{  marginTop: 8 }}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
             value={searchText}
-            width={'98%'}
+            // width={'98%'}
             height={SearchDimensions.HEIGHT}
             borderWidth={1}
             borderColor={Colors.gray4}

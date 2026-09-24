@@ -8,8 +8,7 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 
-const InvoiceCardData = ({ interfacenumber, sono,  charges = [] }) => {
-  const [checkedLines, setCheckedLines] = useState({ parts: true, labor: true, misc: true });
+const InvoiceCardData = ({ interfacenumber, sono, charges = [], hideTitle = false }) => {
   const [expandedLines, setExpandedLines] = useState({});
   const [parts, setParts] = useState([]);
   const [timesheets, setTimesheets] = useState([]);
@@ -60,35 +59,34 @@ const InvoiceCardData = ({ interfacenumber, sono,  charges = [] }) => {
     { key: 'misc', label: 'Miscellaneous', count: miscItems.length, subtotal: `$${miscSubtotal.toFixed(2)}`, icon: 'ellipsis-horizontal-circle-outline' },
   ];
 
-  const toggleLineCheck = key =>
-    setCheckedLines(prev => ({ ...prev, [key]: !prev[key] }));
-
   const toggleLineExpand = key =>
     setExpandedLines(prev => ({ ...prev, [key]: !prev[key] }));
 
   return (
     <View style={styles.invoiceCard}>
 
-      <View style={styles.woTitleRow}>
-        <Text style={styles.woName}>
-          Work Order# {interfacenumber ?? sono}
-        </Text>
-      </View>
+      {!hideTitle && (
+        <View style={styles.woTitleRow}>
+          <Text style={styles.woName}>
+            Work Order# {interfacenumber ?? sono}
+          </Text>
+        </View>
+      )}
 
       <View style={styles.woBox}>
        
         {LINE_ITEMS?.map(item => (
           <View key={item?.key}>
             <View style={styles.lineRow}>
-              <Pressable onPress={() => toggleLineCheck(item?.key)}>
-              </Pressable>
-              <View style={styles.lineIconCircle}>
+              <Pressable style={styles.lineIconCircle} onPress={() => toggleLineExpand(item?.key)}>
                 <Icon name={item.icon} size={theme.iconSize.px14} color={Colors.black3} />
-              </View>
-              <Text style={styles.lineType}>
-                {item?.label} ({item.count}){'  '}
-                <Text style={styles.lineSubtotal}>Subtotal {item?.subtotal}</Text>
-              </Text>
+              </Pressable>
+              <Pressable style={styles.lineTypePressable} onPress={() => toggleLineExpand(item?.key)}>
+                <Text style={styles.lineType}>
+                  {item?.label} ({item.count}){'  '}
+                  <Text style={styles.lineSubtotal}>Subtotal {item?.subtotal}</Text>
+                </Text>
+              </Pressable>
               <Pressable onPress={() => toggleLineExpand(item?.key)}>
                 <Icon
                   name={expandedLines[item?.key] ? 'chevron-up' : 'chevron-down'}
@@ -161,10 +159,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   woBox: {
-    backgroundColor: Colors.gray6_5,
     borderRadius: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    // paddingHorizontal: 10,
+    // paddingVertical: 8,
   },
   woTitleRow: {
     flexDirection: 'row',
@@ -193,8 +190,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: Colors.white,
   },
-  lineType: {
+  lineTypePressable: {
     flex: 1,
+  },
+  lineType: {
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.base,
     color: Colors.black3,
