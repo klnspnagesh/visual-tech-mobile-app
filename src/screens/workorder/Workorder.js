@@ -10,12 +10,6 @@ import {
   fetchRolePermissionsAsync,
 } from '../../services/AuthService';
 import {
-  ProcessTechDataApi,
-  getTechDataApi,
-  processWoAttachmentApi,
-  getHighestAssignment,
-} from '../../services/WorkOrderService';
-import {
   formattedDateHandler,
   syncAttachmentsForCustomers,
 } from '../../services/AttachmentServices';

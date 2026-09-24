@@ -55,6 +55,7 @@ import {
   processWoAttachmentApi,
   getHighestAssignment,
   fetchLocalWorkOrderAndAssignment,
+  ProcessTechEnrichedDataApi,
 } from '../../../services/WorkOrderService';
 import {
   SECTIONS,
@@ -407,15 +408,9 @@ const GlobalSearch = ({navigation}) => {
 
       setDownloadingKeys(prev => new Set(prev).add(item._key));
       try {
-        for (const assignment of assignments) {
-          await ProcessTechDataApi({
-            TechCode: assignment.technician_code,
-            TechDate: 'Today',
-            SponsorId: loggedInSponsor,
-            WorkOrderNo: item.interface_number,
-            rowid: assignment.assignment_id,
-            Operation: '2',
-          });
+        const enrichedData = await ProcessTechEnrichedDataApi(item);
+        if(!enrichedData?.success){
+          console.warn('not processed yet...')
         }
 
         const firstAssignment = assignments[0];
