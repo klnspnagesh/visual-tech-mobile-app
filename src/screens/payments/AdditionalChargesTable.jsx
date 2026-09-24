@@ -33,7 +33,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
         onChargesChange?.(list);
         onDataLoaded?.(data);
       })
-      .catch(err => console.log('getAdditionalChargeFields error:', err))
+      .catch(err => console.error('getAdditionalChargeFields error:', err))
       .finally(() => setLoading(false));
   }, [interfacenumber]);
 
@@ -49,7 +49,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
     <View style={styles.table}>
       <View style={styles.tableHeader}>
         <Text style={[styles.tableHeaderLeft, styles.colDesc]}>Additional Charges</Text>
-        <Text style={[styles.tableHeaderRight, styles.colAmount]}>Amount</Text>
+        <Text style={[styles.tableHeaderRight, styles.colAmountHeader]}>Amount</Text>
       </View>
 
       <View style={styles.scrollWrapper}>
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
     paddingVertical: 8,
-    textAlign: 'right',
+    textAlign: 'center',
   },
   colDesc: {
     flex: 1,
@@ -133,6 +133,10 @@ const styles = StyleSheet.create({
     width: 130,
     paddingRight: 14,
     paddingLeft: 8,
+  },
+  colAmountHeader: {
+    width: 130,
+    marginRight: 20,
   },
   scrollWrapper: {
     minHeight: 60,

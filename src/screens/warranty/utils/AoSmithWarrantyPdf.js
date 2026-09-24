@@ -32,12 +32,21 @@ function wrapText(text, font, size, maxWidth) {
   return lines;
 }
 
+const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+// React Native/Hermes has no global btoa, so encode manually.
 function uint8ToBase64(bytes) {
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 1024) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + 1024));
+  let result = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i];
+    const b1 = bytes[i + 1];
+    const b2 = bytes[i + 2];
+    result += BASE64_CHARS[b0 >> 2];
+    result += BASE64_CHARS[((b0 & 0x03) << 4) | (b1 === undefined ? 0 : b1 >> 4)];
+    result += b1 === undefined ? '=' : BASE64_CHARS[((b1 & 0x0f) << 2) | (b2 === undefined ? 0 : b2 >> 6)];
+    result += b2 === undefined ? '=' : BASE64_CHARS[b2 & 0x3f];
   }
-  return btoa(bin);
+  return result;
 }
 
 function formatGeneratedAt(date) {

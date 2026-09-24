@@ -9,16 +9,16 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-import Colors from '../../utils/Colors';
-import { theme } from '../../theme';
-import CustomSearchDropdown from '../../components/CustomSearchDropdown';
-import CustomTextInputField from '../../components/CustomTextInputField';
-import DynamicButton from '../../components/DynamicButton';
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
-import CloseSVGIcon from '../../assets/Images/CloseMain.svg';
-import SaveIcon from '../../assets/Images/save.svg';
-import { getTechnicianAync } from '../../services/TechnicianService';
-import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import Colors from '../../../utils/Colors';
+import { theme } from '../../../theme';
+import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
+import CustomTextInputField from '../../../components/CustomTextInputField';
+import DynamicButton from '../../../components/DynamicButton';
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
+import SaveIcon from '../../../assets/Images/save.svg';
+import { getTechnicianAync } from '../../../services/TechnicianService';
+import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
 
 const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const [technicianList, setTechnicianList] = useState([]);
@@ -37,7 +37,6 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const handleDropdownActive = id => {
     setActiveDropdownId(id);
     if (techniciansFetchedRef.current) {
-      console.log('[AddWarrantyLaborModal] technicians already fetched, count:', technicianList.length);
       return;
     }
     techniciansFetchedRef.current = true;
@@ -46,11 +45,10 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
     getTechnicianAync()
       .then(res => {
         const list = res?.data ?? res ?? [];
-        console.log('[AddWarrantyLaborModal] technicians fetched, count:', list.length, JSON.stringify(list).slice(0, 500));
         setTechnicianList(list);
       })
       .catch(error => {
-        console.log('[AddWarrantyLaborModal] technicians fetch error:', error?.message);
+        console.error('[AddWarrantyLaborModal] technicians fetch error:', error?.message);
         techniciansFetchedRef.current = false;
         setTechnicianList([]);
       })

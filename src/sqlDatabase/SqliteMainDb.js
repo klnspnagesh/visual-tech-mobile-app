@@ -58,7 +58,7 @@ const PERFORMANCE_INDEXES = [
 
 // Safe to call repeatedly: every statement is IF NOT EXISTS. On a fresh install the
 // tables don't exist until login creates them, so the statements simply fail and
-// Login.js calls this again once createQueryTables() has run.
+// applyFreshSchema() (DbSchema.js) calls this again once createLocalTables() has run.
 export const ensurePerformanceIndexes = () =>
   Promise.all(
     PERFORMANCE_INDEXES.map(

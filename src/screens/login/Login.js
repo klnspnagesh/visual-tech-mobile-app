@@ -33,11 +33,7 @@ import {
   inputErrors,
   manufactureAssignArr,
 } from '../../utils/constants';
-import db, { ensurePerformanceIndexes } from '../../sqlDatabase/SqliteMainDb';
-import {
-  transactionqueries,
-  maintenancequeries,
-} from '../../sqlDatabase/Script.json';
+import {applyFreshSchema} from '../../sqlDatabase/LocalDbComponents/DbSchema';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
@@ -59,7 +55,6 @@ import {
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {theme} from '../../theme';
 import { alignProps, SearchDimensions } from '../../utils/Values';
-import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects, { WritePriority } from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
@@ -70,7 +65,7 @@ import { login_test_ids } from '../../utils/AutomationTestId';
 import { localdbAllCountries } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
-import { useGlobalSessionStore, useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../../store/globalStore';
+import { useGlobalSessionStore, useLoginDetailsStore, useNoteTypeList, setRolePermissions, clearRolePermissions } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
@@ -109,6 +104,7 @@ const Login = ({ navigation }) => {
   const orientation = HandleModeChange();
   const isConnected   = useIsConnected()
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
+  const clearLoginDetails = useLoginDetailsStore(state => state.clearLoginDetails);
 
   // ── Clock-out toast (shown here since logout navigates back to Login) ──
   const pendingClockOut = useTimesheetClockInStore(state => state.pendingClockOut);
@@ -137,8 +133,6 @@ const Login = ({ navigation }) => {
     setPendingClockOutFlag(false);
   };
   useEffect(() => {
-    getUserId();
-    createQueryTables();
     logout("Login UseEffect")
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
@@ -186,34 +180,6 @@ const Login = ({ navigation }) => {
   }, []);
 
 
-  const createQueryTables = () => {
-    new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        const executeQuery = query =>
-          new Promise((resolveQuery, rejectQuery) => {
-            tx.executeSql(
-              query,
-              [],
-              (_, resultSet) => resolveQuery(resultSet),
-              (_, error) => rejectQuery(error),
-            );
-          });
-
-        const queryPromises = [
-          ...maintenancequeries.map(executeQuery),
-          ...transactionqueries.map(executeQuery),
-        ];
-        Promise.all(queryPromises)
-          // The tables only exist from here on for a fresh install, so this is the
-          // first point the index statements in SqliteMainDb.js can succeed.
-          .then(() => ensurePerformanceIndexes())
-          .then(resolve)
-          .catch(reject);
-      });
-    });
-  };
-
-
   const UserData = useCallback(async (userId, sponsorId) => {
     try {
       const response = await loginUserDataAsync(userId, sponsorId);
@@ -233,11 +199,6 @@ const Login = ({ navigation }) => {
     }
 
   }, [setNoteTypeList])
-
-  const getUserId = async () => {
-    const appVersion = DeviceInfo.getVersion();
-    await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
-  };
 
   const storeLogo = async (logo) => {
         const ClogoBase64 = logo?.length > 0 ? logo?.split(',')[1] : null;
@@ -313,6 +274,14 @@ const Login = ({ navigation }) => {
   // -----------------------------
   const createTable = useCallback(async (userId, sponsorId) => {
     try {
+      try {
+        await applyFreshSchema();
+      } catch (schemaError) {
+        seterrTxt(inputErrors.dbSetupError);
+        setisvalid(true);
+        throw schemaError;
+      }
+
       await onLoginSuccessApiHandlers(userId, sponsorId);
 
       const res = await workorderListAsync();
@@ -387,7 +356,18 @@ const Login = ({ navigation }) => {
     setisvalid(false);
 
         // Run DB and inserts safely — only clock in when work orders exist
-    const hasWorkOrders = await createTable(userId, sponsorId);
+    let hasWorkOrders;
+    try {
+      hasWorkOrders = await createTable(userId, sponsorId);
+    } catch (error) {
+      // createTable failed after rolePermissions/loginDetails/isInitialLogin were
+      // already committed above — undo them so a failed attempt doesn't leave
+      // the app looking partially logged in.
+      clearRolePermissions();
+      clearLoginDetails();
+      handleSetInitialLogin(false);
+      throw error;
+    }
     const loginStatus = await getLoggedInStatusForClockIn(responseData?.techid);
     const isLoggedIn = loginStatus?.data?.is_logged_in
     const schedule = responseData?.user_setting?.setting_data?.schedule;
@@ -399,7 +379,7 @@ const Login = ({ navigation }) => {
 
 
     clearTextInputs();
-  }, [handleSetInitialLogin, password, setLoginDetails, createTable, username, navigation, clearTextInputs]);
+  }, [handleSetInitialLogin, password, setLoginDetails, clearLoginDetails, createTable, username, navigation, clearTextInputs]);
 
   // -----------------------------
   // 5️⃣ handleButton

@@ -1100,6 +1100,7 @@ export const inputErrors = {
   phoneNumberInput: 'Please enter a valid phone number',
   emailInput: 'Please enter a valid email',
   loginError: 'Invalid login credentials',
+  dbSetupError: 'Unable to prepare local database. Please try again.',
 };
 
 export const daysOfWeek = [

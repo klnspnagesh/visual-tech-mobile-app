@@ -128,6 +128,29 @@ export const fetchRolePermissionsAsync = async (userId) => {
   }
 };
 
+export const fetchMobileSchemaAsync = async () => {
+  const url = `${Environment.middleWareUrl}/MobileSchema/Scripts`;
+  const res = await fetch(url, {
+    method: APIMETHODS.GET,
+    headers: {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${getToken()}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error('Failed to fetch mobile schema');
+  }
+
+  const json = await res.json();
+  if (!Array.isArray(json?.transactionqueries) || !Array.isArray(json?.maintenancequeries)) {
+    throw new Error('Mobile schema response missing query lists');
+  }
+
+  return json;
+};
+
 export const loginUserDataAsync = async (userId, sponsorId) => {
   try {
 
