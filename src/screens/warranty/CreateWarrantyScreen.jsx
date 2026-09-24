@@ -1,31 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  Platform,
-  Animated,
-} from 'react-native';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import Icon from 'react-native-vector-icons/Ionicons';
-import ArrowIcon from '../../assets/Images/arrow.svg';
-import PersonsIcon from '../../assets/Images/Persons.svg';
-import EquipmentIcon from '../../assets/Images/equipment.svg';
-import EqptInfoIcon from '../../assets/Images/EqptInfo.svg';
-import CalendarIcon from '../../assets/Images/calendarFilled.svg';
-import LockIcon from '../../assets/Images/lock_main.svg';
-import AddIcon from '../../assets/Images/AddIcon.svg';
-import RegistryIcon from '../../assets/Images/CartFilled.svg';
-import LaborIcon from '../../assets/Images/Technician.svg';
-import SaveIcon from '../../assets/Images/save.svg';
 import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
-import { dynamic_screen_header_test_ids, create_warranty_screen_test_ids } from '../../utils/AutomationTestId';
-import CustomTextInputField from '../../components/CustomTextInputField';
-import CustomSearchDropdown from '../../components/CustomSearchDropdown';
-import DynamicButton from '../../components/DynamicButton';
+import { styles } from './WarrantyStyles';
 import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
@@ -34,9 +12,8 @@ import { createWarrantyClaim, addAndUpdateWarranty, getWarrantyAccounts, getWarr
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
 import { getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
-import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../navigation/SubNavigation';
-import { PARTSDETAILS, PARTSSCREEN } from '../../utils/constants';
+import { PARTSSCREEN } from '../../utils/constants';
 import { ADDEQUIPMENT, CREATE_WARRANTY, WARRANTYINFO } from '../../utils/constants';
 import { getRolePermission } from '../../utils/rolePermissions';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
@@ -46,45 +23,20 @@ import {
   CUSTOMER_FIELDS,
   WARRANTY_TYPES,
   getInfoFields,
-  CONTACT_FIELDS,
-} from './WarrantyFields';
-import { buildWarrantyClaimPayload as buildWarrantyClaimPayloadForForm } from './WarrantyPayloads';
-import AddWarrantyLaborModal from './AddWarrantyLaborModal';
+} from './utils/WarrantyFields';
+import { buildWarrantyClaimPayload as buildWarrantyClaimPayloadForForm } from './utils/WarrantyPayloads';
+import AddWarrantyLaborModal from './modals/AddWarrantyLaborModal';
+import WarrantyCustomerSection from './components/sections/CustomerSection';
+import WarrantyEquipmentSection from './components/sections/EquipmentSection';
+import WarrantyInfoFieldsSection from './components/sections/InfoFieldsSection';
+import WarrantyRegistrySection from './components/sections/RegistrySection';
+import WarrantyLaborSection from './components/sections/LaborSection';
+import WarrantyMainHeader from './components/sections/MainHeader';
 
-export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle }) => (
-  <Pressable
-    onPress={onToggle}
-    style={({ pressed }) => [styles.sectionHeader, pressed && styles.pressed]}
-    testID={create_warranty_screen_test_ids.section_header(title)}
-    accessible={true}
-    accessibilityLabel={create_warranty_screen_test_ids.section_header(title)}
-  >
-    <View style={styles.sectionHeaderLeft}>
-      <Icon width={theme.iconSize.base} height={theme.iconSize.base} />
-      <Text style={styles.sectionTitle}>{title}</Text>
-    </View>
-    <View style={styles.sectionHeaderRight}>
-      {showAdd && (
-        <Pressable
-          onPress={e => { e.stopPropagation?.(); onAddPress(); }}
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          style={({ pressed }) => pressed && styles.pressed}
-          testID={create_warranty_screen_test_ids.section_header_add_button(title)}
-          accessible={true}
-          accessibilityLabel={create_warranty_screen_test_ids.section_header_add_button(title)}
-        >
-          <AddIcon width={theme.iconSize.px22} height={theme.iconSize.px22} />
-        </Pressable>
-      )}
-
-    </View>
-  </Pressable>
-);
+const CUSTOMER_KEY_SET = new Set(CUSTOMER_FIELDS.map(f => f.key));
 
 const CreateWarrantyScreen = ({ route, navigation }) => {
   const { sono, assignmentId, warrantyName, workorder_step_id, work_order_workflow_id } = route?.params ?? {};
-  // TEMP: forcing Global to preview its field set — revert to warrantyNameParam when done testing.
-  // const warrantyName = WARRANTY_TYPES.GLOBAL;
 
   const canViewWarranty = getRolePermission('warranty.view');
   const canSaveWarranty = getRolePermission('warranty.details.actions.save');
@@ -111,7 +63,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     ? route.params.linkedEquipment
     : null;
 
-  const [formValues, setFormValues] = useState(() => (
+  const [customerValues, setCustomerValues] = useState({});
+  const [infoValues, setInfoValues] = useState(() => (
     linkedEquipment ? {
       serialNumber: linkedEquipment.serial_number || '',
       modelNumber: linkedEquipment.model_number || '',
@@ -145,18 +98,40 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [errorModal, setErrorModal] = useState(false);
   const [claimSubmittedModal, setClaimSubmittedModal] = useState(false);
   const pendingClaimResultRef = useRef(null);
+  const customerNameRef = useRef('');
 
-  const footerSlide = useRef(new Animated.Value(300)).current;
+  const latestRef = useRef({});
+  latestRef.current = {
+    customerValues,
+    infoValues,
+    customerRaw,
+    registryParts,
+    laborLines,
+    primaryContact,
+    selectedEquipment,
+    partslogo,
+    warrantyTypeOptions,
+    submittingClaim,
+    canSaveWarranty,
+    warrantyName,
+    interfacenumber,
+    sono,
+    customerId,
+    workOrdersById,
+    assignmentId,
+    infoFields,
+    assignmentIdParam: route?.params?.assignmentId ?? 0,
+  };
+
+  useEffect(() => {
+    customerNameRef.current = customerValues.customerName;
+  }, [customerValues.customerName]);
+
   const initializedRef = useRef(false);
 
   useEffect(() => {
     if (!initializedRef.current) {
       initializedRef.current = true;
-      Animated.timing(footerSlide, {
-        toValue: 0,
-        duration: 800,
-        useNativeDriver: true,
-      }).start();
       (async () => {
         const logo = await getUserFromStorageAsync('companyLogo');
         setPartslogo(logo ? { uri: `file://${logo}` } : require('../../assets/Images/nlogo.png'));
@@ -173,7 +148,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     }
 
     if (workComment || billComment) {
-      setFormValues(prev => ({
+      setInfoValues(prev => ({
         ...prev,
         ...(workComment ? { serviceIncidentSummary: workComment } : {}),
         ...(billComment ? { referenceInformation: billComment } : {}),
@@ -189,12 +164,15 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           if (!customer) return;
           setCustomerId(customer_id);
           const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
-          setFormValues(prev => ({
+          setCustomerValues(prev => ({
             ...prev,
             customerName: customer.name || '',
             customerPhone: customer.telephone || '',
             customerEmail: customer.email || '',
             address: addrParts.join(', '),
+          }));
+          setInfoValues(prev => ({
+            ...prev,
             phoneNumber: prev.phoneNumber || customer.telephone || '',
             email: prev.email || customer.email || '',
           }));
@@ -237,16 +215,20 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     }
   }, [canViewWarranty]);
 
-  const handleChange = (key, value) => {
-    setFormValues(prev => ({ ...prev, [key]: value }));
-    if (value) {
-      setHighlightedFields(prev => prev.filter(k => k !== key));
+  const handleChange = useCallback((key, value) => {
+    if (CUSTOMER_KEY_SET.has(key)) {
+      setCustomerValues(prev => ({ ...prev, [key]: value }));
+    } else {
+      setInfoValues(prev => ({ ...prev, [key]: value }));
     }
-  };
+    if (value) {
+      setHighlightedFields(prev => (prev.includes(key) ? prev.filter(k => k !== key) : prev));
+    }
+  }, []);
 
   const warrantyVendor = String(warrantyName || '').trim().toLowerCase().replace(/\s+/g, '');
 
-  const handleManufacturerSelect = async item => {
+  const handleManufacturerSelect = useCallback(async item => {
     handleChange('manufactureCode', item.name ?? '');
     handleChange('AccountNumber', '');
     handleChange('warrantyType', '');
@@ -266,46 +248,51 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         try {
           const types = await getWarrantyTypes(warrantyVendor, item.name);
           const mapped = types.map(t => ({ id: t.WarrantyCode, name: t.WarrantyCode, description: t.WarrantyDesc, raw: t }));
-          console.log('[CreateWarrantyScreen] warrantyTypeOptions:', JSON.stringify(mapped));
           setWarrantyTypeOptions(mapped);
         } catch (error) {
-          console.log('[CreateWarrantyScreen] getWarrantyTypes error:', error?.status, error?.message, JSON.stringify(error?.data));
         }
       })(),
     ]);
     setLoadingManufacturerData(false);
-  };
+  }, [warrantyVendor, handleChange]);
 
-  const handleEquipSelection = equipment => {
+  const handleEquipSelection = useCallback(equipment => {
     setSelectedEquipment(equipment);
-    setFormValues(prev => ({
+    setInfoValues(prev => ({
       ...prev,
       serialNumber: equipment?.serial_number || '',
       modelNumber: equipment?.model_number || '',
       installDate: equipment?.install_date || prev.installDate,
     }));
-  };
+  }, []);
 
-  const handleRemoveEquipment = () => {
+  const handleRemoveEquipment = useCallback(() => {
     if (!canRemoveWarrantyEquipment) return;
     setSelectedEquipment(null);
-    setFormValues(prev => ({
+    setInfoValues(prev => ({
       ...prev,
       serialNumber: '',
       modelNumber: '',
       installDate: '',
     }));
-  };
+  }, [canRemoveWarrantyEquipment]);
 
-  const handleRemoveRegistryPart = lineItemId => {
+  const handleRemoveRegistryPart = useCallback(lineItemId => {
     setRegistryParts(prev => prev.filter(part => part.line_item_id !== lineItemId));
-  };
+  }, []);
 
-  const handleRemoveLaborLine = timesheetId => {
+  const handleToggleSerialPart = useCallback(lineItemId => {
+    setRegistryOpenSerialParts(prev => ({
+      ...prev,
+      [lineItemId]: !prev[lineItemId],
+    }));
+  }, []);
+
+  const handleRemoveLaborLine = useCallback(timesheetId => {
     setLaborLines(prev => prev.filter(line => line.work_order_timesheet_id !== timesheetId));
-  };
+  }, []);
 
-  const HandleAddEquipment = () => {
+  const HandleAddEquipment = useCallback(() => {
     if (!canAddWarrantyEquipment) return;
     SubNavigation({
       to: ADDEQUIPMENT,
@@ -313,7 +300,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       params: {
         sono: sono,
         custNo: customerId,
-        customerName: formValues?.customerName,
+        customerName: customerNameRef.current,
         work_order_workflow_id: 0,
         workorder_step_id: 0,
         pageName: CREATE_WARRANTY,
@@ -322,60 +309,134 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         handleEquipSelectionInAddWorkflow: handleEquipSelection,
       },
     });
-  };
+  }, [canAddWarrantyEquipment, navigation, sono, customerId, route?.params?.assignmentId, handleEquipSelection]);
 
-  const handleDateConfirm = date => {
+  const handleAddRegistryParts = useCallback(() => {
+    SubNavigation({
+      to: PARTSSCREEN,
+      navigation,
+      params: {
+        sono,
+        custNo: customerId,
+        customerName: customerNameRef.current,
+        onLocalSave: items => setRegistryParts(prev => [...prev, ...items]),
+      },
+    });
+  }, [navigation, sono, customerId]);
+
+  const handleDateConfirm = useCallback(date => {
     const d = new Date(date);
     const formatted = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    if (activeDateField) handleChange(activeDateField, formatted);
+    setActiveDateField(current => {
+      if (current) handleChange(current, formatted);
+      return current;
+    });
     setDatePickerVisible(false);
     setActiveDateField(null);
-  };
+  }, [handleChange]);
 
-  const getMissingRequiredFields = () => {
+  const handleDatePress = useCallback(key => {
+    setActiveDateField(key);
+    setDatePickerVisible(true);
+  }, []);
+
+  const handleDatePickerCancel = useCallback(() => setDatePickerVisible(false), []);
+
+  const toggleCustomerExpanded = useCallback(() => setCustomerExpanded(v => !v), []);
+  const toggleEquipmentExpanded = useCallback(() => setEquipmentExpanded(v => !v), []);
+  const toggleInfoExpanded = useCallback(() => setInfoExpanded(v => !v), []);
+  const togglePartsExpanded = useCallback(() => setPartsExpanded(v => !v), []);
+  const toggleLaborExpanded = useCallback(() => setLaborExpanded(v => !v), []);
+
+  const handleAddCustomer = useCallback(() => {
+    if (!canAddWarrantyCustomer) return;
+    navigation.navigate('AllCustomers', {
+      getUserFromStorage: customer => {
+        const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
+        setCustomerId(customer.customer_id);
+        setCustomerValues(prev => ({
+          ...prev,
+          customerName: customer.name || '',
+          customerPhone: customer.telephone || '',
+          customerEmail: customer.email || '',
+          address: addrParts.join(', '),
+        }));
+        setCustomerRaw({
+          name: customer.name || '',
+          phone: customer.telephone || '',
+          email: customer.email || '',
+          address1: customer.address || '',
+          city: customer.city || '',
+          state: customer.state || '',
+          zip: customer.zip_code || '',
+        });
+      },
+    });
+  }, [canAddWarrantyCustomer, navigation]);
+
+  const openLaborModal = useCallback(() => setLaborModalVisible(true), []);
+  const closeLaborModal = useCallback(() => setLaborModalVisible(false), []);
+  const handleSaveLaborLine = useCallback(item => {
+    setLaborLines(prev => [...prev, item]);
+    setLaborModalVisible(false);
+  }, []);
+
+  const getMissingRequiredFields = useCallback(() => {
+    const { customerValues, infoFields, infoValues } = latestRef.current;
     const missing = [];
     CUSTOMER_FIELDS.forEach(field => {
-      if (field.required && !formValues[field.key]) missing.push(field);
+      if (field.required && !customerValues[field.key]) missing.push(field);
     });
     infoFields.forEach(field => {
-      if (field.required && !formValues[field.key]) missing.push(field);
+      if (field.required && !infoValues[field.key]) missing.push(field);
     });
     return missing;
-  };
+  }, []);
 
-  const HandleCloseErrorModal = () => setErrorModal(false);
+  const HandleCloseErrorModal = useCallback(() => setErrorModal(false), []);
 
-  const buildWarrantyClaimPayload = () => buildWarrantyClaimPayloadForForm({
-    warrantyName,
-    formValues,
-    customerRaw,
-    registryParts,
-    laborLines,
-    primaryContact,
-    interfacenumber,
-    sono,
-    selectedWarrantyType: warrantyTypeOptions.find(o => o.name === formValues.warrantyType)?.raw,
-  });
+  const buildWarrantyClaimPayload = useCallback(() => {
+    const {
+      warrantyName, customerValues, infoValues, customerRaw, registryParts,
+      laborLines, primaryContact, interfacenumber, sono, warrantyTypeOptions,
+    } = latestRef.current;
+    return buildWarrantyClaimPayloadForForm({
+      warrantyName,
+      formValues: { ...customerValues, ...infoValues },
+      customerRaw,
+      registryParts,
+      laborLines,
+      primaryContact,
+      interfacenumber,
+      sono,
+      selectedWarrantyType: warrantyTypeOptions.find(o => o.name === infoValues.warrantyType)?.raw,
+    });
+  }, []);
 
-  const navigateToWarrantyInfo = result => {
+  const navigateToWarrantyInfo = useCallback(result => {
+    const {
+      warrantyName, customerValues, infoValues, selectedEquipment, registryParts,
+      partslogo, sono, customerId, interfacenumber, workOrdersById, assignmentId, assignmentIdParam,
+    } = latestRef.current;
     navigation.navigate(WARRANTYINFO, {
       warrantyName,
-      formValues,
+      formValues: { ...customerValues, ...infoValues },
       selectedEquipment,
       registryParts,
       partslogo,
       claimResult: result,
       sono,
       custNo: customerId,
-      customerName: formValues?.customerName,
+      customerName: customerValues?.customerName,
       interfacenumber,
-      assignmentId: route?.params?.assignmentId ?? 0,
+      assignmentId: assignmentIdParam,
       customerDesc: workOrdersById[assignmentId]?.description,
       WoData: workOrdersById[assignmentId],
     });
-  };
+  }, [navigation]);
 
-  const handlePostClaims = async () => {
+  const handlePostClaims = useCallback(async () => {
+    const { submittingClaim, canSaveWarranty, warrantyName, infoValues } = latestRef.current;
     if (submittingClaim || !canSaveWarranty) return;
 
     const missing = getMissingRequiredFields();
@@ -389,19 +450,17 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     setSubmittingClaim(true);
     try {
       const payload = buildWarrantyClaimPayload();
-      console.log('[WarrantyClaim] submitting claim payload:', JSON.stringify(payload));
       const response = await createWarrantyClaim(payload, warrantyName);
-      console.log('[WarrantyClaim] submit response:', JSON.stringify(response));
 
       try {
         const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID] ?? 0;
         await addAndUpdateWarranty({
           warranty_id: 0,
-          serial_number: formValues.serialNumber || '',
-          manufacturer_code: formValues.manufactureCode || '',
-          model_number: formValues.modelNumber || '',
+          serial_number: infoValues.serialNumber || '',
+          manufacturer_code: infoValues.manufactureCode || '',
+          model_number: infoValues.modelNumber || '',
           claim_id: response?.jobId ? String(response.jobId) : '',
-          is_submitted: formValues.submitToPortal === 'Yes',
+          is_submitted: infoValues.submitToPortal === 'Yes',
           pdf_url: '',
           warranty_details: payload,
           sponsor_id: useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? 0,
@@ -409,7 +468,6 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           modified_by: userId,
         });
       } catch (saveError) {
-        console.log('[WarrantyClaim] AddAndUpdateWarranty error:', saveError?.message);
       }
 
       if (response?.jobId && String(response?.status).toLowerCase() === 'pending') {
@@ -419,391 +477,112 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         navigateToWarrantyInfo(response);
       }
     } catch (error) {
-      console.log('[WarrantyClaim] submit error:', error?.message);
     } finally {
       setSubmittingClaim(false);
     }
-  };
+  }, [getMissingRequiredFields, buildWarrantyClaimPayload, navigateToWarrantyInfo]);
 
-  const handleClaimSubmittedOk = () => {
+  const handleClaimSubmittedOk = useCallback(() => {
     setClaimSubmittedModal(false);
     navigateToWarrantyInfo(pendingClaimResultRef.current);
     pendingClaimResultRef.current = null;
-  };
+  }, [navigateToWarrantyInfo]);
 
   if (!canViewWarranty) {
     return null;
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => navigation.goBack()}
-          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-          testID={dynamic_screen_header_test_ids.back_button}
-          accessible={true}
-          accessibilityLabel={dynamic_screen_header_test_ids.back_button}
-        >
-          <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
-        </Pressable>
-        <Text style={styles.headerTitle}>
-          {warrantyName
-            ? /warranty/i.test(warrantyName)
-              ? warrantyName
-              : `${warrantyName} warranty`
-            : 'Create Warranty'}
-        </Text>
-        <View style={styles.headerSpacer} />
-      </View>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: activeDropdownId ? 'rgba(0,0,0,.2)' : Colors.white },
+      ]}
+    >
+      <WarrantyMainHeader
+        navigation={navigation}
+        activeDropdownId={activeDropdownId}
+        warrantyName={warrantyName}
+        canSaveWarranty={canSaveWarranty}
+        submittingClaim={submittingClaim}
+        handlePostClaims={handlePostClaims}
+      />
 
       <KeyboardAwareScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Customer Section */}
-        <View style={styles.section}>
-          <SectionHeader
-            Icon={PersonsIcon}
-            title="Customer"
-            showAdd={canAddWarrantyCustomer}
-            onAddPress={() => {
-              if (!canAddWarrantyCustomer) return;
-              navigation.navigate('AllCustomers', {
-                getUserFromStorage: customer => {
-                  const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
-                  setCustomerId(customer.customer_id);
-                  setFormValues(prev => ({
-                    ...prev,
-                    customerName: customer.name || '',
-                    customerPhone: customer.telephone || '',
-                    customerEmail: customer.email || '',
-                    address: addrParts.join(', '),
-                  }));
-                  setCustomerRaw({
-                    name: customer.name || '',
-                    phone: customer.telephone || '',
-                    email: customer.email || '',
-                    address1: customer.address || '',
-                    city: customer.city || '',
-                    state: customer.state || '',
-                    zip: customer.zip_code || '',
-                  });
-                },
-              });
-            }}
-            expanded={customerExpanded}
-            onToggle={() => setCustomerExpanded(v => !v)}
-          />
-          {customerExpanded && CUSTOMER_FIELDS.map(field => (
-            <CustomTextInputField
-              key={field.key}
-              label={field.label}
-              required={field.required}
-              placeholder={field.placeholder ?? 'Input Value'}
-              value={formValues[field.key] ?? ''}
-              onChangeText={val => handleChange(field.key, val)}
-              keyboardType={field.keyboardType}
-              multiline={false}
-              editable={field.editable}
-              rightIconRequire={field.rightIconRequire}
-              LogoComponent={field.LogoComponent}
-              errorBorder={highlightedFields.includes(field.key)}
-            />
-          ))}
-          {customerExpanded && CONTACT_FIELDS.map(field => (
-            <CustomTextInputField
-              key={field.key}
-              label={field.label}
-              placeholder="—"
-              value={
-                field.key === 'contactName'
-                  ? (primaryContact.name || `${primaryContact.first_name ?? ''} ${primaryContact.last_name ?? ''}`.trim()) || ''
-                  : field.key === 'contactPhone'
-                  ? primaryContact.telephone ?? ''
-                  : primaryContact.email ?? ''
-              }
-              onChangeText={() => {}}
-              keyboardType={field.keyboardType}
-              multiline={false}
-              editable={false}
-            />
-          ))}
-        </View>
+        <WarrantyCustomerSection
+          canAddWarrantyCustomer={canAddWarrantyCustomer}
+          customerExpanded={customerExpanded}
+          onToggleExpand={toggleCustomerExpanded}
+          activeDropdownId={activeDropdownId}
+          customerValues={customerValues}
+          onChange={handleChange}
+          highlightedFields={highlightedFields}
+          primaryContact={primaryContact}
+          onAddCustomer={handleAddCustomer}
+        />
 
-        {/* Equipment Section */}
-        <View style={styles.section}>
-          <SectionHeader
-            Icon={EquipmentIcon}
-            title="Equipment"
-            showAdd={canAddWarrantyEquipment}
-            onAddPress={HandleAddEquipment}
-            expanded={equipmentExpanded}
-            onToggle={() => setEquipmentExpanded(v => !v)}
-          />
-          {equipmentExpanded && (
-            Object.keys(selectedEquipment || {}).length > 0 ? (
-              <View style={styles.equipCardContainer}>
-                <View style={styles.equipCardInfo}>
-                  <Text style={styles.equipCardTitle}>
-                    {selectedEquipment?.equipment_type}
-                    {selectedEquipment?.manufacturer_code
-                      ? ` / ${selectedEquipment.manufacturer_code}`
-                      : ''}
-                  </Text>
-                  {selectedEquipment?.model_number ? (
-                    <Text style={styles.equipCardDetail}>
-                      Model: {selectedEquipment.model_number}
-                    </Text>
-                  ) : null}
-                  {selectedEquipment?.serial_number ? (
-                    <Text style={styles.equipCardDetail}>
-                      Serial No: {selectedEquipment.serial_number}
-                    </Text>
-                  ) : null}
-                </View>
-                {canRemoveWarrantyEquipment && (
-                  <Pressable style={styles.equipCardRemove} onPress={handleRemoveEquipment}>
-                    <Icon name="trash" size={theme.iconSize.px22} color={Colors.black2} />
-                  </Pressable>
-                )}
-              </View>
-            ) : (
-              <View style={styles.equipmentEmptyCard}>
-                <LockIcon width={theme.iconSize.huge} height={theme.iconSize.huge} />
-                <Text style={styles.equipmentEmptyTitle}>
-                  Add equipment to enter warranty details
-                </Text>
-                <Text style={styles.equipmentEmptySubtitle}>
-                  Serial Number and vendor auto-fill from the linked equipment.
-                </Text>
-              </View>
-            )
-          )}
-        </View>
+        <WarrantyEquipmentSection
+          selectedEquipment={selectedEquipment}
+          canAddWarrantyEquipment={canAddWarrantyEquipment}
+          canRemoveWarrantyEquipment={canRemoveWarrantyEquipment}
+          equipmentExpanded={equipmentExpanded}
+          onToggleExpand={toggleEquipmentExpanded}
+          activeDropdownId={activeDropdownId}
+          onAddEquipment={HandleAddEquipment}
+          onRemoveEquipment={handleRemoveEquipment}
+        />
 
-        {/* Info Section */}
-        <View style={styles.section}>
-          <SectionHeader
-            Icon={EqptInfoIcon}
-            title="Info"
-            showAdd={false}
-            expanded={infoExpanded}
-            onToggle={() => setInfoExpanded(v => !v)}
-          />
-          {infoExpanded && infoFields.map(field =>
-            field.type === 'dropdown' ? (
-              <CustomSearchDropdown
-                key={field.key}
-                data={
-                  field.key === 'manufactureCode' ? manufacturerOptions :
-                  field.key === 'AccountNumber' ? accountOptions :
-                  field.key === 'warrantyType' ? warrantyTypeOptions :
-                  field.data
-                }
-                dropDownLabel={field.label}
-                isRequired={field.required}
-                placeholder={
-                  (field.key === 'AccountNumber' || field.key === 'warrantyType') && loadingManufacturerData
-                    ? 'Loading...'
-                    : `Select ${field.label}`
-                }
-                dropdownNameLabel="name"
-                dropdownIdLabel="id"
-                dropDownDescription={field.key === 'warrantyType' ? 'description' : undefined}
-                value={formValues[field.key] ?? ''}
-                onItemSelect={
-                  field.key === 'manufactureCode'
-                    ? handleManufacturerSelect
-                    : item => handleChange(field.key, item.name ?? '')
-                }
-                onDropDownActive={id => setActiveDropdownId(id)}
-                activeDropdownId={activeDropdownId}
-                setActiveDropdownId={setActiveDropdownId}
-                isLabelRequired
-                isHighlight={highlightedFields.includes(field.key)}
-                isDisabled={
-                  !canEditWarrantyInfo ||
-                  ((field.key === 'AccountNumber' || field.key === 'warrantyType') &&
-                    (!formValues.manufactureCode || loadingManufacturerData))
-                }
-              />
-            ) : field.type === 'date' ? (
-              <Pressable
-                key={field.key}
-                onPress={() => {
-                  if (!canEditWarrantyInfo) return;
-                  setActiveDateField(field.key);
-                  setDatePickerVisible(true);
-                }}
-              >
-                <CustomTextInputField
-                  label={field.label}
-                  required={field.required}
-                  placeholder={field.placeholder ?? 'Select Date'}
-                  value={formValues[field.key] ?? ''}
-                  onChangeText={() => {}}
-                  multiline={false}
-                  editable={false}
-                  rightIconRequire
-                  LogoComponent={() => <CalendarIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
-                  errorBorder={highlightedFields.includes(field.key)}
-                />
-              </Pressable>
-            ) : (
-              <CustomTextInputField
-                key={field.key}
-                label={field.label}
-                required={field.required}
-                placeholder={field.placeholder ?? 'Input Value'}
-                value={formValues[field.key] ?? ''}
-                onChangeText={val => handleChange(field.key, val)}
-                multiline={false}
-                editable={canEditWarrantyInfo}
-                errorBorder={highlightedFields.includes(field.key)}
-              />
-            )
-          )}
-        </View>
-        {/* Parts Registry Section */}
-        <View style={styles.section}>
-          <SectionHeader
-            Icon={RegistryIcon}
-            title="Registry"
-            showAdd={true}
-            onAddPress={() => SubNavigation({
-              to: PARTSSCREEN,
-              navigation,
-              params: {
-                sono,
-                custNo: customerId,
-                customerName: formValues?.customerName,
-                onLocalSave: items => setRegistryParts(prev => [...prev, ...items]),
-              },
-            })}
-            expanded={partsExpanded}
-            onToggle={() => setPartsExpanded(v => !v)}
-          />
-          {partsExpanded && (
-            registryParts.length === 0 ? (
-              <View style={styles.equipmentEmptyCard}>
-                <LockIcon width={theme.iconSize.huge} height={theme.iconSize.huge} />
-                <Text style={styles.equipmentEmptyTitle}>No parts in registry</Text>
-                <Text style={styles.equipmentEmptySubtitle}>
-                  Parts added to the registry will appear here.
-                </Text>
-              </View>
-            ) : (
-              registryParts.map(part => (
-                <PartsCatalogCard
-                  key={String(part.line_item_id)}
-                  product={part}
-                  value={part.line_item_count}
-                  partslogo={partslogo}
-                  screenName="Registry"
-                  handleAddPress={() => {}}
-                  handleDecrement={() => {}}
-                  handleIncrement={() => {}}
-                  handleManualChange={() => {}}
-                  onDeletePress={() => handleRemoveRegistryPart(part.line_item_id)}
-                  showDeleteWhenReadOnly
-                  navigateToPartsDetails={part => SubNavigation({ to: PARTSDETAILS, params: { ...part, partslogo }, navigation })}
-                  handleBarcodeScan={() => {}}
-                  onToggleSerialParts={() => setRegistryOpenSerialParts(prev => ({
-                    ...prev,
-                    [part.line_item_id]: !prev[part.line_item_id],
-                  }))}
-                  disbleToggleSerialParts={!(part?.data?.length > 0)}
-                  readOnly
-                  editingPartNumber={null}
-                  setEditingPartNumber={() => {}}
-                  serialData={part.data ?? []}
-                  isSerialOpen={!!registryOpenSerialParts[part.line_item_id]}
-                  partSerialChecksApiData={{}}
-                  onSerialCheck={() => {}}
-                  onEditCost={() => {}}
-                  section={part}
-                  sectionId={part.line_item_id}
-                />
-              ))
-            )
-          )}
-        </View>
+        <WarrantyInfoFieldsSection
+          infoFields={infoFields}
+          infoExpanded={infoExpanded}
+          onToggleExpand={toggleInfoExpanded}
+          activeDropdownId={activeDropdownId}
+          setActiveDropdownId={setActiveDropdownId}
+          infoValues={infoValues}
+          onChange={handleChange}
+          highlightedFields={highlightedFields}
+          canEditWarrantyInfo={canEditWarrantyInfo}
+          manufacturerOptions={manufacturerOptions}
+          accountOptions={accountOptions}
+          warrantyTypeOptions={warrantyTypeOptions}
+          loadingManufacturerData={loadingManufacturerData}
+          onManufacturerSelect={handleManufacturerSelect}
+          onDatePress={handleDatePress}
+        />
 
-        {/* Labor Section */}
-        <View style={styles.section}>
-          <SectionHeader
-            Icon={LaborIcon}
-            title="Labor"
-            showAdd={canEditWarrantyInfo}
-            onAddPress={() => setLaborModalVisible(true)}
-            expanded={laborExpanded}
-            onToggle={() => setLaborExpanded(v => !v)}
-          />
-          {laborExpanded && (
-            laborLines.length === 0 ? (
-              <View style={styles.equipmentEmptyCard}>
-                <LockIcon width={48} height={48} />
-                <Text style={styles.equipmentEmptyTitle}>No labor entries</Text>
-                <Text style={styles.equipmentEmptySubtitle}>
-                  Time sheet entries for this work order will appear here.
-                </Text>
-              </View>
-            ) : (
-              laborLines.map(line => (
-                <View key={line.work_order_timesheet_id ?? line.interface_number} style={styles.laborCard}>
-                  <View style={styles.laborIconCircle}>
-                    <Icon name="time-outline" size={theme.iconSize.xs} color={Colors.black3} />
-                  </View>
-                  <Text style={styles.laborInterfaceNumber} numberOfLines={1}>
-                    {line.technician_name || line.interface_number}
-                  </Text>
-                  <View style={styles.laborValuesCol}>
-                    <Text style={styles.laborAmount}>
-                      $ {Number(line.charge_amount || 0).toFixed(2)}
-                    </Text>
-                    <Text style={styles.laborHours}>
-                      {Number(line.work_hours || 0).toFixed(2)} hrs
-                    </Text>
-                  </View>
-                  <Pressable
-                    style={styles.laborDeleteButton}
-                    onPress={() => handleRemoveLaborLine(line.work_order_timesheet_id)}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  >
-                    <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
-                  </Pressable>
-                </View>
-              ))
-            )
-          )}
-        </View>
+        <WarrantyRegistrySection
+          registryParts={registryParts}
+          partsExpanded={partsExpanded}
+          onToggleExpand={togglePartsExpanded}
+          activeDropdownId={activeDropdownId}
+          partslogo={partslogo}
+          navigation={navigation}
+          registryOpenSerialParts={registryOpenSerialParts}
+          onAddParts={handleAddRegistryParts}
+          onDelete={handleRemoveRegistryPart}
+          onToggleSerial={handleToggleSerialPart}
+        />
+
+        <WarrantyLaborSection
+          laborLines={laborLines}
+          laborExpanded={laborExpanded}
+          onToggleExpand={toggleLaborExpanded}
+          activeDropdownId={activeDropdownId}
+          canEditWarrantyInfo={canEditWarrantyInfo}
+          onAddLabor={openLaborModal}
+          onRemove={handleRemoveLaborLine}
+        />
       </KeyboardAwareScrollView>
-
-      {canSaveWarranty && (
-        <Animated.View style={[styles.footer, { transform: [{ translateX: footerSlide }] }]}>
-          <DynamicButton
-            testID={create_warranty_screen_test_ids.post_claims_button}
-            title="Save"
-            Icon={SaveIcon}
-            btnSizeValue={18}
-            onPress={handlePostClaims}
-            disabled={submittingClaim}
-            loading={submittingClaim}
-            style={styles.postClaimsButton}
-            textStyle={styles.postClaimsButtonText}
-            iconStyle={styles.postClaimsButtonIcon}
-          />
-        </Animated.View>
-      )}
 
       <DateTimePickerModal
         isVisible={datePickerVisible}
         mode="date"
         onConfirm={handleDateConfirm}
-        onCancel={() => setDatePickerVisible(false)}
+        onCancel={handleDatePickerCancel}
       />
 
       <WorkOrderErrorModal
@@ -824,251 +603,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
       <AddWarrantyLaborModal
         visible={laborModalVisible}
-        onClose={() => setLaborModalVisible(false)}
-        onSave={item => {
-          setLaborLines(prev => [...prev, item]);
-          setLaborModalVisible(false);
-        }}
+        onClose={closeLaborModal}
+        onSave={handleSaveLaborLine}
       />
     </View>
   );
 };
 
 export default CreateWarrantyScreen;
-
-export const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.white,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 2,
-    borderBottomColor: Colors.blue7,
-    backgroundColor: Colors.white,
-  },
-  backButton: {
-    padding: 5,
-    marginLeft: 5,
-  },
-  headerSpacer: {
-    width: 38,
-  },
-  pressed: {
-    opacity: 0.5,
-  },
-  headerTitle: {
-    flex: 1,
-    fontSize: theme.fontSize.xl,
-    fontFamily: theme.fontFamily.medium,
-    color: Colors.black,
-    letterSpacing: 0.5,
-    textAlign: 'center',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 32,
-  },
-  section: {
-    paddingHorizontal: 12,
-    paddingTop: 4,
-    paddingBottom: 8,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-  },
-  sectionHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  sectionHeaderRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  chevron: {
-    marginLeft: 4,
-  },
-  sectionTitle: {
-    fontSize: theme.fontSize.px17,
-    fontFamily: theme.fontFamily.bold,
-    color: Colors.black,
-    marginLeft: 8,
-  },
-  equipmentEmptyCard: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 28,
-    paddingHorizontal: 20,
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    borderRadius: 8,
-    marginBottom: 4,
-  },
-  equipmentEmptyTitle: {
-    fontSize: theme.fontSize.sm,
-    fontFamily: theme.fontFamily.medium,
-    color: Colors.black,
-    textAlign: 'center',
-    marginTop: 12,
-  },
-  equipmentEmptySubtitle: {
-    fontSize: theme.fontSize.xs,
-    fontFamily: theme.fontFamily.regular,
-    color: Colors.gray6,
-    textAlign: 'center',
-    marginTop: 4,
-  },
-  equipCardContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    borderRadius: 8,
-    marginBottom: 4,
-    overflow: 'hidden',
-  },
-  equipCardInfo: {
-    flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-  },
-  equipCardTitle: {
-    fontSize: theme.fontSize.sm,
-    fontFamily: theme.fontFamily.medium,
-    color: Colors.black,
-  },
-  equipCardDetail: {
-    fontSize: theme.fontSize.xs,
-    fontFamily: theme.fontFamily.regular,
-    color: Colors.gray6,
-    marginTop: 2,
-  },
-  equipCardRemove: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  laborCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderRadius: 8,
-    backgroundColor: Colors.white,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    marginBottom: 6,
-  },
-  laborIconCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.white,
-  },
-  laborInterfaceNumber: {
-    flex: 1,
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-    color: Colors.black3,
-  },
-  laborValuesCol: {
-    alignItems: 'flex-end',
-  },
-  laborAmount: {
-    fontFamily: theme.fontFamily.medium,
-    fontSize: theme.fontSize.sm,
-    color: Colors.black3,
-  },
-  laborHours: {
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.px11,
-    color: Colors.gray6,
-    marginTop: 2,
-  },
-  laborDeleteButton: {
-    borderWidth: 1.5,
-    borderColor: Colors.blue7,
-    borderRadius: 10,
-    padding: 6,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 8,
-  },
-  dateFieldWrapper: {
-    marginTop: 2,
-  },
-  labelText: {
-    fontFamily: theme.fontFamily.regular,
-    letterSpacing: 0.5,
-    color: Colors.black,
-    fontSize: theme.fontSize.base,
-    marginVertical: 4,
-  },
-  requiredStar: {
-    color: Colors.red,
-  },
-  datePickerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderColor: '#ccc',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: Platform.OS === 'ios' ? 10 : 8,
-    minHeight: 40,
-  },
-  dateText: {
-    fontSize: theme.fontSize.sm,
-    fontFamily: theme.fontFamily.regular,
-    color: Colors.black,
-  },
-  datePlaceholder: {
-    color: Colors.black,
-  },
-  footer: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: Colors.white,
-  },
-  postClaimsButton: {
-    width: '100%',
-    borderWidth: 1,
-    borderRadius: 8,
-    height: undefined,
-    paddingVertical: 10,
-  },
-  postClaimsButtonText: {
-    color: '#000',
-    fontSize: theme.fontSize.base,
-    fontFamily: theme.fontFamily.bold,
-    letterSpacing: 0.5,
-    // marginRight: 8,
-  },
-  postClaimsButtonIcon: {
-    marginLeft: 1,
-  },
-  claimResultBadge: {
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
-  claimResultBadgeText: {
-    fontSize: theme.fontSize.xs,
-    fontFamily: theme.fontFamily.bold,
-    color: Colors.white,
-    textTransform: 'capitalize',
-  },
-});

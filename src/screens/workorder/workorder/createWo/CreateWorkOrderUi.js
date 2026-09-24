@@ -124,7 +124,7 @@ import { getTagsByReferenceId, insertWorkorderEquipment } from '../../../../sqlD
 import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
-import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import parsePhoneNumberFromString from 'libphonenumber-js';
 import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
 import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds, hasEmptyNoteContent } from '../../../../services/NotesService';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
@@ -396,7 +396,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
-        contact_id: customerContact?.contact_id ?? 0,
+        contact_id: MathTruncStringHandler(customerContact?.contact_id) ?? 0,
         uuid_id: newWorkorder
           ? uuid
           : existed_uuid,
@@ -881,31 +881,27 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   }, [getTechniciansList, route]);
 
   const fetchFormattedPhone = async (contactList) => {
+    const telephone = contactList?.telephone;
+
+    // A missing/blank number is normal (contact without a phone, or no contact
+    // row at all) — not an error worth logging, and parsePhoneNumberFromString
+    // throws a TypeError on anything that isn't a string.
+    if (typeof telephone !== 'string' || !telephone.trim()) {
+      return telephone;
+    }
+
     try {
       const sponsorCountry = await getSponsorCountry();
-
-      if (!sponsorCountry) {
-        throw new Error('Sponsor country could not be fetched');
-      }
-
       const parsedNumber = parsePhoneNumberFromString(
-        contactList?.telephone,
-        getCountryCodeFromName(sponsorCountry?.country) || 'US'
+        telephone,
+        getCountryCodeFromName(sponsorCountry?.country),
       );
 
-      if (!parsedNumber) {
-        throw new Error(`Could not parse phone number: ${contactList?.telephone}`);
-      }
-
-      const formattedPhone =
-        parsedNumber && isValidPhoneNumber(parsedNumber.number)
-          ? parsedNumber.formatNational()
-          : contactList?.telephone;
-      return formattedPhone;
-
+      // Unparseable numbers are left as the user typed them.
+      return parsedNumber?.isValid() ? parsedNumber.formatNational() : telephone;
     } catch (error) {
       console.error('Error fetching or formatting phone number:', error);
-      return contactList?.telephone; // Fallback to original phone number if there's an error
+      return telephone; // Fallback to original phone number if there's an error
     }
   };
 

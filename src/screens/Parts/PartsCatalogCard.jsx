@@ -160,7 +160,7 @@ const PartsCatalogCard = ({
         <View style={{ flexDirection: 'row' }}>
           <View style={styles.imageContainer}>
             <Image
-              source={partslogo}
+              source={product?.image_url ? { uri: product.image_url } : partslogo}
               style={{ height: 64, width: 64 }}
               resizeMode="contain"
             />

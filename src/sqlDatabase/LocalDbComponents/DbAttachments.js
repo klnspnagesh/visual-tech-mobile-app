@@ -986,13 +986,21 @@ export const insertAttachment = async (
           ? items?.find(i => i?.file_type?.includes('Signature'))
           : items?.find(i => i?.file_type?.includes('application/pdf') || i?.file_name?.toLowerCase()?.endsWith('.pdf'))
       if (signatureAttachment) {
-        const resp = await updateSignatureAttachment(
+        await updateSignatureAttachment(
           attachmentData,
           signatureAttachment,
           path_url,
           original_path_url,
           thumbnail_url);
-        return resp;
+        // This row keeps its original local `id` across every re-upload (it's
+        // matched above by reference_id + file_name, and updateSignatureAttachment
+        // never touches `id`) even though the server mints a brand new
+        // attachment_id on every save. Callers must cache the fresh bytes under
+        // THIS stable id, not the server's new one — otherwise the cache write
+        // lands at a path this row never points at, and reconcileCachedAttachments
+        // (which keys off `id`) keeps re-adopting the very first upload's file as
+        // "local", permanently shadowing every edit.
+        return { localId: signatureAttachment.id };
       }
     }
   }
