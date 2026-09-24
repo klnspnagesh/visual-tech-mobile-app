@@ -317,7 +317,7 @@ const RenderWorkFlowAttachments = ({route,
             )
           );
           useWorkOrderListStore.getState().getWoStatsBasedOnId(
-            attachmentRecord?.work_order_id,
+            MathTruncStringHandler(attachmentRecord?.work_order_id),
             { attachment: true },
           );
           // Only reset loading after the last file in a batch
@@ -466,7 +466,7 @@ const PostAttachmentMedia = async (data, _type) => {
         reference_id:   sono,
       });
       useWorkOrderListStore.getState().getWoStatsBasedOnId(
-        attachmentRecord?.work_order_id,
+        MathTruncStringHandler(attachmentRecord?.work_order_id),
         { attachment: true },
       );
       setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image'), 800);
@@ -603,7 +603,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       attachmentRecord?.reference_type === notesTagsTypes.work_order
     ) {
       useWorkOrderListStore.getState().getWoStatsBasedOnId(
-        attachmentRecord?.work_order_id,
+        MathTruncStringHandler(attachmentRecord?.work_order_id),
         { attachment: true },
       );
     }

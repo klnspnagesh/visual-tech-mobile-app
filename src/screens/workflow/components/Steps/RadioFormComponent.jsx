@@ -620,11 +620,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       useWorkflowDataStore.getState().removeStepsByIds(item.wostepsids);
     }
 
+
+    const refetchedWostepsids = hasNestedSteps && isChoiceSelected
+      ? useWorkflowDataStore.getState().stepsById[choiceStepItem.workorder_step_id]?.wostepsids
+      : undefined;
     await completeStepLevel({
       ...choiceStepItem,
       automation_work_flow_ids: newWorkflowIds,
       automation_workflows_name: workflowNames,
-      wostepsids: newWostepsids,
+      wostepsids: refetchedWostepsids ?? newWostepsids,
     });
     useWorkflowUIStore.getState().closeRadioModal();
   };

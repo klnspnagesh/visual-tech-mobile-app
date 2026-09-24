@@ -146,9 +146,14 @@ export const getAttachmentByWoId = `
     a.created_date,
     a.work_order_id,
     MAX(al.is_primary) AS is_primary
+  -- Until an offline-created attachment syncs, both its id and its link rows'
+  -- attachment_id hold the same UUID text, which the integer CAST can never match
+  -- (CAST('7933...8017' AS INTEGER) keeps only the leading digits). The second term
+  -- matches those by text; it is served by idx_attachment_id.
   FROM attachment_link al
   JOIN attachment a
     ON CAST(a.id AS INTEGER) = al.attachment_id
+    OR a.id = CAST(al.attachment_id AS TEXT)
   WHERE al.reference_id = ? AND al.reference_type = ?
   GROUP BY a.id
 
@@ -172,9 +177,12 @@ export const getAttachmentByWoId = `
     NULL AS is_primary
   FROM attachment a
   WHERE a.reference_id = ? AND a.reference_type = ?
+    -- Must recognise UUID-keyed links too, or an offline attachment that branch 1
+    -- already returned would come back from here as well.
     AND NOT EXISTS (
       SELECT 1 FROM attachment_link al2
       WHERE al2.attachment_id = CAST(a.id AS INTEGER)
+         OR al2.attachment_id = a.id
     )
 
   ORDER BY created_date ASC, id ASC
