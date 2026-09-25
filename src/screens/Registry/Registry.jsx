@@ -375,6 +375,7 @@ useEffect(() => {
                     woObject: route?.params?.woObject,
                     customerName: route?.params?.customerName,
                     custNo: route?.params?.custNo,
+                    interfacenumber: route?.params?.interfacenumber ?? route?.params?.woObject?.interfacenumber,
                   });
                 }} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
                 <CollectPaymentIcon

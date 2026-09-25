@@ -27,6 +27,7 @@ import {
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Search from '../../workorder/search/Search';
 import Strings from '../../../utils/Strings';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { postTagsAsync } from '../../../services/TagService';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
@@ -685,11 +686,7 @@ const RenderCurrentEquipment = () => {
             flexGrow: 1,
           }}
           scrollEnabled={currentCount > 2}
-          ListEmptyComponent={() => (
-            <Text style={styles.noListHeading(fontSize)}>
-             {Strings.NOCURRENTEQPTAVAILABLE}
-            </Text>
-          )}
+          ListEmptyComponent={() => <EmptyListView message={Strings.NOCURRENTEQPTAVAILABLE} />}
         />
       </View>
     </>;
@@ -748,11 +745,7 @@ const RenderCustomerEquipment = () => {
           renderItem={renderEquipItem}
           contentContainerStyle={{ paddingBottom: 50 }}
           keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={() => (
-            <Text style={styles.noListHeading(fontSize)}>
-              {Strings.NOCUSTEQUIPTAVAILABLE}
-            </Text>
-          )}
+          ListEmptyComponent={() => <EmptyListView message={Strings.NOCUSTEQUIPTAVAILABLE} />}
         />
       </View>
     </>;
@@ -887,11 +880,6 @@ color:Colors.black
     textDecorationLine: 'underline',
     letterSpacing: 0.5,
     backgroundColor:'white'
-  }),
-  noListHeading: fontSize => ({
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: theme.fontSize.sm,
-    fontFamily: theme.fontFamily.medium,
   }),
   messageModalText: (fontSize) => ({
     color: Colors.red,

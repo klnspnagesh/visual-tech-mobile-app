@@ -88,12 +88,13 @@ export default BalanceChargeTable;
 
 const styles = StyleSheet.create({
   balancesTable: {
-    borderWidth: 2,
-    borderColor: Colors.gray5,
-    marginHorizontal: 14,
-    marginTop: 10,
+    marginTop:5,
+    borderWidth: 1.5,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    backgroundColor: "#fff",
     marginBottom: 10,
-    borderRadius: 6,
+    marginHorizontal: 14,
     overflow: 'hidden',
   },
   tableHeader: {

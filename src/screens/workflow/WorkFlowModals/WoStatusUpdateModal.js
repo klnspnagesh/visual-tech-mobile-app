@@ -46,6 +46,7 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -349,11 +350,7 @@ useEffect(() => {
   };
 
   const renderEmptyList = () => {
-    return (
-      <View style={styles.noDataFoundView}>
-        <Text style={styles.noDataText}>No data found</Text>
-      </View>
-    );
+    return <EmptyListView message={Strings.NO_DATA_FOUND} />;
   };
 
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
@@ -598,9 +595,4 @@ noDataFoundView: {
   width: '100%',
   paddingHorizontal: 20,
 },
-  noDataText: {
-    textAlign: 'center',
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-  },
 });

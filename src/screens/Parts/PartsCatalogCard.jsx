@@ -18,6 +18,8 @@ import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import SerialCatalogCard from './SerialCatalogCard';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import Strings from '../../utils/Strings';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
@@ -287,7 +289,7 @@ const PartsCatalogCard = ({
             )}
           </View>
         {isCostMethod && product?.data?.length === 0 ? (
-      <Text>No serial parts to add</Text>
+      <EmptyListView message={Strings.NO_SERIAL_PARTS_TO_ADD} />
     ) : null}
           </View>
         </View>

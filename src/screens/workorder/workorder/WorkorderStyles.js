@@ -108,12 +108,6 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  noWoTxt: fontSize => ({
-    textAlign: 'center',
-    fontSize: theme.fontSize.sm,
-    color: Colors.gray_7,
-    fontFamily: theme.fontFamily.regular,
-  }),
   calenderFiltericonStyle: {marginTop: 2, marginLeft: 3},
 
   listPageMainView: {

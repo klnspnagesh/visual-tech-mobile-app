@@ -1,8 +1,7 @@
 import React from 'react';
 import {FlatList, StyleSheet, View} from 'react-native';
-import Workorderstyles from './WorkorderStyles';
-import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 import WoAssignmentCard from './WoAssignmentCard';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -38,10 +37,7 @@ const WoMainList = ({
         )}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <CustomText
-              txtStyle={Workorderstyles.noWoTxt(fontSize)}
-              text={Strings.THEREARENOWOTODISPLAY}
-            />
+            <EmptyListView message={Strings.THEREARENOWOTODISPLAY} fontSize={fontSize} />
           </View>
         }
       />
