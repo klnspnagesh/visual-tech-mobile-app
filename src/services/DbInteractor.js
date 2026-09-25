@@ -386,47 +386,32 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     }catch(err){}
       break;
 
-    case transactionType.TYPE_ADD_WORK_FLOW:
-      await patchStepCompleteTransactionsFromWf(data?.workflow?.workflowData, clientId);
-      await UpdateTransactionFun(
-        transID,
-        JSON.stringify(data),
-        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
-      );
+    case transactionType.TYPE_ADD_WORK_FLOW: {
+      // `workflowData[0]` without `?.` threw whenever the server omitted workflowData.
+      const workflowData = Array.isArray(data?.workflow?.workflowData) ? data.workflow.workflowData : [];
+      const serverWfId = workflowData[0]?.WoWorkflow?.work_order_workflow_id;
+      if (!workflowData.length || serverWfId == null) {
+        console.warn('[TYPE_ADD_WORK_FLOW] response has no workflowData; skipping dependency patch', clientId, data?.workflow?.workflowErrors);
+      }
+
+      await patchStepCompleteTransactionsFromWf(workflowData, clientId);
+      await UpdateTransactionFun(transID, JSON.stringify(data), serverWfId);
       await UpdateTransactionInUUID(data, transID, clientId);
-      await UpdateWorkFlowAfterServerDataSync(data?.workflow?.workflowData);
-      await UpdateWorkFlowStepsAfterServerDataSync(
-        data?.workflow?.workflowData,
-      );
-      await UpdateWork_Order_WorkflowDependency(
-        clientId,
-        data?.workflow?.workflowData,
-      );
-      await updateDependcyEndPointsMemoryBoard(
-        clientId,
-        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
-      );
-      await updateDependcyEndPointsWorkFlowEquipment(
-        clientId,
-        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
-      );
-
-      await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(
-        clientId,
-        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
-      );
-
-      await updateDependcyEndPointsNotes(
-        clientId,
-        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
-      );
+      await UpdateWorkFlowAfterServerDataSync(workflowData);
+      await UpdateWorkFlowStepsAfterServerDataSync(workflowData);
+      await UpdateWork_Order_WorkflowDependency(clientId, workflowData);
+      await updateDependcyEndPointsMemoryBoard(clientId, serverWfId);
+      await updateDependcyEndPointsWorkFlowEquipment(clientId, serverWfId);
+      await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(clientId, serverWfId);
+      await updateDependcyEndPointsNotes(clientId, serverWfId);
 
       await UpdateNotesForStepsInOffline();
-      // await UpdateStepCompleteForStepsInOffline();  
-      await UpdateWorkorderWorkflowCompleteInOffline(clientId, data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id);
+      // await UpdateStepCompleteForStepsInOffline();
+      await UpdateWorkorderWorkflowCompleteInOffline(clientId, serverWfId);
       const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
-      getWoStatsBasedOnId(MathTruncStringHandler(data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_id), { workflow: true });
+      getWoStatsBasedOnId(MathTruncStringHandler(workflowData[0]?.WoWorkflow?.work_order_id), { workflow: true });
       break;
+    }
 
     case transactionType.TYPE_ADD_ATTACHMENT:
       try {
@@ -2940,6 +2925,7 @@ const UpdateStepCompleteForStepsInOffline = async () => {
         };
 
 const UpdateWorkorderWorkflowCompleteInOffline = async (clientUuId, wowfId) => {
+  console.log(clientUuId, wowfId, 'clientUuId, wowfIdclientUuId, wowfIdclientUuId, wowfId')
     return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -2969,6 +2955,7 @@ const UpdateWorkorderWorkflowCompleteInOffline = async (clientUuId, wowfId) => {
                   ...json, // Use the parsed JSON object
                   woWorkflowid: wowfId,
                 };
+                console.log(Updatedtransaction_data, 'Updatedtransaction_data>>>>')
                 transaction_data = JSON.stringify(Updatedtransaction_data);
                 await updatedTransactionListForDependentEndPointWorkflowComplete(
                   requestUrl,

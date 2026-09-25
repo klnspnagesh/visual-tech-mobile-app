@@ -214,10 +214,13 @@ export const deleteSupersededStepCompleteTransactions = async (workorderStepId, 
     .filter(row => row.client_id !== excludeClientId)
     .filter(row => {
       try {
-
+        // Only an older workorder_steps/update (content/choice) is superseded by a newer
+        // one. upDateStep rows ({wostepId, Type}) are the step's start/complete events and
+        // share the 'step complete' table — matching them here deleted the offline
+        // completion queued moments earlier by updateStepComplete, so it never synced.
         const json = JSON.parse(row.transaction_data);
-        const stepId = json?.workorder_step_id ?? json?.wostepId;
-        return String(stepId) === targetId;
+        if (json?.workorder_step_id == null) { return false; }
+        return String(MathTruncStringHandler(json.workorder_step_id)) === String(MathTruncStringHandler(targetId));
       } catch {
         return false;
       }
