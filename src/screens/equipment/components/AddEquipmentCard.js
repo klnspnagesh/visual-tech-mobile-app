@@ -1,5 +1,6 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
-import React from 'react';
+import React, {useState} from 'react';
+import {ActivityIndicator} from 'react-native-paper';
 import CommonEquipObj from '../CommonEquipObj';
 import {theme} from '../../../theme';
 import {
@@ -21,6 +22,7 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {equipmentDelete, updateWoWfEquipment} from '../../../services/EquipmentServices';
+import {getExactEquipmentFromSearch} from '../../../services/CustomerService';
 import {createWorkflowEquipFun, deleteWorkflowEquipFun} from '../workflows/workflowEquipUtils';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {generateUuiduuidv4} from '../../../services/Uuid';
@@ -30,6 +32,7 @@ import { MathTruncHandler, MathTruncStringHandler } from '../../../components/Ma
 import { deleteEquipmentByIdLocal, getEquipmentBasedOnWoWfId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 
 const AddEquipmentCard = ({
   item,
@@ -56,6 +59,7 @@ const AddEquipmentCard = ({
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
   let orientation = HandleModeChange();
+  const [isResolvingEquipment, setIsResolvingEquipment] = useState(false);
 
    
   const handlewfEqpt = async (item, type) => {
@@ -204,10 +208,48 @@ const AddEquipmentCard = ({
     }
   }
 
-  const handleSelectedEquipmentInAddWorkflowScreen = () => {
-    route?.params?.handleEquipSelectionInAddWorkflow(item);
+  const handleSelectedEquipmentInAddWorkflowScreen = (selectedItem) => {
+    route?.params?.handleEquipSelectionInAddWorkflow(selectedItem);
     navigation.goBack();
   }
+
+  const isEquipmentFromApiSearch = equipItem => !equipItem?.equipment_id;
+
+  const resolveEquipmentFromApiSearch = async equipItem => {
+    if (!isEquipmentFromApiSearch(equipItem)) return equipItem;
+
+    try {
+      setIsResolvingEquipment(true);
+      const entireEquipmentObject = await getExactEquipmentFromSearch(equipItem);
+      await insertOrReplaceBulkObjects({
+        objects: entireEquipmentObject,
+        tableName: 'equipment',
+      });
+
+      return entireEquipmentObject;
+    } finally {
+      setIsResolvingEquipment(false);
+    }
+  };
+
+  const handleDuplicatePress = async () => {
+    const resolvedItem = await resolveEquipmentFromApiSearch(item);
+    handleEqipCard(resolvedItem);
+  };
+
+  const handleCardPress = async () => {
+    const resolvedItem = await resolveEquipmentFromApiSearch(item);
+    if (pageName === 'workorder' || pageName === 'equipment') {
+      if (type === 'custEpmnt') {
+        addToCurrentEquipments(resolvedItem);
+      }
+    } else if (pageName === Strings.WOWORKFLOWS) {
+      await handlewfEqpt(resolvedItem, 'add');
+      removeFromCurrentEquipments(resolvedItem);
+    } else if ([ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(pageName)) {
+      handleSelectedEquipmentInAddWorkflowScreen(resolvedItem);
+    }
+  };
 
   return (
     <View style={{flex: 1, width: '100%'}} pointerEvents={bulkSave ? 'none' : 'auto'}>
@@ -217,18 +259,7 @@ const AddEquipmentCard = ({
         accessibilityLabel={equipment_test_ids.equipment_add_card_item}
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
-        onPress={async () => {
-            if (pageName === 'workorder' || pageName === 'equipment') {
-              if (type === 'custEpmnt') {
-                addToCurrentEquipments(item);
-              }
-            } else if (pageName === Strings.WOWORKFLOWS) {
-              await handlewfEqpt(item,'add');
-              removeFromCurrentEquipments(item); 
-            } else if ([ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(pageName)) {
-              handleSelectedEquipmentInAddWorkflowScreen();
-            }
-        }}>
+        onPress={handleCardPress}>
         <View
           style={{
             flexDirection: 'row',
@@ -241,23 +272,31 @@ const AddEquipmentCard = ({
 
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {/* Dupliate*/}
-            <Pressable
-              testID={equipment_test_ids.equipment_add_card_duplicate}
-              accessible={true}
-              accessibilityLabel={equipment_test_ids.equipment_add_card_duplicate}
-              onPress={() => {
-                handleEqipCard(item);
-              }}
-                hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
-              style={{ marginRight: type === 'woEpmnt' ? 15 : 0 }}
-            >
-              <Icon
-                name={'copy-outline'}
-                size={theme.iconSize.px23}
-                color={'black'}
-              />
-            </Pressable>
-            
+            {isResolvingEquipment ? (
+              <View
+                style={[
+                  styles.duplicateIconSlot,
+                  { marginRight: type === 'woEpmnt' ? 15 : 0 },
+                ]}>
+                <ActivityIndicator size={24} color={Colors.blue7} />
+              </View>
+            ) : (
+              <Pressable
+                testID={equipment_test_ids.equipment_add_card_duplicate}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_add_card_duplicate}
+                onPress={handleDuplicatePress}
+                  hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
+                style={{ marginRight: type === 'woEpmnt' ? 15 : 0 }}
+              >
+                <Icon
+                  name={'copy-outline'}
+                  size={theme.iconSize.px23}
+                  color={'black'}
+                />
+              </Pressable>
+            )}
+
             {/* Delete*/}
             {type === 'woEpmnt' && (
               <Pressable
@@ -298,6 +337,12 @@ const AddEquipmentCard = ({
 export default AddEquipmentCard;
 
 const styles = StyleSheet.create({
+  duplicateIconSlot: {
+    width: theme.iconSize.px23,
+    height: theme.iconSize.px23,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   equipCard: orientation => ({
     width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
     height: 'auto',

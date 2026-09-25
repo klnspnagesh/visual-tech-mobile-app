@@ -176,6 +176,7 @@ export default {
   WORKORDER4: 'Work Order',
   WORKORDERCUSTOMER: 'Customer #',
   SEARCHEQPT: 'Search Equipment',
+  TYPE_EQUIPMENT_TO_SEARCH: 'Type to search equipment',
   SEARCHCUSTOMER: 'Type a name',
   SEARCHCONTACT: 'Type a name, phone number, or email',
   SEARCHDYNAMICCUST: 'Type name/address/phone/email.',
