@@ -466,6 +466,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           sponsor_id: useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? 0,
           created_by: userId,
           modified_by: userId,
+          warranty_type: warrantyName || '',
         });
       } catch (saveError) {
       }

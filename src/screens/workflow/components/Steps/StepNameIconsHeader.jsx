@@ -60,7 +60,9 @@ const StepNameIconsHeader = ({
               <ActivityIndicator size="small" color={Colors.blue7} />
             </View>
           ) : hasWarrantyClaim ? (
-            <WarrantyClaimedIcon width={theme.iconSize.base} height={theme.iconSize.base} style={{ marginTop: 4 }} />
+            <View style={styles.paymentIcon} accessible={true} accessibilityLabel="Warranty Claimed">
+              <WarrantyClaimedIcon width={theme.iconSize.base} height={theme.iconSize.base} style={{ marginTop: 4 }} />
+            </View>
           ) : (
             <Pressable
               onPress={onAddWarranty}

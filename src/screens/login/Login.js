@@ -299,17 +299,17 @@ const Login = ({ navigation }) => {
       const woTable = Array.isArray(res.data)
         ? res.data.find(t => t.tableName === 'work_order')
         : null;
-      const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
+      // const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
 
       // Deferred and batched — downloading every attribute at once blocked login.
-      InteractionManager.runAfterInteractions(async () => {
-        for (let i = 0; i < woIds.length; i += FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE) {
-          const batch = woIds.slice(i, i + FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE);
-          await Promise.all(
-            batch.map(woId => downloadFormAttributeByWorkOrder(woId).catch(() => {}))
-          );
-        }
-      });
+      // InteractionManager.runAfterInteractions(async () => {
+      //   for (let i = 0; i < woIds.length; i += FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE) {
+      //     const batch = woIds.slice(i, i + FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE);
+      //     await Promise.all(
+      //       batch.map(woId => downloadFormAttributeByWorkOrder(woId).catch(() => {}))
+      //     );
+      //   }
+      // });
 
       return Array.isArray(woTable?.objects) && woTable.objects.length > 0;
     } catch (error) {
