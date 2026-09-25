@@ -27,7 +27,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
-import { updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { deletePendingTransactionsForWorkflows, updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 // A choice's response_workflow_id array can carry both "add nested wostep" (referencetype 51,
 // reference_ids are template workflow_step_ids) and "add response workflow" (any other
@@ -199,6 +199,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     }
     const allWostepsIdsArr = [...allWostepsIds];
     const safeToResetIdsArr = [...safeToResetIds];
+
+    await deletePendingTransactionsForWorkflows(directIds || [], allWostepsIdsArr);
 
     const wostepsPromise = allWostepsIdsArr.length > 0
       ? Promise.all([
