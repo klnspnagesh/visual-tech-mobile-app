@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   claimIdText: fontSize => ({
-    flex: 1,
+    flexShrink: 1,
     marginRight: 8,
     fontSize: theme.fontSize.md,
     fontFamily: theme.fontFamily.black,
@@ -213,13 +213,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
   statusPillText: (fontSize, color) => ({
-    fontSize: theme.fontSize.sm,
+    fontSize: theme.fontSize.xs,
     fontFamily: theme.fontFamily.bold,
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
     color,
   }),
   loadingContainer: {
