@@ -983,7 +983,7 @@ const GlobalSearch = ({navigation}) => {
             testID={global_search_test_ids.global_search_recent_toggle}
             accessible={true}
             accessibilityLabel={global_search_test_ids.global_search_recent_toggle}
-            style={styles.recentHeaderRow}
+            style={[styles.recentHeaderRow, isRecentSearchOpen && styles.recentHeaderRowOpen]}
             onPress={handleToggleRecentSearch}
             hitSlop={8}>
             <Text style={styles.recentTitle}>Recent Search</Text>
