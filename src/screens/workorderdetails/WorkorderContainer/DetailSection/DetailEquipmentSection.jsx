@@ -33,6 +33,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
+import useIsConnected from '../../../../components/atoms/useIsConnected';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
   const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
@@ -52,6 +53,8 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onIn
   const statusData = useLabourStore(state => state.statusData);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
+  const erpSearch = useLoginDetailsStore(state => state.erp_search);
+  const isConnected = useIsConnected();
 
   // const getData = useCallback(() => {
   //   getCustomerEquipmentList()
@@ -121,7 +124,7 @@ useEffect(() => {
 
   
     const handleEquipmentNavigation = () => {
-      if (equipmentList?.length > 0 || equipList > 0) {
+      if (equipmentList?.length > 0 || equipList > 0 || (erpSearch && isConnected)) {
         SubNavigation({
           to: ADDEQUIPMENT,
           navigation: navigation,
