@@ -16,6 +16,12 @@ export const localdbStepChoice = async (stepChoice) => {
 
   const items = StepChoiceSummary?.data?.stepsChoiceSummary || [];
   if (!items.length) {
+    console.warn(
+      '[localdbStepChoice] No step choices to insert. Source:',
+      stepChoice ? 'argument' : 'API',
+      'Response:',
+      JSON.stringify(StepChoiceSummary)?.slice(0, 500),
+    );
     return;
   }
 
@@ -57,15 +63,13 @@ export const localdbStepChoice = async (stepChoice) => {
 
   // Split into smaller batches to avoid SQLite limits
   const BATCH_SIZE = 200;
+  let inserted = 0;
   for (let i = 0; i < formattedItems.length; i += BATCH_SIZE) {
     const batch = formattedItems.slice(i, i + BATCH_SIZE);
+    const batchLabel = `rows ${i}-${i + batch.length - 1}`;
     const placeholders = batch.map(() => `(${columns.map(() => '?').join(', ')})`).join(', ');
     const params = batch.flatMap(item => columns.map(col => item[col]));
-
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          `INSERT INTO workflow_step_choice (${columns.join(', ')})
+    const sql = `INSERT INTO workflow_step_choice (${columns.join(', ')})
            VALUES ${placeholders}
            ON CONFLICT(workflow_step_choice_id) DO UPDATE SET
              response = excluded.response,
@@ -75,14 +79,51 @@ export const localdbStepChoice = async (stepChoice) => {
              modified_date = excluded.modified_date,
              image_required = excluded.image_required,
              note_required = excluded.note_required,
-             master_form_field = excluded.master_form_field`,
-          params,
-          (_tx, _results) => {},
-          (_tx, error) => console.error('❌ Batch insert failed', error)
+             master_form_field = excluded.master_form_field`;
+
+    // Await each batch so errors surface inside the caller's sync step
+    // instead of firing after localdbStepChoice has already resolved.
+    try {
+      const rowsAffected = await new Promise((resolve, reject) => {
+        let affected = 0;
+        db.transaction(
+          tx => {
+            tx.executeSql(
+              sql,
+              params,
+              (_tx, results) => {
+                affected = results?.rowsAffected ?? 0;
+              },
+              (_tx, error) => {
+                console.error(
+                  `❌ [localdbStepChoice] executeSql failed (${batchLabel}):`,
+                  error?.message ?? JSON.stringify(error),
+                  '| code:', error?.code,
+                  '\nFirst row:', JSON.stringify(batch[0]),
+                );
+                return true; // roll back the transaction
+              },
+            );
+          },
+          error => {
+            console.error(
+              `❌ [localdbStepChoice] transaction failed (${batchLabel}):`,
+              error?.message ?? JSON.stringify(error),
+              '| code:', error?.code,
+            );
+            reject(error);
+          },
+          () => resolve(affected),
         );
-      }
-    );
+      });
+      inserted += rowsAffected;
+    } catch (error) {
+      // Already logged above; keep going so one bad batch doesn't drop the rest.
+    }
   }
+  console.log(
+    `[localdbStepChoice] Done: ${inserted}/${formattedItems.length} rows inserted/updated`,
+  );
 };
 
 export default localdbStepChoice;

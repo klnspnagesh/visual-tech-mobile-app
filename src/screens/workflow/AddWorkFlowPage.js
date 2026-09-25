@@ -29,6 +29,7 @@ import {
 import Strings from '../../utils/Strings';
 import {
   checkForExistedTransaction,
+  deletePendingTransactionsForWorkflows,
   insertTransactionFromObject,
   priorityValc,
   UpdateReqBodyInTransactionBasedOnClientId,
@@ -789,6 +790,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         const nestedStepIds = await getNestedStepIdsOutsideWorkflow(
           work_order_workflow_id,
         ).catch(_error => []);
+
+        await deletePendingTransactionsForWorkflows([work_order_workflow_id], nestedStepIds);
 
         // Attachments and notes rely on a subquery against work_order_workflow_step,
         // so they must complete before steps are deleted.

@@ -1,4 +1,3 @@
-import axios from 'axios';
 import Environment from '../config/Environment';
 import {getToken, useLoginDetailsStore} from '../store/globalStore';
 import {
@@ -59,15 +58,31 @@ export const getLocalDate = () => {
   }
 };
 
+const buildQuery = (params = {}) =>
+  Object.entries(params)
+    .filter(([, value]) => value !== null && value !== undefined && value !== '')
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value)).replace(/%3A/gi, ':')}`)
+    .join('&');
+
 const request = async (path, params) => {
-  const response = await axios.get(`${Environment.ninePackUrl}${path}`, {
-    params,
+  const query = buildQuery(params);
+  const url = `${Environment.ninePackUrl}${path}${query ? `?${query}` : ''}`;
+  const response = await fetch(url, {
+    method: 'GET',
     headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${getToken()}`,
+      accept: 'application/json',
+      authorization: `Bearer ${getToken()}`,
     },
   });
-  return response?.data;
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`Sync request ${path} failed (${response.status}): ${text?.slice(0, 300)}`);
+  }
+  try {
+    return text ? JSON.parse(text) : null;
+  } catch {
+    throw new Error(`Sync request ${path} returned non-JSON: ${text?.slice(0, 300)}`);
+  }
 };
 
 // ─── Applying changes ────────────────────────────────────────────────────────

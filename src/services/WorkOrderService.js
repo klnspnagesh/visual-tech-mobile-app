@@ -563,7 +563,6 @@ export const ProcessTechEnrichedDataApi = async (data) => {
       throw new Error('Network response was not ok');
     }
     const responseData = await response.json(); // Parse response data
-console.log(responseData, 'fjgddrhg', response);
     return responseData
   } catch (error) {
     throw error;
@@ -588,7 +587,6 @@ export const processWoAttachmentApi = async (workorderNo) => {
       throw new Error('Network response was not ok');
     }
     const responseData = await response.json(); // Parse response data
-      console.log('processWoAttachmentApi response:', responseData); // Debug log
 
     if (responseData?.length > 0) {
       return responseData
@@ -729,7 +727,7 @@ export const getLocalAssignmentDetails = async (referenceId) => {
           resolve(results.rows.length ? results.rows.item(0) : null);
         },
         (_, error) => {
-          console.log('[getLocalAssignmentDetails] SQL error:', error, 'variants:', variants);
+          console.error('[getLocalAssignmentDetails] SQL error:', error, 'variants:', variants);
           reject(error);
           return false;
         }

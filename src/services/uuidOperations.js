@@ -96,7 +96,27 @@ export const UpdateTransactionIdInUUID = (transId, clientUUID) => {
 // Update Columns sponsor_id,uuid_uuid, created_date, modified_date, created_by, modified_by,  reference_id, reference_type,interface_number,interface_sub_number,transaction_id
 // Based Server UUID Data received
 export const UpdateTransactionInUUID = (item, transId, clientUUID) => {
-  const uuidResponse = item?.uuidResponse ? item?.uuidResponse : item?.uuidResponse[0]
+  // uuidResponse may be an object, a one-element array, or absent (e.g. the
+  // add-workflow response carries none). The old ternary indexed into undefined
+  // in that last case and threw, aborting the rest of the transaction handler.
+  const rawUuidResponse = item?.uuidResponse;
+  const uuidResponse = Array.isArray(rawUuidResponse) ? rawUuidResponse[0] : rawUuidResponse;
+  if (!uuidResponse) {
+    // Nothing from the server to copy — just link the client transaction id.
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            'UPDATE uuid SET transaction_id = ? WHERE uuid_id = ?',
+            [transId, clientUUID],
+            (_, results) => resolve(results),
+            (_, error) => reject(error),
+          );
+        },
+        error => reject(error),
+      );
+    });
+  }
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {

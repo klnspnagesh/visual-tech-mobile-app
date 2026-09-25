@@ -1,4 +1,4 @@
-import React, {useCallback, useImperativeHandle, useMemo, useState} from 'react';
+import React, {useCallback, useImperativeHandle, useMemo, useRef, useState} from 'react';
 import {Alert, FlatList, StyleSheet, View} from 'react-native';
 import Strings from '../../../utils/Strings';
 import EmptyListView from '../../../components/molecules/EmptyListView';
@@ -14,8 +14,7 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {MathTruncStringHandler} from '../../../components/MathTruncHandler';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
-import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
-import { useLoginDetailsStore } from '../../../store/globalStore';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const getDownloadKey = (item) => `${item?.interface_number}-${item?.assignment_id ?? 'na'}`;
 
@@ -30,7 +29,7 @@ const WoDateFilterSection = ({
   getAssaignmentViaOpen
 }) => {
   const {workOrdersById} = useWorkOrderListStore.getState();
-  const network = InternetConnectionCheck();
+  const network = useIsConnected();
 
   const [search, setSearch] = useState('');
   const [datePickerStatus, setDatePickerStatus] = useState(false);
@@ -38,6 +37,7 @@ const WoDateFilterSection = ({
   const [dateFilteredResults, setDateFilteredResults] = useState(null);
   const [downloadingKeys, setDownloadingKeys] = useState(new Set());
   const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const latestSearchRef = useRef('');
 
   // Exposed so Workorder.js's Open/All toggle (getAssaignmentViaOpen) can clear
   // stale date-filter state that lives here, without owning it.
@@ -105,6 +105,7 @@ const WoDateFilterSection = ({
   const searchFilterFunction = useCallback(async (text = '') => {
     const searchText = text.trim().toLowerCase();
     const {workOrdersById: currentWorkOrdersById, transformWorkOrders} = useWorkOrderListStore.getState();
+    latestSearchRef.current = searchText;
 
     if (!searchText) {
       transformWorkOrders({network, filterFn: () => true});
@@ -149,13 +150,15 @@ const WoDateFilterSection = ({
         searchResults.some(result => Number(result.assignmentId) === Number(assignmentId)),
     });
 
-    if (searchText.length < 3) {
+    const isNumericSearch = /^\d+$/.test(searchText);
+    if (!isNumericSearch || searchText.length < 3) {
       setDateFilteredResults(null);
       return;
     }
 
     try {
-      const res = await getSearchedWoByDatesAsync(text.trim());
+      const res = await getSearchedWoByDatesAsync(searchText);
+      if (latestSearchRef.current !== searchText) return;
       setDateFilteredResults(res?.data || []);
     } catch (error) {
       console.log('getSearchedWoByDatesAsync - error:', error);
@@ -290,6 +293,7 @@ const WoDateFilterSection = ({
         onSearchChange={searchFilterFunction}
         onCalendarPress={onCalendarPress}
         onFilterPress={onFilterPress}
+        isOnline={network}
       />
       { isDateFiltered ? (
         <FlatList
