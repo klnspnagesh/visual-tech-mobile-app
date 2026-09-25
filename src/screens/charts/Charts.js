@@ -14,6 +14,8 @@ import {theme} from '../../theme';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import ChartTooltip from '../../components/ChartTooltip';
 import { charts_test_ids } from '../../utils/AutomationTestId';
+import EmptyListView from '../../components/molecules/EmptyListView';
+import Strings from '../../utils/Strings';
 
 const CHART_HEIGHT = 300;
 const PAD_LEFT = 44;
@@ -47,12 +49,6 @@ const buildPiePath = (cx, cy, r, startAngle, endAngle) => {
   const largeArc = endAngle - startAngle > 180 ? 1 : 0;
   return `M ${cx} ${cy} L ${s.x} ${s.y} A ${r} ${r} 0 ${largeArc} 1 ${e.x} ${e.y} Z`;
 };
-
-const NoData = React.memo(({fontSize}) => (
-  <View style={styles.noData}>
-    <Text style={styles.noDataText(fontSize)}>No data available</Text>
-  </View>
-));
 
 const VLines = React.memo(({activeSeries, xPos, plotH}) => (
   <>
@@ -291,7 +287,7 @@ export const LineChart = React.memo(
     );
 
     const hasData = activeSeries.some(s => s.values?.some(v => v !== 0 && v != null));
-    if (recordCount === 0 || !hasData) return <NoData fontSize={fontSize} />;
+    if (recordCount === 0 || !hasData) return <EmptyListView message={Strings.NO_DATA_AVAILABLE} />;
 
     const chartContent = (
       <View style={styles.lineChartContainer} onLayout={onLayout}>
@@ -461,7 +457,7 @@ export const BarChart = React.memo(
     });
 
     const hasData = activeSeries.some(s => s.values?.some(v => v !== 0 && v != null));
-    if (recordCount === 0 || !hasData) return <NoData fontSize={fontSize} />;
+    if (recordCount === 0 || !hasData) return <EmptyListView message={Strings.NO_DATA_AVAILABLE}  />;
 
     const chartContent = (
       <View style={{height: chartHeight}}>
@@ -556,7 +552,7 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
     }
   }, [slices]);
 
-  if (sliceData.length === 0) return <NoData fontSize={fontSize} />;
+  if (sliceData.length === 0) return <EmptyListView message={Strings.NO_DATA_AVAILABLE} />;
 
   return (
     <View style={styles.pieContainer}>
@@ -644,11 +640,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'stretch',
   },
-  noDataText: fontSize => ({
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-    color: Colors.gray10,
-  }),
   pieContainer: {
     flex: 1,
     alignItems: 'center',

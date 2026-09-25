@@ -80,6 +80,7 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import useCustInfoStore from './CustInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -1070,9 +1071,7 @@ const navigateToCommuncation = useCallback(() => {
                       />
                     </View>
                   ) : (
-                    <Text style={styles.emptyText}>
-                      No primary contact available
-                    </Text>
+                    <EmptyListView message={Strings.NO_PRIMARY_CONTACT} />
                   )}
 
                   {/* Additional */}
@@ -1098,9 +1097,7 @@ const navigateToCommuncation = useCallback(() => {
                       })
                     }
                     ListEmptyComponent={
-                      <Text style={styles.emptyText}>
-                        No Contacts found
-                      </Text>
+                      <EmptyListView message={Strings.NO_CONTACTS_FOUND} />
                     }
                   />
                 </>
@@ -1350,10 +1347,6 @@ iconBtn: {
     fontWeight: '500',
     fontSize: theme.fontSize.base,
   }),
-  emptyText: {
-    textAlign: 'center',
-    color: 'black',
-  },
   addTagView: {
   flexDirection: 'row',
   alignItems: 'center',

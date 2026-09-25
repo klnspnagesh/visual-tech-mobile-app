@@ -10,6 +10,8 @@ import {
   scaleIconBox,
 } from '../../../utils/Values';
 import WarrantyIcon from '../../../assets/Images/ShieldCheckBlack.svg';
+import EmptyListView from '../../../components/molecules/EmptyListView';
+import Strings from '../../../utils/Strings';
 
 const formatClaimDate = date => {
   if (!date) return '';
@@ -144,7 +146,7 @@ const EquipmentWarrantyClaims = ({
               );
             })
           ) : (
-            <Text style={styles.emptyText(fontSize)}>Claims not found</Text>
+            <EmptyListView message={Strings.CLAIMS_NOT_FOUND}  />
           )}
         </View>
       )}

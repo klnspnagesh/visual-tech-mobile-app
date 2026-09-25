@@ -30,6 +30,7 @@ import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
 import ShowMessageModal from "../workflow/WorkFlowModals/ShowMessageModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
+import EmptyListView from "../../components/molecules/EmptyListView";
 import Loader from "../../utils/Loader";
 import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
 import { useLoginDetailsStore } from "../../store/globalStore";
@@ -809,9 +810,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             <Loader />
           </View>
         ) : filteredData.length === 0 ? (
-          <View style={styles.emptyView}>
-            <Text style={styles.emptyText}>No data found</Text>
-          </View>
+          <EmptyListView message={Strings.NO_DATA_FOUND} />
         ) : selectedFilterType === "work_order" ? (
           <LaborTypeWO
             timeLogSections={timeLogSections}

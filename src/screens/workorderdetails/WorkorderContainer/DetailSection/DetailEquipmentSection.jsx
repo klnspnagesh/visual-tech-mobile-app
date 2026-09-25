@@ -16,6 +16,7 @@ import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ADDEQUIPMENT,  CREATEEQUIPMENT, EQUIPMENT } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
+import EmptyListView from '../../../../components/molecules/EmptyListView';
 import ContactCard from '../../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import ContactDeleteModal from '../../modals/ContactDeleteModal';
@@ -317,9 +318,7 @@ useEffect(() => {
               ))}
             </View>
           ) : (
-            <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
-              {Strings.NOEQUIPMENTS}
-            </Text>
+            <EmptyListView message={Strings.NOEQUIPMENTS} />
           )}
         </CollapseBody>
       </Collapse>

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
-  Text,
   FlatList,
   Alert,
   StyleSheet,
@@ -14,6 +13,7 @@ import {
   SearchDimensions,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 import {
   EquipmentWorkFlows_Values,
   Status,
@@ -524,7 +524,7 @@ const EquipmentWorkFlows = ({
               refreshing={refreshing}
               onRefresh={handlePullToRefresh}
               onEndReached={handleLoadMore}
-              emptyText="No Work Orders"
+              emptyText={Strings.NO_WORK_ORDERS_CAP}
               getTestId={getWoTableTestId}
               getItemId={getWoTableItemId}
               getRowKey={getWoTableRowKey}
@@ -537,9 +537,7 @@ const EquipmentWorkFlows = ({
               renderItem={renderWorkflowCard}
               ListEmptyComponent={
                 <View style={WorkFlowStyles.noWorkFlowsView}>
-                  <View style={{marginTop: (WINDOWHEIGHT * 40) / 100}}>
-                    <Text>No Work Orders</Text>
-                  </View>
+                  <EmptyListView message={Strings.NO_WORK_ORDERS_CAP} style={{marginTop: (WINDOWHEIGHT * 40) / 100}} />
                 </View>
               }
               refreshing={!refreshing}

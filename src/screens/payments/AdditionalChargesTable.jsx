@@ -5,6 +5,8 @@ import {theme} from '../../theme';
 import { getAdditionalChargeFields } from '../../services/PaymentService';
 import { payments_test_ids } from '../../utils/AutomationTestId';
 import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
+import EmptyListView from '../../components/molecules/EmptyListView';
+import Strings from '../../utils/Strings';
 
 const buildChargesList = data =>
   Array.from({ length: 10 }, (_, i) => {
@@ -57,7 +59,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
           <ActivityIndicator style={styles.loader} size="small" color={Colors.blue7} />
         ) : null}
         {!loading && charges?.filter(item => item?.label !== '').length === 0 ? (
-          <Text style={styles.emptyText}>No additional charges configured.</Text>
+          <EmptyListView message={Strings.NO_ADDITIONAL_CHARGES} />
         ) : null}
         {charges?.filter(item => item?.label !== '').map(item => (
           <View key={item?.id} style={styles.chargeRow}>
@@ -97,10 +99,12 @@ export default AdditionalChargesTable;
 
 const styles = StyleSheet.create({
   table: {
-    borderWidth: 2,
-    borderColor: Colors.gray5,
+    borderWidth: 1.5,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    backgroundColor: "#fff",
+    marginBottom: 5,
     marginHorizontal: 14,
-    borderRadius: 6,
     overflow: 'hidden',
   },
   tableHeader: {
@@ -189,12 +193,5 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 1,
-  },
-  emptyText: {
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-    color: Colors.gray3,
-    textAlign: 'center',
-    paddingVertical: 14,
   },
 });

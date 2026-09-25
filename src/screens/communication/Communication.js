@@ -1,11 +1,12 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {Text, View} from 'react-native';
+import {View} from 'react-native';
 import Header from '../../components/molecules/Header';
 import {theme} from '../../theme';
-import {
-  SearchDimensions,
+import {
+  SearchDimensions,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import {CommunicationsStyles} from './CommunicationStyles';
 import Colors from '../../utils/Colors';
 import Search from '../workorder/search/Search';
@@ -314,10 +315,7 @@ const Communication = ({route, navigation}) => {
               token={token}
             />
           ) : (
-            <View
-              style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-              <Text>No Conversations</Text>
-            </View>
+            <EmptyListView message={Strings.NO_CONVERSATIONS} style={{flex: 1}} />
           )}
         </View>
       ) : (

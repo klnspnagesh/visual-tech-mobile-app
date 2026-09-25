@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { SectionList, StyleSheet, Text, View } from 'react-native';
+import { SectionList, StyleSheet } from 'react-native';
 import useRegistryStore from '../../store/RegistryStore';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
@@ -9,12 +9,11 @@ import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/const
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
-import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
 import { alignProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import PartsTableView from './PartsTableView';
 import { getRolePermission } from '../../utils/rolePermissions';
+import EmptyListView from '../../components/molecules/EmptyListView';
 
 const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode, isReadOnly, onReadOnlyPress }) => {
     const navigation = useNavigation();
@@ -413,16 +412,15 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 onRefresh={onRefresh}
                 contentContainerStyle={styles.contantStyle}
                 ListEmptyComponent={() => (
-                    <Text style={styles.emptyText}>{screenName === "Registry" ? "No cart items" : "No Parts Found"}</Text>
+                    <EmptyListView message={screenName === "Registry" ? Strings.NO_CART_ITEMS : Strings.NO_PARTS_FOUND_CAP} />
                 )}
             />
           ): (
                     data?.length === 0 ? (
-                        <View style={styles.emptyContainer}>
-                            <Text style={styles.emptyText}>
-                                {screenName === "Registry" ? "No cart items" : "No Parts Found"}
-                            </Text>
-                        </View>
+                        <EmptyListView
+                            message={screenName === "Registry" ? Strings.NO_CART_ITEMS : Strings.NO_PARTS_FOUND_CAP}
+                           
+                        />
                     ) : (
                         <PartsTableView
                             data={data}
@@ -481,13 +479,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 export default CartList
 
 const styles = StyleSheet.create({
-    emptyText: {
-        textAlign: 'center',
-        marginTop: 20,
-        fontSize: theme.fontSize.base,
-        color: Colors.gray1,
-        fontFamily: theme.fontFamily.medium,
-    },
     contantStyle: {
         marginTop: 10,
         width: '98%',

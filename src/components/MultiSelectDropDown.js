@@ -23,12 +23,13 @@ import { Varaitions } from '../utils/constants';
 import { Dimensions } from 'react-native';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
 import DynamicButton from './DynamicButton';
+import EmptyListView from './molecules/EmptyListView';
 
 const { width, height: screenHeight } = Dimensions.get('screen');
 const IS_TABLET = Math.min(width, screenHeight) >= 768; // iPads & Android tablets
 const EmptyListComponent = (filteredData, textInput) => {
   if (filteredData?.length === 0 && textInput?.length > 0) {
-    return <Text style={{ textAlign: 'center' }}>No Match Found</Text>;
+    return <EmptyListView message={Strings.NO_MATCH_FOUND} />;
   }
   return null;
 };

@@ -51,6 +51,7 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 
 const WoStatusUpdateModal2 = ({
   modalVisible,
@@ -267,11 +268,7 @@ const WoStatusUpdateModal2 = ({
   );
 
   const renderEmptyList = () => {
-    return (
-      <View style={styles.noDataFoundView}>
-        <Text style={styles.noDataText}>No data found</Text>
-      </View>
-    );
+    return <EmptyListView message={Strings.NO_DATA_FOUND} />;
   };
 
   const WoStatusModalHeader = ({ fontSize, iconSizeValue, onClose }) => {
@@ -529,11 +526,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     paddingHorizontal: 20,
-  },
-  noDataText: {
-    textAlign: 'center',
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
   },
   statusView: {
     flex: 1,

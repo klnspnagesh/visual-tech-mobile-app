@@ -16,6 +16,7 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import PartsTableView from './PartsTableView';
 import { getRolePermission } from '../../utils/rolePermissions';
+import EmptyListView from '../../components/molecules/EmptyListView';
 
 const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,   loadMore,
   loadingMore,viewMode }) => {
@@ -522,16 +523,16 @@ if (viewMode === 'grid') {
   if (!isEmpty) return null;
 
   if (screenName === "Registry") {
-    return <Text style={styles.emptyText}>No cart items</Text>;
+    return <EmptyListView message={Strings.NO_CART_ITEMS} />;
   }
 
   if (!hasSearched) {
-    return <Text style={styles.emptyText}>Please search a part number</Text>;
+    return <EmptyListView message={Strings.SEARCH_A_PART_NUMBER} />;
   }
 
   if (isSearching) return null; // 🔥 important
 
-  return <Text style={styles.emptyText}>No Parts Found</Text>;
+  return <EmptyListView message={Strings.NO_PARTS_FOUND_CAP} />;
 }}
             />
             {barcodeScannerVisible && (<BarcodeScanner
