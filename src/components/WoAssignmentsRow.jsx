@@ -46,7 +46,9 @@ const WoAssignmentsRow = ({assignments}) => {
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}>
       {assignments?.map((assignment, i) => {
-        const statusIconName = getAssignmentStatusIcon(assignment?.assign_status ?? assignment?.status);
+        const statusIconName = getAssignmentStatusIcon(
+          assignment?.assignment_status ?? assignment?.assign_status ?? assignment?.status,
+        );
         return (
         <View key={assignment?.assignment_id ?? i} style={styles.card}>
           <View style={styles.headerRow}>

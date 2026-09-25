@@ -108,6 +108,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [custNameFromdb, setcustNameFromdb] = useState('');
   const [viewMode, setViewMode] = useState('list');
  const isConnected = useIsConnected();
+ const erpSearch = useLoginDetailsStore(state => state.erp_search);
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
@@ -314,7 +315,7 @@ const closeSyncErrorModal = () => {
     pageName: currentRoute?.pageName,
   };
 
-  if (custEquipCount > 0 || workOrderList?.length > 0) {
+  if (custEquipCount > 0 || workOrderList?.length > 0 || (erpSearch && isConnected)) {
     SubNavigation({
       to: ADDEQUIPMENT,
       navigation,

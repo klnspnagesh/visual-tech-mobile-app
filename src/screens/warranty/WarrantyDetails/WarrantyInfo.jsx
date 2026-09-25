@@ -38,12 +38,12 @@ const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
   >
     <SectionIcon width={theme.iconSize.px22} height={theme.iconSize.px22} style={{ color: Colors.black2 }} />
     <Text style={styles.sectionTitleText}>{title}</Text>
-    <Icon
+    {/* <Icon
       name={expanded ? 'chevron-down' : 'chevron-forward'}
       size={theme.iconSize.px18}
       color={Colors.black2}
       style={styles.sectionChevron}
-    />
+    /> */}
   </Pressable>
 );
 
