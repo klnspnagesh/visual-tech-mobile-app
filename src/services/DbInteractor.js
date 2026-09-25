@@ -388,7 +388,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 
     case transactionType.TYPE_ADD_WORK_FLOW: {
       // `workflowData[0]` without `?.` threw whenever the server omitted workflowData.
-      const workflowData = Array.isArray(data?.workflow?.workflowData) ? data.workflow.workflowData : [];
+      const workflowData = Array.isArray(data?.workflow?.workflowData) ? data?.workflow?.workflowData : [];
       const serverWfId = workflowData[0]?.WoWorkflow?.work_order_workflow_id;
       if (!workflowData.length || serverWfId == null) {
         console.warn('[TYPE_ADD_WORK_FLOW] response has no workflowData; skipping dependency patch', clientId, data?.workflow?.workflowErrors);
