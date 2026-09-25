@@ -1,11 +1,11 @@
 import WorkOrdersIcon from '../../../assets/Images/Workorders.svg';
-import ContactsIcon from '../../../assets/Images/Contacts.svg';
-import CustomersIcon from '../../../assets/Images/Persons.svg';
+import PersonsIcon from '../../../assets/Images/Persons.svg';
+import CustomersIcon from '../../../assets/Images/user.svg';
 import EquipmentIcon from '../../../assets/Images/equipment.svg';
 
 export const SECTIONS = [
   {key: 'work_orders', label: 'Work Orders', Icon: WorkOrdersIcon},
-  {key: 'contacts', label: 'Contacts', Icon: ContactsIcon},
+  {key: 'contacts', label: 'Contacts', Icon: PersonsIcon},
   {key: 'customers', label: 'Customers', Icon: CustomersIcon},
   {key: 'equipment', label: 'Equipment', Icon: EquipmentIcon},
 ];

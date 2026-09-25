@@ -66,9 +66,7 @@ export const GlobalSearchStyles = StyleSheet.create({
   },
   recentSection: {
     paddingTop: 12,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.gray5,
+    paddingBottom: 4,
   },
   recentSectionExpanded: {
     flex: 1,
@@ -80,12 +78,14 @@ export const GlobalSearchStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: paddingValues.PADDING_10,
+    paddingHorizontal: 6,
+  },
+  recentHeaderRowOpen: {
     marginBottom: 8,
   },
   recentTitle: {
     fontFamily: theme.fontFamily.bold,
-    fontSize: theme.fontSize.sm,
+    fontSize: theme.fontSize.base,
     color: Colors.black3,
   },
   recentChipRow: {
@@ -129,9 +129,9 @@ export const GlobalSearchStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
+    paddingHorizontal: 6,
     paddingTop: 4,
-    paddingBottom: 2,
+    paddingBottom: 8,
     backgroundColor: Colors.white,
     marginTop: 0,
   },
@@ -144,7 +144,6 @@ export const GlobalSearchStyles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     fontSize: theme.fontSize.base,
-    textDecorationLine: 'underline',
   },
   sectionCount: {
     fontFamily: theme.fontFamily.regular,
@@ -157,7 +156,7 @@ export const GlobalSearchStyles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: "#fff",
     marginBottom: 5,
-    marginHorizontal: 14,
+    marginHorizontal: 6,
     overflow: 'hidden',
   },
   resultRow: {
@@ -187,7 +186,7 @@ export const GlobalSearchStyles = StyleSheet.create({
   },
   resultDetail: {
     fontFamily: theme.fontFamily.regular,
-    color: Colors.gray3,
+    color: Colors.black3,
     fontSize: theme.fontSize.sm,
     marginTop: 2,
   },
@@ -197,11 +196,11 @@ export const GlobalSearchStyles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 6,
   },
-  woNameSize: {
-    fontSize: theme.fontSize.sm,
+  woNameWrap: {
+    maxWidth: '60%',
   },
-  woInterfaceNumberSize: {
-    fontSize: theme.fontSize.xs,
+  noHorizontalPadding: {
+    paddingHorizontal: 0,
   },
   woDetailSize: {
     fontSize: theme.fontSize.xs,
@@ -209,6 +208,15 @@ export const GlobalSearchStyles = StyleSheet.create({
   woStatusColumn: {
     alignItems: 'flex-start',
     marginTop: 4,
+  },
+  woCustomerStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  woCustomerNameWrap: {
+    flex: 1,
   },
   woStatusBadge: {
     height: 20,
