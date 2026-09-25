@@ -18,6 +18,7 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import {getRolePermission} from '../../utils/rolePermissions';
 
 import Strings from '../../utils/Strings';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import {theme} from '../../theme';
 import {
   SearchDimensions,
@@ -584,9 +585,7 @@ const closeSyncErrorModal = () => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <Text style={EquipmentStyles.noeqptTxt(fontSize)}>
-                    {Strings.NOEQUIPMENTS}
-                  </Text>
+                  <EmptyListView message={Strings.NOEQUIPMENTS} />
                 )}
               </View>
             ) : (
@@ -634,9 +633,7 @@ const closeSyncErrorModal = () => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <Text style={EquipmentStyles.noeqptTxt(fontSize)}>
-                    {Strings.NOEQUIPMENTS}
-                  </Text>
+                  <EmptyListView message={Strings.NOEQUIPMENTS} />
                 )}
               </View>
             )}

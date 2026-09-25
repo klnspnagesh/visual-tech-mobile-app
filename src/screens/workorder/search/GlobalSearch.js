@@ -23,8 +23,8 @@ import {
   getContactDataOnSearch,
 } from '../../../services/GlobalSearchServices';
 import {TagSearchStyles} from './TagSearchStyles';
-import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 import {useLoginDetailsStore, useAuthStore} from '../../../store/globalStore';
 import {useGlobalSearchStore} from '../../../store/GlobalSearchStore';
 import {TOP_TABS_NAVIGATION, TOP_CUST_TABS_NAVIGATION} from '../../../utils/constants';
@@ -944,11 +944,7 @@ const GlobalSearch = ({navigation}) => {
   );
 
   const ListEmpty = useCallback(
-    () => (
-      <View style={TagSearchStyles.searchIsEmptyView}>
-        <CustomText txtStyle={styles.emptyMsg} text={Strings.TAGSEARCHEMPTYMSG} />
-      </View>
-    ),
+    () => <EmptyListView message={Strings.TAGSEARCHEMPTYMSG} />,
     [],
   );
 

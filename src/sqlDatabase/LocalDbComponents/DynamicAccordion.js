@@ -24,6 +24,7 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { DYNAMICTABLEINFO } from '../../utils/constants';
 import Search from '../../screens/workorder/search/Search';
 import Strings from '../../utils/Strings';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
 
 // SVG Icons
@@ -259,7 +260,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
           keyExtractor={item => item.id.toString()}
           showsVerticalScrollIndicator={false}
           renderItem={renderItem}
-          ListEmptyComponent={<Text style={styles.noResultText}>No Tables Found.</Text>}
+          ListEmptyComponent={<EmptyListView message={Strings.NO_TABLES_FOUND} />}
           ListFooterComponent={<View style={{ marginBottom: 40 }} />}
         />
       </View>
@@ -268,12 +269,6 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  noResultText: {
-    textAlign: 'center',
-    color: '#666',
-    fontFamily: theme.fontFamily.regular,
-    marginTop: 20,
-  },
   collapseHeaderView: {
     marginTop: 5,
     justifyContent: JustifyContentProps.CONTENTCENTER,

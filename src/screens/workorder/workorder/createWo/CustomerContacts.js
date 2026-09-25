@@ -9,6 +9,7 @@ import {
 import Search from '../../search/Search';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
+import EmptyListView from '../../../../components/molecules/EmptyListView';
 import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import {
@@ -286,10 +287,7 @@ const fetchFormattedPhone = async (contactList) => {
         renderItem={renderItem}
         keyExtractor={item => item.id}
         ListEmptyComponent={() => (
-          <View
-            style={styles.noContactsView}>
-            <Text style={{ textAlign: 'center' }}>No Contacts found</Text>
-          </View>
+          <EmptyListView message={Strings.NO_CONTACTS_FOUND} />
         )}
       />
 

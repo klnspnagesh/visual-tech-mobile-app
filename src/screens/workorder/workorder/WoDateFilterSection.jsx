@@ -1,8 +1,7 @@
 import React, {useCallback, useImperativeHandle, useMemo, useRef, useState} from 'react';
 import {Alert, FlatList, StyleSheet, View} from 'react-native';
-import Workorderstyles from './WorkorderStyles';
-import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 import WoCalendarModal from '../modals/calendarmodal/WoCalendarModal';
 import WoFilterModal from '../modals/wofiltermodal/WoFilterModal';
 import EquipmentWoCard from '../../equipment/workflows/EquipmentWoCard';
@@ -329,10 +328,7 @@ const WoDateFilterSection = ({
           }}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <CustomText
-                txtStyle={Workorderstyles.noWoTxt(fontSize)}
-                text={Strings.THEREARENOWOTODISPLAY}
-              />
+              <EmptyListView message={Strings.THEREARENOWOTODISPLAY}  />
             </View>
           }
         />
