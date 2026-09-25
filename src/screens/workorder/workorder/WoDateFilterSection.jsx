@@ -15,8 +15,7 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {MathTruncStringHandler} from '../../../components/MathTruncHandler';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
-import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
-import { useLoginDetailsStore } from '../../../store/globalStore';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const getDownloadKey = (item) => `${item?.interface_number}-${item?.assignment_id ?? 'na'}`;
 
@@ -31,7 +30,7 @@ const WoDateFilterSection = ({
   getAssaignmentViaOpen
 }) => {
   const {workOrdersById} = useWorkOrderListStore.getState();
-  const network = InternetConnectionCheck();
+  const network = useIsConnected();
 
   const [search, setSearch] = useState('');
   const [datePickerStatus, setDatePickerStatus] = useState(false);
@@ -295,6 +294,7 @@ const WoDateFilterSection = ({
         onSearchChange={searchFilterFunction}
         onCalendarPress={onCalendarPress}
         onFilterPress={onFilterPress}
+        isOnline={network}
       />
       { isDateFiltered ? (
         <FlatList
