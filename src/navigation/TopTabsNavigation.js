@@ -91,11 +91,6 @@ const resolveSignatureDataUrl = async attachment => {
   return null;
 };
 
-// iOS silently drops a Modal presented while another Modal is still animating
-// closed (UIKit allows one presentation at a time), so the signature pad never
-// appears after "Sign" on a prompt that is itself fading out — sometimes on top
-// of the status-update Modal fading out too. Wait for those dismissals to
-// finish first; Android has no such restriction.
 const IOS_MODAL_HANDOFF_DELAY = 650;
 
 // --------------------------------------------------
