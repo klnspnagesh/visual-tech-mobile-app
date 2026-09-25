@@ -21,6 +21,7 @@ const GlobalSearchResultItem = React.memo(
     const {fontSize} = useFontSize();
 
     if (item._type === 'section_header') {
+      const HeaderIcon = SECTIONS.find(s => s.key === item._sectionKey)?.Icon;
       return (
         <Pressable
           testID={global_search_test_ids.global_search_section_header(item._sectionKey)}
@@ -28,14 +29,15 @@ const GlobalSearchResultItem = React.memo(
           accessibilityLabel={`${item.label} section, ${item.isCollapsed ? 'collapsed' : 'expanded'}`}
           style={styles.sectionHeader}
           onPress={onToggleSection}>
-          <Text style={styles.sectionLabel}>{item.label}</Text>
+          <View style={styles.sectionHeaderLeft}>
+            {HeaderIcon && <HeaderIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
+            <Text style={styles.sectionLabel}>{item.label}</Text>
+          </View>
           <Text style={styles.sectionCount}>{item.count} results</Text>
         </Pressable>
       );
     }
 
-    const section = SECTIONS.find(s => s.key === item._type);
-    const ItemIcon = section?.Icon;
     let title = '';
     const lines = [];
     const isWorkOrder = item._type === 'work_orders';
@@ -85,29 +87,45 @@ const GlobalSearchResultItem = React.memo(
             {isWorkOrder ? (
               <>
                 <View style={styles.woTitleRow}>
-                  {ItemIcon && <ItemIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
-                  <HighlightText
-                    style={[Workorderstyles.woNameText2(fontSize), styles.woNameSize]}
-                    text={title}
-                    highlight={highlightQuery}
-                  />
-                  <Text style={[Workorderstyles.woNameTextname(fontSize), styles.woInterfaceNumberSize]}>
+                  <View style={styles.woNameWrap}>
+                    <HighlightText
+                      style={Workorderstyles.woNameText2(fontSize)}
+                      text={title}
+                      highlight={highlightQuery}
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    />
+                  </View>
+                  <Text style={Workorderstyles.woNameTextname(fontSize)}>
                     #{item.interface_number || item.work_order_id}
                   </Text>
                 </View>
 
-                {!!item.status && (
-                  <View style={styles.woStatusColumn}>
-                    <View style={styles.woStatusBadge}>
-                      <Text style={styles.woStatusBadgeText(fontSize)}>{item.status}</Text>
-                    </View>
+                {(!!item.customer_name || !!item.status) && (
+                  <View style={styles.woCustomerStatusRow}>
+                    {!!item.customer_name && (
+                      <View style={[Workorderstyles.addressView(), styles.noHorizontalPadding, styles.woCustomerNameWrap]}>
+                        <HighlightText
+                          style={Workorderstyles.reqDate(fontSize)}
+                          text={item.customer_name}
+                          highlight={highlightQuery}
+                          numberOfLines={1}
+                          ellipsizeMode="tail"
+                        />
+                      </View>
+                    )}
+                    {!!item.status && (
+                      <View style={styles.woStatusBadge}>
+                        <Text style={styles.woStatusBadgeText(fontSize)}>{item.status}</Text>
+                      </View>
+                    )}
                   </View>
                 )}
 
                 {!!woAddress && (
-                  <View style={Workorderstyles.addressView()}>
+                  <View style={[Workorderstyles.addressView(), styles.noHorizontalPadding]}>
                     <HighlightText
-                      style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}
+                      style={Workorderstyles.reqDate(fontSize)}
                       text={woAddress}
                       highlight={highlightQuery}
                     />
@@ -115,15 +133,15 @@ const GlobalSearchResultItem = React.memo(
                 )}
 
                 {!!item.created_date && (
-                  <View style={Workorderstyles.statusMainView}>
-                    <Text style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}>
+                  <View style={[Workorderstyles.statusMainView, styles.noHorizontalPadding]}>
+                    <Text style={Workorderstyles.reqDate(fontSize)}>
                       {moment(item.created_date).format('MM/DD/YY')}
                     </Text>
                   </View>
                 )}
 
                 {!!item.description && (
-                  <View style={Workorderstyles.descriptionView}>
+                  <View style={[Workorderstyles.descriptionView, styles.noHorizontalPadding]}>
                     <HighlightText
                       style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}
                       text={item.description}
@@ -135,7 +153,6 @@ const GlobalSearchResultItem = React.memo(
             ) : (
               <>
                 <View style={styles.resultTitleRow}>
-                  {ItemIcon && <ItemIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
                   <HighlightText
                     style={styles.resultTitle}
                     text={title}
