@@ -1,4 +1,4 @@
-import React, {useCallback, useImperativeHandle, useMemo, useState} from 'react';
+import React, {useCallback, useImperativeHandle, useMemo, useRef, useState} from 'react';
 import {Alert, FlatList, StyleSheet, View} from 'react-native';
 import Workorderstyles from './WorkorderStyles';
 import CustomText from '../../../components/atoms/CustomText';
@@ -39,6 +39,7 @@ const WoDateFilterSection = ({
   const [dateFilteredResults, setDateFilteredResults] = useState(null);
   const [downloadingKeys, setDownloadingKeys] = useState(new Set());
   const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const latestSearchRef = useRef('');
 
   // Exposed so Workorder.js's Open/All toggle (getAssaignmentViaOpen) can clear
   // stale date-filter state that lives here, without owning it.
@@ -106,6 +107,7 @@ const WoDateFilterSection = ({
   const searchFilterFunction = useCallback(async (text = '') => {
     const searchText = text.trim().toLowerCase();
     const {workOrdersById: currentWorkOrdersById, transformWorkOrders} = useWorkOrderListStore.getState();
+    latestSearchRef.current = searchText;
 
     if (!searchText) {
       transformWorkOrders({network, filterFn: () => true});
@@ -150,13 +152,15 @@ const WoDateFilterSection = ({
         searchResults.some(result => Number(result.assignmentId) === Number(assignmentId)),
     });
 
-    if (searchText.length < 3) {
+    const isNumericSearch = /^\d+$/.test(searchText);
+    if (!isNumericSearch || searchText.length < 3) {
       setDateFilteredResults(null);
       return;
     }
 
     try {
-      const res = await getSearchedWoByDatesAsync(text.trim());
+      const res = await getSearchedWoByDatesAsync(searchText);
+      if (latestSearchRef.current !== searchText) return;
       setDateFilteredResults(res?.data || []);
     } catch (error) {
       console.log('getSearchedWoByDatesAsync - error:', error);
