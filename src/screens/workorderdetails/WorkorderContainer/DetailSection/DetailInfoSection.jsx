@@ -58,7 +58,7 @@ import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/Loca
 import { EventRegister } from 'react-native-event-listeners';
 import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
 
-const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature }) => {
+const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isGeneralLockdown, onReadOnlyPress, signatureApplies }) => {
   
   if(!assignmentId)return null;
   
@@ -203,6 +203,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
     const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : null;
     const iconColor = mapUrl ? Colors.black : '#f0eeed';
+    // Red until the user has actually signed the pre-work signature; black
+    // once it's captured — the icon then moves on to the post-work signature.
+    const signatureIconColor = preWorkSignature ? Colors.black : Colors.requiredRed;
 
     const handleOpenMap = () => {
       openMapWithDestination(fullAddress);
@@ -621,7 +624,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
               testID={work_order_test_ids.work_order_details_info_toggle}
               accessible={true}
               accessibilityLabel={work_order_test_ids.work_order_details_info_toggle}
-              onPress={() => toggleCollapse(Strings.WODETAILSDETAILS)}
+              onPress={() => (isReadOnly ? onReadOnlyPress?.() : toggleCollapse(Strings.WODETAILSDETAILS))}
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.DetailsStyles}>
@@ -648,7 +651,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         testID={work_order_test_ids.work_order_details_timesheet_icon}
                         accessible={true}
                         accessibilityLabel={work_order_test_ids.work_order_details_timesheet_icon}
-                        onPress={navigateToTimeSheet}
+                        onPress={isReadOnly ? onReadOnlyPress : navigateToTimeSheet}
                         style={WoDetailsStyles.touchWrapperIcons}
                         // hitSlop={10}
                       >
@@ -660,23 +663,26 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       </Pressable>
                     </View>
                   )}
+                  {signatureApplies && (
                     <Pressable
                       testID={work_order_test_ids.work_order_details_signature_icon}
                       accessible={true}
                       accessibilityLabel={work_order_test_ids.work_order_details_signature_icon}
                       onPress={onSignaturePress}
+                      disabled={isGeneralLockdown}
                       style={WoDetailsStyles.touchWrapperIcons}
                       hitSlop={10}
                     >
                       <SignatureIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
-                        style={{ color: iconColor }}
+                        style={{ color: signatureIconColor }}
                       />
                     </Pressable>
+                  )}
                     <Pressable
-                      onPress={handleOpenMap}
-                      disabled={!fullAddress}
+                      onPress={isReadOnly ? onReadOnlyPress : handleOpenMap}
+                      disabled={!isReadOnly && !fullAddress}
                          style={WoDetailsStyles.touchWrapperIcons}
                       hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
                       testID={work_order_test_ids.work_order_details_location_icon}
@@ -700,7 +706,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                             testID={work_order_test_ids.work_order_details_phone_icon}
                             accessible={true}
                             accessibilityLabel={work_order_test_ids.work_order_details_phone_icon}
-                            onPress={phoneLink}
+                            onPress={isReadOnly ? onReadOnlyPress : phoneLink}
                             style={WoDetailsStyles.touchWrapperIcons}
                             hitSlop={10}
                           >
@@ -718,7 +724,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                           testID={work_order_test_ids.work_order_details_chat_icon}
                           accessible={true}
                           accessibilityLabel={work_order_test_ids.work_order_details_chat_icon}
-                          onPress={navigateToCommuncation}
+                          onPress={isReadOnly ? onReadOnlyPress : navigateToCommuncation}
                           style={WoDetailsStyles.touchWrapperIcons}
                           hitSlop={10}
                         >
@@ -735,6 +741,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         accessible={true}
                         accessibilityLabel={work_order_test_ids.work_order_details_blue_memory_board}
                         onPress={memoryBoardToggleHandler}
+                        disabled={isGeneralLockdown}
                           style={WoDetailsStyles.touchWrapperIcons}>
                         <BlueMemoryBoardIcon
                           width={iconSizeValue}
@@ -747,6 +754,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         accessible={true}
                         accessibilityLabel={work_order_test_ids.work_order_details_memory_board}
                         onPress={addMemoryBoardHandler}
+                        disabled={isGeneralLockdown}
                            style={WoDetailsStyles.touchWrapperIcons}>
                         <MemoryBoardIcon
                           // style={{ marginRight: 5 }}
@@ -761,6 +769,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
             </Pressable>
           </CollapseHeader>
           <CollapseBody>
+          <View style={{ position: 'relative' }}>
+          <View pointerEvents={isReadOnly ? 'none' : 'auto'}>
             <View style={WoDetailsStyles.detailsMainView}>
               <View
                 style={{
@@ -902,9 +912,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         <EditPencilIcon width={14} height={14} />
                       </Pressable>
                     </View>
-                    <View style={styles.signatureThumb}>
+                    <Pressable onPress={onEditPreWorkSignature} style={styles.signatureThumb}>
                       <Image source={{ uri: preWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" />
-                    </View>
+                    </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>
                       Signed By: <Text style={styles.signedByValue}>{customerName || customerData?.name || ''}</Text>
                     </Text>
@@ -917,11 +927,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <Text style={styles.signatureLabel} numberOfLines={1}>
                         Post work Signature <Text style={styles.signatureRequired}>*</Text>
                       </Text>
-                      <EditPencilIcon width={14} height={14} />
+                      <Pressable onPress={onEditPostWorkSignature} hitSlop={10}>
+                        <EditPencilIcon width={14} height={14} />
+                      </Pressable>
                     </View>
-                    <View style={styles.signatureThumb}>
+                    <Pressable onPress={onEditPostWorkSignature} style={styles.signatureThumb}>
                       <Image source={{ uri: postWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" />
-                    </View>
+                    </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>
                       Signed By: <Text style={styles.signedByValue}>{customerName || customerData?.name || ''}</Text>
                     </Text>
@@ -1101,6 +1113,17 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                 </View>
               </>
             )}
+          </View>
+          {isReadOnly && (
+            <Pressable
+              testID={work_order_test_ids.work_order_details_info_body_readonly_overlay}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_details_info_body_readonly_overlay}
+              style={StyleSheet.absoluteFillObject}
+              onPress={onReadOnlyPress}
+            />
+          )}
+          </View>
           </CollapseBody>
         </Collapse>
 

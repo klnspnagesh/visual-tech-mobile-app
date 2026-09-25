@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -25,6 +25,9 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CheckIcon from '../../../assets/Images/tick_fill.svg';
 import StepIcon from '../../../assets/Images/AllSteps.svg';
+import SignatureIcon from '../../../assets/Images/signature.svg';
+import ShowMessageModal from './ShowMessageModal';
+import Strings from '../../../utils/Strings';
 import { EventRegister } from 'react-native-event-listeners';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { completeWoDoneStatus } from '../../../services/WorkOrderDoneStatusService';
@@ -37,6 +40,8 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
   const {fontSize} = useFontSize();
   const iconSizeValue = 24;
   const orientation = HandleModeChange();
+  const [postSignatureRequiredVisible, setPostSignatureRequiredVisible] = useState(false);
+  const pendingRetryRef = useRef(null);
 
   const forciblyCompletesLocalAll = async () => {
     const setLoadingStatus = useLabourStore.getState().setLoadingStatus;
@@ -45,13 +50,18 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     try{
     if (status == 'DONE') {
       const isManual = getIsManualWorkflow();
-      await completeWoDoneStatus({
+      const result = await completeWoDoneStatus({
         sono: Number(work_order_id),
         assignmentid: assignmentId || '',
         apiStatus: status,
         isManual,
         navigation,
       });
+      if (result?.postSignatureRequired) {
+        pendingRetryRef.current = () => forciblyCompletesLocalAll();
+        setPostSignatureRequiredVisible(true);
+        return;
+      }
       onClose(assignmentId);
     } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);
@@ -219,6 +229,26 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
           </View>
         </Pressable>
       </Modal>
+      {postSignatureRequiredVisible && (
+        <ShowMessageModal
+          messageModalVisible={postSignatureRequiredVisible}
+          showMessage="This work order needs a post-work signature before it can be completed. Please add it first."
+          multipleActions={true}
+          primaryResponseButton="Sign"
+          primaryButtonIcon={SignatureIcon}
+          handleMessageModal={() => {
+            setPostSignatureRequiredVisible(false);
+            onClose(assignmentId);
+            // Same Android Modal-teardown race as the pre-work prompt: give this
+            // Modal a beat to close before the signature pad Modal opens.
+            setTimeout(() => {
+              EventRegister.emit('OPEN_POST_WORK_SIGNATURE_MODAL', { sono: work_order_id, onSigned: pendingRetryRef.current });
+            }, 300);
+          }}
+          secondaryResponseButton={Strings.CANCEL}
+          closeModal={() => setPostSignatureRequiredVisible(false)}
+        />
+      )}
     </View>
   );
 };

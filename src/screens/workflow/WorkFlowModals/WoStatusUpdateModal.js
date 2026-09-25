@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Modal,
@@ -29,7 +29,8 @@ import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} from '../../../utils/constants';
+import {ALLOWED_STATUSES, completedStatus, tempDepartStatus, Varaitions} from '../../../utils/constants';
+import {isPostWorkSignatureMissing} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { getRolePermission } from '../../../utils/rolePermissions';
@@ -38,6 +39,8 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import SignatureIcon from '../../../assets/Images/signature.svg';
+import ShowMessageModal from './ShowMessageModal';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Search from '../../workorder/search/Search';
@@ -66,6 +69,8 @@ const WoStatusUpdateModal = ({
   const {handleWorkFlowModalOpen} = WorkOrderUseContext();
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [postSignatureRequiredVisible, setPostSignatureRequiredVisible] = useState(false);
+  const pendingRetryRef = useRef(null);
 
   // Heights of fixed sections — measured once via onLayout, no circular dependency.
   const [headerH, setHeaderH] = useState(0);
@@ -148,6 +153,19 @@ const WoStatusUpdateModal = ({
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
       setLoading(true);
+
+      if (completedStatus.includes(newstatus)) {
+        const missing = await isPostWorkSignatureMissing(sono, status);
+        if (missing) {
+          setLoading(false);
+          // Captured now, before this modal closes — handleChangeStatusFun
+          // itself doesn't depend on this component staying mounted (only its
+          // own setLoading calls do, which harmlessly no-op after unmount).
+          pendingRetryRef.current = () => handleChangeStatusFun(newstatus, action);
+          setPostSignatureRequiredVisible(true);
+          return;
+        }
+      }
 
       if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
@@ -498,6 +516,27 @@ useEffect(() => {
           </View>
         </Pressable>
       </Modal>
+      {postSignatureRequiredVisible && (
+        <ShowMessageModal
+          messageModalVisible={postSignatureRequiredVisible}
+          showMessage="This work order needs a post-work signature before it can be completed. Please add it first."
+          multipleActions={true}
+          primaryResponseButton="Sign"
+          primaryButtonIcon={SignatureIcon}
+          handleMessageModal={() => {
+            setPostSignatureRequiredVisible(false);
+            handleCloseModal();
+            // Same Android Modal-teardown race as the pre-work prompt: give both
+            // this Modal and the status-update Modal a beat to close before the
+            // signature pad Modal opens.
+            setTimeout(() => {
+              EventRegister.emit('OPEN_POST_WORK_SIGNATURE_MODAL', { sono, onSigned: pendingRetryRef.current });
+            }, 300);
+          }}
+          secondaryResponseButton={Strings.CANCEL}
+          closeModal={() => setPostSignatureRequiredVisible(false)}
+        />
+      )}
     </>
   );
 };

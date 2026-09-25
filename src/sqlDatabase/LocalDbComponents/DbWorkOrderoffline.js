@@ -14,7 +14,7 @@ import { findByRecordeRcentViewExists } from './MemoryBoardRepository';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
-import { getAttachmentByWoId } from './DbAttachments';
+import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from './DbAttachments';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { getSelectedNoteTypeFromDb } from '../../services/NotesService';
 
@@ -1045,6 +1045,32 @@ export const getStatusData = async (newStatus) => {
       );
     });
   });
+};
+
+// Reads the per-status signature_settings JSON (synced locally via the
+// Maintenance/Download status table) so callers can tell whether a given
+// status actually requires a pre-work/post-work signature.
+export const getStatusSignatureSettings = async (statusName) => {
+  const statusRow = await getStatusData(statusName);
+  const raw = statusRow?.signature_settings;
+  if (!raw) return null;
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    return null;
+  }
+};
+
+// True only when the work order's current status requires a post-work
+// signature and none has been captured yet — the gate callers check before
+// letting a WO transition to a completed status.
+export const isPostWorkSignatureMissing = async (sono, currentStatus) => {
+  const settings = await getStatusSignatureSettings(currentStatus);
+  if (!settings?.post_signature_required) return false;
+
+  const woId = MathTruncStringHandler(sono);
+  const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order_post_signature);
+  return !attachments || attachments.length === 0;
 };
 
 

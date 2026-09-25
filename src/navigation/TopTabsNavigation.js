@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Toast from '../utils/Toast';
-import { PanResponder, View, StyleSheet, useWindowDimensions/*, Pressable*/ } from 'react-native';
+import { PanResponder, View, StyleSheet, useWindowDimensions, Pressable } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { TabView } from 'react-native-tab-view';
 
@@ -39,7 +39,9 @@ import { uploadMediaToBlob, sanitizeDisplayName, getFileTimestamp } from '../ser
 import { getAttachmentsByReferenceIdAndType } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import CustomerSignatureModal from '../components/signature/CustomerSignatureModal';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
+import SignatureIcon from '../assets/Images/signature.svg';
 import RNFS from 'react-native-fs';
+import { getStatusSignatureSettings } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 // Mirrors ViewFormButtonComponent's resolveSignatureDataUrl: the pad only accepts a
 // data: URL, so a locally cached file or remote blob URL both need converting.
@@ -91,8 +93,8 @@ const resolveSignatureDataUrl = async attachment => {
 
 // --------------------------------------------------
 
-const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} />
+const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies }) => (
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} signatureApplies={signatureApplies} />
 ));
 
 const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
@@ -321,28 +323,62 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // Which signature the open modal is currently capturing/showing — decides both
   // the reference_type it saves under and which existing image it preloads.
   const [signatureStage, setSignatureStage] = useState('pre');
+  // Whether the WO's *current status* is one that carries signature_settings at
+  // all (e.g. "signatures") — the Details page only shows the pencil icon then.
+  const [signatureApplies, setSignatureApplies] = useState(false);
+
+  // Tracks which WO we've already auto-opened the pad for, so landing back on
+  // the same Details page (e.g. switching tabs and back) doesn't reopen it.
+  const autoPromptedSonoRef = useRef(null);
 
   useEffect(() => {
-    // Already read-only for another reason — no need to gate on signature too.
-    if (laburStatusHalt || isWoCompleted || !params?.sono) return;
+    if (!params?.sono) return;
 
     const checkPreWorkSignature = async () => {
       try {
+        const settings = await getStatusSignatureSettings(woStatus);
+        setSignatureApplies(!!(settings?.pre_signature_required || settings?.post_signature_required));
+
+        // Already read-only for another reason — no need to gate on signature too.
+        if (laburStatusHalt || isWoCompleted) return;
+
+        if (!settings?.pre_signature_required) {
+          // This work order's current status doesn't require a pre-work
+          // signature — nothing to gate on, treat it as already satisfied.
+          setHasPreWorkSignature(true);
+          return;
+        }
+
         const woId = MathTruncStringHandler(params.sono);
         const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order_pre_signature);
         const latest = [...(attachments || [])].sort(
           (a, b) => new Date(b.created_date) - new Date(a.created_date)
         )[0];
-        setHasPreWorkSignature(!!latest);
+        const hasSignature = !!latest;
+        setHasPreWorkSignature(hasSignature);
+
+        // First arrival on this WO's Details page while pre-work is required
+        // and missing — jump straight into the signature pad instead of
+        // waiting for a tap. If the user closes it without signing, the
+        // passive tap-anywhere gate (handleReadOnlyHalt) takes over below.
+        if (!hasSignature && autoPromptedSonoRef.current !== params.sono) {
+          autoPromptedSonoRef.current = params.sono;
+          beginSignatureFlow('pre');
+        }
       } catch (error) {
         console.error('Error checking pre-work signature:', error);
       }
     };
 
     checkPreWorkSignature();
-  }, [params?.sono, laburStatusHalt, isWoCompleted]);
+  }, [params?.sono, laburStatusHalt, isWoCompleted, woStatus]);
 
-  const isReadOnly = laburStatusHalt || isWoCompleted || hasPreWorkSignature === false;
+  // General lockdown (labour halted / WO completed) blocks everything with no
+  // exceptions, same as before this feature existed. The signature gate is
+  // narrower — DetailInfoSection carves the pencil + memory-board icons out
+  // of it specifically, so keep the two reasons distinguishable.
+  const isGeneralLockdown = laburStatusHalt || isWoCompleted;
+  const isReadOnly = isGeneralLockdown || hasPreWorkSignature === false;
 
   const signatureReferenceType = signatureStage === 'pre'
     ? notesTagsTypes.work_order_pre_signature
@@ -377,18 +413,52 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     beginSignatureFlow(hasPreWorkSignature ? 'post' : 'pre');
   }, [beginSignatureFlow, hasPreWorkSignature]);
 
-  // The pencil on the Pre-work Signature thumbnail always re-opens THAT
+  // The pencil/box on the Pre-work Signature thumbnail always re-opens THAT
   // signature specifically, regardless of what stage the sequence is on.
   const openPreWorkSignatureModal = useCallback(() => {
     beginSignatureFlow('pre');
   }, [beginSignatureFlow]);
 
-  const handleSignatureSave = useCallback(async signatureData => {
+  // Same idea for the Post-work Signature thumbnail.
+  const openPostWorkSignatureModal = useCallback(() => {
+    beginSignatureFlow('post');
+  }, [beginSignatureFlow]);
+
+  // "Sign" on the Workflows tab's "Post-work Signature Required" prompt (shown
+  // when trying to complete a WO without one) — that prompt lives several
+  // components deep with no direct access to this screen's signature state, so
+  // it reaches back here the same way a saved signature reaches DetailInfoSection:
+  // an EventRegister broadcast instead of threading a callback prop through.
+  // The prompt also hands over an `onSigned` retry callback (its own "try to
+  // complete again" logic) — once the post-work signature actually saves, we
+  // call it so the interrupted completion resumes instead of just vanishing.
+  const pendingPostSignRetryRef = useRef(null);
+  useEffect(() => {
+    const listener = EventRegister.addEventListener('OPEN_POST_WORK_SIGNATURE_MODAL', payload => {
+      if (String(payload?.sono) !== String(params?.sono)) return;
+      pendingPostSignRetryRef.current = typeof payload?.onSigned === 'function' ? payload.onSigned : null;
+      beginSignatureFlow('post');
+    });
+    return () => EventRegister.removeEventListener(listener);
+  }, [params?.sono, beginSignatureFlow]);
+
+  const handleSignatureSave = useCallback(async (signatureData, signedByName) => {
     try {
       setIsSignatureSaving(true);
       const woId = MathTruncStringHandler(params?.sono);
+
+      // Snapshot whatever is already cached for this stage BEFORE uploading the
+      // new one — each save inserts its own attachment row (server + local db
+      // handle that fine), but the OLD local cache file was never cleaned up,
+      // left sitting on device storage after every edit. Removed below once the
+      // new one is safely uploaded.
+      const previousAttachments = await getAttachmentsByReferenceIdAndType(woId, signatureReferenceType).catch(() => []);
+      const latestPreviousAttachment = [...(previousAttachments || [])].sort(
+        (a, b) => new Date(b.created_date) - new Date(a.created_date)
+      )[0];
+
       const uuidNo = await generateUuidGlobal();
-      const fileBase = sanitizeDisplayName(params?.customerName) || String(woId);
+      const fileBase = sanitizeDisplayName(signedByName || params?.customerName) || String(woId);
       const filename = `${fileBase}_${getFileTimestamp()}.png`;
 
       const localPath = await storeLocalDeviceAttachments(
@@ -396,6 +466,14 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
         signatureData.split(',')[1],
       );
 
+      // On an edit, pass the previous signature's real attachment_id instead of
+      // letting it default to 0 — the backend updates that record in place
+      // instead of minting a new one (confirmed via postMediaAttachForBlob).
+      // Only a REAL numeric server id is safe to send — the "previous"
+      // attachment can itself still be an unsynced offline pending record,
+      // whose id is a temporary uuid string, not something the server
+      // understands as an attachment_id.
+      const previousIsRealServerId = /^\d+$/.test(String(latestPreviousAttachment?.attachment_id ?? ''));
       await uploadMediaToBlob(localPath, {
         reference_id: woId,
         reference_type: signatureReferenceType,
@@ -403,12 +481,38 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
         uuid_uuid: uuidNo,
         file_type: 'Signature',
         file_name: filename,
+        existing_attachment_id: previousIsRealServerId ? latestPreviousAttachment.attachment_id : null,
       });
+
+      if (previousAttachments?.length) {
+        await Promise.all(previousAttachments.map(async old => {
+          const cleanupPaths = [old.original_path_url, old.thumbnail_url];
+          await Promise.all(cleanupPaths.map(async p => {
+            if (!p || p.startsWith('http')) return;
+            const cleanPath = p.startsWith('file://') ? p.slice(7) : p;
+            await RNFS.unlink(cleanPath).catch(() => {});
+          }));
+        }));
+      }
+
       setExistingSignatureUri(signatureData);
       if (signatureStage === 'pre') setHasPreWorkSignature(true);
       // DetailInfoSection (a separate tree, mounted under the Details tab) shows the
       // saved signature — let it refetch without requiring a leave/re-enter.
       EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: params?.sono });
+
+      // This save may have been the ONE blocking a "complete this WO" attempt
+      // (the Workflows tab's/Done button's "Post-work Signature Required"
+      // prompt) — resume that attempt now instead of leaving it dropped once
+      // the pad closes.
+      if (signatureStage === 'post' && pendingPostSignRetryRef.current) {
+        const retry = pendingPostSignRetryRef.current;
+        pendingPostSignRetryRef.current = null;
+        // Same Android Modal-teardown-race reason as the pre-work prompt's
+        // "Sign" button: let this modal finish closing before the retried
+        // action can open another one.
+        setTimeout(() => retry(), 300);
+      }
     } catch (error) {
       console.error('Error saving customer signature:', error);
     } finally {
@@ -507,7 +611,7 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isReadOnly} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} onEditPostWorkSignature={openPostWorkSignatureModal} signatureApplies={signatureApplies} />;
           break;
         case 'workflow':
           content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
@@ -529,7 +633,7 @@ const renderScene = useCallback(
       </View>
     );
   },
-  [params, navigation, isReadOnly, handleReadOnlyHalt, openSignatureModal, openPreWorkSignatureModal]);
+  [params, navigation, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, openSignatureModal, openPreWorkSignatureModal, openPostWorkSignatureModal, signatureApplies]);
 
   // ---------- title sync ----------
   useEffect(() => {
@@ -558,7 +662,7 @@ const renderScene = useCallback(
         customerNameField={customerNameField}
         onGoToWorkflow={goToWorkflowTab}
         isReadOnly={isReadOnly}
-        // onReadOnlyPress={handleReadOnlyPress}
+        onReadOnlyPress={handleReadOnlyHalt}
       />
 
       <TabView
@@ -594,24 +698,17 @@ const renderScene = useCallback(
 
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
-              <View style={styles.statusBox} pointerEvents={isWoCompleted ? 'none' : 'auto'}>
-                {/* {isReadOnly ? (
-                  <Pressable onPress={handleReadOnlyPress} style={{ width: '100%' }}>
-                    <View pointerEvents="none">
-                      <LabourStatusFilter
-                        initialParams={route?.params?.params ?? route?.params}
-                        navigation={navigation}
-                        onGoToWorkflow={goToWorkflowTab}
-                      />
-                    </View>
-                  </Pressable>
-                ) : ( */}
+              <View>
+                <View style={styles.statusBox} pointerEvents={isReadOnly ? 'none' : 'auto'}>
                   <LabourStatusFilter
                     initialParams={route?.params?.params ?? route?.params}
                     navigation={navigation}
                     onGoToWorkflow={goToWorkflowTab}
                   />
-                {/* )} */}
+                </View>
+                {isReadOnly && (
+                  <Pressable onPress={handleReadOnlyHalt} style={StyleSheet.absoluteFillObject} />
+                )}
               </View>
             )}
           </View>
@@ -653,6 +750,7 @@ const renderScene = useCallback(
         showMessage="This work order does not have a pre-work signature. Please add it first."
         multipleActions={true}
         primaryResponseButton="Sign"
+        primaryButtonIcon={SignatureIcon}
         handleMessageModal={() => {
           setSignatureRequiredModalVisible(false);
           // Opening a second native Modal in the same tick as closing the first can

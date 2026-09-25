@@ -1,4 +1,4 @@
-import React, {useState,useEffect} from 'react';
+import React, {useState,useEffect,useRef} from 'react';
 import {
   View,
   Modal,
@@ -34,7 +34,8 @@ import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
-import { Varaitions} from '../../../utils/constants';
+import { completedStatus, Varaitions} from '../../../utils/constants';
+import { isPostWorkSignatureMissing } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useFontSize } from '../../../components/FontSizeContext';
 
 import { loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -43,6 +44,8 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import SignatureIcon from '../../../assets/Images/signature.svg';
+import ShowMessageModal from './ShowMessageModal';
 import Search from '../../workorder/search/Search';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
@@ -77,6 +80,8 @@ const WoStatusUpdateModal2 = ({
   const [allStatus, setallStatus] = useState([]);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [postSignatureRequiredVisible, setPostSignatureRequiredVisible] = useState(false);
+  const pendingRetryRef = useRef(null);
   const [headerH, setHeaderH] = useState(0);
   const [buttonsH, setButtonsH] = useState(0);
   const [searchBarH, setSearchBarH] = useState(0);
@@ -144,6 +149,17 @@ const WoStatusUpdateModal2 = ({
       let res = null;
       if (action) {
         setLoading(true);
+
+        if (completedStatus.includes(newstatus)) {
+          const missing = await isPostWorkSignatureMissing(sono, status);
+          if (missing) {
+            setLoading(false);
+            pendingRetryRef.current = () => handleStatusChange(newstatus, action);
+            setPostSignatureRequiredVisible(true);
+            return;
+          }
+        }
+
         if (updatedStatus?.complete_status == 1) {
           handleModal(!modalVisible);
           setLoading(false);
@@ -430,6 +446,27 @@ const WoStatusUpdateModal2 = ({
           jobStatus={jobStatus}
           prvS={prvS}
         />
+        {postSignatureRequiredVisible && (
+          <ShowMessageModal
+            messageModalVisible={postSignatureRequiredVisible}
+            showMessage="This work order needs a post-work signature before it can be completed. Please add it first."
+            multipleActions={true}
+            primaryResponseButton="Sign"
+            primaryButtonIcon={SignatureIcon}
+            handleMessageModal={() => {
+              setPostSignatureRequiredVisible(false);
+              handleCloseModal();
+              // Same Android Modal-teardown race as the pre-work prompt: give both
+              // this Modal and the status-update Modal a beat to close before the
+              // signature pad Modal opens.
+              setTimeout(() => {
+                EventRegister.emit('OPEN_POST_WORK_SIGNATURE_MODAL', { sono, onSigned: pendingRetryRef.current });
+              }, 300);
+            }}
+            secondaryResponseButton={Strings.CANCEL}
+            closeModal={() => setPostSignatureRequiredVisible(false)}
+          />
+        )}
       </Modal>
     </>
   );

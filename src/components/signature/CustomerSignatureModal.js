@@ -1,8 +1,11 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Modal, View, Text, Pressable, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { Modal, View, Text, StyleSheet, Alert } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
-import Icon from 'react-native-vector-icons/Ionicons';
 import EditPencilIcon from '../../assets/Images/EditPencil.svg';
+import CloseXIcon from '../../assets/Images/CloseX.svg';
+import CloseOverlayIcon from '../../assets/Images/CloseOverlay.svg';
+import SaveXIcon from '../../assets/Images/SaveX.svg';
+import DynamicButton from '../DynamicButton';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import { scale } from '../../utils/Responsive';
@@ -28,15 +31,20 @@ const CustomerSignatureModal = ({
   // is a fire-and-forget WebView postMessage round trip, so isLoading (driven by
   // the caller's onSave promise) alone would leave a beat where nothing looks disabled.
   const [isSaving, setIsSaving] = useState(false);
+  const [signedBy, setSignedBy] = useState(signedByName || '');
   const saving = isLoading || isSaving;
 
   useEffect(() => {
-    if (!isVisible) {
+    if (isVisible) {
+      // Fresh default each time the modal opens — e.g. switching from the
+      // pre-work to the post-work stage may carry a different default name.
+      setSignedBy(signedByName || '');
+    } else {
       setCanvasReady(false);
       setHasSignature(!!existingSignatureUri);
       setIsSaving(false);
     }
-  }, [isVisible, existingSignatureUri]);
+  }, [isVisible, existingSignatureUri, signedByName]);
 
   const handleOK = async signature => {
     if (!signature || signature === 'data:,') {
@@ -44,7 +52,7 @@ const CustomerSignatureModal = ({
       return;
     }
     try {
-      await onSave(signature);
+      await onSave(signature, signedBy);
     } catch (e) {
       console.error('Save failed', e);
     } finally {
@@ -79,16 +87,18 @@ const CustomerSignatureModal = ({
         <View style={styles.card}>
           <View style={styles.header}>
             <Text style={styles.headerText}>Signatures</Text>
-            <Pressable
-              onPress={onClose}
-              disabled={saving}
-              style={styles.closeCircle}
+            <DynamicButton
               testID={reusable_component_test_ids.customer_signature_close_button}
               accessible={true}
               accessibilityLabel={reusable_component_test_ids.customer_signature_close_button}
-            >
-              <Icon name="close" size={16} color={Colors.white} />
-            </Pressable>
+              Icon={CloseOverlayIcon}
+              btnSizeValue={22}
+              onPress={onClose}
+              disabled={saving}
+              hitSlop={10}
+              style={styles.headerCloseButton}
+              textStyle={styles.iconOnlyText}
+            />
           </View>
 
           <View style={styles.body}>
@@ -97,17 +107,18 @@ const CustomerSignatureModal = ({
                 {fieldLabel} <Text style={styles.required}>*</Text>
               </Text>
               {hasSignature && (
-                <Pressable
-                  onPress={handleClear}
-                  disabled={saving}
-                  style={styles.editBadge}
-                  hitSlop={10}
+                <DynamicButton
                   testID={reusable_component_test_ids.customer_signature_edit_button}
                   accessible={true}
                   accessibilityLabel={reusable_component_test_ids.customer_signature_edit_button}
-                >
-                  <EditPencilIcon width={14} height={14} />
-                </Pressable>
+                  Icon={EditPencilIcon}
+                  btnSizeValue={14}
+                  onPress={handleClear}
+                  disabled={saving}
+                  hitSlop={10}
+                  style={styles.editBadge}
+                  textStyle={styles.iconOnlyText}
+                />
               )}
             </View>
 
@@ -134,40 +145,36 @@ const CustomerSignatureModal = ({
               )}
             </View>
 
-            <Text style={styles.signedByText}>
-              Signed By: <Text style={styles.signedByValue}>{signedByName}</Text>
-            </Text>
+            <View style={styles.signedByRow}>
+              <Text style={styles.signedByLabel}>Signed By:</Text>
+              <Text style={styles.signedByLabel}>{signedByName || 'N/A'}</Text>
+            </View>
           </View>
 
           <View style={styles.footer}>
-            <Pressable
-              style={[styles.pillButton, saving && styles.pillButtonDisabled]}
-              onPress={handleClear}
-              disabled={saving}
+            <DynamicButton
               testID={reusable_component_test_ids.customer_signature_clear_button}
               accessible={true}
               accessibilityLabel={reusable_component_test_ids.customer_signature_clear_button}
-            >
-              <Text style={styles.pillButtonText}>Clear</Text>
-              <Icon name="close" size={16} color={Colors.white} style={styles.pillIcon} />
-            </Pressable>
-            <Pressable
-              style={[styles.pillButton, saving && styles.pillButtonDisabled]}
-              onPress={handleSave}
+              title="Clear"
+              Icon={CloseXIcon}
+              btnSizeValue={20}
               disabled={saving}
+              onPress={!saving ? handleClear : undefined}
+              iconStyle={styles.footerButtonIcon}
+            />
+            <DynamicButton
               testID={reusable_component_test_ids.customer_signature_save_button}
               accessible={true}
               accessibilityLabel={reusable_component_test_ids.customer_signature_save_button}
-            >
-              {saving ? (
-                <ActivityIndicator size="small" color={Colors.white} />
-              ) : (
-                <>
-                  <Text style={styles.pillButtonText}>Save</Text>
-                  <Icon name="save-outline" size={16} color={Colors.white} style={styles.pillIcon} />
-                </>
-              )}
-            </Pressable>
+              title="Save"
+              Icon={SaveXIcon}
+              btnSizeValue={20}
+              onPress={handleSave}
+              disabled={saving}
+              loading={saving}
+              iconStyle={styles.footerButtonIcon}
+            />
           </View>
         </View>
       </View>
@@ -195,12 +202,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: Colors.blue_6,
+    // backgroundColor: Colors.blue_6,
     paddingHorizontal: scale(16),
-    paddingVertical: scale(12),
+    paddingTop: scale(12),
+    paddingBottom: scale(6),
   },
   headerText: {
-    color: Colors.white,
+    color: Colors.black,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
   },
@@ -209,13 +217,29 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: Colors.white,
+    borderColor: Colors.black,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // Icon-only DynamicButtons: strip the shared component's default
+  // bordered/white-button chrome down to a bare tap target.
+  headerCloseButton: {
+    width: 'auto',
+    minWidth: 0,
+    minHeight: 'auto',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    borderBottomWidth: 0,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+  },
+  iconOnlyText: {
+    marginRight: 0,
+  },
   body: {
     paddingHorizontal: scale(16),
-    paddingVertical: scale(14),
+    paddingTop: scale(6),
+    paddingBottom: scale(14),
   },
   labelRow: {
     flexDirection: 'row',
@@ -232,6 +256,12 @@ const styles = StyleSheet.create({
     color: Colors.requiredRed,
   },
   editBadge: {
+    width: 'auto',
+    minWidth: 0,
+    minHeight: 'auto',
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    borderBottomWidth: 0,
     padding: scale(4),
   },
   padContainer: {
@@ -241,42 +271,36 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.sm,
     overflow: 'hidden',
   },
-  signedByText: {
+  signedByRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginTop: scale(12),
+  },
+  signedByLabel: {
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     fontSize: theme.fontSize.sm,
+    marginRight: scale(8),
   },
-  signedByValue: {
+  signedByInput: {
+    flex: 1,
     fontFamily: theme.fontFamily.regular,
+    color: Colors.black3,
+    fontSize: theme.fontSize.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray4,
+    paddingVertical: scale(2),
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    gap: scale(12),
+    justifyContent: 'space-between',
     paddingHorizontal: scale(16),
     paddingBottom: scale(16),
     paddingTop: scale(4),
   },
-  pillButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.blue_6,
-    borderRadius: theme.radius.pill,
-    minHeight: theme.control.height.md,
-    paddingHorizontal: scale(20),
-    flex: 1,
-  },
-  pillButtonDisabled: {
-    opacity: 0.6,
-  },
-  pillButtonText: {
-    color: Colors.white,
-    fontFamily: theme.fontFamily.medium,
-    fontSize: theme.fontSize.sm,
-  },
-  pillIcon: {
-    marginLeft: 6,
+  footerButtonIcon: {
+    // CloseX/SaveX are currentColor-based SVGs, not react-native-vector-icons —
+    // color has to come through style to match DynamicButton's default text color.
+    color: Colors.black3,
   },
 });

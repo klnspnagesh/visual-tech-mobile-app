@@ -65,6 +65,7 @@ export const work_order_test_ids = {
   work_order_details_technician_item: (id) => `work_order_details_technician_item_${id}`,
   work_order_details_communication_toggle: 'work_order_details_communication_toggle',
   work_order_details_readonly_overlay: 'work_order_details_readonly_overlay',
+  work_order_details_info_body_readonly_overlay: 'work_order_details_info_body_readonly_overlay',
   library_readonly_overlay: 'library_readonly_overlay',
   work_order_details_notes_toggle: 'work_order_details_notes_toggle',
   work_order_details_contacts_toggle: 'work_order_details_contacts_toggle',
@@ -310,6 +311,7 @@ export const reusable_component_test_ids = {
   customer_signature_edit_button: 'customer_signature_edit_button',
   customer_signature_clear_button: 'customer_signature_clear_button',
   customer_signature_save_button: 'customer_signature_save_button',
+  customer_signature_signed_by_input: 'customer_signature_signed_by_input',
 }
  
 export const workflows_test_ids = {
