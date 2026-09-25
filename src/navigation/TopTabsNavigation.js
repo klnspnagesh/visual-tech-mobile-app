@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Toast from '../utils/Toast';
-import { PanResponder, View, StyleSheet, useWindowDimensions, Pressable } from 'react-native';
+import { PanResponder, View, StyleSheet, useWindowDimensions, Pressable, Platform } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { TabView } from 'react-native-tab-view';
 
@@ -91,10 +91,17 @@ const resolveSignatureDataUrl = async attachment => {
   return null;
 };
 
+// iOS silently drops a Modal presented while another Modal is still animating
+// closed (UIKit allows one presentation at a time), so the signature pad never
+// appears after "Sign" on a prompt that is itself fading out — sometimes on top
+// of the status-update Modal fading out too. Wait for those dismissals to
+// finish first; Android has no such restriction.
+const IOS_MODAL_HANDOFF_DELAY = 650;
+
 // --------------------------------------------------
 
-const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} signatureApplies={signatureApplies} />
+const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies }) => (
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} signatureApplies={signatureApplies} />
 ));
 
 const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
@@ -331,10 +338,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // the same Details page (e.g. switching tabs and back) doesn't reopen it.
   const autoPromptedSonoRef = useRef(null);
 
-  useEffect(() => {
-    if (!params?.sono) return;
-
-    const checkPreWorkSignature = async () => {
+      const checkPreWorkSignature = async () => {
       try {
         const settings = await getStatusSignatureSettings(woStatus);
         setSignatureApplies(!!(settings?.pre_signature_required || settings?.post_signature_required));
@@ -370,8 +374,6 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       }
     };
 
-    checkPreWorkSignature();
-  }, [params?.sono, laburStatusHalt, isWoCompleted, woStatus]);
 
   // General lockdown (labour halted / WO completed) blocks everything with no
   // exceptions, same as before this feature existed. The signature gate is
@@ -379,6 +381,10 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // of it specifically, so keep the two reasons distinguishable.
   const isGeneralLockdown = laburStatusHalt || isWoCompleted;
   const isReadOnly = isGeneralLockdown || hasPreWorkSignature === false;
+  useEffect(() => {
+    checkPreWorkSignature();
+
+  }, [params?.sono, woStatus, hasPreWorkSignature, signatureApplies, isGeneralLockdown, isReadOnly]);
 
   const signatureReferenceType = signatureStage === 'pre'
     ? notesTagsTypes.work_order_pre_signature
@@ -437,7 +443,13 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     const listener = EventRegister.addEventListener('OPEN_POST_WORK_SIGNATURE_MODAL', payload => {
       if (String(payload?.sono) !== String(params?.sono)) return;
       pendingPostSignRetryRef.current = typeof payload?.onSigned === 'function' ? payload.onSigned : null;
-      beginSignatureFlow('post');
+      // Every sender already waits 300ms (enough on Android); on iOS the prompt
+      // and status Modals are still dismissing at that point.
+      if (Platform.OS === 'ios') {
+        setTimeout(() => beginSignatureFlow('post'), IOS_MODAL_HANDOFF_DELAY);
+      } else {
+        beginSignatureFlow('post');
+      }
     });
     return () => EventRegister.removeEventListener(listener);
   }, [params?.sono, beginSignatureFlow]);
@@ -611,7 +623,7 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isReadOnly} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} onEditPostWorkSignature={openPostWorkSignatureModal} signatureApplies={signatureApplies} />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={hasPreWorkSignature == false} isWoCompleted={isWoCompleted} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} onEditPostWorkSignature={openPostWorkSignatureModal} signatureApplies={signatureApplies} />;
           break;
         case 'workflow':
           content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
@@ -699,14 +711,14 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View>
-                <View style={styles.statusBox} pointerEvents={isReadOnly ? 'none' : 'auto'}>
+                <View style={styles.statusBox} pointerEvents={isWoCompleted || !hasPreWorkSignature ? 'none' : 'auto'}>
                   <LabourStatusFilter
                     initialParams={route?.params?.params ?? route?.params}
                     navigation={navigation}
                     onGoToWorkflow={goToWorkflowTab}
                   />
                 </View>
-                {isReadOnly && (
+                {isWoCompleted || !hasPreWorkSignature && (
                   <Pressable onPress={handleReadOnlyHalt} style={StyleSheet.absoluteFillObject} />
                 )}
               </View>
@@ -756,7 +768,7 @@ const renderScene = useCallback(
           // Opening a second native Modal in the same tick as closing the first can
           // leave the first stuck on screen (RN Modal teardown race on Android) — wait
           // for its close animation to finish before opening the next one.
-          setTimeout(() => beginSignatureFlow('pre'), 300);
+          setTimeout(() => beginSignatureFlow('pre'), Platform.OS === 'ios' ? IOS_MODAL_HANDOFF_DELAY : 300);
         }}
         secondaryResponseButton={Strings.CANCEL}
         closeModal={() => setSignatureRequiredModalVisible(false)}

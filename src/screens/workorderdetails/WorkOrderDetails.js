@@ -71,7 +71,7 @@ import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const WorkOrderDetails = ({ route, navigation, isReadOnly, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies }) => {
+const WorkOrderDetails = ({ route, navigation, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies }) => {
   const {
     sono,
     custNo,
@@ -232,17 +232,16 @@ style={{flex:1}}
         </View>
       ) : (
         <>
+      <View
+          pointerEvents={
+            statusData?.complete_status == 1 || isWoCompleted ? Status.NONE : Status.AUTO
+          }
+        >
           {/* Rendered outside the blocked/overlaid region below: its own signature
               pencil + memory-board icons stay tappable even while the rest of the
               Details page is gated behind the pre-work signature requirement. */}
           {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} signatureApplies={signatureApplies} />}
 
-        <View style={{ position: 'relative' }}>
-        <View
-          pointerEvents={
-            statusData?.complete_status == 1 || isReadOnly ? Status.NONE : Status.AUTO
-          }
-        >
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} onInputFocus={onInputFocus}/>}
           <AdditionalFields
             additionalFieldsRes={additionalFields}
@@ -321,7 +320,6 @@ style={{flex:1}}
               multipleActions={false}
               primaryResponseButton={Strings.BTNPOSITIVE}
             />)}
-        </View>
         {(statusData?.complete_status == 1 || isReadOnly) && (
           <Pressable
             testID={work_order_test_ids.work_order_details_readonly_overlay}

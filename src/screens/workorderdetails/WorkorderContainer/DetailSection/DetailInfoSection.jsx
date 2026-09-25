@@ -58,7 +58,7 @@ import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/Loca
 import { EventRegister } from 'react-native-event-listeners';
 import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
 
-const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isGeneralLockdown, onReadOnlyPress, signatureApplies }) => {
+const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, signatureApplies }) => {
   
   if(!assignmentId)return null;
   
