@@ -11,7 +11,7 @@ import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import FilterIcon from '../../../assets/Images/Filter.svg';
 
 
-const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPress}) => (
+const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPress, isOnline}) => (
   <View style={styles.listHeaderStyle}>
     <View style={styles.searchRow}>
       <Search
@@ -30,15 +30,17 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPr
         isIconVisible={true}
         automationTestId={work_order_test_ids.work_order_list_search_input}
       />
-      <Pressable
-        testID={work_order_test_ids.work_order_list_calendar_button}
-        accessible={true}
-        accessibilityLabel={work_order_test_ids.work_order_list_calendar_button}
-        style={styles.headerIconButton}
-        hitSlop={8}
-        onPress={onCalendarPress}>
-        <CalendarIcon width={24} height={24} />
-      </Pressable>
+      {isOnline && (
+        <Pressable
+          testID={work_order_test_ids.work_order_list_calendar_button}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_list_calendar_button}
+          style={styles.headerIconButton}
+          hitSlop={8}
+          onPress={onCalendarPress}>
+          <CalendarIcon width={24} height={24} />
+        </Pressable>
+      )}
       {/* <Pressable
         testID={work_order_test_ids.work_order_list_filter_button}
         accessible={true}
