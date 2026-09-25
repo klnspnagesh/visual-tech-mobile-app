@@ -16,7 +16,7 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows, DeleteAttachmentByIdFromDb, DeleteAttachmentLinkFromDb } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
@@ -1379,6 +1379,9 @@ const _buildPendingRecord = async (localUri, meta) => {
   const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
   // Store local_uri so TransactionUploader can execute the full SAS blob upload on retry.
+  // existing_attachment_id carries through the same way, so the eventual retry
+  // registers as an update to that record instead of a new one (see the
+  // matching attachment_id passthrough in _uploadToBlobDirect).
   const transactionPayload = {
     local_uri:    persistedUri,
     is_video:     isVideo,
@@ -1390,6 +1393,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     uuid_uuid:      uuid,
     device_local_db_id: 2,
     action: APIMETHODS.POST,
+    ...(meta.existing_attachment_id ? { existing_attachment_id: meta.existing_attachment_id } : {}),
   };
 
   const transaction_object = {
@@ -1427,6 +1431,18 @@ const _buildPendingRecord = async (localUri, meta) => {
     reference_type: meta.reference_type,
     created_date:   `${new Date()}`,
   };
+
+  if (meta.existing_attachment_id) {
+    // This save is replacing a signature/complete-form that's already synced.
+    // Drop its row now instead of leaving it alongside this new uuid-keyed
+    // pending one — otherwise, once the retry syncs and the server hands back
+    // the SAME attachment_id (an in-place update, not a new record), the
+    // reconciliation UPDATE below would try to give two local rows that same
+    // id and silently fail, leaving the pending row stuck under its temp uuid
+    // forever. Its cached file is cleaned up separately by the caller.
+    await DeleteAttachmentByIdFromDb(meta.existing_attachment_id).catch(() => {});
+    await DeleteAttachmentLinkFromDb(meta.existing_attachment_id).catch(() => {});
+  }
 
   await insertAttachment(pendingRecord, persistedUri, persistedUri).catch(() => {});
     await insertAttachmentLinksfirsttime({
@@ -1519,7 +1535,9 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       reference_type: meta.reference_type,
       uuid_uuid:      uuid,
       created_date:   `${new Date()}`,
-      attachment_id:  0,
+      // Same reasoning as _uploadAttachmentToBlob's regData: a real previous
+      // attachment_id here makes the backend update that record in place.
+      attachment_id:  meta?.existing_attachment_id ?? 0,
       path_url:       blob_url,
       device_local_db_id: '2',
       action: APIMETHODS.POST,
@@ -1754,7 +1772,11 @@ try {
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
       created_date: `${new Date()}`,
-      attachment_id: 0,
+      // Passing the PREVIOUS attachment's real id (instead of always 0) makes the
+      // backend update that record in place rather than minting a new one — used
+      // for signature re-saves/edits so a WO keeps one row per signature stage
+      // instead of accumulating a new attachment on every edit.
+      attachment_id: meta?.existing_attachment_id ?? 0,
       path_url: blob_url,
       device_local_db_id: '2',
       action: APIMETHODS.POST,
@@ -1900,7 +1922,8 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       reference_type: jsonData.reference_type,
       work_order_id:  jsonData.work_order_id,
       file_name: jsonData?.filename,
-      file_type: jsonData?.file_type ?? null
+      file_type: jsonData?.file_type ?? null,
+      existing_attachment_id: jsonData?.existing_attachment_id ?? null,
     };
 
     const result = await _uploadToBlobDirect(localUri, meta, null, uuid);

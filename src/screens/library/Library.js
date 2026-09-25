@@ -5,6 +5,8 @@ import {
   View,
   RefreshControl,
   useWindowDimensions,
+  Pressable,
+  StyleSheet,
 } from 'react-native';
 import LibraryStyles from './LibraryStyles';
 import Strings from '../../utils/Strings';
@@ -16,6 +18,7 @@ import {
   SMALLAUDIO,
   SIGNATURE,
   notesTagsTypes,
+  Status,
 } from '../../utils/constants';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import GalleryIcon from '../../assets/Images/Gallery.svg';
@@ -45,9 +48,10 @@ import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../
 import { insertAttachmentLinks } from '../../services/AttachmentServices';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { work_order_test_ids } from '../../utils/AutomationTestId';
  
 
-const Library = ({ route, navigation }) => {
+const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
   const { iconSize } = useFontSize();
   const { workorderAttachments, setWorkorderAttachments } = useTabData();
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -513,14 +517,16 @@ const overrideItemLayout = useCallback(
   };
  
   return (
+    <>
     <View
       style={LibraryStyles.mainView}
       onLayout={e => {
         const w = e.nativeEvent.layout.width;
         if (w > 0 && Math.abs(w - measuredWidth) > 1) setMeasuredWidth(w);
       }}
+      pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}
     >
- 
+
       {!loading ? (
         <FlashList
           data={listData}
@@ -555,6 +561,16 @@ const overrideItemLayout = useCallback(
       )}
       <View style={LibraryStyles.bottomLine} />
     </View>
+    {isReadOnly && (
+      <Pressable
+        testID={work_order_test_ids.library_readonly_overlay}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.library_readonly_overlay}
+        style={StyleSheet.absoluteFillObject}
+        onPress={onReadOnlyPress}
+      />
+    )}
+    </>
   );
 };
 export default Library;

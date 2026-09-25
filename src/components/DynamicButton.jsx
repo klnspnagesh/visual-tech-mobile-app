@@ -20,6 +20,7 @@ const DynamicButton = ({
   titleStyle,
   loading = false,
   disabled = false,
+  hitSlop,
 
 }) => {
   const isDisabled = disabled || loading;
@@ -32,6 +33,7 @@ const DynamicButton = ({
       ]}
       onPress={onPress}
       disabled={isDisabled}
+      hitSlop={hitSlop}
       testID={testID}
       accessible={true}
       accessibilityLabel={testID}

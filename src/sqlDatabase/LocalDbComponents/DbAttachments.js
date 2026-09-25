@@ -1051,66 +1051,110 @@ export const insertAttachment = async (
 
       // Nothing identifiable to dedupe on — fall through to the insert.
       const selectQuery = clauses.length > 0
-        ? `SELECT COUNT(*) AS count FROM attachment WHERE ${clauses.join(' OR ')};`
-        : 'SELECT 0 AS count;';
+        ? `SELECT id, file_name FROM attachment WHERE ${clauses.join(' OR ')} LIMIT 1;`
+        : null;
+      const newFileName = attachmentData?.filename || attachmentData?.file_name;
 
       db.transaction(
         tx => {
-          tx.executeSql(
-            selectQuery,
-            selectValues,
-            (tx, results) => {
-              if (results.rows.length > 0) {
-                const count = results.rows.item(0).count;
-
-                if (count > 0) {
-                  resolve(true);
-                  return;
-                }
-              }
-
-              const insertQuery = `
-                INSERT INTO attachment (
-                  id,
-                  path_url,
-                  original_path_url,
-                  thumbnail_url,
-                  file_name,
-                  file_type,
-                  work_order_id,
-                  reference_id,
-                  reference_type,
-                  created_date
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-              `;
-
-              const values = [
-                attachmentData?.id || attachmentData?.attachment_id,
+          const proceedToInsert = () => {
+            const insertQuery = `
+              INSERT INTO attachment (
+                id,
                 path_url,
                 original_path_url,
                 thumbnail_url,
-                attachmentData?.filename || attachmentData?.file_name,
-                attachmentData?.file_type,
-                attachmentData?.work_order_id,
-                attachmentData?.reference_id,
-                attachmentData?.reference_type,
-                attachmentData?.created_date,
-              ];
+                file_name,
+                file_type,
+                work_order_id,
+                reference_id,
+                reference_type,
+                created_date
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+            `;
 
-              tx.executeSql(
-                insertQuery,
-                values,
-                () => {
+            const values = [
+              attachmentData?.id || attachmentData?.attachment_id,
+              path_url,
+              original_path_url,
+              thumbnail_url,
+              newFileName,
+              attachmentData?.file_type,
+              attachmentData?.work_order_id,
+              attachmentData?.reference_id,
+              attachmentData?.reference_type,
+              attachmentData?.created_date,
+            ];
+
+            tx.executeSql(
+              insertQuery,
+              values,
+              () => resolve(true),
+              error => reject(error),
+            );
+          };
+
+          // A matched row whose file_name is unchanged is a true duplicate (a
+          // resync/echo of the exact same upload) — nothing to do. A matched row
+          // whose file_name DIFFERS means the server updated this same
+          // attachment_id in place (an edit, e.g. re-signing) — refresh the row
+          // to the new file instead of silently leaving it pointing at the old
+          // one, which previously left file_name/path_url stale forever.
+          const applyUpdate = existingId => {
+            const updateQuery = `
+              UPDATE attachment SET
+                path_url = ?,
+                original_path_url = ?,
+                thumbnail_url = ?,
+                file_name = ?,
+                file_type = ?,
+                work_order_id = ?,
+                reference_id = ?,
+                reference_type = ?,
+                created_date = ?
+              WHERE id = ?;
+            `;
+            const updateValues = [
+              path_url,
+              original_path_url,
+              thumbnail_url,
+              newFileName,
+              attachmentData?.file_type,
+              attachmentData?.work_order_id,
+              attachmentData?.reference_id,
+              attachmentData?.reference_type,
+              attachmentData?.created_date,
+              existingId,
+            ];
+            tx.executeSql(
+              updateQuery,
+              updateValues,
+              () => resolve({ localId: existingId }),
+              error => reject(error),
+            );
+          };
+
+          if (!selectQuery) {
+            proceedToInsert();
+            return;
+          }
+
+          tx.executeSql(
+            selectQuery,
+            selectValues,
+            (_, results) => {
+              if (results.rows.length > 0) {
+                const existing = results.rows.item(0);
+                if (existing.file_name === newFileName) {
                   resolve(true);
-                },
-                error => {
-                  reject(error);
-                },
-              );
+                } else {
+                  applyUpdate(existing.id);
+                }
+                return;
+              }
+              proceedToInsert();
             },
-            error => {
-              reject(error);
-            },
+            error => reject(error),
           );
         },
         txError => {

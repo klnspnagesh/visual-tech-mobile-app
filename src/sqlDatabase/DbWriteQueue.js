@@ -122,7 +122,11 @@ const buildStatements = (tableName, objects) => {
       const args = [];
       for (const row of chunk) {
         for (const key of keys) {
-          args.push(row[key]);
+          const value = row[key];
+          // SQLite has no object/array param type — the driver silently falls
+          // back to Object.prototype.toString() ("[object Object]") for these,
+          // which corrupts any JSON column. Serialize explicitly instead.
+          args.push(value !== null && typeof value === 'object' ? JSON.stringify(value) : value);
         }
       }
       const values = Array(chunk.length).fill(rowPlaceholder).join(', ');

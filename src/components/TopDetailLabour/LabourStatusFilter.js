@@ -41,9 +41,11 @@ import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
 import { useLoginDetailsStore } from "../../store/globalStore";
 import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageModal';
 import CheckRing from '../../assets/Images/CheckRing.svg';
+import SignatureIcon from '../../assets/Images/signature.svg';
 import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import CreateAssignmentScheduleModal from "./CreateAssignmentScheduleModal";
 import { completeWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
+import { EventRegister } from 'react-native-event-listeners';
 
 const EMPTY = [];
 
@@ -116,6 +118,10 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const [startedInfoModalVisible, setStartedInfoModalVisible] = useState(false);
     const [startedInfoMessage, setStartedInfoMessage] = useState('');
     const [assignmentScheduleModalVisible, setAssignmentScheduleModalVisible] = useState(false);
+    const [postSignatureRequiredVisible, setPostSignatureRequiredVisible] = useState(false);
+    // The exact params completeWoDoneStatus was called with when it reported a
+    // missing post-work signature — replayed once the signature is saved.
+    const pendingDoneParamsRef = useRef(null);
 
   const isLunchTask = useMemo(() => {
     return Boolean(
@@ -261,15 +267,13 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           return;
         }
 
-        return completeWoDoneStatus({
-          sono,
-          assignmentid,
-          apiStatus,
-          isManual,
-          isLunchTask,
-          interface_number,
-          navigation,
-        });
+        const doneParams = { sono, assignmentid, apiStatus, isManual, isLunchTask, interface_number, navigation };
+        const doneResult = await completeWoDoneStatus(doneParams);
+        if (doneResult?.postSignatureRequired) {
+          pendingDoneParamsRef.current = doneParams;
+          setPostSignatureRequiredVisible(true);
+        }
+        return doneResult;
       }
 
       if (uiStatus === 'Departure') {
@@ -515,6 +519,30 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                     multipleActions={false}
                     primaryResponseButton={Strings.BTNPOSITIVE}
                     primaryButtonIcon={CheckRing}
+                />
+            )}
+            {postSignatureRequiredVisible && (
+                <ShowMessageModal
+                    messageModalVisible={postSignatureRequiredVisible}
+                    showMessage="This work order needs a post-work signature before it can be completed. Please add it first."
+                    multipleActions={true}
+                    primaryResponseButton="Sign"
+                    primaryButtonIcon={SignatureIcon}
+                    handleMessageModal={() => {
+                        setPostSignatureRequiredVisible(false);
+                        // Same Android Modal-teardown race as the pre-work prompt: give this
+                        // Modal a beat to close before the signature pad Modal opens.
+                        setTimeout(() => {
+                            EventRegister.emit('OPEN_POST_WORK_SIGNATURE_MODAL', {
+                                sono: Number(initialParams?.sono),
+                                onSigned: () => {
+                                    if (pendingDoneParamsRef.current) completeWoDoneStatus(pendingDoneParamsRef.current);
+                                },
+                            });
+                        }, 300);
+                    }}
+                    secondaryResponseButton={Strings.CANCEL}
+                    closeModal={() => setPostSignatureRequiredVisible(false)}
                 />
             )}
             {assignmentScheduleModalVisible && (

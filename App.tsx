@@ -169,7 +169,7 @@ trainingTextView:{
   textAlign: 'center',
   color:'white',
   flex: 1,
-  fontFamily:theme.fontFamily.medium,
+  fontFamily:theme.fontFamily?.medium,
   letterSpacing:0.5,
   }
 });
