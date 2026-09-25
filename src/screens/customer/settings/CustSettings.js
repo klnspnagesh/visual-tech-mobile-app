@@ -33,6 +33,7 @@ import {
   searchWorkordersBasedCustomerApi,
   getHighestAssignment,
   fetchLocalWorkOrderAndAssignment,
+  ProcessTechEnrichedDataApi,
 } from '../../../services/WorkOrderService';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
@@ -334,16 +335,8 @@ const CustSettings = ({route, navigation}) => {
         setFetchingKeys(prev => new Set(prev).add(item.work_order_id));
 
         // 1. GetTechData below depends on this having finished server-side — must await.
-        for (const assignment of assignments) {
-          await ProcessTechDataApi({
-            TechCode: assignment?.technician_code,
-            TechDate: "Today",
-            SponsorId: loggedInSponsor,
-            WorkOrderNo: item?.work_order_id,
-            rowid: assignment?.assignment_id,
-            Operation: "2",
-          })
-        }
+        const enrichedData = await ProcessTechEnrichedDataApi(item);
+        
 
         // 2. Attachments processing result isn't used here — let it run in the background.
         await processWoAttachmentApi(item?.work_order_id).catch(error => console.error('processWoAttachmentApi error', error));

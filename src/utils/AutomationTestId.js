@@ -10,6 +10,13 @@ export const work_order_test_ids = {
   create_work_order_save: 'work_order_save_button',
   work_order_edit: 'work_order_edit_button',
   work_order_list_search_input: 'work_order_list_search_input',
+  work_order_list_calendar_button: 'work_order_list_calendar_button',
+  work_order_list_calendar_close: 'work_order_list_calendar_close',
+  work_order_list_calendar_reset: 'work_order_list_calendar_reset',
+  work_order_list_calendar_apply: 'work_order_list_calendar_apply',
+  work_order_list_filter_button: 'work_order_list_filter_button',
+  work_order_list_filter_close: 'work_order_list_filter_close',
+  work_order_list_download: (interfaceNumber) => `work_order_list_download_${interfaceNumber}`,
   work_order_list_view_toggle_list: 'work_order_list_view_toggle_list',
   work_order_list_view_toggle_grid: 'work_order_list_view_toggle_grid',
   work_order_list_table_row: (id) => `work_order_list_table_row_${id}`,
@@ -522,6 +529,7 @@ export const ai_modal_test_ids = {
  
 export const parts_test_ids = {
   parts_catalog_card: 'parts_catalog_card',
+  parts_catalog_card_image: 'parts_catalog_card_image',
   parts_delete: 'parts_delete_button',
   parts_info_button: 'parts_info_button',
   parts_barcode_button: 'parts_barcode_button',

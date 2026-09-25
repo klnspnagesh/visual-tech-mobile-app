@@ -1403,7 +1403,7 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) =>
               updatedValue = existingValue.replace(entryRegex, newEntry).trim();
             } else {
               updatedValue = existingValue
-                ? `${existingValue} ${newEntry}`
+                ? `${newEntry} ${existingValue}`
                 : newEntry;
             }
 

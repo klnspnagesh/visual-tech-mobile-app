@@ -17,6 +17,7 @@ import {
   insertTransactionFromObject,
   priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {attachmentIdMatchVariants, attachmentIdPlaceholders} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
 import Environment, { secretKeys } from '../config/Environment';
@@ -542,6 +543,33 @@ export const ProcessTechDataApi = async (data) => {
   }
 }
 
+export const ProcessTechEnrichedDataApi = async (data) => {
+
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl + `/CommonData/ProcessTechDataSync`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(data)
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json(); // Parse response data
+console.log(responseData, 'fjgddrhg', response);
+    return responseData
+  } catch (error) {
+    throw error;
+  }
+}
+
 export const processWoAttachmentApi = async (workorderNo) => {
   try {
     const response = await fetch(
@@ -560,6 +588,7 @@ export const processWoAttachmentApi = async (workorderNo) => {
       throw new Error('Network response was not ok');
     }
     const responseData = await response.json(); // Parse response data
+      console.log('processWoAttachmentApi response:', responseData); // Debug log
 
     if (responseData?.length > 0) {
       return responseData
@@ -672,6 +701,35 @@ export const checkRecordExists = async (interfaceNumber) => {
           });
         },
         (_, error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
+
+export const getLocalAssignmentDetails = async (referenceId) => {
+  if (referenceId == null) return null;
+
+  const variants = attachmentIdMatchVariants(referenceId);
+  if (!variants.length) return null;
+
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT a.work_order_id, a.interface_number, wo.customer_id
+         FROM assignment a
+         LEFT JOIN work_order wo ON wo.work_order_id = a.work_order_id
+         WHERE a.reference_id IN (${attachmentIdPlaceholders(variants)})
+         LIMIT 1`,
+        variants,
+        (_, results) => {
+          resolve(results.rows.length ? results.rows.item(0) : null);
+        },
+        (_, error) => {
+          console.log('[getLocalAssignmentDetails] SQL error:', error, 'variants:', variants);
           reject(error);
           return false;
         }

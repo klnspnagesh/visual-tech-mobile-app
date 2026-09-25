@@ -1,29 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { View, Pressable, Text } from 'react-native';
+import { View } from 'react-native';
 import styles from './WoCardStyles';
 import Workorderstyles from '../WorkorderStyles';
 import { EQUIPMENT, MEDIA, WORK_FLOW } from '../../../../utils/constants';
-import Strings from '../../../../utils/Strings';
-import WrenchIcon from '../../../../assets/Images/WrenchOutline.svg';
-import MediaIcon from '../../../../assets/Images/bookOutline.svg';
-import EqptOutlineIcon from '../../../../assets/Images/EqptOutline.svg';
 import CustomText from '../../../../components/atoms/CustomText';
 import WoListAttachments from '../WoListAttachments';
+import WoCardStatsIconsRow from './WoCardStatsIconsRow';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { shallow, useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
-import { theme } from '../../../../theme';
-
-/**
- * One size for all three icons, so the row reads as a set. These are .svg
- * components, so the <Svg> wrapper scales them with the user's icon setting -
- * do NOT wrap this in scaleIconBox(), which would apply that scale a second
- * time. See src/theme/README.md.
- */
-const STAT_ICON_SIZE = theme.iconSize.sm;
-
-const STAT_HIT_SLOP = { top: 6, bottom: 10, left: 0, right: 0 };
 
 const WoCardStatsRow = ({
   woId,
@@ -90,61 +76,22 @@ useEffect(() => {
   }
 }, [woStatFlags]);
 
-  // One definition for all three, so they cannot drift apart again.
-  const stats = [
-    {
-      key: 'workflow',
-      testID: work_order_test_ids.work_order_card_workflows,
-      Icon: WrenchIcon,
-      label: Strings.WORKFLOW,
-      count: workflowCount,
-      route: WORK_FLOW,
-    },
-    {
-      key: 'equipment',
-      testID: work_order_test_ids.work_order_card_equipment,
-      Icon: EqptOutlineIcon,
-      label: Strings.EQUIPMENTS,
-      count: equipmentCount,
-      route: EQUIPMENT,
-    },
-    {
-      key: 'media',
-      testID: work_order_test_ids.work_order_card_media,
-      Icon: MediaIcon,
-      label: Strings.MEDIA,
-      count: attachCount,
-      route: MEDIA,
-    },
-  ];
-
   return (
     <View style={styles.statsRow}>
-      <View style={styles.statsGroup}>
-        {stats.map(({ key, testID, Icon, label, count, route }) => (
-          <Pressable
-            key={key}
-            testID={testID}
-            accessible={true}
-            accessibilityLabel={testID}
-            accessibilityRole="button"
-            style={styles.statItem}
-            hitSlop={STAT_HIT_SLOP}
-            onPress={async () => {
-              await navigateTo(route)();
-            }}>
-            <Icon width={STAT_ICON_SIZE} height={STAT_ICON_SIZE} />
-            <View style={styles.statTextContainer}>
-            <Text style={styles.statText} numberOfLines={1}>
-              {`${label}`}
-            </Text>
-            <Text style={styles.startCount} numberOfLines={1}>
-              {`(${count})`}
-            </Text>
-            </View>
-          </Pressable>
-        ))}
-      </View>
+      <WoCardStatsIconsRow
+        workflowCount={workflowCount}
+        equipmentCount={equipmentCount}
+        mediaCount={attachCount}
+        onWorkflowPress={async () => {
+          await navigateTo(WORK_FLOW)();
+        }}
+        onEquipmentPress={async () => {
+          await navigateTo(EQUIPMENT)();
+        }}
+        onMediaPress={async () => {
+          await navigateTo(MEDIA)();
+        }}
+      />
       {description ? (
         <View style={Workorderstyles.descriptionView}>
           <CustomText

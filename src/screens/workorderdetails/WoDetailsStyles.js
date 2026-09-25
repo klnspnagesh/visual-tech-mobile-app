@@ -683,7 +683,8 @@ descriptionTxt: fontSize => ({
     padding:scale(4)
   },
   NotesWorkflowDisplayMainView: {
-    marginTop: 5,
+    margin: 5,
+
     // paddingHorizontal: 10,
   },
   NoteSubjectView: fontSize => ({

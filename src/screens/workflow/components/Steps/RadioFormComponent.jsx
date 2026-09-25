@@ -445,10 +445,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       const freshStep = useWorkflowDataStore.getState().stepsById[choiceStepItem.workorder_step_id];
       await completeStepLevel({
         ...(freshStep || choiceStepItem),
-        ...(matchedChoice && {
-          image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
-          note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
-        }),
+        // ...(matchedChoice && {
+        //   image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
+        //   note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
+        // }),
       });
     }
     } catch (error) {
@@ -620,11 +620,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       useWorkflowDataStore.getState().removeStepsByIds(item.wostepsids);
     }
 
+
+    const refetchedWostepsids = hasNestedSteps && isChoiceSelected
+      ? useWorkflowDataStore.getState().stepsById[choiceStepItem.workorder_step_id]?.wostepsids
+      : undefined;
     await completeStepLevel({
       ...choiceStepItem,
       automation_work_flow_ids: newWorkflowIds,
       automation_workflows_name: workflowNames,
-      wostepsids: newWostepsids,
+      wostepsids: refetchedWostepsids ?? newWostepsids,
     });
     useWorkflowUIStore.getState().closeRadioModal();
   };

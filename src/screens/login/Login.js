@@ -82,6 +82,7 @@ import { showGlobalToast } from '../../utils/GlobalToast';
 const API_LOGS_ENABLED_KEY = 'API_LOGS_ENABLED';
 const API_LOGS_TAP_TARGET = 5;
 const API_LOGS_TAP_WINDOW_MS = 2000;
+const FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE = 5;
 
 const Login = ({ navigation }) => {
 
@@ -226,12 +227,12 @@ const Login = ({ navigation }) => {
       equipmentAssignArr(equipTypes?.objects);
       manufactureAssignArr(equipAndManufacture?.data[0]?.objects);
       InteractionManager.runAfterInteractions(()=>{
-        // localdbMultiplePdfs(1);
+        // Not needed for the passcode screen; deferred to avoid blocking login.
+        withStep('Sync technicians', () => localdbAllTechnicians());
+        withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs(1));
         withStep('Sync PDFs (batch 2)', () => localdbMultiplePdfs(2));
       })
       await Promise.all([
-        withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs(1)),
-        withStep('Sync technicians', () => localdbAllTechnicians()),
         withStep('Sync step choices', () => localdbStepChoice(undefined)),
         withStep('Download preferences', () => downloadPreferences()),
         withStep('Download master fields', () => downloadMasterFields()),
@@ -300,9 +301,14 @@ const Login = ({ navigation }) => {
         : null;
       const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
 
-      // background — no await needed
-      woIds.forEach(woId => {
-        downloadFormAttributeByWorkOrder(woId).catch(() => {});
+      // Deferred and batched — downloading every attribute at once blocked login.
+      InteractionManager.runAfterInteractions(async () => {
+        for (let i = 0; i < woIds.length; i += FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE) {
+          const batch = woIds.slice(i, i + FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE);
+          await Promise.all(
+            batch.map(woId => downloadFormAttributeByWorkOrder(woId).catch(() => {}))
+          );
+        }
       });
 
       return Array.isArray(woTable?.objects) && woTable.objects.length > 0;

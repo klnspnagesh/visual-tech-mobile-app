@@ -30,6 +30,7 @@ import {
   // checkRecordExists,
   getHighestAssignment,
   fetchLocalWorkOrderAndAssignment,
+  ProcessTechEnrichedDataApi,
 } from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -299,16 +300,10 @@ const EquipmentWorkFlows = ({
     setFetchingKeys(prev => new Set(prev).add(item.interface_number));
     try {
       // 1. GetTechData below depends on this having finished server-side — must await.
-      for (const assignment of assignments) {
-        await ProcessTechDataApi({
-          TechCode: assignment?.technician_code,
-          TechDate: "Today",
-          SponsorId: loggedInSponsor,
-          WorkOrderNo: item?.interface_number,
-          rowid: assignment?.assignment_id,
-          Operation: "2",
-        })
-      }
+        const enrichedData = await ProcessTechEnrichedDataApi(item);
+        if(!enrichedData?.success){
+          console.warn('not processed yet...')
+        }
 
       // 2. Attachments processing result isn't used here — let it run in the background.
       await processWoAttachmentApi(item?.interface_number).catch(error => console.error('processWoAttachmentApi error', error));

@@ -253,7 +253,7 @@ useEffect(() => {
           </Pressable>
         </CollapseHeader>
         <CollapseBody>
-        {(filteredEquipment?.length >= 1 || search.length !== 0) &&
+        {(equipmentList?.length >= 5 || search.length !== 0) &&
             <View style={{ marginTop: 6 }} ref={containerRef} onTouchStart={handleFocus}>
         <Search
           onChangeText={text => searchFilterFunction(text)}
