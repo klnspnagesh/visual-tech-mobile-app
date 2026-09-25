@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     marginBottom: 10,
     paddingTop: 8,
-    paddingBottom: 6,
+    // paddingBottom: 6,
     backgroundColor: Colors.white,
   },
   woBox: {

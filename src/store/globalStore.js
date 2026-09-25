@@ -64,6 +64,7 @@ const initialLoginDetails = {
   create_equipment: false,
   create_contact: false,
   enabled_training: false,
+  erp_search: false,
 
   [Strings.TECHEMAIL]: "",
   [Strings.VIEWLIMIT]: 0,

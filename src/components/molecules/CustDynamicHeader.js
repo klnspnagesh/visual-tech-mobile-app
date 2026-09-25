@@ -48,6 +48,7 @@ import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyn
 import DataSyncModal from '../organisms/DataSyncModal';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
   const canEditCustomer = getRolePermission('customers.details.edit');
@@ -80,6 +81,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const isTablet = Math.min(width, height) >= 600;   // 7" and above
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
+  const erpSearch = useLoginDetailsStore(state => state.erp_search);
  
  
   const handleIconPress = () => {
@@ -509,7 +511,7 @@ const renderNameView = useCallback(
  
  
   const handleAddEquipmentPress = () => {
-    if (custEquipCount > 0) {
+    if (custEquipCount > 0 || (erpSearch && isConnected)) {
       SubNavigation({
         to: ADDEQUIPMENT,
         navigation: navigation,

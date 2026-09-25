@@ -31,6 +31,7 @@ import {ActivityIndicator} from 'react-native-paper';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
+import EmptyListView from '../../components/molecules/EmptyListView';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -276,9 +277,7 @@ return (
           <WorkOrderSkeleton />
         ) : (
           searchText.length > 0 && (
-            <View style={styles.noResultsContainer}>
-              <Text style={styles.noResultsText(fontSize)}>No Results Found</Text>
-            </View>
+            <EmptyListView message={Strings.NO_RESULTS_FOUND_CAP}  />
           )
         )
       }
@@ -326,18 +325,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    marginTop: 10,
-  },
-  noResultsText: fontSize => ({
-    fontFamily: theme.fontFamily.regular,
-    color: Colors.gray3,
-    fontSize: theme.fontSize.md,
-    // fontFamily: theme.fontFamily.bold,
-    // color: Colors.black,
-  }),
-  noResultsContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
     marginTop: 10,
   },
 });

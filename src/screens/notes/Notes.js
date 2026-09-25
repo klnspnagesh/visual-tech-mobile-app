@@ -14,10 +14,11 @@ import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import {
-  SearchDimensions,
-  NoteDifferentiation,
-  alignProps,
+  SearchDimensions,
+  NoteDifferentiation,
+  alignProps,
   FlexProps,
 } from '../../utils/Values';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
@@ -528,16 +529,12 @@ const Notes = ({route, navigation}) => {
             isIconVisible={true}
           />
         ) : (
-          <View style={{justifyContent: 'center', alignItems: 'center'}}>
-            <Text>No Notes</Text>
-          </View>
+          <EmptyListView message={Strings.NONOTES} />
         )}
       </View>
       <View style={NotesStyles.flaListView}>
         {noteList?.length === 0 && search?.length > 0 && (
-          <View style={{justifyContent: 'center', alignItems: 'center', paddingTop: 32}}>
-            <Text>No notes found</Text>
-          </View>
+          <EmptyListView message={Strings.NO_NOTES_FOUND} style={{paddingTop: 32}} />
         )}
         <FlatList
           data={noteList?.slice().sort((a, b) => {

@@ -41,6 +41,7 @@ import {
 } from '../../../../services/CreateWoService';
 import { getSponsorCountry, getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Strings from '../../../../utils/Strings';
+import EmptyListView from '../../../../components/molecules/EmptyListView';
 import { useRolePermissionsReady } from '../../../../utils/rolePermissions';
 import {
   getFieldViewPermissionsByMasterField,
@@ -2847,14 +2848,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                   </View>
 
                   {iscontactEmpty ? (
-                    <View style={CreateWoUiStyles.custEquipNbrView}>
-                      <Text
-                        style={CreateWoUiStyles.headingcontactText(
-                          fontSize,
-                        )}>
-                        At least one contact is required.
-                      </Text>
-                    </View>
+                    <EmptyListView
+                      message={Strings.CONTACT_REQUIRED}
+                    />
                   ) : (
                     ''
                   )}
@@ -2863,15 +2859,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                       <View style={CreateWoUiStyles.contactNameView}>
                         <View>
                           {!customerContact && (
-                            <View
-                              style={CreateWoUiStyles.custEquipNbrView}>
-                              <Text
-                                style={CreateWoUiStyles.headingText(
-                                  fontSize,
-                                )}>
-                                No Primary Contact Available.
-                              </Text>
-                            </View>
+                            <EmptyListView
+                              message={Strings.NO_PRIMARY_CONTACT}
+                            />
                           )}
                         </View>
                       </View>

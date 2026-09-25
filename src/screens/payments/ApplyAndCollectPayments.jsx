@@ -30,7 +30,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const custNo = route?.params?.custNo;
   const sono = woObject?.id;
   const assignmentId = woObject?.assignmentId;
-  const interfacenumber = woObject?.interfacenumber ?? woObject?.interface_number;
+  const interfacenumber = route?.params?.interfacenumber ?? woObject?.interfacenumber ?? woObject?.interface_number;
   const type = woObject?.work_order_type;
   const location = woObject?.woAdress;
 

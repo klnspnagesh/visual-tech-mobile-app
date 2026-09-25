@@ -18,6 +18,7 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import {getRolePermission} from '../../utils/rolePermissions';
 
 import Strings from '../../utils/Strings';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import {theme} from '../../theme';
 import {
   SearchDimensions,
@@ -107,6 +108,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const [custNameFromdb, setcustNameFromdb] = useState('');
   const [viewMode, setViewMode] = useState('list');
  const isConnected = useIsConnected();
+ const erpSearch = useLoginDetailsStore(state => state.erp_search);
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
@@ -313,7 +315,7 @@ const closeSyncErrorModal = () => {
     pageName: currentRoute?.pageName,
   };
 
-  if (custEquipCount > 0 || workOrderList?.length > 0) {
+  if (custEquipCount > 0 || workOrderList?.length > 0 || (erpSearch && isConnected)) {
     SubNavigation({
       to: ADDEQUIPMENT,
       navigation,
@@ -584,9 +586,7 @@ const closeSyncErrorModal = () => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <Text style={EquipmentStyles.noeqptTxt(fontSize)}>
-                    {Strings.NOEQUIPMENTS}
-                  </Text>
+                  <EmptyListView message={Strings.NOEQUIPMENTS} />
                 )}
               </View>
             ) : (
@@ -634,9 +634,7 @@ const closeSyncErrorModal = () => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <Text style={EquipmentStyles.noeqptTxt(fontSize)}>
-                    {Strings.NOEQUIPMENTS}
-                  </Text>
+                  <EmptyListView message={Strings.NOEQUIPMENTS} />
                 )}
               </View>
             )}

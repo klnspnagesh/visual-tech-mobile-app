@@ -50,7 +50,7 @@ const PaymentProcessModal = ({
     const usingNewCard = isCreditCard && paymentDetails?.isNewCard;
 
     return {
-      WoNo: interfacenumber,
+      WoNo: String(interfacenumber ?? ''),
       UserId: 'root',
       Deposit3: parseAmount(currentAmount) || 0,
       PayMethod: '2',
