@@ -258,6 +258,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         activeWo?.assignment_id,
         notesTagsTypes.work_order,
       );
+      await addAssignmentWithDetails(navWoData);
       handleModal();
       navigation.navigate(TOP_TABS_NAVIGATION, {
         sono: navWoData?.id,
@@ -271,6 +272,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         woName: navWoData?.name || '',
         screen: Strings.WORKFLOW,
         assignmentId: navWoData?.assignmentId,
+        workorderPreferences: useAuthStore.getState().preferences.work_order,
+        from_screen: 'SettingsModal',
+        isRemoveAssignment: false,
       });
       useWorkflowUIStore.getState().setPendingStatusTrigger('LUNCHCOMPLETE');
     } catch (err) {
