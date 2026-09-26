@@ -422,7 +422,9 @@ useEffect(() => {
     );
   };
 
-  const isChangeStatusDisabled = filteredStatus.length === 0 || loading;
+  const isValidSelectedStatus =
+    !!statusUpdagte && filteredStatus.some(item => item?.status === statusUpdagte);
+  const isChangeStatusDisabled = filteredStatus.length === 0 || loading || !isValidSelectedStatus;
 
   // Portrait keeps the original behavior unchanged: stay centered, shrink the available
   // space via marginBottom so the modal re-centers higher up.

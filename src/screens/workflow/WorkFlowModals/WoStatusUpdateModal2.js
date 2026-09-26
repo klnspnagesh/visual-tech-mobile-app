@@ -255,7 +255,9 @@ const WoStatusUpdateModal2 = ({
     return null;
   }
 
-  const isChangeStatusDisabled = filteredStatus.length === 0 || loading;
+  const isValidSelectedStatus =
+    !!prvStatus && filteredStatus.some(item => item?.status === prvStatus);
+  const isChangeStatusDisabled = filteredStatus.length === 0 || loading || !isValidSelectedStatus;
 
   const renderStatusItem = ({ item }) => (
     <Pressable
