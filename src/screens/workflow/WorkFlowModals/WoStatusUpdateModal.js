@@ -50,6 +50,7 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -141,7 +142,26 @@ const WoStatusUpdateModal = ({
 
   const handleChangeStatusFun = async (newstatus, action) => {
     if (!getRolePermission('workOrders.details.statusChange')) return;
+    // The `status` prop is NOT always the WO's actual backend status — when
+    // this modal is opened from the Departed labor-status flow (WorkflowModalHost),
+    // it's a labor status like "Departed" instead, which doesn't exist as a row
+    // in the local status table, so a signature check keyed off it silently finds
+    // nothing and never blocks. signature_settings lives on the real WO status,
+    // so look that up directly rather than trusting the prop's meaning here.
+    const realWoStatus = useWorkOrderListStore.getState().workOrdersById[assignmentId]?.status;
     if(status == 'Departed'){
+      // This branch skips straight to handleNewStatusPush and used to bypass
+      // the post-work-signature check entirely — "Completed" is a normal next
+      // status right after "Departed", so it needs the same gate as every
+      // other path that can complete the WO.
+      if (completedStatus.includes(newstatus)) {
+        const missing = await isPostWorkSignatureMissing(sono, realWoStatus);
+        if (missing) {
+          pendingRetryRef.current = () => handleChangeStatusFun(newstatus, action);
+          setPostSignatureRequiredVisible(true);
+          return;
+        }
+      }
       setLoading(true);
       try {
         await handleNewStatusPush(newstatus, assignmentId);
@@ -155,7 +175,7 @@ const WoStatusUpdateModal = ({
       setLoading(true);
 
       if (completedStatus.includes(newstatus)) {
-        const missing = await isPostWorkSignatureMissing(sono, status);
+        const missing = await isPostWorkSignatureMissing(sono, realWoStatus);
         if (missing) {
           setLoading(false);
           // Captured now, before this modal closes — handleChangeStatusFun

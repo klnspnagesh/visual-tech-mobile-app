@@ -1073,6 +1073,18 @@ export const isPostWorkSignatureMissing = async (sono, currentStatus) => {
   return !attachments || attachments.length === 0;
 };
 
+// Same idea for pre-work — used by entry points that reach Equipment (the
+// WO list's direct Equipment shortcut, the Equipment "+" Add button) without
+// ever mounting TopTabsNavigation, so its own read-only gate never applies.
+export const isPreWorkSignatureMissing = async (sono, currentStatus) => {
+  const settings = await getStatusSignatureSettings(currentStatus);
+  if (!settings?.pre_signature_required) return false;
+
+  const woId = MathTruncStringHandler(sono);
+  const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order_pre_signature);
+  return !attachments || attachments.length === 0;
+};
+
 
 export const customerContactDetail = async contactId => {
   try {

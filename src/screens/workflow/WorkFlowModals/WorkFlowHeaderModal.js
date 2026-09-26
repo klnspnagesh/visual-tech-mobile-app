@@ -382,6 +382,7 @@ const WorkFlowHeaderModal = ({
         navigation={navigation}
         status={status?.status}
         sono={route?.sono}
+        assignmentId={assignmentId}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
       />}

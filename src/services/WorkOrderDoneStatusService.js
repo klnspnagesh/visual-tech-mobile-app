@@ -2,7 +2,7 @@ import { InteractionManager } from 'react-native';
 import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from './StatusChangeService';
 import { insertOrUpdateTimeSheetFromStatusChange, stopAllRunningWorkflowTimers } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { insertAssignments } from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import { fetchDetails, getClosestOpenAssignmentByTechnician, isPostWorkSignatureMissing } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { fetchDetails, getClosestOpenAssignmentByTechnician } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { generateUUID } from './uuidOperations';
 import { replaceNavigation } from '../navigation/SubNavigation';
 import { getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from '../utils/constants';
@@ -29,20 +29,6 @@ export const completeWoDoneStatus = async ({
   const { updateWorkOrderField } = useWorkOrderListStore.getState();
   const rounded = getRoundedHHMM();
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-
-  // Only the real "complete this work order" case (not a lunch task finishing)
-  // is gated — the WO's current status decides whether a post-work signature
-  // is required at all, via signature_settings synced onto the status table.
-  if (apiStatus === 'DONE' && !isLunchTask) {
-    const currentStatus = useWorkOrderListStore.getState().workOrdersById[assignmentid]?.status;
-    const missing = await isPostWorkSignatureMissing(sono, currentStatus);
-    if (missing) {
-      // No JSX in this service module — the caller (LabourStatusFilter) shows
-      // the styled "Post-work Signature Required" prompt off this signal,
-      // matching the one shown from the Workflows tab's status modal.
-      return { postSignatureRequired: true };
-    }
-  }
 
   setLoadingStatus(apiStatus);
   const customer_id = useWorkOrderListStore.getState().assignments[assignmentid]?.customerId;
