@@ -533,6 +533,7 @@ if(!isItLongPress){
     screenName: "WorkOrderList",
     refreshKey: Date.now() ,
     assignId: assignId,
+    FromLibrary: true,
   })};
 };
  const round = v => PixelRatio.roundToNearestPixel(v);
@@ -772,6 +773,7 @@ const numRows = Math.ceil(
             removeAttachment(name, { updateIndex: true })
           }
           specificStepItem={attachmentItem?.reference_id}
+          FromLibrary={true}
         />
       )}
     </View>
