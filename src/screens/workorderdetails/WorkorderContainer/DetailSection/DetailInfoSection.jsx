@@ -901,7 +901,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
             </View>
 
             {(preWorkSignature || postWorkSignature) && (
-              <View style={styles.signaturesRow}>
+              <View style={[
+                styles.signaturesRow,
+                // Only one signature captured so far — space-around centers a
+                // lone item (equal space both sides), so pin it to the start
+                // instead. Once both exist, spread them apart as before.
+                { justifyContent: (preWorkSignature && postWorkSignature) ? JustifyContentProps.SPACEAROUND : JustifyContentProps.FLEXSTART },
+              ]}>
                 {preWorkSignature && (
                   <View style={styles.signatureColumn}>
                     <View style={styles.signatureLabelRow}>
@@ -1195,7 +1201,9 @@ export default DetailInfoSection;
 const styles = StyleSheet.create({
   signaturesRow: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
+    // justifyContent is applied inline at the call site — space-around
+    // centers a lone column when only one signature exists, so it's only
+    // used once both are present.
     gap: scale(12),
     marginTop: scale(8),
     marginBottom: scale(4),

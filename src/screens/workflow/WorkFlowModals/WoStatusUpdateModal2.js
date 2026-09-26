@@ -151,7 +151,12 @@ const WoStatusUpdateModal2 = ({
         setLoading(true);
 
         if (completedStatus.includes(newstatus)) {
-          const missing = await isPostWorkSignatureMissing(sono, status);
+          // Look up the WO's real backend status directly rather than trusting
+          // the `status` prop's meaning — signature_settings is keyed off the
+          // actual status table row, and a caller could pass a labor-status
+          // label instead (see the same fix in WoStatusUpdateModal.js).
+          const realWoStatus = useWorkOrderListStore.getState().workOrdersById[assignmentId]?.status;
+          const missing = await isPostWorkSignatureMissing(sono, realWoStatus);
           if (missing) {
             setLoading(false);
             pendingRetryRef.current = () => handleStatusChange(newstatus, action);
