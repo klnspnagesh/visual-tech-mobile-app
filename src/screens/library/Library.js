@@ -5,8 +5,6 @@ import {
   View,
   RefreshControl,
   useWindowDimensions,
-  Pressable,
-  StyleSheet,
 } from 'react-native';
 import LibraryStyles from './LibraryStyles';
 import Strings from '../../utils/Strings';
@@ -18,7 +16,6 @@ import {
   SMALLAUDIO,
   SIGNATURE,
   notesTagsTypes,
-  Status,
 } from '../../utils/constants';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import GalleryIcon from '../../assets/Images/Gallery.svg';
@@ -48,7 +45,6 @@ import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../
 import { insertAttachmentLinks } from '../../services/AttachmentServices';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
-import { work_order_test_ids } from '../../utils/AutomationTestId';
  
 
 const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
@@ -316,6 +312,20 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
     setAttachmentItem(item);
   }, [canDeleteMediaCenterAttachment]);
  
+  // Read-only is enforced per item rather than with a full-screen overlay: an
+  // overlay on top of the FlashList swallowed every touch on iOS, so a gated
+  // work order's attachments couldn't even be scrolled through. Presses on
+  // items inside the list still get cancelled by the scroll view on a drag.
+  const handleItemPress = useCallback((it, index) => {
+    if (isReadOnly) return onReadOnlyPress?.();
+    NavigateToImage(it, index);
+  }, [isReadOnly, onReadOnlyPress, NavigateToImage]);
+
+  const handleItemLongPress = useCallback(it => {
+    if (isReadOnly) return onReadOnlyPress?.();
+    HandleAttachmentDeleteModal(it, true);
+  }, [isReadOnly, onReadOnlyPress, HandleAttachmentDeleteModal]);
+
   const AttachmentCloseModal = () => setDeleteModal(false);
  
   const removeAttachment = useCallback((attachName, options = {}) => {
@@ -495,8 +505,8 @@ const overrideItemLayout = useCallback(
       gridItemWidth={GRID_ITEM_WIDTH}
       gridColumns={GRID_COLUMNS}
       thumbSize={THUMB_SIZE}
-      onPress={NavigateToImage}
-      onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
+      onPress={handleItemPress}
+      onLongPress={handleItemLongPress}
       logTag="Library"
     />
   ), [
@@ -506,8 +516,8 @@ const overrideItemLayout = useCallback(
     GRID_ITEM_WIDTH,
     GRID_COLUMNS,
     THUMB_SIZE,
-    NavigateToImage,
-    HandleAttachmentDeleteModal,
+    handleItemPress,
+    handleItemLongPress,
   ]);
  
   const getItemType = (item) => {
@@ -524,7 +534,6 @@ const overrideItemLayout = useCallback(
         const w = e.nativeEvent.layout.width;
         if (w > 0 && Math.abs(w - measuredWidth) > 1) setMeasuredWidth(w);
       }}
-      pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}
     >
 
       {!loading ? (
@@ -561,15 +570,6 @@ const overrideItemLayout = useCallback(
       )}
       <View style={LibraryStyles.bottomLine} />
     </View>
-    {isReadOnly && (
-      <Pressable
-        testID={work_order_test_ids.library_readonly_overlay}
-        accessible={true}
-        accessibilityLabel={work_order_test_ids.library_readonly_overlay}
-        style={StyleSheet.absoluteFillObject}
-        onPress={onReadOnlyPress}
-      />
-    )}
     </>
   );
 };
