@@ -193,6 +193,7 @@ const WoStatusUpdateModal2 = ({
         }
       }
     } catch (error) {
+      console.error('WO status change failed:', error);
     } finally {
       setLoading(false);
     }
@@ -453,6 +454,10 @@ const WoStatusUpdateModal2 = ({
           jobStatus={jobStatus}
           prvS={prvS}
         />
+        {/* Must stay inside this <Modal>: on iOS (Fabric) a Modal presents from its
+            nearest view controller, so a sibling would try to present from the root
+            VC — which is already presenting this modal — and UIKit silently drops it,
+            making "Change Status" look dead. */}
         {postSignatureRequiredVisible && (
           <ShowMessageModal
             messageModalVisible={postSignatureRequiredVisible}
