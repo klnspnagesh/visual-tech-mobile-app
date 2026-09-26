@@ -155,7 +155,13 @@ const WoStatusUpdateModal = ({
       // status right after "Departed", so it needs the same gate as every
       // other path that can complete the WO.
       if (completedStatus.includes(newstatus)) {
-        const missing = await isPostWorkSignatureMissing(sono, realWoStatus);
+        let missing;
+        try {
+          missing = await isPostWorkSignatureMissing(sono, realWoStatus);
+        } catch (error) {
+          console.error('Post-work signature check failed:', error);
+          return;
+        }
         if (missing) {
           pendingRetryRef.current = () => handleChangeStatusFun(newstatus, action);
           setPostSignatureRequiredVisible(true);
@@ -175,7 +181,15 @@ const WoStatusUpdateModal = ({
       setLoading(true);
 
       if (completedStatus.includes(newstatus)) {
-        const missing = await isPostWorkSignatureMissing(sono, realWoStatus);
+        let missing;
+        try {
+          missing = await isPostWorkSignatureMissing(sono, realWoStatus);
+        } catch (error) {
+          // Without this, a DB error would leave the Change Status spinner stuck forever.
+          console.error('Post-work signature check failed:', error);
+          setLoading(false);
+          return;
+        }
         if (missing) {
           setLoading(false);
           // Captured now, before this modal closes — handleChangeStatusFun
@@ -537,28 +551,32 @@ useEffect(() => {
             </TouchableWithoutFeedback>
           </View>
         </Pressable>
+        {/* Must stay inside this <Modal>: on iOS (Fabric) a Modal presents from its
+            nearest view controller, so a sibling would try to present from the root
+            VC — which is already presenting this modal — and UIKit silently drops it,
+            making "Change Status" look dead. */}
+        {postSignatureRequiredVisible && (
+          <ShowMessageModal
+            messageModalVisible={postSignatureRequiredVisible}
+            showMessage="This work order needs a post-work signature before it can be completed. Please add it first."
+            multipleActions={true}
+            primaryResponseButton="Sign"
+            primaryButtonIcon={SignatureIcon}
+            handleMessageModal={() => {
+              setPostSignatureRequiredVisible(false);
+              handleCloseModal();
+              // Same Android Modal-teardown race as the pre-work prompt: give both
+              // this Modal and the status-update Modal a beat to close before the
+              // signature pad Modal opens.
+              setTimeout(() => {
+                EventRegister.emit('OPEN_POST_WORK_SIGNATURE_MODAL', { sono, onSigned: pendingRetryRef.current });
+              }, 300);
+            }}
+            secondaryResponseButton={Strings.CANCEL}
+            closeModal={() => setPostSignatureRequiredVisible(false)}
+          />
+        )}
       </Modal>
-      {postSignatureRequiredVisible && (
-        <ShowMessageModal
-          messageModalVisible={postSignatureRequiredVisible}
-          showMessage="This work order needs a post-work signature before it can be completed. Please add it first."
-          multipleActions={true}
-          primaryResponseButton="Sign"
-          primaryButtonIcon={SignatureIcon}
-          handleMessageModal={() => {
-            setPostSignatureRequiredVisible(false);
-            handleCloseModal();
-            // Same Android Modal-teardown race as the pre-work prompt: give both
-            // this Modal and the status-update Modal a beat to close before the
-            // signature pad Modal opens.
-            setTimeout(() => {
-              EventRegister.emit('OPEN_POST_WORK_SIGNATURE_MODAL', { sono, onSigned: pendingRetryRef.current });
-            }, 300);
-          }}
-          secondaryResponseButton={Strings.CANCEL}
-          closeModal={() => setPostSignatureRequiredVisible(false)}
-        />
-      )}
     </>
   );
 };
