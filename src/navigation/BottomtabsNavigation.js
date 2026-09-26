@@ -186,10 +186,10 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   // at local midnight, when the day's work changes although no row did.
   async ({reason}) => {
     try {
-      const result = await runSync({reason});
-      if (result?.changes?.length || result?.fullSync) {
-        await saveFlagForSocketRender({flag: true, data: result?.changes ?? []});
-      }
+      // const result = await runSync({reason});
+      // if (result?.changes?.length || result?.fullSync) {
+      //   await saveFlagForSocketRender({flag: true, data: result?.changes ?? []});
+      // }
     } catch (err) {
       // Left to the next trigger — last_sync_time has not advanced, so the
       // same window is requested again rather than being skipped.
