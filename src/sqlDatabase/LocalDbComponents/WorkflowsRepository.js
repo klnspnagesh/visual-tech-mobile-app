@@ -1565,6 +1565,7 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
 
   export const deleteAttachmentsBasedOnStepIds = async (stepIds, reference_type) => {
   if (!stepIds || stepIds.length === 0) { return; }
+  console.log(stepIds, reference_type, 'stepIds, reference_typestepIds, reference_typestepIds, reference_type')
   const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);
   if (cleanIds.length === 0) { return; }
   const ph = cleanIds.map(() => '?').join(',');
