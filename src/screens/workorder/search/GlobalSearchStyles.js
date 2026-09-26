@@ -156,13 +156,13 @@ export const GlobalSearchStyles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: "#fff",
     marginBottom: 5,
-    marginHorizontal: 6,
+     marginHorizontal: 6,
     overflow: 'hidden',
   },
   resultRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
+     paddingHorizontal: 6,
     paddingVertical: 10,
   },
   resultContent: {

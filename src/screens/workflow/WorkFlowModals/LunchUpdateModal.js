@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
 
   /* Body */
   body: {
-    padding: 16,
+    padding: 10,
   },
   description: {
     fontSize: theme.fontSize.md,
@@ -172,7 +172,8 @@ const styles = StyleSheet.create({
   },
   footerBtn: {
     width: 'auto',
-    paddingHorizontal: 14,
+    flexShrink: 1,
+    paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 6,
     height: 44,

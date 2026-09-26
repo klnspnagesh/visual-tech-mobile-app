@@ -132,6 +132,14 @@ const GlobalSearchResultItem = React.memo(
                   </View>
                 )}
 
+                <View style={[Workorderstyles.statusMainView, styles.noHorizontalPadding]}>
+                  <HighlightText
+                    style={Workorderstyles.reqDate(fontSize)}
+                    text={item?.customer_telephone}
+                    highlight={highlightQuery}
+                  />
+                </View>
+
                 {!!item.created_date && (
                   <View style={[Workorderstyles.statusMainView, styles.noHorizontalPadding]}>
                     <Text style={Workorderstyles.reqDate(fontSize)}>
