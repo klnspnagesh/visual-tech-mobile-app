@@ -251,19 +251,25 @@ export default function LaborTimeSheet({ route, navigation }) {
   }, [filteredData, woSort]);
 
   /* ── total hours (flat) ──
-     Display-only: a still-open record (start_time but no end_time yet) has its
-     end assumed to be "now" so the bottom total reflects elapsed time so far.
+     Display-only: only the latest record (by start_time), if still open (no
+     end_time yet), has its end assumed to be "now" so the bottom total reflects
+     elapsed time so far. Intermediate records without an end_time are skipped.
      Clock-out records are excluded since their missing end_time isn't an open
      session — it's just how a clock-out event is recorded. */
   const calculateTotalHours = useCallback(() => {
     if (!dataForTotals.length) return "00:00:00";
     let totalSeconds = 0;
+    const lastItem = dataForTotals.reduce((latest, item) => {
+      if (!item.start_time) return latest;
+      if (!latest || moment(item.start_time).isAfter(moment(latest.start_time))) return item;
+      return latest;
+    }, null);
     dataForTotals.forEach((item) => {
       if (!item.start_time) return;
       if (item.end_time) {
         const diff = diffSecondsExact(item.start_time, item.end_time);
         if (diff > 0) totalSeconds += diff;
-      } else if (!isClockOutStatus(item.status)) {
+      } else if (item === lastItem && !isClockOutStatus(item.status)) {
         const diff = diffSecondsExact(item.start_time, nowInStoredTimeConvention());
         if (diff > 0) totalSeconds += diff;
       }
