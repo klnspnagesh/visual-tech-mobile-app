@@ -1151,7 +1151,14 @@ if (aiWarrantyDate) {
         const target = targetValue.toLowerCase().trim();
         return search === target;
       };
-
+      
+      const matchWithIncludes = (searchValue, targetValue) => {
+        if (!searchValue || !targetValue) return false;
+        const search = searchValue.toLowerCase().trim();
+        const target = targetValue.toLowerCase().trim();
+        if (!search || !target) return false;
+        return search.includes(target) || target.includes(search);
+      };
       // Match Manufacturer
       if (aiManufacturer) {
         const matchedManufacturer = backupManfacturerArr?.find(mfg =>
@@ -1160,6 +1167,14 @@ if (aiWarrantyDate) {
         if (matchedManufacturer) {
           setManfactureID(matchedManufacturer);
           aiManufacturerMatched = true;
+        } else {
+          const matchedManufacturers = backupManfacturerArr?.filter(mfg =>
+            matchWithIncludes(aiManufacturer, mfg?.manufacturer_description)
+          ) || [];
+          if (matchedManufacturers.length > 0) {
+            setManfactureID(matchedManufacturers[0]);
+            aiManufacturerMatched = true;
+          }
         }
       }
 
@@ -1173,6 +1188,16 @@ if (aiWarrantyDate) {
           aiEquipmentTypeMatched = true;
           setEquipNote(matchedEquipType?.equipment_description)
           await setAddFieldsDynamic(matchedEquipType?.equipment_code);
+        } else {
+          const matchedEquipTypes = backupEquipTypeArr?.filter(eqType =>
+            matchWithIncludes(aiEquipmentType, eqType?.equipment_description)
+          ) || [];
+          if (matchedEquipTypes.length > 0) {
+            setEquipType(matchedEquipTypes[0]);
+            aiEquipmentTypeMatched = true;
+            setEquipNote(matchedEquipTypes[0]?.equipment_description)
+            await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
+          }
         }
       }
 
@@ -1238,12 +1263,18 @@ if (aiWarrantyDate) {
         }),
       }));
 
+      // Not found in dropdown options: keep the scanned value as-is
       if (aiEquipmentType && !aiEquipmentTypeMatched) {
-        setEquipType({});
-        setEquipNote('');
+        setEquipType({
+          equipment_code: aiEquipmentType,
+          category: 'manual',
+        });
       }
       if (aiManufacturer && !aiManufacturerMatched) {
-        setManfactureID({});
+        setManfactureID({
+          manufacturer_code: aiManufacturer,
+          category: 'manual',
+        });
       }
 
       let EquipmentImage = await getUserFromStorageAsync(
