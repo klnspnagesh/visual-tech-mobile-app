@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { create } from 'zustand';
+import useWorkflowDataStore from './WorkflowDataStore';
 
 const useWorkflowUIStore = create(set => ({
   loading: false,
@@ -102,6 +103,19 @@ const useWorkflowUIStore = create(set => ({
     }),
 
   setCollapsedSections: (obj) => set({ collapsedSections: obj }),
+
+  // Expands every workflow section if any is currently collapsed, otherwise
+  // collapses them all. Pulls the id list from WorkflowDataStore directly so
+  // callers (e.g. the header's ellipsis-menu title) don't need workflow data.
+  toggleAllWorkflowSections: () =>
+    set(state => {
+      const wfIds = Object.keys(useWorkflowDataStore.getState().workflowsById || {});
+      if (!wfIds.length) return {};
+      const allExpanded = wfIds.every(id => state.collapsedSections[id]);
+      const next = { ...state.collapsedSections };
+      wfIds.forEach(id => { next[id] = !allExpanded; });
+      return { collapsedSections: next };
+    }),
 
   setRemainingTree: (wfId, nodes) =>
     set(state => ({
