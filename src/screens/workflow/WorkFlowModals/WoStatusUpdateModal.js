@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Modal,
@@ -29,8 +29,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {ALLOWED_STATUSES, completedStatus, tempDepartStatus, Varaitions} from '../../../utils/constants';
-import {isPostWorkSignatureMissing} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import { getRolePermission } from '../../../utils/rolePermissions';
@@ -39,8 +38,6 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
-import SignatureIcon from '../../../assets/Images/signature.svg';
-import ShowMessageModal from './ShowMessageModal';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Search from '../../workorder/search/Search';
@@ -50,7 +47,6 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
-import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -70,9 +66,6 @@ const WoStatusUpdateModal = ({
   const {handleWorkFlowModalOpen} = WorkOrderUseContext();
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [postSignatureRequiredVisible, setPostSignatureRequiredVisible] = useState(false);
-  const pendingRetryRef = useRef(null);
-
   // Heights of fixed sections — measured once via onLayout, no circular dependency.
   const [headerH, setHeaderH] = useState(0);
   const [buttonsH, setButtonsH] = useState(0);
@@ -142,32 +135,7 @@ const WoStatusUpdateModal = ({
 
   const handleChangeStatusFun = async (newstatus, action) => {
     if (!getRolePermission('workOrders.details.statusChange')) return;
-    // The `status` prop is NOT always the WO's actual backend status — when
-    // this modal is opened from the Departed labor-status flow (WorkflowModalHost),
-    // it's a labor status like "Departed" instead, which doesn't exist as a row
-    // in the local status table, so a signature check keyed off it silently finds
-    // nothing and never blocks. signature_settings lives on the real WO status,
-    // so look that up directly rather than trusting the prop's meaning here.
-    const realWoStatus = useWorkOrderListStore.getState().workOrdersById[assignmentId]?.status;
     if(status == 'Departed'){
-      // This branch skips straight to handleNewStatusPush and used to bypass
-      // the post-work-signature check entirely — "Completed" is a normal next
-      // status right after "Departed", so it needs the same gate as every
-      // other path that can complete the WO.
-      if (completedStatus.includes(newstatus)) {
-        let missing;
-        try {
-          missing = await isPostWorkSignatureMissing(sono, realWoStatus);
-        } catch (error) {
-          console.error('Post-work signature check failed:', error);
-          return;
-        }
-        if (missing) {
-          pendingRetryRef.current = () => handleChangeStatusFun(newstatus, action);
-          setPostSignatureRequiredVisible(true);
-          return;
-        }
-      }
       setLoading(true);
       try {
         await handleNewStatusPush(newstatus, assignmentId);
@@ -179,27 +147,6 @@ const WoStatusUpdateModal = ({
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
       setLoading(true);
-
-      if (completedStatus.includes(newstatus)) {
-        let missing;
-        try {
-          missing = await isPostWorkSignatureMissing(sono, realWoStatus);
-        } catch (error) {
-          // Without this, a DB error would leave the Change Status spinner stuck forever.
-          console.error('Post-work signature check failed:', error);
-          setLoading(false);
-          return;
-        }
-        if (missing) {
-          setLoading(false);
-          // Captured now, before this modal closes — handleChangeStatusFun
-          // itself doesn't depend on this component staying mounted (only its
-          // own setLoading calls do, which harmlessly no-op after unmount).
-          pendingRetryRef.current = () => handleChangeStatusFun(newstatus, action);
-          setPostSignatureRequiredVisible(true);
-          return;
-        }
-      }
 
       if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
@@ -551,31 +498,6 @@ useEffect(() => {
             </TouchableWithoutFeedback>
           </View>
         </Pressable>
-        {/* Must stay inside this <Modal>: on iOS (Fabric) a Modal presents from its
-            nearest view controller, so a sibling would try to present from the root
-            VC — which is already presenting this modal — and UIKit silently drops it,
-            making "Change Status" look dead. */}
-        {postSignatureRequiredVisible && (
-          <ShowMessageModal
-            messageModalVisible={postSignatureRequiredVisible}
-            showMessage="This work order needs a post-work signature before it can be completed. Please add it first."
-            multipleActions={true}
-            primaryResponseButton="Sign"
-            primaryButtonIcon={SignatureIcon}
-            handleMessageModal={() => {
-              setPostSignatureRequiredVisible(false);
-              handleCloseModal();
-              // Same Android Modal-teardown race as the pre-work prompt: give both
-              // this Modal and the status-update Modal a beat to close before the
-              // signature pad Modal opens.
-              setTimeout(() => {
-                EventRegister.emit('OPEN_POST_WORK_SIGNATURE_MODAL', { sono, onSigned: pendingRetryRef.current });
-              }, 300);
-            }}
-            secondaryResponseButton={Strings.CANCEL}
-            closeModal={() => setPostSignatureRequiredVisible(false)}
-          />
-        )}
       </Modal>
     </>
   );

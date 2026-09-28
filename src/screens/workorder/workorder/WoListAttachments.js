@@ -29,12 +29,12 @@ import AttachmentDeleteModal from '../modals/wolistimagemodal/AttachmentDeleteMo
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { getFileCategory, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from './workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isImage, isInAppPreviewFile, isPdf, isVideo, isViewableDocument } from './workOrderUtils/WorkOrderUtils';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getEmailPreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openEmailPreview, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openFilePreview, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -436,10 +436,9 @@ const showPdfFun = async (attachObj, realIndex) => {
       return;
     }
 
-    // .eml/.msg have no native viewer, and the system browser only downloads
-    // raw email content instead of rendering it — preview these in-app instead.
-    if (isEmailFile(fileType, currentItem?.attachment_name || currentItem?.filename || currentItem?.file_name)) {
-      openEmailPreview(navigation, currentItem, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    // .eml/.msg/.txt/.rtf have no reliable native viewer — preview these in-app instead.
+    if (isInAppPreviewFile(fileType, currentItem?.attachment_name || currentItem?.filename || currentItem?.file_name)) {
+      openFilePreview(navigation, currentItem, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
       return;
     }
 

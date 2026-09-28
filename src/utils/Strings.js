@@ -437,7 +437,7 @@ export default {
   FORGETPASSWORD: 'FORGET_PASSWORD',
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
   UNSUPPORTED_FILE_TYPE_MSG: 'This file type is not supported on mobile',
-  EMAIL_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this email right now. Please try again.',
+  FILE_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this file right now. Please try again.',
   SELECTCOMMETHOD: 'Please select your communication method',
   TRANSACTIONLOG: 'Transaction Log',
   REPORTABUG:'Report a Bug',
