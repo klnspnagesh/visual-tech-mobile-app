@@ -27,7 +27,6 @@ import Strings from '../../../utils/Strings';
 import { wostatusasync } from '../../../services/WorkOrderService';
 import { EventRegister } from 'react-native-event-listeners';
 import { updateOfflineStatus } from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
-import { areAllRequiredWorkflowsComplete } from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import NetInfo from '@react-native-community/netinfo';
 import StatusChangeAlert from './StatusChangeAlert';
 import {
@@ -146,20 +145,7 @@ const WoStatusUpdateModal2 = ({
       if (action) {
         setLoading(true);
 
-        // COMPL (complete_status "0") only goes to the workflows popup while a
-        // required workflow is still open; otherwise it updates straight away.
-        const isCompl = String(newstatus ?? '').trim().toUpperCase() === 'COMPL';
-        let allRequiredComplete = true;
-        if (isCompl) {
-          try {
-            // Same check LabourStatusFilter uses before completing a work order
-            allRequiredComplete = await areAllRequiredWorkflowsComplete(sono);
-          } catch (error) {
-            console.error('Error checking required workflows:', error);
-          }
-        }
-
-        if (updatedStatus?.complete_status == 1 || (isCompl && !allRequiredComplete)) {
+        if (updatedStatus?.complete_status == 1) {
           handleModal(!modalVisible);
           setLoading(false);
           handleCloseModal();
