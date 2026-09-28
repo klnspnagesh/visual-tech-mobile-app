@@ -289,11 +289,7 @@ const searchFilterFunction = (text) => {
                 />
               </>
             ) : (
-              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ fontSize: theme.fontSize.base, fontWeight: 'bold', color: 'black' }}>
-                  No Primary Contact
-                </Text>
-              </View>
+              <EmptyListView message={Strings.NO_PRIMARY_CONTACT} />
             )}
 
             <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>

@@ -466,7 +466,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     (layout, item, _index, maxColumns) => {
       if (item.type === "header") {
         layout.span = maxColumns;
-        layout.size = 40;
+        layout.size = 30;
       } else if (item.type === "row") {
         layout.span = maxColumns;
         layout.size = GRID_ITEM_WIDTH + 40;
@@ -487,7 +487,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: 2 }} />}
+      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
       renderDocsIcon={() => (
         <Image
           source={DocFilled}
@@ -501,6 +501,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       onPress={NavigateToImage}
       onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
       logTag="EquipmentLibrary"
+      headerContainerStyle={styles.compactHeaderContainer}
     />
   ), [
     galleryViewMode,
@@ -532,6 +533,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
         onPress={() => setManualsExpanded(prev => !prev)}
         renderIcon={() => <AnchorIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
         title={Strings.MANUALS}
+        containerStyle={styles.manualsHeaderContainer}
+        iconWrapStyle={styles.manualsIconWrap}
         rightContent={
           <Pressable
             testID={equipment_test_ids.equipment_library_ai_manuals_retry}
@@ -629,7 +632,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           getItemType={getItemType}
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
-          contentContainerStyle={{ paddingLeft: 5 }}
+          contentContainerStyle={{ paddingLeft: 2 }}
           ListFooterComponent={ManualsFooter}
         />
       ) : (
@@ -652,6 +655,17 @@ const EquipmentLibrary = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  compactHeaderContainer: {
+    minHeight: 30,
+    paddingVertical: 0,
+  },
+  manualsHeaderContainer: {
+    minHeight: 30,
+    // paddingVertical: 2,
+    // paddingLeft: 10,
+    // paddingRight: 4,
+  },
+  manualsIconWrap: {},
   aiManualsLoadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -676,7 +690,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   }),
   retryButton: {
-    paddingHorizontal: scale(6),
+    paddingHorizontal: scale(2),
     borderRadius: 5,
   },
   manualTypeText: fontSize => ({

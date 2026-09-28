@@ -225,7 +225,7 @@ useEffect(() => {
                 </Pressable>
                 <View>
                   <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                    {Strings.EQUIPMENTS}{' '}
+                    {Strings.DETAILEQUIPMENTS}{' '}
                     {equipmentList &&
                       equipmentList.length > 0 &&
                       ` (${equipmentList.length})`}
