@@ -7,8 +7,8 @@ import { MathTruncHandler, MathTruncStringHandler } from "../../../components/Ma
 import Strings from "../../../utils/Strings";
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { SubNavigation } from "../../../navigation/SubNavigation";
-import { ContentTypes, notesTagsTypes, PDFCOMVIEW } from "../../../utils/constants";
-import { useLoginDetailsStore } from "../../../store/globalStore";
+import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, ContentTypes, notesTagsTypes, PDFCOMVIEW } from "../../../utils/constants";
+import { getToken, useLoginDetailsStore } from "../../../store/globalStore";
 import { getWoFlowStepAndType } from "../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import useWorkflowDataStore from "../WorkflowStore/stores/WorkflowDataStore";
 import { generateUuiduuidv4 } from "../../../services/Uuid";
@@ -16,6 +16,7 @@ import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from "../../
 import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { downloadFormAttribute } from "../../../services/WorkFlowService";
 import NetInfo from '@react-native-community/netinfo';
+import Environment from "../../../config/Environment";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -95,6 +96,28 @@ const buildFieldMaps = (localFields, calculationFields, remoteFields) => ({
   ),
 });
 
+// Reuse the step's existing PDF name so a regenerated form replaces the old attachment
+export const resolvePdfFileName = (selectedstep, signaturePdfFileName) => {
+  let newFileName;
+  if(signaturePdfFileName){
+    newFileName = signaturePdfFileName;
+  } else if (selectedstep?.attachment_list?.length > 0) {
+    newFileName = selectedstep?.attachment_list?.[0]?.attachment_name || selectedstep?.attachment_list?.[0]?.filename;
+  } else {
+    const fileBase = sanitizeDisplayName(selectedstep?.name) || String(selectedstep?.workorder_step_id);
+    const timestamp = getFileTimestamp();
+    const fileName = `${fileBase}_${timestamp}.pdf`;
+    newFileName = replaceSpacesWithUnderscore(fileName);
+  }
+  if (!newFileName?.toLowerCase().endsWith('.pdf')) {
+    newFileName = `${newFileName}.pdf`;
+  }
+  return newFileName;
+};
+
+export const getPdfFolderPath = () =>
+  `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
+
 const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFileName, workorderId) => {
   const baseDir =
     Platform.OS === 'android'
@@ -118,20 +141,7 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
     originalPath = `${folderPath}/original_${mappings?.name}`;
   }
   
-  let newFileName;
-  if(signaturePdfFileName){
-    newFileName = signaturePdfFileName;
-  } else if (selectedstep?.attachment_list?.length > 0) {
-    newFileName = selectedstep?.attachment_list?.[0]?.attachment_name || selectedstep?.attachment_list?.[0]?.filename;
-  } else {
-    const fileBase = sanitizeDisplayName(selectedstep?.name) || String(selectedstep?.workorder_step_id);
-    const timestamp = getFileTimestamp();
-    const fileName = `${fileBase}_${timestamp}.pdf`;
-    newFileName = replaceSpacesWithUnderscore(fileName);
-  }
-  if (!newFileName?.toLowerCase().endsWith('.pdf')) {
-    newFileName = `${newFileName}.pdf`;
-  }
+  const newFileName = resolvePdfFileName(selectedstep, signaturePdfFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   if (!(await RNFS.exists(newFilePath))) {
@@ -527,13 +537,13 @@ export const getSignFormMappings = async (
   );
   const { isConnected }  = await NetInfo.fetch();
   let originalFilePath;
-  if(workflowStepRow.original_path_url){
-    originalFilePath = workflowStepRow.original_path_url
-  } else if (!workflowStepRow.original_path_url && isConnected) {
-    originalFilePath = await downloadFormAttribute(viewFormStep?.workorder_step_id, sono)
-  } else {
+  // if(workflowStepRow.original_path_url){
+  //   originalFilePath = workflowStepRow.original_path_url
+  // } else if (!workflowStepRow.original_path_url && isConnected) {
+  //   originalFilePath = await downloadFormAttribute(viewFormStep?.workorder_step_id, sono)
+  // } else {
     originalFilePath = `${folderPath}/original_${mappings?.name}`;
-  }
+  // }
 
   // const originalFileName = `original_${viewFormStep?.workorder_step_id}_` + mappings?.name;
 
@@ -1081,3 +1091,22 @@ export const removeSignatureFromThegeneratedPdf = async (
       completeStepLevel
     });
 }
+
+
+
+export const getPdfMappingByMasterForm = async (sono, woWorkflowId, stepId) => {
+  try {
+    const response = await ReactNativeBlobUtil.fetch(
+      APIMETHODS.GET,
+      Environment.ninePackUrl + `/pdf/GetMapping/${sono}/${woWorkflowId}/${stepId}`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${getToken()}`,
+      },
+    );
+    return await response.json();
+  } catch (error) {
+    return null;
+  }
+};
