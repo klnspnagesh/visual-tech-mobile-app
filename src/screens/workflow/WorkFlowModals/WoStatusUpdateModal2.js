@@ -35,6 +35,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import { Varaitions} from '../../../utils/constants';
+import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
 import { useFontSize } from '../../../components/FontSizeContext';
 
 import { loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -154,6 +155,8 @@ const WoStatusUpdateModal2 = ({
             newstatus,
           );
         } else {
+          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
+          if (!canProceed) return;
           const onlineResp = await wostatusasync(sono, newstatus);
           const offlineResp = await updateOfflineStatus(sono, newstatus);
           res = internetConnection ? offlineResp : onlineResp;
