@@ -23,10 +23,9 @@ import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { getEquipmentClaimsBySerialNumber } from '../../../../services/EquipmentServices';
-import { getSponsorWarrantyErpNames } from '../../../../services/WarrantyService';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { getCustomerIdByWOId, getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
-import { generateAoSmithWarrantyPdf } from '../../../warranty/AoSmithWarrantyPdf';
+import { generateAoSmithWarrantyPdf } from '../../../warranty/utils/AoSmithWarrantyPdf';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 
 const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -67,13 +66,9 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     const fetchEquipmentClaims = async () => {
       setClaimsLoading(true);
       try {
-        const namesRes = await getSponsorWarrantyErpNames();
-        const warrantyErpName = Array.isArray(namesRes) ? namesRes[0] : namesRes;
-        if (!warrantyErpName) return;
-
-        const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber, warrantyErpName);
+        const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber);
         if (cancelled) return;
-        const claimsArray = Array.isArray(claimsRes) ? claimsRes : claimsRes ? [claimsRes] : [];
+        const claimsArray = Array.isArray(claimsRes?.data) ? claimsRes.data : [];
         setClaimsData(claimsArray);
         setClaimsNotFound(claimsArray.length === 0);
       } catch (err) {
@@ -182,7 +177,8 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         navigation,
         params: { fileName: 'AOSmithWarrantyClaimSummary', title: 'A.O.Smith Warranty Claim Summary', filePath, action: 'view' },
       });
-    } catch (_) {
+    } catch (error) {
+      console.log('[AddWarrantyComponent] generateAoSmithWarrantyPdf error:', error);
       Alert.alert('Error', 'Failed to generate warranty PDF.');
     } finally {
       setGeneratingAoSmithPdf(false);

@@ -128,6 +128,29 @@ export const fetchRolePermissionsAsync = async (userId) => {
   }
 };
 
+export const fetchMobileSchemaAsync = async () => {
+  const url = `${Environment.middleWareUrl}/MobileSchema/Scripts`;
+  const res = await fetch(url, {
+    method: APIMETHODS.GET,
+    headers: {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${getToken()}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error('Failed to fetch mobile schema');
+  }
+
+  const json = await res.json();
+  if (!Array.isArray(json?.transactionqueries) || !Array.isArray(json?.maintenancequeries)) {
+    throw new Error('Mobile schema response missing query lists');
+  }
+
+  return json;
+};
+
 export const loginUserDataAsync = async (userId, sponsorId) => {
   try {
 
@@ -398,6 +421,80 @@ export function getFormattedDate() {
 
 //   return `${year}-${month}-${day}`;
 // };
+export const getFilteredWoByDatesAsync = async (dates = [], page = 1, pageSize = 20) => {
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    CallType: null,
+    WOStatus: null,
+    Dates: dates,
+    Page: page,
+    count: pageSize,
+  };
+  try {
+    // TODO: dummy route until the backend endpoint for date-filtered work orders is available
+    const response = await fetch(
+      Environment.middleWareUrl + `/VTSWorkOrders/SearchWorkOrderFromErp`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+    console.log('Filtered Work Orders Response:', responseData); // Debug log
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getSearchedWoByDatesAsync = async (workOrderNum, page = 1, pageSize = 20) => {
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+
+  const inpObj = {
+    technician_code: Tech_Id,
+    workorder_id: workOrderNum || null,
+    Page: page,
+    count: pageSize,
+  };
+  try {
+    // TODO: dummy route until the backend endpoint for date-filtered work orders is available
+    const response = await fetch(
+      Environment.middleWareUrl + `/VTSWorkOrders/SearchWorkOrderByWorkorderId`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+
+        body: JSON.stringify(inpObj),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+    console.log('Filtered Work Orders Response:', responseData); // Debug log
+    return responseData;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const initialworkorderListAsync = async workOrderNum => {
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
 
@@ -861,8 +958,8 @@ export const getMultiplePdfs = async (flagValue) => {
       return []; // return an empty array in case of error
     });
 
-  // Now iterate over the array of PDFs and fetch data for each master_form_id
-  const pdfDataPromises = pdfres.map(async it => {
+  // Fetched a few at a time — all at once was OOM-crashing on large PDFs.
+  const fetchPdfData = async it => {
     try {
       const response = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
@@ -886,10 +983,15 @@ export const getMultiplePdfs = async (flagValue) => {
     } catch (err) {
       return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
     }
-  });
+  };
 
-  // Wait for all PDF fetches to complete
-  const pdfDataResults = await Promise.all(pdfDataPromises);
+  const PDF_FETCH_BATCH_SIZE = 3;
+  const pdfDataResults = [];
+  for (let i = 0; i < pdfres.length; i += PDF_FETCH_BATCH_SIZE) {
+    const batch = pdfres.slice(i, i + PDF_FETCH_BATCH_SIZE);
+    const batchResults = await Promise.all(batch.map(fetchPdfData));
+    pdfDataResults.push(...batchResults);
+  }
 
   // Return the data for each PDF
   return pdfDataResults;

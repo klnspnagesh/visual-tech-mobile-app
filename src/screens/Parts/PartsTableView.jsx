@@ -16,6 +16,8 @@ import {theme} from '../../theme';
 import { partsCostMethod } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
+import EmptyListView from '../../components/molecules/EmptyListView';
+import Strings from '../../utils/Strings';
 
 const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
@@ -270,14 +272,16 @@ const PartsTableView = ({
         onMomentumScrollEnd={handleVerticalScrollEnd}
         scrollEventThrottle={16}
       >
-        {safeData.length === 0 && !isSearching && (
-          <Text style={styles.emptyText}>
-            {screenName === 'Registry'
-              ? 'No cart items'
-              : !hasSearched
-              ? 'Please search a part number'
-              : 'No Parts Found'}
-          </Text>
+        {safeData?.length === 0 && !isSearching && (
+          <EmptyListView
+            message={
+              screenName === 'Registry'
+                ? Strings.NO_CART_ITEMS
+                : !hasSearched
+                ? Strings.SEARCH_A_PART_NUMBER
+                : Strings.NO_PARTS_FOUND_CAP
+            }
+          />
         )}
         <View style={styles.tableWrapper}>
 
@@ -317,7 +321,6 @@ const PartsTableView = ({
                             testID={parts_test_ids.parts_table_description_link(item?.part_number)}
                             accessible={true}
                             accessibilityLabel={parts_test_ids.parts_table_description_link(item?.part_number)}
-                            ellipsizeMode="tail"
                             style={[styles.description, { width: descWidth }, !canViewPartsDetails && styles.descriptionPlain]}
                             onPress={canViewPartsDetails ? () => navigateToPartsDetails?.(item) : undefined}
                           >
@@ -335,8 +338,6 @@ const PartsTableView = ({
                             testID={parts_test_ids.parts_table_description_link(item?.part_number)}
                             accessible={true}
                             accessibilityLabel={parts_test_ids.parts_table_description_link(item?.part_number)}
-                            // numberOfLines={1}
-                            ellipsizeMode="tail"
                             style={[styles.description, { width: descWidth }, !canViewPartsDetails && styles.descriptionPlain]}
                             onPress={canViewPartsDetails ? () => navigateToPartsDetails?.(item) : undefined}
                           >
@@ -581,8 +582,9 @@ const styles = StyleSheet.create({
   rowContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: ROW_HEIGHT,
+    minHeight: ROW_HEIGHT,
     paddingHorizontal: 10,
+    paddingVertical: 6,
   },
 
   partNumber: {
@@ -796,14 +798,6 @@ const styles = StyleSheet.create({
     marginLeft: scale(8),
   },
 
-  emptyText: {
-    textAlign: 'center',
-    marginTop: 20,
-    fontSize: theme.fontSize.sm,
-    color: 'black',
-    fontFamily: theme.fontFamily.medium,
-    width: '100%',
-  },
   loadingMoreText: {
     textAlign: 'center',
     paddingVertical: 12,

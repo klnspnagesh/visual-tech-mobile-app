@@ -42,6 +42,8 @@ import {generateChartPdf} from './generateChartPdf';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {PDFCOMVIEW} from '../../utils/constants';
 import {charts_test_ids} from '../../utils/AutomationTestId';
+import EmptyListView from '../../components/molecules/EmptyListView';
+import Strings from '../../utils/Strings';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -374,7 +376,7 @@ const ChartFullScreen = ({route, navigation}) => {
         ) : (
           <>
             { historyData.length === 0 ? (
-          <Text style={styles.noDataText(fontSize)}>No data available</Text>
+          <EmptyListView message={Strings.NO_DATA_AVAILABLE}  />
         ) : <View style={{minHeight: chartHeight}}>
               {chartType === CHART_LINE && (
                 <LineChart
@@ -530,14 +532,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  noDataText: fontSize => ({
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-    color: Colors.gray10,
-    textAlign: 'center',
-    paddingVertical: 20,
-    alignSelf: 'center',
-  }),
   dateRow: {
     flexDirection: 'row',
     gap: 10,

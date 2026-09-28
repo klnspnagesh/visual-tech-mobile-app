@@ -17,6 +17,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
 import { BOTTOM_TAB_NAVIGATION, ContactDisplayFields, notesTagsTypes, ORIGINALWOMASTERFIELDS, Varaitions, WINDOWWIDTH } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
+import EmptyListView from '../../../../components/molecules/EmptyListView';
 
 import ContactCard from '../../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
@@ -290,7 +291,7 @@ const searchFilterFunction = (text) => {
             ) : (
               <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
                 <Text style={{ fontSize: theme.fontSize.base, fontWeight: 'bold', color: 'black' }}>
-                  No primary contact available
+                  No Primary Contact
                 </Text>
               </View>
             )}
@@ -298,7 +299,7 @@ const searchFilterFunction = (text) => {
             <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
               {`Additional Contacts(${additionalContacts?.length})`}:
             </Text>
-             {(filteredContacts?.length >= 1 || search.length !== 0) &&
+             {(additionalContacts?.length >= 5 || search.length !== 0) &&
               <View
   style={{ marginTop: 6 }}
   ref={searchContainerRef}
@@ -338,9 +339,7 @@ const searchFilterFunction = (text) => {
         />
       ))
             ) : (
-              <View style={styles.noContactsView}>
-                <Text style={{ textAlign: 'center' }}>No Contacts found</Text>
-              </View>
+              <EmptyListView message={Strings.NO_CONTACTS} />
             )}
 
           </CollapseBody>

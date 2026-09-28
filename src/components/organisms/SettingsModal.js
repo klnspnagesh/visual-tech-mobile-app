@@ -58,6 +58,7 @@ import Toast from '../../utils/Toast';
 import { getUsersActiveWo, getActivityLines, clockInOut } from '../../services/StatusChangeService';
 import useIsConnected from '../atoms/useIsConnected';
 import { getTechWoRefreshAync } from '../../services/TechnicianService';
+import { ProcessTechDataApi, getTechDataApi, processWoAttachmentApi } from '../../services/WorkOrderService';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { useAuthStore } from '../../store/globalStore';
 import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
@@ -258,6 +259,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         activeWo?.assignment_id,
         notesTagsTypes.work_order,
       );
+      await addAssignmentWithDetails(navWoData);
       handleModal();
       navigation.navigate(TOP_TABS_NAVIGATION, {
         sono: navWoData?.id,
@@ -271,6 +273,9 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         woName: navWoData?.name || '',
         screen: Strings.WORKFLOW,
         assignmentId: navWoData?.assignmentId,
+        workorderPreferences: useAuthStore.getState().preferences.work_order,
+        from_screen: 'SettingsModal',
+        isRemoveAssignment: false,
       });
       useWorkflowUIStore.getState().setPendingStatusTrigger('LUNCHCOMPLETE');
     } catch (err) {
@@ -284,7 +289,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     if (!activeWo?.interface_number || activeWoNavLoading) return;
     setActiveWoNavLoading(true);
     try {
-      const navWoData = await fetchDetails(
+      let navWoData = await fetchDetails(
         activeWo?.work_order_id,
         activeWo?.customer_id,
         activeWo?.interface_number,
@@ -292,8 +297,41 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
         activeWo?.assignment_id,
         activeWo?.reference_type ?? notesTagsTypes.work_order,
       );
+
+      if (!navWoData?.id && !navWoData?.isTaskLunch && isConnected) {
+        // Not synced locally yet (e.g. just assigned/clocked into) - pull it
+        // from the server before giving up, same pattern GlobalSearch uses
+        // for online-only results.
+        const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+        const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+        try {
+          await ProcessTechDataApi({
+            TechCode: techId,
+            TechDate: 'Today',
+            SponsorId: sponsorId,
+            WorkOrderNo: activeWo?.interface_number,
+            rowid: activeWo?.assignment_id,
+            Operation: '2',
+          });
+          await getTechDataApi(activeWo?.interface_number, techId, new Date().toISOString());
+          await processWoAttachmentApi(activeWo?.interface_number).catch(error =>
+            console.error('[SettingsModal] processWoAttachmentApi error:', error),
+          );
+          navWoData = await fetchDetails(
+            activeWo?.work_order_id,
+            activeWo?.customer_id,
+            activeWo?.interface_number,
+            activeWo?.status || '',
+            activeWo?.assignment_id,
+            activeWo?.reference_type ?? notesTagsTypes.work_order,
+          );
+        } catch (hydrateError) {
+          console.error('[SettingsModal] Failed to hydrate active work order from server:', hydrateError);
+        }
+      }
+
       if (!navWoData?.id && !navWoData?.isTaskLunch) {
-        showToast('Work order details are not available offline.');
+        showToast('Unable to load work order details. Please try again.');
         return;
       }
       await addAssignmentWithDetails(navWoData);

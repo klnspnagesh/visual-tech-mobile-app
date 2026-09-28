@@ -85,7 +85,7 @@ export const createWarrantyClaim = async (payload, warrantyName) => {
 // job is polled to completion in the background.
 export const addAndUpdateWarranty = async payload => {
   const url = getAddAndUpdateWarrantyUrl();
-  console.log('[WarrantyClaim] AddAndUpdateWarranty request:', JSON.stringify(payload));
+
   const response = await fetch(url, {
     method: APIMETHODS.POST,
     headers: {
@@ -104,7 +104,7 @@ export const addAndUpdateWarranty = async payload => {
     } catch (_) {}
   }
 
-  console.log(`[WarrantyClaim] AddAndUpdateWarranty response: httpStatus=${response.status} body=${rawText}`);
+
 
   if (!response.ok) {
     const error = new Error(resJson?.message || `Failed to save warranty (${response.status})`);
@@ -121,7 +121,6 @@ export const addAndUpdateWarranty = async payload => {
 
 export const getWarrantyClaimJob = async (jobId, warrantyName) => {
   const url = getJobsUrl(jobId);
-  console.log(`[WarrantyClaimPoll] GET ${url}`);
   const response = await fetch(url, {
     method: APIMETHODS.GET,
     headers: {
@@ -139,7 +138,7 @@ export const getWarrantyClaimJob = async (jobId, warrantyName) => {
     } catch (_) {}
   }
 
-  console.log(`[WarrantyClaimPoll] jobId=${jobId} httpStatus=${response.status} body=${rawText}`);
+
 
   if (!response.ok) {
     const error = new Error(resJson?.message || `Failed to fetch warranty claim job (${response.status})`);
@@ -157,7 +156,7 @@ export const getWarrantyClaimJob = async (jobId, warrantyName) => {
 // ends the loop.
 export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000, maxAttempts = 60 } = {}) => {
   let attempt = 0;
-  console.log(`[WarrantyClaimPoll] start jobId=${jobId} warrantyName=${warrantyName}`);
+
 
   while (attempt < maxAttempts) {
     attempt += 1;
@@ -165,7 +164,7 @@ export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3
     try {
       job = await getWarrantyClaimJob(jobId, warrantyName);
     } catch (error) {
-      console.log(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} error status=${error?.status} message=${error?.message} - retrying`);
+      console.error(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} error status=${error?.status} message=${error?.message} - retrying`);
       await sleep(intervalMs);
       continue;
     }
@@ -175,17 +174,17 @@ export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3
     // initial claims POST returns - unwrap it so status checks see it.
     const jobData = job?.job ?? job;
     const status = String(jobData?.status ?? '').toLowerCase();
-    console.log(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} status=${status || '(none)'}`);
+
 
     if (status === 'done') {
-      console.log(`[WarrantyClaimPoll] jobId=${jobId} done after ${attempt} attempt(s):`, JSON.stringify(jobData));
+     
       return jobData;
     }
 
     await sleep(intervalMs);
   }
 
-  console.log(`[WarrantyClaimPoll] jobId=${jobId} gave up after ${attempt} attempt(s) without a done status`);
+  console.error(`[WarrantyClaimPoll] jobId=${jobId} gave up after ${attempt} attempt(s) without a done status`);
   const timeoutError = new Error(`Warranty claim job ${jobId} did not complete after ${attempt} attempts`);
   timeoutError.jobId = jobId;
   throw timeoutError;

@@ -54,7 +54,7 @@ import PersonsIcon from '../../../assets/Images/Persons.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHandler';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import parsePhoneNumberFromString from 'libphonenumber-js';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import AddIcon from '../../../assets/Images/plus.svg'
@@ -634,30 +634,26 @@ const renderItemFun = ({ item, index }) => {
   }, [custNo,customerData]);
 
 const fetchFormattedPhone = async (contactList) => {
+  if (!Array.isArray(contactList)) return contactList;
+
   try {
+    // Resolved once, not per contact.
     const sponsorCountry = await getSponsorCountry();
+    const region = getCountryCodeFromName(sponsorCountry?.country);
 
-    const updatedContacts = await Promise.all(
-      contactList.map(async (item) => {
-        if (!item?.telephone) return item;
+    return contactList.map(item => {
+      const telephone = item?.telephone;
+      // A missing/blank number is normal, and parsePhoneNumberFromString
+      // throws a TypeError on anything that isn't a string.
+      if (typeof telephone !== 'string' || !telephone.trim()) return item;
 
-        const parsedNumber = parsePhoneNumberFromString(
-          item?.telephone,
-          getCountryCodeFromName(sponsorCountry?.country) || 'US'
-        );
-        const formattedPhone =
-          parsedNumber && isValidPhoneNumber(parsedNumber.number)
-            ? parsedNumber.formatNational()
-            : item?.telephone;
-        return {
-          ...item,
-          telephone: formattedPhone,
-        };
-      })
-    );
-
-    return updatedContacts;
-  } catch {
+      const parsedNumber = parsePhoneNumberFromString(telephone, region);
+      return parsedNumber?.isValid()
+        ? { ...item, telephone: parsedNumber.formatNational() }
+        : item;
+    });
+  } catch (error) {
+    console.error('Error formatting contact phone numbers:', error);
     return contactList; // Return the original contact list in case of an error
   }
 };

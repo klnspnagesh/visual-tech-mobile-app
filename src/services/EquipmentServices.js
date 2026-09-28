@@ -34,7 +34,6 @@ import {
 
 import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
-import {getVendorPrefix} from './WarrantyService';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
 import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
@@ -1008,21 +1007,22 @@ export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10, s
 
 
 
-export const getEquipmentClaimsBySerialNumber = async (serialNumber, warrantyName) => {
+export const getEquipmentClaimsBySerialNumber = async serialNumber => {
   try {
-     const baseUrl = Environment.middleWareUrl
-     const url = baseUrl + `${getVendorPrefix(warrantyName)}/claims/${serialNumber}`;
-    const response = await fetch(url,
-
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const url = Environment.middleWareUrl + '/warranty/Records/Fetch';
+    const response = await fetch(url, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${getToken()}`,
       },
-    );
+      body: JSON.stringify({
+        serial_number: serialNumber,
+        sponsor_id: sponsorId,
+      }),
+    });
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(

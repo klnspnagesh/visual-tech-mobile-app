@@ -33,6 +33,7 @@ import AddMemoryBoardNote from '../../screens/memoryBoard/AddMemoryBoardNote';
 import MemoryBoardModalPreview from '../../screens/memoryBoard/MemoryBoardModalPreview';
 import EquipInfoModal from '../../screens/equipment/modals/EquipInfoModal';
 import EquipinfoIcon from '../../assets/Images/EqptInfo.svg';
+import EmptyListView from './EmptyListView';
 import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import {equipment_test_ids} from '../../utils/AutomationTestId';
@@ -245,7 +246,7 @@ const EquipmentTableView = ({
 
       <ScrollView style={styles.verticalScroll} showsVerticalScrollIndicator={false}>
         {data.length === 0 ? (
-          <Text style={styles.emptyText(fontSize)}>{emptyText}</Text>
+          <EmptyListView message={emptyText} />
         ) : (
           <ScrollView
             horizontal
@@ -570,10 +571,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyText: fontSize => ({
-    fontSize: theme.fontSize.lg,
-    textAlign: 'center',
-    marginTop: 20,
-    color: Colors.black,
-  }),
 });

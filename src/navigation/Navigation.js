@@ -74,7 +74,7 @@ import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import CreateWarrantyScreen from '../screens/warranty/CreateWarrantyScreen';
-import WarrantyInfo from '../screens/warranty/WarrantyInfo';
+import WarrantyInfo from '../screens/warranty/WarrantyDetails/WarrantyInfo';
 import PinLogin from '../screens/login/PinLogin';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';

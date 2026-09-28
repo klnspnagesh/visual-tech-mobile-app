@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
-  Text,
   FlatList,
   Alert,
   StyleSheet,
@@ -14,6 +13,7 @@ import {
   SearchDimensions,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 import {
   EquipmentWorkFlows_Values,
   Status,
@@ -30,6 +30,7 @@ import {
   // checkRecordExists,
   getHighestAssignment,
   fetchLocalWorkOrderAndAssignment,
+  ProcessTechEnrichedDataApi,
 } from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -299,16 +300,10 @@ const EquipmentWorkFlows = ({
     setFetchingKeys(prev => new Set(prev).add(item.interface_number));
     try {
       // 1. GetTechData below depends on this having finished server-side — must await.
-      for (const assignment of assignments) {
-        await ProcessTechDataApi({
-          TechCode: assignment?.technician_code,
-          TechDate: "Today",
-          SponsorId: loggedInSponsor,
-          WorkOrderNo: item?.interface_number,
-          rowid: assignment?.assignment_id,
-          Operation: "2",
-        })
-      }
+        const enrichedData = await ProcessTechEnrichedDataApi(item);
+        if(!enrichedData?.success){
+          console.warn('not processed yet...')
+        }
 
       // 2. Attachments processing result isn't used here — let it run in the background.
       await processWoAttachmentApi(item?.interface_number).catch(error => console.error('processWoAttachmentApi error', error));
@@ -529,7 +524,7 @@ const EquipmentWorkFlows = ({
               refreshing={refreshing}
               onRefresh={handlePullToRefresh}
               onEndReached={handleLoadMore}
-              emptyText="No Work Orders"
+              emptyText={Strings.NO_WORK_ORDERS_CAP}
               getTestId={getWoTableTestId}
               getItemId={getWoTableItemId}
               getRowKey={getWoTableRowKey}
@@ -542,9 +537,7 @@ const EquipmentWorkFlows = ({
               renderItem={renderWorkflowCard}
               ListEmptyComponent={
                 <View style={WorkFlowStyles.noWorkFlowsView}>
-                  <View style={{marginTop: (WINDOWHEIGHT * 40) / 100}}>
-                    <Text>No Work Orders</Text>
-                  </View>
+                  <EmptyListView message={Strings.NO_WORK_ORDERS_CAP} style={{marginTop: (WINDOWHEIGHT * 40) / 100}} />
                 </View>
               }
               refreshing={!refreshing}

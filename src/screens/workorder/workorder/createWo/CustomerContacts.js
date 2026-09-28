@@ -1,14 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   FlatList,
   StyleSheet,
   Pressable,
+  Alert,
+  Modal,
 } from 'react-native';
 import Search from '../../search/Search';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
+import EmptyListView from '../../../../components/molecules/EmptyListView';
 import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import {
@@ -22,9 +25,10 @@ import { getContactList } from '../../../../services/CreateWoService';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { getSponsorCountry} from '../../../../services/LocalStorage';
-import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
+import parsePhoneNumberFromString from 'libphonenumber-js';
 import { ContactDisplayFields, getCountryCodeFromName } from '../../../../utils/constants';
-import { updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';
+import { getEquipmentsAndCustomersOnSearch, getExactContactItemFromSearch, updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';
+import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { updateCustomerContactId, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
@@ -34,6 +38,11 @@ import NetInfo from '@react-native-community/netinfo';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
+import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
+
+const SEARCH_DEBOUNCE_DELAY = 1100;
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize } = useFontSize();
@@ -55,64 +64,112 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
   const [primaryContactLoading, setPrimaryContactLoading] = useState(false);
-  useEffect(() => {
-  let sortedData = [];
-  if (searchQuery.trim() === '') {
-    sortedData = [...customerAllContactsList].sort((a, b) =>
-      a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
-    );
-  } else {
-    const lowerQuery = searchQuery.toLowerCase();
-    const filtered = customerAllContactsList.filter(item => {
+  const [resolvingApiContact, setResolvingApiContact] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
+  const isConnected = useIsConnected();
+  const searchDebounceRef = useRef(null);
+  const erpSearch = useLoginDetailsStore(state => state.erp_search);
+
+  const filterContacts = (list, query) => {
+    if (!query) {
+      return [...list].sort((a, b) =>
+        a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
+      );
+    }
+    const lowerQuery = query.toLowerCase();
+    const filtered = list.filter(item => {
       const nameMatch = item?.name?.toLowerCase().includes(lowerQuery);
       const phoneMatch = item?.telephone?.toLowerCase?.().includes(lowerQuery);
       const emailMatch = item?.email?.toLowerCase?.().includes(lowerQuery);
       return nameMatch || phoneMatch || emailMatch;
     });
 
-    sortedData = [...filtered].sort((a, b) =>
-      a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase())
+    return [...filtered].sort((a, b) =>
+      a?.name?.toLowerCase().localeCompare(b?.name?.toLowerCase()),
     );
-  }
+  };
 
-  fetchFormattedPhone(sortedData);
-}, [searchQuery, customerAllContactsList]);
+  const searchContactsOnline = async text => {
+    try {
+      setIsSearching(true);
+      const custDetails = await getCustDeatils(route?.params?.customerIdforContact);
+      if (!custDetails?.interface_number) {
+        Alert.alert('Interface number not exists');
+        fetchFormattedPhone(filterContacts(customerAllContactsList, text));
+        return;
+      }
+      const res = await getEquipmentsAndCustomersOnSearch(
+        text,
+        custDetails?.interface_number,
+        'contact',
+      );
+      fetchFormattedPhone(
+        res?.data?.contacts?.length > 0
+          ? res.data.contacts
+          : filterContacts(customerAllContactsList, text),
+      );
+    } catch (error) {
+      fetchFormattedPhone(filterContacts(customerAllContactsList, text));
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const searchFilterFunction = text => {
+    setSearchQuery(text);
+
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+    if (!text || !isConnected || !erpSearch) {
+      fetchFormattedPhone(filterContacts(customerAllContactsList, text));
+      return;
+    }
+
+    searchDebounceRef.current = setTimeout(() => {
+      searchContactsOnline(text);
+    }, SEARCH_DEBOUNCE_DELAY);
+  };
+
+  const searchSubmitFunction = () => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+    if (!searchQuery || !isConnected || !erpSearch) {
+      fetchFormattedPhone(filterContacts(customerAllContactsList, searchQuery));
+      return;
+    }
+
+    searchContactsOnline(searchQuery);
+  };
 
 const fetchFormattedPhone = async (contactList) => {
-try {
-  const sponsorCountry = await getSponsorCountry();
+  if (!Array.isArray(contactList)) return;
 
-  const updatedContacts = await Promise.all(
-    contactList.map(async (item) => {
-    try {
-      if (!item) {
-        console.warn('Skipping invalid contact item:', item);
-        return item; 
-      }
-      const parsedNumber = parsePhoneNumberFromString(
-        item?.telephone,
-        getCountryCodeFromName(sponsorCountry?.country) || 'US'
-      );
-      const formattedPhone =
-        parsedNumber && isValidPhoneNumber(parsedNumber.number)
-          ? parsedNumber.formatNational()
-          : item?.telephone;
+  try {
+    // Resolved once, not per contact.
+    const sponsorCountry = await getSponsorCountry();
+    const region = getCountryCodeFromName(sponsorCountry?.country);
 
-      return {
-        ...item,
-        formattedPhone,
-      };
-    } catch (error) {
-      console.error('Error formatting phone number for item:', item, error);
-      return item; 
-    }
-    })
-  );
+    setFilteredData(
+      contactList.map(item => {
+        const telephone = item?.telephone;
+        // A missing/blank number is normal, and parsePhoneNumberFromString
+        // throws a TypeError on anything that isn't a string.
+        if (typeof telephone !== 'string' || !telephone.trim()) return item;
 
-  setFilteredData(updatedContacts);
-} catch (error) {
-  console.error('Error fetching formatted phone numbers:', error);
-}
+        const parsedNumber = parsePhoneNumberFromString(telephone, region);
+        return {
+          ...item,
+          formattedPhone: parsedNumber?.isValid()
+            ? parsedNumber.formatNational()
+            : telephone,
+        };
+      }),
+    );
+  } catch (error) {
+    // Show the contacts unformatted rather than leaving the list stale.
+    console.error('Error formatting contact phone numbers:', error);
+    setFilteredData(contactList);
+  }
 };
 
   const getCustomerContactsList = React.useCallback(async () => {
@@ -126,7 +183,9 @@ try {
           picture: storeContact?.picture || contact.picture,
         };
       });
-      setcustomerAllContactsList(merged.reverse());
+      const reversed = merged.reverse();
+      setcustomerAllContactsList(reversed);
+      fetchFormattedPhone(filterContacts(reversed, ''));
     } catch (error) { }
   }, [route?.params?.customerIdforContact]);
 
@@ -159,8 +218,24 @@ try {
   }
 };
 
+  const isContactFromApiSearch = contactItem => !contactItem?.contact_id;
+
+  const resolveContactFromApiSearch = async contactItem => {
+    if (!isContactFromApiSearch(contactItem)) return contactItem;
+
+    const entireContactObject = await getExactContactItemFromSearch(contactItem);
+    await insertOrReplaceBulkObjects({
+      objects: entireContactObject,
+      tableName: 'contact',
+    });
+    return entireContactObject;
+  };
+
   const handleContactPress = async (selectedItem) => {
+    const isFromApiSearch = isContactFromApiSearch(selectedItem);
     try {
+      if (isFromApiSearch) setResolvingApiContact(true);
+      selectedItem = await resolveContactFromApiSearch(selectedItem);
       const isConnected = await NetInfo.fetch().then(state => state.isConnected);
       setPrimaryContactLoading(true);
       setEditContactModal(false);
@@ -199,6 +274,8 @@ try {
       navigation.goBack();
     } catch (error) {
       console.error('Error handling contact press:', error);
+    } finally {
+      if (isFromApiSearch) setResolvingApiContact(false);
     }
   };
 
@@ -208,8 +285,9 @@ try {
 
  
 
-  const handleContactImagePress = (item) => {
+  const handleContactImagePress = async (item) => {
     if (!canEditContact) return;
+    item = await resolveContactFromApiSearch(item);
     setEditContactModal(
       !editContactModal,
     );
@@ -274,7 +352,9 @@ try {
       <View style={styles.blueLine} />
       <View style={{ marginTop: scale(4) }}>
         <Search
-          onChangeText={setSearchQuery}
+          onChangeText={searchFilterFunction}
+          onSubmitEditing={searchSubmitFunction}
+          value={searchQuery}
           placeholder={Strings.SEARCHCONTACT}
           width={'98%'}
           height={SearchDimensions.HEIGHT}
@@ -291,11 +371,10 @@ try {
         data={filteredData?.filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))}
         renderItem={renderItem}
         keyExtractor={item => item.id}
+        pointerEvents={isSearching ? 'none' : 'auto'}
+        keyboardShouldPersistTaps="handled"
         ListEmptyComponent={() => (
-          <View
-            style={styles.noContactsView}>
-            <Text style={{ textAlign: 'center' }}>No Contacts found</Text>
-          </View>
+          <EmptyListView message={Strings.NO_CONTACTS_FOUND} />
         )}
       />
 
@@ -316,6 +395,9 @@ try {
          isCustomerFlow={isCustomerContactsFlow}
       />}
       <View style={{ marginTop: 10 }}></View>
+
+      <Modal transparent visible={resolvingApiContact} animationType="fade">
+      </Modal>
     </View>
   );
 };
@@ -367,5 +449,11 @@ const styles = StyleSheet.create({
     width: 30,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  transparentOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'transparent',
   },
 });

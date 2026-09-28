@@ -106,9 +106,6 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     overflow: "hidden",
   },
 
-  emptyView: { padding: 20, alignItems: "center" },
-  emptyText: { fontSize: theme.fontSize.sm, color: "#777" },
-
   /* ── page header ── */
   mainView: {
     height: 30,

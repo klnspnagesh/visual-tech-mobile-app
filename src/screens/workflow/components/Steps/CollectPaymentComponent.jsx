@@ -72,6 +72,7 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
       woObject: route?.params?.woObject,
       customerName: route?.params?.customerName,
       custNo: route?.params?.custNo,
+      interfacenumber: route?.params?.interfacenumber ?? route?.params?.woObject?.interfacenumber,
     });
   }, [navigation, route?.params]);
 

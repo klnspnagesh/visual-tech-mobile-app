@@ -27,7 +27,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
-import { updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { deletePendingTransactionsForWorkflows, updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 // A choice's response_workflow_id array can carry both "add nested wostep" (referencetype 51,
 // reference_ids are template workflow_step_ids) and "add response workflow" (any other
@@ -199,6 +199,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     }
     const allWostepsIdsArr = [...allWostepsIds];
     const safeToResetIdsArr = [...safeToResetIds];
+
+    await deletePendingTransactionsForWorkflows(directIds || [], allWostepsIdsArr);
 
     const wostepsPromise = allWostepsIdsArr.length > 0
       ? Promise.all([
@@ -445,10 +447,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       const freshStep = useWorkflowDataStore.getState().stepsById[choiceStepItem.workorder_step_id];
       await completeStepLevel({
         ...(freshStep || choiceStepItem),
-        ...(matchedChoice && {
-          image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
-          note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
-        }),
+        // ...(matchedChoice && {
+        //   image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
+        //   note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
+        // }),
       });
     }
     } catch (error) {
@@ -620,11 +622,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       useWorkflowDataStore.getState().removeStepsByIds(item.wostepsids);
     }
 
+
+    const refetchedWostepsids = hasNestedSteps && isChoiceSelected
+      ? useWorkflowDataStore.getState().stepsById[choiceStepItem.workorder_step_id]?.wostepsids
+      : undefined;
     await completeStepLevel({
       ...choiceStepItem,
       automation_work_flow_ids: newWorkflowIds,
       automation_workflows_name: workflowNames,
-      wostepsids: newWostepsids,
+      wostepsids: refetchedWostepsids ?? newWostepsids,
     });
     useWorkflowUIStore.getState().closeRadioModal();
   };

@@ -4,6 +4,8 @@ import { FlashList } from "@shopify/flash-list";
 import Icon from "react-native-vector-icons/Ionicons";
 
 import Colors from "../../utils/Colors";
+import EmptyListView from "../../components/molecules/EmptyListView";
+import Strings from "../../utils/Strings";
 import { getStyles } from "./LaborTimeSheetStyles";
 import { TimeEntryRow } from "./LaborTimeSheetShared";
 import { useFontSize } from "../../components/FontSizeContext";
@@ -128,11 +130,7 @@ function LaborTypeWO({
           </View>
         ) : null
       }
-      ListEmptyComponent={
-        <View style={styles.emptyView}>
-          <Text style={styles.emptyText}>No data found</Text>
-        </View>
-      }
+      ListEmptyComponent={<EmptyListView message={Strings.NO_DATA_FOUND} />}
     />
   );
 }

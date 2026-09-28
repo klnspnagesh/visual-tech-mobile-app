@@ -8,6 +8,7 @@ import {getRecentLogs} from '../../services/RecentLogsServices';
 import Search from '../../screens/workorder/search/Search';
 import Strings from '../../utils/Strings';
 import SortIcon from '../../assets/Images/sortUp.svg';
+import EmptyListView from '../../components/molecules/EmptyListView';
 
 const LogsTextData = ({labelName, labelValue}) => {
   return (
@@ -82,7 +83,7 @@ export default function RecentLogsList() {
   if (!recentLogsData?.length) {
     return (
       <View style={styles.noData}>
-        <Text style={styles.noDataText}>No Data</Text>
+        <EmptyListView message={Strings.NO_DATA} />
       </View>
     );
   }
@@ -149,7 +150,7 @@ export default function RecentLogsList() {
         renderItem={({item, index}) => <RecentLogItem item={item} index={index} />}
         ListEmptyComponent={
           <View style={styles.noData}>
-            <Text style={styles.noDataText}>No Data found</Text>
+            <EmptyListView message={Strings.NO_DATA_FOUND_CAP} />
           </View>
         }
       />
@@ -233,10 +234,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-  },
-  noDataText: {
-    fontSize: theme.fontSize.base,
-    color: Colors.INGRAY,
   },
   loaderContainer: {
     flex: 1,

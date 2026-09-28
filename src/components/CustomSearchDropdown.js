@@ -23,6 +23,7 @@ import { HandleModeChange } from '../utils/OrientationChange';
 import DeviceInfo,{ isTablet } from 'react-native-device-info';
 import RefreshIcon from '../assets/Images/Refresh.svg';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
+import EmptyListView from './molecules/EmptyListView';
 
 const isTabletDevice = DeviceInfo.isTablet()
 const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
@@ -35,18 +36,10 @@ const EmptyListComponent = (filteredData, textInput, originalData, isSearching) 
     );
   }
   else if (originalData?.length === 0 && textInput?.length <= 0) {
-    return (
-      <View style={styles.emptyListWrapperStyle}>
-        <Text style={{ textAlign: 'center' }}>Enter Text to Browse Models</Text>
-      </View>
-    );
+    return <EmptyListView message={Strings.ENTER_TEXT_TO_BROWSE_MODELS}  />;
   }
   else if (filteredData?.length === 0 && textInput?.length > 0) {
-    return (
-      <View style={styles.emptyListWrapperStyle}>
-        <Text style={{ textAlign: 'center' }}>No Match Found</Text>
-      </View>
-    );
+    return <EmptyListView message={Strings.NO_MATCH_FOUND}  />;
   }
 };
 
@@ -87,9 +80,6 @@ const CustomSearchDropdown = forwardRef(
     },
     ref,
   ) => {
-    if(!preferancesVisibilty){
-      return null;
-    }
     const { fontSize } = useFontSize();
     const orientation = HandleModeChange();
     const textInputRef = useRef(null);
@@ -245,6 +235,12 @@ const CustomSearchDropdown = forwardRef(
       handleDropdown &&
       ((data?.length < totalList?.length) || (filteredData?.length < totalList?.length) ||
         (Boolean(textInput?.trim()) && filteredData?.length === 0));
+
+    // Bail out after the hooks above have run: an early return before them
+    // changes the hook order when preferancesVisibilty flips.
+    if (!preferancesVisibilty) {
+      return null;
+    }
 
     return (
       <View

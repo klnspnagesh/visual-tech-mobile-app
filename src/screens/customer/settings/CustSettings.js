@@ -33,12 +33,14 @@ import {
   searchWorkordersBasedCustomerApi,
   getHighestAssignment,
   fetchLocalWorkOrderAndAssignment,
+  ProcessTechEnrichedDataApi,
 } from '../../../services/WorkOrderService';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import ViewToggle from '../../../components/molecules/ViewToggle';
 import CustWoCard from './CustWoCard';
 import WoTableView from '../../../components/molecules/WoTableView';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
 const SEARCH_DEBOUNCE_DELAY = 1200;
@@ -334,16 +336,8 @@ const CustSettings = ({route, navigation}) => {
         setFetchingKeys(prev => new Set(prev).add(item.work_order_id));
 
         // 1. GetTechData below depends on this having finished server-side — must await.
-        for (const assignment of assignments) {
-          await ProcessTechDataApi({
-            TechCode: assignment?.technician_code,
-            TechDate: "Today",
-            SponsorId: loggedInSponsor,
-            WorkOrderNo: item?.work_order_id,
-            rowid: assignment?.assignment_id,
-            Operation: "2",
-          })
-        }
+        const enrichedData = await ProcessTechEnrichedDataApi(item);
+        
 
         // 2. Attachments processing result isn't used here — let it run in the background.
         await processWoAttachmentApi(item?.work_order_id).catch(error => console.error('processWoAttachmentApi error', error));
@@ -515,7 +509,7 @@ const CustSettings = ({route, navigation}) => {
               refreshing={refreshing}
               onRefresh={handlePullToRefresh}
               onEndReached={handleLoadMore}
-              emptyText="No results found"
+              emptyText={Strings.NO_RESULTS_FOUND}
               getTestId={getWoTableTestId}
               getItemId={getWoTableItemId}
               getRowKey={getWoTableRowKey}
@@ -529,7 +523,7 @@ const CustSettings = ({route, navigation}) => {
               contentContainerStyle={{flexGrow: 1}}
               renderItem={renderWoCard}
               ListEmptyComponent={
-                <Text style={styles.noResultsText(fontSize)}>No results found</Text>
+                <EmptyListView message={Strings.NO_RESULTS_FOUND} />
               }
               refreshing={!refreshing}
               refreshControl={
@@ -554,12 +548,6 @@ const CustSettings = ({route, navigation}) => {
 export default CustSettings;
 
 const styles = StyleSheet.create({
-  noResultsText: fontSize => ({
-    fontSize: theme.fontSize.lg,
-    textAlign: 'center',
-    marginTop: 20,
-    color: Colors.black,
-  }),
   toolsRow: {
     flexDirection: 'row',
     alignItems: 'center',

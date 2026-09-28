@@ -885,6 +885,8 @@ export const notesTagsTypes = {
   work_order_step: 102,
   work_order_workflow_step: 102,
   unapplied_time: 120,
+  work_order_pre_signature: 104,
+  work_order_post_signature: 105,
 };
 
 export const mappingsMeasurement = {
@@ -1101,6 +1103,7 @@ export const inputErrors = {
   phoneNumberInput: 'Please enter a valid phone number',
   emailInput: 'Please enter a valid email',
   loginError: 'Invalid login credentials',
+  dbSetupError: 'Unable to prepare local database. Please try again.',
 };
 
 export const daysOfWeek = [
@@ -1227,7 +1230,9 @@ export const ORIGINALCUSTOMERMASTERFIELDS = {
 };
 
 export const getCountryCodeFromName = (rawCountryName = '') => {
-  const normalized = rawCountryName.trim().toLowerCase().replace(/\./g, '');
+  // Callers pass values straight out of AsyncStorage/SQLite, which are null
+  // (not undefined) when unset — the default parameter above wouldn't apply.
+  const normalized = String(rawCountryName ?? '').trim().toLowerCase().replace(/\./g, '');
 
   const map = {
     'canada': 'CA',

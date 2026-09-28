@@ -63,8 +63,10 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
             ...item,
             customer_name: customerMap[item.customer_id] ?? null,
           }));
-          const filteredList = updatedData.filter(
-            item => item?.reference_type !== notesTagsTypes.unapplied_time
+          const filteredList = updatedData?.filter(
+            item =>
+              item?.reference_type !== notesTagsTypes.unapplied_time &&
+              item?.assignmentStatus !== 'SUSPENDED'
           );
           setData(filteredList);
           setFileteredWorkorders(filteredList);

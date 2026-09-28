@@ -1,4 +1,5 @@
-import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
+import {Alert, FlatList, Keyboard, Pressable, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator} from 'react-native-paper';
 import React, { useState } from 'react';
 import AddEquipHeader from './AddEquipHeader';
 import {theme} from '../../../theme';
@@ -24,9 +25,11 @@ import {
   handleBulkEquipmentSaveDelete,
   handleBulkEquipmentSaveDeleteOfline,
 } from '../../../services/EquipmentServices';
+import { getEquipmentsAndCustomersOnSearch } from '../../../services/CustomerService';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Search from '../../workorder/search/Search';
 import Strings from '../../../utils/Strings';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { postTagsAsync } from '../../../services/TagService';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
@@ -37,6 +40,10 @@ import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore'
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
   import { useWindowDimensions } from 'react-native';
 import { scale } from '../../../utils/Responsive';
+import { getCustDeatils } from '../../../sqlDatabase/LocalDbComponents/DbCustomer';
+import { useLoginDetailsStore } from '../../../store/globalStore';
+
+const SEARCH_DEBOUNCE_DELAY = 1100;
 
 const AddEquipment = ({route, navigation}) => {
   const {sono, assignmentId} = route?.params;
@@ -52,13 +59,16 @@ const AddEquipment = ({route, navigation}) => {
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [globalProcessing, setGlobalProcessing] = useState(false);
+  const [isEquipmentSearching, setIsEquipmentSearching] = useState(false);
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
+  const searchDebounceRef = React.useRef(null);
 
 const { width, height } = useWindowDimensions();
 const isLandscape = width > height;
   const upsertEquipmentById = useWorkOrderListStore(state => state.upsertEquipmentById);
   const deleteEquipmentById = useWorkOrderListStore(state => state.deleteEquipmentById);
+  const erpSearch = useLoginDetailsStore(state => state.erp_search);
 
   const uiBackHandler = () => {
     if (
@@ -87,6 +97,13 @@ const isLandscape = width > height;
   // }, [sono]);
 
   const getCustomerEquipmentList = React.useCallback(async () => {
+
+    if (isConnected && erpSearch) {
+      setEquipList([]);
+      setFilteredEquipments([]);
+      return;
+    }
+
     const woid = route?.params?.sono;
     const wowfid = route?.params?.work_order_workflow_id;
     const query =
@@ -148,7 +165,7 @@ const isLandscape = width > height;
         );
       });
     },
-    [route?.params?.pageName, route?.params?.custNo, route?.params?.sono],
+    [route?.params?.pageName, route?.params?.custNo, route?.params?.sono, isConnected, erpSearch],
   );
 
   const getWoEquipmentList = React.useCallback(async () => {
@@ -286,14 +303,24 @@ const isLandscape = width > height;
   };
 
   const addToCurrentEquipments = item => {
-    const updated_customerEquipments = equipList?.filter(
-      it => it?.equipment_id !== item?.equipment_id,
+    const alreadyAdded = woEquipList?.some(
+      it => String(it?.equipment_id) === String(item?.equipment_id),
     );
+    if (alreadyAdded) {
+      Alert.alert('This equipment is already added.');
+      return;
+    }
+
     const updated_currentEquipments = [...woEquipList, item];
     setWoEquipList(updated_currentEquipments);
-    setEquipList(updated_customerEquipments);
-    setFilteredEquipments(updated_customerEquipments);
-    setSearchText('');
+    if(!erpSearch || !isConnected){
+      const updated_customerEquipments = equipList?.filter(
+        it => it?.equipment_id !== item?.equipment_id,
+      );
+      setEquipList(updated_customerEquipments);
+      setFilteredEquipments(updated_customerEquipments);
+      setSearchText('');
+    }
   };
 
   const removeFromCurrentEquipments = item => {
@@ -307,8 +334,10 @@ const isLandscape = width > height;
     ) {
       setRemovedEquip([...removedEquip, item]);
     }
-    setEquipList([...equipList, item]);
-    setFilteredEquipments([...equipList, item]);
+    if(!erpSearch || !isConnected){
+      setEquipList([...equipList, item]);
+      setFilteredEquipments([...equipList, item]);
+    }
     pageName === 'workflows' ? setWfEquipment([]) : setWoEquipList(updated_currentEquipments);
   };
 
@@ -524,6 +553,7 @@ const isLandscape = width > height;
   };
 
   const handleCreateButton = () => {
+    setSearchText('');
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
@@ -564,6 +594,7 @@ const currentFlex = currentCount === 0 ? 0.3 : Math.min(currentCount / total, 0.
 const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
 
   const handleEqipCard = item => {
+    setSearchText('');
     SubNavigation({
       to: CREATEEQUIPMENT,
       navigation: navigation,
@@ -638,22 +669,68 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
     />
   );
 
-  const searchFilterFunction = text => {
+  const filterEquipmentsLocally = text => {
+    if (!text) return equipList;
     const lowercaseText = text.toLowerCase();
-    const matchedEquipments = text
-      ? [...equipList].filter(
-          item =>
-            item?.equipment_type
-              ?.toString()
-              .toLowerCase()
-              .includes(lowercaseText) ||
-            item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
-            item?.serial_number?.toLowerCase().includes(lowercaseText) ||
-            item?.model_number?.toLowerCase().includes(lowercaseText),
-        )
-      : equipList;
-    setFilteredEquipments(matchedEquipments);
+    return [...equipList].filter(
+      item =>
+        item?.equipment_type
+          ?.toString()
+          .toLowerCase()
+          .includes(lowercaseText) ||
+        item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
+        item?.serial_number?.toLowerCase().includes(lowercaseText) ||
+        item?.model_number?.toLowerCase().includes(lowercaseText),
+    );
+  };
+
+  const searchEquipmentsOnline = async text => {
+    const custDetails = await getCustDeatils(route?.params?.custNo);
+    if (!custDetails?.interface_number) {
+      Alert.alert('Interface number not exists');
+      setFilteredEquipments([]);
+      return;
+    }
+    try {
+      setIsEquipmentSearching(true);
+      const res = await getEquipmentsAndCustomersOnSearch(
+        text,
+        custDetails?.interface_number,
+        'equipment',
+      );
+      setFilteredEquipments(res?.data?.equipment || []);
+      Keyboard.dismiss();
+    } catch (error) {
+      setFilteredEquipments([]);
+    } finally {
+      setIsEquipmentSearching(false);
+    }
+  };
+
+  const searchFilterFunction = text => {
     setSearchText(text);
+
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+    if (!text || !isConnected || !erpSearch) {
+      setFilteredEquipments(filterEquipmentsLocally(text));
+      return;
+    }
+
+    searchDebounceRef.current = setTimeout(() => {
+      searchEquipmentsOnline(text);
+    }, SEARCH_DEBOUNCE_DELAY);
+  };
+
+  const searchSubmitFunction = () => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+    if (!searchText || !isConnected || !erpSearch) {
+      setFilteredEquipments(filterEquipmentsLocally(searchText));
+      return;
+    }
+
+    searchEquipmentsOnline(searchText);
   };
 
 const RenderCurrentEquipment = () => {
@@ -685,51 +762,50 @@ const RenderCurrentEquipment = () => {
             flexGrow: 1,
           }}
           scrollEnabled={currentCount > 2}
-          ListEmptyComponent={() => (
-            <Text style={styles.noListHeading(fontSize)}>
-              No Current Equipment found
-            </Text>
-          )}
+          ListEmptyComponent={() => <EmptyListView message={Strings.NOCURRENTEQPTAVAILABLE} />}
         />
       </View>
     </>;
 };
 
 const RenderCustomerEquipment = () => {
-  if (route?.params.creation_type === 'Duplicate') {
-    return null;
-  }
+  
   return <>
+    {route?.params.creation_type !== 'Duplicate' && (
       <View>
         <Text style={styles.equipListHeading(fontSize)}>
           Customer Equipment:
         </Text>
       </View>
+    )}
 
-      {equipList?.length > 3 && (
-        <View style={{ width: '99%', marginTop: 8 }}>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={searchText}
-            width={'98%'}
-            height={SearchDimensions.HEIGHT}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            elevation={5}
-            backgroundColor={Colors.white}
-            inputStyle={{
-              fontFamily: theme.fontFamily.medium,
-              fontSize: theme.fontSize.md,
-              height: 42,
-              marginTop: 2,
-            }}
-            borderBottomWidth={4}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
-        </View>
-      )}
+      <View style={{  marginTop: 8, }}>
+        <Search
+          onChangeText={text => searchFilterFunction(text)}
+          onSubmitEditing={searchSubmitFunction}
+          placeholder={
+            erpSearch && isConnected
+              ? Strings.TYPE_EQUIPMENT_TO_SEARCH
+              : Strings.SEARCH
+          }
+          value={searchText}
+           width={'99%'}
+          height={SearchDimensions.HEIGHT}
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          elevation={5}
+          backgroundColor={Colors.white}
+          inputStyle={{
+            fontFamily: theme.fontFamily.medium,
+            fontSize: theme.fontSize.md,
+            height: 42,
+            marginTop: 2,
+          }}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+      </View>
 
       <View
         style={{
@@ -738,27 +814,29 @@ const RenderCustomerEquipment = () => {
           justifyContent: 'center',
           alignSelf: 'center',
         }}>
-        <FlatList
-          data={filteredEquipments}
-          keyExtractor={item =>
-            item?.equipment_id
-              ? String(item.equipment_id)
-              : Math.random().toString()
-          }
-          renderItem={renderEquipItem}
-          contentContainerStyle={{ paddingBottom: 50 }}
-          keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={() => (
-            <Text style={styles.noListHeading(fontSize)}>
-              No Customer Equipment found
-            </Text>
-          )}
-        />
+        {isEquipmentSearching ? (
+          <View style={styles.searchLoaderView}>
+            <ActivityIndicator size={36} color={Colors.blue7} />
+          </View>
+        ) : (
+          <FlatList
+            data={filteredEquipments}
+            keyExtractor={item =>
+              item?.equipment_id
+                ? String(item.equipment_id)
+                : Math.random().toString()
+            }
+            renderItem={renderEquipItem}
+            contentContainerStyle={{ paddingBottom: 50 }}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={() => <EmptyListView message={Strings.NOCUSTEQUIPTAVAILABLE} />}
+          />
+        )}
       </View>
     </>;
 };
   return (
-    <View style={styles.container} pointerEvents={bulkSave ? 'none' : 'auto'}>
+    <View style={styles.container} pointerEvents={bulkSave || isEquipmentSearching ? 'none' : 'auto'}>
       <AddEquipHeader
         uiBackHandler={uiBackHandler}
         route={route}
@@ -806,14 +884,15 @@ const RenderCustomerEquipment = () => {
       {route?.params.creation_type === 'Duplicate' && (
         <View> 
           <Text style={styles.descTextView(fontSize)}>
-            Select a piece of equipment to duplicate.
+            Select or Search an equipment to duplicate.
           </Text>
         </View>
       )}
       
 
       <View style={styles.currentCustomerView(orientation)}>
-       {![ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(pageName) && (
+       {![ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(pageName) &&
+        route?.params.creation_type !== 'Duplicate' && (
         <View style={styles.currentEqptStyle(orientation, height, currentCount)}>
           {RenderCurrentEquipment()}
         </View>
@@ -851,6 +930,12 @@ export default AddEquipment;
 
 const styles = StyleSheet.create({
   container: {height: '100%', width: '100%', backgroundColor: 'white'},
+  searchLoaderView: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingTop: scale(20),
+  },
   createView: orientation => ({
     marginLeft: 10,
     height: 'auto',
@@ -887,14 +972,6 @@ color:Colors.black
     textDecorationLine: 'underline',
     letterSpacing: 0.5,
     backgroundColor:'white'
-  }),
-  noListHeading: fontSize => ({
-    color: Colors.black,
-    fontSize: theme.fontSize.md,
-    fontFamily: theme.fontFamily.black,
-    paddingHorizontal: 5,
-    letterSpacing: 0.5,
-    textAlign:'center'
   }),
   messageModalText: (fontSize) => ({
     color: Colors.red,
