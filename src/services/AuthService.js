@@ -1,6 +1,7 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   CONTENT_TYPE,
+  ACCEPT,
   APIMETHODS,
   GET_TECH_ENDPOINT,
   GET_EMAILS_ENDPOINT,

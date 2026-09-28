@@ -39,11 +39,6 @@ try {
         maxConcurrentDownloads: 5,
         allowedInMetered: true,
         allowedInRoaming: true,
-        // Zero download notifications is a hard product requirement. These three
-        // keys are what 4.6.2 actually reads (the pre-4.6 `showNotification` /
-        // `notificationTitle` keys are ignored), and the native patch in
-        // patches/@kesha-antonov+react-native-background-downloader+4.6.2.patch
-        // keys its remaining guards off them. Do not flip these on.
         showNotificationsEnabled: false,
         showCompletionNotification: false,
         showCancelAction: false,
@@ -53,27 +48,13 @@ try {
     }
   }
 
-  // Note: completeHandler(taskId) marks a task as complete - it expects a task ID string
-  // We'll call it after checking getExistingDownloadTasks
+
 } catch (e) {
   // RNBackgroundDownloader load failed
 }
 import { ninePackApi, middlewareApi } from './ApiClient';
 
-/**
- * References (reference_type:reference_id) with an upload in flight from THIS device.
- *
- * The server echoes an attachment INSERT back to the uploading device, and it can beat
- * the upload's own HTTP response (measured on an iPad at 446 ms and 523 ms ahead). The
- * socket handler cannot recognise that echo: the optimistic placeholder holds a client
- * uuid and no attachment_id, and the payload's uuid_id is null, so the two share no key.
- * It appended, and the upload's callback then turned the placeholder into a second copy
- * of the same row. The uploader flags itself instead, and the socket defers to it.
- *
- * Same tombstone shape as recentlyDeletedAttachmentIds in SocketChanges.js. The TTL is
- * what keeps a lost callback (backgrounding mid-upload is a known way to lose one) from
- * suppressing socket updates for that reference forever.
- */
+
 const uploadsInFlight = new Map();
 const UPLOAD_IN_FLIGHT_TTL_MS = 5 * 60 * 1000;
 
@@ -127,8 +108,7 @@ export const isUploadInFlight = (referenceType, referenceId) => {
   return true;
 };
 
-// Strip only NTFS-illegal chars — preserve spaces so the display name reads naturally.
-// Do NOT replace spaces with underscores; underscores are reserved for the _YYYYMMDD suffix.
+
 export const sanitizeDisplayName = name => {
   if (!name) return '';
   return String(name)
@@ -138,24 +118,7 @@ export const sanitizeDisplayName = name => {
     .slice(0, 60);
 };
 
-/**
- * Point attachment rows at files that are already on this device.
- *
- * The background downloader finishes natively, but the JS `.done()` callback that
- * records the local path is not guaranteed to run — a task that outlives the JS
- * context (which in practice means a video, because it is big enough to still be
- * running when the app is backgrounded) completes with the file written to disk
- * and the DB still holding the remote SAS url. Observed exactly: attachment 46682,
- * 12,159,543 bytes on disk at 18:41, row still pointing at Azure.
- *
- * So instead of trusting the callback, this reconciles ground truth: for every row
- * whose path is not already local, look for the canonical file and record it if it
- * is there. Cheap (a stat per candidate), idempotent, and it repairs the whole
- * historical backlog on first run.
- */
-// Per-session retry budget, keyed by normalized attachment id. Session-scoped on
-// purpose: a fresh launch is allowed to try again, since the cause may have been
-// no connectivity rather than a bad blob.
+
 const downloadRetryAttempts = new Map();
 const MAX_DOWNLOAD_RETRIES = 3;
 
@@ -191,10 +154,7 @@ export const reconcileCachedAttachments = async () => {
         await updateAttachmentLocalPath(row.id, candidate);
         originalsRecorded++;
       } else if (typeof row.original_path_url === 'string' && row.original_path_url.startsWith('http')) {
-        // Remote, and nothing on disk: this attachment's download either failed
-        // or never ran. Nothing retries a failed download — the queue only fires
-        // on login, a socket push, or an upload — so without this a single
-        // transient failure left the attachment stranded on its SAS url forever.
+
         stillMissing.push(row);
       }
     }
@@ -208,8 +168,7 @@ export const reconcileCachedAttachments = async () => {
     }
   }
 
-  // Re-queue what is still missing, capped per session so a permanently broken
-  // item (deleted blob, 404) cannot spin forever on every foreground.
+
   const retryable = stillMissing.filter(row => {
     const key = normalizeId(row.id);
     const attempts = downloadRetryAttempts.get(key) ?? 0;
@@ -260,20 +219,7 @@ export const startAttachmentCacheReconciler = () => {
   setTimeout(() => run('startup'), 5000);
 };
 
-/**
- * THE single entry point for getting attachments onto local storage.
- *
- * All three moments an attachment can reach this device go through here, so there
- * is one mechanism to reason about and one place to instrument:
- *
- *   1. login sync   — syncAllAttachmentsAfterLogin
- *   2. live sync in — SocketChanges (work order, step, equipment, customer)
- *   3. upload out   — _uploadAttachmentToBlob / _uploadToBlobDirect
- *
- * It performs the same enrichment the login sync always did — `attachmentsas` is
- * the SAS-signed original the API returns, and it is what the downloader must be
- * given — then hands off to the background downloader.
- */
+
 export const cacheAttachmentsLocally = async attachments => {
   const list = Array.isArray(attachments) ? attachments : [attachments];
   if (list.length === 0) return;
@@ -288,15 +234,6 @@ export const cacheAttachmentsLocally = async attachments => {
   return queueAttachmentsForDownload(enriched);
 };
 
-/**
- * Guarantee a just-uploaded attachment ends up cached locally.
- *
- * First choice is copying the bytes we already have on device (free, instant).
- * If that is impossible — a gallery pick can be an asset URI with no path the
- * filesystem APIs can copy, even though the upload streamed it fine — fall back
- * to pulling it back down from `attachmentsas` through the normal background
- * queue, so "uploaded" and "synced" both end in the same place.
- */
 const ensureUploadedAttachmentCached = async ({
   attachmentRecord,
   sasUrl,
@@ -314,15 +251,7 @@ const ensureUploadedAttachmentCached = async ({
     return null;
   }
 
-  // A complete-form/signature step's local `attachment` row keeps ONE stable id
-  // across every re-upload (see insertAttachment's COMPLETEFORM/SIGNATURE branch
-  // in DbAttachments.js) — the server still mints a fresh `attachment_id` each
-  // time, but that id is never written to the row. Caching under the fresh id
-  // would write the edited bytes to a path the row doesn't reference, while the
-  // original upload's file keeps sitting at the stable id's path for
-  // reconcileCachedAttachments to re-adopt as "local" — silently reverting every
-  // edit. `cacheId` (the caller-resolved stable id) is what must be used to key
-  // the cache file and the DB path update.
+
   const idForCache = cacheId ?? attachmentId;
 
   const localPath = await cacheUploadedAttachmentLocally({
@@ -1549,19 +1478,13 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       await updateAttachmentLinkByAttachmentId(pendingUuid, attachmentRecord?.attachment_id)
         .catch(e => {});
     } else {
-      // Direct online path: insert fresh record. A complete-form/signature
-      // re-upload updates its one stable row in place and hands back that
-      // row's unchanging local id — the cache must be keyed off it, not the
-      // fresh server attachment_id (see insertAttachment's COMPLETEFORM branch).
+  
       const insertResult = await insertAttachment(recordToSave, recordToSave?.path_url, sasUrl, thumbnailUrl)
         .catch(e => null);
       cacheId = insertResult?.localId ?? null;
     }
 
-    // Same local cache as the online path — an attachment captured offline must
-    // stay viewable offline after its queued upload finally goes through
-    // (updateAttachmentByUuid above just overwrote original_path_url with the SAS
-    // URL, so this restores the local path).
+
     await ensureUploadedAttachmentCached({
       attachmentRecord,
       sasUrl,
@@ -1573,8 +1496,6 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     });
 
 
-    // If the server returned no attachment_link records, build a minimal one so the
-    // getAttachmentByWoId JOIN query can find this record after reload.
     const linksToSave =
       Array.isArray(attachmentlinkRecords) && attachmentlinkRecords.length > 0
         ? attachmentlinkRecords
@@ -1735,10 +1656,7 @@ try {
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
       created_date: `${new Date()}`,
-      // Passing the PREVIOUS attachment's real id (instead of always 0) makes the
-      // backend update that record in place rather than minting a new one — used
-      // for signature re-saves/edits so a WO keeps one row per signature stage
-      // instead of accumulating a new attachment on every edit.
+    
       attachment_id: meta?.existing_attachment_id ?? 0,
       path_url: blob_url,
       device_local_db_id: '2',
@@ -1788,25 +1706,12 @@ try {
       reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
     };
 
-    // Keep a local copy of exactly what we just uploaded, for EVERY attachment
-    // type. This used to run only for `isVideo && compressedUri` — i.e. only
-    // videos over the 30 MB compression threshold — which is why one video in a
-    // work order would be available offline while its smaller siblings, and every
-    // image and document, were remote-only.
-    //
-    // `uploadUri` is the exact byte stream that went to Azure (the compressed
-    // output when one was produced), so the cached file matches the server copy.
-    // A compression temp is ours to move; the user's own capture/pick is copied.
+   
     const uploadedFileName = recordToSave?.file_name || recordToSave?.filename || fileName;
     let localCopyPath = null;
     const movingCompressedTemp = !!compressedUri && uploadUri === compressedUri;
 
-    // Insert first: cacheUploadedAttachmentLocally records the local path with an
-    // UPDATE, so the row has to exist. path_url keeps the blob URL and
-    // original_path_url keeps the SAS URL, so a lost local file still streams.
-    // A complete-form/signature re-upload updates its one stable row in place
-    // (see insertAttachment) and hands back that row's unchanging local id —
-    // the cache must be keyed off it, not the fresh server attachment_id.
+   
     const insertResult = await insertAttachment(recordToSave, recordToSave.path_url, sasUrl, thumbnailUrl)
       .catch(e => null);
 
