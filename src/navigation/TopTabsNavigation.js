@@ -332,6 +332,8 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // Tracks which WO we've already auto-opened the pad for, so landing back on
   // the same Details page (e.g. switching tabs and back) doesn't reopen it.
   const autoPromptedSonoRef = useRef(null);
+  const autoPromptTimerRef = useRef(null);
+  useEffect(() => () => clearTimeout(autoPromptTimerRef.current), [params?.sono]);
 
       const checkPreWorkSignature = async () => {
       try {
@@ -362,7 +364,15 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
         // passive tap-anywhere gate (handleReadOnlyHalt) takes over below.
         if (!hasSignature && autoPromptedSonoRef.current !== params.sono) {
           autoPromptedSonoRef.current = params.sono;
-          beginSignatureFlow('pre');
+          // Lists that open this screen (Customer/Equipment → Workorders) keep their
+          // "Fetching data..." Modal up until after navigating, so on iOS it is
+          // still fading out when we land here — presenting the pad then gets
+          // dropped and leaves an invisible Modal swallowing every touch.
+          if (Platform.OS === 'ios') {
+            autoPromptTimerRef.current = setTimeout(() => beginSignatureFlow('pre'), IOS_MODAL_HANDOFF_DELAY);
+          } else {
+            beginSignatureFlow('pre');
+          }
         }
       } catch (error) {
         console.error('Error checking pre-work signature:', error);
