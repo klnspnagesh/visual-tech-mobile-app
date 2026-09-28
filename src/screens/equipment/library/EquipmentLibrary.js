@@ -660,9 +660,7 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 8,
   },
-  manualsIconWrap: {
-    backgroundColor: '#F0F0F0',
-  },
+  manualsIconWrap: {},
   aiManualsLoadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
