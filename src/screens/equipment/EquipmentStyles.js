@@ -141,12 +141,6 @@ export const EquipmentStyles = StyleSheet.create({
     width: '100%',
   },
   collapseHeaderbgColor: {backgroundColor: Colors.bgColor},
-  noeqptTxt: fontSize => ({
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: theme.fontSize.sm,
-    fontFamily: theme.fontFamily.medium,
-    marginTop: 10,
-  }),
   eqptMainView: {
     marginTop: 5,
     paddingHorizontal: 5,

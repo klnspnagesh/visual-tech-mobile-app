@@ -60,8 +60,8 @@ const styles = StyleSheet.create({
   },
   backbutton: iconSize => ({
     marginTop: 3,
-    width: scaleIconBox(theme.iconSize.px25),
-    height: scaleIconBox(theme.iconSize.px25),
+    width: scaleIconBox(theme.iconSize.px32),
+    height: scaleIconBox(theme.iconSize.px32),
   }),
   backButtonView: {
     flex: 1,

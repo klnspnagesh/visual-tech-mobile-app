@@ -1,5 +1,6 @@
 import React from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
+import moment from 'moment';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import {
@@ -9,27 +10,50 @@ import {
   scaleIconBox,
 } from '../../../utils/Values';
 import WarrantyIcon from '../../../assets/Images/ShieldCheckBlack.svg';
+import EmptyListView from '../../../components/molecules/EmptyListView';
+import Strings from '../../../utils/Strings';
 
-const CLAIM_DETAIL_FIELDS = [
-  {label: 'Serial Number', getValue: claim => claim?.claim?.serialNumber},
-  {label: 'Vendor', getValue: claim => claim?.vendor},
-  {label: 'Submitter Account', getValue: claim => claim?.claim?.submitterAccount},
-  {label: 'Claim Type', getValue: claim => claim?.claim?.claimType},
-  {label: 'Invoice Number', getValue: claim => claim?.claim?.invoiceNumber},
+const formatClaimDate = date => {
+  if (!date) return '';
+  const parsed = moment(date);
+  return parsed.isValid() ? parsed.format('MM/DD/YYYY') : '';
+};
+
+const getClaimStatus = claim =>
+  claim?.warranty_details?.status || (claim?.is_submitted ? 'Submitted' : 'Draft');
+
+const CLAIM_DETAIL_ROWS = [
+  [
+    {label: 'Model', getValue: claim => claim?.model_number},
+    {label: 'Serial', getValue: claim => claim?.serial_number},
+  ],
+  [{label: 'Vendor', getValue: claim => claim?.warranty_details?.vendor}],
+  [
+    {
+      label: 'Invoice',
+      getValue: claim => claim?.warranty_details?.submitter?.invoiceNumber,
+    },
+    {
+      label: 'Authorization',
+      getValue: claim => claim?.warranty_details?.authorizationNumber,
+    },
+  ],
+  [{label: 'Claim Type', getValue: claim => claim?.warranty_details?.claimType}],
+  [{label: 'Date', getValue: claim => formatClaimDate(claim?.created_date)}],
 ];
 
 const getStatusPillColors = status => {
   const value = String(status || '').toUpperCase();
-  if (value.includes('APPROVED') || value.includes('PAID') || value.includes('COMPLETE')) {
-    return {borderWidth:1,borderColor:Colors.blue7,borderRadius:12, text: Colors.cmptdStatustxt};
+  if (value.includes('APPROVED') || value.includes('PAID') || value.includes('COMPLETE') || value.includes('SUBMITTED')) {
+    return {background: Colors.cmptdStatusbg, text: Colors.cmptdStatustxt};
   }
   if (value.includes('DENIED') || value.includes('REJECTED')) {
-    return {borderWidth:1,borderColor:Colors.blue7,borderRadius:12, text: Colors.red2};
+    return {background: '#FDE3E3', text: Colors.red2};
   }
-  if (value.includes('AWAITING') || value.includes('PENDING') || value.includes('PROCESSING')) {
-    return { borderWidth:1,borderColor:Colors.blue7,borderRadius:12,text: Colors.black};
+  if (value.includes('AWAITING') || value.includes('PENDING') || value.includes('PROCESSING') || value.includes('DRAFT')) {
+    return {background: Colors.inprgsStatusbg, text: Colors.inprgsStatustxt};
   }
-  return { borderWidth:1,borderColor:Colors.blue7,borderRadius:12,text: Colors.gray6};
+  return {background: Colors.searchbgColor, text: Colors.gray6};
 };
 
 const EquipmentWarrantyClaims = ({
@@ -42,7 +66,9 @@ const EquipmentWarrantyClaims = ({
   fontSize,
   hideHeader = false,
 }) => {
-  if (!isLoading && !claimsList?.length && !claimsNotFound) return null;
+  const claims = claimsList ?? [];
+
+  if (!isLoading && !claims.length && !claimsNotFound) return null;
 
   const isCollapsed = !hideHeader && collapseStates?.warranty;
 
@@ -83,34 +109,44 @@ const EquipmentWarrantyClaims = ({
               </Text>
 
             </View>
-          ) : claimsList.length ? (
-            claimsList.map((claim, index) => {
-              const status = claim?.claim?.status;
+          ) : claims.length ? (
+            claims.map((claim, index) => {
+              const status = getClaimStatus(claim);
               const statusColors = getStatusPillColors(status);
               return (
-                <View key={index} style={styles.claimResultCard}>
+                <View key={claim?.claim_id ?? index} style={styles.claimResultCard}>
                   <View style={styles.claimHeaderRow}>
-
+                    {!!claim?.claim_id && (
+                      <Text style={styles.claimIdText(fontSize)} numberOfLines={1}>
+                        {claim.claim_id}
+                      </Text>
+                    )}
                     {!!status && (
-                      <View style={[styles.statusPill, {borderWidth: statusColors.borderWidth, borderColor: statusColors.borderColor, borderRadius: statusColors.borderRadius}]}>
+                      <View style={[styles.statusPill, {backgroundColor: statusColors.background}]}>
                         <Text style={styles.statusPillText(fontSize, statusColors.text)}>{status}</Text>
                       </View>
                     )}
                   </View>
 
-                  <Text style={styles.claimTitle(fontSize)} numberOfLines={1}>
-                    {claim?.claim?.claimNumber}
-                  </Text>
-                  {CLAIM_DETAIL_FIELDS.map(({label, getValue}) => (
-                    <Text key={label} style={styles.claimDetailLine(fontSize)}>
-                      {label}: {String(getValue(claim) ?? '')}
-                    </Text>
-                  ))}
+                  {CLAIM_DETAIL_ROWS.map(row => row.filter(({getValue}) => !!getValue(claim)))
+                    .filter(row => row.length)
+                    .map(row => (
+                      <View key={row[0].label} style={styles.claimDetailRow}>
+                        {row.map(({label, getValue}) => (
+                          <View key={label} style={styles.claimDetailPair}>
+                            <Text style={styles.claimDetailLabel(fontSize)}>{label} :</Text>
+                            <Text style={styles.claimDetailValue(fontSize)}>
+                              {String(getValue(claim))}
+                            </Text>
+                          </View>
+                        ))}
+                      </View>
+                    ))}
                 </View>
               );
             })
           ) : (
-            <Text style={styles.emptyText(fontSize)}>Claims not found</Text>
+            <EmptyListView message={Strings.CLAIMS_NOT_FOUND}  />
           )}
         </View>
       )}
@@ -149,41 +185,69 @@ const styles = StyleSheet.create({
   claimResultCard: {
     borderWidth: 1,
     borderColor: Colors.gray5,
-    borderRadius: 8,
+    borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 10,
+    backgroundColor: Colors.white,
+    shadowColor: Colors.black,
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    elevation: 2,
   },
   claimHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     marginBottom: 6,
   },
-  claimTitle: fontSize => ({
-    flex: 1,
+  claimIdText: fontSize => ({
+    flexShrink: 1,
     marginRight: 8,
-    fontSize: theme.fontSize.lg,
+    fontSize: theme.fontSize.md,
     fontFamily: theme.fontFamily.black,
     color: Colors.black,
   }),
   statusPill: {
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 20,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
   statusPillText: (fontSize, color) => ({
-    fontSize: theme.fontSize.sm,
-    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xs,
+    fontFamily: theme.fontFamily.bold,
+    letterSpacing: 0.2,
     color,
-  }),
-  claimDetailLine: fontSize => ({
-    fontSize: theme.fontSize.md,
-    fontFamily: theme.fontFamily.regular,
-    color: Colors.black,
-    paddingVertical: 3,
   }),
   loadingContainer: {
     alignItems: alignProps.ITEMSCENTER,
   },
+  claimDetailRow: {
+    flexDirection: 'row',
+    paddingVertical: 3,
+  },
+  claimDetailPair: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  claimDetailLabel: fontSize => ({
+    fontSize: theme.fontSize.md,
+    textAlign: 'left',
+    paddingRight: 4,
+    color: Colors.black3,
+    fontFamily: theme.fontFamily.regular,
+    letterSpacing: 0.14,
+  }),
+  claimDetailValue: fontSize => ({
+    flex: 1,
+    fontSize: theme.fontSize.sm,
+    textAlign: 'left',
+    color: Colors.black2,
+    fontFamily: theme.fontFamily.medium,
+    letterSpacing: 0.14,
+  }),
 });

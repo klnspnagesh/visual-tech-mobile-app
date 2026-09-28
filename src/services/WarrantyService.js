@@ -119,7 +119,7 @@ export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3
     try {
       job = await getWarrantyClaimJob(jobId, warrantyName);
     } catch (error) {
-      console.log(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} error status=${error?.status} message=${error?.message} - retrying`);
+      console.error(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} error status=${error?.status} message=${error?.message} - retrying`);
       await sleep(intervalMs);
       continue;
     }
@@ -130,17 +130,17 @@ export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3
     const jobData = job?.job ?? job;
     lastJob = jobData;
     const status = String(jobData?.status ?? '').toLowerCase();
-    console.log(`[WarrantyClaimPoll] jobId=${jobId} attempt=${attempt} status=${status || '(none)'}`);
+
 
     if (status === 'done') {
-      console.log(`[WarrantyClaimPoll] jobId=${jobId} done after ${attempt} attempt(s):`, JSON.stringify(jobData));
+     
       return jobData;
     }
 
     await sleep(intervalMs);
   }
 
-  console.log(`[WarrantyClaimPoll] jobId=${jobId} gave up after ${attempt} attempt(s) without a done status`);
+  console.error(`[WarrantyClaimPoll] jobId=${jobId} gave up after ${attempt} attempt(s) without a done status`);
   const timeoutError = new Error(`Warranty claim job ${jobId} did not complete after ${attempt} attempts`);
   timeoutError.jobId = jobId;
   // WarrantyInfo.jsx reads pollError.lastJob on timeout to show the last-seen

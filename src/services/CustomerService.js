@@ -600,3 +600,91 @@ export const customerContactDeleteInLocalDb = async (custId, contactId) => {
   });
 };
 
+export const getEquipmentsAndCustomersOnSearch = async (searchTerm, interfaceNumber, searchType) => {
+  try {
+    const apiObj = {
+      CustomerId: String(interfaceNumber),
+      SearchType: searchType,
+      SearchText: searchTerm,
+    };
+    const response = await fetch(
+      `${Environment.middleWareUrl}/CommonIntegrations/SearchCustomerData`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(apiObj),
+      },
+    );
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch: ${response.status} ${errorText}`,
+      );
+    }
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getEquipmentsOnSearch error:', error);
+    throw error;
+  }
+};
+
+export const getExactContactItemFromSearch = async (contactItem) => {
+  try {
+    const response = await fetch(
+      `${Environment.middleWareUrl}/CommonData/SaveContactofCustomer`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(contactItem),
+      },
+    );
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch contact: ${response.status} ${errorText}`,
+      );
+    }
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getEquipmentsOnSearch error:', error);
+    throw error;
+  }
+};
+
+export const getExactEquipmentFromSearch = async (equipItem) => {
+  try {
+    const response = await fetch(
+      `${Environment.middleWareUrl}/CommonData/SaveEquipmentofCustomer`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(equipItem),
+      },
+    );
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch equipment: ${response.status} ${errorText}`,
+      );
+    }
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getEquipmentsOnSearch error:', error);
+    throw error;
+  }
+};

@@ -28,6 +28,8 @@ export const useWorkOrderListStore = create(
 
     assignmentFilterMode: 'open',
 
+    hasAdHocDownloads: false,
+
     setAssignmentIdForward: (oldId, newId) =>
       set((state) => {
         state.forwardedAssignmentIds[String(oldId)] = newId;
@@ -36,6 +38,11 @@ export const useWorkOrderListStore = create(
     setAssignmentFilterMode: (mode) =>
       set((state) => {
         state.assignmentFilterMode = mode;
+      }),
+
+    setHasAdHocDownloads: (value) =>
+      set((state) => {
+        state.hasAdHocDownloads = value;
       }),
 
     /**

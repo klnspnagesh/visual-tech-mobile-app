@@ -35,6 +35,13 @@ const allTables = [
     'division',
     'timesheet',
     'activity_line',
+    'master_field',
+    'reason',
+    'country',
+    'state',
+    'city',
+    'tag_maintenance',
+    'workflow_folder',
   ];
 
 export const clearAllTableData = async () => {

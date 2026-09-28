@@ -14,6 +14,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { ninePackApi } from '../../services/ApiClient';
 import { getEquipmentById } from './DbEquipmentCreation';
 import NetInfo from '@react-native-community/netinfo';
+import RNFS from 'react-native-fs';
 import { insertTransactionFromObject, priorityValc } from './CommonTransaction';
 import { updateWoColumnsBasedOnNoteDelete } from './DbWorkOrderoffline';
 import { DeleteAttachmnetById } from './DbAttachments';
@@ -26,8 +27,17 @@ import {
 } from './DbWorkFlows';
 
 
+const isPendingUploadId = id => !/^\d+$/.test(String(id ?? ''));
+
 const deleteAttachmentsFromServer = async (attachmentRows, isConnected) => {
-  for (const { id, file_type } of attachmentRows || []) {
+  for (const { id, file_type, path_url } of attachmentRows || []) {
+    if (isPendingUploadId(id)) {
+      const localPath = String(path_url || '').replace(/^file:\/\//, '');
+      if (localPath.startsWith('/')) {
+        RNFS.unlink(localPath).catch(() => {});
+      }
+      continue;
+    }
     if (isVideo(file_type)) {
       deleteVideoAttachmentById(id).catch(error => {
         console.error('[WorkFlowRepository] deleteVideoAttachmentById cleanup failed:', error);
@@ -1408,7 +1418,7 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
     const affectedAttachments = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT id, file_type FROM attachment
+          `SELECT id, file_type, path_url FROM attachment
            WHERE reference_id IN (
              SELECT work_order_workflow_step_id FROM work_order_workflow_step
              WHERE work_order_workflow_id = ?
@@ -1430,6 +1440,8 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
       db.transaction(tx => {
         // First, delete from attachment_link based on attachment_id
         tx.executeSql(
+          // The second IN catches links of offline attachments, whose attachment_id
+          // is the same UUID text as attachment.id and never equals the integer CAST.
           `DELETE FROM attachment_link 
  WHERE attachment_id IN (
    SELECT CAST(id AS INTEGER) FROM attachment 
@@ -1438,8 +1450,19 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
      WHERE work_order_workflow_id = ?
    ) 
    AND reference_type = ?
+ )
+ OR attachment_id IN (
+   SELECT id FROM attachment 
+   WHERE reference_id IN (
+     SELECT work_order_workflow_step_id FROM work_order_workflow_step 
+     WHERE work_order_workflow_id = ?
+   ) 
+   AND reference_type = ?
  )`,
-          [MathTruncStringHandler(work_order_workflow_id), reference_type],
+          [
+            MathTruncStringHandler(work_order_workflow_id), reference_type,
+            MathTruncStringHandler(work_order_workflow_id), reference_type,
+          ],
           (_, linkResultSet) => {
             // Then, delete from attachment
             tx.executeSql(
@@ -1563,6 +1586,7 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
 
   export const deleteAttachmentsBasedOnStepIds = async (stepIds, reference_type) => {
   if (!stepIds || stepIds.length === 0) { return; }
+  console.log(stepIds, reference_type, 'stepIds, reference_typestepIds, reference_typestepIds, reference_type')
   const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);
   if (cleanIds.length === 0) { return; }
   const ph = cleanIds.map(() => '?').join(',');
@@ -1570,7 +1594,7 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
   const affectedAttachments = await new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT id, file_type FROM attachment WHERE reference_id IN (${ph}) AND reference_type = ?`,
+        `SELECT id, file_type, path_url FROM attachment WHERE reference_id IN (${ph}) AND reference_type = ?`,
         [...cleanIds, reference_type],
         (_, { rows }) => resolve(rows.raw()),
         (_, e) => reject(e),
@@ -1586,21 +1610,30 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
+        // Second IN: offline attachments' links hold the UUID text, not an integer.
         `DELETE FROM attachment_link WHERE attachment_id IN (
            SELECT CAST(id AS INTEGER) FROM attachment
            WHERE reference_id IN (${ph}) AND reference_type = ?
+         ) OR attachment_id IN (
+           SELECT id FROM attachment
+           WHERE reference_id IN (${ph}) AND reference_type = ?
          )`,
-        [...cleanIds, reference_type],
+        [...cleanIds, reference_type, ...cleanIds, reference_type],
         () => {
           tx.executeSql(
             `DELETE FROM attachment WHERE reference_id IN (${ph}) AND reference_type = ?`,
             [...cleanIds, reference_type],
             () => {
               tx.executeSql(
+                // The text IN covers offline step ids (UUIDs), which the integer
+                // CAST reduces to their leading digits and so never matches.
                 `UPDATE Transactions SET server_sync = 1
                  WHERE server_sync = 0 AND table_name = 'attachment'
-                 AND CAST(json_extract(transaction_data, '$.reference_id') AS INTEGER) IN (${ph})`,
-                cleanIds,
+                 AND (
+                   CAST(json_extract(transaction_data, '$.reference_id') AS INTEGER) IN (${ph})
+                   OR CAST(json_extract(transaction_data, '$.reference_id') AS TEXT) IN (${ph})
+                 )`,
+                [...cleanIds, ...cleanIds.map(String)],
                 (_, r) => resolve(r.rowsAffected),
                 (_, e) => reject(e),
               );
@@ -1655,6 +1688,74 @@ export const deleteNotesBasedOnStepIds = async (stepIds, reference_type, workOrd
   });
 };
  
+const selectStepRows = (sql, params) =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(sql, params, (_, { rows }) => resolve(rows.raw()), (_, e) => reject(e));
+    });
+  });
+
+const wostepsidsOf = row => {
+  try {
+    const ids = JSON.parse(row?.choice_result || '{}')?.wostepsids;
+    return Array.isArray(ids) ? ids.map(String) : [];
+  } catch {
+    return [];
+  }
+};
+
+
+export const getNestedStepIdsOutsideWorkflow = async (work_order_workflow_id) => {
+  const wfId = String(MathTruncStringHandler(work_order_workflow_id));
+  const rootRows = await selectStepRows(
+    'SELECT work_order_workflow_step_id, choice_result FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
+    [MathTruncStringHandler(work_order_workflow_id)],
+  );
+
+  const seen = new Set(rootRows.map(r => String(r.work_order_workflow_step_id)));
+  const outside = [];
+  let queue = rootRows.flatMap(wostepsidsOf).filter(id => !seen.has(id));
+
+  while (queue.length > 0) {
+    queue.forEach(id => seen.add(id));
+    const ph = queue.map(() => '?').join(',');
+    const rows = await selectStepRows(
+      `SELECT work_order_workflow_step_id, work_order_workflow_id, choice_result
+       FROM work_order_workflow_step WHERE work_order_workflow_step_id IN (${ph})`,
+      queue.map(id => MathTruncStringHandler(id)),
+    );
+    const next = [];
+    for (const row of rows) {
+      if (String(row.work_order_workflow_id) !== wfId) {
+        outside.push(String(row.work_order_workflow_step_id));
+      }
+      for (const id of wostepsidsOf(row)) {
+        if (!seen.has(id)) { next.push(id); }
+      }
+    }
+    queue = [...new Set(next)];
+  }
+
+  return outside;
+};
+
+export const deleteWorkOrderStepsByIds = async (stepIds) => {
+  if (!stepIds || stepIds.length === 0) { return; }
+  const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);
+  if (cleanIds.length === 0) { return; }
+  const ph = cleanIds.map(() => '?').join(',');
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM work_order_workflow_step WHERE work_order_workflow_step_id IN (${ph})`,
+        cleanIds,
+        (_, resultSet) => resolve(resultSet.rowsAffected),
+        (_, e) => reject(e),
+      );
+    });
+  });
+};
+
 export const resetWorkOrderStepsByIds = async (stepIds) => {
   if (!stepIds || stepIds.length === 0) { return; }
   const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);

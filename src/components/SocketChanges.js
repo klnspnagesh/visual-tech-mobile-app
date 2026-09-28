@@ -10,7 +10,7 @@ import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponen
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
-import { cacheAttachmentsLocally } from '../services/AttachmentServices';
+import { cacheAttachmentsLocally, isUploadInFlight } from '../services/AttachmentServices';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
@@ -251,7 +251,18 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
               const attachmentExists = currentAttachments.some(
                 att => normalizeId(att.id) === incomingIdKey || normalizeId(att.attachment_id) === incomingIdKey
               );
-              if (!attachmentExists) {
+              // An id check cannot see the optimistic placeholder — it has a client
+              // uuid and no attachment_id, and this payload's uuid_id is null, so the
+              // two share no key. Appending here while this device's own upload is
+              // still in flight is what produced the duplicate: the upload's .then()
+              // then turned the placeholder into a second copy of this very row.
+              // The uploader flags itself for the duration; its own callback adds the
+              // row, so there is nothing for this to do.
+              const ownUploadInFlight = isUploadInFlight(
+                attachment.reference_type,
+                attachment.reference_id,
+              );
+              if (!attachmentExists && !ownUploadInFlight) {
                 const attachmentForStep = {
                   id: attachment.id,
                   attachment_id: attachment.id,

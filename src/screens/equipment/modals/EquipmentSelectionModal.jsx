@@ -10,6 +10,8 @@ import {
   KeyboardAvoidingView,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
+import Strings from '../../../utils/Strings';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 
 import db from '../../../sqlDatabase/SqliteMainDb';
 import AddEquipmentCard from '../components/AddEquipmentCard';
@@ -19,7 +21,6 @@ import {theme} from '../../../theme';
 import { SearchDimensions } from '../../../utils/Values';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
-import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
@@ -169,9 +170,7 @@ const EquipmentSelectionModal = ({
                   showsVerticalScrollIndicator={false}
                   style={{ flex: 1 }}
                   ListEmptyComponent={() => (
-                    <Text >
-                      No Customer Equipment found
-                    </Text>
+                    <EmptyListView message={Strings.NO_CUSTOMER_EQUIPMENT_FOUND} />
                   )}
                 />
               </View>

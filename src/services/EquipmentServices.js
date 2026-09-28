@@ -31,7 +31,6 @@ import {
 import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
 import { ninePackApi, middlewareApi } from './ApiClient';
-import {getVendorPrefix} from './WarrantyService';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
 import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
@@ -853,10 +852,13 @@ export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10, s
 
 
 
-export const getEquipmentClaimsBySerialNumber = async (serialNumber, warrantyName) => {
+export const getEquipmentClaimsBySerialNumber = async serialNumber => {
   try {
-     const path = `${getVendorPrefix(warrantyName)}/claims/${serialNumber}`;
-    const response = await middlewareApi.get(path);
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const response = await middlewareApi.post('/warranty/Records/Fetch', {
+      serial_number: serialNumber,
+      sponsor_id: sponsorId,
+    });
     return response.data;
   } catch (error) {
     throw error;

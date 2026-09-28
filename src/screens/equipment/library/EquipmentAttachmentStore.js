@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { dedupeAttachmentList } from '../../../utils/attachmentIdentity';
 
 const useEquipmentAttachmentStore = create(set => ({
   galleryAttachments: [],
@@ -42,8 +43,15 @@ const useEquipmentAttachmentStore = create(set => ({
         }
       }
 
-      // New item — append
-      return { galleryAttachments: [...prevState, inpObj] };
+      // New item — append.
+      //
+      // Deduped on the way in: neither branch above compares ids, so a server row
+      // that arrived from the DB (socket triggerSync refetches and REPLACES the
+      // list, dropping the optimistic placeholder) and the same row arriving from
+      // the upload's API response match on nothing — no shared local_id, no uuid —
+      // and the append put the same image in the list twice. They do share a server
+      // id, once "47386.0" from SQLite and 47386 from the API are normalized.
+      return { galleryAttachments: dedupeAttachmentList([...prevState, inpObj]) };
     }),
 
   /**

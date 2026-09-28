@@ -106,13 +106,21 @@ async function addWorkflow(data, token, uuid, sono) {
 
       const allSteps = await getWorkflowSteps(workflow?.workflow_id);
       const nestedStepIds = await getNestedStepTemplateIds(workflow?.workflow_id);
-      // A brand-new WF instance should only get its top-level steps. Steps that a
-      // Yes/No choice's response_workflow_id designates as nested (referencetype 51)
-      // must stay out of work_order_workflow_step until that choice is actually
-      // answered — RadioFormComponent's handleOfflineConfirmation inserts them then
-      // (with work_order_workflow_id = 0), re-fetching the same template rows itself.
+
+      const nestedSeriesNumbers = new Set(
+        allSteps
+          .filter(
+            step =>
+              step.step_type === 'Create Series' &&
+              step.series_number != null &&
+              nestedStepIds.has(Number(step.workflow_step_id)),
+          )
+          .map(step => Number(step.series_number)),
+      );
       const steps = allSteps.filter(
-        step => !nestedStepIds.has(Number(step.workflow_step_id)),
+        step =>
+          !nestedStepIds.has(Number(step.workflow_step_id)) &&
+          !(step.series_number != null && nestedSeriesNumbers.has(Number(step.series_number))),
       );
 
       const stepEntries = await Promise.all(
@@ -244,7 +252,7 @@ function getWorkflowSteps(workflow_id) {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT workflow_step_id, step_type , workflow_id FROM workflow_step WHERE workflow_id = ?`,
+        `SELECT workflow_step_id, step_type , workflow_id, series_number FROM workflow_step WHERE workflow_id = ?`,
         [workflow_id],
         (_, {rows}) => {
           let steps = [];

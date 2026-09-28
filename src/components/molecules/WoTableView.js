@@ -13,6 +13,7 @@ import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import {scale, isTablet} from '../../utils/Responsive';
 import {TERMINAL_ASSIGNMENT_STATUSES, BACKEND_TO_UI, ICONS} from '../../utils/constants';
+import EmptyListView from './EmptyListView';
 
 const NAME_WIDTH = isTablet() ? 220 : scale(160);
 const CUSTOMER_WIDTH = isTablet() ? 180 : scale(140);
@@ -143,7 +144,7 @@ const WoTableView = ({
           ) : undefined
         }>
         {data.length === 0 ? (
-          <Text style={styles.emptyText(fontSize)}>{emptyText}</Text>
+          <EmptyListView message={emptyText} />
         ) : (
           <ScrollView
             horizontal
@@ -347,11 +348,5 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.xxs,
     fontFamily: theme.fontFamily.regular,
     fontWeight: 'bold',
-  }),
-  emptyText: fontSize => ({
-    fontSize: theme.fontSize.lg,
-    textAlign: 'center',
-    marginTop: 20,
-    color: Colors.black,
   }),
 });
