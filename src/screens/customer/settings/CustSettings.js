@@ -336,8 +336,7 @@ const CustSettings = ({route, navigation}) => {
         setFetchingKeys(prev => new Set(prev).add(item.work_order_id));
 
         // 1. GetTechData below depends on this having finished server-side — must await.
-        const enrichedData = await ProcessTechEnrichedDataApi(item);
-        
+        await ProcessTechEnrichedDataApi(item);
 
         // 2. Attachments processing result isn't used here — let it run in the background.
         await processWoAttachmentApi(item?.work_order_id).catch(error => console.error('processWoAttachmentApi error', error));
@@ -345,7 +344,6 @@ const CustSettings = ({route, navigation}) => {
         const firstAssignment = assignments[0];
         const listAsyncdata = await getTechDataApi(item?.work_order_id, firstAssignment?.technician_code, firstAssignment?.sdate)
         // 3. Combine your results
-
         const workOrderObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'work_order')?.objects;
         const assignmentObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'assignment')?.objects;
         const primaryAssignment = getHighestAssignment(assignmentObjects);
