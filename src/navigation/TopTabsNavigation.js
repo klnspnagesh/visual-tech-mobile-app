@@ -42,6 +42,7 @@ import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModa
 import SignatureIcon from '../assets/Images/signature.svg';
 import RNFS from 'react-native-fs';
 import { getStatusSignatureSettings } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { MODAL_HANDOFF_DELAY, REQUEST_STATUS_SIGNATURE } from '../services/StatusSignatureGate';
 
 // Mirrors ViewFormButtonComponent's resolveSignatureDataUrl: the pad only accepts a
 // data: URL, so a locally cached file or remote blob URL both need converting.
@@ -322,8 +323,6 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const [signatureRequiredModalVisible, setSignatureRequiredModalVisible] = useState(false);
   // null = not checked yet, false = confirmed missing, true = confirmed present.
   const [hasRequiredSignature, setHasRequiredSignature] = useState(null);
-  // Which signature the current status requires — 'pre', 'post', or null if
-  // neither. A status never requires both at once.
   const [requiredSignatureStage, setRequiredSignatureStage] = useState(null);
   // Which signature the open modal is currently capturing/showing — decides both
   // the reference_type it saves under and which existing image it preloads.
@@ -369,9 +368,6 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
         // signature is required and missing — jump straight into the signature
         // pad instead of waiting for a tap. If the user closes it without
         // signing, the passive tap-anywhere gate (handleReadOnlyHalt) takes over below.
-        // Keyed on sono+stage, not just sono — the required stage can change
-        // (status moves from a pre-required status to a post-required one)
-        // without this component unmounting, and that should auto-prompt again.
         const autoPromptKey = `${params.sono}:${stage}`;
         if (!hasSignature && autoPromptedSonoRef.current !== autoPromptKey) {
           autoPromptedSonoRef.current = autoPromptKey;
@@ -446,7 +442,31 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     beginSignatureFlow('post');
   }, [beginSignatureFlow]);
 
+  const statusSignatureResolverRef = useRef(null);
+  const settleStatusSignatureRequest = useCallback(result => {
+    const resolve = statusSignatureResolverRef.current;
+    if (!resolve) return;
+    statusSignatureResolverRef.current = null;
+    setTimeout(() => resolve(result), MODAL_HANDOFF_DELAY);
+  }, []);
+
+  useEffect(() => {
+    const listener = EventRegister.addEventListener(REQUEST_STATUS_SIGNATURE, payload => {
+      if (Number(payload?.sono) !== Number(params?.sono)) return;
+      payload.onHandled?.();
+      statusSignatureResolverRef.current?.(false);
+      statusSignatureResolverRef.current = payload.onResult;
+      beginSignatureFlow(payload.stage);
+    });
+    return () => {
+      EventRegister.removeEventListener(listener);
+      statusSignatureResolverRef.current?.(false);
+      statusSignatureResolverRef.current = null;
+    };
+  }, [params?.sono, beginSignatureFlow]);
+
   const handleSignatureSave = useCallback(async (signatureData, signedByName) => {
+    let saved = false;
     try {
       setIsSignatureSaving(true);
       const woId = MathTruncStringHandler(params?.sono);
@@ -504,13 +524,15 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       // DetailInfoSection (a separate tree, mounted under the Details tab) shows the
       // saved signature — let it refetch without requiring a leave/re-enter.
       EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: params?.sono });
+      saved = true;
     } catch (error) {
       console.error('Error saving customer signature:', error);
     } finally {
       setIsSignatureSaving(false);
       setSignatureModalVisible(false);
+      settleStatusSignatureRequest(saved);
     }
-  }, [params?.sono, params?.customerName, signatureStage, signatureReferenceType, requiredSignatureStage]);
+  }, [params?.sono, params?.customerName, signatureStage, signatureReferenceType, requiredSignatureStage, settleStatusSignatureRequest]);
 
   const handleReadOnlyHalt = useCallback(() => {
     if (hasRequiredSignature === false) {
@@ -755,7 +777,10 @@ const renderScene = useCallback(
 
       {signatureModalVisible && (<CustomerSignatureModal
         isVisible={signatureModalVisible}
-        onClose={() => setSignatureModalVisible(false)}
+        onClose={() => {
+          setSignatureModalVisible(false);
+          settleStatusSignatureRequest(false);
+        }}
         onSave={handleSignatureSave}
         isLoading={isSignatureSaving}
         fieldLabel={signatureStage === 'pre' ? 'Pre-work Signature' : 'Post work Signature'}

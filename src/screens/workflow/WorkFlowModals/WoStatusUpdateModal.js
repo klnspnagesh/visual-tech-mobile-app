@@ -40,6 +40,7 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
 import Search from '../../workorder/search/Search';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -136,6 +137,8 @@ const WoStatusUpdateModal = ({
   const handleChangeStatusFun = async (newstatus, action) => {
     if (!getRolePermission('workOrders.details.statusChange')) return;
     if(status == 'Departed'){
+      const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+      if (!canProceed) return;
       setLoading(true);
       try {
         await handleNewStatusPush(newstatus, assignmentId);
@@ -151,6 +154,11 @@ const WoStatusUpdateModal = ({
       if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
         if (count === 0) {
+          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+          if (!canProceed) {
+            setLoading(false);
+            return;
+          }
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
             const offlineResp = await updateOfflineStatus(sono, newstatus);
@@ -189,6 +197,11 @@ const WoStatusUpdateModal = ({
           setLoading(false);
         }
       } else {
+        const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+        if (!canProceed) {
+          setLoading(false);
+          return;
+        }
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
           const offlineResp = await updateOfflineStatus(sono, newstatus);
