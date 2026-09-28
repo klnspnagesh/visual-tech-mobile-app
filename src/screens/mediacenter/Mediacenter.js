@@ -132,6 +132,13 @@ const Mediacenter = ({ navigation }) => {
     }));
   }, []);
 
+  const toggleAllSections = useCallback(() => {
+    setExpanded(prev => {
+      const next = !Object.values(prev).every(Boolean);
+      return { memory: next, gallery: next, docs: next, timelog: next };
+    });
+  }, []);
+
   const getAllAttachments = useCallback(() => {
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
@@ -586,7 +593,7 @@ const Mediacenter = ({ navigation }) => {
           renderIcon={() => <SectionIcon width={iconSizeValue} height={iconSizeValue} />}
           title={item.title}
           count={item.count > 0 ? item.count : undefined}
-          containerStyle={{ backgroundColor: 'transparent', paddingHorizontal: 5 }}
+          containerStyle={{ backgroundColor: 'transparent', paddingHorizontal: 5, paddingVertical: 2, minHeight: 34 }}
           titleStyle={MediacenterStyles.typeText(fontSize)}
           rightContent={rightContent}
         />
@@ -623,6 +630,7 @@ const Mediacenter = ({ navigation }) => {
         textColor={Colors.shadow}
         textSize={theme.fontSize.xl}
         navigation={navigation}
+        onTitlePress={toggleAllSections}
       />
       <FlashList
         data={listData}

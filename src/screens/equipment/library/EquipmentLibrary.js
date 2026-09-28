@@ -532,6 +532,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
         onPress={() => setManualsExpanded(prev => !prev)}
         renderIcon={() => <AnchorIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
         title={Strings.MANUALS}
+        containerStyle={styles.manualsHeaderContainer}
+        iconWrapStyle={styles.manualsIconWrap}
         rightContent={
           <Pressable
             testID={equipment_test_ids.equipment_library_ai_manuals_retry}
@@ -629,7 +631,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           getItemType={getItemType}
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
-          contentContainerStyle={{ paddingLeft: 5 }}
+          contentContainerStyle={{ paddingLeft: 2 }}
           ListFooterComponent={ManualsFooter}
         />
       ) : (
@@ -652,6 +654,15 @@ const EquipmentLibrary = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  manualsHeaderContainer: {
+    minHeight: 34,
+    paddingVertical: 2,
+    paddingLeft: 10,
+    paddingRight: 8,
+  },
+  manualsIconWrap: {
+    backgroundColor: '#F0F0F0',
+  },
   aiManualsLoadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
