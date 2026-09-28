@@ -359,12 +359,16 @@ export default function WorkflowModalHost({
           reason: '',
         };
       }
-      EventRegister.emit(
-        'Wo status change',
-        newstatus,
-      );
-      updateWorkOrderFields(assignmentId, 'status', newstatus);
-      setStatusUpdateVisible(false)
+      console.error('STATUS_DEBUG handleNewStatusPush(WorkflowModalHost) sono=' + sono + ' newstatus=' + newstatus + ' isConnected=' + isConnected + ' res=' + JSON.stringify(res));
+      if (res?.success) {
+        EventRegister.emit(
+          'Wo status change',
+          newstatus,
+        );
+        updateWorkOrderFields(assignmentId, 'status', res?.data?.status || newstatus);
+        setStatusUpdateVisible(false);
+        navigation?.setParams({ screen: Strings.DETAILS });
+      }
     } catch (error) {
       console.error("Error in handleClick:", error);
     } finally {

@@ -27,9 +27,11 @@ export const statusChangeApi = async inpObj => {
     );
 
     if (!response.ok) {
+      console.error('STATUS_DEBUG statusChangeApi HTTP not ok, status=' + response.status + ' payload=' + JSON.stringify(payload));
       throw new Error('Failed to update status');
     }
     const resJson = await response.json();
+    console.error('STATUS_DEBUG statusChangeApi payload=' + JSON.stringify(payload) + ' response=' + JSON.stringify(resJson));
     return resJson;
   } catch (error) {
     console.error('Error in status change API:', error);
@@ -380,7 +382,10 @@ export const updateStatusForWorkOrderAndAssignment = (
 ) => {
   const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
 
+  console.error('STATUS_DEBUG updateStatusForWorkOrderAndAssignment workOrderId=' + workOrderId + ' woStatus=' + woStatus + ' assignStatus=' + assignStatus + ' assignmentId=' + assignmentId);
+
   if (woStatus == null && assignStatus == null) {
+    console.error('STATUS_DEBUG updateStatusForWorkOrderAndAssignment -- both woStatus and assignStatus are null, WO status badge will NOT be updated');
     return Promise.resolve(true);
   }
 

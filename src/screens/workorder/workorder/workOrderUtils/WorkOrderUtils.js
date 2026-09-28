@@ -1,6 +1,6 @@
 import {Buffer} from 'buffer';
 import {Platform} from 'react-native';
-import { AUDIO_TYPES, DOCUMENT_TYPES, EMAIL_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
+import { AUDIO_TYPES, DOCUMENT_TYPES, EMAIL_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_PREVIEW_TYPES, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
@@ -89,6 +89,21 @@ export const isImage = (ft) =>
     const name = fileName?.toLowerCase() || '';
     return name.endsWith('.eml') || name.endsWith('.msg');
   };
+
+  // .txt/.rtf get a lightweight in-app preview instead of the native
+  // FileViewer. Checked separately from isText/isDoc so other text/document
+  // extensions keep opening via FileViewer.
+  export const isTextPreviewFile = (ft, fileName) => {
+    if (ft && TEXT_PREVIEW_TYPES.some(t => t?.toLowerCase().includes(ft?.toLowerCase()))) return true;
+    const name = fileName?.toLowerCase() || '';
+    return name.endsWith('.txt') || name.endsWith('.rtf');
+  };
+
+  // Single check for every call site that used to test isEmailFile and
+  // isTextPreviewFile separately — all four types share one in-app screen
+  // (FilePreviewScreen), which figures out how to render each from fileType/fileName.
+  export const isInAppPreviewFile = (ft, fileName) =>
+    isEmailFile(ft, fileName) || isTextPreviewFile(ft, fileName);
 
 // Single source of truth for "can FileViewer open this" (doc/text/xml) — used
 // before every FileViewer.open() call site so a supported type never has to be
