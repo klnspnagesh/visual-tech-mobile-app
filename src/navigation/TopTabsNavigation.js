@@ -95,8 +95,8 @@ const IOS_MODAL_HANDOFF_DELAY = 650;
 
 // --------------------------------------------------
 
-const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} signatureApplies={signatureApplies} />
+const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing }) => (
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} signatureApplies={signatureApplies} signatureMissing={signatureMissing} />
 ));
 
 const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
@@ -321,7 +321,10 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   const [signatureRequiredModalVisible, setSignatureRequiredModalVisible] = useState(false);
   // null = not checked yet, false = confirmed missing, true = confirmed present.
-  const [hasPreWorkSignature, setHasPreWorkSignature] = useState(null);
+  const [hasRequiredSignature, setHasRequiredSignature] = useState(null);
+  // Which signature the current status requires — 'pre', 'post', or null if
+  // neither. A status never requires both at once.
+  const [requiredSignatureStage, setRequiredSignatureStage] = useState(null);
   // Which signature the open modal is currently capturing/showing — decides both
   // the reference_type it saves under and which existing image it preloads.
   const [signatureStage, setSignatureStage] = useState('pre');
@@ -335,7 +338,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const autoPromptTimerRef = useRef(null);
   useEffect(() => () => clearTimeout(autoPromptTimerRef.current), [params?.sono]);
 
-      const checkPreWorkSignature = async () => {
+      const checkSignatureRequirement = async () => {
       try {
         const settings = await getStatusSignatureSettings(woStatus);
         setSignatureApplies(!!(settings?.pre_signature_required || settings?.post_signature_required));
@@ -343,39 +346,47 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
         // Already read-only for another reason — no need to gate on signature too.
         if (laburStatusHalt || isWoCompleted) return;
 
-        if (!settings?.pre_signature_required) {
-          // This work order's current status doesn't require a pre-work
-          // signature — nothing to gate on, treat it as already satisfied.
-          setHasPreWorkSignature(true);
+        const stage = settings?.pre_signature_required ? 'pre' : settings?.post_signature_required ? 'post' : null;
+        setRequiredSignatureStage(stage);
+
+        if (!stage) {
+          // This work order's current status doesn't require a signature at
+          // all — nothing to gate on, treat it as already satisfied.
+          setHasRequiredSignature(true);
           return;
         }
 
+        const referenceType = stage === 'pre' ? notesTagsTypes.work_order_pre_signature : notesTagsTypes.work_order_post_signature;
         const woId = MathTruncStringHandler(params.sono);
-        const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order_pre_signature);
+        const attachments = await getAttachmentsByReferenceIdAndType(woId, referenceType);
         const latest = [...(attachments || [])].sort(
           (a, b) => new Date(b.created_date) - new Date(a.created_date)
         )[0];
         const hasSignature = !!latest;
-        setHasPreWorkSignature(hasSignature);
+        setHasRequiredSignature(hasSignature);
 
-        // First arrival on this WO's Details page while pre-work is required
-        // and missing — jump straight into the signature pad instead of
-        // waiting for a tap. If the user closes it without signing, the
-        // passive tap-anywhere gate (handleReadOnlyHalt) takes over below.
-        if (!hasSignature && autoPromptedSonoRef.current !== params.sono) {
-          autoPromptedSonoRef.current = params.sono;
+        // First arrival on this WO's Details page while the current status's
+        // signature is required and missing — jump straight into the signature
+        // pad instead of waiting for a tap. If the user closes it without
+        // signing, the passive tap-anywhere gate (handleReadOnlyHalt) takes over below.
+        // Keyed on sono+stage, not just sono — the required stage can change
+        // (status moves from a pre-required status to a post-required one)
+        // without this component unmounting, and that should auto-prompt again.
+        const autoPromptKey = `${params.sono}:${stage}`;
+        if (!hasSignature && autoPromptedSonoRef.current !== autoPromptKey) {
+          autoPromptedSonoRef.current = autoPromptKey;
           // Lists that open this screen (Customer/Equipment → Workorders) keep their
           // "Fetching data..." Modal up until after navigating, so on iOS it is
           // still fading out when we land here — presenting the pad then gets
           // dropped and leaves an invisible Modal swallowing every touch.
           if (Platform.OS === 'ios') {
-            autoPromptTimerRef.current = setTimeout(() => beginSignatureFlow('pre'), IOS_MODAL_HANDOFF_DELAY);
+            autoPromptTimerRef.current = setTimeout(() => beginSignatureFlow(stage), IOS_MODAL_HANDOFF_DELAY);
           } else {
-            beginSignatureFlow('pre');
+            beginSignatureFlow(stage);
           }
         }
       } catch (error) {
-        console.error('Error checking pre-work signature:', error);
+        console.error('Error checking signature requirement:', error);
       }
     };
 
@@ -385,11 +396,11 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // narrower — DetailInfoSection carves the pencil + memory-board icons out
   // of it specifically, so keep the two reasons distinguishable.
   const isGeneralLockdown = laburStatusHalt || isWoCompleted;
-  const isReadOnly = isGeneralLockdown || hasPreWorkSignature === false;
+  const isReadOnly = isGeneralLockdown || hasRequiredSignature === false;
   useEffect(() => {
-    checkPreWorkSignature();
+    checkSignatureRequirement();
 
-  }, [params?.sono, woStatus, hasPreWorkSignature, signatureApplies, isGeneralLockdown, isReadOnly]);
+  }, [params?.sono, woStatus, hasRequiredSignature, signatureApplies, isGeneralLockdown, isReadOnly]);
 
   const signatureReferenceType = signatureStage === 'pre'
     ? notesTagsTypes.work_order_pre_signature
@@ -418,11 +429,11 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     setSignatureModalVisible(true);
   }, [params?.sono]);
 
-  // The single Info-section pencil icon: pre-work first, then — once that's
-  // saved — the same icon moves on to capturing the post-work signature.
+  // The single Info-section pencil icon always opens whichever stage the
+  // current status actually requires.
   const openSignatureModal = useCallback(() => {
-    beginSignatureFlow(hasPreWorkSignature ? 'post' : 'pre');
-  }, [beginSignatureFlow, hasPreWorkSignature]);
+    beginSignatureFlow(requiredSignatureStage || 'pre');
+  }, [beginSignatureFlow, requiredSignatureStage]);
 
   // The pencil/box on the Pre-work Signature thumbnail always re-opens THAT
   // signature specifically, regardless of what stage the sequence is on.
@@ -434,30 +445,6 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const openPostWorkSignatureModal = useCallback(() => {
     beginSignatureFlow('post');
   }, [beginSignatureFlow]);
-
-  // "Sign" on the Workflows tab's "Post-work Signature Required" prompt (shown
-  // when trying to complete a WO without one) — that prompt lives several
-  // components deep with no direct access to this screen's signature state, so
-  // it reaches back here the same way a saved signature reaches DetailInfoSection:
-  // an EventRegister broadcast instead of threading a callback prop through.
-  // The prompt also hands over an `onSigned` retry callback (its own "try to
-  // complete again" logic) — once the post-work signature actually saves, we
-  // call it so the interrupted completion resumes instead of just vanishing.
-  const pendingPostSignRetryRef = useRef(null);
-  useEffect(() => {
-    const listener = EventRegister.addEventListener('OPEN_POST_WORK_SIGNATURE_MODAL', payload => {
-      if (String(payload?.sono) !== String(params?.sono)) return;
-      pendingPostSignRetryRef.current = typeof payload?.onSigned === 'function' ? payload.onSigned : null;
-      // Every sender already waits 300ms (enough on Android); on iOS the prompt
-      // and status Modals are still dismissing at that point.
-      if (Platform.OS === 'ios') {
-        setTimeout(() => beginSignatureFlow('post'), IOS_MODAL_HANDOFF_DELAY);
-      } else {
-        beginSignatureFlow('post');
-      }
-    });
-    return () => EventRegister.removeEventListener(listener);
-  }, [params?.sono, beginSignatureFlow]);
 
   const handleSignatureSave = useCallback(async (signatureData, signedByName) => {
     try {
@@ -513,33 +500,20 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       }
 
       setExistingSignatureUri(signatureData);
-      if (signatureStage === 'pre') setHasPreWorkSignature(true);
+      if (signatureStage === requiredSignatureStage) setHasRequiredSignature(true);
       // DetailInfoSection (a separate tree, mounted under the Details tab) shows the
       // saved signature — let it refetch without requiring a leave/re-enter.
       EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: params?.sono });
-
-      // This save may have been the ONE blocking a "complete this WO" attempt
-      // (the Workflows tab's/Done button's "Post-work Signature Required"
-      // prompt) — resume that attempt now instead of leaving it dropped once
-      // the pad closes.
-      if (signatureStage === 'post' && pendingPostSignRetryRef.current) {
-        const retry = pendingPostSignRetryRef.current;
-        pendingPostSignRetryRef.current = null;
-        // Same Android Modal-teardown-race reason as the pre-work prompt's
-        // "Sign" button: let this modal finish closing before the retried
-        // action can open another one.
-        setTimeout(() => retry(), 300);
-      }
     } catch (error) {
       console.error('Error saving customer signature:', error);
     } finally {
       setIsSignatureSaving(false);
       setSignatureModalVisible(false);
     }
-  }, [params?.sono, params?.customerName, signatureStage, signatureReferenceType]);
+  }, [params?.sono, params?.customerName, signatureStage, signatureReferenceType, requiredSignatureStage]);
 
   const handleReadOnlyHalt = useCallback(() => {
-    if (hasPreWorkSignature === false) {
+    if (hasRequiredSignature === false) {
       setSignatureRequiredModalVisible(true);
       return;
     }
@@ -547,7 +521,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       ? 'This work order is completed.'
       : 'The assignment is inactive. Navigate to an active assignment.';
     useLabourStore.getState().setToastMessage(message);
-  }, [isWoCompleted, hasPreWorkSignature]);
+  }, [isWoCompleted, hasRequiredSignature]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -628,7 +602,7 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={hasPreWorkSignature == false} isWoCompleted={isWoCompleted} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} onEditPostWorkSignature={openPostWorkSignatureModal} signatureApplies={signatureApplies} />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={hasRequiredSignature == false} isWoCompleted={isWoCompleted} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} onEditPostWorkSignature={openPostWorkSignatureModal} signatureApplies={signatureApplies} signatureMissing={hasRequiredSignature === false} />;
           break;
         case 'workflow':
           content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
@@ -650,7 +624,7 @@ const renderScene = useCallback(
       </View>
     );
   },
-  [params, navigation, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, openSignatureModal, openPreWorkSignatureModal, openPostWorkSignatureModal, signatureApplies]);
+  [params, navigation, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, openSignatureModal, openPreWorkSignatureModal, openPostWorkSignatureModal, signatureApplies, hasRequiredSignature, isWoCompleted]);
 
   // ---------- title sync ----------
   useEffect(() => {
@@ -716,14 +690,14 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View>
-                <View style={styles.statusBox} pointerEvents={isWoCompleted || !hasPreWorkSignature ? 'none' : 'auto'}>
+                <View style={styles.statusBox} pointerEvents={isWoCompleted || !hasRequiredSignature ? 'none' : 'auto'}>
                   <LabourStatusFilter
                     initialParams={route?.params?.params ?? route?.params}
                     navigation={navigation}
                     onGoToWorkflow={goToWorkflowTab}
                   />
                 </View>
-                {isWoCompleted || !hasPreWorkSignature && (
+                {isWoCompleted || !hasRequiredSignature && (
                   <Pressable onPress={handleReadOnlyHalt} style={StyleSheet.absoluteFillObject} />
                 )}
               </View>
@@ -764,7 +738,7 @@ const renderScene = useCallback(
 
       {signatureRequiredModalVisible && (<ShowMessageModal
         messageModalVisible={signatureRequiredModalVisible}
-        showMessage="This work order does not have a pre-work signature. Please add it first."
+        showMessage={`This work order does not have a ${requiredSignatureStage === 'post' ? 'post-work' : 'pre-work'} signature. Please add it first.`}
         multipleActions={true}
         primaryResponseButton="Sign"
         primaryButtonIcon={SignatureIcon}
@@ -773,7 +747,7 @@ const renderScene = useCallback(
           // Opening a second native Modal in the same tick as closing the first can
           // leave the first stuck on screen (RN Modal teardown race on Android) — wait
           // for its close animation to finish before opening the next one.
-          setTimeout(() => beginSignatureFlow('pre'), Platform.OS === 'ios' ? IOS_MODAL_HANDOFF_DELAY : 300);
+          setTimeout(() => beginSignatureFlow(requiredSignatureStage || 'pre'), Platform.OS === 'ios' ? IOS_MODAL_HANDOFF_DELAY : 300);
         }}
         secondaryResponseButton={Strings.CANCEL}
         closeModal={() => setSignatureRequiredModalVisible(false)}

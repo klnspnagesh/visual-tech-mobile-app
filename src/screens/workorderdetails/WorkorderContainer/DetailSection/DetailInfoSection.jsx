@@ -58,7 +58,7 @@ import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/Loca
 import { EventRegister } from 'react-native-event-listeners';
 import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
 
-const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, signatureApplies }) => {
+const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, signatureApplies, signatureMissing }) => {
   
   if(!assignmentId)return null;
   
@@ -203,9 +203,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
     const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : null;
     const iconColor = mapUrl ? Colors.black : '#f0eeed';
-    // Red until the user has actually signed the pre-work signature; black
-    // once it's captured — the icon then moves on to the post-work signature.
-    const signatureIconColor = preWorkSignature ? Colors.black : Colors.requiredRed;
 
     const handleOpenMap = () => {
       openMapWithDestination(fullAddress);
@@ -663,7 +660,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       </Pressable>
                     </View>
                   )}
-                  {signatureApplies && (
+                  {signatureApplies && signatureMissing && (
                     <Pressable
                       testID={work_order_test_ids.work_order_details_signature_icon}
                       accessible={true}
@@ -676,7 +673,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <SignatureIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
-                        style={{ color: signatureIconColor }}
+                        style={{ color: Colors.requiredRed }}
                       />
                     </Pressable>
                   )}
