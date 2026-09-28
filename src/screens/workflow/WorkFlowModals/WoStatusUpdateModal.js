@@ -40,6 +40,7 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import {areAllRequiredWorkflowsComplete} from '../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import Search from '../../workorder/search/Search';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -144,26 +145,53 @@ const WoStatusUpdateModal = ({
       }
       return;
     }
+
+    console.log(allStatus, 'allStatus>>>>'); 
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
+
     if (action) {
       setLoading(true);
+
+      const isCompl = String(newstatus ?? '').trim().toUpperCase() === 'COMPL';
+      if (isCompl) {
+        let allRequiredComplete = true;
+        try {
+          // Same check LabourStatusFilter uses before completing a work order
+          allRequiredComplete = await areAllRequiredWorkflowsComplete(sono);
+        } catch (error) {
+          console.error('Error checking required workflows:', error);
+        }
+        if (!allRequiredComplete) {
+          handleCloseModal();
+          handleWorkFlowHeaderModal?.();
+          handleModal(!modalVisible);
+          onGoToWorkflow?.();
+          EventRegister.emit(
+            'EventListener for work order status change',
+            newstatus,
+          );
+          setLoading(false);
+          return;
+        }
+      }
 
       if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
         if (count === 0) {
-          let res = null;
-            const onlineResp = await wostatusasync(sono, newstatus);
-            const offlineResp = await updateOfflineStatus(sono, newstatus);
-            res = !internetConnection ? offlineResp : onlineResp;
-          if (res?.success) {
-            handleNewStatusPush(res);
-            handleModal(!modalVisible);
-            handleWorkFlowHeaderModal();
-            EventRegister.emit(
-            'Wo status change',
-            newstatus,
-          );
-          }
+          // TODO: direct status update disabled for now
+          // let res = null;
+          //   const onlineResp = await wostatusasync(sono, newstatus);
+          //   const offlineResp = await updateOfflineStatus(sono, newstatus);
+          //   res = !internetConnection ? offlineResp : onlineResp;
+          // if (res?.success) {
+          //   handleNewStatusPush(res);
+          //   handleModal(!modalVisible);
+          //   handleWorkFlowHeaderModal();
+          //   EventRegister.emit(
+          //   'Wo status change',
+          //   newstatus,
+          // );
+          // }
           setLoading(false);
         } else {
           handleCloseModal();
