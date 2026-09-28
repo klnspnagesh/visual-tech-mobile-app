@@ -86,7 +86,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
   const THUMB_SIZE = theme.iconSize.px45;
-  const ITEM_SIZE = THUMB_SIZE + 20;
+  const ITEM_SIZE = THUMB_SIZE + 8;
   // Grid items match list thumb size; pack as many columns as fit
   const GRID_ITEM_WIDTH = THUMB_SIZE;
   const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
@@ -457,10 +457,10 @@ const overrideItemLayout = useCallback(
   (layout, item, index, maxColumns) => {
     if (item.type === "header") {
       layout.span = maxColumns;
-      layout.size = 40;
+      layout.size = 30;
     } else if (item.type === "row") {
       layout.span = maxColumns;
-      layout.size = GRID_ITEM_WIDTH + 40;
+      layout.size = GRID_ITEM_WIDTH + 24;
     } else {
       layout.span = 1;
       layout.size = ITEM_SIZE;
@@ -501,7 +501,7 @@ const overrideItemLayout = useCallback(
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
       renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
-      renderDocsIcon={() => <FileIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: -6 }} />}
+      renderDocsIcon={() => <FileIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
       gridItemWidth={GRID_ITEM_WIDTH}
       gridColumns={GRID_COLUMNS}
       thumbSize={THUMB_SIZE}
@@ -547,7 +547,7 @@ const overrideItemLayout = useCallback(
           getItemType={getItemType}
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
-          contentContainerStyle={{ paddingLeft: 5 }}
+          contentContainerStyle={{ paddingLeft: 0 }}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
           }

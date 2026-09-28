@@ -359,7 +359,6 @@ export default function WorkflowModalHost({
           reason: '',
         };
       }
-      console.error('STATUS_DEBUG handleNewStatusPush(WorkflowModalHost) sono=' + sono + ' newstatus=' + newstatus + ' isConnected=' + isConnected + ' res=' + JSON.stringify(res));
       if (res?.success) {
         EventRegister.emit(
           'Wo status change',

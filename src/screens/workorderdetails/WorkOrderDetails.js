@@ -23,6 +23,7 @@ import { getSponsorCountry } from '../../services/LocalStorage';
 import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../utils/Values';
@@ -302,6 +303,7 @@ style={{flex:1}}
                   </Pressable>
                 </CollapseHeader>
                 <CollapseBody>
+                  <EmptyListView message={Strings.COMING_SOON_MSG} />
                 </CollapseBody>
               </Collapse>
             )}
