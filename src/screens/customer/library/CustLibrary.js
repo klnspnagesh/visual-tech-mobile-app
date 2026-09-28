@@ -597,7 +597,7 @@ const CustLibrary = ({ route, navigation }) => {
           initialNumToRender={12}
           maxToRenderPerBatch={10}
           updateCellsBatchingPeriod={40}
-          contentContainerStyle={{ paddingLeft: 5 }}
+          contentContainerStyle={{ paddingLeft: 0 }}
           extraData={availableWidth}
         />
       ) : (
