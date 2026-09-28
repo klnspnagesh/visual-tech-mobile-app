@@ -71,7 +71,7 @@ import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const WorkOrderDetails = ({ route, navigation, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies }) => {
+const WorkOrderDetails = ({ route, navigation, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing }) => {
   const {
     sono,
     custNo,
@@ -240,7 +240,7 @@ style={{flex:1}}
           {/* Rendered outside the blocked/overlaid region below: its own signature
               pencil + memory-board icons stay tappable even while the rest of the
               Details page is gated behind the pre-work signature requirement. */}
-          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} signatureApplies={signatureApplies} />}
+          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} signatureApplies={signatureApplies} signatureMissing={signatureMissing} />}
 
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} onInputFocus={onInputFocus}/>}
           <AdditionalFields
