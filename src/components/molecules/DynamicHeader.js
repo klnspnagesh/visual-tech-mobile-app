@@ -135,7 +135,7 @@ const DynamicHeader = ({
   const RegistrycartCounter = useRegistryStore(state => state.RegistrycartCounter);
   const RegistryHandleBulkDataCartCounter = useRegistryStore(state => state.RegistryHandleBulkDataCartCounter);
   const { handleBulkDataCartCounter } = usePartsStore();
-  const { workOrdersById, removeAssignmentById, assignmentFilterMode } = useWorkOrderListStore.getState();
+  const { workOrdersById, removeAssignmentById, assignmentFilterMode, hasAdHocDownloads } = useWorkOrderListStore.getState();
 
   const HeaderName = () => {
     
@@ -704,7 +704,7 @@ const navigateToCustomerScreen = () => {
 
 const pruneAssignmentIfTerminal = () => {
 
-  if (assignmentFilterMode === 'all') return;
+  if (assignmentFilterMode === 'all' || hasAdHocDownloads) return;
 
   Object.keys(workOrdersById).forEach(id => {
     const assignStatus = workOrdersById[id]?.assignStatus;
@@ -770,7 +770,7 @@ const closeSyncErrorModal = () => {
                 }
               ]}
             >
-              {onClose
+              {onClose && title !== APPLY_COLLECT_PAYMENTS
                 ? <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
                 : <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
               }

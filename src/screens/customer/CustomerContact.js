@@ -20,6 +20,8 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import {getCustomersAync} from '../../services/CustomerService';
 import {useFontSize} from '../../components/FontSizeContext';
 import {customer_test_ids} from '../../utils/AutomationTestId';
+import EmptyListView from '../../components/molecules/EmptyListView';
+import Strings from '../../utils/Strings';
 
 const EMAIL_ICON = require('../../assets/Images/BackArrow.png');
 const CHAT_USER = require('../../assets/Images/ChatUser.png');
@@ -83,11 +85,7 @@ const CustomerContact = ({route, navigation}) => {
         <View style={WoDetailsStyles.searchTop} />
         <ScrollView>
           {!loading && filteredCustomerList?.length === 0 && (
-            <View style={styles.noResultsContainer}>
-              <Text style={styles.noResultsText(fontSize)}>
-                No results found
-              </Text>
-            </View>
+            <EmptyListView message={Strings.NO_RESULTS_FOUND} />
           )}
 
           {!loading &&
@@ -169,10 +167,6 @@ const styles = StyleSheet.create({
   }),
   loaderView: {
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  noResultsContainer: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },

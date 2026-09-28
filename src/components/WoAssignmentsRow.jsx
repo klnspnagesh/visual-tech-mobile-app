@@ -26,7 +26,8 @@ const getTechnicianInitials = (name, code) => {
 
 // stime is either an hour-of-day integer from the online API (e.g. 15 -> 3 PM)
 // or an "HH:mm:ss" string from the local assignment table's scheduled_time.
-const formatAssignmentTime = stime => {
+
+export const formatAssignmentTime = stime => {
   if (typeof stime === 'string' && stime.includes(':')) {
     const parsed = moment(stime, 'HH:mm:ss');
     return parsed.isValid() ? parsed.format('h:mm A') : '';
@@ -45,7 +46,9 @@ const WoAssignmentsRow = ({assignments}) => {
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}>
       {assignments?.map((assignment, i) => {
-        const statusIconName = getAssignmentStatusIcon(assignment?.assign_status ?? assignment?.status);
+        const statusIconName = getAssignmentStatusIcon(
+          assignment?.assignment_status ?? assignment?.assign_status ?? assignment?.status,
+        );
         return (
         <View key={assignment?.assignment_id ?? i} style={styles.card}>
           <View style={styles.headerRow}>

@@ -18,6 +18,7 @@ import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import {getRolePermission} from '../../utils/rolePermissions';
 
 import Strings from '../../utils/Strings';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import {theme} from '../../theme';
 import {
   SearchDimensions,
@@ -44,7 +45,11 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
+import {ADDEQUIPMENT, CREATEEQUIPMENT, TOP_TABS_NAVIGATION} from '../../utils/constants';
+import {isPreWorkSignatureMissing} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {useWorkOrderListStore} from '../workorder/Store/WorkOrderListStore';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import SignatureIcon from '../../assets/Images/signature.svg';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
@@ -106,7 +111,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
 
   const [custNameFromdb, setcustNameFromdb] = useState('');
   const [viewMode, setViewMode] = useState('list');
+  const [preSignatureRequiredVisible, setPreSignatureRequiredVisible] = useState(false);
  const isConnected = useIsConnected();
+ const erpSearch = useLoginDetailsStore(state => state.erp_search);
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     const searchResults = text
@@ -294,8 +301,18 @@ const closeSyncErrorModal = () => {
   setDataSyncModalVisible(false)
 }
 
-  const handleAddEquipmentPress = () => {
+  const handleAddEquipmentPress = async () => {
   const currentRoute = route?.params;
+
+  // Equipment can be reached without ever mounting TopTabsNavigation (e.g. the
+  // WO list's direct Equipment shortcut), so its pre-work signature gate never
+  // gets a chance to apply — check it here before allowing a new equipment add.
+  const currentStatus = useWorkOrderListStore.getState().workOrdersById[currentRoute?.assignmentId]?.status;
+  const missingPreWork = await isPreWorkSignatureMissing(currentRoute?.sono, currentStatus);
+  if (missingPreWork) {
+    setPreSignatureRequiredVisible(true);
+    return;
+  }
 
   const commonParams = {
     sono: currentRoute?.sono,
@@ -313,7 +330,7 @@ const closeSyncErrorModal = () => {
     pageName: currentRoute?.pageName,
   };
 
-  if (custEquipCount > 0 || workOrderList?.length > 0) {
+  if (custEquipCount > 0 || workOrderList?.length > 0 || (erpSearch && isConnected)) {
     SubNavigation({
       to: ADDEQUIPMENT,
       navigation,
@@ -584,9 +601,7 @@ const closeSyncErrorModal = () => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <Text style={EquipmentStyles.noeqptTxt(fontSize)}>
-                    {Strings.NOEQUIPMENTS}
-                  </Text>
+                  <EmptyListView message={Strings.NOEQUIPMENTS} />
                 )}
               </View>
             ) : (
@@ -634,9 +649,7 @@ const closeSyncErrorModal = () => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <Text style={EquipmentStyles.noeqptTxt(fontSize)}>
-                    {Strings.NOEQUIPMENTS}
-                  </Text>
+                  <EmptyListView message={Strings.NOEQUIPMENTS} />
                 )}
               </View>
             )}
@@ -675,6 +688,37 @@ const closeSyncErrorModal = () => {
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
+      {preSignatureRequiredVisible && (
+        <ShowMessageModal
+          messageModalVisible={preSignatureRequiredVisible}
+          showMessage="This work order does not have a pre-work signature. Please add it first."
+          multipleActions={true}
+          primaryResponseButton="Sign"
+          primaryButtonIcon={SignatureIcon}
+          handleMessageModal={() => {
+            setPreSignatureRequiredVisible(false);
+            // No signature pad accessible from here — send them to the
+            // Details tab instead, which auto-opens it for a missing
+            // pre-work signature the same way it does everywhere else.
+            const currentRoute = route?.params;
+            SubNavigation({
+              to: TOP_TABS_NAVIGATION,
+              navigation,
+              params: {
+                sono: currentRoute?.sono,
+                custNo: currentRoute?.custNo,
+                customerName: currentRoute?.customerName,
+                interfacenumber: currentRoute?.interfacenumber,
+                customerDesc: currentRoute?.customerDesc,
+                assignmentId: currentRoute?.assignmentId,
+                screen: Strings.DETAILS,
+              },
+            });
+          }}
+          secondaryResponseButton={Strings.CANCEL}
+          closeModal={() => setPreSignatureRequiredVisible(false)}
+        />
+      )}
       </View>
     </View>
   );

@@ -1,6 +1,7 @@
 import { UpdateTransactionTransactionUploader } from '../../services/DbInteractor';
 import { addTransactionInUUID } from '../../services/uuidOperations';
-import {tableName, transactionType, transactionTypePriority} from '../../utils/constants';
+import {notesTagsTypes, tableName, transactionType, transactionTypePriority} from '../../utils/constants';
+import {MathTruncStringHandler} from '../../components/MathTruncHandler';
 import db from '../SqliteMainDb';
 
 export const getTransactionIdFun = async clientId => {
@@ -213,10 +214,13 @@ export const deleteSupersededStepCompleteTransactions = async (workorderStepId, 
     .filter(row => row.client_id !== excludeClientId)
     .filter(row => {
       try {
-
+        // Only an older workorder_steps/update (content/choice) is superseded by a newer
+        // one. upDateStep rows ({wostepId, Type}) are the step's start/complete events and
+        // share the 'step complete' table — matching them here deleted the offline
+        // completion queued moments earlier by updateStepComplete, so it never synced.
         const json = JSON.parse(row.transaction_data);
-        const stepId = json?.workorder_step_id ?? json?.wostepId;
-        return String(stepId) === targetId;
+        if (json?.workorder_step_id == null) { return false; }
+        return String(MathTruncStringHandler(json.workorder_step_id)) === String(MathTruncStringHandler(targetId));
       } catch {
         return false;
       }
@@ -236,6 +240,281 @@ export const deleteSupersededStepCompleteTransactions = async (workorderStepId, 
     });
   })));
 };
+
+// ─── Dependent pending-transaction cleanup ───────────────────────────────────
+// When a choice is switched or a workflow is deleted, the local step / attachment /
+// note rows are removed, but their queued (server_sync = 0) transactions would still
+// be replayed once the device is back online. These helpers drop those transactions.
+
+// iOS SQLite can hand back numeric ids as floats ("60813.0"); '0' means "no id".
+const normId = id => {
+  if (id == null || id === '') { return ''; }
+  const str = String(MathTruncStringHandler(id));
+  return str === '0' ? '' : str;
+};
+
+const queryRows = (sql, params = []) =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_, { rows }) => resolve(rows.raw()),
+        (_, error) => { reject(error); return true; },
+      );
+    });
+  });
+
+const SQL_CHUNK = 500;
+const chunk = arr => {
+  const out = [];
+  for (let i = 0; i < arr.length; i += SQL_CHUNK) { out.push(arr.slice(i, i + SQL_CHUNK)); }
+  return out;
+};
+
+// Pass both the raw and normalised form so INTEGER and TEXT id columns both match.
+const idParams = ids => [...new Set(ids.flatMap(id => [String(id), normId(id)]).filter(Boolean))];
+
+const parseChoiceResult = raw => {
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+// Walks a set of work_order_workflow ids down through their steps, the nested wosteps
+// a choice added (choice_result.wostepsids) and the automation workflows a choice
+// created (choice_result.work_order_workflow_ids), returning every id in the tree.
+const collectDependentIds = async ({workflowIds = [], stepIds = []}) => {
+  const allWf = new Set();
+  const allSteps = new Set();
+  let wfQueue = workflowIds.map(normId).filter(Boolean);
+  let stepQueue = stepIds.map(normId).filter(Boolean);
+
+  const visitRow = (row, nextWf, nextSteps) => {
+    for (const id of [row.work_order_workflow_step_id, row.uuid_id]) {
+      const n = normId(id);
+      if (n) { allSteps.add(n); }
+    }
+    const choice = parseChoiceResult(row.choice_result);
+    for (const id of (choice.wostepsids || [])) {
+      const n = normId(id);
+      if (n && !allSteps.has(n)) { nextSteps.push(n); }
+    }
+    for (const id of [...(choice.work_order_workflow_ids || []), ...(choice.automation_work_flow_ids || [])]) {
+      const n = normId(id);
+      if (n && !allWf.has(n)) { nextWf.push(n); }
+    }
+  };
+
+  while (wfQueue.length || stepQueue.length) {
+    const nextWf = [];
+    const nextSteps = [];
+
+    const newWf = [...new Set(wfQueue)].filter(id => !allWf.has(id));
+    newWf.forEach(id => allWf.add(id));
+    for (const part of chunk(newWf)) {
+      const params = idParams(part);
+      const rows = await queryRows(
+        `SELECT work_order_workflow_step_id, uuid_id, choice_result FROM work_order_workflow_step
+         WHERE work_order_workflow_id IN (${params.map(() => '?').join(',')})`,
+        params,
+      ).catch(() => []);
+      rows.forEach(row => visitRow(row, nextWf, nextSteps));
+    }
+
+    const newSteps = [...new Set(stepQueue)].filter(id => !allSteps.has(id));
+    newSteps.forEach(id => allSteps.add(id));
+    for (const part of chunk(newSteps)) {
+      const params = idParams(part);
+      const ph = params.map(() => '?').join(',');
+      const rows = await queryRows(
+        `SELECT work_order_workflow_step_id, uuid_id, choice_result FROM work_order_workflow_step
+         WHERE work_order_workflow_step_id IN (${ph}) OR uuid_id IN (${ph})`,
+        [...params, ...params],
+      ).catch(() => []);
+      rows.forEach(row => visitRow(row, nextWf, nextSteps));
+    }
+
+    wfQueue = nextWf;
+    stepQueue = nextSteps;
+  }
+
+  return {workflowIds: allWf, stepIds: allSteps};
+};
+
+// Transactions that must still go out even if they mention a removed workflow: the
+// server-side workflow delete itself, line re-ordering across all WFs, and WO-level calls.
+const NEVER_PURGE_TABLES = [
+  tableName.workorder_workflow_Delete,
+  tableName.workflow_order,
+  tableName.work_order,
+  tableName.contact,
+  tableName.login,
+  tableName.update_workorder_status,
+  tableName.update_workorder_primary_contact,
+  tableName.update_customer_primary_contact,
+];
+
+const REF = {wf: 'wf', step: 'step', equipment: 'equipment', other: 'other'};
+
+const refKindOfType = type => {
+  switch (String(type ?? '')) {
+    case String(notesTagsTypes.work_order_step): return REF.step;
+    case String(notesTagsTypes.work_order_work_flow): return REF.wf;
+    case String(notesTagsTypes.equipment): return REF.equipment;
+    default: return REF.other;
+  }
+};
+
+// Offline-created ids are 32-char hex UUIDs, so they can't collide across entity types
+// and are matched wherever they appear. Server ids are plain numbers and only match
+// when the field says it holds that kind of entity.
+const isUuidId = id => hasAlphabets(id);
+
+const parseTransactionJson = raw => {
+  try {
+    let json = JSON.parse(raw);
+    if (typeof json === 'string') { json = JSON.parse(json); }
+    return json && typeof json === 'object' ? json : null;
+  } catch {
+    return null;
+  }
+};
+
+const uriParam = (uri, name) => uri.match(new RegExp(`[?&]${name}=([\\w.-]+)`, 'i'))?.[1];
+
+// Every {id, kind} a transaction points at. Arrays (e.g. line_numbers listing sibling
+// WFs) are deliberately not walked — they reference entities the call doesn't depend on.
+const referencesOf = (row, json) => {
+  const refs = [];
+  const add = (id, kind) => { if (normId(id)) { refs.push({id: normId(id), kind}); } };
+  const data = json?.data && typeof json.data === 'object' && !Array.isArray(json.data) ? json.data : {};
+
+  if (row.table_name === tableName.work_order_workflow) { add(row.client_id, REF.wf); }
+
+  for (const src of [json || {}, data]) {
+    add(src.work_order_workflow_id, REF.wf);
+    add(src.workorder_workflow_id, REF.wf);
+    add(src.work_order_woworkflowid, REF.wf);
+    add(src.woWorkflowid, REF.wf);
+    add(src.woWorkflowId, REF.wf);
+    add(src.workorder_step_id, REF.step);
+    add(src.wostepId, REF.step);
+    add(src.equipmentid, REF.equipment);
+    const refId = src.reference_id ?? src.referenceId;
+    add(refId, refKindOfType(src.reference_type ?? src.referenceType));
+  }
+
+  const uri = row.request_uri || '';
+  add(uriParam(uri, 'referenceId'), refKindOfType(uriParam(uri, 'referenceType')));
+  add(uriParam(uri, 'workorderworkflow_id'), REF.wf);
+  add(uriParam(uri, 'work_order_workflow_id'), REF.wf);
+
+  // Delete calls encode their target as {"Equipment":"Delete<id>"} etc.
+  for (const value of Object.values(json || {})) {
+    const m = typeof value === 'string' && value.match(/^Delete(.+)$/);
+    if (m) { add(m[1], row.table_name === tableName.TYPE_DELETE_EQUIPMENT ? REF.equipment : REF.other); }
+  }
+  return refs;
+};
+
+// Ids an offline Add creates, so anything referencing them (a memory-board note on an
+// equipment created inside the removed workflow, say) is removed on the next pass.
+const createdIdsOf = (row, json) => {
+  if (row.transaction_type !== transactionType.TYPE_ADD) { return []; }
+  const data = json?.data && typeof json.data === 'object' && !Array.isArray(json.data) ? json.data : {};
+  const kind = row.table_name === tableName.equipment ? REF.equipment
+    : row.table_name === tableName.work_order_workflow ? REF.wf
+    : REF.other;
+  const uri = row.request_uri || '';
+  return [row.client_id, json?.uuid, json?.uuid_id, json?.uuid_uuid, data.uuid_id, data.equipment_id, uriParam(uri, 'Uuid')]
+    .map(normId)
+    .filter(id => id && isUuidId(id))
+    .map(id => ({id, kind}));
+};
+
+const purgeDependentTransactions = async ({workflowIds, stepIds}, label) => {
+  const tree = await collectDependentIds({workflowIds, stepIds});
+  if (!tree.workflowIds.size && !tree.stepIds.size) { return 0; }
+
+  const dead = {
+    [REF.wf]: new Set(tree.workflowIds),
+    [REF.step]: new Set(tree.stepIds),
+    [REF.equipment]: new Set(),
+    uuid: new Set([...tree.workflowIds, ...tree.stepIds].filter(isUuidId)),
+  };
+  const markDead = ({id, kind}) => {
+    if (dead[kind]) { dead[kind].add(id); }
+    if (isUuidId(id)) { dead.uuid.add(id); }
+  };
+  const isDeadRef = ({id, kind}) => (isUuidId(id) ? dead.uuid.has(id) : !!dead[kind]?.has(id));
+
+  const rows = await queryRows(
+    `SELECT transaction_id, table_name, transaction_type, client_id, transaction_data, request_uri
+     FROM Transactions
+     WHERE server_sync = 0 AND table_name NOT IN (${NEVER_PURGE_TABLES.map(() => '?').join(',')})`,
+    NEVER_PURGE_TABLES,
+  );
+  let pending = rows.map(row => ({row, json: parseTransactionJson(row.transaction_data)}));
+
+  const staleIds = [];
+  // Cascade until nothing new drops out: removing an equipment Add can orphan a note on it.
+  for (let changed = true; changed && pending.length;) {
+    changed = false;
+    const remaining = [];
+    for (const entry of pending) {
+      const {row, json} = entry;
+      let isStale = referencesOf(row, json).some(isDeadRef);
+
+      // Linking equipment to the WO is only moot when every equipment in it is gone.
+      if (!isStale && row.table_name === tableName.work_order_equipment && Array.isArray(json?.equipments) && json.equipments.length) {
+        isStale = json.equipments.every(id => isDeadRef({id: normId(id), kind: REF.equipment}));
+      }
+
+      if (isStale) {
+        staleIds.push(row.transaction_id);
+        createdIdsOf(row, json).forEach(markDead);
+        changed = true;
+      } else {
+        remaining.push(entry);
+      }
+    }
+    pending = remaining;
+  }
+
+  for (const part of chunk(staleIds)) {
+    await queryRows(
+      `DELETE FROM Transactions WHERE server_sync = 0 AND transaction_id IN (${part.map(() => '?').join(',')})`,
+      part,
+    );
+  }
+  if (staleIds.length) {
+    console.log(`[${label}] removed ${staleIds.length} pending transaction(s):`, staleIds);
+  }
+  return staleIds.length;
+};
+
+/**
+ * Drops pending transactions for nested steps a previous choice created (and anything
+ * nested under them). Call BEFORE the step rows are deleted/reset — the walk reads
+ * choice_result from work_order_workflow_step to find deeper descendants.
+ */
+export const deletePendingTransactionsForSteps = (stepIds = []) =>
+  purgeDependentTransactions({stepIds}, 'deletePendingTransactionsForSteps')
+    .catch(error => { console.error('deletePendingTransactionsForSteps failed:', error); return 0; });
+
+/**
+ * Drops every pending transaction that depends on these work_order_workflows: the
+ * workflow Add itself, its steps' complete/update calls, attachments, notes, tags,
+ * workflow_complete, plus the same for nested wosteps and automation child workflows.
+ * Call BEFORE the step/workflow rows are deleted.
+ */
+export const deletePendingTransactionsForWorkflows = (workflowIds = [], extraStepIds = []) =>
+  purgeDependentTransactions({workflowIds, stepIds: extraStepIds}, 'deletePendingTransactionsForWorkflows')
+    .catch(error => { console.error('deletePendingTransactionsForWorkflows failed:', error); return 0; });
 
 export const updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted = async (
   work_order_workflow_id,

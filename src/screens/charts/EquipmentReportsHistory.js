@@ -33,6 +33,7 @@ import TableViewHeader from './TableViewHeader';
 import ChartDateSelector from './chartModals/ChartDateSelector';
 import ChartWoRangeSelector from './chartModals/ChartWoRangeSelector';
 import {charts_test_ids} from '../../utils/AutomationTestId';
+import EmptyListView from '../../components/molecules/EmptyListView';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -349,7 +350,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
           ) : (
             <>
               {historyData.length === 0 ? (
-            <Text style={styles.noDataText(fontSize)}>No data available</Text>
+            <EmptyListView message={Strings.NO_DATA_AVAILABLE}  />
           ) : (<View style={styles.chartWrapper}>
                 {chartType === CHART_LINE && (
                   <LineChart
@@ -455,13 +456,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     paddingTop: 6,
   },
-  noDataText: fontSize => ({
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-    color: Colors.gray10,
-    textAlign: 'center',
-    paddingVertical: 20,
-  }),
   toggleContainer: {
     flexDirection: 'row',
     backgroundColor: Colors.gray5,

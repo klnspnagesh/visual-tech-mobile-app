@@ -120,11 +120,16 @@ export const uploadTransactions = async (
         // console.log(`process 4 ${transaction.transaction_id}`)
       }catch(err){
         // console.log(err,'transactionUploader_console')
-        console.error('Error occurred while processing transaction:', err);
+        console.error(
+          'Error occurred while processing transaction:',
+          {transaction_id: transaction?.transaction_id, table_name: transaction?.table_name, transType},
+          err?.message,
+          err?.stack,
+        );
       }
 
       } catch (err) {
-        console.log(
+        console.error(
           'Skipping transaction due to failure:',
           transaction.transaction_id,
           err,

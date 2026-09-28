@@ -11,6 +11,7 @@ import Strings from '../../utils/Strings';
 import SortModal from './SortModal';
 import {theme} from '../../theme';
 import { alignProps, FlexProps, JustifyContentProps, SearchDimensions } from '../../utils/Values';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import SortIcon from '../../assets/Images/sortUp.svg';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
 import Search from '../../screens/workorder/search/Search';
@@ -266,16 +267,10 @@ const filteredTransactionData = transactionData.filter(item => {
             data={filteredTransactionData}
             keyExtractor={(_, index) => index.toString()}
             renderItem={({item}) => <TransactionList item={item} />}
-            ListEmptyComponent={
-              <View style={styles.noData}>
-                <Text>No Data found</Text>
-              </View>
-            }
+            ListEmptyComponent={<EmptyListView message={Strings.NO_DATA_FOUND_CAP} />}
           />
         ) : (
-          <View style={styles.noData}>
-            <Text>No Data</Text>
-          </View>
+          <EmptyListView message={Strings.NO_DATA} />
         )
       ) : (
         <DynamicAccordion
@@ -294,11 +289,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: 10,
-  },
-  noData: {
-    flex: 1,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
    loaderContainer: {
     flex: 1,

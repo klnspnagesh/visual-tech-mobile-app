@@ -50,6 +50,8 @@ const PERFORMANCE_INDEXES = [
   'CREATE INDEX IF NOT EXISTS idx_attachment_link_attachment ON attachment_link(attachment_id)',
   'CREATE INDEX IF NOT EXISTS idx_attachment_ref ON attachment(reference_type, reference_id)',
   'CREATE INDEX IF NOT EXISTS idx_attachment_id_int ON attachment(CAST(id AS INTEGER))',
+  // Serves the text half of getAttachmentByWoId's join (offline UUID ids).
+  'CREATE INDEX IF NOT EXISTS idx_attachment_id ON attachment(id)',
   'CREATE INDEX IF NOT EXISTS idx_note_reference_id ON note(reference_id)',
   'CREATE INDEX IF NOT EXISTS idx_wo_wf_step_wo_wf ON work_order_workflow_step(work_order_id, work_order_workflow_id, sponsor_id)',
   'CREATE INDEX IF NOT EXISTS idx_wo_wf_step_wo_sponsor ON work_order_workflow_step(work_order_id, sponsor_id)',
@@ -58,7 +60,7 @@ const PERFORMANCE_INDEXES = [
 
 // Safe to call repeatedly: every statement is IF NOT EXISTS. On a fresh install the
 // tables don't exist until login creates them, so the statements simply fail and
-// Login.js calls this again once createQueryTables() has run.
+// applyFreshSchema() (DbSchema.js) calls this again once createLocalTables() has run.
 export const ensurePerformanceIndexes = () =>
   Promise.all(
     PERFORMANCE_INDEXES.map(

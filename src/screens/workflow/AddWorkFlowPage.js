@@ -29,6 +29,7 @@ import {
 import Strings from '../../utils/Strings';
 import {
   checkForExistedTransaction,
+  deletePendingTransactionsForWorkflows,
   insertTransactionFromObject,
   priorityValc,
   UpdateReqBodyInTransactionBasedOnClientId,
@@ -72,6 +73,10 @@ import {
   getMemoryBoardBasedOnWorkOrderWorkflowId,
   getTagBasedOnWorkOrderWorkflowId,
   getWorkflowCompleteOnWorkorderWorkflowId,
+  getNestedStepIdsOutsideWorkflow,
+  deleteAttachmentsBasedOnStepIds,
+  deleteNotesBasedOnStepIds,
+  deleteWorkOrderStepsByIds,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
 import BulkDeletePreviewModal from './WorkFlowModals/BulkDeletePreviewModal';
@@ -781,6 +786,13 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
          updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted(work_order_workflow_id);
 
+
+        const nestedStepIds = await getNestedStepIdsOutsideWorkflow(
+          work_order_workflow_id,
+        ).catch(_error => []);
+
+        await deletePendingTransactionsForWorkflows([work_order_workflow_id], nestedStepIds);
+
         // Attachments and notes rely on a subquery against work_order_workflow_step,
         // so they must complete before steps are deleted.
         await Promise.all([
@@ -793,12 +805,19 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             notesTagsTypes.work_order_step,
             sono
           ),
+          ...(nestedStepIds.length > 0
+            ? [
+                deleteAttachmentsBasedOnStepIds(nestedStepIds, notesTagsTypes.work_order_step),
+                deleteNotesBasedOnStepIds(nestedStepIds, notesTagsTypes.work_order_step, sono),
+              ]
+            : []),
         ]).catch(_error => { });
 
         await Promise.all([
           deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
           ),
+          deleteWorkOrderStepsByIds(nestedStepIds),
           deleteWorkorderWorkflowBasedOnId(
             work_order_workflow_id,
             equipmentResultValue,

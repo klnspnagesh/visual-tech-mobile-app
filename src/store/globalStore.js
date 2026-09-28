@@ -64,6 +64,7 @@ const initialLoginDetails = {
   create_equipment: false,
   create_contact: false,
   enabled_training: false,
+  erp_search: false,
 
   [Strings.TECHEMAIL]: "",
   [Strings.VIEWLIMIT]: 0,
@@ -153,6 +154,10 @@ export const setRolePermissions = (permissions) => {
   useRolePermissionsStore.getState().setRolePermissions(permissions);
 };
 
+export const clearRolePermissions = () => {
+  useRolePermissionsStore.getState().clearRolePermissions();
+};
+
 export const useNoteTypeList = create(
   persist(
     (set) => ({
@@ -206,11 +211,22 @@ export const useGlobalSessionStore = create(
       isSetPasscode: false, // <-- NEW: Tracks if the user has a PIN on file
       isChangePasscode: false,
       // --- Actions ---
-      login: () => 
-        set({ 
-          isLoggedIn: true, 
-          isPasscodeVerified: false 
+      login: () =>
+        set({
+          isLoggedIn: true,
+          isPasscodeVerified: false
           // Note: we do NOT touch isSetPasscode here, it reads from disk memory
+        }),
+
+      // A real schema change was detected and local tables were already wiped
+      // and rebuilt by the caller — this only routes back to the full Login
+      // screen (unlike logout(), it doesn't touch AsyncStorage/table data,
+      // since the caller already handled that and needs its own version
+      // baselines to survive).
+      requireFreshLogin: () =>
+        set({
+          isLoggedIn: false,
+          isPasscodeVerified: false,
         }),
 
       // Call this when they finish creating their new PIN on the CreatePinScreen

@@ -25,6 +25,8 @@ import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/Auto
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
+import EmptyListView from '../../../components/molecules/EmptyListView';
+import Strings from '../../../utils/Strings';
 
 // Icons should not grow much in landscape — cap at 30% above the design size.
 const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
@@ -525,9 +527,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} />
                 }
                 ListEmptyComponent={
-                  <View style={styles.emptyContainer}>
-                    <Text style={styles.emptyText}>No folders or files found.</Text>
-                  </View>
+                  <EmptyListView message={Strings.NO_FOLDERS_OR_FILES_FOUND} />
                 }
               />
             )}
@@ -610,11 +610,6 @@ const styles = StyleSheet.create({
     minHeight: 150,
     alignItems: 'center',
     justifyContent:'center',
-  },
-  emptyText: {
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-    color: Colors.gray3,
   },
 
   // ── Folder row ──

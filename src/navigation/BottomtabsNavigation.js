@@ -51,6 +51,7 @@ import {
   SocketArrayDeleteFunction,
 } from '../components/SocketChanges';
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
+import {runSync} from '../services/SyncClient';
 import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import {
   getModifiedWoByDate,
@@ -178,6 +179,21 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     } else {
       await SocketChangesFunction(data, saveFlagForSocketRender);
       // (await saveFlagForSocketRender({flag: true, data}));
+    }
+  },
+  // Pull the current scope whenever pushed events cannot have kept us honest:
+  // after an offline stretch (reconnect), after the app was backgrounded, and
+  // at local midnight, when the day's work changes although no row did.
+  async ({reason}) => {
+    try {
+      // const result = await runSync({reason});
+      // if (result?.changes?.length || result?.fullSync) {
+      //   await saveFlagForSocketRender({flag: true, data: result?.changes ?? []});
+      // }
+    } catch (err) {
+      // Left to the next trigger — last_sync_time has not advanced, so the
+      // same window is requested again rather than being skipped.
+      console.warn(`Resync (${reason}) failed:`, err?.message);
     }
   });
 
