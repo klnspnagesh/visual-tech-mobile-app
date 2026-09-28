@@ -55,15 +55,17 @@ const styles = StyleSheet.create({
   statsGroup: {
     flexDirection: 'row',
     alignItems: 'center',
+        justifyContent: 'space-between',
+        marginHorizontal: scale(2),
   },
   statItem: {
-    flex: 1,
+    // flex: 1,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: scale(2),
-    paddingVertical: scale(2),
-    paddingHorizontal: scale(2),
+    // alignItems: 'center',
+    // justifyContent: 'center',
+    // gap: scale(2),
+    // paddingVertical: scale(2),
+    // paddingHorizontal: scale(2),
   },
   statText: {
     textDecorationLine: 'underline',
@@ -72,7 +74,7 @@ const styles = StyleSheet.create({
     color: Colors.LibText,
     // Lets a long label ellipsize inside its third instead of pushing the
     // other two items out of alignment.
-    flexShrink: 1,
+    // flexShrink: 1,
   },
     startCount: {
     textDecorationLine: 'underline',

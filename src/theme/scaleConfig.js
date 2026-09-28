@@ -17,10 +17,25 @@
  * two reference sizes. Changing them changes the setting everywhere, and
  * nothing else needs to move.
  */
+import {Platform} from 'react-native';
 import {isTablet} from '../utils/Responsive';
 
 /** Body-text size the font steps are measured against. */
 export const FONT_BASE_PX = 16;
+
+/**
+ * When an Android user has raised the OS Font size above default, text is
+ * trimmed by this factor on top of the in-app step so it does not overflow
+ * layouts. Text only - icons keep their size. 1 disables it.
+ */
+export const ANDROID_TEXT_SCALE = 0.82;
+
+/**
+ * Extra text multiplier for the given OS font scale (PixelRatio.getFontScale /
+ * window.fontScale). 1 on iOS, and on Android at the default Font size.
+ */
+export const platformTextScaleFor = osFontScale =>
+  Platform.OS === 'android' && osFontScale > 1 ? ANDROID_TEXT_SCALE : 1;
 
 /** Standard icon size the icon steps are measured against. */
 export const ICON_BASE_PX = 24;

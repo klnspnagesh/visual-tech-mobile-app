@@ -71,15 +71,15 @@ const WoCardStatsIconsRow = ({
           style={styles.statItem}
           hitSlop={STAT_HIT_SLOP}
           onPress={onPress}>
+          {/* <View style={styles.statTextContainer}> */}
           <Icon width={STAT_ICON_SIZE} height={STAT_ICON_SIZE} />
-          <View style={styles.statTextContainer}>
             <Text style={styles.statText} numberOfLines={1}>
-              {`${label}`}
+              {`${label}(${count})`}
+            {/* <Text style={styles.startCount} numberOfLines={1}>
+              {}
+            </Text> */}
             </Text>
-            <Text style={styles.startCount} numberOfLines={1}>
-              {`(${count})`}
-            </Text>
-          </View>
+          {/* </View> */}
         </Pressable>
       ))}
     </View>
