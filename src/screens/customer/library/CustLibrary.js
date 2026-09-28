@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Image,
+  StyleSheet,
   useWindowDimensions
 } from 'react-native';
 import CustLibraryStyles from './CustLibraryStyles';
@@ -22,9 +23,8 @@ import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import { filterAttachmentsByType, getEmailPreviewErrorMessage, normalizeId, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
-import ImageFilled from '../../../assets/Images/Galleryimg.png';
+import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import DocFilled from '../../../assets/Images/docImg.png';
-import LibraryStyles from '../../library/LibraryStyles';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -520,7 +520,7 @@ const CustLibrary = ({ route, navigation }) => {
 
       if (item.type === "header") {
         layout.span = maxColumns;
-        layout.size = 50;
+        layout.size = 30;
       } else if (item.type === "row") {
         layout.span = maxColumns;
         layout.size = GRID_ITEM_WIDTH + 40;
@@ -541,18 +541,12 @@ const CustLibrary = ({ route, navigation }) => {
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => (
-        <Image
-          source={ImageFilled}
-          resizeMode="contain"
-          style={LibraryStyles.forwardIcon(iconSize)}
-        />
-      )}
+      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
       renderDocsIcon={() => (
         <Image
           source={DocFilled}
           resizeMode="contain"
-          style={[LibraryStyles.forwardIcon(iconSize), { marginLeft: 0 }]}
+          style={{ width: 25, height: 25 }}
         />
       )}
       gridItemWidth={GRID_ITEM_WIDTH}
@@ -561,6 +555,7 @@ const CustLibrary = ({ route, navigation }) => {
       onPress={NavigateToImage}
       onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
       logTag="CustLibrary"
+      headerContainerStyle={styles.compactHeaderContainer}
     />
   ), [
     galleryViewMode,
@@ -619,5 +614,12 @@ const CustLibrary = ({ route, navigation }) => {
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  compactHeaderContainer: {
+    minHeight: 30,
+    paddingVertical: 0,
+  },
+});
 
 export default CustLibrary;

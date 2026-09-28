@@ -466,7 +466,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     (layout, item, _index, maxColumns) => {
       if (item.type === "header") {
         layout.span = maxColumns;
-        layout.size = 40;
+        layout.size = 30;
       } else if (item.type === "row") {
         layout.span = maxColumns;
         layout.size = GRID_ITEM_WIDTH + 40;
@@ -487,7 +487,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: 2 }} />}
+      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
       renderDocsIcon={() => (
         <Image
           source={DocFilled}
@@ -501,6 +501,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       onPress={NavigateToImage}
       onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
       logTag="EquipmentLibrary"
+      headerContainerStyle={styles.compactHeaderContainer}
     />
   ), [
     galleryViewMode,
@@ -654,11 +655,15 @@ const EquipmentLibrary = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  compactHeaderContainer: {
+    minHeight: 30,
+    paddingVertical: 0,
+  },
   manualsHeaderContainer: {
-    minHeight: 34,
-    paddingVertical: 2,
-    paddingLeft: 10,
-    paddingRight: 8,
+    minHeight: 30,
+    // paddingVertical: 2,
+    // paddingLeft: 10,
+    // paddingRight: 4,
   },
   manualsIconWrap: {},
   aiManualsLoadingContainer: {
@@ -685,7 +690,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   }),
   retryButton: {
-    paddingHorizontal: scale(6),
+    paddingHorizontal: scale(2),
     borderRadius: 5,
   },
   manualTypeText: fontSize => ({

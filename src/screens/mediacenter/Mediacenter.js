@@ -593,7 +593,8 @@ const Mediacenter = ({ navigation }) => {
           renderIcon={() => <SectionIcon width={iconSizeValue} height={iconSizeValue} />}
           title={item.title}
           count={item.count > 0 ? item.count : undefined}
-          containerStyle={{ backgroundColor: 'transparent', paddingHorizontal: 5, paddingVertical: 2, minHeight: 34 }}
+          containerStyle={{ backgroundColor: 'transparent', paddingLeft: 5, paddingRight: 5, paddingVertical: 2, minHeight: 34 }}
+          iconWrapStyle={{ width: iconSizeValue, height: iconSizeValue }}
           titleStyle={MediacenterStyles.typeText(fontSize)}
           rightContent={rightContent}
         />
