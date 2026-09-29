@@ -20,7 +20,7 @@ import { getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDb
 import { useFontSize } from '../../../components/FontSizeContext';
 import useEquipmentAttachmentStore from './EquipmentAttachmentStore';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
+import { storeLocalDeviceAttachments, downloadAttachmentToCache } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
   getEqptManualsBase64,
@@ -163,11 +163,30 @@ const EquipmentLibrary = ({ route, navigation }) => {
           Alert.alert('Error', 'No manual URL available.');
           return;
         }
-        const supported = await Linking.canOpenURL(url);
-        if (supported) {
-          await Linking.openURL(url);
+        const isDirectFileLink = /\.(pdf|docx?|xlsx?|pptx?)(\?.*)?$/i.test(url);
+        if (isDirectFileLink) {
+          setManualPressed(true);
+          const finalFileName = safeFileName?.endsWith('.pdf')
+            ? safeFileName
+            : `${safeFileName}.pdf`;
+          const localFilePath = await downloadAttachmentToCache(url, finalFileName);
+          SubNavigation({
+            to: PDFCOMVIEW,
+            navigation: navigation,
+            params: {
+              fileName: manual?.manual_name || '',
+              filePath: localFilePath,
+              action: 'view',
+            },
+          });
+          setManualPressed(false);
         } else {
-          Alert.alert('Error', 'Unable to open this manual URL.');
+          const supported = await Linking.canOpenURL(url);
+          if (supported) {
+            await Linking.openURL(url);
+          } else {
+            Alert.alert('Error', 'Unable to open this manual URL.');
+          }
         }
       }
     } catch (error) {
