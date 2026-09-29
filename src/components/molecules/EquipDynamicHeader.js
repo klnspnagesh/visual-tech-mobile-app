@@ -437,6 +437,21 @@ const handleimgChange = async (
   const showEditShareIcons = !isAddPage && statusData?.complete_status != 1 && scrName;
   const hasRightIcons = isAddPage || showEditShareIcons || libraryProp;
 
+  const isValidReference = value =>
+    value !== null && value !== undefined && String(value) !== '0' && String(value).trim() !== '';
+  const headerEquipObj = route?.params?.equipObj;
+
+  const getEquipmentReference = equipObj => {
+    if (isValidReference(equipObj?.unit_reference)) {
+      return equipObj?.unit_reference;
+    }
+    if (isValidReference(equipObj?.interface_number)) {
+      return equipObj?.interface_number;
+    }
+    return equipObj?.equipment_id;
+  };
+  const equipmentReference = getEquipmentReference(headerEquipObj);
+
   return (
     <View style={{width: '100%'}}>
       <View style={{width: '100%'}}>
@@ -459,7 +474,7 @@ const handleimgChange = async (
             <View
               style={{
                 flexDirection: 'row',
-                width: hasRightIcons ? '60%' : '70%',
+                width: hasRightIcons ? '60%' : '75%',
                 justifyContent: 'center',
                 alignItems: 'center',
                 flexShrink:1
@@ -470,11 +485,11 @@ const handleimgChange = async (
                 </Text>
               </View>
               <View style={{marginTop: 1}}>
-                {route?.params?.equipObj?.unit_reference !== null && (
+                {isValidReference(equipmentReference) && (
                   <Text
                     numberOfLines={1}
                     style={styles.unitReferenceText(fontSize)}>
-                    {' '} #{String(route?.params?.equipObj?.unit_reference)}
+                    {' '} #{String(equipmentReference)}
                   </Text>
                 )}
               </View>

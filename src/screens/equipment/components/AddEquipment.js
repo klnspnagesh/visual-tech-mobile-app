@@ -763,7 +763,7 @@ const RenderCurrentEquipment = () => {
   return <>
       <View>
         <Text style={styles.equipListHeading(fontSize)}>
-          Current Equipment:
+          Current Equipments:
         </Text>
       </View>
 
@@ -772,6 +772,8 @@ const RenderCurrentEquipment = () => {
           marginBottom: 10,
           width: '100%',
           alignSelf: 'center',
+          minHeight: currentCount === 0 ? 50 : undefined,
+          justifyContent: 'center',
         }}
       >
         <FlatList
@@ -780,9 +782,10 @@ const RenderCurrentEquipment = () => {
           renderItem={renderWoEquipItem}
           contentContainerStyle={{
             flexGrow: 1,
+            justifyContent: 'center',
           }}
           scrollEnabled={currentCount > 2}
-          ListEmptyComponent={() => <EmptyListView message={Strings.NOCURRENTEQPTAVAILABLE} />}
+          ListEmptyComponent={() => <EmptyListView message={Strings.NOCURRENTEQPTAVAILABLE} style={{marginTop:10}} />}
         />
       </View>
     </>;
@@ -806,7 +809,7 @@ const RenderCustomerEquipment = () => {
     {route?.params.creation_type !== 'Duplicate' && (
       <View style={styles.custEquipHeadingRow}>
         <Text style={styles.equipListHeading(fontSize)}>
-          Customer Equipment:
+          Customer Equipments:
         </Text>
         {RenderRefreshIcon()}
       </View>
@@ -818,7 +821,7 @@ const RenderCustomerEquipment = () => {
           onChangeText={text => searchFilterFunction(text)}
           placeholder={Strings.SEARCH}
           value={searchText}
-           width={'99%'}
+           width={'100%'}
           height={SearchDimensions.HEIGHT}
           borderWidth={1}
           borderColor={Colors.gray4}
@@ -1019,18 +1022,22 @@ color:Colors.black
     fontFamily: theme.fontFamily.medium,
   }),
   currentEqptStyle: (orientation, height, currentCount) => ({
-    maxHeight: orientation !== Strings.LANDSCAPE ? height * 0.30 : undefined,
+    maxHeight: orientation !== Strings.LANDSCAPE
+      ? (currentCount > 0 ? height * 0.30 : 90)
+      : undefined,
     minHeight: currentCount > 0 ? 60 : 50,
-    width: orientation === Strings.LANDSCAPE ? '50%' : '100%',
+    width: orientation === Strings.LANDSCAPE ? '49%' : '100%',
+    marginBottom:orientation === Strings.LANDSCAPE ? scale(12) : 0 ,
   }),
    flexContainer: (orientation) => ({
     flex: 1,
-    width: orientation === Strings.LANDSCAPE ? '50%' : '100%',
+    width: orientation === Strings.LANDSCAPE ? '49%' : '100%',
+    marginLeft: orientation === Strings.LANDSCAPE ? '2%' : 0,
   }),
   currentCustomerView: (orientation) => ({
     flex: 1,
     flexDirection: orientation === Strings.LANDSCAPE ? 'row' : 'column',
     paddingHorizontal: scale(8),
-    gap: scale(2),
+    gap: orientation === Strings.LANDSCAPE ? 0 : scale(16),
   })
 });

@@ -647,7 +647,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
                   numberOfLines={1}
                   text="Sync in Progression"
                 />
-                <ActivityIndicator size="small" style={{marginLeft: 6}} />
+                <ActivityIndicator size="small" color={Colors.blue7} style={{marginLeft: 6}} />
               </Pressable>
             )}
             <Pressable

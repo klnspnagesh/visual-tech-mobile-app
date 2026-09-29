@@ -354,7 +354,7 @@ export default {
   PREAUTH: 'preAuthTracker',
   FORMATTEDLOGINDATE: 'formattedLoginDate',
   TITLECUSTSETTINGS: 'Work Orders',
-  TITLECUSTEQUIPMENTS: 'Equipment',
+  TITLECUSTEQUIPMENTS: 'Equipments',
   EQUIPMENTIMAGE: 'EquipmentImage',
   EQUIPMENT_DATAPLATE_INFO: 'EquipmentDataplateInfo',
   EQUIPMENT_AI_MANUALS: 'EquipmentAIManuals',
