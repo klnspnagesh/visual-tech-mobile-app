@@ -1508,7 +1508,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             if (!aiManufacturerMatched) {
               setManfactureID(aiManufacturer ? { manufacturer_code: aiManufacturer, category: 'manual' } : {});
             }
-            setEquipNote('');
           }
         }
       }
