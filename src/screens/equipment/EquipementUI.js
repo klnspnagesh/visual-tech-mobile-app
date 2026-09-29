@@ -1285,30 +1285,22 @@ if (aiWarrantyDate) {
       }
 
       const uuidNo = await generateUuidGlobal();
+      // Strip path characters (e.g. "COMBI STEAMER/OVEN ELECTRIC") so RNFS doesn't treat them as directories.
+      const safeEquipType = String(data?.equipObj?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
+      const imageFileName = data?.equipObj?.equipment_id + safeEquipType + uuidNo + '.jpg';
       const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        'original_' +
-        data?.equipObj?.equipment_id +
-        data?.equipObj?.equipment_type +
-        uuidNo +
-        '.jpg',
+        'original_' + imageFileName,
         base64Image,
       );
 
       const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-        data?.equipObj?.equipment_id +
-        data?.equipObj?.equipment_type +
-        uuidNo +
-        '.jpg',
+        imageFileName,
         base64Image,
       );
 
       const EqImageInpObj = {
         file_type: 'image/jpg',
-        filename:
-          data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
+        filename: imageFileName,
         content: base64Image,
         work_order_id: sono,
         reference_id: uuidNo,
@@ -1316,16 +1308,8 @@ if (aiWarrantyDate) {
         uuid_uuid: uuidNo,
         id: uuidNo,
         thumbnail: `data:'image/jpg';base64,${base64Image}`,
-        'thumbnail-name':
-          data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
-        attachment_name:
-          data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
+        'thumbnail-name': imageFileName,
+        attachment_name: imageFileName,
         file_path: localfileattachmentscompressed,
         original_file_path: localfileattachmentsoriginal,
       };

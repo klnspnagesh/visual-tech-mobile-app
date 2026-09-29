@@ -301,33 +301,30 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
 
           // --- Handle Equipment Image Upload ---
           const EquipmentImage = await getUserFromStorageAsync(Strings.EQUIPMENTIMAGE);
-          if (EquipmentImage !== undefined) {
+          // Equipment is already created at this point — a failed image upload must not
+          // surface as a create failure (user would retry and create a duplicate).
+          if (EquipmentImage) {
+            try {
             const uuidNo = await generateUuidGlobal();
+            // Equipment types can contain path characters/spaces (e.g. "COMBI STEAMER/OVEN ELECTRIC");
+            // RNFS treats "/" as a sub-directory and the compressor/upload choke on spaces.
+            const safeEquipType = String(item?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
+            const imageFileName =
+              MathTruncHandler(item.equipment_id) + safeEquipType + uuidNo + '.jpg';
 
             const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-              'original_' +
-              MathTruncHandler(item.equipment_id) +
-              item.equipment_type +
-              uuidNo +
-              '.jpg',
+              'original_' + imageFileName,
               EquipmentImage,
             );
 
             const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-              MathTruncHandler(item.equipment_id) +
-              item.equipment_type +
-              uuidNo +
-              '.jpg',
+              imageFileName,
               EquipmentImage,
             );
 
             const EqImageInpObj = {
               file_type: 'image/jpg',
-              filename:
-                MathTruncHandler(item.equipment_id) +
-                item.equipment_type +
-                uuidNo +
-                '.jpg',
+              filename: imageFileName,
               content: EquipmentImage,
               work_order_id: sono,
               reference_id: MathTruncHandler(item?.equipment_id),
@@ -335,16 +332,8 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
               uuid_uuid: uuidNo,
               id: uuidNo,
               thumbnail: `data:'image/jpg';base64,${EquipmentImage}`,
-              'thumbnail-name':
-                MathTruncHandler(item.equipment_id) +
-                item.equipment_type +
-                uuidNo +
-                '.jpg',
-              attachment_name:
-                MathTruncHandler(item.equipment_id) +
-                item.equipment_type +
-                uuidNo +
-                '.jpg',
+              'thumbnail-name': imageFileName,
+              attachment_name: imageFileName,
               file_path: localfileattachmentscompressed,
               original_file_path: localfileattachmentsoriginal,
               isConnected: internetConnection,
@@ -359,10 +348,14 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
                 is_dataplate: "1",
               },
             );
+            } catch (imageError) {
+              console.error('Equipment image upload failed:', imageError);
+              Alert.alert('Warning', 'Equipment was created, but the image could not be uploaded.');
+            }
           }
 
           if([ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(route?.params?.pageName)){
-            route?.params?.handleEquipSelectionInAddWorkflow(item);
+            route?.params?.handleEquipSelectionInAddWorkflow?.(item);
           }
           enableBackButton(navigation); // Uncomment if you re-enable after save
           handleScrollToTop();
