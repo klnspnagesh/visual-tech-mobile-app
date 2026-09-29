@@ -6,6 +6,9 @@ import { EventRegister } from 'react-native-event-listeners';
 
 const CustEquipments = ({route, navigation}) => {
   const [eqptData, seteqptData] = useState([]);
+  // Lets Equipment keep its skeleton up until the first local query resolves,
+  // instead of flashing the empty state while eqptData is still [].
+  const [eqptLoaded, setEqptLoaded] = useState(false);
 
   const getCustomerEquipmentList = useCallback(async () => {
     db.transaction(tx => {
@@ -13,16 +16,16 @@ const CustEquipments = ({route, navigation}) => {
         'SELECT * FROM equipment WHERE customer_id=?',
         [route.params.custItem],
         (_, results) => {
-          if (results.rows.length > 0) {
-            let eqptAllData = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              eqptAllData.push(results.rows.item(i));
-            }
-            seteqptData(eqptAllData);
-          } else {
+          let eqptAllData = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            eqptAllData.push(results.rows.item(i));
           }
+          seteqptData(eqptAllData);
+          setEqptLoaded(true);
         },
-        (_, error) => {},
+        (_, error) => {
+          setEqptLoaded(true);
+        },
       );
     });
   }, [route?.params?.custItem]);
@@ -38,11 +41,11 @@ const CustEquipments = ({route, navigation}) => {
         getCustomerEquipmentList();
       },
     );
- 
+
     return () => {
       EventRegister.removeEventListener(listener);
     };
-  }, []);
+  }, [getCustomerEquipmentList]);
 
   return (
       <Equipment
@@ -50,6 +53,7 @@ const CustEquipments = ({route, navigation}) => {
         navigation={navigation}
         dynamicHeader={true}
         eqptData={eqptData}
+        eqptLoaded={eqptLoaded}
         pageName={'Customer'}
       />
   );

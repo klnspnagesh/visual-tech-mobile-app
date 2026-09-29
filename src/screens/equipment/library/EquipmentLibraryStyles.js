@@ -27,7 +27,7 @@ const EquipmentLibraryStyles = StyleSheet.create({
   iconTxt: {flexDirection: FlexProps.DIRECTIONROW},
   mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW, padding: 5},
   bottomLine: {height: 10},
-  bottomLineTop: {marginBottom: 80},
+  bottomLineTop: {marginBottom: 10},
   onLine: {
     alignSelf: alignProps.ITEMSCENTER,
     marginRight: 10,

@@ -57,7 +57,8 @@ const Header = ({
   textSize,
   navigation,
   isSearch,
-  getAssaignmentViaOpen
+  getAssaignmentViaOpen,
+  onTitlePress,
 }) => {
   const isFocused = useIsFocused();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
@@ -285,7 +286,7 @@ const closeSyncErrorModal = () => {
                 </Pressable>
                   ) : (isOfflineSyncing || getIsWriting) && (
                     <View style={{marginLeft: 2}}>
-                      <ActivityIndicator size={SMALL} />
+                      <ActivityIndicator size={SMALL} color={Colors.blue7} />
                     </View>
                   )
               }
@@ -298,7 +299,7 @@ const closeSyncErrorModal = () => {
            testID={molecules_common_test_ids.header_title_toggle}
            accessible={true}
            accessibilityLabel={molecules_common_test_ids.header_title_toggle}
-           onPress={() => expandAllWorkOrdersHandle()}     style={styles.touchWrapper}>
+           onPress={() => (onTitlePress ? onTitlePress() : expandAllWorkOrdersHandle())}     style={styles.touchWrapper}>
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize)}
               text={headerText}

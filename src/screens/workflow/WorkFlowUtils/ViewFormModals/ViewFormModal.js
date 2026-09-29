@@ -20,6 +20,7 @@ import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { getPdfmapping_fields, handlePdfAttachmentUpload } from '../viewFormUtils';
+import { tryOpenMappedFormPdf } from '../checkoutForm/generateCheckoutFormPdf';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
@@ -113,64 +114,70 @@ const getCachedSplitFields = async () => {
       } = item;
  
       try {
-        const {
-          localFields,
-          calculationFields,
-          remoteFields,
-        } = await getCachedSplitFields();
-        const formattedCalcFields = [...new Map(
-          calculationFields.map((f) => [`[${f.field_name}]`.toLowerCase(), `[${f.field_name}]`])
-        ).values()].join(', ');
- 
-        let caliculation_data = {};
-        if (isConnected) {
-          caliculation_data = await getWoCaliculations(Number(interfacenumber), formattedCalcFields);
-        }
-
-        const existingPdfAtt = item.attachment_list?.find((att) =>
-            att?.file_type?.includes('application/pdf')
-          );
-        const hasExistingPdf = !!existingPdfAtt;
-        const existingPdfName = existingPdfAtt?.attachment_name || existingPdfAtt?.file_name || existingPdfAtt?.filename;
-
-        const response = await getPdfmapping_fields(
+        // ismapping 1/2/3 → mapped form built from local data (same helper as
+        // ViewFormButtonComponent); null → fill the master form's PDF template.
+        let response = await tryOpenMappedFormPdf({
           sono,
-          stepId,
-          woworkflowId,
-          workFlowId,
-          wostepid,
-          item,
-          caliculation_data,
-          localFields,
-          calculationFields,
-          remoteFields,
+          mappingStep: item,
+          formStep: item,
           navigation,
-          assignmentId
-        );
- 
-        if (response?.success && response?.data?.[0]) {
-          const pdfData = response.data[0];
-          const fileName = pdfData.name;
-          const filedPath = pdfData.path;
+          assignmentId,
+        });
 
-          handlePdfAttachmentUpload({
-            matchedWorkflowStep: item,
-            fileName,
-            filedPath,
-            formSteps: [],
+        if (!response) {
+          const {
+            localFields,
+            calculationFields,
+            remoteFields,
+          } = await getCachedSplitFields();
+          const formattedCalcFields = [...new Map(
+            calculationFields.map((f) => [`[${f.field_name}]`.toLowerCase(), `[${f.field_name}]`])
+          ).values()].join(', ');
+
+          let caliculation_data = {};
+          if (isConnected) {
+            caliculation_data = await getWoCaliculations(Number(interfacenumber), formattedCalcFields);
+          }
+
+          response = await getPdfmapping_fields(
             sono,
-            setWorkorderAttachments,
-            completeStepLevel
-          });
-
+            stepId,
+            woworkflowId,
+            workFlowId,
+            wostepid,
+            item,
+            caliculation_data,
+            localFields,
+            calculationFields,
+            remoteFields,
+            navigation,
+            assignmentId
+          );
         }
+
+        if (!response?.success || !response?.data?.[0]) {
+          throw new Error('PDF generation failed');
+        }
+
+        const pdfData = response.data[0];
+        handlePdfAttachmentUpload({
+          matchedWorkflowStep: item,
+          fileName: pdfData.name,
+          filedPath: pdfData.path,
+          formSteps: [],
+          sono,
+          setWorkorderAttachments,
+          completeStepLevel
+        });
       } catch (err) {
         console.error('Form submission failed:', err);
+        setShowMessage('Unable to generate the form. Please try again.');
+        setMessageModalVisible(true);
       } finally {
         setLoading(false);
       }
     },
-    [interfacenumber, sono, navigation, completeStepLevel]
+    [interfacenumber, sono, navigation, completeStepLevel, assignmentId, loading, setWorkorderAttachments]
   );
  
   // -----------------------------------------------------------------
@@ -194,14 +201,26 @@ const getCachedSplitFields = async () => {
   });
 };
 
+  // openMenu is recreated every render (it reads formItem / onFormSubmit) — go
+  // through a ref so the memoized handler never runs a stale copy.
+  const openMenuRef = useRef(openMenu);
+  openMenuRef.current = openMenu;
+
   const handleViewForm = useCallback(async () => {
-    await gateStepAction({
-      specificStep: formItem[0]?.step,
-      sono,
-      assignmentId,
-      onProceed: () => openMenu(),
-    });
-  }, []);
+    try {
+      await gateStepAction({
+        specificStep: formItem[0]?.step,
+        sono,
+        assignmentId,
+        onProceed: () => openMenuRef.current(),
+      });
+    } catch (error) {
+      // gateStepAction's workflow-status checks can throw before the form opens
+      console.error('Error opening form:', error);
+      setShowMessage('Unable to open the form. Please try again.');
+      setMessageModalVisible(true);
+    }
+  }, [formItem, sono, assignmentId]);
 
  
   const closeMenu = () => setVisible(false);

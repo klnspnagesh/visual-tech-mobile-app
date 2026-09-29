@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 20,
+    padding:4,
   },
   text: {
     fontFamily: theme.fontFamily.regular,

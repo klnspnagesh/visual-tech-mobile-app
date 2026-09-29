@@ -193,6 +193,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
                 assignmentId={assignmentId}
               />
             ))}
+            <View style={{marginBottom:8}}></View>
           </View>
         ) : (
           <View style={WorkFlowStyles.reconizeFromCamView}>

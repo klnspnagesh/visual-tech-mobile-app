@@ -22,6 +22,7 @@ import EmptyListView from '../../../../components/molecules/EmptyListView';
 import ContactCard from '../../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import ContactDeleteModal from '../../modals/ContactDeleteModal';
+import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../../services/CustomerService';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
@@ -46,6 +47,8 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [contactDelete, setContactDelete] = useState(false);
   const [editContactModal, setEditContactModal] = useState(false);
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
 
@@ -144,6 +147,11 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
     setContactDeleteItem({});
   }
 
+  const closeShowMessageModalhandler = () => {
+    setMessageModalVisible(false);
+    setShowMessage('');
+  }
+
   const handleDeleteCustomerContact = async () => {
     if (!canDeleteWoContacts) return;
     try {
@@ -155,7 +163,9 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
       if (!deleteResponse?.success) {
         setContactDeleteModal(false);
         setContactDelete(false);
-        // return;
+        setShowMessage(deleteResponse?.reason || 'Failed to delete contact.');
+        setMessageModalVisible(true);
+        return;
       }
       await customerContactDeleteInLocalDb(
         contactDeleteItem?.item?.customer_id,
@@ -289,11 +299,7 @@ const searchFilterFunction = (text) => {
                 />
               </>
             ) : (
-              <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ fontSize: theme.fontSize.base, fontWeight: 'bold', color: 'black' }}>
-                  No Primary Contact
-                </Text>
-              </View>
+              <EmptyListView message={Strings.NO_PRIMARY_CONTACT} />
             )}
 
             <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
@@ -353,6 +359,13 @@ const searchFilterFunction = (text) => {
           deleteProgress={contactDelete}
           deleteButtonText={Strings.DELETE}
           deleteProgressButtonText={Strings.DELETING}
+        />)}
+        {messageModalVisible && (<ShowMessageModal
+          handleMessageModal={closeShowMessageModalhandler}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
         />)}
       </>
     );

@@ -1,7 +1,13 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { PixelRatio, StyleSheet } from 'react-native';
+import DeviceInfo from 'react-native-device-info';
 import { isIconFontFamily, RN_DEFAULT_FONT_SIZE } from './scaleConfig';
-import { selectFontScale, selectIconScale, useAppScaleStore } from './scaleStore';
+import {
+  selectFontScale,
+  selectIconScale,
+  selectPlatformTextScale,
+  useAppScaleStore,
+} from './scaleStore';
 
 /**
  * =========================================================
@@ -44,6 +50,15 @@ try {
 }
 
 const round = value => PixelRatio.roundToNearestPixel(value);
+
+// Phones ignore the OS font-size setting (iOS Dynamic Type / Android Font
+// size) so it cannot compound with the in-app scale and break layouts. iPads
+// and Android tablets have the room for it, so they keep honouring it.
+// DeviceInfo.isTablet() is fixed per device, unlike a window-size check, so
+// split-screen and rotation do not flip it.
+const FORCED_TEXT_PROPS = DeviceInfo.isTablet()
+  ? {}
+  : { allowFontScaling: false };
 
 // React Native hangs statics off these components that other libraries reach
 // for - react-native-keyboard-aware-scroll-view calls TextInput.State
@@ -114,7 +129,11 @@ export const scaleTextStyle = (style, fontScale, iconScale, insideText) => {
 
 export const makeScaledText = BaseText => {
   const ScaledText = ({ style, ...rest }) => {
-    const fontScale = useAppScaleStore(selectFontScale);
+    // Android trim is applied here, not folded into fontScale, so the settings
+    // UI keeps showing the same px value on both platforms.
+    const fontScale =
+      useAppScaleStore(selectFontScale) *
+      useAppScaleStore(selectPlatformTextScale);
     const iconScale = useAppScaleStore(selectIconScale);
     const insideText = useContext(TextAncestorContext);
 
@@ -123,7 +142,8 @@ export const makeScaledText = BaseText => {
       [style, fontScale, iconScale, insideText],
     );
 
-    return <BaseText style={scaledStyle} {...rest} />;
+    // Spread last so no call site can turn OS font scaling back on for phones.
+    return <BaseText {...rest} style={scaledStyle} {...FORCED_TEXT_PROPS} />;
   };
 
   // Keep the name React Native gave it so element inspectors, snapshot tests
@@ -134,7 +154,9 @@ export const makeScaledText = BaseText => {
 
 export const makeScaledTextInput = BaseTextInput => {
   const ScaledTextInput = ({ style, ...rest }) => {
-    const fontScale = useAppScaleStore(selectFontScale);
+    const fontScale =
+      useAppScaleStore(selectFontScale) *
+      useAppScaleStore(selectPlatformTextScale);
     const iconScale = useAppScaleStore(selectIconScale);
 
     const scaledStyle = useMemo(
@@ -142,7 +164,9 @@ export const makeScaledTextInput = BaseTextInput => {
       [style, fontScale, iconScale],
     );
 
-    return <BaseTextInput style={scaledStyle} {...rest} />;
+    return (
+      <BaseTextInput {...rest} style={scaledStyle} {...FORCED_TEXT_PROPS} />
+    );
   };
 
   ScaledTextInput.displayName = BaseTextInput.displayName || 'TextInput';
