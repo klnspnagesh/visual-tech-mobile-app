@@ -25,7 +25,7 @@ const { width } = Dimensions.get('window');
 
 const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave, warehouseChecked, onWarehouseToggle, filteredData }) => {
   const route = useRoute()
-  const iconSizeValue = 22;
+  const iconSizeValue = theme.iconSize.px22;
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
@@ -286,7 +286,9 @@ const handleSerialPartdata = (partNumber, item) => {
                 style={styles.padding8}
                 onPress={handleSave}
               >
-                {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}
+                <View style={styles.saveIconBox}>
+                  {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}
+                </View>
               </Pressable>
             )}
           </View>
@@ -347,6 +349,12 @@ const styles = StyleSheet.create({
   padding8: {
     padding: 5,
     marginRight:5
+},
+saveIconBox: {
+    width: theme.iconSize.px22,
+    height: theme.iconSize.px22,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
 },
 badgeStyle:{
     position: "absolute",

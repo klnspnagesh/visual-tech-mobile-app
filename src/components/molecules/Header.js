@@ -286,7 +286,7 @@ const closeSyncErrorModal = () => {
                 </Pressable>
                   ) : (isOfflineSyncing || getIsWriting) && (
                     <View style={{marginLeft: 2}}>
-                      <ActivityIndicator size={SMALL} />
+                      <ActivityIndicator size={SMALL} color={Colors.blue7} />
                     </View>
                   )
               }

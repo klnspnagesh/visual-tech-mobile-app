@@ -45,7 +45,7 @@ const WoCardStatsIconsRow = ({
       key: 'equipment',
       testID: work_order_test_ids.work_order_card_equipment,
       Icon: EqptOutlineIcon,
-      label: Strings.EQUIPMENTS,
+      label: Strings.DETAILEQUIPMENTS,
       count: equipmentCount,
       onPress: onEquipmentPress,
     },

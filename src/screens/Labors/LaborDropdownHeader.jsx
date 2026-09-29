@@ -2,6 +2,7 @@ import React, { memo } from "react";
 import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import moment from "moment";
 import Icon from "react-native-vector-icons/Ionicons";
+import Colors from "../../utils/Colors";
 
 import { labor_test_ids } from "../../utils/AutomationTestId";
 import { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
@@ -72,7 +73,7 @@ const LaborDropdownHeader = memo(
         >
           <Text style={styles.filterText} numberOfLines={1}>{clockText}</Text>
           {isClockingIn ? (
-            <ActivityIndicator size="small" color="#000" style={{ marginLeft: 4 }} />
+            <ActivityIndicator size="small" color={Colors.blue7} style={{ marginLeft: 4 }} />
           ) : (
             <Icon name="time-outline" size={iconSizeValue} color="#000" style={{ marginLeft: 4 }} />
           )}

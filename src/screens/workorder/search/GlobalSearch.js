@@ -944,7 +944,7 @@ const GlobalSearch = ({navigation}) => {
   );
 
   const ListEmpty = useCallback(
-    () => <EmptyListView message={Strings.TAGSEARCHEMPTYMSG} />,
+    () => <EmptyListView message={Strings.NO_RESULTS_FOUND} />,
     [],
   );
 

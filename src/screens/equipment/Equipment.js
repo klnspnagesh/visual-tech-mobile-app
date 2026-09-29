@@ -430,7 +430,7 @@ const closeSyncErrorModal = () => {
                 }}>
                 <View>
                   <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                    Equipment
+                    Equipments
                   </Text>
                 </View>
               </View>
@@ -556,7 +556,7 @@ const closeSyncErrorModal = () => {
                 canDeleteTag={canDeleteEquipmentTag}
               />
             ) : dynamicHeader ? (
-              <View>
+              <View style={{flex: 1}}>
                 {workOrderList?.length > 0 ? (
                   <ScrollView
                     keyboardShouldPersistTaps="always"
@@ -601,11 +601,11 @@ const closeSyncErrorModal = () => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <EmptyListView message={Strings.NOEQUIPMENTS} />
+                  <EmptyListView message={Strings.NOEQUIPMENTS} style={{flex: 1}} />
                 )}
               </View>
             ) : (
-              <View>
+              <View style={{flex: 1}}>
                 {WoData &&
                 WoData.WorkOrderDetails &&
                 workOrderList?.length > 0 ? (
@@ -649,7 +649,7 @@ const closeSyncErrorModal = () => {
                     <View style={EquipmentStyles.bottomStyle} />
                   </ScrollView>
                 ) : (
-                  <EmptyListView message={Strings.NOEQUIPMENTS} />
+                  <EmptyListView message={Strings.NOEQUIPMENTS} style={{flex: 1}} />
                 )}
               </View>
             )}

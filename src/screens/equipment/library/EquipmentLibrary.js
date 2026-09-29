@@ -584,7 +584,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           )}
           {manualsLoading && (
             <View style={styles.aiManualsLoadingContainer}>
-              <ActivityIndicator size="small" color={Colors.blue} />
+              <ActivityIndicator size="small" color={Colors.blue7} />
               <Text style={styles.aiManualsLoadingText(fontSize)}>
                 Loading manuals...
               </Text>

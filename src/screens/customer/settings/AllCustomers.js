@@ -565,7 +565,7 @@ const loadMoreCustomers = async () => {
 onEndReachedThreshold={0.7}
 ListFooterComponent={
   loadingMore ? (
-    <ActivityIndicator style={{ marginVertical: 10 }} />
+    <ActivityIndicator style={{ marginVertical: 10 }} color={Colors.blue7} />
   ) : (
     <View style={{ marginBottom: 20 }} />
   )
