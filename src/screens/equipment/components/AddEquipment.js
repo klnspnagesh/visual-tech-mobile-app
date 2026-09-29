@@ -769,11 +769,9 @@ const RenderCurrentEquipment = () => {
 
       <View
         style={{
-          marginBottom: 10,
           width: '100%',
           alignSelf: 'center',
-          minHeight: currentCount === 0 ? 50 : undefined,
-          justifyContent: 'center',
+          flexShrink: 1, // stay within currentEqptStyle maxHeight and scroll instead of overlapping
         }}
       >
         <FlatList
@@ -1026,6 +1024,7 @@ color:Colors.black
       ? (currentCount > 0 ? height * 0.30 : 90)
       : undefined,
     minHeight: currentCount > 0 ? 60 : 50,
+    overflow: 'hidden',
     width: orientation === Strings.LANDSCAPE ? '49%' : '100%',
     marginBottom:orientation === Strings.LANDSCAPE ? scale(12) : 0 ,
   }),
@@ -1038,6 +1037,6 @@ color:Colors.black
     flex: 1,
     flexDirection: orientation === Strings.LANDSCAPE ? 'row' : 'column',
     paddingHorizontal: scale(8),
-    gap: orientation === Strings.LANDSCAPE ? 0 : scale(16),
+    gap: orientation === Strings.LANDSCAPE ? 0 : scale(10),
   })
 });

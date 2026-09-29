@@ -265,7 +265,7 @@ const GlobalSearch = ({navigation}) => {
         }
       } catch (error) {}
       setLoading(false);
-      Keyboard.dismiss();
+      // Keyboard.dismiss();
     },
     [checkLocalPresence, loggedInSponsor, selectedSearchTypes],
   );

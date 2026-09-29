@@ -153,7 +153,7 @@ const EquipmentWorkFlows = ({
       const specificEquipment = eqptResponse?.data
       setSpecificEquipment(specificEquipment)
       const res = await getWorkordersByEquipment(
-       {value: specificEquipment?.interface_number,pageNo: 1,}
+       {value: specificEquipment?.interface_number || MathTruncHandler(equipId), pageNo: 1,}
       );
       if (res?.total_count > 0) {
         setworkflows(res.data);
@@ -224,7 +224,7 @@ const EquipmentWorkFlows = ({
   const searchOnlineWorkflows = useCallback(async text => {
     try {
       const res = await getWorkordersByEquipment({
-        value: specificEquipmentI?.interface_number,
+        value: specificEquipmentI?.interface_number || MathTruncHandler(route?.params?.equipmentId),
         searchTerm: text,
       });
       setworkflows(res?.data?.length > 0 ? res.data : []);
@@ -233,7 +233,7 @@ const EquipmentWorkFlows = ({
     } catch (error) {
       console.error('searchOnlineWorkflows error', error);
     }
-  }, [specificEquipmentI]);
+  }, [specificEquipmentI, route?.params?.equipmentId]);
 
   const searchFilterFunction = text => {
     setSearch(text);
@@ -431,7 +431,7 @@ const EquipmentWorkFlows = ({
       if(isConnected) {
           isFromRefresh && setRefreshing(true);
           try {
-            const res = await getWorkordersByEquipment({value:specificEquipmentI?.interface_number, pageNo: isFromRefresh ? 1 : custListPageNo})
+            const res = await getWorkordersByEquipment({value:specificEquipmentI?.interface_number || MathTruncHandler(route?.params?.equipmentId), pageNo: isFromRefresh ? 1 : custListPageNo})
              if (res?.data?.length > 0) {
                 setCustListPageNo(prev => prev + 1);
                 const dataList = isFromRefresh ? res.data : [...workflows, ...res.data]
