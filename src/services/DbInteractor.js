@@ -1,13 +1,13 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
-import {updateAssignments, updateAssignmentWorkorderIdOfflineDbInteractor} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import {getAssignmentById, updateAssignments, updateAssignmentWorkorderIdOfflineDbInteractor} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
   updateWorkOrderDb,
   getAssignIdsViaOnWoId,
 } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
-import {customerContactDetail, insertSingleAssignmentWithDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {customerContactDetail, fetchDetails, insertSingleAssignmentWithDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {useWorkOrderListStore} from '../screens/workorder/Store/WorkOrderListStore';
 import {
   updateEquipmentAfterSync,
@@ -37,6 +37,53 @@ import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncH
 import { DbContactUpdate, updateCustomerContactId, updateWorkOrderContactId } from '../sqlDatabase/LocalDbComponents/DbContactSave';
 import { insertWorkflowData } from './WorkFlowService';
 import { insertNestedWOSteps } from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+
+const reconcileOfflineFollowUpAssignment = async (placeholderId, realAssignment) => {
+  const placeholder = await getAssignmentById(placeholderId);
+  if (!placeholder) return;
+
+  const realId = MathTruncStringHandler(realAssignment.assignment_id);
+  const store = useWorkOrderListStore.getState();
+  const customerId = store.assignments[placeholderId]?.customerId;
+
+  await new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE assignment SET assignment_id = ?, reference_id = ?, transaction_id = ? WHERE assignment_id = ?',
+          [realId, realAssignment.reference_id, realAssignment.transaction_id, placeholderId],
+        );
+        tx.executeSql(
+          'UPDATE activity_line SET assignment_id = ? WHERE assignment_id = ?',
+          [realId, placeholderId],
+        );
+
+        tx.executeSql(
+          'UPDATE Transactions SET transaction_data = REPLACE(transaction_data, ?, ?) WHERE server_sync = 0 AND table_name = ?',
+          [`"assignmentid":"${placeholderId}"`, `"assignmentid":"${realId}"`, tableName.labor_status_change],
+        );
+      },
+      error => reject(error),
+      () => resolve(),
+    );
+  });
+
+  // Same forward-then-remove re-key the offline work-order sync uses, so an open
+  // TopTabsNavigation on the placeholder follows over to the real assignment.
+  const workorder = await fetchDetails(
+    placeholder.work_order_id,
+    customerId,
+    placeholder.interface_number,
+    placeholder.status || '',
+    realId,
+    placeholder.reference_type,
+  );
+  if (workorder) {
+    store.addAssignmentWithDetails(workorder);
+  }
+  store.setAssignmentIdForward(placeholderId, realId);
+  store.removeAssignmentById(placeholderId);
+};
 
 const handleStepCompleteSync = async (transID, data, transactionData) => {
   const transactiondata = JSON.parse(transactionData);
@@ -245,7 +292,50 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.wrk_ord_nbr,
       );
       break;
-    
+
+    case transactionType.TYPE_ADD_LABOR_STATUS_CHANGE: {
+      const real = data?.activity_line;
+      if (real?.workflow_activity_id != null) {
+        const realId = String(real.workflow_activity_id);
+        await new Promise((resolve, reject) => {
+          db.transaction(
+            tx => {
+              tx.executeSql(
+                `UPDATE activity_line SET workflow_activity_id = ? WHERE workflow_activity_id = ?`,
+                [realId, clientId],
+              );
+              tx.executeSql(
+                `UPDATE activity_line SET status = ?, start_time = ?, work_order_id = ?,
+                 sponsor_id = ?, technician_code = ?, is_manual = ?, work_order_workflow_id = ?
+                 WHERE workflow_activity_id = ?`,
+                [real.status, real.start_time, real.work_order_id, real.sponsor_id,
+                 real.technician_code, real.is_manual, real.work_order_workflow_id ?? 0, realId],
+              );
+              tx.executeSql(
+                `UPDATE activity_line SET
+                   activity_id = ?, work_order_timesheet_id = ?,
+                   end_time = CASE WHEN end_time IS NULL THEN ? ELSE end_time END,
+                   total_time = CASE WHEN end_time IS NULL THEN ? ELSE total_time END,
+                   is_started_workflow = CASE WHEN end_time IS NULL THEN ? ELSE is_started_workflow END
+                 WHERE workflow_activity_id = ?`,
+                [real.activity_id, real.work_order_timesheet_id, real.end_time, real.total_time,
+                 real.is_started_workflow, realId],
+              );
+            },
+            (error) => reject(error),
+            () => resolve(),
+          );
+        });
+      }
+      let queuedLaborStatus = null;
+      try { queuedLaborStatus = JSON.parse(transactionData)?.laborstatus; } catch { }
+      if (queuedLaborStatus === 'Suspend' && data?.assignment?.assignment_id != null) {
+        await reconcileOfflineFollowUpAssignment(clientId, data.assignment);
+      }
+      await UpdateTransactionFun(transID, JSON.stringify(data), real?.workflow_activity_id);
+      break;
+    }
+
     case transactionType.TYPE_EDIT_EQUIPMENT:
       await updateEquipmentAfterSyncEdit(data?.data);
       await UpdateTransactionFun(

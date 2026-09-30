@@ -43,12 +43,18 @@ export const uploadTransactions = async (
     }
     setIsOfflineSyncing(true);
     const failedTransactionIds = [];
+    let laborLaneBlocked = false;
     while (true) {
       let transaction = await getTransactions(failedTransactionIds);
       transaction = transaction[0] ? transaction[0] : null;
       // console.log(transaction,`process 1` )
       if (!transaction) {
         break;
+      }
+
+      if (laborLaneBlocked && transaction.table_name === tableName?.labor_status_change) {
+        failedTransactionIds.push(transaction.transaction_id);
+        continue;
       }
 
       try {
@@ -145,6 +151,9 @@ export const uploadTransactions = async (
         // don't retry it in this run so one bad transaction can't block
         // (or infinite-loop) the rest of the queue.
         failedTransactionIds.push(transaction.transaction_id);
+        if (transaction.table_name === tableName?.labor_status_change) {
+          laborLaneBlocked = true;
+        }
       }
     }
 
@@ -311,6 +320,12 @@ const buildPayload = async (transaction, token) => {
     bodyData = null;
 
     transType = transactionType?.UPDATE_WO_STATUS;
+
+  } else if (transaction.table_name === tableName?.labor_status_change) {
+
+    bodyData = { ...jsonData };
+
+    transType = transactionType?.TYPE_ADD_LABOR_STATUS_CHANGE;
 
   } else if (transaction.table_name === tableName?.contact) {
     

@@ -1,8 +1,8 @@
 import useLabourStore from "../../../../components/TopDetailLabour/LabourStore";
-import { fetchAssignmentStatusFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../services/StatusChangeService";
+import { fetchAssignmentStatusFromdb } from "../../../../services/StatusChangeService";
+import { performWorkflowLinkChange } from "../../../../services/LaborStatusChangeCore";
 import { getIsManualWorkflow } from "../../../../utils/rolePermissions";
 import { generateUUID } from "../../../../services/uuidOperations";
-import { upsertTimeSheet } from "../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import { getRoundedHHMM, notesTagsTypes } from "../../../../utils/constants";
 import useWorkflowDataStore from "../../WorkflowStore/stores/WorkflowDataStore";
 
@@ -79,17 +79,10 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
       assignmentid: assignmentId || '',
     };
 
-    const linkChangeFun = await statusChangeApi(linkApiBody);
+    const linkChangeFun = await performWorkflowLinkChange(linkApiBody, { assignmentId, sono });
     if (linkChangeFun?.activity_line) {
       setLabourStatus({currentLabourStatus: 'Started' || ''});
-      await upsertTimeSheet(linkChangeFun);
     }
-    await updateStatusForWorkOrderAndAssignment(
-      sono,
-      linkChangeFun?.workorderstatus,
-      linkChangeFun?.assignment_status,
-      assignmentId,
-    );
     await getAssignmentStatus(sono, assignmentId);
   } catch (error) {
     console.error('Error in handleTimerClickEvent:', error);

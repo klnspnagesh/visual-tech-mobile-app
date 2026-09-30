@@ -1,5 +1,14 @@
+import moment from 'moment';
 import db from '../SqliteMainDb';
 import { getTimeSheetService } from '../../services/StatusChangeService';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
+
+// Matches the "HH:MM:SS" shape the server already fills in for total_time online.
+const formatDurationHHMMSS = (startTime, endTime) => {
+  const totalSeconds = Math.max(0, moment(endTime).diff(moment(startTime), 'seconds'));
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(Math.floor(totalSeconds / 3600))}:${pad(Math.floor((totalSeconds % 3600) / 60))}:${pad(totalSeconds % 60)}`;
+};
 
 export const localdbTimeSheet = async (woId) => {
   // Alert.alert('entered')
@@ -102,60 +111,74 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
           resolve(0);
           return;
         }
-        // activity_line: includes is_started_workflow
+
         tx.executeSql(
-          `
-          INSERT INTO activity_line (
-            workflow_activity_id,
-            work_order_workflow_id,
-            work_order_id,
-            sponsor_id,
-            start_time,
-            end_time,
-            status,
-            total_time,
-            assignment_id,
-            work_order_timesheet_id,
-            is_started_workflow,
-            activity_id,
-            technician_code,
-            is_manual
-          )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(workflow_activity_id)
-          DO UPDATE SET
-            work_order_workflow_id    = excluded.work_order_workflow_id,
-            work_order_id             = excluded.work_order_id,
-            sponsor_id                = excluded.sponsor_id,
-            start_time                = excluded.start_time,
-            end_time                  = excluded.end_time,
-            status                    = excluded.status,
-            total_time                = excluded.total_time,
-            assignment_id             = excluded.assignment_id,
-            work_order_timesheet_id   = excluded.work_order_timesheet_id,
-            is_started_workflow       = excluded.is_started_workflow,
-            activity_id               = excluded.activity_id,
-            technician_code           = excluded.technician_code,
-            is_manual                 = excluded.is_manual
-          `,
-          [
-            item.workflow_activity_id,
-            item.work_order_workflow_id ?? 0,
-            item.work_order_id,
-            item.sponsor_id,
-            item.start_time,
-            item.end_time,
-            item.status,
-            item.total_time ?? null,
-            Number(item.assignment_id),
-            item.work_order_timesheet_id,
-            item.is_started_workflow ? 1 : 0,
-            item.activity_id,
-            item.technician_code,
-            item.is_manual,
-          ],
-          (_, result) => {
-            resolve(result.rowsAffected);
+          `SELECT MAX(local_seq) as maxSeq FROM activity_line`,
+          [],
+          (_, seqResult) => {
+            const maxSeq = seqResult.rows.length > 0 ? (seqResult.rows.item(0).maxSeq || 0) : 0;
+            const localSeq = Math.max(Date.now(), maxSeq + 1);
+            tx.executeSql(
+              `
+              INSERT INTO activity_line (
+                workflow_activity_id,
+                work_order_workflow_id,
+                work_order_id,
+                sponsor_id,
+                start_time,
+                end_time,
+                status,
+                total_time,
+                assignment_id,
+                work_order_timesheet_id,
+                is_started_workflow,
+                activity_id,
+                technician_code,
+                is_manual,
+                local_seq
+              )
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              ON CONFLICT(workflow_activity_id)
+              DO UPDATE SET
+                work_order_workflow_id    = excluded.work_order_workflow_id,
+                work_order_id             = excluded.work_order_id,
+                sponsor_id                = excluded.sponsor_id,
+                start_time                = excluded.start_time,
+                end_time                  = excluded.end_time,
+                status                    = excluded.status,
+                total_time                = excluded.total_time,
+                assignment_id             = excluded.assignment_id,
+                work_order_timesheet_id   = excluded.work_order_timesheet_id,
+                is_started_workflow       = excluded.is_started_workflow,
+                activity_id               = excluded.activity_id,
+                technician_code           = excluded.technician_code,
+                is_manual                 = excluded.is_manual
+              `,
+              [
+                item.workflow_activity_id,
+                item.work_order_workflow_id ?? 0,
+                item.work_order_id,
+                item.sponsor_id,
+                item.start_time,
+                item.end_time,
+                item.status,
+                item.total_time ?? null,
+                MathTruncStringHandler(item.assignment_id),
+                item.work_order_timesheet_id,
+                item.is_started_workflow ? 1 : 0,
+                item.activity_id,
+                item.technician_code,
+                item.is_manual,
+                localSeq,
+              ],
+              (_, result) => {
+                resolve(result.rowsAffected);
+              },
+              (error) => {
+                reject(error);
+                return false;
+              }
+            );
           },
           (error) => {
             reject(error);
@@ -171,6 +194,56 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
 
 
 
+
+export const getOpenActivityLineForAssignment = (assignmentId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM activity_line WHERE assignment_id = ? AND end_time IS NULL ORDER BY local_seq DESC LIMIT 1`,
+        [MathTruncStringHandler(assignmentId)],
+        (_, results) => resolve(results.rows.length > 0 ? results.rows.item(0) : null),
+        (error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
+
+export const closeOpenActivityLineForAssignment = (assignmentId, closeTime) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT start_time FROM activity_line WHERE assignment_id = ? AND end_time IS NULL`,
+        [MathTruncStringHandler(assignmentId)],
+        (_, results) => {
+          if (results.rows.length === 0) {
+            resolve(0);
+            return;
+          }
+          const totalTime = formatDurationHHMMSS(results.rows.item(0).start_time, closeTime);
+          tx.executeSql(
+            `UPDATE activity_line SET end_time = ?, total_time = ?, is_started_workflow = 0
+             WHERE assignment_id = ? AND end_time IS NULL`,
+            [closeTime, totalTime, MathTruncStringHandler(assignmentId)],
+            (_, result) => resolve(result.rowsAffected),
+            (error) => {
+              reject(error);
+              return false;
+            }
+          );
+        },
+        (error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
 export const stopAllRunningWorkflowTimers = (assignmentId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -178,7 +251,7 @@ export const stopAllRunningWorkflowTimers = (assignmentId) => {
         `UPDATE activity_line
          SET is_started_workflow = 0
          WHERE assignment_id = ? AND is_started_workflow = 1`,
-        [Number(assignmentId)],
+        [MathTruncStringHandler(assignmentId)],
         (_, result) => resolve(result.rowsAffected),
         (error) => {
           reject(error);
@@ -300,7 +373,7 @@ export const upsertTimeSheet = async (responseData) => {
         if (isStartedWorkflow === 1) {
           tx.executeSql(
             deactivateOthersQuery,
-            [Number(data.assignment_id), data.work_order_workflow_id ?? 0],
+            [MathTruncStringHandler(data.assignment_id), data.work_order_workflow_id ?? 0],
             () => {},
             (error) => {
               console.error('Failed to deactivate other activity_line rows:', error);
@@ -310,58 +383,72 @@ export const upsertTimeSheet = async (responseData) => {
         }
 
         tx.executeSql(
-          `
-          INSERT INTO activity_line (
-            workflow_activity_id,
-            work_order_workflow_id,
-            work_order_id,
-            sponsor_id,
-            start_time,
-            end_time,
-            status,
-            total_time,
-            assignment_id,
-            work_order_timesheet_id,
-            is_started_workflow,
-            activity_id,
-            technician_code,
-            is_manual
-          )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(workflow_activity_id)
-          DO UPDATE SET
-            work_order_workflow_id    = excluded.work_order_workflow_id,
-            work_order_id             = excluded.work_order_id,
-            sponsor_id                = excluded.sponsor_id,
-            start_time                = excluded.start_time,
-            end_time                  = excluded.end_time,
-            status                    = excluded.status,
-            total_time                = excluded.total_time,
-            assignment_id             = excluded.assignment_id,
-            work_order_timesheet_id   = excluded.work_order_timesheet_id,
-            is_started_workflow       = excluded.is_started_workflow,
-            activity_id               = excluded.activity_id,
-            technician_code           = excluded.technician_code,
-            is_manual                 = excluded.is_manual
-          `,
-          [
-            data.workflow_activity_id,
-            data.work_order_workflow_id ?? 0,
-            data.work_order_id,
-            data.sponsor_id,
-            data.start_time,
-            data.end_time,
-            data.status,
-            data.total_time ?? null,
-            Number(data.assignment_id),
-            data.work_order_timesheet_id,
-            isStartedWorkflow ? 1 : 0,
-            data.activity_id,
-            data.technician_code,
-            data.is_manual,
-          ],
-          (_, result) => {
-            resolve(result.rowsAffected);
+          `SELECT MAX(local_seq) as maxSeq FROM activity_line`,
+          [],
+          (_, seqResult) => {
+            const maxSeq = seqResult.rows.length > 0 ? (seqResult.rows.item(0).maxSeq || 0) : 0;
+            const localSeq = Math.max(Date.now(), maxSeq + 1);
+            tx.executeSql(
+              `
+              INSERT INTO activity_line (
+                workflow_activity_id,
+                work_order_workflow_id,
+                work_order_id,
+                sponsor_id,
+                start_time,
+                end_time,
+                status,
+                total_time,
+                assignment_id,
+                work_order_timesheet_id,
+                is_started_workflow,
+                activity_id,
+                technician_code,
+                is_manual,
+                local_seq
+              )
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              ON CONFLICT(workflow_activity_id)
+              DO UPDATE SET
+                work_order_workflow_id    = excluded.work_order_workflow_id,
+                work_order_id             = excluded.work_order_id,
+                sponsor_id                = excluded.sponsor_id,
+                start_time                = excluded.start_time,
+                end_time                  = excluded.end_time,
+                status                    = excluded.status,
+                total_time                = excluded.total_time,
+                assignment_id             = excluded.assignment_id,
+                work_order_timesheet_id   = excluded.work_order_timesheet_id,
+                is_started_workflow       = excluded.is_started_workflow,
+                activity_id               = excluded.activity_id,
+                technician_code           = excluded.technician_code,
+                is_manual                 = excluded.is_manual
+              `,
+              [
+                data.workflow_activity_id,
+                data.work_order_workflow_id ?? 0,
+                data.work_order_id,
+                data.sponsor_id,
+                data.start_time,
+                data.end_time,
+                data.status,
+                data.total_time ?? null,
+                MathTruncStringHandler(data.assignment_id),
+                data.work_order_timesheet_id,
+                isStartedWorkflow ? 1 : 0,
+                data.activity_id,
+                data.technician_code,
+                data.is_manual,
+                localSeq,
+              ],
+              (_, result) => {
+                resolve(result.rowsAffected);
+              },
+              (error) => {
+                reject(error);
+                return false;
+              }
+            );
           },
           (error) => {
             reject(error);

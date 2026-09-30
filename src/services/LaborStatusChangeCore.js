@@ -1,0 +1,187 @@
+import moment from 'moment';
+import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from './StatusChangeService';
+import {
+  insertOrUpdateTimeSheetFromStatusChange,
+  closeOpenActivityLineForAssignment,
+  upsertTimeSheet,
+} from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import { getAssignmentById, insertAssignments } from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import { MathTruncStringHandler } from '../components/MathTruncHandler';
+import { generateUuiduuidv4 } from './Uuid';
+import { notesTagsTypes, tableName, transactionType } from '../utils/constants';
+import Environment from '../config/Environment';
+import Strings from '../utils/Strings';
+import { useLoginDetailsStore } from '../store/globalStore';
+
+const SERVER_STATUS_FOR = {
+  Suspend: 'SUSPENDED',
+  Travel : 'TRAVELING',
+};
+
+const buildOfflineFollowUpAssignment = async (request, assignmentId, technicianCode) => {
+  const current = await getAssignmentById(assignmentId);
+  const scheduledAt = moment.utc(request.starttime);
+  return {
+    assignment_id: request.uuid,
+    sponsor_id: current?.sponsor_id ?? useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+    status: 'OPEN',
+    note: null,
+    scheduled: scheduledAt.format('YYYY-MM-DD'),
+    scheduled_time: `${scheduledAt.format('HH:mm:ss')}+00`,
+    transaction_id: null,
+    technician_code: technicianCode,
+    interface_number: current?.interface_number ?? null,
+    work_order_id: Number(request.workorder_id),
+    reference_id: null,
+    reference_type: current?.reference_type ?? notesTagsTypes.work_order,
+  };
+};
+
+const synthesizeOfflineLaborStatusResponse = async (request, assignmentId) => {
+  await closeOpenActivityLineForAssignment(assignmentId, request.starttime);
+
+  const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const technicianCode = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
+  const serverStatus = SERVER_STATUS_FOR[request.laborstatus] ?? request.laborstatus;
+
+  const activity_line = {
+    workflow_activity_id: request.uuid,
+    work_order_workflow_id: 0,
+    work_order_id: Number(request.workorder_id),
+    sponsor_id: sponsorId,
+    start_time: request.starttime,
+    end_time: null,
+    status: serverStatus,
+    total_time: null,
+    assignment_id: MathTruncStringHandler(request.assignmentid) || null,
+    work_order_timesheet_id: null,
+    is_started_workflow: 0,
+    activity_id: null,
+    technician_code: technicianCode,
+    is_manual: request.is_manual ?? null,
+  };
+
+  const assignment = request.laborstatus === 'Suspend'
+    ? await buildOfflineFollowUpAssignment(request, assignmentId, technicianCode)
+    : null;
+
+  return {
+    activity_line,
+    assignment,
+    workorderstatus: null,
+    assignment_status: serverStatus,
+  };
+};
+
+const synthesizeOfflineWorkflowLinkResponse = async (request, assignmentId) => {
+  await closeOpenActivityLineForAssignment(assignmentId, request.starttime);
+
+  const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const technicianCode = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
+
+  const normalizedStatus = request.status ? 'STARTED' : null;
+
+  const activity_line = {
+    workflow_activity_id: request.uuid,
+    work_order_workflow_id: Number(request.reference_id),
+    work_order_id: Number(request.workorder_id),
+    sponsor_id: sponsorId,
+    start_time: request.starttime,
+    end_time: null,
+    status: normalizedStatus,
+    total_time: null,
+    assignment_id: MathTruncStringHandler(request.assignmentid) || null,
+    work_order_timesheet_id: null,
+    is_started_workflow: 1,
+    activity_id: null,
+    technician_code: technicianCode,
+    is_manual: request.is_manual ?? null,
+  };
+
+  return {
+    activity_line,
+    assignment: null,
+    workorderstatus: null,
+    assignment_status: normalizedStatus,
+  };
+};
+
+
+const withUniqueOfflineUuid = async (request) => ({ ...request, uuid: await generateUuiduuidv4() });
+
+
+const queueLaborStatusChangeTransaction = async (request, response) => {
+  const fullRequest = { ...request, technician_code: response.activity_line.technician_code };
+  const transaction_object = {
+    table_name: tableName.labor_status_change,
+    transaction_type: transactionType.TYPE_ADD,
+    server_sync: false,
+    client_id: response.activity_line.workflow_activity_id,
+    request_uri: Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
+    transaction_data: JSON.stringify(fullRequest),
+    priority: priorityValc(transactionType.TYPE_ADD),
+  };
+  console.log(fullRequest, 'transaction_data>>>>>');
+  return insertTransactionFromObject(transaction_object, null, false);
+};
+
+
+export const performLaborStatusChange = async (
+  request,
+  { assignmentId, sono, customerId } = {}
+) => {
+  const online = await InternetConnectionCheck();
+  const offlineRequest = online ? null : await withUniqueOfflineUuid(request);
+  const response = online
+    ? await statusChangeApi(request)
+    : await synthesizeOfflineLaborStatusResponse(offlineRequest, assignmentId);
+
+  if (!response) {
+    throw new Error('No response from status change API');
+  }
+  if (!online) {
+    await queueLaborStatusChangeTransaction(offlineRequest, response);
+  }
+
+  if (response?.activity_line) {
+    await insertOrUpdateTimeSheetFromStatusChange(response.activity_line);
+  }
+  if (request.laborstatus === 'Suspend' && response?.assignment) {
+    await insertAssignments([{ ...response.assignment, customer_id: customerId }]);
+  }
+  await updateStatusForWorkOrderAndAssignment(
+    sono || 0, response?.workorderstatus, response?.assignment_status, assignmentId
+  );
+
+  return response;
+};
+
+
+export const performWorkflowLinkChange = async (
+  request,
+  { assignmentId, sono } = {}
+) => {
+  const online = await InternetConnectionCheck();
+  const offlineRequest = online ? null : await withUniqueOfflineUuid(request);
+  const response = online
+    ? await statusChangeApi(request)
+    : await synthesizeOfflineWorkflowLinkResponse(offlineRequest, assignmentId);
+
+  if (!response) {
+    throw new Error('No response from status change API');
+  }
+  if (!online) {
+    await queueLaborStatusChangeTransaction(offlineRequest, response);
+  }
+
+  if (response?.activity_line) {
+    await upsertTimeSheet(response);
+  }
+  await updateStatusForWorkOrderAndAssignment(
+    sono || 0, response?.workorderstatus, response?.assignment_status, assignmentId
+  );
+
+  return response;
+};

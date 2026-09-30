@@ -21,6 +21,7 @@ import {
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
 import { getIsManualWorkflow } from "../../utils/rolePermissions";
+import { performLaborStatusChange } from "../../services/LaborStatusChangeCore";
 import { getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
@@ -180,27 +181,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         const customer_id = useWorkOrderListStore.getState().assignments[assignmentid]?.customerId;
 
         try {
-          const res = await statusChangeApi(body);
-          if (!res) {
-            throw new Error('No response from status change API');
-          }
-          if (res?.activity_line) {
-            await insertOrUpdateTimeSheetFromStatusChange(res.activity_line);
-          }
-          if (res?.assignment) {
-            await insertAssignments(
-              res?.assignment
-                ? [{ ...res.assignment, customer_id}]
-                : []
-            );
-          }
-          await updateStatusForWorkOrderAndAssignment(
-            initialParams?.sono || 0,
-            res?.workorderstatus,
-            res?.assignment_status,
-            assignmentid
-          );
-          updateWorkOrderField(assignmentid, 'assignStatus', res?.assignment_status);
+          const res = await performLaborStatusChange(body, {
+            assignmentId: assignmentid,
+            sono: initialParams?.sono,
+            customerId: customer_id,
+          });
           if (setAssign) setAssignmentStatus(res?.assignment_status || '');
           if (res?.activity_line?.status) {
             const msg = `${res.activity_line.status} time has been recorded`;

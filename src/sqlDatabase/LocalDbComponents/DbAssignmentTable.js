@@ -293,6 +293,21 @@ export const deleteWoAssignment = async (technician, woId) => {
   });
 };
 
+export const getAssignmentById = assignmentId =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM assignment WHERE assignment_id = ?',
+        [MathTruncStringHandler(assignmentId)],
+        (_, results) => resolve(results.rows.length > 0 ? results.rows.item(0) : null),
+        (_, error) => {
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
+
 export const insertAssignments = async asigData => {
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
