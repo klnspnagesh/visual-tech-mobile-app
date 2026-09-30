@@ -34,8 +34,8 @@ import { PDFCOMVIEW, referenceTypeLabels, Varaitions } from "../../../../utils/c
 import {
   getFileCategory,
   isAudio,
-  isEmailFile,
   isImage,
+  isInAppPreviewFile,
   isPdf,
   isVideo,
   isViewableDocument,
@@ -51,7 +51,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
-import { fileTypeMapping, getEmailPreviewErrorMessage, openEmailPreview } from "../../../../components/molecules/AttachmentUtils";
+import { fileTypeMapping, getFilePreviewErrorMessage, openFilePreview } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
@@ -601,10 +601,9 @@ export const WoListImageScreen = memo((props) => {
   }, [navigation]);
 
   const openFiles = useCallback((item) => {
-    // .eml/.msg have no native viewer, and the system browser only downloads
-    // raw email content instead of rendering it — preview these in-app instead.
-    if (isEmailFile(item?.file_type, item?.attachment_name ?? item?.file_name ?? item?.filename)) {
-      openEmailPreview(navigation, item, (reason) => showToast(getEmailPreviewErrorMessage(reason)));
+    // .eml/.msg/.txt/.rtf have no reliable native viewer — preview these in-app instead.
+    if (isInAppPreviewFile(item?.file_type, item?.attachment_name ?? item?.file_name ?? item?.filename)) {
+      openFilePreview(navigation, item, (reason) => showToast(getFilePreviewErrorMessage(reason)));
       return;
     }
     // file_type comes back empty/unrecognized for extensions Android has no mime

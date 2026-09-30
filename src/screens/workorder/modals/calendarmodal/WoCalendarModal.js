@@ -154,7 +154,8 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
                 onDayPress={onDayPress}
                 theme={{
                   selectedDayBackgroundColor: Colors.blue7,
-                  todayTextColor: Colors.blue7,
+                  todayTextColor: Colors.white,
+                  todayBackgroundColor: Colors.blue7,
                   arrowColor: Colors.blue7,
                 }}
               />

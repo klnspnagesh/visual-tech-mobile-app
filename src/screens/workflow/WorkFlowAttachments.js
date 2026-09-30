@@ -18,11 +18,11 @@ import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
-import { getFileCategory, isAudio, isEmailFile, isImage, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isImage, isInAppPreviewFile, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import Strings from '../../utils/Strings';
 import { showGlobalToast } from '../../utils/GlobalToast';
-import { getEmailPreviewErrorMessage, openEmailPreview, resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openFilePreview, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { gateStepAction } from './components/utils/CompletionUtils/wfCompleteEvaluation';
@@ -140,9 +140,9 @@ const WorkFlowAttachments = ({
 
   const NavigateToImage = (it, index) => {
     if (!canViewWorkflowAttachments) return;
-    // Must come before the application/ check — .msg's mime type matches that too.
-    if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
-      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    // Must come before the application/ check — .msg/.rtf's mime types match that too.
+    if (isInAppPreviewFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     }
     else if (it?.file_type?.startsWith('application/')) {
       closeModal();

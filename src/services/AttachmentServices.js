@@ -23,7 +23,7 @@ import { saveLoginTimeStampAsync } from './LocalStorage';
 import { getFormattedDate } from './AuthService';
 import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from './LocalDeviceStorage';
 import Strings from '../utils/Strings';
-import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { fetchEquipmentDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from '../components/molecules/AttachmentUtils';
 import useAttachmentDownloadStore from '../store/AttachmentDownloadStore';
 let RNBackgroundDownloader = null;
@@ -1898,20 +1898,20 @@ export const syncAttachmentsForCustomers = async (workOrders) => {
 
     // Handle equipment table
     if (equipmentTable?.objects?.length) {
-      const equipmentMap = new Map();
+      // Read the real rows back per work order. equipmentDataDuplicateDetails is for
+      // duplicating a work order - it mints a fresh UUID equipment_id, which landed in
+      // the store as a second copy of every equipment.
+      const workOrderIds = new Set();
       for (const obj of equipmentTable.objects) {
         if (obj.equipment_id && obj.work_order_id) {
-          equipmentMap.set(obj.equipment_id, obj.work_order_id);
+          workOrderIds.add(obj.work_order_id);
         }
       }
 
-      const uniqueEquipIds = [...equipmentMap.keys()];
-
-      for (const equipId of uniqueEquipIds) {
-        const workOrderId = equipmentMap.get(equipId);
+      for (const workOrderId of workOrderIds) {
         try {
-          const equipmentList = await equipmentDataDuplicateDetails(equipId);
-          upsertEquipmentById(equipmentList, workOrderId);
+          const equipments = await fetchEquipmentDetails(workOrderId);
+          equipments?.forEach(equipment => upsertEquipmentById(equipment, workOrderId));
         } catch (err) {
           // Error syncing equipment
         }

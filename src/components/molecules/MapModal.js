@@ -9,6 +9,7 @@ import { scale } from '../../utils/Responsive';
 import {theme} from '../../theme';
 import { molecules_common_test_ids } from '../../utils/AutomationTestId';
 import DirectionsIcon from '../../assets/Images/MapsGoIcon.svg';
+import Colors from '../../utils/Colors';
 
 const MAP_TYPES = [
   { label: 'Standard', value: 'standard' },
@@ -365,7 +366,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
           onPress={handleCurrentLocation}
           disabled={locating}>
           {locating
-            ? <ActivityIndicator color="#007AFF" size="small" />
+            ? <ActivityIndicator color={Colors.blue7} size="small" />
             : <Icon name="my-location" size={theme.iconSize.px22} color="#007AFF" />}
         </Pressable>
 

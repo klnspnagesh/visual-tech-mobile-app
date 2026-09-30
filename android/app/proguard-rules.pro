@@ -71,3 +71,7 @@
 
 -keep class com.twilio.** { *; }
 -keep class tvi.webrtc.** { *; }
+
+# pdfbox-android (via react-native-html-to-pdf) references the optional
+# JPEG2000 decoder from com.gemalto.jp2:jp2-android, which isn't bundled.
+-dontwarn com.gemalto.jp2.**

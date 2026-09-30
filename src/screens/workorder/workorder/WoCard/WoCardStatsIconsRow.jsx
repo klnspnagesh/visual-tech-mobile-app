@@ -45,7 +45,7 @@ const WoCardStatsIconsRow = ({
       key: 'equipment',
       testID: work_order_test_ids.work_order_card_equipment,
       Icon: EqptOutlineIcon,
-      label: Strings.EQUIPMENTS,
+      label: Strings.DETAILEQUIPMENTS,
       count: equipmentCount,
       onPress: onEquipmentPress,
     },
@@ -71,15 +71,15 @@ const WoCardStatsIconsRow = ({
           style={styles.statItem}
           hitSlop={STAT_HIT_SLOP}
           onPress={onPress}>
+          {/* <View style={styles.statTextContainer}> */}
           <Icon width={STAT_ICON_SIZE} height={STAT_ICON_SIZE} />
-          <View style={styles.statTextContainer}>
             <Text style={styles.statText} numberOfLines={1}>
-              {`${label}`}
+              {`${label}(${count})`}
+            {/* <Text style={styles.startCount} numberOfLines={1}>
+              {}
+            </Text> */}
             </Text>
-            <Text style={styles.startCount} numberOfLines={1}>
-              {`(${count})`}
-            </Text>
-          </View>
+          {/* </View> */}
         </Pressable>
       ))}
     </View>

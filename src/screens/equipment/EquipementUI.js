@@ -1151,7 +1151,14 @@ if (aiWarrantyDate) {
         const target = targetValue.toLowerCase().trim();
         return search === target;
       };
-
+      
+      const matchWithIncludes = (searchValue, targetValue) => {
+        if (!searchValue || !targetValue) return false;
+        const search = searchValue.toLowerCase().trim();
+        const target = targetValue.toLowerCase().trim();
+        if (!search || !target) return false;
+        return search.includes(target) || target.includes(search);
+      };
       // Match Manufacturer
       if (aiManufacturer) {
         const matchedManufacturer = backupManfacturerArr?.find(mfg =>
@@ -1160,6 +1167,14 @@ if (aiWarrantyDate) {
         if (matchedManufacturer) {
           setManfactureID(matchedManufacturer);
           aiManufacturerMatched = true;
+        } else {
+          const matchedManufacturers = backupManfacturerArr?.filter(mfg =>
+            matchWithIncludes(aiManufacturer, mfg?.manufacturer_description)
+          ) || [];
+          if (matchedManufacturers.length > 0) {
+            setManfactureID(matchedManufacturers[0]);
+            aiManufacturerMatched = true;
+          }
         }
       }
 
@@ -1173,6 +1188,16 @@ if (aiWarrantyDate) {
           aiEquipmentTypeMatched = true;
           setEquipNote(matchedEquipType?.equipment_description)
           await setAddFieldsDynamic(matchedEquipType?.equipment_code);
+        } else {
+          const matchedEquipTypes = backupEquipTypeArr?.filter(eqType =>
+            matchWithIncludes(aiEquipmentType, eqType?.equipment_description)
+          ) || [];
+          if (matchedEquipTypes.length > 0) {
+            setEquipType(matchedEquipTypes[0]);
+            aiEquipmentTypeMatched = true;
+            setEquipNote(matchedEquipTypes[0]?.equipment_description)
+            await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
+          }
         }
       }
 
@@ -1238,12 +1263,18 @@ if (aiWarrantyDate) {
         }),
       }));
 
+      // Not found in dropdown options: keep the scanned value as-is
       if (aiEquipmentType && !aiEquipmentTypeMatched) {
-        setEquipType({});
-        setEquipNote('');
+        setEquipType({
+          equipment_code: aiEquipmentType,
+          category: 'manual',
+        });
       }
       if (aiManufacturer && !aiManufacturerMatched) {
-        setManfactureID({});
+        setManfactureID({
+          manufacturer_code: aiManufacturer,
+          category: 'manual',
+        });
       }
 
       let EquipmentImage = await getUserFromStorageAsync(
@@ -1254,30 +1285,22 @@ if (aiWarrantyDate) {
       }
 
       const uuidNo = await generateUuidGlobal();
+      // Strip path characters (e.g. "COMBI STEAMER/OVEN ELECTRIC") so RNFS doesn't treat them as directories.
+      const safeEquipType = String(data?.equipObj?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
+      const imageFileName = data?.equipObj?.equipment_id + safeEquipType + uuidNo + '.jpg';
       const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        'original_' +
-        data?.equipObj?.equipment_id +
-        data?.equipObj?.equipment_type +
-        uuidNo +
-        '.jpg',
+        'original_' + imageFileName,
         base64Image,
       );
 
       const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-        data?.equipObj?.equipment_id +
-        data?.equipObj?.equipment_type +
-        uuidNo +
-        '.jpg',
+        imageFileName,
         base64Image,
       );
 
       const EqImageInpObj = {
         file_type: 'image/jpg',
-        filename:
-          data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
+        filename: imageFileName,
         content: base64Image,
         work_order_id: sono,
         reference_id: uuidNo,
@@ -1285,16 +1308,8 @@ if (aiWarrantyDate) {
         uuid_uuid: uuidNo,
         id: uuidNo,
         thumbnail: `data:'image/jpg';base64,${base64Image}`,
-        'thumbnail-name':
-          data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
-        attachment_name:
-          data?.equipObj?.equipment_id +
-          data?.equipObj?.equipment_type +
-          uuidNo +
-          '.jpg',
+        'thumbnail-name': imageFileName,
+        attachment_name: imageFileName,
         file_path: localfileattachmentscompressed,
         original_file_path: localfileattachmentsoriginal,
       };

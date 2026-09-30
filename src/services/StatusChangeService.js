@@ -533,3 +533,22 @@ export const getTimeSheetServiceBySponser = async (item) => {
   }
 };
 
+export const getWorkOrderTimeSheetAsync = async workOrderId => {
+  const network = await InternetConnectionCheck();
+  if (!network) return [];
+  const response = await fetch(
+    Environment.middleWareUrl + `/Maintenance/TimeSheet?work_order_id=${workOrderId}`,
+    {
+      method: APIMETHODS.GET,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${getToken()}`,
+      },
+    },
+  );
+  if (!response.ok) {
+    throw new Error('Failed to fetch timesheet');
+  }
+  return response.json();
+};

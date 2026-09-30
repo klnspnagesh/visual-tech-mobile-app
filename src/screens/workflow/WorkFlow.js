@@ -766,7 +766,7 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
     };
 
     const SectionEmptyItems = () => {
-      return <EmptyListView message={Strings.NOWORKFLOWS} />;
+      return <EmptyListView message={Strings.NOWORKFLOWS} style={{flex:1,alignItems:'center',justifyContent:'center',marginTop:20}} />;
     };
 
     const SectionFooterItems = useCallback(() => {

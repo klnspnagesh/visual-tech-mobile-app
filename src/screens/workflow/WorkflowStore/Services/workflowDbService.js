@@ -411,6 +411,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
           isWfStepsRemaining: false,
           signature_attribute: stepMeta?.signature_attributes || {},
           childrenIds: childrenMap[stepId],
+          master_form: stepMeta?.master_form,
           warranty: stepMeta?.warranty,
         };
       })
@@ -783,6 +784,8 @@ export const fetchIncompleteNormalizedWorkflows = async (
               isWfStepsRemaining: true, // preserve the semantics from the original function
               signature_attribute: stepAttr.signature_attributes || {},
               childrenIds: [],
+              master_form: stepAttr?.master_form,
+              warranty: stepAttr?.warranty
             };
 
             stepsById[stepId] = step;
@@ -1062,6 +1065,8 @@ export const fetchNonCompletedNormalizedWorkflows = async (
               resallowCustomerView: stepAttr.share_customer,
 
               childrenIds: [],
+              master_form: stepAttr?.master_form,
+              warranty: stepAttr?.warranty
             };
 
             stepsById[stepId] = step;
@@ -1368,6 +1373,8 @@ export const fetchSeriesChildrenNormalized = async (
 
           // 🚀 children containers (consistent with main)
           childrenIds: [],
+          master_form: attr?.master_form,
+          warranty: attr?.warranty
         };
 
         newSteps[stepId] = normalizedStep;
@@ -1484,6 +1491,7 @@ export const buildWOStepObject = async (
     isWfStepsRemaining: false,
     signature_attribute: workflowstepsres[0]?.signature_attributes || {},
     childrenIds: [],
+    master_form: workflowstepsres[0]?.master_form,
     warranty: workflowstepsres[0]?.warranty
   };
 };

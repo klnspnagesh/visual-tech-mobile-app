@@ -136,7 +136,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
             {warehouseLoading ? (
               <ActivityIndicator
                 size="small"
-                color="#4c7bd9"
+                color={Colors.blue7}
                 // style={{ marginVertical: scale(8) }}
               />
             ) : (

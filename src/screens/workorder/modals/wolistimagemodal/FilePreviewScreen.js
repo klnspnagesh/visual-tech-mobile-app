@@ -20,10 +20,17 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 
 const BACK_ICON = require('../../../../assets/Images/Backimg.png');
 
-const isMsgFile = (fileType, fileName) => {
+// Neither platform has a native viewer for .eml/.msg/.rtf (and the system
+// browser only downloads raw email content instead of rendering it), and
+// .txt deserves an in-app view too — this screen handles all four kinds
+// instead of handing off to the native FileViewer.
+const getFileKind = (fileType, fileName) => {
   const ft = (fileType || '').toLowerCase();
   const name = (fileName || '').toLowerCase();
-  return ft.includes('msg') || ft.includes('outlook') || name.endsWith('.msg');
+  if (ft.includes('msg') || ft.includes('outlook') || name.endsWith('.msg')) return 'msg';
+  if (ft.includes('rfc822') || name.endsWith('.eml')) return 'eml';
+  if (ft.includes('rtf') || name.endsWith('.rtf')) return 'rtf';
+  return 'text';
 };
 
 const isLocalFileUrl = (u) => typeof u === 'string' && (u.startsWith('/') || u.startsWith('file://'));
@@ -58,12 +65,29 @@ const formatMsgRecipients = (recipients) =>
     .filter(Boolean)
     .join(', ');
 
-const EmailPreviewScreen = ({ route, navigation }) => {
+// Strips RTF control words/groups down to readable plain text — good enough
+// for a preview, no need to pull in a full RTF renderer for this.
+const rtfToPlainText = (rtf) => {
+  return rtf
+    .replace(/\\par[d]?\b/g, '\n')
+    .replace(/\\tab\b/g, '\t')
+    .replace(/\\'([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/\{\\\*[^{}]*\}/g, '')
+    .replace(/\\[a-zA-Z]+-?\d*[ ]?/g, '')
+    .replace(/[{}]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+};
+
+const FilePreviewScreen = ({ route, navigation }) => {
   const { fileUrl, fileName, fileType } = route?.params || {};
   const { fontSize, iconSize } = useFontSize();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [mail, setMail] = useState(null);
+  const [content, setContent] = useState(null);
+
+  const kind = getFileKind(fileType, fileName);
+  const isMail = kind === 'msg' || kind === 'eml';
 
   useEffect(() => {
     let cancelled = false;
@@ -74,23 +98,21 @@ const EmailPreviewScreen = ({ route, navigation }) => {
       try {
         if (!fileUrl) throw new Error('No file url provided');
 
-        const msg = isMsgFile(fileType, fileName);
-
         if (isLocalFileUrl(fileUrl)) {
           // Already on-device — read it in place, never delete the caller's file.
           localPath = fileUrl.startsWith('file://') ? fileUrl.slice('file://'.length) : fileUrl;
         } else {
-          localPath = `${RNFS.CachesDirectoryPath}/email_preview_${Date.now()}.${msg ? 'msg' : 'eml'}`;
+          localPath = `${RNFS.CachesDirectoryPath}/file_preview_${Date.now()}.${kind === 'text' ? 'txt' : kind}`;
           await RNFS.downloadFile({ fromUrl: fileUrl, toFile: localPath }).promise;
           isTempCopy = true;
         }
 
-        let parsedMail;
-        if (msg) {
+        let parsed;
+        if (kind === 'msg') {
           const base64 = await RNFS.readFile(localPath, 'base64');
           const bytes = Buffer.from(base64, 'base64');
           const data = new MsgReader(bytes).getFileData();
-          parsedMail = {
+          parsed = {
             subject: data?.subject || fileName,
             from: data?.senderName || '',
             to: formatMsgRecipients(data?.recipients),
@@ -98,22 +120,25 @@ const EmailPreviewScreen = ({ route, navigation }) => {
             html: data?.bodyHtml,
             text: data?.body,
           };
+        } else if (kind === 'eml') {
+          const raw = await RNFS.readFile(localPath, 'utf8');
+          const mail = extract(raw);
+          parsed = {
+            subject: mail?.subject || fileName,
+            from: formatMailbox(mail?.from),
+            to: formatMailboxList(mail?.to),
+            date: '',
+            html: mail?.html,
+            text: mail?.text,
+          };
         } else {
           const raw = await RNFS.readFile(localPath, 'utf8');
-          const parsed = extract(raw);
-          parsedMail = {
-            subject: parsed?.subject || fileName,
-            from: formatMailbox(parsed?.from),
-            to: formatMailboxList(parsed?.to),
-            date: '',
-            html: parsed?.html,
-            text: parsed?.text,
-          };
+          parsed = { text: kind === 'rtf' ? rtfToPlainText(raw) : raw };
         }
 
-        if (!cancelled) setMail(parsedMail);
+        if (!cancelled) setContent(parsed);
       } catch (err) {
-        if (!cancelled) setError('Unable to preview this email.');
+        if (!cancelled) setError(isMail ? 'Unable to preview this email.' : 'Unable to preview this file.');
       } finally {
         if (!cancelled) setLoading(false);
         if (isTempCopy && localPath) RNFS.unlink(localPath).catch(() => {});
@@ -133,7 +158,7 @@ const EmailPreviewScreen = ({ route, navigation }) => {
           <Image source={BACK_ICON} style={styles.backIcon(iconSize)} />
         </Pressable>
         <Text style={styles.headerTitle(fontSize)} numberOfLines={1}>
-          {fileName || 'Email'}
+          {fileName || (isMail ? 'Email' : 'Document')}
         </Text>
         <View style={styles.backIcon(iconSize)} />
       </View>
@@ -148,23 +173,25 @@ const EmailPreviewScreen = ({ route, navigation }) => {
         </View>
       ) : (
         <>
-          <View style={styles.metaBlock}>
-            {!!mail?.subject && <Text style={styles.subject(fontSize)}>{mail.subject}</Text>}
-            {!!mail?.from && <Text style={styles.metaLine(fontSize)}>From: {mail.from}</Text>}
-            {!!mail?.to && <Text style={styles.metaLine(fontSize)}>To: {mail.to}</Text>}
-            {!!mail?.date && <Text style={styles.metaLine(fontSize)}>Date: {mail.date}</Text>}
-          </View>
+          {isMail && (
+            <View style={styles.metaBlock}>
+              {!!content?.subject && <Text style={styles.subject(fontSize)}>{content.subject}</Text>}
+              {!!content?.from && <Text style={styles.metaLine(fontSize)}>From: {content.from}</Text>}
+              {!!content?.to && <Text style={styles.metaLine(fontSize)}>To: {content.to}</Text>}
+              {!!content?.date && <Text style={styles.metaLine(fontSize)}>Date: {content.date}</Text>}
+            </View>
+          )}
           <View style={styles.bodyContainer}>
-            {mail?.html ? (
+            {content?.html ? (
               <WebView
                 originWhitelist={['*']}
-                source={{ html: wrapHtml(mail.html) }}
+                source={{ html: wrapHtml(content.html) }}
                 style={styles.webview}
               />
             ) : (
               <ScrollView style={styles.webview} contentContainerStyle={styles.plainTextPadding}>
                 <Text style={styles.bodyText(fontSize)}>
-                  {mail?.text || 'No content available.'}
+                  {content?.text || 'No content available.'}
                 </Text>
               </ScrollView>
             )}
@@ -221,4 +248,4 @@ const styles = StyleSheet.create({
   }),
 });
 
-export default EmailPreviewScreen;
+export default FilePreviewScreen;

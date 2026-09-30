@@ -2,13 +2,14 @@ import React, {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import {
   View,
   Text,
-  ScrollView,
+  FlatList,
   Image,
   Pressable,
   StyleSheet,
@@ -64,7 +65,7 @@ import ViewToggle from '../../components/molecules/ViewToggle';
 import EquipmentTableView from '../../components/molecules/EquipmentTableView';
 import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
 
-const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
+const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, pageName}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentList = getRolePermission('equipment.list.view');
   const canCreateEquipment = getRolePermission('equipment.list.create');
@@ -179,18 +180,48 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     const count = await getCustomerEquipmentCount(custId);
     setCustEquipCount(count);
   };
+  // Customer mode (dynamicHeader) gets its list from the parent via eqptData.
+  // Read it through a ref so a new eqptData doesn't recreate
+  // getWorkOrdersDetails and re-run the whole focus effect a second time.
+  const eqptDataRef = useRef(eqptData);
+  eqptDataRef.current = eqptData;
+
+  useEffect(() => {
+    if (!dynamicHeader) return;
+    setWorkOrderList(eqptData);
+    setWoListforFilter(eqptData);
+    setSearch('');
+  }, [dynamicHeader, eqptData]);
+
+  // Customer mode waits on the parent's local query, and also on the effect
+  // above copying eqptData into state — otherwise there's one render where
+  // eqptLoaded is true but the list is still [] and the empty state flashes.
+  // woListforFilter is only ever assigned eqptData itself in this mode, so a
+  // reference mismatch means that sync hasn't happened yet. Every other
+  // caller keeps the original loading flag driven by getWorkOrdersDetails.
+  const showSkeleton = dynamicHeader
+    ? eqptLoaded === false || woListforFilter !== eqptData
+    : loading;
+
   const getWorkOrdersDetails = React.useCallback(async (showLoader = true) => {
-    if (showLoader) setLoading(true);
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
+
+    if (dynamicHeader) {
+      // The list is already in hand, so show it right away. WoData is only
+      // used to build mBoardProps, so load it without holding up the list.
+      setUId(user);
+      setWorkOrderList(eqptDataRef.current);
+      setWoListforFilter(eqptDataRef.current);
+      const res = await getWorkorderDetailsasync(woId, user, custId);
+      setWoData(res);
+      return;
+    }
+
+    if (showLoader) setLoading(true);
     const res = await getWorkorderDetailsasync(woId, user, custId);
     setUId(user);
-    dynamicHeader
-      ? setWorkOrderList(eqptData)
-      : setWorkOrderList(res?.WorkOrderDetails?.equipments);
-
-    dynamicHeader
-      ? setWoListforFilter(eqptData)
-      : setWoListforFilter(res?.WorkOrderDetails?.equipments);
+    setWorkOrderList(res?.WorkOrderDetails?.equipments);
+    setWoListforFilter(res?.WorkOrderDetails?.equipments);
 
     setWoData(res);
 
@@ -199,7 +230,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
         setLoading(false);
       }, 20);
     }
-  }, [woId, custId, dynamicHeader, eqptData]);
+  }, [woId, custId, dynamicHeader]);
 
   const handleClearAction = () => {
     setServiceId('');
@@ -221,15 +252,15 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     }, [getWorkOrdersDetails]),
   );
 
-  const handlerLongClick = tag => {
+  const handlerLongClick = useCallback(tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
-  };
+  }, []);
 
-  const handlerClick = tag => {
+  const handlerClick = useCallback(tag => {
     setTagNameModalVisible(true);
     SetTagFullName(tag);
-  };
+  }, []);
   const sortSerialNo = typeofSort => {
     const sortedWList = [...woListforFilter].sort(function (a, b) {
       return typeofSort === 'asc'
@@ -273,12 +304,11 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const handleEqTypeFilter = bool => {
     bool === true ? etypeSort('asc') : etypeSort('desc');
   };
-  const equipmentUpdate = (equipId, woWfId) => {
-    let temp_list = workOrderList?.filter(
-      item => item?.equipment_id !== equipId,
+  const equipmentUpdate = useCallback((equipId, woWfId) => {
+    setWorkOrderList(previous =>
+      previous?.filter(item => item?.equipment_id !== equipId),
     );
-    setWorkOrderList(temp_list);
-  };
+  }, []);
 
   const handleBackButton = () => {
     navigation.goBack();
@@ -401,6 +431,112 @@ const closeSyncErrorModal = () => {
     [canViewEquipmentDetails, clearAttachments, route, navigation, uId, woId, pageName, WoData],
   );
 
+  // List helpers: stable props so React.memo(EquipmentCard) can skip
+  // re-rendering cards whose data hasn't changed.
+  const listMBoardProps = useMemo(
+    () => ({
+      sono: WoData?.WorkOrderDetails?.id,
+      interfacenumber: WoData?.WorkOrderDetails?.interfacenumber,
+      custNo: WoData?.WorkOrderDetails?.Customer?.id,
+      customerName: WoData?.WorkOrderDetails?.Customer?.name,
+      customerDesc: WoData?.WorkOrderDetails?.description,
+      WoData: WoData,
+    }),
+    [WoData],
+  );
+
+  const equipKeyExtractor = useCallback(
+    (item, index) => String(item?.equipment_id ?? index),
+    [],
+  );
+
+  const renderCustEquipCard = useCallback(
+    ({item, index}) => (
+      <EquipmentCard
+        item={item}
+        index={index}
+        woViewExpanded={woViewExpanded}
+        settagViewExpanded={settagViewExpanded}
+        handlerClick={handlerClick}
+        handlerLongClick={handlerLongClick}
+        navigation={navigation}
+        woId={woId}
+        uId={uId}
+        route={route}
+        pageName={pageName || route?.params?.pageName}
+        from_screen={route?.params?.from_screen}
+        interfacenumber={
+          route?.params?.interfacenumber ||
+          route?.params?.route?.params?.interfacenumber
+        }
+        mBoardProps={listMBoardProps}
+        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
+        assignmentId={MathTruncHandler(route?.params?.assignmentId)}
+        canCreateTag={canCreateEquipmentTag}
+        canDeleteTag={canDeleteEquipmentTag}
+        canDeleteEquipment={canDeleteEquipmentRecord}
+      />
+    ),
+    [
+      woViewExpanded,
+      settagViewExpanded,
+      handlerClick,
+      handlerLongClick,
+      navigation,
+      woId,
+      uId,
+      route,
+      pageName,
+      listMBoardProps,
+      canCreateEquipmentTag,
+      canDeleteEquipmentTag,
+      canDeleteEquipmentRecord,
+    ],
+  );
+
+  // Work-order list card: same props the old ScrollView/map passed.
+  const renderWoEquipCard = useCallback(
+    ({item, index}) => (
+      <EquipmentCard
+        item={item}
+        index={index}
+        woViewExpanded={woViewExpanded}
+        settagViewExpanded={settagViewExpanded}
+        handlerClick={handlerClick}
+        handlerLongClick={handlerLongClick}
+        navigation={navigation}
+        woId={woId}
+        uId={uId}
+        route={route}
+        pageName={pageName || route?.params?.pageName}
+        from_screen={route?.params?.from_screen}
+        mBoardProps={listMBoardProps}
+        equipmentUpdate={equipmentUpdate}
+        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
+        assignmentId={MathTruncHandler(route?.params?.assignmentId)}
+        canCreateTag={canCreateEquipmentTag}
+        canDeleteTag={canDeleteEquipmentTag}
+        canDeleteEquipment={canDeleteEquipmentRecord}
+      />
+    ),
+    [
+      woViewExpanded,
+      settagViewExpanded,
+      handlerClick,
+      handlerLongClick,
+      navigation,
+      woId,
+      uId,
+      route,
+      pageName,
+      listMBoardProps,
+      equipmentUpdate,
+      canCreateEquipmentTag,
+      canDeleteEquipmentTag,
+      canDeleteEquipmentRecord,
+    ],
+  );
+
   return (
     <View style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
       {!dynamicHeader && (
@@ -430,7 +566,7 @@ const closeSyncErrorModal = () => {
                 }}>
                 <View>
                   <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                    Equipment
+                    Equipments
                   </Text>
                 </View>
               </View>
@@ -528,7 +664,7 @@ const closeSyncErrorModal = () => {
         />
       )}
       <View style={EquipmentStyles.mainView}>
-        {loading ? (
+        {showSkeleton ? (
           <WorkOrderSkeleton />
         ) : !canViewEquipmentList ? null : (
           <View style={EquipmentStyles.mainElseView}>
@@ -556,100 +692,44 @@ const closeSyncErrorModal = () => {
                 canDeleteTag={canDeleteEquipmentTag}
               />
             ) : dynamicHeader ? (
-              <View>
+              <View style={{flex: 1}}>
                 {workOrderList?.length > 0 ? (
-                  <ScrollView
+                  // Virtualized so only on-screen cards mount; each card runs
+                  // its own tag/memory-board/attachment queries on mount.
+                  <FlatList
+                    data={workOrderList}
+                    keyExtractor={equipKeyExtractor}
+                    renderItem={renderCustEquipCard}
                     keyboardShouldPersistTaps="always"
-                    >
-                    {workOrderList.map((item, index) => (
-                      <EquipmentCard
-                        key={index}
-                        item={item}
-                        index={index}
-                        woViewExpanded={woViewExpanded}
-                        settagViewExpanded={settagViewExpanded}
-                        handlerClick={handlerClick}
-                        handlerLongClick={handlerLongClick}
-                        navigation={navigation}
-                        woId={woId}
-                        uId={uId}
-                        route={route}
-                        pageName={pageName || route?.params?.pageName}
-                        from_screen={route?.params?.from_screen}
-                        interfacenumber={
-                          route?.params?.interfacenumber ||
-                          route?.params?.route?.params?.interfacenumber
-                        }
-                        mBoardProps={{
-                          sono: WoData?.WorkOrderDetails?.id,
-                          interfacenumber:
-                            WoData?.WorkOrderDetails?.interfacenumber,
-                          custNo: WoData?.WorkOrderDetails?.Customer?.id,
-                          customerName:
-                            WoData?.WorkOrderDetails?.Customer?.name,
-                          customerDesc: WoData?.WorkOrderDetails?.description,
-                          WoData: WoData,
-                        }}
-                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
-                        assignmentId={MathTruncHandler(route?.params?.assignmentId)}
-                        canCreateTag={canCreateEquipmentTag}
-                        canDeleteTag={canDeleteEquipmentTag}
-                        canDeleteEquipment={canDeleteEquipmentRecord}
-                      />
-                    ))}
-
-                    <View style={EquipmentStyles.bottomStyle} />
-                  </ScrollView>
+                    initialNumToRender={8}
+                    maxToRenderPerBatch={8}
+                    windowSize={7}
+                    ListFooterComponent={<View style={EquipmentStyles.bottomStyle} />}
+                  />
                 ) : (
-                  <EmptyListView message={Strings.NOEQUIPMENTS} />
+                  <EmptyListView message={Strings.NOEQUIPMENTS} style={{flex: 1}} />
                 )}
               </View>
             ) : (
-              <View>
+              <View style={{flex: 1}}>
                 {WoData &&
                 WoData.WorkOrderDetails &&
                 workOrderList?.length > 0 ? (
-                  <ScrollView
+                  // Virtualized so only on-screen cards mount and run their
+                  // per-card queries.
+                  <FlatList
                     style={{marginTop: 5}}
-                    keyboardShouldPersistTaps="always">
-                    {workOrderList.map((item, index) => (
-                      <EquipmentCard
-                        key={index}
-                        item={item}
-                        index={index}
-                        woViewExpanded={woViewExpanded}
-                        settagViewExpanded={settagViewExpanded}
-                        handlerClick={handlerClick}
-                        handlerLongClick={handlerLongClick}
-                        navigation={navigation}
-                        woId={woId}
-                        uId={uId}
-                        route={route}
-                        pageName={pageName || route?.params?.pageName}
-                        from_screen={route?.params?.from_screen}
-                        mBoardProps={{
-                          sono: WoData?.WorkOrderDetails?.id,
-                          interfacenumber:
-                            WoData?.WorkOrderDetails?.interfacenumber,
-                          custNo: WoData?.WorkOrderDetails?.Customer?.id,
-                          customerName:
-                            WoData?.WorkOrderDetails?.Customer?.name,
-                          customerDesc: WoData?.WorkOrderDetails?.description,
-                          WoData: WoData,
-                        }}
-                        equipmentUpdate={equipmentUpdate}
-                        deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
-                        assignmentId={MathTruncHandler(route?.params?.assignmentId)}
-                        canCreateTag={canCreateEquipmentTag}
-                        canDeleteTag={canDeleteEquipmentTag}
-                        canDeleteEquipment={canDeleteEquipmentRecord}
-                      />
-                    ))}
-
-                    <View style={EquipmentStyles.bottomStyle} />
-                  </ScrollView>
+                    data={workOrderList}
+                    keyExtractor={equipKeyExtractor}
+                    renderItem={renderWoEquipCard}
+                    keyboardShouldPersistTaps="always"
+                    initialNumToRender={8}
+                    maxToRenderPerBatch={8}
+                    windowSize={7}
+                    ListFooterComponent={<View style={EquipmentStyles.bottomStyle} />}
+                  />
                 ) : (
-                  <EmptyListView message={Strings.NOEQUIPMENTS} />
+                  <EmptyListView message={Strings.NOEQUIPMENTS} style={{flex: 1}} />
                 )}
               </View>
             )}

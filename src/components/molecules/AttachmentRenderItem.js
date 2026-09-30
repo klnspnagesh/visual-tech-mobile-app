@@ -21,6 +21,7 @@ const AttachmentRenderItem = ({
   onPress,
   onLongPress,
   logTag,
+  headerContainerStyle,
 }) => {
   if (item.type === 'header') {
     const isGallery = item.key === 'media_header';
@@ -34,8 +35,7 @@ const AttachmentRenderItem = ({
         renderIcon={isGallery ? renderGalleryIcon : renderDocsIcon}
         title={item.title}
         count={item.count}
-        containerStyle={styles.stickyHeader}
-        iconWrapStyle={isGallery ? styles.galleryIconWrap : undefined}
+        containerStyle={[styles.stickyHeader, headerContainerStyle]}
         rightContent={
           item.count > 0
             ? (
@@ -96,14 +96,11 @@ const styles = StyleSheet.create({
   stickyHeader: {
     backgroundColor: '#fff',
   },
-  galleryIconWrap: {
-    marginLeft: 3,
-  },
   gridRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
 });
 
