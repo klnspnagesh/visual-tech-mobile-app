@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Alert } from 'react-native';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { generatePaymentInvoicePdf } from '../../../payments/PaymentInvoicePdf';
+import { generatePaymentInvoicePdf } from '../../../payments/components/utils/PaymentInvoicePdf';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import DynamicButton from '../../../../components/DynamicButton';
 import { ContentTypes, notesTagsTypes, APPLY_COLLECT_PAYMENTS, PDFCOMVIEW } from '../../../../utils/constants';
