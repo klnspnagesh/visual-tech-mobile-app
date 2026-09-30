@@ -35,6 +35,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import { Varaitions} from '../../../utils/constants';
+import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
 import { useFontSize } from '../../../components/FontSizeContext';
 
 import { loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -51,6 +52,7 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 
 const WoStatusUpdateModal2 = ({
   modalVisible,
@@ -143,6 +145,7 @@ const WoStatusUpdateModal2 = ({
       let res = null;
       if (action) {
         setLoading(true);
+
         if (updatedStatus?.complete_status == 1) {
           handleModal(!modalVisible);
           setLoading(false);
@@ -152,6 +155,8 @@ const WoStatusUpdateModal2 = ({
             newstatus,
           );
         } else {
+          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
+          if (!canProceed) return;
           const onlineResp = await wostatusasync(sono, newstatus);
           const offlineResp = await updateOfflineStatus(sono, newstatus);
           res = internetConnection ? offlineResp : onlineResp;
@@ -171,6 +176,7 @@ const WoStatusUpdateModal2 = ({
         }
       }
     } catch (error) {
+      console.error('WO status change failed:', error);
     } finally {
       setLoading(false);
     }
@@ -233,7 +239,9 @@ const WoStatusUpdateModal2 = ({
     return null;
   }
 
-  const isChangeStatusDisabled = filteredStatus.length === 0 || loading;
+  const isValidSelectedStatus =
+    !!prvStatus && filteredStatus.some(item => item?.status === prvStatus);
+  const isChangeStatusDisabled = filteredStatus.length === 0 || loading || !isValidSelectedStatus;
 
   const renderStatusItem = ({ item }) => (
     <Pressable
@@ -267,11 +275,7 @@ const WoStatusUpdateModal2 = ({
   );
 
   const renderEmptyList = () => {
-    return (
-      <View style={styles.noDataFoundView}>
-        <Text style={styles.noDataText}>No data found</Text>
-      </View>
-    );
+    return <EmptyListView message={Strings.NO_DATA_FOUND} />;
   };
 
   const WoStatusModalHeader = ({ fontSize, iconSizeValue, onClose }) => {
@@ -529,11 +533,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     paddingHorizontal: 20,
-  },
-  noDataText: {
-    textAlign: 'center',
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
   },
   statusView: {
     flex: 1,

@@ -3,7 +3,6 @@ import React, {
     useMemo,
     useCallback,
     useEffect,
-    useRef,
     useState,
     use
 } from "react";
@@ -261,15 +260,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           return;
         }
 
-        return completeWoDoneStatus({
-          sono,
-          assignmentid,
-          apiStatus,
-          isManual,
-          isLunchTask,
-          interface_number,
-          navigation,
-        });
+        const doneParams = { sono, assignmentid, apiStatus, isManual, isLunchTask, interface_number, navigation };
+        return await completeWoDoneStatus(doneParams);
       }
 
       if (uiStatus === 'Departure') {

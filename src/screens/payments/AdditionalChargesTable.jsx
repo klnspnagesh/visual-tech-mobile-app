@@ -5,6 +5,8 @@ import {theme} from '../../theme';
 import { getAdditionalChargeFields } from '../../services/PaymentService';
 import { payments_test_ids } from '../../utils/AutomationTestId';
 import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
+import EmptyListView from '../../components/molecules/EmptyListView';
+import Strings from '../../utils/Strings';
 
 const buildChargesList = data =>
   Array.from({ length: 10 }, (_, i) => {
@@ -33,7 +35,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
         onChargesChange?.(list);
         onDataLoaded?.(data);
       })
-      .catch(err => console.log('getAdditionalChargeFields error:', err))
+      .catch(err => console.error('getAdditionalChargeFields error:', err))
       .finally(() => setLoading(false));
   }, [interfacenumber]);
 
@@ -49,7 +51,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
     <View style={styles.table}>
       <View style={styles.tableHeader}>
         <Text style={[styles.tableHeaderLeft, styles.colDesc]}>Additional Charges</Text>
-        <Text style={[styles.tableHeaderRight, styles.colAmount]}>Amount</Text>
+        <Text style={[styles.tableHeaderRight, styles.colAmountHeader]}>Amount</Text>
       </View>
 
       <View style={styles.scrollWrapper}>
@@ -57,7 +59,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
           <ActivityIndicator style={styles.loader} size="small" color={Colors.blue7} />
         ) : null}
         {!loading && charges?.filter(item => item?.label !== '').length === 0 ? (
-          <Text style={styles.emptyText}>No additional charges configured.</Text>
+          <EmptyListView message={Strings.NO_ADDITIONAL_CHARGES} />
         ) : null}
         {charges?.filter(item => item?.label !== '').map(item => (
           <View key={item?.id} style={styles.chargeRow}>
@@ -97,10 +99,12 @@ export default AdditionalChargesTable;
 
 const styles = StyleSheet.create({
   table: {
-    borderWidth: 2,
-    borderColor: Colors.gray5,
+    borderWidth: 1.5,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    backgroundColor: "#fff",
+    marginBottom: 5,
     marginHorizontal: 14,
-    borderRadius: 6,
     overflow: 'hidden',
   },
   tableHeader: {
@@ -122,7 +126,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
     paddingVertical: 8,
-    textAlign: 'right',
+    textAlign: 'center',
   },
   colDesc: {
     flex: 1,
@@ -133,6 +137,10 @@ const styles = StyleSheet.create({
     width: 130,
     paddingRight: 14,
     paddingLeft: 8,
+  },
+  colAmountHeader: {
+    width: 130,
+    marginRight: 20,
   },
   scrollWrapper: {
     minHeight: 60,
@@ -185,12 +193,5 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 1,
-  },
-  emptyText: {
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-    color: Colors.gray3,
-    textAlign: 'center',
-    paddingVertical: 14,
   },
 });

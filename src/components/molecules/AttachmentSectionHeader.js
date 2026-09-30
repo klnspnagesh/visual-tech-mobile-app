@@ -38,9 +38,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 46,
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    minHeight: 34,
+    paddingVertical: 2,
+    paddingLeft: 2,
+    paddingRight: 8,
     backgroundColor: '#fff',
   },
   left: {
@@ -48,8 +49,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconWrap: {
-    width: 34,
-    height: 34,
+    width: theme.fontSize.px26,
+    height: theme.fontSize.px26,
     borderRadius: 8,
 
     alignItems: 'center',
@@ -62,9 +63,9 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     color: '#000',
     letterSpacing: 0.2,
-    marginLeft: 2,
+    // marginLeft: 2,
     paddingHorizontal: 2,
-    paddingVertical: 2,
+    // paddingVertical: 2,
     borderRadius: 4,
   },
 });

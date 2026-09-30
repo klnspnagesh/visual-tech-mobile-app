@@ -4,6 +4,8 @@ import { FlashList } from "@shopify/flash-list";
 
 import { labor_test_ids } from "../../utils/AutomationTestId";
 import Colors from "../../utils/Colors";
+import EmptyListView from "../../components/molecules/EmptyListView";
+import Strings from "../../utils/Strings";
 import { getStyles } from "./LaborTimeSheetStyles";
 import { formatTo12Hour, calcDuration } from "./LaborTimeSheetShared";
 import { useFontSize } from "../../components/FontSizeContext";
@@ -179,11 +181,7 @@ function LaborTypeTime({
               ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} tintColor={Colors.blue7} />
               : undefined
           }
-          ListEmptyComponent={
-            <View style={styles.emptyView}>
-              <Text style={styles.emptyText}>No data found</Text>
-            </View>
-          }
+          ListEmptyComponent={<EmptyListView message={Strings.NO_DATA_FOUND} />}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: scrollEnabled ? 80 : 0 }}
           scrollEnabled={scrollEnabled}

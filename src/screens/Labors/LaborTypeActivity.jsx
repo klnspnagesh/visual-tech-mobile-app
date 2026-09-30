@@ -7,6 +7,8 @@ import moment from "moment";
 import Colors from "../../utils/Colors";
 import { getStyles } from "./LaborTimeSheetStyles";
 import { TimeEntryRow } from "./LaborTimeSheetShared";
+import EmptyListView from "../../components/molecules/EmptyListView";
+import Strings from "../../utils/Strings";
 import { useFontSize } from "../../components/FontSizeContext";
 import { labor_test_ids } from "../../utils/AutomationTestId";
 
@@ -161,11 +163,7 @@ function LaborTypeActivity({
           </View>
         ) : null
       }
-      ListEmptyComponent={
-        <View style={styles.emptyView}>
-          <Text style={styles.emptyText}>No data found</Text>
-        </View>
-      }
+      ListEmptyComponent={<EmptyListView message={Strings.NO_DATA_FOUND} />}
     />
   );
 }

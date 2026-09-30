@@ -28,6 +28,7 @@ import StepIcon from '../../../assets/Images/AllSteps.svg';
 import { EventRegister } from 'react-native-event-listeners';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { completeWoDoneStatus } from '../../../services/WorkOrderDoneStatusService';
+import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
@@ -56,6 +57,12 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);
     } else {
+     const canProceed = await ensureSignatureForStatus({
+      sono: work_order_id,
+      targetStatus: status,
+      closeCurrentModal: () => onClose(assignmentId),
+     });
+     if (!canProceed) return;
      EventRegister.emit(
       'Wo status change',
       status,

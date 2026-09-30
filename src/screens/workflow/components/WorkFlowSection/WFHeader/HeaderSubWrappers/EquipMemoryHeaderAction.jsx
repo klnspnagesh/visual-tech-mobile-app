@@ -22,6 +22,7 @@ import { moderateScale, scale } from '../../../../../../utils/Responsive';
 import { workflows_test_ids } from '../../../../../../utils/AutomationTestId';
 import { gateStepAction } from '../../../utils/CompletionUtils/wfCompleteEvaluation';
 import { getRolePermission } from '../../../../../../utils/rolePermissions';
+import useIsConnected from '../../../../../../components/atoms/useIsConnected';
 
 
 const EquipMemoryHeaderAction = ({
@@ -47,7 +48,8 @@ const EquipMemoryHeaderAction = ({
     const canUseWorkflowTimer = getRolePermission('workOrders.details.tabs.workflows.timer');
     const canViewWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.view');
     const canCreateWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.create');
-
+    const erpSearch = useLoginDetailsStore(state => state.erp_search);
+    const isConnected = useIsConnected();
 
     
 
@@ -91,7 +93,7 @@ const EquipMemoryHeaderAction = ({
     const workflowEquipCreateHandler = useCallback(async (item) => {
         const custEquipCount = await getCustomerEquipmentCount(workflowHeaderRouteParams?.custNo) ?? 0
 
-        if (custEquipCount <= 0) {
+        if (custEquipCount <= 0 && (!erpSearch && !isConnected)) {
             SubNavigation({
                 to: CREATEEQUIPMENT,
                 navigation: navigation,

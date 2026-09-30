@@ -18,6 +18,7 @@ import Colors from '../../../utils/Colors';
 import { completedStatus, partsCostMethod } from '../../../utils/constants';
 import usePartsStore from '../../../store/PartsStore';
 import { scale } from '../../../utils/Responsive';
+import Strings from '../../../utils/Strings';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import Search from '../../workorder/search/Search';
 import CartItemCounter from '../../../components/CartItemCounter';
@@ -25,6 +26,7 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import SerialCatalogCard from '../SerialCatalogCard';
 import { parts_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   const route = useRoute();
@@ -299,10 +301,8 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
             nestedScrollEnabled={true}
             contentContainerStyle={{ flexGrow: 1, marginTop: scale(2) }}
             ListEmptyComponent={
-              <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>No parts added yet</Text>
-              </View>
-            }                                      
+              <EmptyListView message={Strings.NO_PARTS_ADDED_YET}  />
+            }
           />
 
           {/* Save Cart */}
@@ -509,11 +509,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: scale(40),
-  },
-
-  emptyText: {
-    color: Colors.gray || '#888',
-    fontFamily: theme.fontFamily.regular,
   },
 
   saveButton: {

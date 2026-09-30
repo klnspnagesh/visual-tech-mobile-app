@@ -51,7 +51,7 @@ export const RenderModalHeaderFooter = React.memo(
                 <EditPencilIcon width={20} height={20} />
               </Pressable>
             )}
-            {screenName !== 'FileRoom' && (
+            {screenName !== 'FileRoom' && screenName !== 'PartsCatalog' && (
               <Pressable
                 testID={wo_list_image_test_ids.wo_image_header_delete}
                 accessible={true}
@@ -185,7 +185,7 @@ const handleNavigation = (object) => {
   }
 };
 return (
-  screenName !== 'ReportBugPreview' && (
+  screenName !== 'ReportBugPreview' && screenName !== 'PartsCatalog' && (
     <View style={styles.footer}>
       <Pressable style={styles.footerItem}
       testID={wo_list_image_test_ids.wo_image_footer_reference_item}

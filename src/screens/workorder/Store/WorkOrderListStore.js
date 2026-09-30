@@ -29,6 +29,8 @@ export const useWorkOrderListStore = create(
 
     assignmentFilterMode: 'open',
 
+    hasAdHocDownloads: false,
+
     setAssignmentIdForward: (oldId, newId) =>
       set((state) => {
         state.forwardedAssignmentIds[String(oldId)] = newId;
@@ -37,6 +39,11 @@ export const useWorkOrderListStore = create(
     setAssignmentFilterMode: (mode) =>
       set((state) => {
         state.assignmentFilterMode = mode;
+      }),
+
+    setHasAdHocDownloads: (value) =>
+      set((state) => {
+        state.hasAdHocDownloads = value;
       }),
 
     /**
@@ -102,7 +109,7 @@ export const useWorkOrderListStore = create(
           woId,
           customerId: Customer?.id,
           contactId: contact?.contact_id,
-          equipmentIds: equipments.map((e) => MathTruncStringHandler(e.equipment_id)),
+          equipmentIds: equipments.map((e) => String(MathTruncStringHandler(e.equipment_id))),
           noteIds: notes.map((n) => String(n.note_id).replace(/\.0+$/, '')),
           attachmentIds: attachments.map((a) => a.id),
           technicianIds: Technician.map((t) => t.assignment_id),
@@ -340,8 +347,8 @@ export const useWorkOrderListStore = create(
 
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
-          const existingIds = new Set(assignment.equipmentIds || []);
-          incoming.forEach(e => existingIds.add(MathTruncStringHandler(e.equipment_id)));
+          const existingIds = new Set((assignment.equipmentIds || []).map(String));
+          incoming.forEach(e => existingIds.add(String(MathTruncStringHandler(e.equipment_id))));
           state.assignments[assignmentId] = {
             ...assignment,
             equipmentIds: Array.from(existingIds),
@@ -356,8 +363,8 @@ export const useWorkOrderListStore = create(
 
         // When syncing offline equipment, uuid_id holds the old offline key.
         // Remove the stale UUID entry so it doesn't linger alongside the real server entry.
-        const oldKey = equipment.uuid_id ? MathTruncStringHandler(equipment.uuid_id) : null;
-        const hasOldKey = oldKey != null && String(oldKey) !== String(id);
+        const oldKey = equipment.uuid_id ? String(MathTruncStringHandler(equipment.uuid_id)) : null;
+        const hasOldKey = oldKey != null && oldKey !== id;
         if (hasOldKey) {
           delete state.equipmentsById[oldKey];
         }
@@ -371,7 +378,7 @@ export const useWorkOrderListStore = create(
 
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
-          const existingEquipmentIds = new Set(assignment.equipmentIds);
+          const existingEquipmentIds = new Set((assignment.equipmentIds || []).map(String));
           if (hasOldKey) {
             existingEquipmentIds.delete(oldKey);
           }

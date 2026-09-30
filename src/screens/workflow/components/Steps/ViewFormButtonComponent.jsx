@@ -1,5 +1,5 @@
 ﻿import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager, Modal } from 'react-native'
-import React,{useCallback, useEffect, useState} from 'react'
+import React,{useCallback, useEffect, useRef, useState} from 'react'
 import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import SignatureIcon from '../../../../assets/Images/signature.svg';
@@ -21,6 +21,7 @@ import {
 import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload } from '../../WorkFlowUtils/viewFormUtils';
+import { tryOpenMappedFormPdf } from '../../WorkFlowUtils/checkoutForm/generateCheckoutFormPdf';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { gateStepAction, autoStartNextWorkflow } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
@@ -567,7 +568,6 @@ const getCachedSplitFields = async () => {
   const onFormSubmit = async (formSteps, signaturePdfFileName = null) => {
   Keyboard.dismiss();
   setLoading(true);
-
   try {
     let matchedItem;
 
@@ -604,44 +604,55 @@ const getCachedSplitFields = async () => {
       workorder_step_id: wostepid,
     } = matchedWorkflowStep;
 
-    const {
-      localFields,
-      calculationFields,
-      remoteFields,
-    } = await getCachedSplitFields();
-    // const formattedCalculationFields =
-    //   formatCalculationFields(calculationFields);
 
-    const formattedCalculationFields = [
-        ...new Map(
-          calculationFields.map(f => [`[${f?.field_name}]`.toLowerCase(), `[${f?.field_name}]`])
-        ).values(),
-      ].join(', ');
-    const caliculation_data = isConnected
-      ? await getWoCaliculations(
-          Number(interfacenumber),
-          formattedCalculationFields,
-        )
-      : {};
-    const pdfResponse = await getPdfmapping_fields(
+    let pdfResponse = await tryOpenMappedFormPdf({
       sono,
-      stepId,
-      woworkflowId,
-      workFlowId,
-      wostepid,
-      matchedWorkflowStep,
-      caliculation_data,
-      localFields,
-      calculationFields,
-      remoteFields,
+      mappingStep: item,
+      formStep: matchedWorkflowStep,
       navigation,
       assignmentId,
-      signaturePdfFileName
-    );
+      signaturePdfFileName,
+    });
+    if (!pdfResponse) {
+      const {
+        localFields,
+        calculationFields,
+        remoteFields,
+      } = await getCachedSplitFields();
+      // const formattedCalculationFields =
+      //   formatCalculationFields(calculationFields);
+
+      const formattedCalculationFields = [
+          ...new Map(
+            calculationFields.map(f => [`[${f?.field_name}]`.toLowerCase(), `[${f?.field_name}]`])
+          ).values(),
+        ].join(', ');
+      const caliculation_data = isConnected
+        ? await getWoCaliculations(
+            Number(interfacenumber),
+            formattedCalculationFields,
+          )
+        : {};
+      pdfResponse = await getPdfmapping_fields(
+        sono,
+        stepId,
+        woworkflowId,
+        workFlowId,
+        wostepid,
+        matchedWorkflowStep,
+        caliculation_data,
+        localFields,
+        calculationFields,
+        remoteFields,
+        navigation,
+        assignmentId,
+        signaturePdfFileName
+      );
+    }
     if (!pdfResponse?.success) {
       throw new Error('PDF generation failed');
     }
-    // Navigation to PdfComView has already happened inside getPdfmapping_fields.
+    // Navigation to PdfComView has already happened above / inside getPdfmapping_fields.
     // Release the loading state immediately so iOS can fully dismiss the modal
     // before we start any heavy JS work (JSON.stringify / SQLite bridge calls).
     setLoading(false);
@@ -662,6 +673,11 @@ const getCachedSplitFields = async () => {
       //   await completeStepLevel({ ...woItem, step_complete: 1 }, false);
       // }
   } catch (error) {
+    // GetMapping, the mapped-form build or the template fill failed — tell the
+    // user instead of silently dropping the spinner
+    console.error('Error generating form PDF:', error);
+    setShowMessage('Unable to generate the form. Please try again.');
+    setMessageModalVisible(true);
   } finally {
     setLoading(false);
   }
@@ -740,13 +756,26 @@ const getCachedSplitFields = async () => {
       }, []);
 
 
+  // onFormSubmit is recreated every render and closes over isConnected, navigation,
+  // completeStepLevel etc. — call it through a ref so the memoized handler always
+  // runs the latest one instead of a stale closure.
+  const onFormSubmitRef = useRef(onFormSubmit);
+  onFormSubmitRef.current = onFormSubmit;
+
   const handleViewFormPress = useCallback(async () => {
-    await gateStepAction({
-      specificStep: item,
-      sono,
-      assignmentId,
-      onProceed: () => onFormSubmit([]),
-    });
+    try {
+      await gateStepAction({
+        specificStep: item,
+        sono,
+        assignmentId,
+        onProceed: () => onFormSubmitRef.current([]),
+      });
+    } catch (error) {
+      // gateStepAction's workflow-status checks can throw before onFormSubmit runs
+      console.error('Error opening form:', error);
+      setShowMessage('Unable to open the form. Please try again.');
+      setMessageModalVisible(true);
+    }
   }, [item, sono, assignmentId]);
 
   const ViewFormComponent = () => {

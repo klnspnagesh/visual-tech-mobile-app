@@ -20,7 +20,7 @@ import { getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDb
 import { useFontSize } from '../../../components/FontSizeContext';
 import useEquipmentAttachmentStore from './EquipmentAttachmentStore';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
+import { storeLocalDeviceAttachments, downloadAttachmentToCache } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
   getEqptManualsBase64,
@@ -31,12 +31,12 @@ import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { isAudio, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isAudio, isImage, isInAppPreviewFile, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { filterAttachmentsByType, getEmailPreviewErrorMessage, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 import { scale } from '../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
@@ -163,11 +163,30 @@ const EquipmentLibrary = ({ route, navigation }) => {
           Alert.alert('Error', 'No manual URL available.');
           return;
         }
-        const supported = await Linking.canOpenURL(url);
-        if (supported) {
-          await Linking.openURL(url);
+        const isDirectFileLink = /\.(pdf|docx?|xlsx?|pptx?)(\?.*)?$/i.test(url);
+        if (isDirectFileLink) {
+          setManualPressed(true);
+          const finalFileName = safeFileName?.endsWith('.pdf')
+            ? safeFileName
+            : `${safeFileName}.pdf`;
+          const localFilePath = await downloadAttachmentToCache(url, finalFileName);
+          SubNavigation({
+            to: PDFCOMVIEW,
+            navigation: navigation,
+            params: {
+              fileName: manual?.manual_name || '',
+              filePath: localFilePath,
+              action: 'view',
+            },
+          });
+          setManualPressed(false);
         } else {
-          Alert.alert('Error', 'Unable to open this manual URL.');
+          const supported = await Linking.canOpenURL(url);
+          if (supported) {
+            await Linking.openURL(url);
+          } else {
+            Alert.alert('Error', 'Unable to open this manual URL.');
+          }
         }
       }
     } catch (error) {
@@ -411,8 +430,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
     const list = sectionType === "doc" ? documentAttachments : mediaAttachments;
     if (isPdf(it?.file_type)) {
       showPdfFun(it);
-    } else if (isEmailFile(it?.file_type, it?.attachment_name || it?.filename || it?.file_name)) {
-      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    } else if (isInAppPreviewFile(it?.file_type, it?.attachment_name || it?.filename || it?.file_name)) {
+      openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     } else if (isViewableDocument(it?.file_type)) {
       FileViewer.open(it?.local_file_path || it?.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
     } else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
@@ -491,7 +510,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     (layout, item, _index, maxColumns) => {
       if (item.type === "header") {
         layout.span = maxColumns;
-        layout.size = 40;
+        layout.size = 30;
       } else if (item.type === "row") {
         layout.span = maxColumns;
         layout.size = GRID_ITEM_WIDTH + 40;
@@ -512,7 +531,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       setDocsViewMode={setDocsViewMode}
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
-      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: 2 }} />}
+      renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
       renderDocsIcon={() => (
         <Image
           source={DocFilled}
@@ -526,6 +545,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       onPress={NavigateToImage}
       onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
       logTag="EquipmentLibrary"
+      headerContainerStyle={styles.compactHeaderContainer}
     />
   ), [
     galleryViewMode,
@@ -557,6 +577,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
         onPress={() => setManualsExpanded(prev => !prev)}
         renderIcon={() => <AnchorIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
         title={Strings.MANUALS}
+        containerStyle={styles.manualsHeaderContainer}
+        iconWrapStyle={styles.manualsIconWrap}
         rightContent={
           <Pressable
             testID={equipment_test_ids.equipment_library_ai_manuals_retry}
@@ -606,7 +628,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           )}
           {manualsLoading && (
             <View style={styles.aiManualsLoadingContainer}>
-              <ActivityIndicator size="small" color={Colors.blue} />
+              <ActivityIndicator size="small" color={Colors.blue7} />
               <Text style={styles.aiManualsLoadingText(fontSize)}>
                 Loading manuals...
               </Text>
@@ -654,7 +676,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           getItemType={getItemType}
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
-          contentContainerStyle={{ paddingLeft: 5 }}
+          contentContainerStyle={{ paddingLeft: 2 }}
           ListFooterComponent={ManualsFooter}
         />
       ) : (
@@ -677,6 +699,17 @@ const EquipmentLibrary = ({ route, navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  compactHeaderContainer: {
+    minHeight: 30,
+    paddingVertical: 0,
+  },
+  manualsHeaderContainer: {
+    minHeight: 30,
+    // paddingVertical: 2,
+    // paddingLeft: 10,
+    // paddingRight: 4,
+  },
+  manualsIconWrap: {},
   aiManualsLoadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -701,7 +734,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   }),
   retryButton: {
-    paddingHorizontal: scale(6),
+    paddingHorizontal: scale(2),
     borderRadius: 5,
   },
   manualTypeText: fontSize => ({

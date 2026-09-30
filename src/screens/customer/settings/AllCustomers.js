@@ -52,6 +52,7 @@ import { isTablet } from 'react-native-device-info';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
 import SaveSVGIcon from '../../../assets/Images/AddIcon.svg';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize } = useFontSize();
@@ -544,13 +545,9 @@ const loadMoreCustomers = async () => {
       {custSearchLoad ? (
         <WorkOrderSkeleton />
       ) : filteredCustomerList?.length === 0 ? (
-        <View style={styles.noResultsContainer}>
-           <Text style={styles.noResultsText(fontSize)}>
-      {hasSearched
-        ? Strings.NO_CUSTOMERS_FOUND
-        : Strings.ENTER_TO_BROWSE}
-    </Text>
-        </View>
+        <EmptyListView
+          message={hasSearched ? Strings.NO_CUSTOMERS_FOUND : Strings.ENTER_TO_BROWSE}
+        />
       ) : (
         <FlatList
           data={filteredCustomerList}
@@ -568,7 +565,7 @@ const loadMoreCustomers = async () => {
 onEndReachedThreshold={0.7}
 ListFooterComponent={
   loadingMore ? (
-    <ActivityIndicator style={{ marginVertical: 10 }} />
+    <ActivityIndicator style={{ marginVertical: 10 }} color={Colors.blue7} />
   ) : (
     <View style={{ marginBottom: 20 }} />
   )
@@ -651,21 +648,11 @@ const styles = StyleSheet.create({
     color: Colors.black,
     width: (WINDOWWIDTH * 80) / 100,
   }),
-  noResultsContainer: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 20,
-  },
   blueLine: {
     width: '100%',
     height: 2,
     backgroundColor: Colors.blue7,
   },
-  noResultsText: fontSize => ({
-    fontSize: theme.fontSize.base,
-    color: Colors.black,
-    marginTop: 10,
-  }),
 searchButton: {
   paddingHorizontal: 14,
   backgroundColor: Colors.blue7,

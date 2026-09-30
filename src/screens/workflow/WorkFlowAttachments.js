@@ -18,9 +18,9 @@ import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
-import { getFileCategory, isAudio, isEmailFile, isImage, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isImage, isInAppPreviewFile, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { resolveImageSource, buildEditedImageSource, AttachmentImage, getEmailPreviewErrorMessage, openEmailPreview } from '../../components/molecules/AttachmentUtils';
+import { resolveImageSource, buildEditedImageSource, AttachmentImage, getFilePreviewErrorMessage, openFilePreview } from '../../components/molecules/AttachmentUtils';
 import Strings from '../../utils/Strings';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
@@ -140,9 +140,9 @@ const WorkFlowAttachments = ({
 
   const NavigateToImage = (it, index) => {
     if (!canViewWorkflowAttachments) return;
-    // Must come before the application/ check — .msg's mime type matches that too.
-    if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
-      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    // Must come before the application/ check — .msg/.rtf's mime types match that too.
+    if (isInAppPreviewFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     }
     else if (it?.file_type?.startsWith('application/')) {
       closeModal();
@@ -462,6 +462,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 2,
     elevation: 4,
+    marginTop:8
   },
 });
 

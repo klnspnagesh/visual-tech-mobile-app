@@ -33,11 +33,7 @@ import {
   inputErrors,
   manufactureAssignArr,
 } from '../../utils/constants';
-import db, { ensurePerformanceIndexes } from '../../sqlDatabase/SqliteMainDb';
-import {
-  transactionqueries,
-  maintenancequeries,
-} from '../../sqlDatabase/Script.json';
+import {applyFreshSchema} from '../../sqlDatabase/LocalDbComponents/DbSchema';
 import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
@@ -59,7 +55,6 @@ import {
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {theme} from '../../theme';
 import { alignProps, SearchDimensions } from '../../utils/Values';
-import DeviceInfo from 'react-native-device-info';
 import insertOrReplaceBulkObjects, { WritePriority } from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
@@ -70,7 +65,7 @@ import { login_test_ids } from '../../utils/AutomationTestId';
 import { localdbAllCountries } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
-import { useGlobalSessionStore, useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../../store/globalStore';
+import { useGlobalSessionStore, useLoginDetailsStore, useNoteTypeList, setRolePermissions, clearRolePermissions } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
@@ -87,6 +82,7 @@ import { showGlobalToast } from '../../utils/GlobalToast';
 const API_LOGS_ENABLED_KEY = 'API_LOGS_ENABLED';
 const API_LOGS_TAP_TARGET = 5;
 const API_LOGS_TAP_WINDOW_MS = 2000;
+const FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE = 5;
 
 const Login = ({ navigation }) => {
 
@@ -109,6 +105,7 @@ const Login = ({ navigation }) => {
   const orientation = HandleModeChange();
   const isConnected   = useIsConnected()
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
+  const clearLoginDetails = useLoginDetailsStore(state => state.clearLoginDetails);
 
   // ── Clock-out toast (shown here since logout navigates back to Login) ──
   const pendingClockOut = useTimesheetClockInStore(state => state.pendingClockOut);
@@ -137,8 +134,6 @@ const Login = ({ navigation }) => {
     setPendingClockOutFlag(false);
   };
   useEffect(() => {
-    getUserId();
-    createQueryTables();
     logout("Login UseEffect")
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
@@ -186,34 +181,6 @@ const Login = ({ navigation }) => {
   }, []);
 
 
-  const createQueryTables = () => {
-    new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        const executeQuery = query =>
-          new Promise((resolveQuery, rejectQuery) => {
-            tx.executeSql(
-              query,
-              [],
-              (_, resultSet) => resolveQuery(resultSet),
-              (_, error) => rejectQuery(error),
-            );
-          });
-
-        const queryPromises = [
-          ...maintenancequeries.map(executeQuery),
-          ...transactionqueries.map(executeQuery),
-        ];
-        Promise.all(queryPromises)
-          // The tables only exist from here on for a fresh install, so this is the
-          // first point the index statements in SqliteMainDb.js can succeed.
-          .then(() => ensurePerformanceIndexes())
-          .then(resolve)
-          .catch(reject);
-      });
-    });
-  };
-
-
   const UserData = useCallback(async (userId, sponsorId) => {
     try {
       const response = await loginUserDataAsync(userId, sponsorId);
@@ -233,11 +200,6 @@ const Login = ({ navigation }) => {
     }
 
   }, [setNoteTypeList])
-
-  const getUserId = async () => {
-    const appVersion = DeviceInfo.getVersion();
-    await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
-  };
 
   const storeLogo = async (logo) => {
         const ClogoBase64 = logo?.length > 0 ? logo?.split(',')[1] : null;
@@ -265,12 +227,12 @@ const Login = ({ navigation }) => {
       equipmentAssignArr(equipTypes?.objects);
       manufactureAssignArr(equipAndManufacture?.data[0]?.objects);
       InteractionManager.runAfterInteractions(()=>{
-        // localdbMultiplePdfs(1);
+        // Not needed for the passcode screen; deferred to avoid blocking login.
+        withStep('Sync technicians', () => localdbAllTechnicians());
+        withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs(1));
         withStep('Sync PDFs (batch 2)', () => localdbMultiplePdfs(2));
       })
       await Promise.all([
-        withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs(1)),
-        withStep('Sync technicians', () => localdbAllTechnicians()),
         withStep('Sync step choices', () => localdbStepChoice(undefined)),
         withStep('Download preferences', () => downloadPreferences()),
         withStep('Download master fields', () => downloadMasterFields()),
@@ -313,6 +275,14 @@ const Login = ({ navigation }) => {
   // -----------------------------
   const createTable = useCallback(async (userId, sponsorId) => {
     try {
+      try {
+        await applyFreshSchema();
+      } catch (schemaError) {
+        seterrTxt(inputErrors.dbSetupError);
+        setisvalid(true);
+        throw schemaError;
+      }
+
       await onLoginSuccessApiHandlers(userId, sponsorId);
 
       const res = await workorderListAsync();
@@ -329,12 +299,17 @@ const Login = ({ navigation }) => {
       const woTable = Array.isArray(res.data)
         ? res.data.find(t => t.tableName === 'work_order')
         : null;
-      const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
+      // const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
 
-      // background — no await needed
-      woIds.forEach(woId => {
-        downloadFormAttributeByWorkOrder(woId).catch(() => {});
-      });
+      // Deferred and batched — downloading every attribute at once blocked login.
+      // InteractionManager.runAfterInteractions(async () => {
+      //   for (let i = 0; i < woIds.length; i += FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE) {
+      //     const batch = woIds.slice(i, i + FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE);
+      //     await Promise.all(
+      //       batch.map(woId => downloadFormAttributeByWorkOrder(woId).catch(() => {}))
+      //     );
+      //   }
+      // });
 
       return Array.isArray(woTable?.objects) && woTable.objects.length > 0;
     } catch (error) {
@@ -379,7 +354,8 @@ const Login = ({ navigation }) => {
       [Strings.DIVISION_COUNTRY]: responseData?.division_country,
       [Strings.SPONSOR_COUNTRY]: responseData?.country,
       [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
-      [Strings.PHONENBR]: responseData?.contact_number
+      [Strings.PHONENBR]: responseData?.contact_number,
+      erp_search : responseData?.ERP_search,
     };
     setLoginDetails(storageData);
 
@@ -387,7 +363,18 @@ const Login = ({ navigation }) => {
     setisvalid(false);
 
         // Run DB and inserts safely — only clock in when work orders exist
-    const hasWorkOrders = await createTable(userId, sponsorId);
+    let hasWorkOrders;
+    try {
+      hasWorkOrders = await createTable(userId, sponsorId);
+    } catch (error) {
+      // createTable failed after rolePermissions/loginDetails/isInitialLogin were
+      // already committed above — undo them so a failed attempt doesn't leave
+      // the app looking partially logged in.
+      clearRolePermissions();
+      clearLoginDetails();
+      handleSetInitialLogin(false);
+      throw error;
+    }
     const loginStatus = await getLoggedInStatusForClockIn(responseData?.techid);
     const isLoggedIn = loginStatus?.data?.is_logged_in
     const schedule = responseData?.user_setting?.setting_data?.schedule;
@@ -399,7 +386,7 @@ const Login = ({ navigation }) => {
 
 
     clearTextInputs();
-  }, [handleSetInitialLogin, password, setLoginDetails, createTable, username, navigation, clearTextInputs]);
+  }, [handleSetInitialLogin, password, setLoginDetails, clearLoginDetails, createTable, username, navigation, clearTextInputs]);
 
   // -----------------------------
   // 5️⃣ handleButton
@@ -541,7 +528,7 @@ const Login = ({ navigation }) => {
                 inputStyle={s.inputStyle}
                 onChangeText={onChangeUserName}
                 imageurl={userIconEl}
-                editable={!isLoading}
+                editable={!isLoading && !signInLoad}
 
               />
 
@@ -560,13 +547,14 @@ const Login = ({ navigation }) => {
                 pwdSize={24}
                 pwdIconColor={Colors.gray3}
                 handlePwdSecure={handlePwdEyeIcon}
-                editable={!isLoading}
+                editable={!isLoading && !signInLoad}
               />
             </View>
           </View>
 
           <View style={s.pinforgot}>
             <Pressable style={styles.rowCenter}
+            disabled={signInLoad}
             onPress={() => setTraningCheck(traningCheck === 1 ? 0 : 1)}>
               <CustomText
                 txtStyle={s.pin}
@@ -577,6 +565,7 @@ const Login = ({ navigation }) => {
                  accessible={true}
                  accessibilityLabel={login_test_ids.training_checkbox}
                 value={traningCheck === 1}
+                disabled={signInLoad}
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
             </Pressable>
@@ -584,7 +573,7 @@ const Login = ({ navigation }) => {
             testID={login_test_ids.forgot_password_link}
             accessible={true}
             accessibilityLabel={login_test_ids.forgot_password_link}
-            disabled={isLoading}
+            disabled={isLoading || signInLoad}
             onPress={handleForgotPassword}>
             <Text style={s.fogotpasTxt}>
               {Strings.FORGOTPASSWORD}

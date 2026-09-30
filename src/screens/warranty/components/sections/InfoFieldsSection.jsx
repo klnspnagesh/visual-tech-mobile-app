@@ -1,0 +1,115 @@
+import React from 'react';
+import { View, Pressable } from 'react-native';
+import EqptInfoIcon from '../../../../assets/Images/EqptInfo.svg';
+import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
+import { theme } from '../../../../theme';
+import CustomTextInputField from '../../../../components/CustomTextInputField';
+import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
+import SectionHeader from './SectionHeader';
+import { styles } from '../../WarrantyStyles';
+
+const InfoFieldsSection = React.memo(function InfoFieldsSection({
+  infoFields,
+  infoExpanded,
+  onToggleExpand,
+  activeDropdownId,
+  setActiveDropdownId,
+  infoValues,
+  onChange,
+  highlightedFields,
+  canEditWarrantyInfo,
+  manufacturerOptions,
+  accountOptions,
+  warrantyTypeOptions,
+  loadingManufacturerData,
+  onManufacturerSelect,
+  onDatePress,
+}) {
+  return (
+    <View style={styles.section}>
+      <SectionHeader
+        Icon={EqptInfoIcon}
+        title="Info"
+        showAdd={false}
+        expanded={infoExpanded}
+        onToggle={onToggleExpand}
+        disabled={Boolean(activeDropdownId)}
+      />
+      {infoExpanded && infoFields.map(field =>
+        field.type === 'dropdown' ? (
+          <CustomSearchDropdown
+            key={field.key}
+            data={
+              field.key === 'manufactureCode' ? manufacturerOptions :
+              field.key === 'AccountNumber' ? accountOptions :
+              field.key === 'warrantyType' ? warrantyTypeOptions :
+              field.data
+            }
+            dropDownLabel={field.label}
+            isRequired={field.required}
+            placeholder={
+              (field.key === 'AccountNumber' || field.key === 'warrantyType') && loadingManufacturerData
+                ? 'Loading...'
+                : `Select ${field.label}`
+            }
+            dropdownNameLabel="name"
+            dropdownIdLabel="id"
+            dropDownDescription={field.key === 'warrantyType' ? 'description' : undefined}
+            value={infoValues[field.key] ?? ''}
+            onItemSelect={
+              field.key === 'manufactureCode'
+                ? onManufacturerSelect
+                : item => onChange(field.key, item.name ?? '')
+            }
+            onDropDownActive={id => setActiveDropdownId(id)}
+            activeDropdownId={activeDropdownId}
+            setActiveDropdownId={setActiveDropdownId}
+            isLabelRequired
+            isHighlight={highlightedFields.includes(field.key)}
+            isDisabled={
+              !canEditWarrantyInfo ||
+              ((field.key === 'AccountNumber' || field.key === 'warrantyType') &&
+                (!infoValues.manufactureCode || loadingManufacturerData))
+            }
+          />
+        ) : field.type === 'date' ? (
+          <Pressable
+            key={field.key}
+            onPress={() => {
+              if (!canEditWarrantyInfo) return;
+              onDatePress(field.key);
+            }}
+            disabled={Boolean(activeDropdownId)}
+          >
+            <CustomTextInputField
+              label={field.label}
+              required={field.required}
+              placeholder={field.placeholder ?? 'Select Date'}
+              value={infoValues[field.key] ?? ''}
+              onChangeText={() => {}}
+              multiline={false}
+              editable={false}
+              rightIconRequire
+              LogoComponent={() => <CalendarIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
+              errorBorder={highlightedFields.includes(field.key)}
+            />
+          </Pressable>
+        ) : (
+          <CustomTextInputField
+            key={field.key}
+            label={field.label}
+            required={field.required}
+            placeholder={field.placeholder ?? 'Input Value'}
+            value={infoValues[field.key] ?? ''}
+            onChangeText={val => onChange(field.key, val)}
+            multiline={false}
+            editable={canEditWarrantyInfo && !activeDropdownId}
+            errorBorder={highlightedFields.includes(field.key)}
+          />
+        )
+      )}
+    </View>
+  );
+});
+
+export default InfoFieldsSection;

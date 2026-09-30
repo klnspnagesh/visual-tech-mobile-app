@@ -1,7 +1,6 @@
 import React, {useCallback, useEffect, useState, useRef, useMemo} from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   RefreshControl,
   SectionList,
@@ -36,6 +35,7 @@ import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import { KeyboardAvoidingView, useKeyboardHandler } from 'react-native-keyboard-controller';
 import Animated, {
   runOnJS,
@@ -766,11 +766,7 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
     };
 
     const SectionEmptyItems = () => {
-      return (
-        <View style={styles.sectionEmptyItem}>
-          <Text>{Strings.NOWORKFLOWS}</Text>
-        </View>
-      );
+      return <EmptyListView message={Strings.NOWORKFLOWS} style={{flex:1,alignItems:'center',justifyContent:'center',marginTop:20}} />;
     };
 
     const SectionFooterItems = useCallback(() => {

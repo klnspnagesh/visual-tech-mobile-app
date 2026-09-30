@@ -40,12 +40,14 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
 import Search from '../../workorder/search/Search';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -65,7 +67,6 @@ const WoStatusUpdateModal = ({
   const {handleWorkFlowModalOpen} = WorkOrderUseContext();
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
-
   // Heights of fixed sections — measured once via onLayout, no circular dependency.
   const [headerH, setHeaderH] = useState(0);
   const [buttonsH, setButtonsH] = useState(0);
@@ -136,6 +137,8 @@ const WoStatusUpdateModal = ({
   const handleChangeStatusFun = async (newstatus, action) => {
     if (!getRolePermission('workOrders.details.statusChange')) return;
     if(status == 'Departed'){
+      const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+      if (!canProceed) return;
       setLoading(true);
       try {
         await handleNewStatusPush(newstatus, assignmentId);
@@ -151,6 +154,11 @@ const WoStatusUpdateModal = ({
       if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
         if (count === 0) {
+          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+          if (!canProceed) {
+            setLoading(false);
+            return;
+          }
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
             const offlineResp = await updateOfflineStatus(sono, newstatus);
@@ -189,6 +197,11 @@ const WoStatusUpdateModal = ({
           setLoading(false);
         }
       } else {
+        const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+        if (!canProceed) {
+          setLoading(false);
+          return;
+        }
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
           const offlineResp = await updateOfflineStatus(sono, newstatus);
@@ -349,11 +362,7 @@ useEffect(() => {
   };
 
   const renderEmptyList = () => {
-    return (
-      <View style={styles.noDataFoundView}>
-        <Text style={styles.noDataText}>No data found</Text>
-      </View>
-    );
+    return <EmptyListView message={Strings.NO_DATA_FOUND} />;
   };
 
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
@@ -387,7 +396,9 @@ useEffect(() => {
     );
   };
 
-  const isChangeStatusDisabled = filteredStatus.length === 0 || loading;
+  const isValidSelectedStatus =
+    !!statusUpdagte && filteredStatus.some(item => item?.status === statusUpdagte);
+  const isChangeStatusDisabled = filteredStatus.length === 0 || loading || !isValidSelectedStatus;
 
   // Portrait keeps the original behavior unchanged: stay centered, shrink the available
   // space via marginBottom so the modal re-centers higher up.
@@ -598,9 +609,4 @@ noDataFoundView: {
   width: '100%',
   paddingHorizontal: 20,
 },
-  noDataText: {
-    textAlign: 'center',
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-  },
 });

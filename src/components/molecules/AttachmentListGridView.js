@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 4,
     backgroundColor: '#fff',
   },
   listThumb: {
@@ -154,11 +154,11 @@ const styles = StyleSheet.create({
   },
   gridItem: {
     alignItems: 'center',
-    padding: 4,
+    padding: 2,
   },
   gridItemWithLabel: {
     alignItems: 'center',
-    padding: 4,
+    padding: 2,
   },
   thumb: {
     borderRadius: 6,

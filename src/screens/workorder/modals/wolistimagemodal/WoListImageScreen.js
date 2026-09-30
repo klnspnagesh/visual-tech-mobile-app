@@ -37,8 +37,8 @@ import { PDFCOMVIEW, referenceTypeLabels, Varaitions, notesTagsTypes } from "../
 import {
   getFileCategory,
   isAudio,
-  isEmailFile,
   isImage,
+  isInAppPreviewFile,
   isPdf,
   isVideo,
   isViewableDocument,
@@ -55,7 +55,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
-import { fileTypeMapping, buildCacheBustedUri, getEmailPreviewErrorMessage, openEmailPreview } from "../../../../components/molecules/AttachmentUtils";
+import { fileTypeMapping, buildCacheBustedUri, getFilePreviewErrorMessage, openFilePreview } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { openPhotoEditor as openNativeEditor } from "../../../../utils/PhotoEditor";
@@ -871,10 +871,9 @@ export const WoListImageScreen = memo((props) => {
   }, [navigation]);
 
   const openFiles = useCallback((item) => {
-    // .eml/.msg have no native viewer, and the system browser only downloads
-    // raw email content instead of rendering it — preview these in-app instead.
-    if (isEmailFile(item?.file_type, item?.attachment_name ?? item?.file_name ?? item?.filename)) {
-      openEmailPreview(navigation, item, (reason) => showToast(getEmailPreviewErrorMessage(reason)));
+    // .eml/.msg/.txt/.rtf have no reliable native viewer — preview these in-app instead.
+    if (isInAppPreviewFile(item?.file_type, item?.attachment_name ?? item?.file_name ?? item?.filename)) {
+      openFilePreview(navigation, item, (reason) => showToast(getFilePreviewErrorMessage(reason)));
       return;
     }
     // file_type comes back empty/unrecognized for extensions Android has no mime
@@ -1066,10 +1065,10 @@ export const WoListImageScreen = memo((props) => {
           onBack={ImageModal}
           onClose={ImageModal}
           onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}
-          onEdit={isImage(currentAttachment?.file_type) ? handleEditImage : undefined}
+          onEdit={screenName !== 'PartsCatalog' && isImage(currentAttachment?.file_type) ? handleEditImage : undefined}
           workOrderAttachments={attachments?.length}
           onDownload={isVideo(currentAttachment?.file_type) ? undefined : attachmentDownload}
-          onRename={() => setRenameModal(true)}
+          onRename={screenName !== 'PartsCatalog' ? () => setRenameModal(true) : undefined}
           screenName={screenName}
           fileName={fileName}
         />

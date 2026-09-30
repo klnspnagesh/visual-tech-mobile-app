@@ -1,10 +1,11 @@
 
 import React from 'react';
 import RNFS from 'react-native-fs';
+import { normalizeAttachmentId, mergeAttachmentPair, isLocalFilePath } from '../../utils/attachmentIdentity';
 import { Image, Platform } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
-import { EMAILPREVIEW, PDF, PDFCOMVIEW, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO } from "../../utils/constants";
+import { FILEPREVIEW, PDF, PDFCOMVIEW, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO } from "../../utils/constants";
 import { getAttachmentSasUrlByPathUrl, localAttachmentPath } from "../../services/AttachmentServices";
 import { SubNavigation } from "../../navigation/SubNavigation";
 import Colors from '../../utils/Colors';
@@ -60,59 +61,18 @@ export const unwrapDoubleEncodedSasUrl = (url) => {
   return url.slice(match.index).replace(/^(https?)%3[Aa]/i, '$1:');
 };
 
-// iOS's SQLite bridge stores an id round-tripped through its local DB as a float,
-// so it reads back as "46260.0" instead of "46260" — every id comparison across
-// the attachment sync path must normalize through this or an Android-formatted
-// id silently fails to match its iOS-formatted counterpart.
-export const normalizeId = (id) => {
-  if (id == null) return null;
-  const str = String(id);
-  return str.replace(/\.0+$/, '');
-};
+// Canonical definition now lives in utils/attachmentIdentity.js, so stores and
+// services can share it without importing this (React-heavy) module. Re-exported
+// under the original name because a dozen call sites import normalizeId from here.
+export const normalizeId = normalizeAttachmentId;
 
 // useWorkOrderListStore's attachmentsById is a partial, incrementally-built cache —
 // it only reflects whatever arrived via this session's login-sync or live socket
 // pushes, never a full mirror of the DB. Treating "store non-empty" as "store
 // complete" and replacing a DB-loaded list with it drops every attachment the
 // store hasn't seen yet. Merge by id instead so the store only ever adds/refreshes
-// entries on top of the existing (DB-sourced) base.
-const isLocalFilePath = value =>
-  typeof value === 'string' &&
-  (value.startsWith('file://') || (value.startsWith('/') && !value.startsWith('//')));
-
-// Fields that can hold either a cached local path or a remote (SAS) URL.
-const ATTACHMENT_PATH_FIELDS = [
-  'original_file_path',
-  'original_path_url',
-  'file_path',
-  'thumbnail_url',
-  'local_file_path',
-];
-
-/**
- * Combine a DB-sourced attachment with a store-sourced one.
- *
- * The store entry wins on freshness (it is what a socket push or a just-finished
- * upload produced), but it is built from the API payload and therefore carries
- * REMOTE urls. The DB row is the only place that knows the file has since been
- * downloaded to this device. Replacing the row with the store entry — which is
- * what this used to do — discarded that local path on every list render, so an
- * attachment whose file was sitting on disk still tried to stream and failed as
- * soon as the device went offline. A local path is never overwritten by a remote
- * url; everything else takes the store's newer value.
- */
-const mergeAttachmentPair = (base, update) => {
-  if (!base) return update;
-  if (!update) return base;
-
-  const merged = { ...base, ...update };
-  ATTACHMENT_PATH_FIELDS.forEach(field => {
-    if (isLocalFilePath(base[field]) && !isLocalFilePath(update[field])) {
-      merged[field] = base[field];
-    }
-  });
-  return merged;
-};
+// entries on top of the existing (DB-sourced) base. isLocalFilePath,
+// ATTACHMENT_PATH_FIELDS and mergeAttachmentPair moved to utils/attachmentIdentity.js.
 
 export const mergeAttachmentsById = (base, updates) => {
   if (!Array.isArray(updates) || updates.length === 0) return base ?? [];
@@ -241,15 +201,17 @@ export const resolveAttachmentUrl = async (item) => {
   return url?.startsWith('http') ? url : null;
 };
 
-export const getEmailPreviewErrorMessage = (reason) => {
+export const getFilePreviewErrorMessage = (reason) => {
   if (reason === 'offline') return Strings.NOINTERNET;
-  if (reason === 'error') return Strings.EMAIL_PREVIEW_UNAVAILABLE_MSG;
+  if (reason === 'error') return Strings.FILE_PREVIEW_UNAVAILABLE_MSG;
   return Strings.UNSUPPORTED_FILE_TYPE_MSG;
 };
 
-// .eml/.msg have no native viewer, so these open in-app via EmailPreviewScreen.
-export const openEmailPreview = async (navigation, item, onUnavailable) => {
-  const fileName = item?.attachment_name || item?.filename || item?.file_name || 'Email';
+// .eml/.msg/.rtf have no native viewer (and for .eml/.msg the system browser
+// only downloads raw email content instead of rendering it), and .txt
+// deserves an in-app view too — all four open in-app via FilePreviewScreen.
+export const openFilePreview = async (navigation, item, onUnavailable) => {
+  const fileName = item?.attachment_name || item?.filename || item?.file_name || 'Document';
   const attachId = item?.attachment_id || item?.id;
   const cachedPath = attachId ? localAttachmentPath(attachId, fileName) : null;
 
@@ -259,7 +221,8 @@ export const openEmailPreview = async (navigation, item, onUnavailable) => {
 
   if (!fileUrl) {
     fileUrl = [item?.original_file_path, item?.path_url]
-      .find(p => isLocalFilePath(p) && !isStaleLocalPath(p));
+      .map(rebuildIosContainerPath)
+      .find(p => isLocalFilePath(p));
   }
 
   if (!fileUrl) {
@@ -286,7 +249,7 @@ export const openEmailPreview = async (navigation, item, onUnavailable) => {
     }
   }
 
-  navigation.navigate(EMAILPREVIEW, {
+  navigation.navigate(FILEPREVIEW, {
     fileUrl,
     fileName,
     fileType: item?.file_type || item?.attachment_type || '',

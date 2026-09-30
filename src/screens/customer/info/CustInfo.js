@@ -80,6 +80,7 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import useCustInfoStore from './CustInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -186,6 +187,7 @@ const CustInfo = ({ route, navigation }) => {
   const { getFlagForSocketRender } = useWebSocket();
   const { fontSize } = useFontSize();
   const [callingCode, setCallingCode] = React.useState('');
+  const [phoneRegion, setPhoneRegion] = React.useState('US');
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     React.useState(false);
@@ -317,6 +319,7 @@ const CustInfo = ({ route, navigation }) => {
   React.useEffect(() => {
     getSponsorCountry().then(sponsorCountry => {
       if (sponsorCountry?.callingCode) setCallingCode(sponsorCountry.callingCode);
+      setPhoneRegion(getCountryCodeFromName(sponsorCountry?.country));
     });
   }, []);
 
@@ -772,7 +775,14 @@ const fetchFormattedPhone = async (contactList) => {
     });
   };
  const phoneLink = (telephone) => {
-    if (!telephone) return;
+    if (typeof telephone !== 'string' || !telephone.trim()) return;
+    const parsed = parsePhoneNumberFromString(telephone, phoneRegion);
+    if (parsed?.isValid()) {
+      // E.164 already carries the country code — prefixing again would dial
+      // numbers like +1 +1 631...
+      Linking.openURL(`tel:${parsed.number}`);
+      return;
+    }
     const cleaned = telephone.replace(/\D/g, '');
     const prefix = callingCode ? `+${callingCode}` : '';
     Linking.openURL(`tel:${prefix}${cleaned}`);
@@ -815,13 +825,17 @@ const navigateToCommuncation = useCallback(() => {
     );
 
   const formatPhoneNumber = (phone) => {
-    if (!phone || typeof phone !== 'string') return phone ?? '';
-    const formatted = phone.replace(
-      /(\d{3})(\d{3})(\d{4})/,
-      (_, areaCode, prefix, lineNumber) =>
-        `${areaCode}-${prefix}-${lineNumber}`
-    );
-    return callingCode ? `+${callingCode} ${formatted}` : formatted;
+    if (typeof phone !== 'string' || !phone.trim()) return phone ?? '';
+
+    // Same formatter the contact cards use, so both read the same on screen.
+    // An unparseable number is shown exactly as stored rather than forced
+    // into a shape it doesn't have.
+    const parsed = parsePhoneNumberFromString(phone, phoneRegion);
+    if (!parsed?.isValid()) return phone;
+
+    return parsed.country && parsed.country !== phoneRegion
+      ? parsed.formatInternational()
+      : parsed.formatNational();
   };
 
   const renderCustomerDetails = (item) => {
@@ -1057,9 +1071,7 @@ const navigateToCommuncation = useCallback(() => {
                       />
                     </View>
                   ) : (
-                    <Text style={styles.emptyText}>
-                      No primary contact available
-                    </Text>
+                    <EmptyListView message={Strings.NO_PRIMARY_CONTACT} />
                   )}
 
                   {/* Additional */}
@@ -1085,9 +1097,7 @@ const navigateToCommuncation = useCallback(() => {
                       })
                     }
                     ListEmptyComponent={
-                      <Text style={styles.emptyText}>
-                        No Contacts found
-                      </Text>
+                      <EmptyListView message={Strings.NO_CONTACTS_FOUND} />
                     }
                   />
                 </>
@@ -1337,10 +1347,6 @@ iconBtn: {
     fontWeight: '500',
     fontSize: theme.fontSize.base,
   }),
-  emptyText: {
-    textAlign: 'center',
-    color: 'black',
-  },
   addTagView: {
   flexDirection: 'row',
   alignItems: 'center',

@@ -18,14 +18,14 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, updateAttachmentUrlsById, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, updateAttachmentUrlsById, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows, DeleteAttachmentByIdFromDb, DeleteAttachmentLinkFromDb } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
 import { getFormattedDate } from './AuthService';
 import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from './LocalDeviceStorage';
 import Strings from '../utils/Strings';
-import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { fetchEquipmentDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from '../components/molecules/AttachmentUtils';
 import useAttachmentDownloadStore from '../store/AttachmentDownloadStore';
 let RNBackgroundDownloader = null;
@@ -60,6 +60,73 @@ try {
 } catch (e) {
   // RNBackgroundDownloader load failed
 }
+
+/**
+ * References (reference_type:reference_id) with an upload in flight from THIS device.
+ *
+ * The server echoes an attachment INSERT back to the uploading device, and it can beat
+ * the upload's own HTTP response (measured on an iPad at 446 ms and 523 ms ahead). The
+ * socket handler cannot recognise that echo: the optimistic placeholder holds a client
+ * uuid and no attachment_id, and the payload's uuid_id is null, so the two share no key.
+ * It appended, and the upload's callback then turned the placeholder into a second copy
+ * of the same row. The uploader flags itself instead, and the socket defers to it.
+ *
+ * Same tombstone shape as recentlyDeletedAttachmentIds in SocketChanges.js. The TTL is
+ * what keeps a lost callback (backgrounding mid-upload is a known way to lose one) from
+ * suppressing socket updates for that reference forever.
+ */
+const uploadsInFlight = new Map();
+const UPLOAD_IN_FLIGHT_TTL_MS = 5 * 60 * 1000;
+
+const uploadInFlightKey = (referenceType, referenceId) => {
+  const id = normalizeId(referenceId);
+  if (referenceType == null || id == null) return null;
+  return `${referenceType}:${id}`;
+};
+
+const markUploadInFlight = (referenceType, referenceId) => {
+  const key = uploadInFlightKey(referenceType, referenceId);
+  if (!key) return null;
+  const entry = uploadsInFlight.get(key);
+  uploadsInFlight.set(key, {
+    count: (entry?.count ?? 0) + 1,
+    expiresAt: Date.now() + UPLOAD_IN_FLIGHT_TTL_MS,
+  });
+  return key;
+};
+
+const clearUploadInFlight = key => {
+  if (!key) return;
+  const entry = uploadsInFlight.get(key);
+  if (!entry) return;
+  if (entry.count <= 1) uploadsInFlight.delete(key);
+  else uploadsInFlight.set(key, { ...entry, count: entry.count - 1 });
+};
+
+/**
+ * The uploader's .then() — which swaps the placeholder for the server row — runs a
+ * microtask AFTER the upload function returns, so clearing the flag immediately would
+ * reopen the window. Holding it briefly lets that swap land first; after it, the
+ * socket's own id check takes over. An echo arriving inside the grace period is not
+ * lost, since the row is already in SQLite and shows on the next DB-backed render.
+ */
+const UPLOAD_IN_FLIGHT_GRACE_MS = 1500;
+const clearUploadInFlightSoon = key => {
+  if (!key) return;
+  setTimeout(() => clearUploadInFlight(key), UPLOAD_IN_FLIGHT_GRACE_MS);
+};
+
+export const isUploadInFlight = (referenceType, referenceId) => {
+  const key = uploadInFlightKey(referenceType, referenceId);
+  if (!key) return false;
+  const entry = uploadsInFlight.get(key);
+  if (!entry) return false;
+  if (entry.expiresAt <= Date.now()) {
+    uploadsInFlight.delete(key);
+    return false;
+  }
+  return true;
+};
 
 // Strip only NTFS-illegal chars — preserve spaces so the display name reads naturally.
 // Do NOT replace spaces with underscores; underscores are reserved for the _N incremental suffix.
@@ -238,6 +305,7 @@ const ensureUploadedAttachmentCached = async ({
   fileName,
   sourceUri,
   moveSource = false,
+  cacheId = null,
 }) => {
   const attachmentId = attachmentRecord?.attachment_id;
   if (!attachmentId) {
@@ -247,11 +315,23 @@ const ensureUploadedAttachmentCached = async ({
     return null;
   }
 
+  // A complete-form/signature step's local `attachment` row keeps ONE stable id
+  // across every re-upload (see insertAttachment's COMPLETEFORM/SIGNATURE branch
+  // in DbAttachments.js) — the server still mints a fresh `attachment_id` each
+  // time, but that id is never written to the row. Caching under the fresh id
+  // would write the edited bytes to a path the row doesn't reference, while the
+  // original upload's file keeps sitting at the stable id's path for
+  // reconcileCachedAttachments to re-adopt as "local" — silently reverting every
+  // edit. `cacheId` (the caller-resolved stable id) is what must be used to key
+  // the cache file and the DB path update.
+  const idForCache = cacheId ?? attachmentId;
+
   const localPath = await cacheUploadedAttachmentLocally({
-    attachmentId,
+    attachmentId: idForCache,
     fileName,
     sourceUri,
     moveSource,
+    forceOverwrite: cacheId != null,
   });
 
   if (!localPath) {
@@ -272,7 +352,7 @@ const ensureUploadedAttachmentCached = async ({
     [
       {
         ...attachmentRecord,
-        id: attachmentId,
+        id: idForCache,
         file_name: fileName,
         filename: fileName,
         attachmentsas: sasUrl,
@@ -355,6 +435,7 @@ const cacheUploadedAttachmentLocally = async ({
   fileName,
   sourceUri,
   moveSource = false,
+  forceOverwrite = false,
 }) => {
   if (!attachmentId || !sourceUri) {
     console.warn('[AttachmentCache] cannot cache upload — missing id or source', {
@@ -369,9 +450,18 @@ const cacheUploadedAttachmentLocally = async ({
 
   try {
     if (srcPath === destPath) return destPath;
-    if (await RNFS.exists(destPath)) {
+    const destExists = await RNFS.exists(destPath);
+    if (destExists && !forceOverwrite) {
       await updateAttachmentLocalPath(attachmentId, destPath);
       return destPath;
+    }
+    if (destExists) {
+      // forceOverwrite: a complete-form/signature step reuses this exact cache
+      // path on every re-upload (its local row keeps one stable id — see
+      // insertAttachment's COMPLETEFORM/SIGNATURE branch), so a file already
+      // being here is the expected steady state, not a sign the fresh bytes can
+      // be skipped. Replace it, or every edit after the first stays invisible.
+      await RNFS.unlink(destPath).catch(() => {});
     }
 
     // Do NOT gate on RNFS.exists(srcPath). A gallery pick can arrive as an asset
@@ -1413,7 +1503,6 @@ export const uploadFileToAzureBlob = async (filePath, uploadUrl, onProgress) => 
 
   if (status !== 201) {
     const text = typeof resp?.text === 'function' ? await resp.text() : '';
-    console.error('[TEMP DEBUG uploadFileToAzureBlob] status=', status, 'url=', safeUrl, 'rawUploadUrl=', uploadUrl);
     throw new Error(`Upload failed [${status}]: ${text}`);
   }
 };
@@ -1613,6 +1702,9 @@ const _buildPendingRecord = async (localUri, meta) => {
   const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
   // Store local_uri so TransactionUploader can execute the full SAS blob upload on retry.
+  // existing_attachment_id carries through the same way, so the eventual retry
+  // registers as an update to that record instead of a new one (see the
+  // matching attachment_id passthrough in _uploadToBlobDirect).
   const transactionPayload = {
     local_uri:    persistedUri,
     is_video:     isVideo,
@@ -1624,6 +1716,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     uuid_uuid:      uuid,
     device_local_db_id: 2,
     action: APIMETHODS.POST,
+    ...(meta.existing_attachment_id ? { existing_attachment_id: meta.existing_attachment_id } : {}),
   };
 
   const transaction_object = {
@@ -1662,6 +1755,18 @@ const _buildPendingRecord = async (localUri, meta) => {
     created_date:   `${new Date()}`,
   };
 
+  if (meta.existing_attachment_id) {
+    // This save is replacing a signature/complete-form that's already synced.
+    // Drop its row now instead of leaving it alongside this new uuid-keyed
+    // pending one — otherwise, once the retry syncs and the server hands back
+    // the SAME attachment_id (an in-place update, not a new record), the
+    // reconciliation UPDATE below would try to give two local rows that same
+    // id and silently fail, leaving the pending row stuck under its temp uuid
+    // forever. Its cached file is cleaned up separately by the caller.
+    await DeleteAttachmentByIdFromDb(meta.existing_attachment_id).catch(() => {});
+    await DeleteAttachmentLinkFromDb(meta.existing_attachment_id).catch(() => {});
+  }
+
   await insertAttachment(pendingRecord, persistedUri, persistedUri).catch(() => {});
     await insertAttachmentLinksfirsttime({
     uuid_uuid:      uuid,
@@ -1689,6 +1794,9 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
   const isVideo = meta.is_video === true;
   let compressedUri;
   let dimensionLimitedUri = localUri; // Default to original
+  // The offline-retry path reaches the server the same way the live path does, so
+  // it races the socket echo the same way and needs the same flag.
+  const inFlightKey = markUploadInFlight(meta?.reference_type, meta?.reference_id);
 
   try {
     // ── 0. Limit Image Dimensions ─────────────────────────────────────────
@@ -1791,7 +1899,9 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       reference_type: meta.reference_type,
       uuid_uuid:      uuid,
       created_date:   `${new Date()}`,
-      attachment_id:  0,
+      // Same reasoning as _uploadAttachmentToBlob's regData: a real previous
+      // attachment_id here makes the backend update that record in place.
+      attachment_id:  meta?.existing_attachment_id ?? 0,
       path_url:       blob_url,
       device_local_db_id: '2',
       action: APIMETHODS.POST,
@@ -1827,6 +1937,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
     };
 
+    let cacheId = null;
     if (pendingUuid) {
       // Retry path: UPDATE the existing offline record in-place — no duplicate row.
       await updateAttachmentByUuid(
@@ -1841,9 +1952,14 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       await updateAttachmentLinkByAttachmentId(pendingUuid, attachmentRecord?.attachment_id)
         .catch(e => {});
     } else {
-      // Direct online path: insert fresh record.
-      await insertAttachment(recordToSave, recordToSave?.path_url, sasUrl, thumbnailUrl)
-        .catch(e => {});
+      // Direct online path: insert fresh record. A complete-form/signature
+      // re-upload updates its one stable row in place and hands back that
+      // row's unchanging local id — the cache must be keyed off it, not the
+      // fresh server attachment_id (see insertAttachment's COMPLETEFORM branch).
+      const insertResult = await insertAttachment(recordToSave, recordToSave?.path_url, sasUrl, thumbnailUrl)
+        .catch(e => null);
+      const localId = normalizeId(insertResult?.localId);
+      cacheId = localId && localId !== normalizeId(attachmentRecord?.attachment_id) ? localId : null;
     }
 
     // Same local cache as the online path — an attachment captured offline must
@@ -1854,6 +1970,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       attachmentRecord,
       sasUrl,
       thumbnailUrl,
+      cacheId,
       fileName: recordToSave?.file_name || recordToSave?.filename || fileName,
       sourceUri: uploadUri,
       moveSource: false,
@@ -1886,6 +2003,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
   } catch (error) {
     throw error;
   } finally {
+    clearUploadInFlightSoon(inFlightKey);
     if (compressedUri && compressedUri !== localUri) {
       await RNFS.unlink(compressedUri).catch(() => {});
     }
@@ -1905,6 +2023,7 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     }
   }
 
+  const inFlightKey = markUploadInFlight(meta?.reference_type, meta?.reference_id);
   let dimensionLimitedUri = localUri;
   let compressedUri = null;
   try {
@@ -2040,7 +2159,11 @@ try {
       // to the SAS/upload-url step above; it just never reached this final
       // registration call. Genuine new uploads never set meta.attachment_id,
       // so this still defaults to 0 for them.
-      attachment_id: meta.attachment_id ?? 0,
+      // Passing the PREVIOUS attachment's real id (instead of always 0) makes the
+      // backend update that record in place rather than minting a new one — used
+      // for signature re-saves/edits so a WO keeps one row per signature stage
+      // instead of accumulating a new attachment on every edit.
+      attachment_id: meta?.attachment_id ?? meta?.existing_attachment_id ?? 0,
       path_url: blob_url,
       device_local_db_id: '2',
       action: APIMETHODS.POST,
@@ -2106,13 +2229,25 @@ try {
         // Could not persist local video copy
         // compressedUri stays set → finally block will clean it up
       }
+    } else if (isVideo) {
+      const destPath = `${RNFS.DocumentDirectoryPath}/video_${attachmentRecord?.attachment_id || uuid}.mp4`;
+      try {
+        await RNFS.unlink(destPath).catch(() => {});
+        await RNFS.copyFile(cleanUpload, destPath);
+        localVideoPath = `file://${destPath}`;
+      } catch (copyErr) {
+        localVideoPath = null;
+      }
     }
 
     // Store local path as original_path_url so VideoComponent reads locally;
     // fall back to Azure SAS URL if local copy could not be persisted.
     if (!skipDbInsert) {
-      await insertAttachment(recordToSave, recordToSave.path_url, localVideoPath || sasUrl, thumbnailUrl)
-        .catch(e => console.error('[_uploadAttachmentToBlob] insertAttachment:', e));
+      const insertResult = await insertAttachment(recordToSave, recordToSave.path_url, localVideoPath || sasUrl, thumbnailUrl)
+        .catch(e => { console.error('[_uploadAttachmentToBlob] insertAttachment:', e); return null; });
+      const serverAttachmentId = normalizeId(attachmentRecord?.attachment_id);
+      const cacheId = normalizeId(insertResult?.localId) ?? serverAttachmentId;
+      const reusedStableRow = cacheId != null && cacheId !== serverAttachmentId;
 
       const linksToSave =
         Array.isArray(attachmentlinkRecords) && attachmentlinkRecords.length > 0
@@ -2140,26 +2275,29 @@ try {
       // copy them straight into ninepack instead of leaving this device to fall back to
       // the remote SAS URL like every other device does. Images only, matching
       // queueAttachmentsForDownload's existing video exclusion (too large to double-cache).
-      if (!isVideo && attachmentRecord?.attachment_id) {
+      if (!isVideo && cacheId) {
         const persistedFileName = recordToSave.file_name || recordToSave.filename || fileName;
-        const localNinepackPath = await cacheOriginalToNinepack(cleanUpload, attachmentRecord.attachment_id, persistedFileName);
+        const localNinepackPath = await cacheOriginalToNinepack(cleanUpload, cacheId, persistedFileName);
         if (localNinepackPath) {
-          await updateAttachmentUrlsById(attachmentRecord.attachment_id, recordToSave.path_url, localNinepackPath, null)
+          await updateAttachmentUrlsById(cacheId, recordToSave.path_url, localNinepackPath, null)
             .catch(e => console.warn('[_uploadAttachmentToBlob] ninepack path update:', e));
-          notifyLocalAttachmentCached(recordToSave, attachmentRecord.attachment_id);
+          notifyLocalAttachmentCached(recordToSave, cacheId);
           localCopyPath = localNinepackPath;
         }
         // Thumbnail is server-generated — no local bytes to copy, so let the existing
         // background-downloader queue fetch it. It will see the original already exists
         // at the path above and skip re-downloading that half.
-        queueAttachmentsForDownload([{ ...recordToSave, id: attachmentRecord.attachment_id, thumbnail_url: thumbnailUrl }])
-          .catch(() => {});
+        queueAttachmentsForDownload(
+          [{ ...recordToSave, id: cacheId, thumbnail_url: thumbnailUrl }],
+          reusedStableRow ? { forceRefresh: true, skipOriginal: true } : undefined,
+        ).catch(() => {});
       }
     }
 
     onProgress?.(100);
     return { attachmentRecord, sasUrl, attachmentlinkRecords, localPath: localCopyPath };
   } finally {
+    clearUploadInFlightSoon(inFlightKey);
     if (compressedUri && compressedUri !== localUri) {
       const p = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
       await RNFS.unlink(p).catch(() => {});
@@ -2512,6 +2650,7 @@ export const uploadPendingBlobAttachment = async (transaction) => {
         reference_id:   jsonData.reference_id,
         reference_type: jsonData.reference_type,
         work_order_id:  jsonData.work_order_id,
+        attachment_id:  jsonData.existing_attachment_id != null ? MathTruncStringHandler(existingId) : undefined,
         file_name:      jsonData.filename,
         file_type:      jsonData.file_type ?? null,
       };
@@ -2573,7 +2712,8 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       reference_type: jsonData.reference_type,
       work_order_id:  jsonData.work_order_id,
       file_name: jsonData?.filename,
-      file_type: jsonData?.file_type ?? null
+      file_type: jsonData?.file_type ?? null,
+      existing_attachment_id: jsonData?.existing_attachment_id ?? null,
     };
 
     const result = await _uploadToBlobDirect(localUri, meta, null, uuid);
@@ -2687,20 +2827,20 @@ export const syncAttachmentsForCustomers = async (workOrders) => {
 
     // Handle equipment table
     if (equipmentTable?.objects?.length) {
-      const equipmentMap = new Map();
+      // Read the real rows back per work order. equipmentDataDuplicateDetails is for
+      // duplicating a work order - it mints a fresh UUID equipment_id, which landed in
+      // the store as a second copy of every equipment.
+      const workOrderIds = new Set();
       for (const obj of equipmentTable.objects) {
         if (obj.equipment_id && obj.work_order_id) {
-          equipmentMap.set(obj.equipment_id, obj.work_order_id);
+          workOrderIds.add(obj.work_order_id);
         }
       }
 
-      const uniqueEquipIds = [...equipmentMap.keys()];
-
-      for (const equipId of uniqueEquipIds) {
-        const workOrderId = equipmentMap.get(equipId);
+      for (const workOrderId of workOrderIds) {
         try {
-          const equipmentList = await equipmentDataDuplicateDetails(equipId);
-          upsertEquipmentById(equipmentList, workOrderId);
+          const equipments = await fetchEquipmentDetails(workOrderId);
+          equipments?.forEach(equipment => upsertEquipmentById(equipment, workOrderId));
         } catch (err) {
           // Error syncing equipment
         }

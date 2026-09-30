@@ -59,6 +59,28 @@ const usePagination = (items, step = 10) => {
 // Fix #3: defined outside component — no closure deps, never recreated
 const getItemType = (item) => (item.type === 'header' ? 'header' : item.type);
 
+
+const getTodayAssignedWorkOrderIds = (techId, today) =>
+  new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT work_order_id FROM assignment WHERE technician_code = ? AND date(scheduled) = date(?)',
+        [techId, today],
+        (_, results) => {
+          const ids = new Set();
+          for (let i = 0; i < results.rows.length; i++) {
+            ids.add(String(results.rows.item(i).work_order_id));
+          }
+          resolve(ids);
+        },
+        () => {
+          resolve(new Set());
+          return true;
+        },
+      );
+    });
+  });
+
 const Mediacenter = ({ navigation }) => {
 
   const { fontSize, iconSize } = useFontSize();
@@ -108,6 +130,13 @@ const Mediacenter = ({ navigation }) => {
       ...prev,
       [key]: !prev[key],
     }));
+  }, []);
+
+  const toggleAllSections = useCallback(() => {
+    setExpanded(prev => {
+      const next = !Object.values(prev).every(Boolean);
+      return { memory: next, gallery: next, docs: next, timelog: next };
+    });
   }, []);
 
   const getAllAttachments = useCallback(() => {
@@ -182,24 +211,30 @@ const Mediacenter = ({ navigation }) => {
     try {
       const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-      const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
-      const { startDate, endDate } = getDateRange(getDateRelativeToToday(viewLimit));
+      const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+      const today = new Date().toISOString().split('T')[0];
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT *
-           FROM recent_view
-           WHERE user_id = ?
-           AND sponsor_id = ?
-           AND view_type = ?
-           AND date(datetime(SUBSTR(modified_date,1,19), 'localtime')) BETWEEN ? AND ?
-           ORDER BY recent_view_id DESC
+          `SELECT DISTINCT rv.*
+           FROM recent_view rv
+           INNER JOIN assignment asgn ON (
+             CAST(asgn.work_order_id AS INTEGER) = CAST(rv.work_order_id AS INTEGER) OR
+             CAST(asgn.work_order_id AS TEXT) = CAST(rv.work_order_id AS TEXT) OR
+             asgn.work_order_id = rv.work_order_id
+           )
+           WHERE rv.user_id = ?
+           AND rv.sponsor_id = ?
+           AND rv.view_type = ?
+           AND asgn.technician_code = ?
+           AND date(asgn.scheduled) = date(?)
+           ORDER BY rv.recent_view_id DESC
            LIMIT 5`,
           [
             String(MathTruncHandler(user_id)),
             loggedInSponsor,
             10,
-            startDate,
-            endDate,
+            Tech_Id,
+            today,
           ],
           async (_, results) => {
             const memoryNoteData = [];
@@ -245,9 +280,13 @@ const Mediacenter = ({ navigation }) => {
     let res = [];
     if (network) {
       res = await getActivityLines(payload);
-     setTimeLogData(res?.data ?? [])
+      const todayWorkOrderIds = await getTodayAssignedWorkOrderIds(Tech_Id, today);
+      const scopedData = (res?.data ?? []).filter(item =>
+        todayWorkOrderIds.has(String(item?.work_order_id)),
+      );
+      setTimeLogData(scopedData);
       return;
-    } 
+    }
     else {setTimeLogData([])}
   }, []);
 
@@ -554,7 +593,8 @@ const Mediacenter = ({ navigation }) => {
           renderIcon={() => <SectionIcon width={iconSizeValue} height={iconSizeValue} />}
           title={item.title}
           count={item.count > 0 ? item.count : undefined}
-          containerStyle={{ backgroundColor: 'transparent', paddingHorizontal: 5 }}
+          containerStyle={{ backgroundColor: 'transparent', paddingLeft: 5, paddingRight: 5, paddingVertical: 2, minHeight: 34 }}
+          iconWrapStyle={{ width: iconSizeValue, height: iconSizeValue }}
           titleStyle={MediacenterStyles.typeText(fontSize)}
           rightContent={rightContent}
         />
@@ -577,7 +617,7 @@ const Mediacenter = ({ navigation }) => {
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size={'small'} />
+        <ActivityIndicator size={'small'} color={Colors.blue7} />
       </View>
     );
   }
@@ -591,6 +631,7 @@ const Mediacenter = ({ navigation }) => {
         textColor={Colors.shadow}
         textSize={theme.fontSize.xl}
         navigation={navigation}
+        onTitlePress={toggleAllSections}
       />
       <FlashList
         data={listData}

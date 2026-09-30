@@ -9,16 +9,16 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-import Colors from '../../utils/Colors';
-import { theme } from '../../theme';
-import CustomSearchDropdown from '../../components/CustomSearchDropdown';
-import CustomTextInputField from '../../components/CustomTextInputField';
-import DynamicButton from '../../components/DynamicButton';
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
-import CloseSVGIcon from '../../assets/Images/CloseMain.svg';
-import SaveIcon from '../../assets/Images/save.svg';
-import { getTechnicianAync } from '../../services/TechnicianService';
-import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
+import Colors from '../../../utils/Colors';
+import { theme } from '../../../theme';
+import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
+import CustomTextInputField from '../../../components/CustomTextInputField';
+import DynamicButton from '../../../components/DynamicButton';
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
+import SaveIcon from '../../../assets/Images/save.svg';
+import { getTechnicianAync } from '../../../services/TechnicianService';
+import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
 
 const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const [technicianList, setTechnicianList] = useState([]);
@@ -37,7 +37,6 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const handleDropdownActive = id => {
     setActiveDropdownId(id);
     if (techniciansFetchedRef.current) {
-      console.log('[AddWarrantyLaborModal] technicians already fetched, count:', technicianList.length);
       return;
     }
     techniciansFetchedRef.current = true;
@@ -46,11 +45,10 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
     getTechnicianAync()
       .then(res => {
         const list = res?.data ?? res ?? [];
-        console.log('[AddWarrantyLaborModal] technicians fetched, count:', list.length, JSON.stringify(list).slice(0, 500));
         setTechnicianList(list);
       })
       .catch(error => {
-        console.log('[AddWarrantyLaborModal] technicians fetch error:', error?.message);
+        console.error('[AddWarrantyLaborModal] technicians fetch error:', error?.message);
         techniciansFetchedRef.current = false;
         setTechnicianList([]);
       })
@@ -129,6 +127,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
             <Text style={styles.headerText}>Add Labor</Text>
             <Pressable
               onPress={handleCancel}
+              disabled={Boolean(activeDropdownId)}
               hitSlop={8}
               // style={styles.closeButton}
             >
@@ -137,53 +136,60 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
           </View>
 
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
-            <CustomSearchDropdown
-              data={technicianList}
-              dropDownLabel="Technician"
-              isRequired
-              isLabelRequired
-              placeholder={technicianLoading ? 'Loading...' : 'Select Technician'}
-              dropdownNameLabel="name"
-              dropdownIdLabel="technician_code"
-              value={technician?.name ?? ''}
-              onItemSelect={item => {
-                setTechnician(item);
-                setTechnicianError('');
-              }}
-              onDropDownActive={handleDropdownActive}
-              activeDropdownId={activeDropdownId}
-              setActiveDropdownId={setActiveDropdownId}
-              dropdownContainerStyle={{ height: 220, maxHeight: 220 }}
-              fieldError={technicianError}
-            />
+            <View style={styles.dropdownSection}>
+              <CustomSearchDropdown
+                data={technicianList}
+                dropDownLabel="Technician"
+                isRequired
+                isLabelRequired
+                placeholder={technicianLoading ? 'Loading...' : 'Select Technician'}
+                dropdownNameLabel="name"
+                dropdownIdLabel="technician_code"
+                value={technician?.name ?? ''}
+                onItemSelect={item => {
+                  setTechnician(item);
+                  setTechnicianError('');
+                }}
+                onDropDownActive={handleDropdownActive}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                pointerEvents={Boolean(activeDropdownId)}
+                dropdownContainerStyle={{ height: 220, maxHeight: 220 }}
+                fieldError={technicianError}
+              />
+            </View>
 
-            <CustomTextInputField
-              label="Hours"
-              required
-              placeholder="Enter Hours"
-              value={hours}
-              onChangeText={text => {
-                setHours(text.replace(/[^0-9.]/g, ''));
-                setHoursError('');
-              }}
-              keyboardType="numeric"
-              multiline={false}
-              errorBorder={!!hoursError}
-            />
+            <View style={styles.dimWrapper}>
+              <CustomTextInputField
+                label="Hours"
+                required
+                placeholder="Enter Hours"
+                value={hours}
+                onChangeText={text => {
+                  setHours(text.replace(/[^0-9.]/g, ''));
+                  setHoursError('');
+                }}
+                keyboardType="numeric"
+                multiline={false}
+                errorBorder={!!hoursError}
+                editable={!activeDropdownId}
+              />
 
-            <CustomTextInputField
-              label="Rate"
-              required
-              placeholder="Enter Rate"
-              value={rate}
-              onChangeText={text => {
-                setRate(text.replace(/[^0-9.]/g, ''));
-                setRateError('');
-              }}
-              keyboardType="numeric"
-              multiline={false}
-              errorBorder={!!rateError}
-            />
+              <CustomTextInputField
+                label="Rate"
+                required
+                placeholder="Enter Rate"
+                value={rate}
+                onChangeText={text => {
+                  setRate(text.replace(/[^0-9.]/g, ''));
+                  setRateError('');
+                }}
+                keyboardType="numeric"
+                multiline={false}
+                errorBorder={!!rateError}
+                editable={!activeDropdownId}
+              />
+            </View>
           </ScrollView>
 
           <View style={styles.footer}>
@@ -192,6 +198,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               Icon={CloseSVGIcon}
               btnSizeValue={16}
               onPress={handleCancel}
+              disabled={Boolean(activeDropdownId)}
               style={styles.cancelButton}
             />
             <DynamicButton
@@ -199,6 +206,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               Icon={SaveIcon}
               btnSizeValue={16}
               onPress={handleSave}
+              disabled={Boolean(activeDropdownId)}
               style={styles.saveButton}
             />
           </View>
@@ -260,8 +268,11 @@ const styles = StyleSheet.create({
   body: {
     flexGrow: 0,
     flexShrink: 1,
-    margin:10
     // padding: 16,
+  },
+  dropdownSection: {
+    padding: 10,
+    paddingBottom: 0,
   },
   footer: {
     flexDirection: 'row',
@@ -269,6 +280,9 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 16,
     paddingBottom: 16,
+  },
+  dimWrapper: {
+    padding: 10,
   },
   cancelButton: {
     flex: 1,

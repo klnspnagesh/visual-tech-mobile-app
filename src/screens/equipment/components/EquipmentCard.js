@@ -72,13 +72,13 @@ import { isTablet } from 'react-native-device-info';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
-import { getFileCategory, isAudio, isEmailFile, isImage, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isAudio, isImage, isInAppPreviewFile, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { resolveImageSource, buildEditedImageSource, AttachmentImage, getEmailPreviewErrorMessage, openEmailPreview } from '../../../components/molecules/AttachmentUtils';
+import { resolveImageSource, buildEditedImageSource, AttachmentImage, getFilePreviewErrorMessage, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
@@ -615,9 +615,9 @@ const EquipmentCard = ({
     });
   };
   const NavigateToImage = (it, index) => {
-    // Must come before the application/ check — .msg's mime type matches that too.
-    if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
-      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    // Must come before the application/ check — .msg/.rtf's mime types match that too.
+    if (isInAppPreviewFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     } else if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
       AttachmentCloseModal()

@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   ScrollView,
+  Pressable,
 } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
+import { theme } from '../../theme';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
 import CreditCardIcon from '../../assets/Images/Creditcard.svg';
 import { APPLY_COLLECT_PAYMENTS } from '../../utils/constants';
-import InvoiceCardData from './InvoiceCardData';
+import InvoiceCardData, { INVOICE_LINE_KEYS } from './InvoiceCardData';
 import AdditionalChargesTable from './AdditionalChargesTable';
 import BalanceChargeTable from './BalanceChargeTable';
 import TotalChargesTable from './TotalChargesTable';
@@ -26,7 +30,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const custNo = route?.params?.custNo;
   const sono = woObject?.id;
   const assignmentId = woObject?.assignmentId;
-  const interfacenumber = woObject?.interfacenumber ?? woObject?.interface_number;
+  const interfacenumber = route?.params?.interfacenumber ?? woObject?.interfacenumber ?? woObject?.interface_number;
   const type = woObject?.work_order_type;
   const location = woObject?.woAdress;
 
@@ -41,6 +45,17 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
+  const [expandedLines, setExpandedLines] = useState({});
+
+  const allInvoiceLinesExpanded = INVOICE_LINE_KEYS.every(key => expandedLines[key]);
+
+  const toggleAllInvoiceLines = () => {
+    const next = !allInvoiceLinesExpanded;
+    setExpandedLines(prev => ({
+      ...prev,
+      ...INVOICE_LINE_KEYS.reduce((acc, key) => ({ ...acc, [key]: next }), {}),
+    }));
+  };
 
   const handleChargesLoaded = data => {
     if (data?.PartsSaleAmt != null) {
@@ -113,8 +128,17 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         onScroll={onScrollUpdate}
         scrollEventThrottle={16}
         style={{}}
+        stickyHeaderIndices={[0]}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
         showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps="handled">
+
+        {/* Sticky Work Order title */}
+        <View style={styles.stickyTitleWrap}>
+          <Text style={styles.woName}>
+            Work Order# {interfacenumber ?? sono}
+          </Text>
+          
+        </View>
 
         {/* Invoices */}
         <View style={styles.invoicesSection}>
@@ -128,6 +152,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
             custNo={custNo}
             assignmentId={assignmentId}
             charges={charges}
+            hideTitle
+            expandedLines={expandedLines}
+            onExpandedLinesChange={setExpandedLines}
           />
         </View>
 
@@ -208,6 +235,20 @@ const styles = StyleSheet.create({
   },
   invoicesSection: {
     paddingHorizontal: 14,
+  },
+  stickyTitleWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 4,
+    backgroundColor: Colors.white,
+    paddingHorizontal: 14,
+    paddingVertical: 2,
+  },
+  woName: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.base,
+    color: Colors.black3,
   },
   footer: {
     borderTopWidth: 1,

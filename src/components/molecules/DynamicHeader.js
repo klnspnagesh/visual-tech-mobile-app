@@ -80,6 +80,7 @@ import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscar
 import { MathTruncStringHandler } from '../MathTruncHandler';
 import AttachmentRenameModal from '../../screens/workorder/modals/wolistimagemodal/AttachmentRenameModal';
 import { getRolePermission } from '../../utils/rolePermissions';
+import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -143,7 +144,7 @@ const DynamicHeader = ({
   const RegistrycartCounter = useRegistryStore(state => state.RegistrycartCounter);
   const RegistryHandleBulkDataCartCounter = useRegistryStore(state => state.RegistryHandleBulkDataCartCounter);
   const { handleBulkDataCartCounter } = usePartsStore();
-  const { workOrdersById, removeAssignmentById, assignmentFilterMode } = useWorkOrderListStore.getState();
+  const { workOrdersById, removeAssignmentById, assignmentFilterMode, hasAdHocDownloads } = useWorkOrderListStore.getState();
 
   const HeaderName = () => {
     
@@ -241,7 +242,7 @@ const DynamicHeader = ({
   };
 
   const expandAllWorkflowsHandle = async () => {
-    EventRegister.emit('EXPANDED_ALL_WORKFLOWS', true);
+    useWorkflowUIStore.getState().toggleAllWorkflowSections();
   };
 
   const expandAllWorkOrderDetailsHandle = async () => {
@@ -745,7 +746,7 @@ const navigateToCustomerScreen = () => {
 
 const pruneAssignmentIfTerminal = () => {
 
-  if (assignmentFilterMode === 'all') return;
+  if (assignmentFilterMode === 'all' || hasAdHocDownloads) return;
 
   Object.keys(workOrdersById).forEach(id => {
     const assignStatus = workOrdersById[id]?.assignStatus;
@@ -811,7 +812,7 @@ const closeSyncErrorModal = () => {
                 }
               ]}
             >
-              {onClose
+              {onClose && title !== APPLY_COLLECT_PAYMENTS
                 ? <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
                 : <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
               }

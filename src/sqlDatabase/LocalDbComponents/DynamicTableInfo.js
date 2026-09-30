@@ -25,6 +25,7 @@ import Search from '../../screens/workorder/search/Search';
 import RNFS from 'react-native-fs';
 import RNShare from 'react-native-share';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
+import EmptyListView from '../../components/molecules/EmptyListView';
 
 const DynamicTableInfo = ({ route }) => {
   const navigation = useNavigation();
@@ -268,9 +269,7 @@ const handleShare = async (item) => {
           );
         }}
         ListEmptyComponent={
-          <View style={styles.listEmptyComponent}>
-            <Text style={styles.noDataText}>No {formatTitle(totalObj?.title)} found</Text>
-          </View>
+          <EmptyListView message={`No ${formatTitle(totalObj?.title)} found`} />
         }
         contentContainerStyle={{ paddingHorizontal: 8 }}
       />
@@ -279,11 +278,6 @@ const handleShare = async (item) => {
 };
 
 const styles = StyleSheet.create({
-  listEmptyComponent: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-  },
   itemContainer: {
     marginBottom: 10,
     borderRadius: 8,
@@ -297,11 +291,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#CCCCCC',
     width: '100%',
-  },
-  noDataText: {
-    textAlign: 'center',
-    fontSize: theme.fontSize.base,
-    color: 'gray',
   },
   row: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -321,10 +310,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
     borderWidth: 1,
     borderColor: '#CCCCCC',
-  },
-  noDataText: {
-    fontSize: theme.fontSize.base,
-    color: 'gray',
   },
   row: {
     flexDirection: 'row',

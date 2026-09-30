@@ -455,11 +455,6 @@ descriptionTxt: fontSize => ({
     width: CustModal.CALLCHATLOCHEIGHT,
   },
   collapseHeaderbgColor: { backgroundColor: Colors.bgColor },
-  noeqptTxt: fontSize => ({
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: theme.fontSize.sm,
-    fontFamily: theme.fontFamily.medium,
-  }),
   eqptMainView: {
     marginTop: 5,
     paddingHorizontal: 10,
@@ -683,7 +678,8 @@ descriptionTxt: fontSize => ({
     padding:scale(4)
   },
   NotesWorkflowDisplayMainView: {
-    marginTop: 5,
+    margin: 5,
+
     // paddingHorizontal: 10,
   },
   NoteSubjectView: fontSize => ({

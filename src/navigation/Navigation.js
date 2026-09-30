@@ -38,7 +38,7 @@ import {
   RESET_PASSWORD,
   ENTERPASSCODE,
   PDFCOMVIEW,
-  EMAILPREVIEW,
+  FILEPREVIEW,
   DYNAMICTABLEINFO,
   PARTSDETAILS,
   LABORDETAILS,
@@ -73,7 +73,7 @@ import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import CreateWarrantyScreen from '../screens/warranty/CreateWarrantyScreen';
-import WarrantyInfo from '../screens/warranty/WarrantyInfo';
+import WarrantyInfo from '../screens/warranty/WarrantyDetails/WarrantyInfo';
 import PinLogin from '../screens/login/PinLogin';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';
@@ -100,7 +100,7 @@ import { getPassCodePin } from '../screens/login/pinStore';
 import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
 import  { WoListImageScreen } from '../screens/workorder/modals/wolistimagemodal/WoListImageScreen';
-import EmailPreviewScreen from '../screens/workorder/modals/wolistimagemodal/EmailPreviewScreen';
+import FilePreviewScreen from '../screens/workorder/modals/wolistimagemodal/FilePreviewScreen';
 import { useLoginDetailsStore } from '../store/globalStore';
 import GlobalSearch from '../screens/workorder/search/GlobalSearch';
 import { useGlobalSessionStore } from '../store/globalStore';
@@ -183,7 +183,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={ADDEMAIL} component={AddEmail} />
       <ProtectedStack.Screen name={CHATSCREEN} component={ChatScreen} />
       <ProtectedStack.Screen name={PDFCOMVIEW} component={PdfComView} />
-      <ProtectedStack.Screen name={EMAILPREVIEW} component={EmailPreviewScreen} />
+      <ProtectedStack.Screen name={FILEPREVIEW} component={FilePreviewScreen} />
       <ProtectedStack.Screen name={CREATEEQUIPMENT} component={CreateEquipment} />
       <ProtectedStack.Screen name={EDITLABORTIMESHEET} component={EditLabourTimeScreen} />
       <ProtectedStack.Screen name={GLOBALSEARCH} component={GlobalSearch} />

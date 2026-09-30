@@ -2429,6 +2429,25 @@ export const insertNestedWOSteps = (steps) => {
 // wostep rows for a newly-selected choice's referencetype-51 template step ids, using the same
 // template lookups (getworkflowsteps/getworkflowstepchoice) and insert path (insertNestedWOSteps)
 // the rest of the codebase already relies on. Returns the generated uuids (the new wostepsids).
+const getSeriesChildTemplateStepIds = (workflowId, seriesNumber) =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT workflow_step_id FROM workflow_step
+         WHERE workflow_id = ? AND series_number = ? AND step_type != 'Create Series'`,
+        [MathTruncStringHandler(workflowId), Number(seriesNumber)],
+        (_tx, RES) => {
+          const ids = [];
+          for (let i = 0; i < RES.rows.length; i++) {
+            ids.push(Number(RES.rows.item(i).workflow_step_id));
+          }
+          resolve(ids);
+        },
+        (_tx, error) => reject(error),
+      );
+    });
+  });
+
 export const buildOfflineWosteps = async (sono, templateStepIds) => {
   if (!Array.isArray(templateStepIds) || templateStepIds.length === 0) { return []; }
 
@@ -2438,7 +2457,24 @@ export const buildOfflineWosteps = async (sono, templateStepIds) => {
   const newIds = [];
   const steps = [];
 
+  // reference_ids only names a nested series' "Create Series" step. Its children
+  // share its series_number and are not listed, so add them here, the way the
+  // server includes them in the parent's wostepsids.
+  const expandedTemplateStepIds = [];
   for (const templateStepId of templateStepIds) {
+    expandedTemplateStepIds.push(templateStepId);
+    const templateRow = (await getworkflowsteps(templateStepId))?.[0];
+    if (templateRow?.step_type === 'Create Series' && templateRow.series_number != null) {
+      const childIds = await getSeriesChildTemplateStepIds(templateRow.workflow_id, templateRow.series_number);
+      for (const childId of childIds) {
+        if (!templateStepIds.some(id => Number(id) === childId)) {
+          expandedTemplateStepIds.push(childId);
+        }
+      }
+    }
+  }
+
+  for (const templateStepId of expandedTemplateStepIds) {
     const templateRows = await getworkflowsteps(templateStepId);
     const templateRow = templateRows?.[0];
     if (!templateRow) { continue; }

@@ -24,6 +24,7 @@ import { removeSignatureFromThegeneratedPdf } from '../../WorkFlowUtils/viewForm
 import AttachmentDeleteModal from '../../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import { normalizeAttachmentId } from '../../../../utils/attachmentIdentity';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -101,7 +102,7 @@ const RenderWorkFlowAttachments = ({route,
             // attachment_id, never id — dedupe on attachment_id on both sides so an
             // already-synced store attachment isn't appended a second time.
             const storeById = new Map(
-              storeAttachments.map(a => [String(a.attachment_id ?? a.id), a])
+              storeAttachments.map(a => [normalizeAttachmentId(a.attachment_id ?? a.id), a])
             );
             // For an id present in BOTH, prefer the store's copy — it may carry
             // editTime from a just-completed local edit (updateAttachmentImage
@@ -112,11 +113,17 @@ const RenderWorkFlowAttachments = ({route,
             // ninepack edit (same path/filename before and after — see
             // feedback_ninepack_filename_stability).
             const merged = filteredDb.map(dbItem => {
-              const storeItem = storeById.get(String(dbItem.attachment_id));
+              const storeItem = storeById.get(normalizeAttachmentId(dbItem.attachment_id ?? dbItem.id));
               return storeItem ? { ...dbItem, ...storeItem } : dbItem;
             });
-            const dbIds = new Set(filteredDb.map(a => a.attachment_id));
-            const toAdd = storeAttachments.filter(a => !dbIds.has(a.attachment_id ?? a.id));
+            // Both sides go through normalizeAttachmentId: filteredDb rows come out of
+            // SQLite as "47375.0" on iOS while the store holds the API's 47375, so the
+            // raw Set lookup reported "not present" for a row that was present and
+            // re-added it on every remount.
+            const dbIds = new Set(filteredDb.map(a => normalizeAttachmentId(a.attachment_id ?? a.id)));
+            const toAdd = storeAttachments.filter(
+              a => !dbIds.has(normalizeAttachmentId(a.attachment_id ?? a.id)),
+            );
             updateStep(item.workorder_step_id, { attachment_list: [...merged, ...toAdd] });
           } else {
             // Only DB attachments
@@ -346,7 +353,7 @@ const RenderWorkFlowAttachments = ({route,
               )
             );
             useWorkOrderListStore.getState().getWoStatsBasedOnId(
-              attachmentRecord?.work_order_id,
+              MathTruncStringHandler(attachmentRecord?.work_order_id),
               { attachment: true },
             );
             // Only reset loading after the last file in a batch
@@ -522,7 +529,7 @@ const PostAttachmentMedia = async (data, _type, startingSuffix = 1) => {
           reference_id:   sono,
         });
         useWorkOrderListStore.getState().getWoStatsBasedOnId(
-          attachmentRecord?.work_order_id,
+          MathTruncStringHandler(attachmentRecord?.work_order_id),
           { attachment: true },
         );
         setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image'), 800);
@@ -657,7 +664,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       attachmentRecord?.reference_type === notesTagsTypes.work_order
     ) {
       useWorkOrderListStore.getState().getWoStatsBasedOnId(
-        attachmentRecord?.work_order_id,
+        MathTruncStringHandler(attachmentRecord?.work_order_id),
         { attachment: true },
       );
     }

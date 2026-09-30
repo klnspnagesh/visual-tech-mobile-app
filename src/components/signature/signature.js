@@ -22,7 +22,7 @@ import SaveIcon from '../../assets/Images/save.svg';
 import { scale } from '../../utils/Responsive';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
  
-const signatureWebStyle = `
+export const signatureWebStyle = `
   .m-signature-pad {
     box-shadow: none;
     border: none;

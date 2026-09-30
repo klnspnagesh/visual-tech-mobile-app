@@ -15,6 +15,7 @@ import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { NOTES } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
+import EmptyListView from '../../../../components/molecules/EmptyListView';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import NotesItem from '../../NotesItem';
@@ -227,9 +228,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                     />
                   ))
               ) : (
-                <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
-                  {Strings.NONOTES}
-                </Text>
+                <EmptyListView message={Strings.NONOTES} />
               )}
 
             </CollapseBody>

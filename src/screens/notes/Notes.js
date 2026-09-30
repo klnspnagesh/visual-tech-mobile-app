@@ -14,10 +14,11 @@ import NotesStyles from '../notes/notesStyles';
 import NotesItem from '../workorderdetails/NotesItem';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
+import EmptyListView from '../../components/molecules/EmptyListView';
 import {
-  SearchDimensions,
-  NoteDifferentiation,
-  alignProps,
+  SearchDimensions,
+  NoteDifferentiation,
+  alignProps,
   FlexProps,
 } from '../../utils/Values';
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
@@ -511,7 +512,7 @@ const Notes = ({route, navigation}) => {
         />
       </View>
       <View style={NotesStyles.mainViewButtom}>
-        {noteListforFilter?.length > 0 ? (
+        {noteListforFilter?.length > 0 && (
           <Search
             onChangeText={text => searchFilterFunction(text)}
             value={search}
@@ -527,17 +528,15 @@ const Notes = ({route, navigation}) => {
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
           />
-        ) : (
-          <View style={{justifyContent: 'center', alignItems: 'center'}}>
-            <Text>No Notes</Text>
-          </View>
         )}
       </View>
       <View style={NotesStyles.flaListView}>
-        {noteList?.length === 0 && search?.length > 0 && (
-          <View style={{justifyContent: 'center', alignItems: 'center', paddingTop: 32}}>
-            <Text>No notes found</Text>
-          </View>
+        {noteListforFilter?.length === 0 ? (
+          <EmptyListView message={Strings.NONOTES} style={styles.centeredEmptyView} />
+        ) : (
+          <>
+            {noteList?.length === 0 && search?.length > 0 && (
+          <EmptyListView message={Strings.NO_NOTES_FOUND} style={{paddingTop: 32}} />
         )}
         <FlatList
           data={noteList?.slice().sort((a, b) => {
@@ -575,6 +574,8 @@ const Notes = ({route, navigation}) => {
           )}
           keyboardShouldPersistTaps="always"
         />
+          </>
+        )}
       </View>
       <NoteSearchHeaderModal
         visible={notesSearchModalVisible}
@@ -615,6 +616,11 @@ const Notes = ({route, navigation}) => {
 export default Notes;
 
 const styles = StyleSheet.create({
+  centeredEmptyView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   workOrderText: fontSize => ({
     // width: (WINDOWWIDTH * 80) / 100,
     fontFamily: theme.fontFamily.bold,
