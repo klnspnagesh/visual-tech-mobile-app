@@ -29,6 +29,18 @@ if (__DEV__ && Platform.OS === 'ios') { setupDevOfflineMode(); }
 
 LogBox.ignoreAllLogs();
 
+const SCHEMA_CHECK_TIMEOUT_MS = 5000;
+
+const runSchemaCheck = async () => {
+  try {
+    const token = await getAuthToken();
+    if (token) {
+      setToken(token);
+      await checkAndApplySchemaUpdate();
+    }
+  } catch (err) {}
+};
+
 function AppContent() {
   
 
@@ -56,19 +68,21 @@ function AppContent() {
           });
         });
       }
+
+      if (useGlobalSessionStore.getState().isLoggedIn) {
+        // Hold Navigation until the check decides, so a schema change goes
+        // straight to Login instead of flashing the passcode screen first.
+        // Without an app update this is a single storage read; with one it's
+        // a server call, capped so a slow network can't hang the launch (the
+        // check still finishes in the background after the cap).
+        await Promise.race([
+          runSchemaCheck(),
+          new Promise<void>(resolve => setTimeout(resolve, SCHEMA_CHECK_TIMEOUT_MS)),
+        ]);
+      }
     } catch (err) {
     } finally {
       setIsCheckingSchema(false);
-    }
-
-    if (useGlobalSessionStore.getState().isLoggedIn) {
-      try {
-        const token = await getAuthToken();
-        if (token) {
-          setToken(token);
-          await checkAndApplySchemaUpdate();
-        }
-      } catch (err) {}
     }
   };
 
