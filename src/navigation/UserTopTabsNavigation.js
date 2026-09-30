@@ -29,11 +29,11 @@ import { getUserSettingAsync } from '../services/UserService';
 import { loginUserDataAsync } from '../services/AuthService';
 import { useLoginDetailsStore } from '../store/globalStore';
 
-import UserDetailsScreen from '../screens/ProfileUser/Users/UserDetailsScreen';
-import UserSchedulesScreen from '../screens/ProfileUser/Users/UserSchedulesScreen';
-import UserPreferencesScreen from '../screens/ProfileUser/Users/UserPreferencesScreen';
-import UserWorkFlowsScreen from '../screens/ProfileUser/Users/UserWorkFlowsScreen';
-import UserPaymentScreen from '../screens/ProfileUser/Users/UserPaymentScreen';
+import UserDetailsScreen from '../screens/ProfileUser/components/tabScreens/UserDetailsScreen';
+import UserSchedulesScreen from '../screens/ProfileUser/components/tabScreens/UserSchedulesScreen';
+import UserPreferencesScreen from '../screens/ProfileUser/components/tabScreens/UserPreferencesScreen';
+import UserWorkFlowsScreen from '../screens/ProfileUser/components/tabScreens/UserWorkFlowsScreen';
+import UserPaymentScreen from '../screens/ProfileUser/components/tabScreens/UserPaymentScreen';
 
 // --------------------------------------------------
 

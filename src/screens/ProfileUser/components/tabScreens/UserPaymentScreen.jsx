@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 
 const UserPaymentScreen = () => (
   <View style={styles.comingSoon}>

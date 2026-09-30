@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, FlatList, StyleSheet } from 'react-native';
-import WorkflowIcon from '../../../assets/Images/WorkflowFilled.svg';
-import DeleteIcon from '../../../assets/Images/Delete.svg';
-import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
-import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
+import WorkflowIcon from '../../../../assets/Images/WorkflowFilled.svg';
+import DeleteIcon from '../../../../assets/Images/Delete.svg';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
+import { UserMainHeader } from '../utils/UserMainHeader';
 
 const INITIAL_WORKFLOWS = [
   { id: '1', name: 'Call Type - CAI - Master Form PDF Workflow' },
@@ -33,14 +33,14 @@ const UserWorkFlowsScreen = () => {
         onPress={() => handleDelete(item.id)}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       >
-        <DeleteIcon width={18} height={18} />
+        <DeleteIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
       </Pressable>
     </View>
   );
 
   return (
     <View style={styles.container}>
-      <SectionHeader
+      <UserMainHeader
         Icon={WorkflowIcon}
         title="Workflows Automation"
         showAdd

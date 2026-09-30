@@ -8,10 +8,11 @@ import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import { dynamic_screen_header_test_ids } from '../../../utils/AutomationTestId';
-import UserDetailsScreen from './UserDetailsScreen';
-import UserSchedulesScreen from './UserSchedulesScreen';
-import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
+import UserDetailsScreen from './tabScreens/UserDetailsScreen';
+import UserSchedulesScreen from './tabScreens/UserSchedulesScreen';
+import { UserMainHeader } from './utils/UserMainHeader';
 import { getUserSettingAsync } from '../../../services/UserService';
+import { getImageUri } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const { width } = Dimensions.get('window');
 const AVATAR_HEADER_HEIGHT = 180;
@@ -170,12 +171,12 @@ const UserScreen = ({ navigation }) => {
         ]}
       >
         {formValues.userImage ? (
-          <Image source={{ uri: formValues.userImage }} style={styles.avatarImage} />
+          <Image source={{ uri: getImageUri(formValues.userImage) }} style={styles.avatarImage} />
         ) : (
           <Text style={styles.avatarInitials}>{initials}</Text>
         )}
         <View style={styles.avatarEditBadge}>
-          <PenIcon width={14} height={14} />
+          <PenIcon width={theme.iconSize.px14} height={theme.iconSize.px14} />
         </View>
       </Animated.View>
       <Animated.Text
@@ -200,7 +201,7 @@ const UserScreen = ({ navigation }) => {
         accessible={true}
         accessibilityLabel={dynamic_screen_header_test_ids.back_button}
       >
-        <ArrowIcon width={28} height={28} />
+        <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
       </Pressable>
       <Text style={styles.headerTitle}>Profile</Text>
       <Pressable
@@ -211,7 +212,7 @@ const UserScreen = ({ navigation }) => {
         accessible={true}
         accessibilityLabel={dynamic_screen_header_test_ids.save_button}
       >
-        <SaveIcon width={24} height={24} />
+        <SaveIcon width={theme.iconSize.base} height={theme.iconSize.base} />
       </Pressable>
     </View>
   );
@@ -221,7 +222,7 @@ const UserScreen = ({ navigation }) => {
       if (item?.id === 'detailsHeader')
         return (
           <View style={styles.sectionHeaderWrapper}>
-            <SectionHeader
+            <UserMainHeader
               Icon={PersonsIcon}
               title="Details"
               showAdd={false}
@@ -241,7 +242,7 @@ const UserScreen = ({ navigation }) => {
       if (item?.id === 'scheduleHeader')
         return (
           <View style={styles.sectionHeaderWrapper}>
-            <SectionHeader
+            <UserMainHeader
               Icon={CalendarIcon}
               title="Schedule"
               showAdd={false}
@@ -324,7 +325,7 @@ const styles = StyleSheet.create({
   },
   autoClockInLabel: {
     marginRight: 8,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
@@ -349,7 +350,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontSize: 20,
+    fontSize: theme.fontSize.xl,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     letterSpacing: 0.5,
@@ -403,7 +404,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     height: AVATAR_HEADER_FINAL_HEIGHT,
     textAlignVertical: 'center',
-    fontSize: 20,
+    fontSize: theme.fontSize.xl,
     color: Colors.black3,
     fontFamily: theme.fontFamily.medium,
     letterSpacing: 1,

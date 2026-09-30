@@ -1,14 +1,14 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, Image, Pressable, ActivityIndicator, StyleSheet, useWindowDimensions } from 'react-native';
-import PenIcon from '../../../assets/Images/signature.svg';
-import EditIcon from '../../../assets/Images/EditPencil.svg';
-import PersonsIcon from '../../../assets/Images/user.svg';
-import CustomTextInputField from '../../../components/CustomTextInputField';
-import SignatureScreen from '../../../components/signature/signature';
-import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
-import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
-import { getUserDetailsAsync } from '../../../services/UserService';
+import PenIcon from '../../../../assets/Images/signature.svg';
+import EditIcon from '../../../../assets/Images/EditPencil.svg';
+import PersonsIcon from '../../../../assets/Images/user.svg';
+import CustomTextInputField from '../../../../components/CustomTextInputField';
+import SignatureScreen from '../../../../components/signature/signature';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
+import { UserMainHeader } from '../utils/UserMainHeader';
+import { getImageUri } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const AVATAR_SIZE = 100;
 
@@ -25,37 +25,15 @@ const getInitials = name => {
   return parts.map(part => part[0]).join('').substring(0, 2).toUpperCase();
 };
 
-const renderPenLogo = () => <PenIcon width={20} height={20} />;
+const renderPenLogo = () => <PenIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />;
 const NOOP = () => {};
 const SIGNATURE_DATA = { name: 'Profile', step_instructions: '' };
 const SIGNATURE_TYPE = { master_form: true };
 
-const UserDetailsScreen = ({ formValues, onChange, expanded }) => {
+const UserDetailsScreen = ({ formValues, onChange, expanded, loading }) => {
   const [signatureModalVisible, setSignatureModalVisible] = useState(false);
   const [fieldsExpanded, setFieldsExpanded] = useState(true);
-  const [loading, setLoading] = useState(true);
   const { height: windowHeight } = useWindowDimensions();
-
-  useEffect(() => {
-    const fetchUserDetails = async () => {
-      try {
-        const resp = await getUserDetailsAsync();
-        const user = resp?.data?.user;
-        if (user) {
-          onChange('firstName', user.first_name ?? '');
-          onChange('lastName', user.last_name ?? '');
-          onChange('email', user.email_id ?? '');
-          onChange('phoneNumber', user.telephone ?? '');
-          onChange('userImage', user.user_image ?? '');
-        }
-      } catch (error) {
-        console.log(error, 'UserDetailsScreen - getUserDetailsAsync fetch error');
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchUserDetails();
-  }, [onChange]);
 
   const handleSignatureSave = useCallback(
     signature => {
@@ -84,7 +62,7 @@ const UserDetailsScreen = ({ formValues, onChange, expanded }) => {
 
   return (
     <View style={styles.section}>
-      <SectionHeader
+      <UserMainHeader
         Icon={PersonsIcon}
         title="Details"
         showAdd={false}
@@ -96,12 +74,12 @@ const UserDetailsScreen = ({ formValues, onChange, expanded }) => {
           <View style={styles.avatarWrapper}>
             <View style={styles.avatarCircle}>
               {formValues.userImage ? (
-                <Image source={{ uri: formValues.userImage }} style={styles.avatarImage} />
+                <Image source={{ uri: getImageUri(formValues.userImage) }} style={styles.avatarImage} />
               ) : (
                 <Text style={styles.avatarInitials}>{initials}</Text>
               )}
               <View style={styles.avatarEditBadge}>
-                <EditIcon width={14} height={14} />
+                <EditIcon width={theme.iconSize.px14} height={theme.iconSize.px14} />
               </View>
             </View>
           </View>

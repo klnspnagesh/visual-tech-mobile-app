@@ -635,6 +635,11 @@ export const create_warranty_screen_test_ids = {
   section_header_add_button: title => `create_warranty_screen_section_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
 };
 
+export const user_main_header_test_ids = {
+  section_header: title => `user_main_header_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
+  section_header_add_button: title => `user_main_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
+};
+
 export const workflow_modal_test_ids = {
   workflow_complete_wo_backdrop: 'workflow_complete_wo_backdrop',
   workflow_complete_wo_close: 'workflow_complete_wo_close_icon',

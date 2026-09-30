@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ActivityIndicator, StyleSheet, Switch } from 'react-native';
-import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
-import AddIcon from '../../../assets/Images/AddIcon.svg';
-import DeleteIcon from '../../../assets/Images/Delete.svg';
-import CustomTextInputField from '../../../components/CustomTextInputField';
-import DynamicButton from '../../../components/DynamicButton';
-import CustomCheckbox from '../../../utils/CustomCheckbox';
+import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
+import AddIcon from '../../../../assets/Images/AddIcon.svg';
+import DeleteIcon from '../../../../assets/Images/Delete.svg';
+import CustomTextInputField from '../../../../components/CustomTextInputField';
+import DynamicButton from '../../../../components/DynamicButton';
+import CustomCheckbox from '../../../../utils/CustomCheckbox';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import Colors from '../../../utils/Colors';
-import {theme} from '../../../theme';
-import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
+import { UserMainHeader } from '../utils/UserMainHeader';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const emptyShift = () => ({ startTime: '', endTime: '', breakMinutes: '', note: '' });
 
-const renderCalendarLogo = () => <CalendarIcon width={18} height={18} />;
+const renderCalendarLogo = () => <CalendarIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />;
 const NOOP = () => {};
 
 const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockInEnabled, onAutoClockInChange }) => {
@@ -129,7 +129,7 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           style={styles.deleteButton}
         >
-          <DeleteIcon width={18} height={18} />
+          <DeleteIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
         </Pressable>
       </View>
     </View>
@@ -149,7 +149,7 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             onPress={() => clearDay(day)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <DeleteIcon width={20} height={20} />
+            <DeleteIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
           </Pressable>
         </View>
         {dayData.enabled && (
@@ -180,7 +180,7 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
 
   return (
     <View style={styles.section}>
-      <SectionHeader
+      <UserMainHeader
         Icon={CalendarIcon}
         title="Schedule"
         showAdd={false}
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   },
   autoClockInLabel: {
     marginRight: 8,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
   },
