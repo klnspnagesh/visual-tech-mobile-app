@@ -58,8 +58,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   };
 
   const handleChargesLoaded = data => {
-    if (data?.PartsSaleAmt != null) {
-      setPartsSaleAmt(String(data.PartsSaleAmt));
+    const partsSaleAmtValue = data?.PartsSaleAmt ?? data?.partsSaleAmt;
+    if (partsSaleAmtValue != null) {
+      setPartsSaleAmt(String(partsSaleAmtValue));
     }
     if (data?.TaxAmt != null) {
       setTaxAmt(String(data.TaxAmt));

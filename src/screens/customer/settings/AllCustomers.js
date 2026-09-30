@@ -589,8 +589,14 @@ ListFooterComponent={
           const customerObj = {
             ...(defaultCustomer || {}),
             customer_id: defaultCustomer?.customer_id,
-            name: data.customerName,
-            address: data.address,
+            name: data?.customerName,
+            address: data?.address,
+            city: data?.city,
+            state: data?.state,
+            zip_code: data?.zip_code,
+            country: data?.country,
+            latitude: data?.latitude,
+            longitude: data?.longitude,
           };
           await Promise.all([
             saveUserInLocalStorageAsync(defaultCustomer?.customer_id, 'CUST_ID'),
