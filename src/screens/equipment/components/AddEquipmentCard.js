@@ -265,12 +265,12 @@ const AddEquipmentCard = ({
             flexDirection: 'row',
             justifyContent: 'space-between',
           }}>
-          <Text style={styles.equipName(fontSize)}>
+          <Text style={[styles.equipName(fontSize), styles.equipNameFlex]}>
             {eqItem?.name?.equipment_code || eqItem?.equipment_type} {'  '}
             {eqItem?.manufacturer_code}
           </Text>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={styles.actionIcons}>
             {/* Dupliate*/}
             {isResolvingEquipment ? (
               <View
@@ -337,6 +337,17 @@ const AddEquipmentCard = ({
 export default AddEquipmentCard;
 
 const styles = StyleSheet.create({
+  // Long equipment names must shrink/wrap so the duplicate/delete icons stay inside the card.
+  equipNameFlex: {
+    flex: 1,
+    flexShrink: 1,
+  },
+  actionIcons: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
+    marginLeft: 8,
+  },
   duplicateIconSlot: {
     width: theme.iconSize.px23,
     height: theme.iconSize.px23,
@@ -398,12 +409,12 @@ const styles = StyleSheet.create({
   modalSerial:{
             flexDirection: 'row',
             alignItems: 'center',
-            flexWrap: 'nowrap', // prevent wrapping to next line
-            marginLeft:7
+            flexWrap: 'wrap', // long model/serial values wrap instead of overflowing the card
+            marginLeft:7,
+            marginRight: 5,
           },
           serialText:{
-              textAlign: 'right',
-              alignSelf: 'stretch',
+              flexShrink: 1,
               fontFamily: theme.fontFamily.medium,
             }
 });

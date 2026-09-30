@@ -10,7 +10,7 @@ export default function Loader() {
   return (
     <View style={LoginStyles.loaderView}>
       <ActivityIndicator
-        color={Colors.loader}
+        color={Colors.blue7}
         size="large"
         style={LoginStyles.activityIndicator}
       />

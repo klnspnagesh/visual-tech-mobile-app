@@ -3,7 +3,7 @@ import RNFS from 'react-native-fs';
 import { normalizeAttachmentId, mergeAttachmentPair, isLocalFilePath } from '../../utils/attachmentIdentity';
 import { Platform } from 'react-native';
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
-import { EMAILPREVIEW, PDF, PDFCOMVIEW, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO } from "../../utils/constants";
+import { FILEPREVIEW, PDF, PDFCOMVIEW, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO } from "../../utils/constants";
 import { getAttachmentSasUrlByPathUrl, localAttachmentPath } from "../../services/AttachmentServices";
 import { SubNavigation } from "../../navigation/SubNavigation";
 import Colors from '../../utils/Colors';
@@ -163,15 +163,17 @@ export const resolveAttachmentUrl = async (item) => {
   return url?.startsWith('http') ? url : null;
 };
 
-export const getEmailPreviewErrorMessage = (reason) => {
+export const getFilePreviewErrorMessage = (reason) => {
   if (reason === 'offline') return Strings.NOINTERNET;
-  if (reason === 'error') return Strings.EMAIL_PREVIEW_UNAVAILABLE_MSG;
+  if (reason === 'error') return Strings.FILE_PREVIEW_UNAVAILABLE_MSG;
   return Strings.UNSUPPORTED_FILE_TYPE_MSG;
 };
 
-// .eml/.msg have no native viewer, so these open in-app via EmailPreviewScreen.
-export const openEmailPreview = async (navigation, item, onUnavailable) => {
-  const fileName = item?.attachment_name || item?.filename || item?.file_name || 'Email';
+// .eml/.msg/.rtf have no native viewer (and for .eml/.msg the system browser
+// only downloads raw email content instead of rendering it), and .txt
+// deserves an in-app view too — all four open in-app via FilePreviewScreen.
+export const openFilePreview = async (navigation, item, onUnavailable) => {
+  const fileName = item?.attachment_name || item?.filename || item?.file_name || 'Document';
   const attachId = item?.attachment_id || item?.id;
   const cachedPath = attachId ? localAttachmentPath(attachId, fileName) : null;
 
@@ -208,7 +210,7 @@ export const openEmailPreview = async (navigation, item, onUnavailable) => {
     }
   }
 
-  navigation.navigate(EMAILPREVIEW, {
+  navigation.navigate(FILEPREVIEW, {
     fileUrl,
     fileName,
     fileType: item?.file_type || item?.attachment_type || '',

@@ -528,7 +528,7 @@ const Login = ({ navigation }) => {
                 inputStyle={s.inputStyle}
                 onChangeText={onChangeUserName}
                 imageurl={userIconEl}
-                editable={!isLoading}
+                editable={!isLoading && !signInLoad}
 
               />
 
@@ -547,13 +547,14 @@ const Login = ({ navigation }) => {
                 pwdSize={24}
                 pwdIconColor={Colors.gray3}
                 handlePwdSecure={handlePwdEyeIcon}
-                editable={!isLoading}
+                editable={!isLoading && !signInLoad}
               />
             </View>
           </View>
 
           <View style={s.pinforgot}>
             <Pressable style={styles.rowCenter}
+            disabled={signInLoad}
             onPress={() => setTraningCheck(traningCheck === 1 ? 0 : 1)}>
               <CustomText
                 txtStyle={s.pin}
@@ -564,6 +565,7 @@ const Login = ({ navigation }) => {
                  accessible={true}
                  accessibilityLabel={login_test_ids.training_checkbox}
                 value={traningCheck === 1}
+                disabled={signInLoad}
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
             </Pressable>
@@ -571,7 +573,7 @@ const Login = ({ navigation }) => {
             testID={login_test_ids.forgot_password_link}
             accessible={true}
             accessibilityLabel={login_test_ids.forgot_password_link}
-            disabled={isLoading}
+            disabled={isLoading || signInLoad}
             onPress={handleForgotPassword}>
             <Text style={s.fogotpasTxt}>
               {Strings.FORGOTPASSWORD}

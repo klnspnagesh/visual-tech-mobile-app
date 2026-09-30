@@ -27,8 +27,8 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import {
   isAudio,
-  isEmailFile,
   isImage,
+  isInAppPreviewFile,
   isPdf,
   isVideo,
   isViewableDocument,
@@ -36,7 +36,7 @@ import {
 import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { filterAttachmentsByType, getEmailPreviewErrorMessage, mergeAttachmentsById, openEmailPreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, mergeAttachmentsById, openFilePreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -86,7 +86,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
     ? measuredWidth
     : screenWidth - insets.left - insets.right;
   const THUMB_SIZE = theme.iconSize.px45;
-  const ITEM_SIZE = THUMB_SIZE + 20;
+  const ITEM_SIZE = THUMB_SIZE + 8;
   // Grid items match list thumb size; pack as many columns as fit
   const GRID_ITEM_WIDTH = THUMB_SIZE;
   const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
@@ -275,8 +275,8 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
   const NavigateToImage = useCallback((it, index) => {
     if (isPdf(it.file_type)) {
       showPdfFun(it);
-    } else if (isEmailFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
-      openEmailPreview(navigation, it, (reason) => showGlobalToast(getEmailPreviewErrorMessage(reason)));
+    } else if (isInAppPreviewFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     } else if (isViewableDocument(it?.file_type)) {
       FileViewer.open(it?.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
     } else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
@@ -457,10 +457,10 @@ const overrideItemLayout = useCallback(
   (layout, item, index, maxColumns) => {
     if (item.type === "header") {
       layout.span = maxColumns;
-      layout.size = 40;
+      layout.size = 30;
     } else if (item.type === "row") {
       layout.span = maxColumns;
-      layout.size = GRID_ITEM_WIDTH + 40;
+      layout.size = GRID_ITEM_WIDTH + 24;
     } else {
       layout.span = 1;
       layout.size = ITEM_SIZE;
@@ -501,7 +501,7 @@ const overrideItemLayout = useCallback(
       onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
       onDocsHeaderPress={() => setdExpanded(prev => !prev)}
       renderGalleryIcon={() => <GalleryIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
-      renderDocsIcon={() => <FileIcon width={theme.iconSize.px25} height={theme.iconSize.px25} style={{ marginLeft: -6 }} />}
+      renderDocsIcon={() => <FileIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
       gridItemWidth={GRID_ITEM_WIDTH}
       gridColumns={GRID_COLUMNS}
       thumbSize={THUMB_SIZE}
@@ -547,7 +547,7 @@ const overrideItemLayout = useCallback(
           getItemType={getItemType}
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
-          contentContainerStyle={{ paddingLeft: 5 }}
+          contentContainerStyle={{ paddingLeft: 0 }}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
           }

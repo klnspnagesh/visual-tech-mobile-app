@@ -79,6 +79,7 @@ import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscardModal';
 import { MathTruncStringHandler } from '../MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
+import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -233,7 +234,7 @@ const DynamicHeader = ({
   };
 
   const expandAllWorkflowsHandle = async () => {
-    EventRegister.emit('EXPANDED_ALL_WORKFLOWS', true);
+    useWorkflowUIStore.getState().toggleAllWorkflowSections();
   };
 
   const expandAllWorkOrderDetailsHandle = async () => {

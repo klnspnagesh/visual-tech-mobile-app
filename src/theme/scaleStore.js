@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { Dimensions, PixelRatio } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import {
   clampStep,
@@ -8,6 +9,7 @@ import {
   iconScaleForStep,
   MAX_STEP,
   MIN_STEP,
+  platformTextScaleFor,
 } from './scaleConfig';
 
 /**
@@ -64,6 +66,9 @@ const stateForSteps = (fontStep, iconStep) => ({
 export const useAppScaleStore = create((set, get) => ({
   ...stateForSteps(readStep(FONT_STEP_KEY), readStep(ICON_STEP_KEY)),
 
+  // Follows the OS Font size setting; see scaleConfig.platformTextScaleFor.
+  platformTextScale: platformTextScaleFor(PixelRatio.getFontScale()),
+
   setFontStep: step => {
     const next = clampStep(step);
     if (next === get().fontStep) {
@@ -94,8 +99,18 @@ export const useAppScaleStore = create((set, get) => ({
   reset: () => get().setSteps(0, 0),
 }));
 
+// The OS Font size can change while the app is backgrounded; Dimensions emits
+// the new window.fontScale when it does.
+Dimensions.addEventListener('change', ({ window }) => {
+  const next = platformTextScaleFor(window?.fontScale);
+  if (next !== useAppScaleStore.getState().platformTextScale) {
+    useAppScaleStore.setState({ platformTextScale: next });
+  }
+});
+
 /** Selectors - defined once so they keep a stable identity across renders. */
 export const selectFontScale = state => state.fontScale;
+export const selectPlatformTextScale = state => state.platformTextScale;
 export const selectIconScale = state => state.iconScale;
 
 /**

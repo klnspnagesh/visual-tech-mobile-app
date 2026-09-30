@@ -83,7 +83,7 @@ const WoDateFilterSection = ({
       //   }))
       //   .filter((wo) => wo.assignments.length > 0);
 
-      setDateFilteredResults(res?.data || []);
+      setDateFilteredResults(Array.isArray(res?.data) ? res.data : []);
 
     } catch (error) {
       console.log('getFilteredWoByDatesAsync - error:', error);
@@ -159,7 +159,7 @@ const WoDateFilterSection = ({
     try {
       const res = await getSearchedWoByDatesAsync(searchText);
       if (latestSearchRef.current !== searchText) return;
-      setDateFilteredResults(res?.data || []);
+      setDateFilteredResults(Array.isArray(res?.data) ? res.data : []);
     } catch (error) {
       console.log('getSearchedWoByDatesAsync - error:', error);
       Alert.alert('Error', 'Failed to search work orders.');
@@ -266,7 +266,7 @@ const WoDateFilterSection = ({
   const flattenedDateFilteredResults = useMemo(() => {
     if (!isDateFiltered) return null;
     const flattened = [];
-    for (const wo of dateFilteredResults) {
+    for (const wo of Array.isArray(dateFilteredResults) ? dateFilteredResults : []) {
       const assignments = wo?.assignments?.length ? wo.assignments : [null];
       assignments.forEach((assignment, idx) => {
         const key = `wo-${wo?.interface_number}-${assignment?.assignment_id ?? idx}`;

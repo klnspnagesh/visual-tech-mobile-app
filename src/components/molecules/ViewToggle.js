@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 3,
     gap: 2,
-    marginRight: 8,
+    marginRight: 4,
   },
   toggleBtn: {
     width: 34,

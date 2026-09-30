@@ -265,7 +265,7 @@ const GlobalSearch = ({navigation}) => {
         }
       } catch (error) {}
       setLoading(false);
-      Keyboard.dismiss();
+      // Keyboard.dismiss();
     },
     [checkLocalPresence, loggedInSponsor, selectedSearchTypes],
   );
@@ -944,7 +944,7 @@ const GlobalSearch = ({navigation}) => {
   );
 
   const ListEmpty = useCallback(
-    () => <EmptyListView message={Strings.TAGSEARCHEMPTYMSG} />,
+    () => <EmptyListView message={Strings.NO_RESULTS_FOUND} />,
     [],
   );
 
