@@ -52,7 +52,7 @@ const MANUFACTURER_LABELS_LOOSE = [...MANUFACTURER_LABELS, 'MANUF', 'MFR', 'MFG'
 const DATE_LABELS = [
   'DATE OF MANUFACTURE', 'MANUFACTURE DATE', 'MANUFACTURED DATE', 'MFG DATE',
   'MFR DATE', 'DATE MFG', 'PROD DATE', 'PRODUCTION DATE', 'DATE CODE',
-  'MFD DATE', 'MFD',
+  'MFD DATE', 'MFD', 'MFG DT', 'MFR DT',
 ];
 
 const FIELD_PATTERNS_BY_TYPE = {
@@ -101,20 +101,84 @@ const ALL_LABELS = [...new Set(
   Object.values(FIELD_PATTERNS_BY_TYPE).flatMap(pats => pats.flatMap(p => p.labels))
 )];
 
+const REFRIGERANT_TOKEN = /^(?:H[FE]C|HCFC|CFC|R)-?\d{2,3}[A-Z]?$/i;
+
+const isRefrigerant = v => REFRIGERANT_TOKEN.test(String(v || '').replace(/\s+/g, ''));
+
+const MANUFACTURER_REJECT_WORDS = new Set([
+  'MODEL', 'MODELE', 'MODELO', 'SERIAL', 'SERIE', 'PART', 'CAT', 'VOLTS', 'VOLT', 'AMPS', 'AMP',
+  'INPUT', 'OUTPUT', 'DATE', 'DT', 'MADE', 'ASSEMBLED', 'LISTED', 'CERTIFIED', 'WARNING',
+  'CAUTION', 'DANGER', 'SAFETY', 'INJURY', 'RISK', 'UNSAFE', 'MEETS', 'REQUIREMENTS',
+  'INSTRUCTIONS', 'INSTALLATION', 'INTENDED', 'PREVENT', 'SERIOUS', 'HDMI', 'PREFIX', 'SUFFIX', 'PHASE', 'HZ', 'MUST', 'READ', 'WEAR',
+  'BEFORE', 'SERVICING', 'WITHOUT', 'DESIGN', 'PRESSURE', 'USER', 'QTY', 'SHOCK', 'CHANGE',
+  'REFRIG', 'TYPE', 'CHARGE', 'CYCLE', 'VERIFICATION', 'COMPLIANCE',
+]);
+const MANUFACTURER_COUNTRY_WORDS = new Set(['CANADA', 'USA', 'CHINA', 'MEXICO']);
+const COMPANY_SUFFIX_ONLY = /^(?:INC|INCORPORATED|CORP|CORPORATION|COMPANY|LTD|LIMITED|LLC|GMBH|GROUP)\.?$/i;
+const ADDRESS_LIKE = /,\s*[A-Z]{2}\s+\d{5}\b/;
+const MANUFACTURER_STANDARD_BODIES = new Set(['ANSI', 'NSF', 'NSE', 'UL', 'CSA', 'ETL', 'FCC', 'CE', 'ROHS', 'INT', 'FSC', 'AHRI', 'ARI', 'TUV', 'NORD', 'GS', 'IPX']);
+const SENTENCE_WORDS = new Set(['TO', 'OF', 'FOR', 'THE', 'IN', 'OR', 'WITH', 'THAN', 'IS', 'BE', 'NOT', 'ON', 'THIS']);
+const MANUFACTURER_COMPANY_SUFFIX = /\b(INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|LIMITED|LLC|MFG|MANUFACTURING|GMBH|INDUSTRIES|GROUP|SLU|SA|AG|PLC)\b/i;
+
+function isFuzzyStandardBody(word) {
+  if (word.length < 4) return false;
+  for (const body of MANUFACTURER_STANDARD_BODIES) {
+    if (body.length >= 4 && word !== body && editDistance(word, body) <= 1) return true;
+  }
+  return false;
+}
+
+function isPlausibleDate(value) {
+  const text = String(value || '').trim();
+  if (/^\d{1,2}\/\d{2}$/.test(text)) return true;
+  const groups = text.match(/\b\d{4}\b/g) || [];
+  return groups.some(group => {
+    const year = Number(group);
+    if (year >= 1950 && year <= 2099) return true;
+    const head = Number(group.slice(0, 2));
+    const tail = Number(group.slice(2));
+    return (head >= 1 && head <= 12) || (tail >= 1 && tail <= 12);
+  });
+}
+
+function isPlausibleSerial(value) {
+  const text = String(value || '');
+  if (!/^[A-Za-z0-9/.-]+(?: [A-Za-z0-9/.-]+)*$/.test(text)) return false;
+  return (text.match(/\d/g) || []).length >= 2;
+}
+
+function isPlausibleManufacturer(value) {
+  const text = String(value || '').trim();
+  if (!/[A-Za-z]{3}/.test(text)) return false;
+  if (!/^[A-Za-z]/.test(text)) return false;
+  if (/\d{1,2}\s*[/-]\s*\d{2,4}/.test(text)) return false;
+  const compact = text.replace(/\s+/g, '');
+  const letters = (compact.match(/[A-Za-z]/g) || []).length;
+  if (letters / compact.length < 0.6) return false;
+  const words = text.toUpperCase().replace(/[^A-Z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  if (words.some(w => MANUFACTURER_REJECT_WORDS.has(w) || isFuzzyLabelWord(w) || isFuzzyStandardBody(w))) return false;
+  if (!MANUFACTURER_COMPANY_SUFFIX.test(text) && words.some(w => MANUFACTURER_COUNTRY_WORDS.has(w))) return false;
+  if (words.length === 1 && (words[0].length <= 3 || MANUFACTURER_STANDARD_BODIES.has(words[0]))) return false;
+  if (words.every(w => MANUFACTURER_STANDARD_BODIES.has(w) || /^\d+$/.test(w))) return false;
+  const sentenceWordCount = words.filter(w => SENTENCE_WORDS.has(w)).length;
+  if (!MANUFACTURER_COMPANY_SUFFIX.test(text) && sentenceWordCount >= 1 && words.length >= 3) return false;
+  return true;
+}
+
 // Field values must pass these to be accepted — prevents grabbing English sentences
 const FIELD_VALIDATORS = {
   volts:           v => /\d/.test(v),
   capacity:        v => /\d/.test(v),
   // serial must have at least one digit and be ≤20 chars, not a sentence
-  serialNumber:    v => /\d/.test(v) && v.length <= 20 && v.split(/\s+/).length <= 3,
+  serialNumber:    v => /\d/.test(v) && v.length <= 20 && v.split(/\s+/).length <= 3 && !isRefrigerant(v) && isPlausibleSerial(v),
   // mfg date must contain a 4-digit year, or be a MM/YY code (e.g. "04/24")
-  manufactureDate: v => /\b\d{4}\b/.test(v) || /^\d{1,2}\/\d{2}$/.test(v.trim()),
+  manufactureDate: v => isPlausibleDate(v),
   // model must have a digit, not just common words
-  model:           v => /\d/.test(v) && v.split(/\s+/).length <= 4,
+  model:           v => /\d/.test(v) && v.split(/\s+/).length <= 4 && !isRefrigerant(v),
   // manufacturer names run a handful of words at most — this exists mainly to
   // stop a wide look-ahead from adopting an unrelated multi-field spec row
   // (e.g. "SEAIAL NO 4132W411F PH 1H 60") as if it were a company name
-  manufacturerName: v => v.split(/\s+/).length <= 5,
+  manufacturerName: v => v.split(/\s+/).length <= 5 && isPlausibleManufacturer(v),
 };
 
 // Common words that can never be valid field values on their own
@@ -130,8 +194,8 @@ const REGEX_FALLBACKS = [
   // Unit-BEFORE-number column layout ("V 208", "V 208/230"), common on plates
   // that lay out header/value pairs across a row.
   { key: 'volts',           pattern: /(?:^|\s)V\s+(\d{2,3}(?:[/\-]\d{2,3})?)(?=\s|$)/i },
-  { key: 'volts',           pattern: /\b(\d{2,3}(?:[/\-]\d{2,3})?\s*V(?:AC|DC)?(?:[\s]*\d{2,3}\s*Hz)?)\b/i },
-  { key: 'capacity',        pattern: /\b(\d+(?:[,.]\d+)?\s*(?:BTU(?:\/HR)?|TON(?:S)?|HP|KW|KCAL(?:\/HR)?))\b/i },
+  { key: 'volts',           pattern: /\b(\d{2,3}(?:[/\-]\d{2,3})?[ \t]*V(?:AC|DC)?(?:[ \t]*\d{2,3}[ \t]*Hz)?)\b/i },
+  { key: 'capacity',        pattern: /\b(\d+(?:[,.]\d+)?[ \t]*(?:BTU(?:\/HR)?|TON(?:S)?|HP|KW|KCAL(?:\/HR)?))\b/i },
   // Unit-before-number current ("A 15.2", "A 12") in the same column layout.
   { key: 'capacity',        pattern: /(?:^|\s)A\s+(\d{1,3}(?:\.\d+)?)(?=\s|$)/i },
   { key: 'manufactureDate', pattern: /\b(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{4}|\d{4}-\d{2}|(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\.?\s+\d{4})\b/i },
@@ -232,8 +296,220 @@ function cleanValue(raw) {
 // unrelated text on the same physical row doesn't get swept into the value.
 const SINGLE_TOKEN_FIELDS = new Set(['model', 'serialNumber']);
 
-function toFieldValue(key, value) {
-  return SINGLE_TOKEN_FIELDS.has(key) ? value.split(/\s+/)[0] : value;
+const SERIAL_LABEL_PREFIX = /^(?:N[O0]|#)(?=\d)/i;
+
+function stripSerialLabelPrefix(value) {
+  const stripped = String(value || '').replace(SERIAL_LABEL_PREFIX, '');
+  return stripped.length >= 4 ? stripped : value;
+}
+
+const VALUE_STOP_TOKENS = new Set([
+  'PH', 'HZ', 'V', 'A', 'KW', 'HP', 'LRA', 'RLA', 'FLA', 'AMPS', 'AMP', 'VAC', 'VDC', 'KG',
+  'LBS', 'OZ', 'PSI', 'NO', 'NR', 'VOLTS', 'VOLT', 'USA', 'MFG', 'MFR', 'DATE', 'TYPE',
+]);
+
+function isValueContinuation(token) {
+  const cleaned = cleanValue(token);
+  if (!cleaned || !/^[A-Za-z0-9-]+$/.test(cleaned)) return false;
+  if (VALUE_STOP_TOKENS.has(cleaned.toUpperCase())) return false;
+  if (lineStartsWithAnyLabel(cleaned)) return false;
+  return /\d/.test(cleaned) || /^[A-Za-z]{1,2}$/.test(cleaned);
+}
+
+function joinSplitValue(key, tokens, startIndex, first) {
+  let joined = first;
+  for (let k = startIndex + 1; k < Math.min(tokens.length, startIndex + 3); k++) {
+    if (!isValueContinuation(tokens[k])) break;
+    const dashed = tokens[k].startsWith('-') || tokens[k - 1].endsWith('-');
+    const next = `${joined}${dashed ? '-' : ''}${cleanValue(tokens[k])}`;
+    if (next.length > 20 || !validateValue(key, next)) break;
+    joined = next;
+  }
+  return joined;
+}
+
+function normalizeCodeCase(value) {
+  const text = String(value || '');
+  const lowerCount = (text.match(/[a-z]/g) || []).length;
+  const strongCount = (text.match(/[A-Z0-9]/g) || []).length;
+  if (lowerCount === 0 || strongCount < 4 || lowerCount > strongCount / 2) return text;
+  return text.replace(/o/g, '0').replace(/[li]/g, '1').toUpperCase();
+}
+
+function multiWordModel(tokens) {
+  const leading = [];
+  let i = 0;
+  while (i < tokens.length && leading.length < 2 && /^[A-Z]{2,4}$/.test(tokens[i]) &&
+         !VALUE_STOP_TOKENS.has(tokens[i]) && !lineStartsWithAnyLabel(tokens[i])) {
+    leading.push(tokens[i]);
+    i++;
+  }
+  if (leading.length === 0 || i >= tokens.length) return '';
+  const last = cleanValue(tokens[i]);
+  if (!/\d/.test(last) || !/^[A-Za-z0-9/.-]+$/.test(last)) return '';
+  const phrase = `${leading.join(' ')} ${last}`;
+  return validateValue('model', phrase) ? phrase : '';
+}
+
+function firstValidFieldValue(key, value) {
+  if (!SINGLE_TOKEN_FIELDS.has(key)) {
+    return validateValue(key, value) ? value : '';
+  }
+  const tokens = value.split(/\s+/);
+  if (key === 'model') {
+    const phrase = multiWordModel(tokens);
+    if (phrase) return phrase;
+  }
+  for (let i = 0; i < Math.min(tokens.length, 3); i++) {
+    const cleaned = cleanValue(tokens[i]);
+    const startsDashGroup = (tokens[i + 1] || '').startsWith('-') || tokens[i].endsWith('-');
+    if (cleaned.length <= 2 && i + 1 < tokens.length && !startsDashGroup) continue;
+    const candidate = key === 'serialNumber' ? stripSerialLabelPrefix(cleaned) : cleaned;
+    if (candidate.length > 0 && validateValue(key, candidate)) {
+      const joined = normalizeCodeCase(joinSplitValue(key, tokens, i, candidate));
+      return validateValue(key, joined) ? joined : candidate;
+    }
+  }
+  return '';
+}
+
+const EQUIPMENT_CATEGORIES = [
+  'AIR CONDITIONER', 'HEAT PUMP', 'PACKAGED UNIT', 'PACKAGE UNIT', 'CONDENSING UNIT',
+  'AIR HANDLER', 'AIR HANDLING UNIT', 'ROOFTOP UNIT', 'FURNACE', 'BOILER', 'WATER HEATER',
+  'CHILLER', 'EVAPORATOR', 'ICE MAKER', 'ICE MACHINE', 'FRYER', 'REFRIGERATOR', 'FREEZER',
+  'WALK IN COOLER', 'WALK IN FREEZER', 'DISHWASHER', 'CONVECTION OVEN', 'COMBI OVEN',
+  'GRIDDLE', 'STEAMER', 'BROILER', 'DEHUMIDIFIER', 'EXHAUST FAN', 'UNIT HEATER', 'AIR CURTAIN',
+  'CLOTHES DRYER', 'DRYER', 'WASHER', 'WASHING MACHINE', 'PRESSURE WASHER', 'FORKLIFT',
+  'FORKLIFT TRUCK', 'GENERATOR', 'PUMP', 'AIR COMPRESSOR', 'CRANE', 'LAWN MOWER', 'MOWER',
+  'SNOW BLOWER', 'WATER SOFTENER', 'WATER TREATMENT SYSTEM', 'WATER COOLER', 'ICE CREAM MACHINE',
+  'MICROWAVE OVEN', 'RANGE HOOD', 'VACUUM CLEANER', 'TRANSFORMER', 'BATTERY CHARGER', 'WELDER',
+];
+
+const CODE_LIKE_TOKEN = /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{5,}\b/i;
+
+function editDistance(a, b) {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > 1) return 2;
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const above = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = above;
+    }
+  }
+  return row[b.length];
+}
+
+function wordMatchesFuzzy(textWord, phraseWord, multiWord) {
+  if (textWord === phraseWord) return true;
+  if (!/^[A-Z]+$/.test(phraseWord) || phraseWord.length < 3) return false;
+  if (!multiWord && phraseWord.length < 6) return false;
+  return editDistance(textWord, phraseWord) <= 1;
+}
+
+function findPhraseStart(words, phrase, canFuzzy = () => true) {
+  const phraseWords = phrase.split(' ').filter(Boolean);
+  if (phraseWords.length === 0 || phraseWords.length > words.length) return -1;
+  const multiWord = phraseWords.length > 1;
+  const allowFuzzy = !multiWord || phraseWords.some(w => w.length >= 5);
+  for (let start = 0; start + phraseWords.length <= words.length; start++) {
+    const matched = phraseWords.every((phraseWord, k) => {
+      const textWord = words[start + k];
+      if (textWord === phraseWord) return true;
+      return allowFuzzy && canFuzzy(phraseWord) && wordMatchesFuzzy(textWord, phraseWord, multiWord);
+    });
+    if (matched) return start;
+  }
+  return -1;
+}
+
+function phraseInWords(words, phrase, canFuzzy) {
+  return findPhraseStart(words, phrase, canFuzzy) >= 0;
+}
+
+const FUZZY_LABEL_WORDS = ['SERIAL', 'MODEL'];
+const LABEL_NUMBER_TOKEN = /^(?:N[O0]|#|NUMBER|NUM)$/i;
+
+function isFuzzyLabelWord(word) {
+  const upper = String(word || '').toUpperCase().replace(/[^A-Z]/g, '');
+  if (upper.length < 4 || upper.length > 7) return '';
+  return FUZZY_LABEL_WORDS.find(label => upper !== label && editDistance(upper, label) <= 1) || '';
+}
+
+function canonicalizeLabelWords(line) {
+  const parts = String(line || '').split(/(\s+)/);
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i] || /^\s+$/.test(parts[i])) continue;
+    const label = isFuzzyLabelWord(parts[i]);
+    if (!label) continue;
+    let j = i + 1;
+    while (j < parts.length && /^\s*$/.test(parts[j])) j++;
+    const next = (parts[j] || '').replace(/[.,:;]+$/, '');
+    if (next && (LABEL_NUMBER_TOKEN.test(next) || /\d/.test(next))) {
+      parts[i] = parts[i].replace(/[A-Za-z]+/, label);
+    }
+  }
+  return parts.join('');
+}
+
+const CATEGORIES_BY_SPECIFICITY = [...EQUIPMENT_CATEGORIES].sort((a, b) => b.split(' ').length - a.split(' ').length);
+
+function findEquipmentCategory(line) {
+  const trimmed = (line || '').trim();
+  if (!trimmed || /\d/.test(trimmed)) return null;
+  const normalized = trimmed.toUpperCase().replace(/[^A-Z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!normalized || normalized.split(' ').length > 5) return null;
+  if (DISCLAIMER_WORDS.some(w => normalized.includes(w))) return null;
+  const words = normalized.split(' ');
+  for (const category of CATEGORIES_BY_SPECIFICITY) {
+    const start = findPhraseStart(words, category);
+    if (start >= 0) return { category, start, words };
+  }
+  return null;
+}
+
+function matchEquipmentCategory(line) {
+  return findEquipmentCategory(line)?.category || '';
+}
+
+const CATEGORY_MODIFIERS = new Set([
+  'OPEN', 'GAS', 'ELECTRIC', 'COMMERCIAL', 'INDUSTRIAL', 'CENTRAL', 'COOLING', 'HEATING',
+  'PORTABLE', 'AUTOMATIC', 'OUTDOOR', 'INDOOR', 'SPLIT', 'PACKAGED', 'WALK', 'REACH',
+  'UNDERCOUNTER', 'COUNTERTOP', 'DOUBLE', 'SINGLE', 'CONVEYOR', 'DECK', 'PIZZA', 'NATURAL',
+  'LISTED', 'COMPACT', 'HIGH', 'LOW', 'STANDARD', 'DELUXE',
+]);
+
+function brandBeforeCategory(lines) {
+  for (const line of lines.slice(0, 12)) {
+    const found = findEquipmentCategory(line);
+    if (!found || found.start === 0) continue;
+    const brandWords = found.words.slice(0, found.start);
+    if (brandWords.every(w => CATEGORY_MODIFIERS.has(w))) continue;
+    const candidate = brandWords.join(' ');
+    if (candidate.replace(/\s/g, '').length >= 4 && isPlausibleManufacturer(candidate)) return candidate;
+  }
+  return null;
+}
+
+function isEquipmentCategoryLine(line) {
+  return matchEquipmentCategory(line).length > 0;
+}
+
+const normalizeToken = value => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+function isSameToken(a, b) {
+  const left = normalizeToken(a);
+  return left.length > 0 && left === normalizeToken(b);
+}
+
+function tokensOverlap(a, b) {
+  const left = normalizeToken(a);
+  const right = normalizeToken(b);
+  if (left.length < 4 || right.length < 4) return isSameToken(a, b);
+  return left.includes(right) || right.includes(left);
 }
 
 function isJunk(value) {
@@ -317,7 +593,7 @@ function isDateLike(line) {
 // A trailing company designation is a strong, junk-resistant signal that a
 // line is the manufacturer name — far more reliable on noisy scans than
 // "first non-noise line", which is often an OCR fragment ("PREFI", "JS").
-const COMPANY_SUFFIXES = /\b(INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|LIMITED|LLC|MFG|MANUFACTURING|GMBH|INDUSTRIES)\b\.?/i;
+const COMPANY_SUFFIXES = /\b(INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|LIMITED|LLC|MFG|MANUFACTURING|GMBH|INDUSTRIES|GROUP|AG|SA|SLU|PLC)\b\.?/i;
 
 /**
  * Scan the top of the plate for an unlabeled brand name.
@@ -329,18 +605,30 @@ function inferManufacturerFromHeader(lines) {
   // Preferred pass: a line naming a company (e.g. "Pitco Frialator, Inc.").
   // Search a wider window since the brand can sit below a few noisy header
   // fragments. Trim any trailing address ("..., Inc. 552 Rt 3A" -> "..., Inc.").
-  for (let i = 0; i < Math.min(12, cleanLines.length); i++) {
+  for (let i = 0; i < cleanLines.length; i++) {
     const line = cleanLines[i].trim();
     if (line.length < 3 || line.length > 60) continue;
     if (DISCLAIMER_WORDS.some(w => line.toUpperCase().includes(w))) continue;
     if (lineStartsWithAnyLabel(line)) continue;
+    if (isEquipmentCategoryLine(line)) continue;
     const m = line.match(COMPANY_SUFFIXES);
     if (m) {
       const end = m.index + m[0].length;
       const candidate = cleanValue(line.slice(0, end));
-      if (candidate.length >= 3) return candidate;
+      if (COMPANY_SUFFIX_ONLY.test(candidate) && i > 0) {
+        const previous = cleanLines[i - 1].trim();
+        const combined = `${previous} ${candidate}`;
+        if (previous.split(/\s+/).length <= 3 && isPlausibleManufacturer(previous) && isPlausibleManufacturer(combined)) {
+          return combined;
+        }
+        continue;
+      }
+      if (candidate.length >= 3 && isPlausibleManufacturer(candidate)) return candidate;
     }
   }
+
+  const brand = brandBeforeCategory(cleanLines);
+  if (brand) return brand;
 
   for (let i = 0; i < Math.min(6, cleanLines.length); i++) {
     const line = cleanLines[i].trim();
@@ -356,12 +644,14 @@ function inferManufacturerFromHeader(lines) {
     // single-word candidates must be ≥5 chars to filter OCR artifacts like "MODI", "Ty"
     if (words.length === 1 && line.length < 5) continue;
     // skip if line starts with a known label (e.g. "MFG DATE ...", "MODEL NO ...")
-    if (lineStartsWithAnyLabel(line)) continue;
+    if (lineStartsWithAnyLabel(line) || CODE_LIKE_TOKEN.test(line)) break;
+    if (isEquipmentCategoryLine(line)) continue;
     // A merged multi-field row may carry a label further along (e.g.
     // "Allegiance 14 MFR DATE 03/2004") — trim at that point rather than
     // returning the whole row as the manufacturer name.
     const truncated = cleanValue(truncateAtNextLabel(line));
-    return truncated.length >= 3 ? truncated : line;
+    const candidate = truncated.length >= 3 ? truncated : line;
+    return isPlausibleManufacturer(candidate) ? candidate : null;
   }
   return null;
 }
@@ -396,8 +686,8 @@ function extractWithPatterns(lines, patterns) {
 
         if (afterLabel.trim().length > 0) {
           const raw = truncateAtNextLabel(afterLabel);
-          const value = toFieldValue(field.key, cleanValue(raw));
-          if (value.length > 0 && value.length < 80 && validateValue(field.key, value)) {
+          const value = firstValidFieldValue(field.key, cleanValue(raw));
+          if (value.length > 0 && value.length < 80) {
             result[field.key] = value;
             break;
           }
@@ -415,12 +705,14 @@ function extractWithPatterns(lines, patterns) {
         let filled = false;
         for (const cand of lookaheadWindow) {
           if (isNoiseLine(cand) || lineContainsAnyLabel(cand)) continue;
-          const candidate = toFieldValue(field.key, cleanValue(cand.trim()));
+          if (field.key === 'serialNumber' && ADDRESS_LIKE.test(cand)) continue;
+          const candidate = firstValidFieldValue(field.key, cleanValue(cand.trim()));
           if (candidate.length > 0 && candidate.length < 80 && validateValue(field.key, candidate)) {
             result[field.key] = candidate;
             filled = true;
             break;
           }
+          if (field.key === 'manufacturerName') break;
         }
         if (filled) break;
       }
@@ -439,37 +731,47 @@ function applyRegexFallbacks(rawText, fields) {
 
   for (const { key, pattern } of REGEX_FALLBACKS) {
     if (fields[key]) continue;
+    if (key === 'serialNumber') {
+      const globalPattern = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`);
+      for (const m of rawText.matchAll(globalPattern)) {
+        const val = stripSerialLabelPrefix(cleanValue(m[1]));
+        if (validateValue(key, val) && !tokensOverlap(val, fields.model)) {
+          fields[key] = val;
+          break;
+        }
+      }
+      continue;
+    }
     const m = rawText.match(pattern);
     if (m) {
       const val = cleanValue(m[1]);
       if (validateValue(key, val)) fields[key] = val;
     }
   }
+
+  if (!fields.serialNumber) {
+    const modelKey = (fields.model || '').toUpperCase();
+    const tokens = rawText.toUpperCase().match(/\b\d[A-Z0-9]{7,19}\b/g) || [];
+    const serial = tokens.find(token =>
+      /[A-Z]/.test(token) &&
+      token !== modelKey &&
+      !(modelKey && modelKey.includes(token)) &&
+      validateValue('serialNumber', token),
+    );
+    if (serial) fields.serialNumber = serial;
+  }
 }
 
 const UNKNOWN_PLACEHOLDER = 'Unknown';
 
-// Loosened manufacturer guess — used only when strict extraction + header
-// inference both come up empty. Drops the disclaimer/address/date filters
-// so it always returns *something* rather than leaving the field blank.
-function looseManufacturerGuess(lines) {
-  const cleanLines = lines.filter(l => !isNoiseLine(l));
-  for (let i = 0; i < Math.min(10, cleanLines.length); i++) {
-    const line = cleanLines[i].trim();
-    if (line.length >= 3 && /[A-Za-z]{2}/.test(line) && !lineStartsWithAnyLabel(line)) {
-      return line;
-    }
-  }
-  return null;
-}
-
 // Loosened model guess — any alphanumeric token that mixes letters and
 // digits, which is the common shape of a model/part number.
-function looseModelGuess(rawText) {
+function looseModelGuess(rawText, serialNumber) {
   const tokens = rawText.match(/\b[A-Z0-9][A-Z0-9\-\/]{2,14}\b/gi) || [];
   for (const token of tokens) {
-    if (/\d/.test(token) && /[A-Za-z]/.test(token) && !lineStartsWithAnyLabel(token) && !isJunk(token)) {
-      return token;
+    if (/\d/.test(token) && /[A-Za-z]/.test(token) && !lineStartsWithAnyLabel(token) && !isJunk(token) &&
+        !isSameToken(token, serialNumber)) {
+      return normalizeCodeCase(token);
     }
   }
   return null;
@@ -578,11 +880,28 @@ export function deriveFieldAliases(rawText, resultObject) {
  * module-level FIELD_PATTERNS_BY_TYPE constants. aliasesByField maps a canonical
  * field key -> array of label strings.
  */
+const FIELD_ALIAS_KEYWORDS = {
+  manufacturerName: ['MFG', 'MFR', 'MANUF', 'MADE', 'BRAND', 'BUILT'],
+  model: ['MOD', 'M/N', 'PART', 'CAT', 'P/N', 'ITEM'],
+  serialNumber: ['SER', 'S/N', 'SN', 'NO', 'MATRICULE'],
+  manufactureDate: ['DATE', 'DT', 'MFD', 'YEAR'],
+};
+
+function isUsableAlias(fieldKey, alias) {
+  const upper = String(alias || '').toUpperCase().trim();
+  if (upper.length < 2 || upper.length > 24 || /\d/.test(upper)) return false;
+  const words = upper.replace(/[^A-Z\s]/g, ' ').split(/\s+/).filter(Boolean);
+  if (words.length === 0 || words.length > 3) return false;
+  if (words.some(w => MANUFACTURER_STANDARD_BODIES.has(w) || isFuzzyStandardBody(w))) return false;
+  const keywords = FIELD_ALIAS_KEYWORDS[fieldKey];
+  return !keywords || keywords.some(k => upper.includes(k));
+}
+
 function withAliases(patterns, aliasesByField) {
   if (!aliasesByField || Object.keys(aliasesByField).length === 0) return patterns;
   return patterns.map(field => {
-    const extra = aliasesByField[field.key];
-    if (!extra || extra.length === 0) return field;
+    const extra = (aliasesByField[field.key] || []).filter(a => isUsableAlias(field.key, a));
+    if (extra.length === 0) return field;
     const merged = [...new Set([...field.labels, ...extra.map(a => String(a).toUpperCase())])]
       .sort((a, b) => b.length - a.length);
     return { ...field, labels: merged };
@@ -606,18 +925,22 @@ export function analyzeDataplate(rawText, aliasesByField = {}) {
     return { type: DATAPLATE_TYPE.UNKNOWN, fields: {}, confidence: 0, isValid: false };
   }
 
-  const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+  const lines = rawText.split('\n').map(l => canonicalizeLabelWords(l.trim())).filter(Boolean);
   const upperText = rawText.toUpperCase();
 
   const type = classifyType(upperText);
   const patterns = withAliases(FIELD_PATTERNS_BY_TYPE[type], aliasesByField);
 
   const fields = extractWithPatterns(lines, patterns);
-  applyRegexFallbacks(rawText, fields);
+  applyRegexFallbacks(lines.join('\n'), fields);
 
   if (!fields.manufacturerName) {
     const inferred = inferManufacturerFromHeader(lines);
     if (inferred) fields.manufacturerName = inferred;
+  }
+
+  if (fields.serialNumber && fields.model && tokensOverlap(fields.serialNumber, fields.model)) {
+    delete fields.serialNumber;
   }
 
   const fieldCount = Object.keys(fields).length;
@@ -638,14 +961,99 @@ export function analyzeDataplate(rawText, aliasesByField = {}) {
  */
 export function analyzeDataplateBestEffort(rawText, aliasesByField = {}) {
   const result = analyzeDataplate(rawText, aliasesByField);
-  const lines = (rawText || '').split('\n').map(l => l.trim()).filter(Boolean);
 
   if (!result.fields.manufacturerName) {
-    result.fields.manufacturerName = looseManufacturerGuess(lines) || UNKNOWN_PLACEHOLDER;
+    result.fields.manufacturerName = UNKNOWN_PLACEHOLDER;
   }
   if (!result.fields.model) {
-    result.fields.model = looseModelGuess(rawText || '') || UNKNOWN_PLACEHOLDER;
+    result.fields.model = looseModelGuess(rawText || '', result.fields.serialNumber) || UNKNOWN_PLACEHOLDER;
   }
 
   return { ...result, isValid: true };
+}
+
+const GENERIC_TYPE_WORDS = new Set([
+  'GAS', 'ELECTRIC', 'ELEC', 'UNIT', 'UNITS', 'OTHER', 'MISC', 'GENERAL', 'EQUIPMENT',
+  'SYSTEM', 'TYPE', 'THE', 'AND', 'WITH', 'FOR', 'NEW', 'OLD', 'SMALL', 'LARGE',
+]);
+
+const normalizePhrase = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+
+const GENERIC_MANUFACTURER_WORDS = new Set([
+  'INC', 'CORP', 'CORPORATION', 'COMPANY', 'LTD', 'LIMITED', 'LLC', 'MFG', 'MANUFACTURING',
+  'INDUSTRIES', 'INTERNATIONAL', 'GROUP', 'PRODUCTS', 'SYSTEMS', 'USA', 'THE', 'AND',
+  'NSF', 'LISTED', 'CERTIFIED', 'MADE', 'ASSEMBLED', 'MOD', 'MODEL', 'SERIAL', 'MFR', 'DATE',
+  'VOLTS', 'VOLT', 'AMPS', 'PHASE', 'TYPE', 'DOOR', 'LOCK', 'SAFE', 'SUPPLY', 'SERVICE',
+  'AIR', 'UNIT', 'ELECTRIC', 'GAS', 'POWER', 'CONTROLS', 'EQUIPMENT',
+]);
+
+export function detectEquipmentCategory(rawText) {
+  const lines = (rawText || '').split('\n').map(l => l.trim()).filter(l => l && !isNoiseLine(l));
+  let singleWordFallback = '';
+  for (let i = 0; i < Math.min(lines.length, 12); i++) {
+    if (lineStartsWithAnyLabel(lines[i])) continue;
+    const category = matchEquipmentCategory(lines[i]);
+    if (!category) continue;
+    if (category.includes(' ')) return category;
+    if (i < 3 && !singleWordFallback) singleWordFallback = category;
+  }
+  return singleWordFallback;
+}
+
+function matchCatalogInText(rawText, items, { codeKey, descriptionKey, genericWords, includeCode, allowScattered, fuzzyGenericOnly }) {
+  const normalizedText = normalizePhrase(rawText);
+  if (!normalizedText || !Array.isArray(items) || items.length === 0) return '';
+
+  const textWordList = normalizedText.split(' ');
+  const textWords = new Set(textWordList);
+  let best = null;
+  let bestScore = 0;
+
+  for (const item of items) {
+    const code = item?.[codeKey];
+    if (!code) continue;
+    const candidates = includeCode ? [item?.[descriptionKey], code] : [item?.[descriptionKey]];
+    for (const candidate of candidates) {
+      const phrase = normalizePhrase(candidate);
+      if (phrase.length < 3) continue;
+      const words = phrase.split(' ').filter(w => w.length >= 3);
+      const specificWords = words.filter(w => !genericWords.has(w) && /[A-Z]{3}/.test(w));
+      if (specificWords.length === 0) continue;
+
+      let score = 0;
+      const canFuzzy = fuzzyGenericOnly ? w => genericWords.has(w) : undefined;
+      if (phraseInWords(textWordList, phrase, canFuzzy)) {
+        score = 1000 + phrase.length;
+      } else if (allowScattered && words.every(w => textWords.has(w))) {
+        score = 100 * words.length + phrase.length;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = code;
+      }
+    }
+  }
+
+  return best || '';
+}
+
+export function inferEquipmentTypeFromText(rawText, equipTypes = []) {
+  return matchCatalogInText(rawText, equipTypes, {
+    codeKey: 'equipment_code',
+    descriptionKey: 'equipment_description',
+    genericWords: GENERIC_TYPE_WORDS,
+    includeCode: true,
+    allowScattered: true,
+  });
+}
+
+export function inferManufacturerFromText(rawText, manufacturers = []) {
+  return matchCatalogInText(rawText, manufacturers, {
+    codeKey: 'manufacturer_code',
+    descriptionKey: 'manufacturer_description',
+    genericWords: GENERIC_MANUFACTURER_WORDS,
+    includeCode: false,
+    allowScattered: false,
+    fuzzyGenericOnly: true,
+  });
 }

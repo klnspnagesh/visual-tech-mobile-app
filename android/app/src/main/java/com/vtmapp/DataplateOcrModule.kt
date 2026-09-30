@@ -32,10 +32,25 @@ class DataplateOcrModule(reactContext: ReactApplicationContext) :
 
     @ReactMethod
     fun recognizeText(imagePath: String, promise: Promise) {
+        recognize(imagePath, 0, promise)
+    }
+
+    @ReactMethod
+    fun recognizeTextRotated(imagePath: String, degrees: Int, promise: Promise) {
+        recognize(imagePath, degrees, promise)
+    }
+
+    private fun recognize(imagePath: String, degrees: Int, promise: Promise) {
         try {
             val path = imagePath.removePrefix("file://")
-            val bitmap = decodeBitmapWithOrientation(path)
+            val decoded = decodeBitmapWithOrientation(path)
                 ?: throw IllegalArgumentException("Could not decode image at $imagePath")
+            val bitmap = if (degrees % 360 == 0) {
+                decoded
+            } else {
+                val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
+                Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+            }
 
             val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
             recognizer.process(InputImage.fromBitmap(bitmap, 0))

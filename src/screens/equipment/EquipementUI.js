@@ -31,7 +31,9 @@ import {
   manufacture_type,
   notesTagsTypes,
   PICK_MEDIA,
+  PickerTypes,
 } from '../../utils/constants';
+import { requestPickerPermission } from '../../components/Permissions/permissionPickerHelper';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import EquipmentUiStyles from './EquipmentUiStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -59,7 +61,6 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdownTemp';
 import RNFS from 'react-native-fs';
-import DocumentScanner from 'react-native-document-scanner-plugin';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -82,13 +83,15 @@ import EquipScanErrorModal from './EquipScanErrorModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import OcrResultModal from './modals/OcrResultModal';
+import CameraModal from '../workflow/CameraModal';
+import ImageResizer from 'react-native-image-resizer';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField, getFileCategory } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 import { uploadDataplate, uploadDataplateOcr, syncDataplateAliases, pushDataplateAliases } from '../../services/AIServices';
-import { analyzeDataplate, analyzeDataplateBestEffort, deriveFieldAliases } from '../../utils/DataplateAnalyzer';
-import { saveConfirmedDataplateResult, findClosestDataplateMatch } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
+import { analyzeDataplate, analyzeDataplateBestEffort, deriveFieldAliases, inferEquipmentTypeFromText, inferManufacturerFromText, detectEquipmentCategory } from '../../utils/DataplateAnalyzer';
+import { saveConfirmedDataplateResult, findClosestDataplateMatch, findEquipmentTypeForModel, findHistoryByModelInText } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
 import { saveDerivedAliases, getAiAliasesByField } from '../../sqlDatabase/LocalDbComponents/DbAiAlias';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -229,6 +232,8 @@ const EquipementUI = ({
   const [shouldLoadAtEnd, setShouldLoadAtEnd] = useState(true);
   const [ocrResultModalVisible, setOcrResultModalVisible] = useState(false);
   const [ocrPendingData, setOcrPendingData] = useState(null);
+  const [dataplateCameraVisible, setDataplateCameraVisible] = useState(false);
+  const [dataplateCameraFlip, setDataplateCameraFlip] = useState(false);
 
   const uuid = Uuid();
   const equipmentPreferences = useAuthStore.getState().preferences.equipment;
@@ -1018,12 +1023,21 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     const base64Image = await RNFS.readFile(lastImage, 'base64');
     const debugEdgeCropBase64 = base64Image;
 
-    const ocrPath = async (p) => {
+    const ocrPath = async (p, degrees = 0) => {
       try {
         const mlKitPath = p.startsWith('file://') ? p : `file://${p}`;
-        const r = await DataplateOcr.recognizeText(mlKitPath);
+        let r = null;
+        if (degrees) {
+          if (DataplateOcr.recognizeTextRotated) {
+            r = await DataplateOcr.recognizeTextRotated(mlKitPath, degrees);
+          }
+        } else {
+          r = await DataplateOcr.recognizeText(mlKitPath);
+        }
+        console.log('[OCRDBG] ocrPath ok path=', mlKitPath, 'deg=', degrees, 'textLen=', r?.text?.length ?? 'nil', 'keys=', r ? Object.keys(r) : 'nil');
         return r?.text || null;
-      } catch (_) {
+      } catch (e) {
+        console.log('[OCRDBG] ocrPath FAILED path=', p, 'code=', e?.code, 'msg=', e?.message);
         return null;
       }
     };
@@ -1062,37 +1076,85 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     // the source that actually reads better instead of always preprocessing.
     const rawScore = scoreText(rawText);
     const ppScore = scoreText(ppText);
+    console.log('[OCRDBG] pipeline input=', imagePath, 'lastImage=', lastImage, 'cropped=', edgeDetectorCropped, 'hasEdge=', !!DocumentEdgeDetector, 'hasPP=', !!ImagePreprocessor, 'hasOcr=', !!DataplateOcr, 'b64Len=', base64Image?.length, 'rawLen=', rawText?.length ?? 'nil', 'ppLen=', ppText?.length ?? 'nil', 'rawScore=', rawScore, 'ppScore=', ppScore);
     const useRaw = rawScore >= ppScore;
-    const ocrText = useRaw ? rawText : ppText;
-    const ocrBase64 = useRaw ? base64Image : (ppBase64 || base64Image);
+    let ocrText = useRaw ? rawText : ppText;
+    let ocrBase64 = useRaw ? base64Image : (ppBase64 || base64Image);
+    let bestScore = Math.max(rawScore, ppScore);
+    const textLength = t => (t || '').length;
+    const isBetter = t => {
+      const s = scoreText(t);
+      return s > bestScore || (s === bestScore && textLength(t) > textLength(ocrText) * 1.5);
+    };
+
+    if (edgeDetectorCropped && (bestScore < 3 || textLength(ocrText) < 100)) {
+      const originalText = await ocrPath(imagePath);
+      if (isBetter(originalText)) {
+        ocrText = originalText;
+        bestScore = scoreText(originalText);
+        lastImage = imagePath;
+        ocrBase64 = await RNFS.readFile(imagePath, 'base64');
+      }
+    }
+
+    if (bestScore < 2 && textLength(ocrText) < 60) {
+      for (const degrees of [180, 90, 270]) {
+        const rotatedText = await ocrPath(lastImage, degrees);
+        if (isBetter(rotatedText)) {
+          ocrText = rotatedText;
+          bestScore = scoreText(rotatedText);
+        }
+        if (bestScore >= 2) break;
+      }
+    }
+    console.log('[OCRDBG] pipeline final lastImage=', lastImage, 'score=', bestScore, 'len=', textLength(ocrText));
     return { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 };
   };
+
+  const ocrBatchStartedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!__DEV__ || ocrBatchStartedRef.current || !backupManfacturerArr?.length) return;
+    const runOcrBatch = async () => {
+      const dir = `${RNFS.ExternalDirectoryPath}/ocr_batch`;
+      if (!(await RNFS.exists(dir))) return;
+      ocrBatchStartedRef.current = true;
+      const files = (await RNFS.readDir(dir))
+        .filter(f => f.isFile() && /\.(jpe?g|png)$/i.test(f.name))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      console.log('[OCRBATCH] start count=', files.length);
+      const aliasesByField = await getAiAliasesByField();
+      for (const file of files) {
+        try {
+          const { ocrText } = await runDataplateOcrOnImage(file.path);
+          const fields = { ...analyzeDataplateBestEffort(ocrText || '', aliasesByField).fields };
+          await enrichOfflineFields(ocrText || '', fields);
+          const payload = JSON.stringify({ name: file.name, ocrText, fields });
+          const partCount = Math.ceil(payload.length / 2500);
+          for (let part = 0; part < partCount; part++) {
+            console.log(`[OCRBATCH] part ${file.name} ${part}/${partCount} ${payload.slice(part * 2500, (part + 1) * 2500)}`);
+          }
+          console.log('[OCRBATCH] result', file.name);
+        } catch (e) {
+          console.log('[OCRBATCH] failed', file.name, e?.message);
+        }
+      }
+      await RNFS.moveFile(dir, `${dir}_done_${Date.now()}`).catch(() => {});
+      console.log('[OCRBATCH] done');
+    };
+    runOcrBatch();
+  }, [backupManfacturerArr]);
 
   React.useEffect(() => {
     const processScanner = async () => {
       eqptScanLoader(true);
       try {
        if(openCamera)
-        { const { scannedImages } = await DocumentScanner.scanDocument();
-        if (
-          scannedImages &&
-          scannedImages.length > 0 &&
-          typeof scannedImages[0] === 'string'
-        ) {
-          const rawScanPath = scannedImages[scannedImages.length - 1];
+        { const cameraGranted = await requestPickerPermission(PickerTypes.PICKERIMAGE);
+        if (cameraGranted) {
           openCamera = false;
-          handleclose();
-          HandleCloseErrorModal()
-          closeEqAttachModal();
-          // Full on-device pipeline (edge-crop -> preprocess -> ML Kit) runs
-          // first so the scan works offline; the AI call happens after, only
-          // when online (see recognizeText).
-          const { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
-            await runDataplateOcrOnImage(rawScanPath);
-          await recognizeText(ocrBase64, lastImage, ocrText, {
-            debugEdgeCropBase64,
-            edgeDetectorCropped,
-          });
+          HandleCloseErrorModal();
+          setDataplateCameraFlip(false);
+          setDataplateCameraVisible(true);
         } else {
           setEquiScanModal(true);
         }}
@@ -1148,6 +1210,46 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
    
   }, [openCamera,openGallery]);
 
+  const handleDataplateCapture = async photo => {
+    setDataplateCameraVisible(false);
+    let rawScanPath = photo?.path;
+    if (typeof rawScanPath !== 'string' || rawScanPath.length === 0) {
+      setEquiScanModal(true);
+      return;
+    }
+    eqptScanLoader(true);
+    try {
+      closeEqAttachModal();
+      try {
+        const resized = await ImageResizer.createResizedImage(
+          rawScanPath, 3000, 3000, 'JPEG', 92, 0, undefined, false,
+          { mode: 'contain', onlyScaleDown: true },
+        );
+        if (resized?.uri) {
+          await RNFS.unlink(rawScanPath.replace('file://', '')).catch(() => {});
+          rawScanPath = resized.uri;
+        }
+      } catch (_) {
+        rawScanPath = photo.path;
+      }
+      const { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
+        await runDataplateOcrOnImage(rawScanPath);
+      await recognizeText(ocrBase64, lastImage, ocrText, {
+        debugEdgeCropBase64,
+        edgeDetectorCropped,
+      });
+    } catch (error) {
+      Alert.alert('Scanner Error', error.message || 'ERROR.');
+    } finally {
+      eqptScanLoader(false);
+    }
+  };
+
+  const handleDataplateCameraClose = () => {
+    setDataplateCameraVisible(false);
+    setEquiScanModal(true);
+  };
+
   const normalizeAIDate = (dateStr) => {
   if (!dateStr) return '';
 
@@ -1161,7 +1263,55 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 };
 
+  const resolveOfflineEquipmentType = async (ocrText, model, historyMatch) => {
+    try {
+      const fromModel = await findEquipmentTypeForModel(model);
+      if (fromModel) return fromModel;
+      const fromText = inferEquipmentTypeFromText(ocrText, backupEquipTypeArr);
+      if (fromText) return fromText;
+      const fromHeader = detectEquipmentCategory(ocrText);
+      if (fromHeader) return fromHeader;
+      const match = historyMatch === undefined ? await findClosestDataplateMatch(ocrText) : historyMatch;
+      return match?.equipmentType || '';
+    } catch (error) {
+      console.error('resolveOfflineEquipmentType error:', error);
+      return '';
+    }
+  };
+
+  const enrichOfflineFields = async (ocrText, fields, historyMatch) => {
+    const modelHit = await findHistoryByModelInText(ocrText);
+    if (modelHit?.model) {
+      fields.model = modelHit.model;
+      if (modelHit.manufacturerName) {
+        fields.manufacturerName = modelHit.manufacturerName;
+      }
+    }
+    if (!modelHit?.manufacturerName) {
+      const parsedName = String(fields.manufacturerName || '').trim().toLowerCase();
+      const parsedIsKnown = parsedName.length > 0 && backupManfacturerArr?.some(mfg =>
+        String(mfg?.manufacturer_code || '').trim().toLowerCase() === parsedName ||
+        String(mfg?.manufacturer_description || '').trim().toLowerCase() === parsedName,
+      );
+      if (!parsedIsKnown) {
+        const fromList = inferManufacturerFromText(ocrText, backupManfacturerArr);
+        if (fromList) {
+          fields.manufacturerName = fromList;
+        }
+      }
+    }
+    const equipType = await resolveOfflineEquipmentType(ocrText, fields.model, historyMatch);
+    if (equipType) {
+      fields['Type'] = equipType;
+    }
+    if (!fields['Note'] && fields.manufactureDate) {
+      fields['Note'] = `MFR DATE ${fields.manufactureDate}`;
+    }
+    return fields;
+  };
+
   const recognizeText = async (base64Image, _uri, ocrText = null, edgeDebug = {}) => {
+    console.log('[OCRDBG] recognizeText IsConnected=', IsConnected, 'ocrTextNull=', ocrText === null, 'ocrTextLen=', ocrText?.length ?? 'nil', 'uri=', _uri);
     try {
       if (ocrText !== null) {
         if (IsConnected) {
@@ -1175,6 +1325,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           eqptScanLoader(false);
           if (apiResponse?.success && apiResponse?.data) {
             const resultObject = apiResponse.data?.text?.result || apiResponse.data;
+            console.log('[OCRDBG] gemini resultObject=', JSON.stringify(resultObject));
             // Persist this Gemini-confirmed result so offline scans of a
             // similar-looking dataplate can approximate MFG/Model from it.
             saveConfirmedDataplateResult({
@@ -1204,8 +1355,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         const aliasesByField = await getAiAliasesByField();
         const fields = { ...analyzeDataplate(ocrText, aliasesByField).fields };
 
+        let historyMatch;
         if (!fields.manufacturerName || !fields.model) {
-          const historyMatch = await findClosestDataplateMatch(ocrText);
+          historyMatch = await findClosestDataplateMatch(ocrText);
           if (historyMatch) {
             fields.manufacturerName = fields.manufacturerName || historyMatch.manufacturerName;
             fields.model = fields.model || historyMatch.model;
@@ -1218,13 +1370,8 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           fields.model = fields.model || bestEffort.fields.model;
         }
 
-        // Learn aliases from the on-device extraction too, so the shared table
-        // populates from local scans even when the AI is unavailable — this is
-        // what lets records flow with the local middleware and no working AI.
-        const offlineDerived = deriveFieldAliases(ocrText, fields);
-        saveDerivedAliases(offlineDerived);
-        const deviceIdOffline = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID] || '';
-        pushDataplateAliases(offlineDerived, deviceIdOffline);
+        await enrichOfflineFields(ocrText, fields, historyMatch);
+        console.log('[OCRDBG] offline fields=', JSON.stringify(fields));
 
         eqptScanLoader(false);
         setOcrPendingData({ resultObject: fields, rawOcrText: null, debugRawText: ocrText, debugImageBase64: base64Image, ...edgeDebug, base64Image, _uri });
@@ -1245,12 +1392,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           if (localOcrText) {
             const aliasesByField = await getAiAliasesByField();
             const localFields = { ...analyzeDataplateBestEffort(localOcrText, aliasesByField).fields };
-            // Learn/push aliases on this path too (the "Camera" option comes in
-            // with no OCR text and lands here), so every scan button contributes.
-            const fbDerived = deriveFieldAliases(localOcrText, localFields);
-            saveDerivedAliases(fbDerived);
-            const fbDevice = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID] || '';
-            pushDataplateAliases(fbDerived, fbDevice);
+            await enrichOfflineFields(localOcrText, localFields);
             eqptScanLoader(false);
             setOcrPendingData({ resultObject: localFields, rawOcrText: null, debugRawText: localOcrText, base64Image, _uri });
             setOcrResultModalVisible(true);
@@ -1434,13 +1576,13 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       if (aiModelNumber) {
         if (!IsConnected) {
           setModelNumber({ model: aiModelNumber, category: 'manual' });
-          if (!aiEquipmentTypeMatched || !aiManufacturerMatched) {
+          if ((aiEquipmentType && !aiEquipmentTypeMatched) || (aiManufacturer && !aiManufacturerMatched)) {
             setScanEquipErrors(prev => ({
               ...prev,
-              ...(!aiEquipmentTypeMatched && {
+              ...(aiEquipmentType && !aiEquipmentTypeMatched && {
                 equipment_type: `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
               }),
-              ...(!aiManufacturerMatched && {
+              ...(aiManufacturer && !aiManufacturerMatched && {
                 manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
               }),
             }));
@@ -2890,6 +3032,21 @@ const dropdownErrorModalScroll = (fieldRef) => {
             visible={equiScanModal} 
             closeModal={() => setEquiScanModal(false)} 
           />)}
+          {dataplateCameraVisible && (
+            <CameraModal
+              handleCameraModal={handleDataplateCameraClose}
+              handleCameraCloseModal={dataplateCameraVisible}
+              takePicture={handleDataplateCapture}
+              switchCameraFun={() => setDataplateCameraFlip(prev => !prev)}
+              cameraFlip={dataplateCameraFlip}
+              setcameraSwitch={setDataplateCameraFlip}
+              loading={false}
+              setloading={() => {}}
+              singleCapture={true}
+              fullResolution={true}
+              showZoomPresets={true}
+            />
+          )}
           <OcrResultModal
             visible={ocrResultModalVisible}
             data={ocrPendingData?.resultObject}

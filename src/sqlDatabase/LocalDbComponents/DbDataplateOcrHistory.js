@@ -5,6 +5,17 @@ import Strings from '../../utils/Strings';
 const MIN_HISTORY_SIMILARITY = 0.2;
 const HISTORY_LOOKUP_LIMIT = 200;
 
+db.transaction(tx => {
+  tx.executeSql(
+    `CREATE TABLE IF NOT EXISTS dataplate_ocr_history(dataplate_ocr_history_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INTEGER, equipment_type VARCHAR(80), manufacturer_name VARCHAR(150), model VARCHAR(100), serial_number VARCHAR(50), raw_ocr_text TEXT, created_date TEXT)`,
+    [],
+    () => {},
+    (_tx, error) => {
+      console.error('dataplate_ocr_history ensure-table error:', error);
+    },
+  );
+});
+
 const normalizeTokens = text =>
   (text || '')
     .toUpperCase()
@@ -70,7 +81,7 @@ export const findClosestDataplateMatch = rawOcrText => {
 
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT manufacturer_name, model, raw_ocr_text FROM dataplate_ocr_history
+        `SELECT equipment_type, manufacturer_name, model, raw_ocr_text FROM dataplate_ocr_history
          WHERE sponsor_id = ? ORDER BY dataplate_ocr_history_id DESC LIMIT ?`,
         [sponsorId || 0, HISTORY_LOOKUP_LIMIT],
         (_tx, results) => {
@@ -88,6 +99,7 @@ export const findClosestDataplateMatch = rawOcrText => {
 
           if (best && bestScore >= MIN_HISTORY_SIMILARITY) {
             resolve({
+              equipmentType: best.equipment_type || '',
               manufacturerName: best.manufacturer_name || '',
               model: best.model || '',
               confidence: bestScore,
@@ -103,4 +115,99 @@ export const findClosestDataplateMatch = rawOcrText => {
       );
     });
   });
+};
+
+const normalizeModelKey = text =>
+  String(text || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .replace(/[OQD]/g, '0')
+    .replace(/[IL]/g, '1')
+    .replace(/S/g, '5')
+    .replace(/B/g, '8')
+    .replace(/Z/g, '2');
+
+export const findHistoryByModelInText = rawOcrText => {
+  const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const haystack = normalizeModelKey(rawOcrText);
+
+  return new Promise(resolve => {
+    if (haystack.length < 6) {
+      resolve(null);
+      return;
+    }
+
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT equipment_type, manufacturer_name, model FROM dataplate_ocr_history
+         WHERE sponsor_id = ? AND TRIM(IFNULL(model, '')) <> ''
+         ORDER BY dataplate_ocr_history_id DESC LIMIT ?`,
+        [sponsorId || 0, HISTORY_LOOKUP_LIMIT],
+        (_tx, results) => {
+          let best = null;
+          let bestLength = 0;
+          for (let i = 0; i < results.rows.length; i++) {
+            const row = results.rows.item(i);
+            const key = normalizeModelKey(row.model);
+            if (key.length >= 6 && key.length > bestLength && haystack.includes(key)) {
+              best = row;
+              bestLength = key.length;
+            }
+          }
+          resolve(
+            best
+              ? {
+                  equipmentType: best.equipment_type || '',
+                  manufacturerName: best.manufacturer_name || '',
+                  model: best.model || '',
+                }
+              : null,
+          );
+        },
+        (_tx, error) => {
+          console.error('findHistoryByModelInText error:', error);
+          resolve(null);
+        },
+      );
+    });
+  });
+};
+
+const queryFirstRow = (sql, params) =>
+  new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_tx, results) => resolve(results.rows.length > 0 ? results.rows.item(0) : null),
+        (_tx, error) => {
+          console.error('findEquipmentTypeForModel error:', error);
+          resolve(null);
+        },
+      );
+    });
+  });
+
+export const findEquipmentTypeForModel = async model => {
+  const normalized = String(model || '').trim();
+  if (!normalized || normalized.toUpperCase() === 'UNKNOWN') return '';
+
+  const fromEquipment = await queryFirstRow(
+    `SELECT equipment_type FROM equipment
+     WHERE UPPER(TRIM(model_number)) = UPPER(?)
+       AND TRIM(IFNULL(equipment_type, '')) <> ''
+     ORDER BY modified_date DESC LIMIT 1`,
+    [normalized],
+  );
+  if (fromEquipment?.equipment_type) return fromEquipment.equipment_type;
+
+  const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const fromHistory = await queryFirstRow(
+    `SELECT equipment_type FROM dataplate_ocr_history
+     WHERE sponsor_id = ? AND UPPER(TRIM(model)) = UPPER(?)
+       AND TRIM(IFNULL(equipment_type, '')) <> ''
+     ORDER BY dataplate_ocr_history_id DESC LIMIT 1`,
+    [sponsorId || 0, normalized],
+  );
+  return fromHistory?.equipment_type || '';
 };

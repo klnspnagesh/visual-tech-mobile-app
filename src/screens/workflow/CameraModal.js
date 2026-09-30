@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Modal,
@@ -17,6 +17,11 @@ import {
   useCameraPermission,
   useCameraFormat,
 } from 'react-native-vision-camera';
+import {
+  Gesture,
+  GestureDetector,
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
@@ -43,6 +48,8 @@ const CameraModal = ({
   loading,
   setloading,
   singleCapture = false,
+  fullResolution = false,
+  showZoomPresets = false,
 }) => {
   const cameraRef = useRef(null);
   const devices = useCameraDevices();
@@ -69,7 +76,18 @@ const CameraModal = ({
     return camera || null;
   };
 
-  const backCamera = getCameraByPosition('back');
+  const getMultiLensBackCamera = () => {
+    if (!devices) return null;
+    const allDevices = Object.values(devices).flatMap(d =>
+      d?.devices ? d.devices : [d],
+    );
+    const candidates = allDevices
+      .filter(d => d.position === 'back' && d.physicalDevices?.includes('wide-angle-camera'))
+      .sort((a, b) => (b.physicalDevices?.length || 0) - (a.physicalDevices?.length || 0));
+    return candidates[0] || null;
+  };
+
+  const backCamera = (showZoomPresets && getMultiLensBackCamera()) || getCameraByPosition('back');
   const frontCamera = getCameraByPosition('front');
   const device = cameraFlip ? frontCamera : backCamera;
 
@@ -79,6 +97,51 @@ const CameraModal = ({
     {photoResolution: 'max'},
     {videoResolution: 'max'},
   ]);
+
+  const zoomEnabled = showZoomPresets && !cameraFlip;
+  const neutralZoom = device?.neutralZoom ?? 1;
+  const [zoom, setZoom] = useState(neutralZoom);
+  const pinchStartZoom = useRef(neutralZoom);
+
+  useEffect(() => {
+    setZoom(device?.neutralZoom ?? 1);
+  }, [device?.id, device?.neutralZoom]);
+
+  const clampZoom = value =>
+    Math.min(
+      Math.max(value, device?.minZoom ?? 1),
+      Math.min(device?.maxZoom ?? 1, neutralZoom * 8),
+    );
+
+  const zoomPresets = device
+    ? [0.5, 1, 2, 4, 8]
+        .map(factor => ({
+          factor,
+          value: factor < 1 ? device.minZoom : neutralZoom * factor,
+        }))
+        .filter(preset =>
+          preset.factor < 1
+            ? device.minZoom < neutralZoom * 0.95
+            : preset.value <= device.maxZoom + 0.01,
+        )
+    : [];
+
+  const activePreset = zoomPresets.reduce(
+    (closest, preset) =>
+      !closest || Math.abs(preset.value - zoom) < Math.abs(closest.value - zoom)
+        ? preset
+        : closest,
+    null,
+  );
+
+  const pinchGesture = Gesture.Pinch()
+    .runOnJS(true)
+    .onBegin(() => {
+      pinchStartZoom.current = zoom;
+    })
+    .onUpdate(event => {
+      setZoom(clampZoom(pinchStartZoom.current * event.scale));
+    });
 
   const triggerFlash = () => {
     flashOpacity.setValue(1);
@@ -103,13 +166,20 @@ const CameraModal = ({
       // Android: takeSnapshot grabs the live preview frame instantly (zero
       // sensor-pipeline delay). iOS: takeSnapshot is unsupported, so we fall
       // back to takePhoto with 'balanced' priority to reduce latency.
-      const photo = Platform.OS === 'android'
+      const photo = Platform.OS === 'android' && !fullResolution
         ? await cameraRef.current.takeSnapshot({quality: 85})
         : await cameraRef.current.takePhoto({
-            qualityPrioritization: 'balanced',
+            qualityPrioritization: fullResolution ? 'quality' : 'balanced',
             flash: 'off',
             enableShutterSound: true,
           });
+
+      if (fullResolution) {
+        const fullPath = photo.path.startsWith('file://') ? photo.path : `file://${photo.path}`;
+        setcameraSwitch(false);
+        takePicture({path: fullPath, width: photo.width, height: photo.height});
+        return;
+      }
 
       const resized = await ImageResizer.createResizedImage(
         photo.path,
@@ -182,20 +252,41 @@ const CameraModal = ({
         propagateSwipe={true}
         visible={handleCameraCloseModal}>
         <View style={styles.container}>
-          <Camera
-            ref={cameraRef}
-            style={styles.preview}
-            format={format}
-            device={device}
-            isActive={true}
-            photo={true}
-            enableZoomGesture={true}
-            enableDepthData={true}
-            enableHighQualityPhotos={true}
-            photoQualityBalance="quality"
-            outputOrientation="preview"
-            zoom={1}
-          />
+          {zoomEnabled ? (
+            <GestureHandlerRootView style={styles.preview}>
+              <GestureDetector gesture={pinchGesture}>
+                <Camera
+                  ref={cameraRef}
+                  style={StyleSheet.absoluteFill}
+                  format={format}
+                  device={device}
+                  isActive={true}
+                  photo={true}
+                  enableZoomGesture={false}
+                  enableDepthData={true}
+                  enableHighQualityPhotos={true}
+                  photoQualityBalance="quality"
+                  outputOrientation="preview"
+                  zoom={zoom}
+                />
+              </GestureDetector>
+            </GestureHandlerRootView>
+          ) : (
+            <Camera
+              ref={cameraRef}
+              style={styles.preview}
+              format={format}
+              device={device}
+              isActive={true}
+              photo={true}
+              enableZoomGesture={true}
+              enableDepthData={true}
+              enableHighQualityPhotos={true}
+              photoQualityBalance="quality"
+              outputOrientation="preview"
+              zoom={1}
+            />
+          )}
 
           {/* Shutter flash overlay */}
           <Animated.View
@@ -240,6 +331,25 @@ const CameraModal = ({
                   </View>
                 ))}
               </ScrollView>
+            )}
+
+            {zoomEnabled && zoomPresets.length > 1 && (
+              <View style={styles.zoomRow}>
+                {zoomPresets.map(preset => {
+                  const selected = activePreset?.factor === preset.factor;
+                  return (
+                    <Pressable
+                      key={preset.factor}
+                      style={[styles.zoomChip, selected && styles.zoomChipSelected]}
+                      onPress={() => setZoom(clampZoom(preset.value))}>
+                      <Text style={[styles.zoomChipText, selected && styles.zoomChipTextSelected]}>
+                        {preset.factor < 1 ? '.5' : preset.factor}
+                        {selected ? '×' : ''}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             )}
 
             {/* Controls row: [flip] [capture] [done] */}
@@ -417,6 +527,32 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: theme.fontSize.md,
     },
+  zoomRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: scale(10),
+  },
+  zoomChip: {
+    minWidth: scaleControl(36),
+    height: scaleControl(36),
+    borderRadius: scaleControl(18),
+    marginHorizontal: scale(5),
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.55)',
+  },
+  zoomChipSelected: {
+    backgroundColor: 'rgba(255,255,255,0.9)',
+  },
+  zoomChipText: {
+    color: Colors.white,
+    fontWeight: '600',
+    fontSize: theme.fontSize.sm,
+  },
+  zoomChipTextSelected: {
+    color: '#1a1a1a',
+  },
   loaderContainer: {
     position: 'absolute',
     top: 0,
