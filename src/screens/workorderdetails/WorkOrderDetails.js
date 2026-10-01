@@ -39,7 +39,8 @@ import { useIsFocused } from '@react-navigation/native';
 import {
   workorderListAsync,
 } from '../../services/AuthService';
-import SelectComTypeModal from './modals/SelectComTypeModal';
+import { canSyncFromErp, fetchUpdatedDataFromErp } from './DetailAsyncServices';
+import { useWebSocket } from '../WebSocket/WebSocketContext';import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
 import { EventRegister } from 'react-native-event-listeners';
 import { useFontSize } from '../../components/FontSizeContext';
@@ -62,8 +63,7 @@ import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEqu
 import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
 import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
-import { useLoginDetailsStore } from '../../store/globalStore';
-import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { useLoginDetailsStore } from '../../store/globalStore';import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { fetchDetails, getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
 import { moderateScale, scale } from '../../utils/Responsive';
@@ -83,6 +83,7 @@ const WorkOrderDetails = ({ route, navigation, isReadOnly, isWoCompleted, isGene
   } = route?.params;
 const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
   const { fontSize, iconSize } = useFontSize();
+  const { saveFlagForSocketRender } = useWebSocket();
   const iconSizeValue = 20;
   const [refreshing, setRefreshing] = useState(false);
   const [CommunicationsExpanded, setCommunicationsExpanded] =
@@ -110,6 +111,9 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
     const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
     setRefreshing(true);
     try {
+      if (await canSyncFromErp()) {
+        await fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
+      }
       const woRes = await workorderListAsync(sono);
       await insertOrReplaceBulkObjects(woRes?.data);
       const workorder = await fetchDetails(
@@ -156,6 +160,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   
   useEffect(() => {
     setAllCollapsesFalse();
+    // Sync this work order from the ERP on landing - online + ERP search only.
+    canSyncFromErp().then(canSync => {
+      if (canSync) fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
+    });
   }, [sono, setAllCollapsesFalse]);
 
   useEffect(() => {
