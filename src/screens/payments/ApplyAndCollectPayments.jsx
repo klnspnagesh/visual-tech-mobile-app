@@ -13,10 +13,10 @@ import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
 import CreditCardIcon from '../../assets/Images/Creditcard.svg';
 import { APPLY_COLLECT_PAYMENTS } from '../../utils/constants';
-import InvoiceCardData, { INVOICE_LINE_KEYS } from './InvoiceCardData';
-import AdditionalChargesTable from './AdditionalChargesTable';
-import BalanceChargeTable from './BalanceChargeTable';
-import TotalChargesTable from './TotalChargesTable';
+import InvoiceCardData, { INVOICE_LINE_KEYS } from './components/sections/InvoiceCardData';
+import AdditionalChargesTable from './components/sections/AdditionalChargesTable';
+import BalanceChargeTable from './components/sections/BalanceChargeTable';
+import TotalChargesTable from './components/sections/TotalChargesTable';
 import useKeyboardAwareScroll from '../../Hooks/useKeyboardAwareScroll';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
@@ -58,8 +58,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   };
 
   const handleChargesLoaded = data => {
-    if (data?.PartsSaleAmt != null) {
-      setPartsSaleAmt(String(data.PartsSaleAmt));
+    const partsSaleAmtValue = data?.PartsSaleAmt ?? data?.partsSaleAmt;
+    if (partsSaleAmtValue != null) {
+      setPartsSaleAmt(String(partsSaleAmtValue));
     }
     if (data?.TaxAmt != null) {
       setTaxAmt(String(data.TaxAmt));

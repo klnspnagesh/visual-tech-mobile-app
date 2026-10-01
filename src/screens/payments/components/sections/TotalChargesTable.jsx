@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
 
 const TotalChargesTable = React.memo(({
   partsSaleAmt = '0.00',

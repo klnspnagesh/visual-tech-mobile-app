@@ -40,7 +40,7 @@ import ShareIcon from '../../assets/Images/share.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import AddIcon from '../../assets/Images/plus.svg';
-import {MathTruncHandler} from '../MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../MathTruncHandler';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import Strings from '../../utils/Strings';
@@ -489,7 +489,7 @@ const handleimgChange = async (
                   <Text
                     numberOfLines={1}
                     style={styles.unitReferenceText(fontSize)}>
-                    {' '} #{String(equipmentReference)}
+                    {' '} #{String(MathTruncStringHandler(equipmentReference))}
                   </Text>
                 )}
               </View>

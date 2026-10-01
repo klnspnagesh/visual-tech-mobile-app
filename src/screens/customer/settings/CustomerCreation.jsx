@@ -119,9 +119,20 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const handleSave = useCallback(() => {
     Keyboard.dismiss();
     if (!validate()) return;
-    onSave?.({ customerName, email, telephone, address, latitude, longitude });
+    onSave?.({
+      customerName,
+      email,
+      telephone,
+      address,
+      city,
+      state: addrState,
+      zip_code: zipCode,
+      country,
+      latitude,
+      longitude,
+    });
     resetFields();
-  }, [validate, onSave, customerName, email, telephone, address, latitude, longitude, resetFields]);
+  }, [validate, onSave, customerName, email, telephone, address, city, addrState, zipCode, country, latitude, longitude, resetFields]);
 
   const handleMapSave = useCallback(({ address: mapAddress, city: mapCity, state: mapStateVal, zip: mapZip, country: mapCountry, latitude: lat, longitude: lng }) => {
     if (mapAddress !== undefined) setAddress(mapAddress);
@@ -191,6 +202,8 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     setAddrState('');
     setZipCode('');
     setCountry('');
+    setLatitude('');
+    setLongitude('');
     setErrors(prev => ({ ...prev, address: false }));
   }, []);
 
