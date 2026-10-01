@@ -25,7 +25,10 @@ import { useRozeniteSqlitePlugin } from '@rozenite/sqlite-plugin';
 import { rozeniteSqliteAdapter } from './src/sqlDatabase/RozeniteSqliteAdapter';
 import { setupDevOfflineMode } from './src/utils/DevOfflineMode';
 
+
 if (__DEV__ && Platform.OS === 'ios') { setupDevOfflineMode(); }
+
+
 
 LogBox.ignoreAllLogs();
 

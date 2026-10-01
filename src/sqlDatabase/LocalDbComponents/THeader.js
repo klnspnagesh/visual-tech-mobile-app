@@ -9,7 +9,7 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import Strings from '../../utils/Strings';
-import {dropdownOptions} from '../../utils/constants';
+import {dropdownOptions, NETWORKLOGS} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
 
@@ -62,8 +62,12 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
   }, [dropdownVisible, overlayOpacity]);
 
   const handleDropdownSelect = (item) => {
-    handleDropdownChange(item);
     setDropdownVisible(false);
+    if (item.key === 'network_logs') {
+      navigation.navigate(NETWORKLOGS);
+      return;
+    }
+    handleDropdownChange(item);
   };
 
   const selectedOptionLabel = selectedOption?.value || 'Select an Option';
