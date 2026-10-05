@@ -38,7 +38,6 @@ import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
-import RefreshIcon from '../../../assets/Images/Refresh.svg';
   import { useWindowDimensions } from 'react-native';
 import { scale } from '../../../utils/Responsive';
 // import { getCustDeatils } from '../../../sqlDatabase/LocalDbComponents/DbCustomer';
@@ -99,7 +98,7 @@ const isLandscape = width > height;
   //   setEquipList(equipmentList);
   // }, [sono]);
 
-  const getCustomerEquipmentList = React.useCallback(async () => {
+  const queryCustomerEquipments = React.useCallback(async () => {
 
     // if (isConnected && erpSearch) {
     //   setEquipList([]);
@@ -153,21 +152,14 @@ const isLandscape = width > height;
           query,
           params,
           (_, results) => {
-            if (results.rows.length > 0) {
-              const eqptAllData = [];
-              for (let i = 0; i < results.rows.length; i++) {
-                eqptAllData.push(results.rows.item(i));
-              }
-              setEquipList(eqptAllData);
-              setFilteredEquipments(eqptAllData);
-            } else {
-              setEquipList([]);
-              setFilteredEquipments([]);
+            const eqptAllData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              eqptAllData.push(results.rows.item(i));
             }
-            resolve();
+            resolve(eqptAllData);
           },
           (_, error) => {
-            resolve();
+            resolve(null);
           },
         );
       });
@@ -175,6 +167,14 @@ const isLandscape = width > height;
     },
     [route?.params?.pageName, route?.params?.custNo, route?.params?.sono, isConnected, erpSearch],
   );
+
+  const getCustomerEquipmentList = React.useCallback(async () => {
+    const eqptAllData = await queryCustomerEquipments();
+    if (!eqptAllData) return null;
+    setEquipList(eqptAllData);
+    setFilteredEquipments(eqptAllData);
+    return eqptAllData;
+  }, [queryCustomerEquipments]);
 
   const refreshCustomerEquipments = async () => {
     if (isCustEquipRefreshing) return;
@@ -189,15 +189,35 @@ const isLandscape = width > height;
       ];
       const custEquipments = await getCustOriginalEquip(customerData);
       await insertOrReplaceBulkObjects(custEquipments);
-      // Reload customer and current lists from the DB so they stay in sync
-      // (discards unsaved add/remove changes to avoid duplicates).
-      setSearchText('');
-      setRemovedEquip([]);
-      await Promise.all([
-        getCustomerEquipmentList(),
-        getWoEquipmentList(),
-        getWoWfEquipmentList(),
+      // Keep the unsaved current equipments as they are and rebuild only the
+      // customer list around them.
+      const isWorkflowPage = route?.params?.pageName === 'workflows';
+      const [freshCustomerEquipments, savedCurrentEquipments] = await Promise.all([
+        queryCustomerEquipments(),
+        isWorkflowPage
+          ? getEquipmentBasedOnWoWfId(route?.params?.work_order_workflow_id, route?.params?.sono)
+          : fetchEquipmentDetails(route?.params?.sono),
       ]);
+      if (!freshCustomerEquipments) return;
+
+      let updated_customerEquipments = freshCustomerEquipments;
+      if (route?.params?.creation_type !== 'Duplicate') {
+        const currentEquipments = isWorkflowPage ? wfEquipment : woEquipList;
+        const currentIds = new Set(currentEquipments?.map(it => String(it?.equipment_id)));
+        const freshIds = new Set(freshCustomerEquipments.map(it => String(it?.equipment_id)));
+        // Saved equipments the user removed locally are excluded by the query, so add them back
+        const locallyRemoved = (savedCurrentEquipments || []).filter(
+          it =>
+            !currentIds.has(String(it?.equipment_id)) &&
+            !freshIds.has(String(it?.equipment_id)),
+        );
+        updated_customerEquipments = [
+          ...freshCustomerEquipments.filter(it => !currentIds.has(String(it?.equipment_id))),
+          ...locallyRemoved,
+        ];
+      }
+      setEquipList(updated_customerEquipments);
+      setFilteredEquipments(filterEquipmentsLocally(searchText, updated_customerEquipments));
     } catch (error) {
       console.log('refreshCustomerEquipments error', error);
     } finally {
@@ -790,14 +810,14 @@ const RenderCurrentEquipment = () => {
 };
 
 const RenderRefreshIcon = () =>
-  isConnected ? (
+  (isConnected && erpSearch) ? (
     <Pressable
       onPress={refreshCustomerEquipments}
       disabled={isCustEquipRefreshing}
       hitSlop={10}
       style={styles.refreshIconBtn}
     >
-      <RefreshIcon width={scale(20)} height={scale(20)} />
+      <Icon name="sync" size={theme.iconSize.base} />
     </Pressable>
   ) : null;
 

@@ -218,11 +218,10 @@ export const useGlobalSessionStore = create(
           // Note: we do NOT touch isSetPasscode here, it reads from disk memory
         }),
 
-      // A real schema change was detected and local tables were already wiped
-      // and rebuilt by the caller — this only routes back to the full Login
-      // screen (unlike logout(), it doesn't touch AsyncStorage/table data,
-      // since the caller already handled that and needs its own version
-      // baselines to survive).
+      // A real schema change was detected (checkAndApplySchemaUpdate) — this
+      // only routes back to the full Login screen. Login's mount runs logout(),
+      // which clears the tables and storage, and its applyFreshSchema() then
+      // drops and rebuilds the tables to the server's current definitions.
       requireFreshLogin: () =>
         set({
           isLoggedIn: false,
