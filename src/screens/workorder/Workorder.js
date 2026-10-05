@@ -47,13 +47,14 @@ import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { setRolePermissions, useLoginDetailsStore } from '../../store/globalStore';
-
 import CustomerModal from './modals/customermodal/CustomerModal';
 import WoDateFilterSection from './workorder/WoDateFilterSection';
-
+import { canSyncFromErp, fetchUpdatedDataFromErp } from '../workorderdetails/DetailAsyncServices';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 const Workorder = ({navigation}) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
+  const { saveFlagForSocketRender } = useWebSocket();
   const { resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
   const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
 
@@ -301,6 +302,22 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     setisRefreshing(true);
     try {
       isFirstLoad.current = true;
+
+      if (await canSyncFromErp()) {
+        const {workOrdersById} = useWorkOrderListStore.getState();
+        const interfaceNumbers = [
+          ...new Set(
+            Object.values(workOrdersById || {})
+              .map(wo => wo?.interfacenumber || wo?.interface_number || wo?.id)
+              .filter(Boolean)
+              .map(String),
+          ),
+        ];
+        await Promise.all(
+          interfaceNumbers.map(number => fetchUpdatedDataFromErp(number, saveFlagForSocketRender)),
+        );
+      }
+
       const TechncianDate = await getLoginTimeStampStorageAsync(
         Strings.FORMATTEDLOGINDATE,
       );

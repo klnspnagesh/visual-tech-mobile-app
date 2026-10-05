@@ -864,6 +864,7 @@ export const settings_modal_test_ids = {
   settings_modal_pin_manager: 'settings_modal_pin_manager',
   settings_modal_sync_offline: 'settings_modal_sync_offline',
   settings_modal_sync_third_party: 'settings_modal_sync_third_party',
+  settings_modal_network_logs_close: 'settings_modal_network_logs_close',
 };
 
 export const molecules_common_test_ids = {

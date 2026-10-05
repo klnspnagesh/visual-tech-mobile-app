@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import RNFS from 'react-native-fs';
 import { Platform, Image } from 'react-native';
 import moment from 'moment';
+import { BASE64_CHARS } from '../../../../utils/constants';
 
 // ── Page constants (portrait A4) ─────────────────────────────────────────────
 const PW = 595;
@@ -57,12 +58,19 @@ const DEFAULT_SUMMARY = {
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+// React Native/Hermes has no global btoa, so encode manually.
 function uint8ToBase64(bytes) {
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 1024) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + 1024));
+  let result = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i];
+    const b1 = bytes[i + 1];
+    const b2 = bytes[i + 2];
+    result += BASE64_CHARS[b0 >> 2];
+    result += BASE64_CHARS[((b0 & 0x03) << 4) | (b1 === undefined ? 0 : b1 >> 4)];
+    result += b1 === undefined ? '=' : BASE64_CHARS[((b1 & 0x0f) << 2) | (b2 === undefined ? 0 : b2 >> 6)];
+    result += b2 === undefined ? '=' : BASE64_CHARS[b2 & 0x3f];
   }
-  return btoa(bin);
+  return result;
 }
 
 function clip(v, maxLen) {
@@ -94,7 +102,7 @@ export async function generatePaymentInvoicePdf(data = {}) {
 
   let logoImage = null;
   try {
-    const src = Image.resolveAssetSource(require('../../assets/Images/vtLogo.png'));
+    const src = Image.resolveAssetSource(require('../../../../assets/Images/vtLogo.png'));
     const res = await fetch(src.uri);
     const buf = await res.arrayBuffer();
     logoImage = await pdfDoc.embedPng(new Uint8Array(buf));
