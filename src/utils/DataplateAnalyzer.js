@@ -128,6 +128,24 @@ function isFuzzyStandardBody(word) {
   return false;
 }
 
+function isTruncatedRejectWord(word) {
+  if (word.length < 4) return false;
+  for (const reject of MANUFACTURER_REJECT_WORDS) {
+    if (reject.length < 6 || word.length >= reject.length) continue;
+    const prefix = reject.slice(0, word.length);
+    if (word === prefix) return true;
+    if (word.length >= 5 && editDistance(word, prefix) <= 1) return true;
+  }
+  return false;
+}
+
+const FILE_NAME_LIKE = /\.\s?(?:png|jpe?g|gif|bmp|heic|webp|pdf|txt|docx?)\b/i;
+const LOGO_GLYPH_PREFIX = /^[A-Z](?=[A-Z][a-z]{3,}$)/;
+
+function stripLogoGlyph(name) {
+  return LOGO_GLYPH_PREFIX.test(name) ? name.slice(1) : name;
+}
+
 function isPlausibleDate(value) {
   const text = String(value || '').trim();
   if (/^\d{1,2}\/\d{2}$/.test(text)) return true;
@@ -151,12 +169,13 @@ function isPlausibleManufacturer(value) {
   const text = String(value || '').trim();
   if (!/[A-Za-z]{3}/.test(text)) return false;
   if (!/^[A-Za-z]/.test(text)) return false;
+  if (FILE_NAME_LIKE.test(text)) return false;
   if (/\d{1,2}\s*[/-]\s*\d{2,4}/.test(text)) return false;
   const compact = text.replace(/\s+/g, '');
   const letters = (compact.match(/[A-Za-z]/g) || []).length;
   if (letters / compact.length < 0.6) return false;
   const words = text.toUpperCase().replace(/[^A-Z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
-  if (words.some(w => MANUFACTURER_REJECT_WORDS.has(w) || isFuzzyLabelWord(w) || isFuzzyStandardBody(w))) return false;
+  if (words.some(w => MANUFACTURER_REJECT_WORDS.has(w) || isTruncatedRejectWord(w) || isFuzzyLabelWord(w) || isFuzzyStandardBody(w))) return false;
   if (!MANUFACTURER_COMPANY_SUFFIX.test(text) && words.some(w => MANUFACTURER_COUNTRY_WORDS.has(w))) return false;
   if (words.length === 1 && (words[0].length <= 3 || MANUFACTURER_STANDARD_BODIES.has(words[0]))) return false;
   if (words.every(w => MANUFACTURER_STANDARD_BODIES.has(w) || /^\d+$/.test(w))) return false;
@@ -349,6 +368,19 @@ function multiWordModel(tokens) {
   if (!/\d/.test(last) || !/^[A-Za-z0-9/.-]+$/.test(last)) return '';
   const phrase = `${leading.join(' ')} ${last}`;
   return validateValue('model', phrase) ? phrase : '';
+}
+
+const LETTER_MODEL_TOKEN = /^[A-Z][A-Z0-9/-]{3,14}$/;
+const FOREIGN_LABEL_LINE = /^[A-Z][A-Z./ ]{0,20}(?:\.\s*[-:]\s*|\s*[-:]\s+)\S/i;
+
+function inlineLetterModel(raw) {
+  const token = cleanValue(String(raw || '').trim().split(/\s+/)[0] || '');
+  if (!LETTER_MODEL_TOKEN.test(token)) return '';
+  if (isJunk(token) || VALUE_STOP_TOKENS.has(token) || lineStartsWithAnyLabel(token)) return '';
+  if (MANUFACTURER_REJECT_WORDS.has(token) || SENTENCE_WORDS.has(token) || isRefrigerant(token)) return '';
+  const letters = token.replace(/[^A-Z]/g, '');
+  const vowels = letters.replace(/[^AEIOU]/g, '').length;
+  return letters.length > 0 && vowels / letters.length <= 0.25 ? token : '';
 }
 
 function firstValidFieldValue(key, value) {
@@ -651,7 +683,7 @@ function inferManufacturerFromHeader(lines) {
     // returning the whole row as the manufacturer name.
     const truncated = cleanValue(truncateAtNextLabel(line));
     const candidate = truncated.length >= 3 ? truncated : line;
-    return isPlausibleManufacturer(candidate) ? candidate : null;
+    if (isPlausibleManufacturer(candidate)) return stripLogoGlyph(candidate);
   }
   return null;
 }
@@ -686,7 +718,8 @@ function extractWithPatterns(lines, patterns) {
 
         if (afterLabel.trim().length > 0) {
           const raw = truncateAtNextLabel(afterLabel);
-          const value = firstValidFieldValue(field.key, cleanValue(raw));
+          const value = firstValidFieldValue(field.key, cleanValue(raw)) ||
+            (field.key === 'model' ? inlineLetterModel(raw) : '');
           if (value.length > 0 && value.length < 80) {
             result[field.key] = value;
             break;
@@ -704,7 +737,7 @@ function extractWithPatterns(lines, patterns) {
         const lookaheadWindow = cleanLines.slice(i + 1).filter(l => l.trim().length > 0).slice(0, 3);
         let filled = false;
         for (const cand of lookaheadWindow) {
-          if (isNoiseLine(cand) || lineContainsAnyLabel(cand)) continue;
+          if (isNoiseLine(cand) || lineContainsAnyLabel(cand) || FOREIGN_LABEL_LINE.test(cand.trim())) continue;
           if (field.key === 'serialNumber' && ADDRESS_LIKE.test(cand)) continue;
           const candidate = firstValidFieldValue(field.key, cleanValue(cand.trim()));
           if (candidate.length > 0 && candidate.length < 80 && validateValue(field.key, candidate)) {

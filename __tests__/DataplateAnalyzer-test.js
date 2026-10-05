@@ -94,6 +94,34 @@ const CASES = [
     text: 'CARRIER\nMODEL NO 38TDB048\nSERIAL NO 2521E44567\nVOLTS 208/230\nMFG DATE 2021-06',
     expect: { manufacturerName: 'CARRIER', model: '38TDB048', serialNumber: '2521E44567', volts: '208/230', manufactureDate: '2021-06' },
   },
+  {
+    name: 'K. Frymaster — letters-only model, truncated "DESIGN" logo text above brand',
+    text: [
+      'DESIS', 'Frymaster', 'Shreveport, LA USA', 'C US', 'CERTIFIE',
+      'SERIAL NO.- 1810KI0011 SERIES- AB WH- 90', 'MODEL- GPCSC GAS-NATURAL',
+      'B.T.U.- 1050 IN.WC.MAN.PRESS.- 3.00 B.T.U./HR.-80000',
+      'ORIFICE- 3.40 VOLTS- 110-120 60 Hz 1 PHASE AMPS- 5.00',
+    ].join('\n'),
+    expect: { manufacturerName: 'Frymaster', model: 'GPCSC', serialNumber: '1810KI0011' },
+  },
+  {
+    name: 'L. look-ahead skips unrelated "LABEL- value" rows; file name is not a manufacturer',
+    text: [
+      'Frymaster-GPCSC-dataplate.png', 'Frymaster',
+      'SERIAL NO.- 1810KI0011', 'MODEL-', 'WH- 90', 'GPC5C',
+    ].join('\n'),
+    expect: { manufacturerName: 'Frymaster', model: 'GPC5C', serialNumber: '1810KI0011' },
+  },
+  {
+    name: 'M. real live-crop scan — spaced file extension, logo glyph glued to brand',
+    text: [
+      'Frymaster-GPCSC-dataplate. png', 'Open with v', 'PFrymaster', 'Shrevenor', 'Sp (NSE)',
+      'Shreveport, LA', 'USA', 'US', 'SERIAL NO.– 1810KIO011', 'MODEL', 'SERIES- AB', 'WH- 90',
+      'CERTIE IED', 'MODEL- GPCSC', 'GAS-NATURAL', 'B.T.U,- 1050 IN.WC.MAN. PRESS. - 3.00',
+      'ORIFICE- 3.40 VOLTS- 110-120', 'FOOD SERVICE EQUIP.',
+    ].join('\n'),
+    expect: { manufacturerName: 'Frymaster', model: 'GPCSC' },
+  },
 ];
 
 describe('DataplateAnalyzer field extraction — failure probe', () => {

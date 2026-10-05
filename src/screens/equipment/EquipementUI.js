@@ -1005,10 +1005,11 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   // gallery/uploaded images so OCR quality is identical regardless of source.
   // Returns the recognized text plus the base64 the caller hands to
   // recognizeText(), and edge-crop debug info.
-  const runDataplateOcrOnImage = async (imagePath) => {
+  const runDataplateOcrOnImage = async (imagePath, options = {}) => {
     let lastImage = imagePath;
-    let edgeDetectorCropped = false;
-    if (DocumentEdgeDetector) {
+    let edgeDetectorCropped = !!options.preCropped;
+    const fallbackPath = options.fallbackPath || imagePath;
+    if (DocumentEdgeDetector && !options.preCropped) {
       try {
         const edgeResult = await DocumentEdgeDetector.detectAndCrop(imagePath);
         if (edgeResult?.path) {
@@ -1088,12 +1089,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     };
 
     if (edgeDetectorCropped && (bestScore < 3 || textLength(ocrText) < 100)) {
-      const originalText = await ocrPath(imagePath);
+      const originalText = await ocrPath(fallbackPath);
       if (isBetter(originalText)) {
         ocrText = originalText;
         bestScore = scoreText(originalText);
-        lastImage = imagePath;
-        ocrBase64 = await RNFS.readFile(imagePath, 'base64');
+        lastImage = fallbackPath;
+        ocrBase64 = await RNFS.readFile(fallbackPath, 'base64');
       }
     }
 
@@ -1232,8 +1233,21 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       } catch (_) {
         rawScanPath = photo.path;
       }
+      let ocrInputPath = rawScanPath;
+      let ocrOptions = {};
+      if (Array.isArray(photo.quad) && typeof DocumentEdgeDetector?.cropToQuad === 'function') {
+        try {
+          const liveCrop = await DocumentEdgeDetector.cropToQuad(rawScanPath, photo.quad, photo.viewAspect || 0);
+          if (liveCrop?.path) {
+            ocrInputPath = liveCrop.path;
+            ocrOptions = { preCropped: true, fallbackPath: rawScanPath };
+          }
+        } catch (_) {
+          ocrInputPath = rawScanPath;
+        }
+      }
       const { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
-        await runDataplateOcrOnImage(rawScanPath);
+        await runDataplateOcrOnImage(ocrInputPath, ocrOptions);
       await recognizeText(ocrBase64, lastImage, ocrText, {
         debugEdgeCropBase64,
         edgeDetectorCropped,
@@ -3045,6 +3059,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
               singleCapture={true}
               fullResolution={true}
               showZoomPresets={true}
+              autoCapture={true}
             />
           )}
           <OcrResultModal

@@ -3,12 +3,18 @@ package com.vtmapp
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.graphics.RectF
 import android.media.ExifInterface
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.ReadableArray
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import org.opencv.android.OpenCVLoader
 import org.opencv.android.Utils
 import org.opencv.core.Mat
@@ -19,8 +25,12 @@ import org.opencv.core.Point
 import org.opencv.core.Size
 import org.opencv.imgproc.Imgproc
 import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
@@ -53,7 +63,27 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
         // "roughly rectangular" — guards the minAreaRect fallback against
         // accepting an elongated or irregular blob just because it's large.
         private const val MIN_SOLIDITY = 0.7
+
+        private const val LIVE_TEXT_MAX_DIM = 1600.0
+        private const val LIVE_MIN_AREA_FRACTION = 0.05
+        private const val LIVE_BORDER_MARGIN = 0.015
+        private const val LIVE_MIN_LINE_CHARS = 3
+        private const val LIVE_MIN_TEXT_LINES = 3
+        private const val LIVE_MIN_TEXT_CHARS = 20
+        private const val LIVE_LINE_LINK_FACTOR = 2.0
+        private const val LIVE_TEXT_PAD_LINES = 2.0
+        private const val LIVE_TEXT_COVERAGE = 0.7
+        private const val LIVE_TEXT_TIMEOUT_MS = 3000L
+
+        private val liveExecutor = Executors.newSingleThreadExecutor()
+        private val liveRecognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     }
+
+    private data class LiveQuad(val quad: Array<Point>, val source: String)
+
+    private class LiveTextLine(val corners: List<Point>, val box: RectF, val center: Point, val weight: Int)
+
+    private class EdgeContours(val contours: List<MatOfPoint>, val scale: Double, val width: Int, val height: Int)
 
     override fun getName(): String = "DocumentEdgeDetector"
 
@@ -95,6 +125,83 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
         }
     }
 
+    @ReactMethod
+    fun detectQuad(imagePath: String, promise: Promise) {
+        liveExecutor.execute {
+            try {
+                if (!openCvReady) {
+                    openCvReady = OpenCVLoader.initLocal()
+                }
+                val bitmap = decodeBitmapWithOrientation(imagePath.removePrefix("file://"))
+                    ?: throw IllegalArgumentException("Could not decode image at $imagePath")
+                val live = findLiveQuad(bitmap)
+                val result = Arguments.createMap()
+                result.putInt("width", bitmap.width)
+                result.putInt("height", bitmap.height)
+                if (live == null) {
+                    result.putBoolean("found", false)
+                    promise.resolve(result)
+                    return@execute
+                }
+                val ordered = orderCorners(live.quad)
+                val corners = Arguments.createArray()
+                for (point in ordered) {
+                    corners.pushDouble(point.x / bitmap.width)
+                    corners.pushDouble(point.y / bitmap.height)
+                }
+                val areaFraction = polygonArea(ordered.toTypedArray()) / (bitmap.width.toDouble() * bitmap.height)
+                result.putBoolean("found", true)
+                result.putArray("corners", corners)
+                result.putDouble("areaFraction", areaFraction)
+                result.putString("source", live.source)
+                promise.resolve(result)
+            } catch (e: Exception) {
+                promise.reject("EDGE_DETECT_FAILED", e.message ?: "Quad detection failed", e)
+            }
+        }
+    }
+
+    @ReactMethod
+    fun cropToQuad(imagePath: String, corners: ReadableArray, viewAspect: Double, promise: Promise) {
+        try {
+            if (!openCvReady) {
+                openCvReady = OpenCVLoader.initLocal()
+            }
+            if (corners.size() != 8) throw IllegalArgumentException("Expected 8 corner values")
+            val bitmap = decodeBitmapWithOrientation(imagePath.removePrefix("file://"))
+                ?: throw IllegalArgumentException("Could not decode image at $imagePath")
+            val photoWidth = bitmap.width.toDouble()
+            val photoHeight = bitmap.height.toDouble()
+            val photoAspect = photoWidth / photoHeight
+            var visibleWidth = photoWidth
+            var visibleHeight = photoHeight
+            if (viewAspect > 0) {
+                if (viewAspect < photoAspect) {
+                    visibleWidth = photoHeight * viewAspect
+                } else {
+                    visibleHeight = photoWidth / viewAspect
+                }
+            }
+            val offsetX = (photoWidth - visibleWidth) / 2.0
+            val offsetY = (photoHeight - visibleHeight) / 2.0
+            val quad = Array(4) { i ->
+                Point(
+                    (offsetX + corners.getDouble(i * 2) * visibleWidth).coerceIn(0.0, photoWidth - 1),
+                    (offsetY + corners.getDouble(i * 2 + 1) * visibleHeight).coerceIn(0.0, photoHeight - 1),
+                )
+            }
+            val cropped = warpToQuad(bitmap, quad)
+            val outFile = File(reactApplicationContext.cacheDir, "edge_live_${System.currentTimeMillis()}.jpg")
+            outFile.outputStream().use { out -> cropped.compress(Bitmap.CompressFormat.JPEG, 95, out) }
+            val result = Arguments.createMap()
+            result.putString("path", "file://${outFile.absolutePath}")
+            result.putBoolean("cropped", true)
+            promise.resolve(result)
+        } catch (e: Exception) {
+            promise.reject("EDGE_CROP_FAILED", e.message ?: "Quad crop failed", e)
+        }
+    }
+
     /** Decode a JPEG applying its EXIF orientation, so photos taken in any
      *  rotation are upright before detection/OCR (BitmapFactory ignores EXIF). */
     private fun decodeBitmapWithOrientation(path: String): Bitmap? {
@@ -122,7 +229,7 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
     private data class QuadDetection(val quad: Array<Point>?, val summary: String)
 
     /** Finds the largest convex quadrilateral contour, scaled to full-resolution coordinates. */
-    private fun findDocumentQuad(bitmap: Bitmap): QuadDetection {
+    private fun edgeContours(bitmap: Bitmap): EdgeContours {
         val scale = (DETECTION_MAX_DIM / max(bitmap.width, bitmap.height)).coerceAtMost(1.0)
         val workBitmap = if (scale < 1.0) {
             Bitmap.createScaledBitmap(
@@ -150,7 +257,139 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
         val hierarchy = Mat()
         Imgproc.findContours(edges, contours, hierarchy, Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE)
 
-        val workArea = workBitmap.width.toDouble() * workBitmap.height.toDouble()
+        return EdgeContours(contours, scale, workBitmap.width, workBitmap.height)
+    }
+
+    private fun findLiveQuad(bitmap: Bitmap): LiveQuad? {
+        val edgeQuads = findLiveEdgeQuads(bitmap)
+        val cluster = findTextCluster(bitmap)
+        if (cluster == null) {
+            val best = edgeQuads.maxByOrNull { liveEdgeScore(it, bitmap) } ?: return null
+            return LiveQuad(best, "edges")
+        }
+        val totalWeight = cluster.sumOf { it.weight }
+        val edgeMatch = edgeQuads
+            .filter { quad ->
+                val polygon = MatOfPoint2f(*orderCorners(quad).toTypedArray())
+                val covered = cluster
+                    .filter { Imgproc.pointPolygonTest(polygon, it.center, false) >= 0 }
+                    .sumOf { it.weight }
+                covered >= totalWeight * LIVE_TEXT_COVERAGE
+            }
+            .minByOrNull { polygonArea(it) }
+        if (edgeMatch != null) return LiveQuad(edgeMatch, "edges+text")
+        return LiveQuad(textClusterQuad(cluster, bitmap), "text")
+    }
+
+    private fun findLiveEdgeQuads(bitmap: Bitmap): List<Array<Point>> {
+        val edges = edgeContours(bitmap)
+        val workArea = edges.width.toDouble() * edges.height.toDouble()
+        val marginX = edges.width * LIVE_BORDER_MARGIN
+        val marginY = edges.height * LIVE_BORDER_MARGIN
+        val quads = mutableListOf<Array<Point>>()
+        for (contour in edges.contours) {
+            val area = Imgproc.contourArea(contour)
+            if (area < workArea * LIVE_MIN_AREA_FRACTION) continue
+            val quad = quadFromContour(contour) ?: continue
+            val quadArea = polygonArea(quad)
+            if (quadArea <= 0 || area / quadArea < MIN_SOLIDITY) continue
+            val touchesBorder = quad.any {
+                it.x < marginX || it.y < marginY || it.x > edges.width - marginX || it.y > edges.height - marginY
+            }
+            if (touchesBorder) continue
+            quads.add(quad.map { Point(it.x / edges.scale, it.y / edges.scale) }.toTypedArray())
+        }
+        return quads
+    }
+
+    private fun liveEdgeScore(quad: Array<Point>, bitmap: Bitmap): Double {
+        val areaFraction = polygonArea(quad) / (bitmap.width.toDouble() * bitmap.height)
+        val centerX = quad.sumOf { it.x } / quad.size / bitmap.width
+        val centerY = quad.sumOf { it.y } / quad.size / bitmap.height
+        val centerness = 1.0 - min(1.0, hypot(centerX - 0.5, centerY - 0.5) / 0.5)
+        return areaFraction * (0.5 + 0.5 * centerness)
+    }
+
+    private fun findTextCluster(bitmap: Bitmap): List<LiveTextLine>? {
+        val scale = (LIVE_TEXT_MAX_DIM / max(bitmap.width, bitmap.height)).coerceAtMost(1.0)
+        val input = if (scale < 1.0) {
+            Bitmap.createScaledBitmap(
+                bitmap,
+                (bitmap.width * scale).toInt().coerceAtLeast(1),
+                (bitmap.height * scale).toInt().coerceAtLeast(1),
+                true,
+            )
+        } else {
+            bitmap
+        }
+        val text = Tasks.await(
+            liveRecognizer.process(InputImage.fromBitmap(input, 0)),
+            LIVE_TEXT_TIMEOUT_MS,
+            TimeUnit.MILLISECONDS,
+        )
+        val lines = text.textBlocks.flatMap { it.lines }.mapNotNull { line ->
+            val box = line.boundingBox ?: return@mapNotNull null
+            val cornerPoints = line.cornerPoints ?: return@mapNotNull null
+            val weight = line.text.count { it.isLetterOrDigit() }
+            if (weight < LIVE_MIN_LINE_CHARS) return@mapNotNull null
+            LiveTextLine(
+                cornerPoints.map { Point(it.x / scale, it.y / scale) },
+                RectF(
+                    (box.left / scale).toFloat(),
+                    (box.top / scale).toFloat(),
+                    (box.right / scale).toFloat(),
+                    (box.bottom / scale).toFloat(),
+                ),
+                Point(box.exactCenterX() / scale, box.exactCenterY() / scale),
+                weight,
+            )
+        }
+        if (lines.size < LIVE_MIN_TEXT_LINES) return null
+
+        val parent = IntArray(lines.size) { it }
+        fun root(index: Int): Int {
+            var current = index
+            while (parent[current] != current) {
+                parent[current] = parent[parent[current]]
+                current = parent[current]
+            }
+            return current
+        }
+        for (i in lines.indices) {
+            for (j in i + 1 until lines.size) {
+                val a = lines[i].box
+                val b = lines[j].box
+                val gap = (LIVE_LINE_LINK_FACTOR * max(a.height(), b.height())).toFloat()
+                val expanded = RectF(a.left - gap, a.top - gap, a.right + gap, a.bottom + gap)
+                if (RectF.intersects(expanded, b)) parent[root(i)] = root(j)
+            }
+        }
+        val best = lines.indices
+            .groupBy { root(it) }
+            .values
+            .map { group -> group.map { lines[it] } }
+            .maxByOrNull { group -> group.sumOf { it.weight } }
+            ?: return null
+        if (best.size < LIVE_MIN_TEXT_LINES || best.sumOf { it.weight } < LIVE_MIN_TEXT_CHARS) return null
+        return best
+    }
+
+    private fun textClusterQuad(cluster: List<LiveTextLine>, bitmap: Bitmap): Array<Point> {
+        val points = cluster.flatMap { it.corners }
+        val lineHeights = cluster.map { it.box.height().toDouble() }.sorted()
+        val pad = LIVE_TEXT_PAD_LINES * lineHeights[lineHeights.size / 2]
+        val left = (points.minOf { it.x } - pad).coerceIn(0.0, bitmap.width - 1.0)
+        val top = (points.minOf { it.y } - pad).coerceIn(0.0, bitmap.height - 1.0)
+        val right = (points.maxOf { it.x } + pad).coerceIn(0.0, bitmap.width - 1.0)
+        val bottom = (points.maxOf { it.y } + pad).coerceIn(0.0, bitmap.height - 1.0)
+        return arrayOf(Point(left, top), Point(right, top), Point(right, bottom), Point(left, bottom))
+    }
+
+    private fun findDocumentQuad(bitmap: Bitmap): QuadDetection {
+        val edges = edgeContours(bitmap)
+        val contours = edges.contours
+        val scale = edges.scale
+        val workArea = edges.width.toDouble() * edges.height.toDouble()
         val minAreaThreshold = workArea * MIN_AREA_FRACTION
         var bestQuad: Array<Point>? = null
         var bestArea = 0.0

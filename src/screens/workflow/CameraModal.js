@@ -10,7 +10,10 @@ import {
   Text,
   Alert,
   Animated,
+  NativeModules,
 } from 'react-native';
+import Svg, {Polygon} from 'react-native-svg';
+import RNFS from 'react-native-fs';
 import {
   Camera,
   useCameraDevices,
@@ -36,6 +39,39 @@ import {
 } from '../../utils/AutomationTestId';
 
 const MAX_PHOTOS = 10;
+const LIVE_DETECT_INTERVAL_MS = 450;
+const LIVE_MIN_AREA = 0.05;
+const LIVE_STABLE_CENTER = 0.04;
+const LIVE_STABLE_SIZE = 0.12;
+const LIVE_STABLE_FRAMES = 3;
+
+const quadBox = quad => {
+  const xs = [quad[0], quad[2], quad[4], quad[6]];
+  const ys = [quad[1], quad[3], quad[5], quad[7]];
+  const width = Math.max(...xs) - Math.min(...xs);
+  const height = Math.max(...ys) - Math.min(...ys);
+  return {
+    centerX: Math.min(...xs) + width / 2,
+    centerY: Math.min(...ys) + height / 2,
+    width,
+    height,
+  };
+};
+
+const isSameQuad = (a, b) => {
+  if (!a || !b || a.length !== 8 || b.length !== 8) return false;
+  const prev = quadBox(a);
+  const next = quadBox(b);
+  const centerShift = Math.max(
+    Math.abs(prev.centerX - next.centerX),
+    Math.abs(prev.centerY - next.centerY),
+  );
+  const sizeChange = Math.max(
+    Math.abs(prev.width - next.width) / Math.max(prev.width, next.width, 0.01),
+    Math.abs(prev.height - next.height) / Math.max(prev.height, next.height, 0.01),
+  );
+  return centerShift < LIVE_STABLE_CENTER && sizeChange < LIVE_STABLE_SIZE;
+};
 
 const CameraModal = ({
   handleCameraModal,
@@ -50,6 +86,7 @@ const CameraModal = ({
   singleCapture = false,
   fullResolution = false,
   showZoomPresets = false,
+  autoCapture = false,
 }) => {
   const cameraRef = useRef(null);
   const devices = useCameraDevices();
@@ -143,6 +180,89 @@ const CameraModal = ({
       setZoom(clampZoom(pinchStartZoom.current * event.scale));
     });
 
+  const {DocumentEdgeDetector} = NativeModules;
+  const liveDetectionEnabled =
+    autoCapture &&
+    !cameraFlip &&
+    typeof DocumentEdgeDetector?.detectQuad === 'function';
+  const enableVideoForSnapshot = Platform.OS === 'ios' && liveDetectionEnabled;
+  const [liveQuad, setLiveQuad] = useState(null);
+  const [stableCount, setStableCount] = useState(0);
+  const [autoOn, setAutoOn] = useState(true);
+  const [viewSize, setViewSize] = useState({width: 0, height: 0});
+  const lastQuadRef = useRef(null);
+  const stableRef = useRef(0);
+  const detectingRef = useRef(false);
+  const capturingRef = useRef(false);
+  const viewAspectRef = useRef(0);
+  const autoOnRef = useRef(true);
+  const captureRef = useRef(null);
+  autoOnRef.current = autoOn;
+
+  const resetLiveDetection = () => {
+    lastQuadRef.current = null;
+    stableRef.current = 0;
+    setLiveQuad(null);
+    setStableCount(0);
+  };
+
+  useEffect(() => {
+    if (!liveDetectionEnabled || !hasPermission || !device) return undefined;
+    let cancelled = false;
+    const timer = setInterval(async () => {
+      if (cancelled || detectingRef.current || capturingRef.current || !cameraRef.current) return;
+      detectingRef.current = true;
+      let snapshotPath = null;
+      try {
+        const snapshot = await cameraRef.current.takeSnapshot({quality: 40});
+        snapshotPath = snapshot.path;
+        const result = Platform.OS === 'ios'
+          ? await DocumentEdgeDetector.detectQuad(snapshot.path, viewAspectRef.current)
+          : await DocumentEdgeDetector.detectQuad(snapshot.path);
+        if (cancelled) return;
+        const corners =
+          result?.found && result.areaFraction >= LIVE_MIN_AREA ? result.corners : null;
+        if (corners && isSameQuad(corners, lastQuadRef.current)) {
+          stableRef.current += 1;
+        } else {
+          stableRef.current = corners ? 1 : 0;
+        }
+        lastQuadRef.current = corners;
+        setLiveQuad(corners);
+        setStableCount(stableRef.current);
+        if (corners && stableRef.current >= LIVE_STABLE_FRAMES && autoOnRef.current) {
+          stableRef.current = 0;
+          captureRef.current?.(corners);
+        }
+      } catch (_) {
+        if (!cancelled) resetLiveDetection();
+      } finally {
+        detectingRef.current = false;
+        if (snapshotPath) {
+          RNFS.unlink(snapshotPath.replace('file://', '')).catch(() => {});
+        }
+      }
+    }, LIVE_DETECT_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      resetLiveDetection();
+    };
+  }, [liveDetectionEnabled, hasPermission, device, DocumentEdgeDetector]);
+
+  const liveStatusText = !liveQuad
+    ? 'Fit the dataplate inside the frame'
+    : stableCount >= LIVE_STABLE_FRAMES - 1
+      ? 'Hold steady…'
+      : 'Dataplate detected';
+
+  const liveQuadPoints =
+    liveQuad && viewSize.width > 0
+      ? [0, 1, 2, 3]
+          .map(i => `${liveQuad[i * 2] * viewSize.width},${liveQuad[i * 2 + 1] * viewSize.height}`)
+          .join(' ')
+      : '';
+
   const triggerFlash = () => {
     flashOpacity.setValue(1);
     Animated.timing(flashOpacity, {
@@ -152,13 +272,21 @@ const CameraModal = ({
     }).start();
   };
 
-  const capturePhoto = async () => {
-    if (!cameraRef.current || isCapturing) return;
+  const capturePhoto = async detectedQuad => {
+    if (!cameraRef.current || isCapturing || capturingRef.current) return;
+    const quadForCrop = !liveDetectionEnabled
+      ? null
+      : Array.isArray(detectedQuad)
+        ? detectedQuad
+        : autoOnRef.current
+          ? lastQuadRef.current
+          : null;
     if (capturedPhotos.length >= MAX_PHOTOS) {
       Alert.alert('Limit reached', `Maximum ${MAX_PHOTOS} photos allowed.`);
       return;
     }
 
+    capturingRef.current = true;
     setIsCapturing(true);
     triggerFlash();
 
@@ -177,7 +305,13 @@ const CameraModal = ({
       if (fullResolution) {
         const fullPath = photo.path.startsWith('file://') ? photo.path : `file://${photo.path}`;
         setcameraSwitch(false);
-        takePicture({path: fullPath, width: photo.width, height: photo.height});
+        takePicture({
+          path: fullPath,
+          width: photo.width,
+          height: photo.height,
+          quad: quadForCrop,
+          viewAspect: viewSize.height > 0 ? viewSize.width / viewSize.height : 0,
+        });
         return;
       }
 
@@ -204,9 +338,11 @@ const CameraModal = ({
     } catch (error) {
       console.error('Capture error:', error);
     } finally {
+      capturingRef.current = false;
       setIsCapturing(false);
     }
   };
+  captureRef.current = capturePhoto;
 
   const removePhoto = index => {
     setCapturedPhotos(prev => prev.filter((_, i) => i !== index));
@@ -251,7 +387,13 @@ const CameraModal = ({
         transparent={true}
         propagateSwipe={true}
         visible={handleCameraCloseModal}>
-        <View style={styles.container}>
+        <View
+          style={styles.container}
+          onLayout={event => {
+            const {width, height} = event.nativeEvent.layout;
+            viewAspectRef.current = height > 0 ? width / height : 0;
+            setViewSize({width, height});
+          }}>
           {zoomEnabled ? (
             <GestureHandlerRootView style={styles.preview}>
               <GestureDetector gesture={pinchGesture}>
@@ -262,6 +404,7 @@ const CameraModal = ({
                   device={device}
                   isActive={true}
                   photo={true}
+                  video={enableVideoForSnapshot}
                   enableZoomGesture={false}
                   enableDepthData={true}
                   enableHighQualityPhotos={true}
@@ -279,6 +422,7 @@ const CameraModal = ({
               device={device}
               isActive={true}
               photo={true}
+              video={enableVideoForSnapshot}
               enableZoomGesture={true}
               enableDepthData={true}
               enableHighQualityPhotos={true}
@@ -286,6 +430,36 @@ const CameraModal = ({
               outputOrientation="preview"
               zoom={1}
             />
+          )}
+
+          {liveDetectionEnabled && liveQuadPoints.length > 0 && (
+            <Svg
+              pointerEvents="none"
+              style={StyleSheet.absoluteFill}
+              width={viewSize.width}
+              height={viewSize.height}>
+              <Polygon
+                points={liveQuadPoints}
+                fill={stableCount >= LIVE_STABLE_FRAMES - 1 ? 'rgba(34,197,94,0.18)' : 'rgba(250,204,21,0.12)'}
+                stroke={stableCount >= LIVE_STABLE_FRAMES - 1 ? '#22c55e' : '#facc15'}
+                strokeWidth={4}
+              />
+            </Svg>
+          )}
+
+          {liveDetectionEnabled && (
+            <View style={styles.liveStatusRow} pointerEvents="box-none">
+              <Pressable
+                style={[styles.autoChip, autoOn && styles.autoChipOn]}
+                onPress={() => setAutoOn(prev => !prev)}>
+                <Text style={[styles.autoChipText, autoOn && styles.autoChipTextOn]}>
+                  {autoOn ? 'AUTO ON' : 'AUTO OFF'}
+                </Text>
+              </Pressable>
+              <Text style={styles.liveStatusText} numberOfLines={1}>
+                {liveStatusText}
+              </Text>
+            </View>
           )}
 
           {/* Shutter flash overlay */}
@@ -527,6 +701,42 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: theme.fontSize.md,
     },
+  liveStatusRow: {
+    position: 'absolute',
+    top: scale(40),
+    left: scale(16),
+    right: scale(72),
+    flexDirection: 'row',
+    alignItems: 'center',
+    zIndex: 10,
+  },
+  autoChip: {
+    paddingHorizontal: scale(10),
+    height: scaleControl(32),
+    borderRadius: scaleControl(16),
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    marginRight: scale(8),
+  },
+  autoChipOn: {
+    backgroundColor: '#22c55e',
+  },
+  autoChipText: {
+    color: Colors.white,
+    fontWeight: '700',
+    fontSize: theme.fontSize.xs,
+  },
+  autoChipTextOn: {
+    color: '#0b2e13',
+  },
+  liveStatusText: {
+    flex: 1,
+    color: Colors.white,
+    fontWeight: '600',
+    fontSize: theme.fontSize.sm,
+    textShadowColor: 'rgba(0,0,0,0.8)',
+    textShadowRadius: 3,
+  },
   zoomRow: {
     flexDirection: 'row',
     justifyContent: 'center',
