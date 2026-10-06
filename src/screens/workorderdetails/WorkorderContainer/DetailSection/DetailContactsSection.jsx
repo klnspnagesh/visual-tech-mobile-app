@@ -247,12 +247,14 @@ const searchFilterFunction = (text) => {
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.iconTxtView}>
-                    <View style={WoDetailsStyles.mainSub}>
+                    <Pressable
+                      onPress={addContactHandler}
+                      style={WoDetailsStyles.mainSub}>
                     <PersonsIcon
                       height={iconSizeValue}
                       width={iconSizeValue}
                     />
-                  </View>
+                  </Pressable>
 
                   <View>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>

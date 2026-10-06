@@ -29,6 +29,7 @@ import {
   SETTINGS_CUSTOMER,
   TOP_CUST_TABS_NAVIGATION,
   DBTRANSACTION,
+  NETWORKLOGS,
   CREATEEQUIPMENT,
   CREATEWARRANTY,
   WARRANTYINFO,
@@ -89,6 +90,7 @@ import EnterPassCode from '../screens/login/EnterPassCode';
 import PdfComView from '../services/PdfComView';
 import DynamicTableInfo from '../sqlDatabase/LocalDbComponents/DynamicTableInfo';
 import ReportBug from '../utils/ReportBug';
+import NetworkLogsScreen from '../utils/NetworkLogsScreen';
 import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
@@ -188,6 +190,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={CREATEWARRANTY} component={CreateWarrantyScreen} />
       <ProtectedStack.Screen name={WARRANTYINFO} component={WarrantyInfo} />
       <ProtectedStack.Screen name={APPLY_COLLECT_PAYMENTS} component={ApplyAndCollectPayments} />
+      <ProtectedStack.Screen name={NETWORKLOGS} component={NetworkLogsScreen} />
 
       
     </ProtectedStack.Navigator>

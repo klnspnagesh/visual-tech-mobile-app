@@ -65,6 +65,27 @@ const setSocketUpdate = useCallback(
           const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
           const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
+          if (!record2) {
+            const existingAssignments = (store.allWoAssignAndWoIdsMaster || []).filter(
+              (item) => Number(item?.woId) === Number(sono)
+            );
+            for (const item of existingAssignments) {
+              const workorder = await fetchDetails(
+                MathTruncHandler(obj?.work_order_id),
+                obj?.customer_id,
+                obj?.interface_number,
+                // Keep the assignment's own status - the WO payload has none.
+                store.workOrdersById?.[item.assignmentId]?.assignStatus || '',
+                item.assignmentId,
+                obj?.reference_type
+              );
+              if (workorder) {
+                store.addAssignmentWithDetails(workorder);
+              }
+            }
+            break;
+          }
+
           const assignmentId = record2?.objects?.[0]?.assignment_id;
           const sponsorId = record2?.objects?.[0]?.sponsor_id;
           const technicianId = record2?.objects?.[0]?.technician_code;

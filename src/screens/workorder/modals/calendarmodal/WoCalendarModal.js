@@ -29,6 +29,11 @@ const buildDateRange = (start, end) => {
   return dates;
 };
 
+const getDefaultPeriods = () => {
+  const today = moment().format('YYYY-MM-DD');
+  return [{start: today, end: today}];
+};
+
 const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
   const {width, height} = useWindowDimensions();
   const isLandscape = width > height;
@@ -37,9 +42,11 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
   const [isApplying, setIsApplying] = useState(false);
 
   const [periods, setPeriods] = useState(() =>
-    [...new Set(initialDates.map(date => moment(date).format('YYYY-MM-DD')))]
-      .sort()
-      .map(date => ({start: date, end: date})),
+    initialDates.length
+      ? [...new Set(initialDates.map(date => moment(date).format('YYYY-MM-DD')))]
+          .sort()
+          .map(date => ({start: date, end: date}))
+      : getDefaultPeriods(),
   );
 
   const markedDates = useMemo(() => {
@@ -93,7 +100,7 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
     });
   };
 
-  const handleReset = () => setPeriods([]);
+  const handleReset = () => setPeriods(getDefaultPeriods());
 
   const totalSelectedDays = useMemo(
     () =>
@@ -154,8 +161,7 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
                 onDayPress={onDayPress}
                 theme={{
                   selectedDayBackgroundColor: Colors.blue7,
-                  todayTextColor: Colors.white,
-                  todayBackgroundColor: Colors.blue7,
+                  todayTextColor: Colors.blue7,
                   arrowColor: Colors.blue7,
                 }}
               />

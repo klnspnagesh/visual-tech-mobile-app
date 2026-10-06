@@ -410,6 +410,7 @@ export const REGISTRY = 'Registry';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
+export const NETWORKLOGS = 'NetworkLogs';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
@@ -843,6 +844,7 @@ export const dropdownOptions = [
   {key: 'all_tables', value: 'All Tables'},
   {key: 'transactions_only', value: 'Transactions Only'},
   {key: 'recent_logs', value: 'Recent Logs'},
+  {key: 'network_logs', value: 'Network Logs'},
 ];
 
 export const fontContext_values = {
