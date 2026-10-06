@@ -222,6 +222,7 @@ export const customer_test_ids = {
   customer_notes_list: 'customer_notes_list',
   customer_notes_add: 'customer_notes_add_icon',
   customer_contact_add:'customer_contact_add',
+  customer_contact_header_navigate:'customer_contact_header_navigate',
   customer_contact_list:'customer_contact_list',
   customer_save_button: 'customer_save_button',
   customer_contact_screen_back: 'customer_contact_screen_back',
@@ -834,6 +835,7 @@ export const media_center_test_ids = {
 export const settings_modal_test_ids = {
   data_sync_modal_backdrop: 'data_sync_modal_backdrop',
   data_sync_modal_close: 'data_sync_modal_close_icon',
+  data_sync_modal_view_transaction_logs: 'data_sync_modal_view_transaction_logs',
   logout_modal_backdrop: 'logout_modal_backdrop',
   logout_modal_cancel_button: 'logout_modal_cancel_button',
   logout_modal_confirm_button: 'logout_modal_confirm_button',
