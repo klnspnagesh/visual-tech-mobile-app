@@ -2,25 +2,26 @@ import {
   getMultiplePdfs,
 } from '../../services/AuthService';
 import db from '../SqliteMainDb';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
+import {downloadAttachmentToCache, storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
-export const localdbMultiplePdfs = async (flagValue) => {
+export const localdbMultiplePdfs = async () => {
   //here flag=0 means all master form pdf will download, flag=1 means scheduled master form pdf will download, and flag=2 means all master form pdf will download apart from scheduled master form pdf's
   try {
-    const allPdfs = await getMultiplePdfs(flagValue);
+    const masterform_response = await getMultiplePdfs();
+    const allPdfs = masterform_response?.data?.mappings || [];
     allPdfs?.forEach(async item => {
       // Destructure and check values to ensure they exist
       const masterFormId = item?.master_form_id;
-      const pdfName = item?.pdfData?.data?.name;
-      const wflowId = item?.pdfData?.data?.workflow_id;
+      const fileName = item?.name?.toLowerCase().endsWith('.pdf') ? `${item?.name}` : `${item?.name}.pdf`;
+      const pdfName = `original_${fileName}`;
+      const sasUrl = item?.master_form_url;
+      const wflowId = item?.workflow_id;
       const pdfMappingFields = JSON.stringify(
-        item?.pdfData?.pdf_mapping_fields,
+        item?.pdf_mapping_fields,
       );
-      const pdf = item?.pdfData?.data?.pdf;
-      const Original_path_url = await processmultiplePdfs(pdfName, pdf);
-
+      const Original_path_url = await downloadAttachmentToCache(sasUrl, pdfName);
       if (masterFormId) {
         try {
           await upsertMasterForm(
