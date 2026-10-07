@@ -362,7 +362,6 @@ export const WoListImageScreen = memo((props) => {
   useEffect(() => {
     if (
       isUnmountingRef.current ||
-      isRotating ||
       !pagerRef.current ||
       typeof Index !== "number"
     )
@@ -373,7 +372,23 @@ export const WoListImageScreen = memo((props) => {
     });
 
     return () => cancelAnimationFrame(id);
-  }, [Index, isRotating]);
+  }, [Index]);
+
+  const wasRotatingRef = useRef(false);
+  useEffect(() => {
+    if (isRotating) {
+      wasRotatingRef.current = true;
+      return;
+    }
+    if (!wasRotatingRef.current || isUnmountingRef.current || !pagerRef.current) return;
+
+    const id = requestAnimationFrame(() => {
+      wasRotatingRef.current = false;
+      pagerRef.current?.setPageWithoutAnimation?.(currentIndexRef.current);
+    });
+
+    return () => cancelAnimationFrame(id);
+  }, [isRotating]);
 
   const referenceQueries = useMemo(() => ({
     "Work Order": {
