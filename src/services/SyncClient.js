@@ -17,6 +17,7 @@ import {
   pruneWorkOrders,
   clearAllSyncedData,
 } from '../sqlDatabase/LocalDbComponents/DbSyncMaintenance';
+import { downloadMasterForms } from './LocalDeviceStorage';
 
 /**
  * Pull-based sync.
@@ -106,10 +107,10 @@ const applyChange = async change => {
         name: pdfName,
         workflow_id: wflowId,
         pdf_mapping_fields,
-        pdf,
+        master_form_url
       } = obj ?? {};
       if (!masterFormId) continue;
-      const pathUrl = await processmultiplePdfs(pdfName, pdf);
+      const pathUrl = await downloadMasterForms(master_form_url, pdfName);
       await upsertMasterForm(
         masterFormId,
         pdfName,
