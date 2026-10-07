@@ -1726,7 +1726,7 @@ const _buildPendingRecord = async (localUri, meta) => {
   // when the app is backgrounded, so we need a stable path for the retry upload.
   let persistedUri = localUri;
   try {
-    const destPath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+    const destPath = `${RNFS.DocumentDirectoryPath}/${uuid}_${fileName}`;
     const srcPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
     await RNFS.copyFile(srcPath, destPath);
     persistedUri = destPath;
@@ -2852,12 +2852,23 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
   const pendingLocalPath = pendingUpload?.local_uri
     ? (pendingUpload.local_uri.startsWith('file://') ? pendingUpload.local_uri.slice(7) : pendingUpload.local_uri)
     : null;
-  const destPath   = pendingLocalPath || `${RNFS.DocumentDirectoryPath}/${fileName}`;
-  if (pendingLocalPath) {
-    await RNFS.unlink(destPath).catch(() => {});
-  }
+  const pendingRawId = String(oldAttachment?.id ?? oldAttachment?.attachment_id ?? '');
+  const destPath   = pendingUpload
+    ? `${RNFS.DocumentDirectoryPath}/${pendingRawId}_${Date.now()}_${fileName}`
+    : `${RNFS.DocumentDirectoryPath}/${fileName}`;
+  let editCopied = true;
   await RNFS.copyFile(cleanPath, destPath)
-    .catch(e => console.warn('[updateAttachmentImage offline] copy failed:', e));
+    .catch(e => { editCopied = false; console.warn('[updateAttachmentImage offline] copy failed:', e); });
+  if (pendingUpload) {
+    if (!editCopied) throw new Error('Could not save the edited image');
+    await UpdateReqBodyInTransactionBasedOnClientId(
+      pendingRawId,
+      JSON.stringify({ ...pendingUpload, local_uri: destPath }),
+    );
+    if (pendingLocalPath && pendingLocalPath !== destPath && pendingLocalPath.startsWith(RNFS.DocumentDirectoryPath)) {
+      await RNFS.unlink(pendingLocalPath).catch(() => {});
+    }
+  }
   const persistedUri = `file://${destPath}`;
 
   // Remove the stale cached image + thumbnail so only the edited version is shown.
@@ -2957,9 +2968,14 @@ export const uploadPendingBlobAttachment = async (transaction) => {
         const stripScheme = p => (p && p.startsWith('file://') ? p.slice(7) : p);
         const pendingPath = stripScheme(editTarget.pendingUpload.local_uri);
         const editedPath = stripScheme(localUri);
-        if (pendingPath && editedPath && pendingPath !== editedPath) {
-          await RNFS.unlink(pendingPath).catch(() => {});
-          await RNFS.copyFile(editedPath, pendingPath);
+        if (editedPath && pendingPath !== editedPath && await RNFS.exists(editedPath).catch(() => false)) {
+          await UpdateReqBodyInTransactionBasedOnClientId(
+            String(jsonData.existing_attachment_id),
+            JSON.stringify({ ...editTarget.pendingUpload, local_uri: editedPath }),
+          );
+          if (pendingPath && pendingPath.startsWith(RNFS.DocumentDirectoryPath)) {
+            await RNFS.unlink(pendingPath).catch(() => {});
+          }
         }
         await UpdateTransactionFun(transaction.transaction_id, JSON.stringify({ folded_into_upload: true }), 0, 0, null);
         return;
