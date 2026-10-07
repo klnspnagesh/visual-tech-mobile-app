@@ -26,6 +26,7 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import { fetchRolePermissionsAsync, getModifiedWoByDate, loginAsync } from '../../services/AuthService';
+import { syncDataplateAliases } from '../../services/AIServices';
 import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
@@ -197,6 +198,9 @@ const EnterPassCode = ({ navigation }) => {
             setZustandPreferences();
             setZustandRolePermissions();
             getbackgroundDBdata();
+            if (isConnected) {
+              syncDataplateAliases();
+            }
             verifyPasscode()
             if (storedAuthToken && !isComPDFInitialized()) {
               initComPDF(); // fire-and-forget
