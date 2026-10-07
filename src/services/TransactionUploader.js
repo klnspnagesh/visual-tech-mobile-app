@@ -21,7 +21,7 @@ import {
   getTransactions,
     updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
-import { uploadPendingBlobAttachment } from './AttachmentServices';
+import { syncPendingRename, uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
 
 const isNetworkError = err => {
@@ -57,6 +57,10 @@ export const uploadTransactions = async (
           const txData = transaction.transaction_data
             ? JSON.parse(transaction.transaction_data)
             : {};
+          if (txData?.is_rename) {
+            await syncPendingRename(transaction);
+            continue;
+          }
           if (txData?.local_uri) {
             await uploadPendingBlobAttachment(transaction);
             continue;

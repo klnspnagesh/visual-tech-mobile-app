@@ -3,7 +3,6 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import {theme} from '../../theme';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { resolveImageSource, buildEditedImageSource, AttachmentImage } from './AttachmentUtils';
-import AttachmentDownloadBadge from './AttachmentDownloadBadge';
 import { PICK_MEDIA } from '../../utils/constants';
 
 const formatAttachmentDate = (dateStr) => {
@@ -50,8 +49,6 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
               resizeMode={isSignature ? 'contain' : 'cover'}
               style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
             />
-            {/* Background download progress; renders nothing when idle. */}
-            <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
           </View>
           <View style={styles.listInfo}>
             <Text style={styles.listFileName} numberOfLines={2}>
@@ -106,8 +103,6 @@ export const AttachmentGridThumb = ({
             resizeMode={isSignature ? 'contain' : 'cover'}
             style={[styles.thumb, { height: itemSize, width: itemSize }]}
           />
-          {/* Background download progress; renders nothing when idle. */}
-          <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
         </View>
         {showFileName && (
           <Text numberOfLines={1} style={[styles.fileName, { width: itemSize }]}>

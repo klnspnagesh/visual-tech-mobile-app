@@ -7,7 +7,7 @@ import { Video } from 'react-native-compressor';
 import ImageResizer from 'react-native-image-resizer';
 import { Image, Platform } from 'react-native';
 import { generateUuidGlobal } from './Uuid';
-import { getTransactionIdFun, insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { checkForExistedTransaction, getTransactionIdFun, insertTransactionFromObject, priorityValc, UpdateReqBodyInTransactionBasedOnClientId } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { UpdateTransactionFun } from './DbInteractor';
 import { EventRegister } from 'react-native-event-listeners';
 import db from '../sqlDatabase/SqliteMainDb';
@@ -123,6 +123,38 @@ export const isUploadInFlight = (referenceType, referenceId) => {
   if (!entry) return false;
   if (entry.expiresAt <= Date.now()) {
     uploadsInFlight.delete(key);
+    return false;
+  }
+  return true;
+};
+
+const renamesInFlight = new Map();
+const RENAME_IN_FLIGHT_TTL_MS = 2 * 60 * 1000;
+const RENAME_IN_FLIGHT_GRACE_MS = 10 * 1000;
+
+const markRenameInFlight = attachmentId => {
+  const key = normalizeId(attachmentId);
+  if (key == null) return null;
+  renamesInFlight.set(key, { expiresAt: Date.now() + RENAME_IN_FLIGHT_TTL_MS });
+  return key;
+};
+
+const clearRenameInFlightSoon = key => {
+  if (key == null) return;
+  renamesInFlight.set(key, { expiresAt: Date.now() + RENAME_IN_FLIGHT_GRACE_MS });
+};
+
+export const markRenameHandled = attachmentId => {
+  clearRenameInFlightSoon(normalizeId(attachmentId));
+};
+
+export const isRenameInFlight = attachmentId => {
+  const key = normalizeId(attachmentId);
+  if (key == null) return false;
+  const entry = renamesInFlight.get(key);
+  if (!entry) return false;
+  if (entry.expiresAt <= Date.now()) {
+    renamesInFlight.delete(key);
     return false;
   }
   return true;
@@ -509,8 +541,9 @@ export const getFileTimestamp = () => {
 // SAME base name but were, before this fix, counted against completely
 // different (reference_type, reference_id) pairs — each independently starting
 // back at _1 instead of continuing _2, _3, etc.
-const getNextSuffixForBase = (fileBase, referenceId, referenceType) =>
+const getNextSuffixForBase = (fileBase, referenceId, referenceType, excludeId = null) =>
   new Promise(resolve => {
+    const excludeKey = excludeId == null ? '' : String(excludeId);
     let settled = false;
     const safeResolve = (v) => {
       if (settled) return;
@@ -527,8 +560,9 @@ const getNextSuffixForBase = (fileBase, referenceId, referenceType) =>
         `SELECT COUNT(*) AS cnt FROM attachment
          WHERE reference_type = ?
            AND (reference_id = ? OR CAST(reference_id AS TEXT) = CAST(? AS TEXT))
-           AND file_name LIKE ?`,
-        [referenceType, String(referenceId), String(referenceId), pattern],
+           AND file_name LIKE ?
+           AND (id IS NULL OR CAST(id AS TEXT) != ?)`,
+        [referenceType, String(referenceId), String(referenceId), pattern, excludeKey],
         (_, rs) => safeResolve((rs.rows.item(0)?.cnt ?? 0) + 1),
         () => { safeResolve(1); return true; }
       );
@@ -538,13 +572,14 @@ const getNextSuffixForBase = (fileBase, referenceId, referenceType) =>
         tx.executeSql(
           `SELECT COUNT(*) AS cnt FROM attachment
            WHERE file_name LIKE ?
+             AND (id IS NULL OR CAST(id AS TEXT) != ?)
              AND (
                (reference_type = ? AND reference_id = ?)
                OR (reference_type = ? AND reference_id IN (
                  SELECT work_order_id FROM work_order WHERE customer_id = ?
                ))
              )`,
-          [pattern, notesTagsTypes.customer, customerId, notesTagsTypes.work_order, customerId],
+          [pattern, excludeKey, notesTagsTypes.customer, customerId, notesTagsTypes.work_order, customerId],
           (_, rs) => safeResolve((rs.rows.item(0)?.cnt ?? 0) + 1),
           () => fallbackCount(tx)
         );
@@ -1849,7 +1884,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       const fileExt   = dotIdx > 0 ? fileName.slice(dotIdx)    : '';
       const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
       if (suffixMatch) {
-        const freshSuffix = await getNextSuffixForBase(suffixMatch[1], meta.reference_id, meta.reference_type);
+        const freshSuffix = await getNextSuffixForBase(suffixMatch[1], meta.reference_id, meta.reference_type, pendingUuid ?? meta?.uuid_uuid);
         const staleSuffix = parseInt(suffixMatch[2], 10);
         const startSuffix = Math.max(staleSuffix, freshSuffix);
         currentFileName = `${suffixMatch[1]}_${startSuffix}${fileExt}`;
@@ -1951,6 +1986,19 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       // Swing the pending attachment_link row to the real server ID.
       await updateAttachmentLinkByAttachmentId(pendingUuid, attachmentRecord?.attachment_id)
         .catch(e => {});
+      const serverFileName = attachmentRecord?.file_name || recordToSave?.file_name;
+      if (serverFileName) {
+        await new Promise(resolve =>
+          db.transaction(tx =>
+            tx.executeSql(
+              'UPDATE attachment SET file_name = ? WHERE id IN (?, ?)',
+              [serverFileName, String(attachmentRecord?.attachment_id), String(pendingUuid)],
+              () => resolve(),
+              () => { resolve(); return true; },
+            )
+          )
+        );
+      }
     } else {
       // Direct online path: insert fresh record. A complete-form/signature
       // re-upload updates its one stable row in place and hands back that
@@ -2321,16 +2369,127 @@ export const uploadVideoToBlob = async (videoPath, meta, { onProgress, onSpeed, 
  * Rename an existing attachment — no re-upload, just updates filename on the
  * server record and in local DB, following the same pattern as updateAttachmentImage.
  */
-export const renameAttachment = async (oldAttachment, newFileName) => {
-  const attachmentId = String(MathTruncStringHandler(oldAttachment?.id || oldAttachment?.attachment_id || ''));
-  const { isConnected } = await NetInfo.fetch();
+const ninepackDirPath = () =>
+  `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
 
-  const updateLocalFileName = () =>
-    new Promise((resolve, reject) =>
+const isRemoteAttachmentUrl = value => typeof value === 'string' && value.startsWith('http');
+
+export const readAttachmentRowForRename = attachmentId =>
+  new Promise(resolve =>
+    db.transaction(tx =>
+      tx.executeSql(
+        'SELECT id, file_name, file_type, path_url, original_path_url, thumbnail_url, work_order_id, reference_id, reference_type, created_date FROM attachment WHERE id = ?',
+        [MathTruncStringHandler(attachmentId)],
+        (_, rs) => resolve(rs.rows.length > 0 ? rs.rows.item(0) : null),
+        () => { resolve(null); return true; },
+      )
+    )
+  );
+
+const readAttachmentRowByUuid = uuid =>
+  new Promise(resolve =>
+    db.transaction(tx =>
+      tx.executeSql(
+        'SELECT id, file_name, file_type, path_url, original_path_url, thumbnail_url, work_order_id, reference_id, reference_type, created_date FROM attachment WHERE uuid_id = ? LIMIT 1',
+        [String(uuid)],
+        (_, rs) => resolve(rs.rows.length > 0 ? rs.rows.item(0) : null),
+        () => { resolve(null); return true; },
+      )
+    )
+  );
+
+const findPendingUploadForAttachment = async rawId => {
+  if (rawId == null || rawId === '') return null;
+  const data = await checkForExistedTransaction(String(rawId)).catch(() => null);
+  return data?.local_uri && !data?.is_rename && !data?.is_edit ? data : null;
+};
+
+const resolveAttachmentForSync = async rawId => {
+  const idStr = String(rawId ?? '');
+  const pendingUpload = await findPendingUploadForAttachment(idStr);
+  if (pendingUpload) {
+    return { pendingUpload, id: idStr, row: await readAttachmentRowForRename(idStr) };
+  }
+  const row = (await readAttachmentRowForRename(idStr)) ?? (await readAttachmentRowByUuid(idStr));
+  return {
+    pendingUpload: null,
+    row,
+    id: String(MathTruncStringHandler(row?.id ?? idStr)),
+  };
+};
+
+const setPendingUploadFileName = (rawId, pendingUpload, newFileName) =>
+  UpdateReqBodyInTransactionBasedOnClientId(
+    String(rawId),
+    JSON.stringify({ ...pendingUpload, filename: newFileName }),
+  );
+
+export const moveRenamedCacheFiles = async (attachmentId, oldFileName, newFileName) => {
+  const moved = [];
+  if (!attachmentId || !oldFileName || !newFileName || oldFileName === newFileName) return moved;
+  const ninepackDir = ninepackDirPath();
+  const pairs = [
+    [`${attachmentId}_${oldFileName}`, `${attachmentId}_${newFileName}`],
+    [`${attachmentId}_${sanitizeDisplayName(oldFileName)}`, `${attachmentId}_${sanitizeDisplayName(newFileName)}`],
+    [`${attachmentId}_thumb_${oldFileName}`, `${attachmentId}_thumb_${newFileName}`],
+    [`${attachmentId}_thumb_${sanitizeDisplayName(oldFileName)}`, `${attachmentId}_thumb_${sanitizeDisplayName(newFileName)}`],
+  ];
+  const seen = new Set();
+  for (const [fromName, toName] of pairs) {
+    if (fromName === toName || seen.has(fromName)) continue;
+    seen.add(fromName);
+    const fromPath = `${ninepackDir}/${fromName}`;
+    const toPath = `${ninepackDir}/${toName}`;
+    try {
+      if (!(await RNFS.exists(fromPath))) continue;
+      await RNFS.unlink(toPath).catch(() => {});
+      await RNFS.moveFile(fromPath, toPath);
+      moved.push({ fromName, toName });
+    } catch (e) {
+      console.warn('[renameAttachment] cache move failed:', e?.message || String(e));
+    }
+  }
+  return moved;
+};
+
+const restoreRenamedCacheFiles = async moved => {
+  const ninepackDir = ninepackDirPath();
+  for (const { fromName, toName } of moved) {
+    await RNFS.moveFile(`${ninepackDir}/${toName}`, `${ninepackDir}/${fromName}`).catch(() => {});
+  }
+};
+
+const renamedPathValue = (field, value, moved, server) => {
+  if (!value) return value;
+  if (!isRemoteAttachmentUrl(value)) {
+    const match = moved.find(m => value.endsWith(`/ninepack/${m.fromName}`));
+    return match ? `${value.slice(0, -match.fromName.length)}${match.toName}` : value;
+  }
+  if (field === 'path_url' || field === 'file_path') return server.pathUrl || value;
+  if (field === 'thumbnail_url') return server.thumbnailUrl || value;
+  return server.sasUrl || value;
+};
+
+const applyRenameLocally = async (attachmentId, row, oldFileName, newFileName, serverAttachment) => {
+  const server = {
+    pathUrl: serverAttachment?.path_url || null,
+    sasUrl: unwrapDoubleEncodedSasUrl(serverAttachment?.attachmentsas ?? null) || null,
+    thumbnailUrl: serverAttachment?.thumbnail_url || null,
+  };
+  const moved = await moveRenamedCacheFiles(attachmentId, oldFileName, newFileName);
+  const pathUrl = server.pathUrl || row?.path_url || null;
+  const movedOriginal = moved.find(m => !m.fromName.startsWith(`${attachmentId}_thumb_`));
+  let originalPathUrl = renamedPathValue('original_path_url', row?.original_path_url, moved, server) || null;
+  if (movedOriginal && (!originalPathUrl || isRemoteAttachmentUrl(originalPathUrl))) {
+    originalPathUrl = `${ninepackDirPath()}/${movedOriginal.toName}`;
+  }
+  const thumbnailUrl = renamedPathValue('thumbnail_url', row?.thumbnail_url, moved, server) || null;
+  try {
+    await new Promise((resolve, reject) =>
       db.transaction(tx =>
         tx.executeSql(
-          'UPDATE attachment SET file_name = ? WHERE id = ?',
-          [newFileName, MathTruncStringHandler(attachmentId)],
+          'UPDATE attachment SET file_name = ?, path_url = COALESCE(?, path_url), original_path_url = COALESCE(?, original_path_url), thumbnail_url = COALESCE(?, thumbnail_url) WHERE id = ?',
+          [newFileName, pathUrl, originalPathUrl, thumbnailUrl, MathTruncStringHandler(attachmentId)],
           (_, r) => {
             console.log('[renameAttachment] DB rows updated:', r.rowsAffected);
             resolve(r);
@@ -2339,6 +2498,91 @@ export const renameAttachment = async (oldAttachment, newFileName) => {
         )
       )
     );
+  } catch (e) {
+    await restoreRenamedCacheFiles(moved);
+    throw e;
+  }
+  return { moved, server, pathUrl, originalPathUrl, thumbnailUrl };
+};
+
+const RENAME_PATH_FIELDS = ['path_url', 'file_path', 'original_path_url', 'original_file_path', 'local_file_path', 'thumbnail_url'];
+
+const buildRenamedRecord = (baseRecord, attachmentId, newFileName, local) => {
+  const record = {
+    ...baseRecord,
+    id:              attachmentId,
+    attachment_id:   attachmentId,
+    attachment_name: newFileName,
+    file_name:       newFileName,
+    filename:        newFileName,
+  };
+  RENAME_PATH_FIELDS.forEach(field => {
+    if (record[field]) record[field] = renamedPathValue(field, record[field], local.moved, local.server);
+  });
+  if (local.pathUrl) record.path_url = local.pathUrl;
+  if (local.originalPathUrl) {
+    record.original_path_url = local.originalPathUrl;
+    record.original_file_path = local.originalPathUrl;
+  }
+  if (local.thumbnailUrl) record.thumbnail_url = local.thumbnailUrl;
+  return record;
+};
+
+const publishRenamedAttachment = (record, attachmentId, { skipStore = false } = {}) => {
+  EventRegister.emit('EventListener for Library add', record);
+
+  if (
+    !skipStore && (
+      record.reference_type === notesTagsTypes.work_order ||
+      record.reference_type === notesTagsTypes.work_order_step ||
+      record.reference_type === notesTagsTypes.customer
+    )
+  ) {
+    const existing = useWorkOrderListStore.getState().attachmentsById?.[normalizeId(attachmentId)];
+    useWorkOrderListStore.getState().upsertAttachment({ ...(existing ?? {}), ...record });
+  }
+
+  if (record.reference_type === notesTagsTypes.work_order_step) {
+    const stepId = MathTruncStringHandler(record.reference_id);
+    const { stepsById, updateStep } = useWorkflowDataStore.getState();
+    const curList = stepsById[stepId]?.attachment_list ?? [];
+    const newList = curList.map(att =>
+      String(att?.attachment_id ?? att?.id) === attachmentId
+        ? { ...att, ...record }
+        : att
+    );
+    updateStep(stepId, { attachment_list: newList });
+  }
+};
+
+export const renameAttachment = async (oldAttachment, newFileName) => {
+  const inFlightKey = markRenameInFlight(oldAttachment?.id || oldAttachment?.attachment_id);
+  try {
+    return await _renameAttachment(oldAttachment, newFileName);
+  } finally {
+    clearRenameInFlightSoon(inFlightKey);
+  }
+};
+
+const _renameAttachment = async (oldAttachment, newFileName) => {
+  const attachmentId = String(MathTruncStringHandler(oldAttachment?.id || oldAttachment?.attachment_id || ''));
+  const { isConnected } = await NetInfo.fetch();
+  const row = await readAttachmentRowForRename(attachmentId);
+  const oldFileName = row?.file_name || oldAttachment?.file_name || oldAttachment?.attachment_name || oldAttachment?.filename;
+  const currentPathUrl = isRemoteAttachmentUrl(row?.path_url)
+    ? row.path_url
+    : (oldAttachment.path_url || oldAttachment.file_path || oldAttachment.original_file_path || oldAttachment.original_path_url);
+  let serverAttachment = null;
+
+  const rawId = oldAttachment?.id ?? oldAttachment?.attachment_id;
+  const pendingUpload = await findPendingUploadForAttachment(rawId);
+  if (pendingUpload) {
+    await setPendingUploadFileName(rawId, pendingUpload, newFileName);
+    const pendingLocal = await applyRenameLocally(attachmentId, row, oldFileName, newFileName, null);
+    const pendingRecord = buildRenamedRecord(oldAttachment, attachmentId, newFileName, pendingLocal);
+    publishRenamedAttachment(pendingRecord, attachmentId, { skipStore: true });
+    return pendingRecord;
+  }
 
   if (isConnected) {
     const renamePayload = {
@@ -2359,15 +2603,19 @@ export const renameAttachment = async (oldAttachment, newFileName) => {
       reference_type:     oldAttachment.reference_type,
       uuid_uuid:          await generateUuidGlobal(),
       attachment_id:      MathTruncStringHandler(attachmentId),
-      path_url:           oldAttachment.path_url || oldAttachment.file_path || oldAttachment.original_file_path || oldAttachment.original_path_url,
+      path_url:           currentPathUrl,
       device_local_db_id: '2',
       action:             APIMETHODS.POST,
     };
     const res = await postMediaAttachForBlob(renamePayload);
     if (!res?.success) throw new Error(res?.message || 'Failed to rename attachment');
-    await updateLocalFileName();
-  } else {
-    await updateLocalFileName();
+    serverAttachment = res?.data?.attachment ?? null;
+  }
+
+  const latestRow = isConnected ? ((await readAttachmentRowForRename(attachmentId)) ?? row) : row;
+  const local = await applyRenameLocally(attachmentId, latestRow, oldFileName, newFileName, serverAttachment);
+
+  if (!isConnected) {
     const uuid = await generateUuidGlobal();
     await insertTransactionFromObject({
       table_name:       tableName.attachment,
@@ -2378,10 +2626,13 @@ export const renameAttachment = async (oldAttachment, newFileName) => {
       transaction_data: JSON.stringify({
         is_rename:      true,
         attachment_id:  MathTruncStringHandler(attachmentId),
+        filename:       newFileName,
         file_name:      newFileName,
         file_type:      oldAttachment.file_type,
-        path_url:       oldAttachment.path_url || oldAttachment.file_path || oldAttachment.original_file_path || oldAttachment.original_path_url,
-        work_order_id:  MathTruncStringHandler(oldAttachment.work_order_id),
+        path_url:       currentPathUrl,
+        work_order_id:  MathTruncStringHandler(
+                          oldAttachment.work_order_id ?? oldAttachment.workorder_id ?? oldAttachment.reference_id
+                        ),
         reference_id:   MathTruncStringHandler(oldAttachment.reference_id),
         reference_type: oldAttachment.reference_type,
       }),
@@ -2389,30 +2640,80 @@ export const renameAttachment = async (oldAttachment, newFileName) => {
     }).catch(e => console.warn('[renameAttachment] queue transaction failed:', e));
   }
 
-  const updatedRecord = {
-    ...oldAttachment,
-    id:              attachmentId,
-    attachment_id:   attachmentId,
-    attachment_name: newFileName,
-    file_name:       newFileName,
-    filename:        newFileName,
-  };
+  const updatedRecord = buildRenamedRecord(oldAttachment, attachmentId, newFileName, local);
+  publishRenamedAttachment(updatedRecord, attachmentId);
+  return updatedRecord;
+};
 
-  EventRegister.emit('EventListener for Library add', updatedRecord);
+export const syncPendingRename = async transaction => {
+  const jsonData = transaction?.transaction_data ? JSON.parse(transaction.transaction_data) : {};
+  const inFlightKey = markRenameInFlight(jsonData.attachment_id);
+  try {
+    return await _syncPendingRename(transaction, jsonData);
+  } finally {
+    clearRenameInFlightSoon(inFlightKey);
+  }
+};
 
-  if (oldAttachment.reference_type === notesTagsTypes.work_order_step) {
-    const stepId = MathTruncStringHandler(oldAttachment.reference_id);
-    const { stepsById, updateStep } = useWorkflowDataStore.getState();
-    const curList = stepsById[stepId]?.attachment_list ?? [];
-    const newList = curList.map(att =>
-      String(att?.attachment_id ?? att?.id) === attachmentId
-        ? { ...att, ...updatedRecord }
-        : att
-    );
-    updateStep(stepId, { attachment_list: newList });
+const _syncPendingRename = async (transaction, jsonData) => {
+  const rawId = jsonData.attachment_id ?? '';
+  const newFileName = jsonData.filename || jsonData.file_name;
+  if (!rawId || !newFileName) throw new Error('syncPendingRename: missing attachment id or file name');
+
+  const target = await resolveAttachmentForSync(rawId);
+  if (target.pendingUpload) {
+    await setPendingUploadFileName(rawId, target.pendingUpload, newFileName);
+    await UpdateTransactionFun(transaction.transaction_id, JSON.stringify({ folded_into_upload: true }), 0, 0, null);
+    return;
   }
 
-  return updatedRecord;
+  const attachmentId = target.id;
+  const row = target.row;
+  const serverKey = markRenameInFlight(attachmentId);
+  try {
+    await _postPendingRename(transaction, jsonData, attachmentId, row, newFileName);
+  } finally {
+    clearRenameInFlightSoon(serverKey);
+  }
+};
+
+const _postPendingRename = async (transaction, jsonData, attachmentId, row, newFileName) => {
+  const res = await postMediaAttachForBlob({
+    file_type:          row?.file_type ?? jsonData.file_type,
+    filename:           newFileName,
+    file_name:          newFileName,
+    work_order_id:      String(MathTruncStringHandler(
+                          row?.work_order_id ?? jsonData.work_order_id ?? row?.reference_id ?? jsonData.reference_id
+                        )),
+    reference_id:       String(MathTruncStringHandler(row?.reference_id ?? jsonData.reference_id)),
+    reference_type:     row?.reference_type ?? jsonData.reference_type,
+    uuid_uuid:          await generateUuidGlobal(),
+    attachment_id:      MathTruncStringHandler(attachmentId),
+    path_url:           isRemoteAttachmentUrl(row?.path_url) ? row.path_url : jsonData.path_url,
+    device_local_db_id: '2',
+    action:             APIMETHODS.POST,
+  });
+  if (!res?.success) throw new Error(res?.message || 'Failed to sync attachment rename');
+
+  const latestRow = (await readAttachmentRowForRename(attachmentId)) ?? row;
+  const local = await applyRenameLocally(attachmentId, latestRow, row?.file_name || newFileName, newFileName, res?.data?.attachment ?? null);
+  const baseRecord = row
+    ? {
+        file_type:      row.file_type,
+        work_order_id:  row.work_order_id,
+        reference_id:   row.reference_id,
+        reference_type: row.reference_type,
+        created_date:   row.created_date,
+      }
+    : {
+        file_type:      jsonData.file_type,
+        work_order_id:  jsonData.work_order_id,
+        reference_id:   jsonData.reference_id,
+        reference_type: jsonData.reference_type,
+      };
+  publishRenamedAttachment(buildRenamedRecord(baseRecord, attachmentId, newFileName, local), attachmentId);
+
+  await UpdateTransactionFun(transaction.transaction_id, JSON.stringify(res), MathTruncStringHandler(attachmentId), 0, null);
 };
 
 /**
@@ -2433,8 +2734,9 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
   // DB WHERE id = ? matches and the server doesn't get a malformed id.
   const attachmentId = String(MathTruncStringHandler(oldAttachment?.id || oldAttachment?.attachment_id || ''));
   const fileName     = oldAttachment?.file_name || oldAttachment?.attachment_name || oldAttachment?.filename || '';
+  const pendingUpload = await findPendingUploadForAttachment(oldAttachment?.id ?? oldAttachment?.attachment_id);
 
-  if (isConnected) {
+  if (isConnected && !pendingUpload) {
     // ── Online path ─────────────────────────────────────────────────────────
     // Upload with same filename → server replaces existing blob + record.
     // skipDbInsert = true so we do NOT insert a new local row; we update the
@@ -2547,7 +2849,13 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
   // Persist the edited file locally using the SAME filename so it overwrites the
   // previous pending copy if the user edits again before going online.
   const cleanPath  = editedLocalPath.startsWith('file://') ? editedLocalPath.slice(7) : editedLocalPath;
-  const destPath   = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+  const pendingLocalPath = pendingUpload?.local_uri
+    ? (pendingUpload.local_uri.startsWith('file://') ? pendingUpload.local_uri.slice(7) : pendingUpload.local_uri)
+    : null;
+  const destPath   = pendingLocalPath || `${RNFS.DocumentDirectoryPath}/${fileName}`;
+  if (pendingLocalPath) {
+    await RNFS.unlink(destPath).catch(() => {});
+  }
   await RNFS.copyFile(cleanPath, destPath)
     .catch(e => console.warn('[updateAttachmentImage offline] copy failed:', e));
   const persistedUri = `file://${destPath}`;
@@ -2564,30 +2872,31 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
   await updateAttachmentUrlsById(attachmentId, persistedUri, persistedUri, persistedUri)
     .catch(e => console.warn('[updateAttachmentImage offline] DB update:', e));
 
-  // Queue for automatic sync when connectivity is restored
-  const uuid = await generateUuidGlobal();
-  await insertTransactionFromObject({
-    table_name:       tableName.attachment,
-    transaction_type: transactionType.TYPE_EDIT_ATTACHMENT,
-    server_sync:      false,
-    client_id:        uuid,
-    request_uri:      `${Environment.middleWareUrl}/Attachment/AddAttachmentMobile`,
-    transaction_data: JSON.stringify({
-      local_uri:              persistedUri,
-      is_edit:                true,
-      existing_attachment_id: attachmentId,
-      filename:               fileName,
-      file_type:              oldAttachment.file_type,
-      work_order_id:          MathTruncStringHandler(oldAttachment.work_order_id),
-      reference_id:           MathTruncStringHandler(oldAttachment.reference_id),
-      reference_type:         oldAttachment.reference_type,
-      uuid_uuid:              uuid,
-      is_video:               false,
-      device_local_db_id:     2,
-      action:                 APIMETHODS.POST,
-    }),
-    priority: priorityValc(transactionType.TYPE_EDIT_ATTACHMENT),
-  }).catch(e => console.warn('[updateAttachmentImage offline] queue transaction:', e));
+  if (!pendingUpload) {
+    const uuid = await generateUuidGlobal();
+    await insertTransactionFromObject({
+      table_name:       tableName.attachment,
+      transaction_type: transactionType.TYPE_EDIT_ATTACHMENT,
+      server_sync:      false,
+      client_id:        uuid,
+      request_uri:      `${Environment.middleWareUrl}/Attachment/AddAttachmentMobile`,
+      transaction_data: JSON.stringify({
+        local_uri:              persistedUri,
+        is_edit:                true,
+        existing_attachment_id: attachmentId,
+        filename:               fileName,
+        file_type:              oldAttachment.file_type,
+        work_order_id:          MathTruncStringHandler(oldAttachment.work_order_id),
+        reference_id:           MathTruncStringHandler(oldAttachment.reference_id),
+        reference_type:         oldAttachment.reference_type,
+        uuid_uuid:              uuid,
+        is_video:               false,
+        device_local_db_id:     2,
+        action:                 APIMETHODS.POST,
+      }),
+      priority: priorityValc(transactionType.TYPE_EDIT_ATTACHMENT),
+    }).catch(e => console.warn('[updateAttachmentImage offline] queue transaction:', e));
+  }
 
   const offlineRecord = {
     ...oldAttachment,
@@ -2643,7 +2952,19 @@ export const uploadPendingBlobAttachment = async (transaction) => {
     // and the existing server attachment_id. Upload with the same filename so
     // the server replaces the record, then update the local DB row in-place.
     if (jsonData.is_edit === true) {
-      const existingId = String(jsonData.existing_attachment_id);
+      const editTarget = await resolveAttachmentForSync(jsonData.existing_attachment_id);
+      if (editTarget.pendingUpload) {
+        const stripScheme = p => (p && p.startsWith('file://') ? p.slice(7) : p);
+        const pendingPath = stripScheme(editTarget.pendingUpload.local_uri);
+        const editedPath = stripScheme(localUri);
+        if (pendingPath && editedPath && pendingPath !== editedPath) {
+          await RNFS.unlink(pendingPath).catch(() => {});
+          await RNFS.copyFile(editedPath, pendingPath);
+        }
+        await UpdateTransactionFun(transaction.transaction_id, JSON.stringify({ folded_into_upload: true }), 0, 0, null);
+        return;
+      }
+      const existingId = editTarget.id;
       const editMeta = {
         uuid_uuid:      await generateUuidGlobal(),
         is_video:       false,
@@ -2737,6 +3058,7 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       id:                 result.attachmentRecord?.attachment_id,
       local_id:           uuid,
     });
+    useWorkOrderListStore.getState().removeAttachmentById(uuid);
 
     // Clean up the file we copied to DocumentDirectoryPath in _buildPendingRecord.
     try {

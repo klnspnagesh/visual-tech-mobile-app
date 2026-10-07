@@ -90,6 +90,7 @@ export const priorityValc = typeData => {
       case transactionType?.TYPE_ADD:
         return transactionTypePriority.Add;
       case transactionType?.TYPE_EDIT:
+      case transactionType?.TYPE_EDIT_ATTACHMENT:
         return transactionTypePriority.Edit;
       case transactionType?.TYPE_DELETE:
         return transactionTypePriority.Delete;

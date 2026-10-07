@@ -10,7 +10,7 @@ import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponen
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
-import { queueAttachmentsForDownload, isUploadInFlight } from '../services/AttachmentServices';
+import { queueAttachmentsForDownload, isUploadInFlight, isRenameInFlight, markRenameHandled, moveRenamedCacheFiles, readAttachmentRowForRename } from '../services/AttachmentServices';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
@@ -201,6 +201,20 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           continue;
         }
 
+        if (isRenameInFlight(attachment?.id)) {
+          continue;
+        }
+
+        let renamedFromFileName = null;
+        if (data[0]?.operation === 'UPDATE' && attachment?.file_name) {
+          const existingRow = await readAttachmentRowForRename(attachment.id);
+          if (existingRow?.file_name && existingRow.file_name !== attachment.file_name) {
+            renamedFromFileName = existingRow.file_name;
+            markRenameHandled(attachment.id);
+            await moveRenamedCacheFiles(normalizeId(attachment.id), existingRow.file_name, attachment.file_name);
+          }
+        }
+
         // Show instantly with the signed remote URLs, then cache locally in the
         // background through queueAttachmentsForDownload (below) — the same ninepack
         // entry point the login sync and the upload path use. It caches the original
@@ -247,7 +261,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         // exists-check doesn't mistake that stale pre-edit copy for "already have it."
         queueAttachmentsForDownload(
           [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
-          { forceRefresh: data[0]?.operation === 'UPDATE' },
+          { forceRefresh: data[0]?.operation === 'UPDATE' && !renamedFromFileName },
         ).catch(err =>
           console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
         );
@@ -309,6 +323,9 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
                   if (attIdKey !== incomingIdKey) return att;
                   return {
                     ...att,
+                    file_name: attachment.file_name ?? att.file_name,
+                    filename: attachment.file_name ?? att.filename,
+                    attachment_name: attachment.file_name ?? att.attachment_name,
                     path_url: attachment.path_url,
                     thumbnail_url: attachment.thumbnail_url,
                     original_path_url: originalUrl,

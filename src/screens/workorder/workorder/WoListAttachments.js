@@ -40,7 +40,6 @@ import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContai
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
-import AttachmentDownloadBadge from '../../../components/molecules/AttachmentDownloadBadge';
 import { scale } from '../../../utils/Responsive';
 
 const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
@@ -714,9 +713,6 @@ const numRows = Math.ceil(
             <ActivityIndicator size="small" color="#ffffff" />
           </View>
         )}
-        {/* Shows the background download that makes this attachment available
-            offline. Renders nothing unless a download for it is in flight. */}
-        <AttachmentDownloadBadge attachmentId={it?.id ?? it?.attachment_id} />
       </Pressable>
     );
   };
