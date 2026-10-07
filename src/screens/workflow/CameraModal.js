@@ -138,43 +138,44 @@ const CameraModal = ({
   const zoomEnabled = showZoomPresets && !cameraFlip;
   const neutralZoom = device?.neutralZoom ?? 1;
   const [zoom, setZoom] = useState(neutralZoom);
+  const [selectedFactor, setSelectedFactor] = useState(1);
   const pinchStartZoom = useRef(neutralZoom);
 
   useEffect(() => {
     setZoom(device?.neutralZoom ?? 1);
+    setSelectedFactor(1);
   }, [device?.id, device?.neutralZoom]);
 
   const clampZoom = value =>
     Math.min(
       Math.max(value, device?.minZoom ?? 1),
-      Math.min(device?.maxZoom ?? 1, neutralZoom * 8),
+      Math.min(device?.maxZoom ?? 1, neutralZoom * 4),
     );
 
+  // Same chips on every phone. .5x is left out because Android (CameraX) only
+  // exposes the ultra-wide lens on some phones, and 8x because budget phones
+  // (e.g. Galaxy A15) top out at 4x.
   const zoomPresets = device
-    ? [0.5, 1, 2, 4, 8]
-        .map(factor => ({
-          factor,
-          value: factor < 1 ? device.minZoom : neutralZoom * factor,
-        }))
-        .filter(preset =>
-          preset.factor < 1
-            ? device.minZoom < neutralZoom * 0.95
-            : preset.value <= device.maxZoom + 0.01,
-        )
+    ? [1, 2, 4].map(factor => ({factor, value: clampZoom(neutralZoom * factor)}))
     : [];
 
-  const activePreset = zoomPresets.reduce(
-    (closest, preset) =>
-      !closest || Math.abs(preset.value - zoom) < Math.abs(closest.value - zoom)
-        ? preset
-        : closest,
-    null,
-  );
+  // Tapped chip wins, so chips clamped to the same zoom don't swap
+  // highlights; after a pinch the nearest chip is highlighted.
+  const activePreset =
+    zoomPresets.find(preset => preset.factor === selectedFactor) ||
+    zoomPresets.reduce(
+      (closest, preset) =>
+        !closest || Math.abs(preset.value - zoom) < Math.abs(closest.value - zoom)
+          ? preset
+          : closest,
+      null,
+    );
 
   const pinchGesture = Gesture.Pinch()
     .runOnJS(true)
     .onBegin(() => {
       pinchStartZoom.current = zoom;
+      setSelectedFactor(null);
     })
     .onUpdate(event => {
       setZoom(clampZoom(pinchStartZoom.current * event.scale));
@@ -435,7 +436,9 @@ const CameraModal = ({
                   photo={true}
                   video={enableVideoForSnapshot}
                   enableZoomGesture={false}
-                  enableDepthData={true}
+                  // Depth delivery on iOS multi-lens cameras locks videoZoomFactor,
+                  // so the zoom presets and pinch would do nothing.
+                  enableDepthData={false}
                   enableHighQualityPhotos={true}
                   photoQualityBalance="quality"
                   outputOrientation="preview"
@@ -532,7 +535,7 @@ const CameraModal = ({
               </ScrollView>
             )}
 
-            {zoomEnabled && zoomPresets.length > 1 && (
+            {zoomEnabled && zoomPresets.length > 0 && (
               <View style={styles.zoomRow}>
                 {zoomPresets.map(preset => {
                   const selected = activePreset?.factor === preset.factor;
@@ -540,9 +543,12 @@ const CameraModal = ({
                     <Pressable
                       key={preset.factor}
                       style={[styles.zoomChip, selected && styles.zoomChipSelected]}
-                      onPress={() => setZoom(clampZoom(preset.value))}>
+                      onPress={() => {
+                        setSelectedFactor(preset.factor);
+                        setZoom(preset.value);
+                      }}>
                       <Text style={[styles.zoomChipText, selected && styles.zoomChipTextSelected]}>
-                        {preset.factor < 1 ? '.5' : preset.factor}
+                        {preset.factor}
                         {selected ? '×' : ''}
                       </Text>
                     </Pressable>
