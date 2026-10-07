@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
-import { getRegistryDataAync } from '../../services/PartsService';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
-import PartsCatalogCard from '../Parts/PartsCatalogCard';
-import PartsOutlineIcon from '../../assets/Images/parts_Outline.svg';
-import TechnicianIcon from '../../assets/Images/Technician.svg';
-import MiscOutlineIcon from '../../assets/Images/miscoutline.svg';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
+import { getRegistryDataAync } from '../../../../services/PartsService';
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { getTimeSheetServiceBySponser } from '../../../../services/StatusChangeService';
+import PartsCatalogCard from '../../../Parts/PartsCatalogCard';
+import PartsOutlineIcon from '../../../../assets/Images/parts_Outline.svg';
+import TechnicianIcon from '../../../../assets/Images/Technician.svg';
+import MiscOutlineIcon from '../../../../assets/Images/miscoutline.svg';
 
 export const INVOICE_LINE_KEYS = ['parts', 'labor', 'misc'];
 
@@ -26,7 +26,7 @@ const InvoiceCardData = ({
   const setExpandedLines = onExpandedLinesChange ?? setInternalExpandedLines;
   const [parts, setParts] = useState([]);
   const [timesheets, setTimesheets] = useState([]);
-  const [partslogo, setPartslogo] = useState(require('../../assets/Images/nlogo.png'));
+  const [partslogo, setPartslogo] = useState(require('../../../../assets/Images/nlogo.png'));
 
   useEffect(() => {
     if (!interfacenumber) return;

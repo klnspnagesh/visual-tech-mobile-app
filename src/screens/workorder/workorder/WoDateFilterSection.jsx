@@ -1,5 +1,6 @@
 import React, {useCallback, useImperativeHandle, useMemo, useRef, useState} from 'react';
 import {Alert, FlatList, StyleSheet, View} from 'react-native';
+import moment from 'moment';
 import Strings from '../../../utils/Strings';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import WoCalendarModal from '../modals/calendarmodal/WoCalendarModal';
@@ -18,6 +19,8 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const getDownloadKey = (item) => `${item?.interface_number}-${item?.assignment_id ?? 'na'}`;
 
+const getTodayDateString = () => moment().format('YYYY-MM-DD');
+
 
 const WoDateFilterSection = ({
   navigation,
@@ -29,12 +32,17 @@ const WoDateFilterSection = ({
   getAssaignmentViaOpen
 }) => {
   const {workOrdersById} = useWorkOrderListStore.getState();
+  // Subscribed (not getState) so today's rows track downloads/status changes.
+  const allWoAssignAndWoIdsMaster = useWorkOrderListStore(state => state.allWoAssignAndWoIdsMaster);
   const network = useIsConnected();
 
   const [search, setSearch] = useState('');
   const [datePickerStatus, setDatePickerStatus] = useState(false);
   const [selectedDates, setSelectedDates] = useState([]);
   const [dateFilteredResults, setDateFilteredResults] = useState(null);
+  // Today is never fetched from the API - when it is part of the applied date
+  // filter, its rows come from the assignments already in zustand.
+  const [dateFilterIncludesToday, setDateFilterIncludesToday] = useState(false);
   const [downloadingKeys, setDownloadingKeys] = useState(new Set());
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const latestSearchRef = useRef('');
@@ -44,6 +52,7 @@ const WoDateFilterSection = ({
   useImperativeHandle(listRef, () => ({
     resetDateFilter: () => {
       setDateFilteredResults(null);
+      setDateFilterIncludesToday(false);
       setSelectedDates([]);
     },
   }), []);
@@ -60,14 +69,26 @@ const WoDateFilterSection = ({
     setSelectedDates(dates);
     if (!dates?.length) {
       setDateFilteredResults(null);
+      setDateFilterIncludesToday(false);
       setDatePickerStatus(false);
       const assignmentFilterMode = useWorkOrderListStore.getState().assignmentFilterMode;
       await getAssaignmentViaOpen(assignmentFilterMode == 'open' ? true: false);
       return;
     }
 
+    const today = getTodayDateString();
+    const otherDates = dates.filter(date => date !== today);
+    setDateFilterIncludesToday(dates.includes(today));
+
+    // Only today selected - everything needed is already in zustand.
+    if (!otherDates.length) {
+      setDateFilteredResults([]);
+      setDatePickerStatus(false);
+      return;
+    }
+
     try {
-      const res = await getFilteredWoByDatesAsync(dates);
+      const res = await getFilteredWoByDatesAsync(otherDates);
 
       // console.log('getFilteredWoByDatesAsync - response:', res);
       // const assignments = useWorkOrderListStore.getState().assignments;
@@ -111,9 +132,13 @@ const WoDateFilterSection = ({
       transformWorkOrders({network, filterFn: () => true});
       setSearch(text);
       setDateFilteredResults(null);
+      setDateFilterIncludesToday(false);
       return;
     }
     setSearch(text);
+    // Search reuses dateFilteredResults for its API hits; today's zustand rows
+    // belong to the date filter only.
+    setDateFilterIncludesToday(false);
 
     const searchResults = Object.values(currentWorkOrdersById)?.filter(item => {
       if (!item) return false;
@@ -266,6 +291,24 @@ const WoDateFilterSection = ({
   const flattenedDateFilteredResults = useMemo(() => {
     if (!isDateFiltered) return null;
     const flattened = [];
+
+    // Today's assignments from zustand first, already sorted by schedule.
+    if (dateFilterIncludesToday) {
+      const today = getTodayDateString();
+      (allWoAssignAndWoIdsMaster || [])
+        .filter(item => String(item?.scheduled ?? '').slice(0, 10) === today)
+        .sort((a, b) =>
+          `${a.scheduled}T${a.scheduled_time}`.localeCompare(`${b.scheduled}T${b.scheduled_time}`),
+        )
+        .forEach(item => {
+          flattened.push({
+            matched: true,
+            assignmentId: item.assignmentId,
+            key: `today-${item.assignmentId}`,
+          });
+        });
+    }
+
     for (const wo of Array.isArray(dateFilteredResults) ? dateFilteredResults : []) {
       const assignments = wo?.assignments?.length ? wo.assignments : [null];
       assignments.forEach((assignment, idx) => {
@@ -284,7 +327,7 @@ const WoDateFilterSection = ({
     }
     return flattened;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDateFiltered, dateFilteredResults, workOrdersById]);
+  }, [isDateFiltered, dateFilteredResults, workOrdersById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster]);
 
   return (
     <View style={styles.container}>

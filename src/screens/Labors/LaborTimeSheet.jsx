@@ -41,6 +41,7 @@ import LaborTypeTime from "./LaborTypeTime";
 import LaborTypeWO from "./LaborTypeWO";
 import LaborTypeActivity from "./LaborTypeActivity";
 import { useFontSize } from "../../components/FontSizeContext";
+import { calculateTotalSeconds, diffSecondsExact } from "./laborTotals";
 
 /* =======================================================
     MAIN COMPONENT
@@ -112,28 +113,12 @@ export default function LaborTimeSheet({ route, navigation }) {
     fetchData({ silent: true });
   }, [hasChanges]);
 
-  /* exact elapsed seconds between start and end, no minute rounding */
-  const diffSecondsExact = (startTime, endTime) => {
-    const s = moment(startTime);
-    const e = moment(endTime);
-    if (!s.isValid() || !e.isValid()) return 0;
-    let diff = e.diff(s, "seconds");
-    if (diff < 0) diff += 24 * 60 * 60;
-    if (diff < 0) return 0;
-    return diff;
-  };
-
   const formatHMS = (totalSeconds) => {
     const h = Math.floor(totalSeconds / 3600);
     const m = Math.floor((totalSeconds % 3600) / 60);
     const s = totalSeconds % 60;
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   };
-
-  const isClockOutStatus = (status) => (status || "").trim().toLowerCase() === "clock out";
-
-  const nowInStoredTimeConvention = () =>
-    moment.utc(moment().format("YYYY-MM-DDTHH:mm:ss.SSS"));
 
   const handleClockIn = async () => {
     if (clockInLockRef.current) return;
@@ -250,32 +235,11 @@ export default function LaborTimeSheet({ route, navigation }) {
     });
   }, [filteredData, woSort]);
 
-  /* ── total hours (flat) ──
-     Display-only: only the latest record (by start_time), if still open (no
-     end_time yet), has its end assumed to be "now" so the bottom total reflects
-     elapsed time so far. Intermediate records without an end_time are skipped.
-     Clock-out records are excluded since their missing end_time isn't an open
-     session — it's just how a clock-out event is recorded. */
-  const calculateTotalHours = useCallback(() => {
-    if (!dataForTotals.length) return "00:00:00";
-    let totalSeconds = 0;
-    const lastItem = dataForTotals.reduce((latest, item) => {
-      if (!item.start_time) return latest;
-      if (!latest || moment(item.start_time).isAfter(moment(latest.start_time))) return item;
-      return latest;
-    }, null);
-    dataForTotals.forEach((item) => {
-      if (!item.start_time) return;
-      if (item.end_time) {
-        const diff = diffSecondsExact(item.start_time, item.end_time);
-        if (diff > 0) totalSeconds += diff;
-      } else if (item === lastItem && !isClockOutStatus(item.status)) {
-        const diff = diffSecondsExact(item.start_time, nowInStoredTimeConvention());
-        if (diff > 0) totalSeconds += diff;
-      }
-    });
-    return formatHMS(totalSeconds);
-  }, [dataForTotals]);
+  /* ── total hours (flat) ── display-only, see calculateTotalSeconds */
+  const calculateTotalHours = useCallback(
+    () => formatHMS(calculateTotalSeconds(dataForTotals)),
+    [dataForTotals],
+  );
 
 
   const getDisplayedTotalHours = useCallback(() => {

@@ -1023,10 +1023,15 @@ const navigateToCommuncation = useCallback(() => {
               style={styles.touchWrapper}>
                 <View style={styles.headerRow}>
 
-                  <View style={styles.leftHeader}>
+                  <Pressable
+                    onPress={navigateToCustomerContacts}
+                    testID={customer_test_ids.customer_contact_header_navigate}
+                    accessible={true}
+                    accessibilityLabel={customer_test_ids.customer_contact_header_navigate}
+                    style={styles.leftHeader}>
                     <PersonsIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Contacts</Text>
-                  </View>
+                  </Pressable>
 
                       {createCnctenable && canCreateContact && (
                         <Pressable onPress={navigateToCustomerContacts}

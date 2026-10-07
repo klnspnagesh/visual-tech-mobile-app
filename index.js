@@ -14,6 +14,7 @@ import 'react-native-reanimated';
 import {enableScreens} from 'react-native-screens';
 import { NetworkProvider } from './src/components/atoms/useIsConnected';
 import { OrientationProvider } from './src/utils/OrientationChange';
+import { startNetworkLogging } from 'react-native-network-logger';
 // Adopts attachment files already on disk whose DB row still points at Azure —
 // a background download can finish without its JS completion callback surviving.
 import { startAttachmentCacheReconciler } from './src/services/AttachmentServices';
@@ -37,5 +38,8 @@ const AppWithProvider = () => (
     </NetworkProvider>
   </AppProvider>
 );
-
+ startNetworkLogging({
+   ignoredUrls: ['http://localhost:8081/symbolicate'],
+   ignoredPatterns: [/\/socket\.io\//],
+ });
 AppRegistry.registerComponent(appName, () => AppWithProvider);

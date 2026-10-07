@@ -40,7 +40,7 @@ import ShareIcon from '../../assets/Images/share.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import AddIcon from '../../assets/Images/plus.svg';
-import {MathTruncHandler} from '../MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../MathTruncHandler';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import Strings from '../../utils/Strings';
@@ -61,7 +61,7 @@ const EquipDynamicHeader = ({
   const statusData = useLabourStore(state => state.statusData);
 
   const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = 22;
+  const iconSizeValue = theme.iconSize.px26;
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
@@ -461,8 +461,9 @@ const handleimgChange = async (
               testID={equipment_test_ids.equipment_icon}
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_icon}
+              style={styles.iconBg}
               onPress={handleBackButton}>
-              <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
+              <ArrowIcon width={iconSizeValue} height={iconSizeValue} />
             </Pressable>
           </View>
           <Pressable
@@ -474,28 +475,29 @@ const handleimgChange = async (
             <View
               style={{
                 flexDirection: 'row',
-                width: hasRightIcons ? '60%' : '75%',
+                width: '100%',
+                paddingHorizontal: 8,
                 justifyContent: 'center',
                 alignItems: 'center',
                 flexShrink:1
               }}>
-              <View>
+              <View style={{flexShrink: isValidReference(equipmentReference) ? 2 : 1}}>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
                    {route?.params?.equipObj?.note || Strings.EQUIPMENTINFO}
                 </Text>
               </View>
-              <View style={{marginTop: 1}}>
+              <View style={{marginTop: 1, flexShrink: 1}}>
                 {isValidReference(equipmentReference) && (
                   <Text
                     numberOfLines={1}
                     style={styles.unitReferenceText(fontSize)}>
-                    {' '} #{String(equipmentReference)}
+                    {' '} #{String(MathTruncStringHandler(equipmentReference))}
                   </Text>
                 )}
               </View>
             </View>
           </Pressable>
-          <View style={hasRightIcons ? styles.cameraIcon(iconSize) : styles.cameraIconHidden}>
+          <View style={hasRightIcons ? styles.cameraIcon(iconSize, orientation) : styles.cameraIconHidden}>
             <View>
               {route?.pageName === 'equipmentList' ||
               route?.pageName === 'equipment' ? (
@@ -504,6 +506,7 @@ const handleimgChange = async (
                     testID={equipment_test_ids.equipment_header_add_icon}
                     accessible={true}
                     accessibilityLabel={equipment_test_ids.equipment_header_add_icon}
+                    style={styles.iconBg}
                     onPress={() => {
                       if (navigateToDuplicateScreen === true) {
                         SubNavigation({
@@ -559,14 +562,14 @@ const handleimgChange = async (
               ) : (
                 statusData?.complete_status != 1 &&
                 scrName && (
-                  <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  <View style={{flexDirection: 'row', alignItems: 'center', gap: 0}}>
                     {canEditEquipment && (
                       <Pressable
                         testID={equipment_test_ids.equipment_edit}
                         accessible={true}
                         accessibilityLabel={equipment_test_ids.equipment_edit}
                         onPress={handleCreateButton}
-                        style={styles.rightIcon}>
+                        style={[styles.iconBg, styles.rightIcon]}>
                         <BlackIcon width={iconSizeValue} height={iconSizeValue} />
                       </Pressable>
                     )}
@@ -575,8 +578,9 @@ const handleimgChange = async (
                       accessible={true}
                       accessibilityLabel={equipment_test_ids.equipment_header_share}
                       onPress={isConnected && handleShare}
-                      disabled={!isConnected}>
-                      <ShareIcon width={iconSizeValue} height={iconSizeValue} style={{opacity: isConnected ? 1 : 0.4}} />
+                      disabled={!isConnected}
+                      style={[styles.iconBg, {opacity: isConnected ? 1 : 0.4}]}>
+                      <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>
                   </View>
                 )
@@ -588,6 +592,7 @@ const handleimgChange = async (
                   testID={equipment_test_ids.equipment_header_attachment_add_icon}
                   accessible={true}
                   accessibilityLabel={equipment_test_ids.equipment_header_attachment_add_icon}
+                  style={styles.iconBg}
                   onPress={handleAttachModal}>
                   <GalleryAddIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
@@ -733,13 +738,13 @@ const styles = StyleSheet.create({
   cameraIconHidden: {
     width: 0,
   },
-  cameraIcon: iconSize => ({
+  cameraIcon: (iconSize, orientation) => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'flex-end',
     alignItems: 'center',
-    // fixed width so the title doesn't shift when tabs show a different number of icons
-    width: scaleIconBox(22) * 2 + 16,
-    paddingRight: 10,
+    // fixed width (icon + background padding) so the title doesn't shift when tabs show a different number of icons
+    width: scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10,
+    paddingRight: orientation?.includes?.('LANDSCAPE') ? 0 : 24,
   }),
   eqinfoDetailsText: fontSize => ({
     fontFamily: theme.fontFamily.regular,
@@ -767,14 +772,15 @@ const styles = StyleSheet.create({
   headerDetails: {
     marginTop: 40,
   },
-  threeViews: _orientation => ({
+  threeViews: orientation => ({
     width: '100%',
     // backgroundColor: 'red',
     alignSelf:'center',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: 'center',
      paddingLeft: scale(4),
-     paddingRight: moderateScale(12),
+     paddingRight: orientation?.includes?.('LANDSCAPE') ? scale(4) : moderateScale(12),
     //  backgroundColor:'red',
     marginTop: 1,
   }),
@@ -795,11 +801,13 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   }),
   backButtonView: {
-    width: 30,
-     justifyContent: 'center',
+    justifyContent: 'center',
   },
-  rightIcon: {
-    marginBottom: 5,
+  rightIcon: {},
+  iconBg: {
+    padding: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   unitReferenceText: (fontSize) => ({
     fontFamily: theme.fontFamily.bold,

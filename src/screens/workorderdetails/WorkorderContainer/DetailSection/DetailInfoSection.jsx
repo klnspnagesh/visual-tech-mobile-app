@@ -728,6 +728,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                           <ChatIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
+                            style={{ color: Colors.black }}
                           />
                         </Pressable>
                       </View>

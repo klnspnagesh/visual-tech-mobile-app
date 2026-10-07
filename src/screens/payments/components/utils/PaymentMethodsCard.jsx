@@ -9,15 +9,15 @@ import {
   Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
-import DynamicButton from '../../components/DynamicButton';
-import SaveIcon from '../../assets/Images/save.svg';
-import CloseIcon from '../../assets/Images/CloseMain.svg';
-import { payments_test_ids } from '../../utils/AutomationTestId';
-import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import Strings from '../../utils/Strings';
-import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
+import DynamicButton from '../../../../components/DynamicButton';
+import SaveIcon from '../../../../assets/Images/save.svg';
+import CloseIcon from '../../../../assets/Images/CloseMain.svg';
+import { payments_test_ids } from '../../../../utils/AutomationTestId';
+import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
+import Strings from '../../../../utils/Strings';
+import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 
 const PAYMENT_OPTIONS = ['Credit Card', 'Cash', 'Check', 'On Account'];
 const DEFAULT_CARD = 'Card ****2345';

@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
-import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
-import useInputFocusScroll from '../../Hooks/useInputFocusScroll';
-import { payments_test_ids } from '../../utils/AutomationTestId';
-import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
+import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
+import { payments_test_ids } from '../../../../utils/AutomationTestId';
+import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 
 const BalanceChargeTable = ({
   previousAmount = '0.00',

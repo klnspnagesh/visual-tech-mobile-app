@@ -3,6 +3,7 @@ import {Dimensions} from 'react-native';
 import config from '../config/config';
 export const ninePackUrl = config.ninePackUrl;
 export const GEMINI_VERSION = 'gemini-3-flash-preview';
+export const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';//paymentInvoicePdf
 export const middleWareUrl = config.middleWareUrl;
 export const shareUrl = config.shareUrl;
 export const FIREBASE_PUSH_NOTIFICATION =
@@ -409,6 +410,7 @@ export const REGISTRY = 'Registry';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
+export const NETWORKLOGS = 'NetworkLogs';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
@@ -416,7 +418,6 @@ export const PARTSSCREEN = 'Parts Screen';
 export const LABORSCREEN = 'Labor Screen';
 export const APPLY_COLLECT_PAYMENTS = 'Apply & Collect Payments';
 export const PAYMENT_PROCESS_SCREEN = 'Collect Payment';
-export const EDIT_PAYMENT = 'Edit Payment';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
@@ -843,6 +844,7 @@ export const dropdownOptions = [
   {key: 'all_tables', value: 'All Tables'},
   {key: 'transactions_only', value: 'Transactions Only'},
   {key: 'recent_logs', value: 'Recent Logs'},
+  {key: 'network_logs', value: 'Network Logs'},
 ];
 
 export const fontContext_values = {
