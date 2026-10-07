@@ -130,14 +130,18 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const openManuals = async (manual) => {
     try {
       let manualBase64;
-      const safeFileName = manual?.manual_name
-        ?.replace(/[\/\\?%*:|"<>]/g, '-')
-        ?.replace(/\s+/g, '_');
+      // Android caps file names at 255 bytes, so truncate long manual names
+      // and append the manual_id to keep truncated names unique.
+      const safeBaseName = (manual?.manual_name || 'manual')
+        .replace(/\.pdf$/i, '')
+        .replace(/[\/\\?%*:|"<>]/g, '-')
+        .replace(/\s+/g, '_')
+        .slice(0, 100);
+      const finalFileName = `${safeBaseName}${
+        manual?.manual_id != null ? `_${manual.manual_id}` : ''
+      }.pdf`;
       if (manual?.manual_link) {
         setManualPressed(true);
-        const finalFileName = safeFileName?.endsWith('.pdf')
-          ? safeFileName
-          : `${safeFileName}.pdf`;
         manualBase64 = await getEqptManualsBase64(
           manual?.manufacturer_code,
           manual?.model_code,
@@ -166,9 +170,6 @@ const EquipmentLibrary = ({ route, navigation }) => {
         const isDirectFileLink = /\.(pdf|docx?|xlsx?|pptx?)(\?.*)?$/i.test(url);
         if (isDirectFileLink) {
           setManualPressed(true);
-          const finalFileName = safeFileName?.endsWith('.pdf')
-            ? safeFileName
-            : `${safeFileName}.pdf`;
           const localFilePath = await downloadAttachmentToCache(url, finalFileName);
           SubNavigation({
             to: PDFCOMVIEW,
@@ -190,6 +191,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
         }
       }
     } catch (error) {
+      setManualPressed(false);
       Alert.alert('Error', 'Failed to fetch manual.');
     }
   };
@@ -595,7 +597,13 @@ const EquipmentLibrary = ({ route, navigation }) => {
                         style={{ height: 60, width: 60 }}
                       />
                     </View>
-                    <Text style={styles.manualName}>{item?.manual_name}</Text>
+                    <Text
+                      style={styles.manualName}
+                      numberOfLines={3}
+                      ellipsizeMode="tail"
+                    >
+                      {item?.manual_name}
+                    </Text>
                   </Pressable>
                 ))}
               </View>
