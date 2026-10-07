@@ -581,9 +581,9 @@ const EquipmentLibrary = ({ route, navigation }) => {
                 {equipmentManuals?.manuals?.map((item, index) => (
                   <Pressable
                     key={index}
-                    testID={equipment_test_ids.equipment_library_manual_item(item?.manual_id ?? index)}
+                    testID={equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index)}
                     accessible={true}
-                    accessibilityLabel={equipment_test_ids.equipment_library_manual_item(item?.manual_id ?? index)}
+                    accessibilityLabel={equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index)}
                     onPress={() => openManuals(item)}
                     style={({ pressed }) => ({
                       alignItems: 'center',
