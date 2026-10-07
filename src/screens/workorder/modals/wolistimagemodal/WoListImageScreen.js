@@ -507,7 +507,7 @@ export const WoListImageScreen = memo((props) => {
      photo 2 within the same instance), an effect keyed only on Index never
      re-fires and currentIndex is left pointing at whatever was last swiped to. */
   useEffect(() => {
-    if (isUnmountingRef.current || isRotating || typeof Index !== "number")
+    if (isUnmountingRef.current || typeof Index !== "number")
       return;
 
     setCurrentIndex(Index);
@@ -517,7 +517,23 @@ export const WoListImageScreen = memo((props) => {
     });
 
     return () => cancelAnimationFrame(id);
-  }, [props.route.params, isRotating]);
+  }, [props.route.params]);
+
+  const wasRotatingRef = useRef(false);
+  useEffect(() => {
+    if (isRotating) {
+      wasRotatingRef.current = true;
+      return;
+    }
+    if (!wasRotatingRef.current || isUnmountingRef.current || !pagerRef.current) return;
+
+    const id = requestAnimationFrame(() => {
+      wasRotatingRef.current = false;
+      pagerRef.current?.setPageWithoutAnimation?.(currentIndexRef.current);
+    });
+
+    return () => cancelAnimationFrame(id);
+  }, [isRotating]);
 
   const referenceQueries = useMemo(() => ({
     "Work Order": {

@@ -7,6 +7,8 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
 } from 'react-native';
+import {useNavigation} from '@react-navigation/native';
+import DynamicButton from '../DynamicButton';
 import {Varaitions} from '../../utils/constants';
 import {theme} from '../../theme';
 import {
@@ -28,6 +30,13 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 const DataSyncModal = ({ModalVisible, handleModal}) => {
   const {fontSize, iconSize} = useFontSize();
   let orientation = HandleModeChange();
+  const navigation = useNavigation();
+
+  const handleViewTransactionLogs = () => {
+    ModalVisible();
+    navigation.navigate(Strings.DBTRANSACTION);
+  };
+
   return (
     <View>
       <Modal
@@ -49,7 +58,7 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
-                    text={`Data Sync Error`}
+                    text={`Data Sync`}
                   />
                   <Pressable
                     testID={settings_modal_test_ids.data_sync_modal_close}
@@ -67,6 +76,13 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
                     {Strings.DATASYNCERROR}
                   </Text>
                 </View>
+                <DynamicButton
+                  testID={settings_modal_test_ids.data_sync_modal_view_transaction_logs}
+                  title={'View Transaction Logs'}
+                  onPress={handleViewTransactionLogs}
+                  style={styles.viewLogsBtn}
+                  titleStyle={styles.viewLogsBtnText(fontSize)}
+                />
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -123,5 +139,14 @@ const styles = StyleSheet.create({
     height: scaleIconBox(theme.iconSize.sm),
     width: scaleIconBox(theme.iconSize.sm),
     marginLeft: 5,
+  }),
+  viewLogsBtn: {
+    marginTop: 15,
+    alignSelf: alignProps.ITEMSCENTER,
+    width: 'auto',
+    paddingHorizontal: 20,
+  },
+  viewLogsBtnText: fontSize => ({
+    fontSize: theme.fontSize.sm,
   }),
 });
