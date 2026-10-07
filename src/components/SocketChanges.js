@@ -15,6 +15,26 @@ import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUt
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 
+const isWorkOrderOnDevice = workOrderId =>
+  new Promise(resolve =>
+    db.transaction(tx =>
+      tx.executeSql(
+        'SELECT 1 FROM work_order WHERE work_order_id IN (?, ?) LIMIT 1',
+        [Number(normalizeId(workOrderId)), String(normalizeId(workOrderId))],
+        (_, rs) => resolve(rs.rows.length > 0),
+        () => { resolve(true); return true; },
+      )
+    )
+  );
+
+const shouldCacheSocketAttachment = async attachment => {
+  const referenceType = Number(attachment?.reference_type);
+  if (referenceType !== notesTagsTypes.work_order && referenceType !== notesTagsTypes.work_order_step) return true;
+  const workOrderKey = normalizeId(attachment?.work_order_id);
+  if (workOrderKey == null || workOrderKey === '' || workOrderKey === '0') return true;
+  return isWorkOrderOnDevice(workOrderKey);
+};
+
 // Session-scoped tombstone of attachment ids this device has seen deleted via
 // socket. A delayed/backlogged UPDATE event for an attachment can arrive AFTER
 // its DELETE event (socket events are fire-and-forget, unordered — see
@@ -259,12 +279,14 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         // file (if this device already had one from before) sits at the exact same
         // path, since the id/filename don't change on edit. forceRefresh:true so the
         // exists-check doesn't mistake that stale pre-edit copy for "already have it."
-        queueAttachmentsForDownload(
-          [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
-          { forceRefresh: data[0]?.operation === 'UPDATE' && !renamedFromFileName },
-        ).catch(err =>
-          console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
-        );
+        if (await shouldCacheSocketAttachment(attachment)) {
+          queueAttachmentsForDownload(
+            [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
+            { forceRefresh: data[0]?.operation === 'UPDATE' && !renamedFromFileName },
+          ).catch(err =>
+            console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
+          );
+        }
 
         if (attachment?.reference_type === notesTagsTypes.work_order_step || attachment?.reference_type === notesTagsTypes.work_order) {
           const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;

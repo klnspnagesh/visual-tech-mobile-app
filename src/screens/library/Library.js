@@ -1,6 +1,6 @@
  
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   RefreshControl,
@@ -36,7 +36,7 @@ import {
 import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { filterAttachmentsByType, getFilePreviewErrorMessage, mergeAttachmentsById, openFilePreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, mergeAttachmentsById, normalizeId, openFilePreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,9 +45,23 @@ import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../
 import { insertAttachmentLinks } from '../../services/AttachmentServices';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
- 
+
+
+const belongsToOtherWorkOrder = (attachment, workOrderId) => {
+  const woKey = normalizeId(workOrderId);
+  if (woKey == null || woKey === '') return false;
+  const attachmentWo = normalizeId(attachment?.work_order_id ?? attachment?.workorder_id);
+  if (attachmentWo != null && attachmentWo !== '' && attachmentWo !== '0' && attachmentWo !== woKey) return true;
+  if (Number(attachment?.reference_type) === notesTagsTypes.work_order && attachment?.reference_id != null) {
+    const refKey = normalizeId(attachment.reference_id);
+    if (refKey != null && refKey !== '' && refKey !== woKey) return true;
+  }
+  return false;
+};
 
 const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
+  const woIdRef = useRef(route?.params?.sono);
+  woIdRef.current = route?.params?.sono;
   const { iconSize } = useFontSize();
   const { workorderAttachments, setWorkorderAttachments } = useTabData();
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -218,8 +232,14 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
               item?.local_id !== newAttachment.local_id
             );
           }
+          const sameIdIndex = prev.findIndex(item => item?.id && item.id === newAttachment.id);
+          if (sameIdIndex !== -1) {
+            const updated = [...prev];
+            updated[sameIdIndex] = newAttachment;
+            return updated;
+          }
+          if (belongsToOtherWorkOrder(newAttachment, woIdRef.current)) return prev;
           const existsIndex = prev.findIndex(item =>
-            (item?.id && item.id === newAttachment.id) ||
             ((item.id || item.attachment_id) === newAttachment.local_id) ||
             (item?.attachment_name && item.attachment_name === newAttachment.attachment_name)
           );
