@@ -41,6 +41,7 @@ import CheckRing from '../assets/Images/CheckRing.svg';
 import { useFontSize } from '../components/FontSizeContext';
 import { setPdfViewerOpen } from './PdfViewFlag';
 import { initComPDF, isComPDFInitialized } from '../utils/ComPDFService';
+import { pdf_view_test_ids } from '../utils/AutomationTestId';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -1419,7 +1420,12 @@ MathTruncHandler(inputitem?.workorder_step_id),
     );
   }
   return (
-    <View style={{flex: 1}} pointerEvents={loading ? 'none' : 'auto'}>
+    <View
+      testID={pdf_view_test_ids.pdf_view_screen}
+      accessibilityLabel={pdf_view_test_ids.pdf_view_screen}
+      accessible={true}
+      style={{flex: 1}}
+      pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}
       <CommonHeader
         title={route?.params?.action === 'view'
