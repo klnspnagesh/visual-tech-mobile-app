@@ -1,7 +1,7 @@
 import axios from 'axios';
 import Environment from '../config/Environment';
 import { getToken } from '../store/globalStore';
-import { upsertBackendAliases } from '../sqlDatabase/LocalDbComponents/DbAiAlias';
+import { replaceBackendAliases } from '../sqlDatabase/LocalDbComponents/DbAiAlias';
 
 // Canonical field name used by the backend `alias` table <-> mobile parser key.
 const FIELD_BACKEND_TO_MOBILE = {
@@ -119,7 +119,8 @@ export const syncDataplateAliases = async () => {
       `${Environment.middleWareUrl}/Equipment/dataplate/aliases`,
       { timeout: 8000, headers: { Accept: 'application/json', Authorization: `Bearer ${getToken()}` } },
     );
-    const rows = Array.isArray(response?.data) ? response.data : [];
+    if (!Array.isArray(response?.data)) return 0;
+    const rows = response.data;
     const entries = [];
     for (const row of rows) {
       const fieldKey = FIELD_BACKEND_TO_MOBILE[row?.alias];
@@ -134,7 +135,8 @@ export const syncDataplateAliases = async () => {
         if (s) entries.push({ field_key: fieldKey, alias: s });
       }
     }
-    if (entries.length) upsertBackendAliases(entries);
+    if (rows.length > 0 && entries.length === 0) return 0;
+    replaceBackendAliases(entries);
     return entries.length;
   } catch (err) {
     console.error('syncDataplateAliases error:', err);

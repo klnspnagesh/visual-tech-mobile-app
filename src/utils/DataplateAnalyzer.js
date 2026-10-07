@@ -795,7 +795,7 @@ function applyRegexFallbacks(rawText, fields) {
   }
 }
 
-const UNKNOWN_PLACEHOLDER = 'Unknown';
+export const UNKNOWN_PLACEHOLDER = 'Unknown';
 
 // Loosened model guess — any alphanumeric token that mixes letters and
 // digits, which is the common shape of a model/part number.
@@ -869,8 +869,10 @@ export function deriveFieldAliases(rawText, resultObject) {
     return !isAlnum(before) && !isAlnum(after);
   };
   const add = (fieldKey, alias) => {
+    if (!isUsableAlias(fieldKey, alias)) return false;
     const k = `${fieldKey}|${alias}`;
     if (!seen.has(k)) { seen.add(k); out.push({ fieldKey, alias }); }
+    return true;
   };
   for (const [aiKey, fieldKey] of Object.entries(AI_KEY_TO_FIELD)) {
     const rawVal = resultObject[aiKey];
@@ -888,17 +890,18 @@ export function deriveFieldAliases(rawText, resultObject) {
       // 1) Label sits before the value on the SAME line ("MODEL NO 21CGA5").
       if (idx > 0) {
         const a = toLabel(lines[i].slice(0, idx));
-        if (okLabel(a, needle)) { add(fieldKey, a); done = true; break; }
+        if (okLabel(a, needle) && add(fieldKey, a)) { done = true; break; }
       }
       // 2) Value at line start -> label is the nearest previous non-empty line
       //    (the common stacked layout: "MODEL NO." over "21CGA5"). Only trust
       //    it as a bare label if it has no digits of its own — a line with
       //    digits is already a labeled value (e.g. a date), not a waiting label.
+      if (fieldKey === 'manufacturerName') continue;
       for (let j = i - 1; j >= 0 && j >= i - 3; j--) {
         if (!lines[j].trim()) continue;
         if (!/\d/.test(lines[j])) {
           const a = toLabel(lines[j]);
-          if (okLabel(a, needle)) { add(fieldKey, a); done = true; }
+          if (okLabel(a, needle) && add(fieldKey, a)) { done = true; }
         }
         break; // only the nearest previous non-empty line
       }
@@ -918,11 +921,16 @@ const FIELD_ALIAS_KEYWORDS = {
   model: ['MOD', 'M/N', 'PART', 'CAT', 'P/N', 'ITEM'],
   serialNumber: ['SER', 'S/N', 'SN', 'NO', 'MATRICULE'],
   manufactureDate: ['DATE', 'DT', 'MFD', 'YEAR'],
+  volts: ['VOLT', 'VAC', 'VDC'],
+  capacity: ['CAPACITY', 'BTU', 'CHARGE', 'REFRIG', 'AMP', 'HP', 'KW', 'WATT', 'OUTPUT', 'LOAD', 'GVW', 'GAWR'],
 };
 
+const SERIAL_ALIAS_FOREIGN_WORDS = /\b(?:MODEL|MOD|CAT|PART|P\/N|M\/N)\b/;
+
 function isUsableAlias(fieldKey, alias) {
-  const upper = String(alias || '').toUpperCase().trim();
+  const upper = String(alias || '').toUpperCase().trim().replace(/\bN0\b/g, 'NO');
   if (upper.length < 2 || upper.length > 24 || /\d/.test(upper)) return false;
+  if (fieldKey === 'serialNumber' && SERIAL_ALIAS_FOREIGN_WORDS.test(upper)) return false;
   const words = upper.replace(/[^A-Z\s]/g, ' ').split(/\s+/).filter(Boolean);
   if (words.length === 0 || words.length > 3) return false;
   if (words.some(w => MANUFACTURER_STANDARD_BODIES.has(w) || isFuzzyStandardBody(w))) return false;

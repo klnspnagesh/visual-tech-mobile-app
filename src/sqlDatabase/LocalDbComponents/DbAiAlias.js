@@ -13,16 +13,22 @@ import Strings from '../../utils/Strings';
 // Script.json creates this table on login, but ensure it exists now too so the
 // feature works mid-session without a re-login (CREATE IF NOT EXISTS is a no-op
 // once it exists). Must stay byte-identical to the Script.json definition.
-db.transaction(tx => {
-  tx.executeSql(
-    `CREATE TABLE IF NOT EXISTS ai_alias(ai_alias_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INTEGER, field_key VARCHAR(50), alias VARCHAR(100), source VARCHAR(20), created_date TEXT, UNIQUE(sponsor_id, field_key, alias))`,
-    [],
-    () => {},
-    (_tx, error) => {
-      console.error('ai_alias ensure-table error:', error);
-    },
-  );
-});
+export const ensureAiAliasTable = () =>
+  new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `CREATE TABLE IF NOT EXISTS ai_alias(ai_alias_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INTEGER, field_key VARCHAR(50), alias VARCHAR(100), source VARCHAR(20), created_date TEXT, UNIQUE(sponsor_id, field_key, alias))`,
+        [],
+        () => resolve(),
+        (_tx, error) => {
+          console.error('ai_alias ensure-table error:', error);
+          resolve();
+        },
+      );
+    });
+  });
+
+ensureAiAliasTable();
 
 const sponsor = () => useLoginDetailsStore.getState()?.[Strings.SPONSOR] || 0;
 
@@ -53,13 +59,23 @@ export const saveDerivedAliases = entries => {
 };
 
 /**
- * Upsert aliases pulled from the backend sync. Accepts rows shaped either as
- * {field_key, alias} (server) or {fieldKey, alias}.
+ * Replace this sponsor's backend aliases with the latest server list, so aliases
+ * removed on the server are removed here too. Device-derived (source='local')
+ * rows are kept. Accepts rows shaped either as {field_key, alias} (server) or
+ * {fieldKey, alias}.
  * @param {Array<object>} rows
  */
-export const upsertBackendAliases = rows => {
-  if (!Array.isArray(rows) || rows.length === 0) return;
+export const replaceBackendAliases = rows => {
+  if (!Array.isArray(rows)) return;
   db.transaction(tx => {
+    tx.executeSql(
+      `DELETE FROM ai_alias WHERE sponsor_id = ? AND source = 'backend'`,
+      [sponsor()],
+      () => {},
+      (_tx, error) => {
+        console.error('replaceBackendAliases delete error:', error);
+      },
+    );
     rows.forEach(r => insertAlias(tx, r.field_key ?? r.fieldKey, r.alias, 'backend'));
   });
 };

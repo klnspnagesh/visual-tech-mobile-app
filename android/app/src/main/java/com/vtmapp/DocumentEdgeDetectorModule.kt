@@ -64,7 +64,7 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
         // accepting an elongated or irregular blob just because it's large.
         private const val MIN_SOLIDITY = 0.7
 
-        private const val LIVE_TEXT_MAX_DIM = 1600.0
+        private const val LIVE_TEXT_MAX_DIM = 1280.0
         private const val LIVE_MIN_AREA_FRACTION = 0.05
         private const val LIVE_BORDER_MARGIN = 0.015
         private const val LIVE_MIN_LINE_CHARS = 3
@@ -98,28 +98,36 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
             val bitmap = decodeBitmapWithOrientation(path)
                 ?: throw IllegalArgumentException("Could not decode image at $imagePath")
 
-            val detection = findDocumentQuad(bitmap)
-            val quad = detection.quad
-            val result = Arguments.createMap()
-            result.putString("debug", detection.summary)
-            if (quad == null) {
-                // No confident quad — still return the EXIF-corrected image (saved
-                // upright) so OCR and the preview aren't rotated on the fallback path.
-                val orientedFile = File(reactApplicationContext.cacheDir, "edge_oriented_${System.currentTimeMillis()}.jpg")
-                orientedFile.outputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out) }
-                result.putString("path", "file://${orientedFile.absolutePath}")
-                result.putBoolean("cropped", false)
+            try {
+                val detection = findDocumentQuad(bitmap)
+                val quad = detection.quad
+                val result = Arguments.createMap()
+                result.putString("debug", detection.summary)
+                if (quad == null) {
+                    // No confident quad — still return the EXIF-corrected image (saved
+                    // upright) so OCR and the preview aren't rotated on the fallback path.
+                    val orientedFile = File(reactApplicationContext.cacheDir, "edge_oriented_${System.currentTimeMillis()}.jpg")
+                    orientedFile.outputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out) }
+                    result.putString("path", "file://${orientedFile.absolutePath}")
+                    result.putBoolean("cropped", false)
+                    promise.resolve(result)
+                    return
+                }
+
+                val cropped = warpToQuad(bitmap, quad)
+                val outFile = File(reactApplicationContext.cacheDir, "edge_crop_${System.currentTimeMillis()}.jpg")
+                try {
+                    outFile.outputStream().use { out -> cropped.compress(Bitmap.CompressFormat.JPEG, 95, out) }
+                } finally {
+                    cropped.recycle()
+                }
+
+                result.putString("path", "file://${outFile.absolutePath}")
+                result.putBoolean("cropped", true)
                 promise.resolve(result)
-                return
+            } finally {
+                bitmap.recycle()
             }
-
-            val cropped = warpToQuad(bitmap, quad)
-            val outFile = File(reactApplicationContext.cacheDir, "edge_crop_${System.currentTimeMillis()}.jpg")
-            outFile.outputStream().use { out -> cropped.compress(Bitmap.CompressFormat.JPEG, 95, out) }
-
-            result.putString("path", "file://${outFile.absolutePath}")
-            result.putBoolean("cropped", true)
-            promise.resolve(result)
         } catch (e: Exception) {
             promise.reject("EDGE_DETECT_FAILED", e.message ?: "Document edge detection failed", e)
         }
@@ -134,10 +142,13 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
                 }
                 val bitmap = decodeBitmapWithOrientation(imagePath.removePrefix("file://"))
                     ?: throw IllegalArgumentException("Could not decode image at $imagePath")
+                val width = bitmap.width
+                val height = bitmap.height
                 val live = findLiveQuad(bitmap)
+                bitmap.recycle()
                 val result = Arguments.createMap()
-                result.putInt("width", bitmap.width)
-                result.putInt("height", bitmap.height)
+                result.putInt("width", width)
+                result.putInt("height", height)
                 if (live == null) {
                     result.putBoolean("found", false)
                     promise.resolve(result)
@@ -146,10 +157,10 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
                 val ordered = orderCorners(live.quad)
                 val corners = Arguments.createArray()
                 for (point in ordered) {
-                    corners.pushDouble(point.x / bitmap.width)
-                    corners.pushDouble(point.y / bitmap.height)
+                    corners.pushDouble(point.x / width)
+                    corners.pushDouble(point.y / height)
                 }
-                val areaFraction = polygonArea(ordered.toTypedArray()) / (bitmap.width.toDouble() * bitmap.height)
+                val areaFraction = polygonArea(ordered.toTypedArray()) / (width.toDouble() * height)
                 result.putBoolean("found", true)
                 result.putArray("corners", corners)
                 result.putDouble("areaFraction", areaFraction)
@@ -190,9 +201,17 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
                     (offsetY + corners.getDouble(i * 2 + 1) * visibleHeight).coerceIn(0.0, photoHeight - 1),
                 )
             }
-            val cropped = warpToQuad(bitmap, quad)
+            val cropped = try {
+                warpToQuad(bitmap, quad)
+            } finally {
+                bitmap.recycle()
+            }
             val outFile = File(reactApplicationContext.cacheDir, "edge_live_${System.currentTimeMillis()}.jpg")
-            outFile.outputStream().use { out -> cropped.compress(Bitmap.CompressFormat.JPEG, 95, out) }
+            try {
+                outFile.outputStream().use { out -> cropped.compress(Bitmap.CompressFormat.JPEG, 95, out) }
+            } finally {
+                cropped.recycle()
+            }
             val result = Arguments.createMap()
             result.putString("path", "file://${outFile.absolutePath}")
             result.putBoolean("cropped", true)
@@ -220,7 +239,9 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
                 ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.postRotate(270f); matrix.preScale(-1f, 1f) }
                 else -> return bitmap
             }
-            Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+            val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+            if (rotated !== bitmap) bitmap.recycle()
+            rotated
         } catch (e: Exception) {
             bitmap
         }
@@ -228,7 +249,6 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
 
     private data class QuadDetection(val quad: Array<Point>?, val summary: String)
 
-    /** Finds the largest convex quadrilateral contour, scaled to full-resolution coordinates. */
     private fun edgeContours(bitmap: Bitmap): EdgeContours {
         val scale = (DETECTION_MAX_DIM / max(bitmap.width, bitmap.height)).coerceAtMost(1.0)
         val workBitmap = if (scale < 1.0) {
@@ -242,22 +262,35 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
             bitmap
         }
 
+        val workWidth = workBitmap.width
+        val workHeight = workBitmap.height
         val src = Mat()
-        Utils.bitmapToMat(workBitmap, src)
-
         val gray = Mat()
-        Imgproc.cvtColor(src, gray, Imgproc.COLOR_RGBA2GRAY)
-        Imgproc.GaussianBlur(gray, gray, Size(5.0, 5.0), 0.0)
-
         val edges = Mat()
-        Imgproc.Canny(gray, edges, 50.0, 150.0)
-        Imgproc.dilate(edges, edges, Mat(), Point(-1.0, -1.0), 2)
-
-        val contours = mutableListOf<MatOfPoint>()
+        val kernel = Mat()
         val hierarchy = Mat()
-        Imgproc.findContours(edges, contours, hierarchy, Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE)
+        val contours = mutableListOf<MatOfPoint>()
+        try {
+            Utils.bitmapToMat(workBitmap, src)
+            Imgproc.cvtColor(src, gray, Imgproc.COLOR_RGBA2GRAY)
+            Imgproc.GaussianBlur(gray, gray, Size(5.0, 5.0), 0.0)
+            Imgproc.Canny(gray, edges, 50.0, 150.0)
+            Imgproc.dilate(edges, edges, kernel, Point(-1.0, -1.0), 2)
+            Imgproc.findContours(edges, contours, hierarchy, Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE)
+        } finally {
+            src.release()
+            gray.release()
+            edges.release()
+            kernel.release()
+            hierarchy.release()
+            if (workBitmap !== bitmap) workBitmap.recycle()
+        }
 
-        return EdgeContours(contours, scale, workBitmap.width, workBitmap.height)
+        return EdgeContours(contours, scale, workWidth, workHeight)
+    }
+
+    private fun EdgeContours.release() {
+        contours.forEach { it.release() }
     }
 
     private fun findLiveQuad(bitmap: Bitmap): LiveQuad? {
@@ -271,10 +304,14 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
         val edgeMatch = edgeQuads
             .filter { quad ->
                 val polygon = MatOfPoint2f(*orderCorners(quad).toTypedArray())
-                val covered = cluster
-                    .filter { Imgproc.pointPolygonTest(polygon, it.center, false) >= 0 }
-                    .sumOf { it.weight }
-                covered >= totalWeight * LIVE_TEXT_COVERAGE
+                try {
+                    val covered = cluster
+                        .filter { Imgproc.pointPolygonTest(polygon, it.center, false) >= 0 }
+                        .sumOf { it.weight }
+                    covered >= totalWeight * LIVE_TEXT_COVERAGE
+                } finally {
+                    polygon.release()
+                }
             }
             .minByOrNull { polygonArea(it) }
         if (edgeMatch != null) return LiveQuad(edgeMatch, "edges+text")
@@ -287,17 +324,21 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
         val marginX = edges.width * LIVE_BORDER_MARGIN
         val marginY = edges.height * LIVE_BORDER_MARGIN
         val quads = mutableListOf<Array<Point>>()
-        for (contour in edges.contours) {
-            val area = Imgproc.contourArea(contour)
-            if (area < workArea * LIVE_MIN_AREA_FRACTION) continue
-            val quad = quadFromContour(contour) ?: continue
-            val quadArea = polygonArea(quad)
-            if (quadArea <= 0 || area / quadArea < MIN_SOLIDITY) continue
-            val touchesBorder = quad.any {
-                it.x < marginX || it.y < marginY || it.x > edges.width - marginX || it.y > edges.height - marginY
+        try {
+            for (contour in edges.contours) {
+                val area = Imgproc.contourArea(contour)
+                if (area < workArea * LIVE_MIN_AREA_FRACTION) continue
+                val quad = quadFromContour(contour) ?: continue
+                val quadArea = polygonArea(quad)
+                if (quadArea <= 0 || area / quadArea < MIN_SOLIDITY) continue
+                val touchesBorder = quad.any {
+                    it.x < marginX || it.y < marginY || it.x > edges.width - marginX || it.y > edges.height - marginY
+                }
+                if (touchesBorder) continue
+                quads.add(quad.map { Point(it.x / edges.scale, it.y / edges.scale) }.toTypedArray())
             }
-            if (touchesBorder) continue
-            quads.add(quad.map { Point(it.x / edges.scale, it.y / edges.scale) }.toTypedArray())
+        } finally {
+            edges.release()
         }
         return quads
     }
@@ -327,6 +368,7 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
             LIVE_TEXT_TIMEOUT_MS,
             TimeUnit.MILLISECONDS,
         )
+        if (input !== bitmap) input.recycle()
         val lines = text.textBlocks.flatMap { it.lines }.mapNotNull { line ->
             val box = line.boundingBox ?: return@mapNotNull null
             val cornerPoints = line.cornerPoints ?: return@mapNotNull null
@@ -385,8 +427,17 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
         return arrayOf(Point(left, top), Point(right, top), Point(right, bottom), Point(left, bottom))
     }
 
+    /** Finds the largest convex quadrilateral contour, scaled to full-resolution coordinates. */
     private fun findDocumentQuad(bitmap: Bitmap): QuadDetection {
         val edges = edgeContours(bitmap)
+        try {
+            return findDocumentQuad(edges)
+        } finally {
+            edges.release()
+        }
+    }
+
+    private fun findDocumentQuad(edges: EdgeContours): QuadDetection {
         val contours = edges.contours
         val scale = edges.scale
         val workArea = edges.width.toDouble() * edges.height.toDouble()
@@ -443,23 +494,29 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
         val hullIndices = MatOfInt()
         Imgproc.convexHull(contour, hullIndices)
         val indices = hullIndices.toArray()
+
+        hullIndices.release()
         if (indices.size < 3) return null
 
         val contourPoints = contour.toArray()
         val hullPoints = indices.map { contourPoints[it] }.toTypedArray()
         val hullMat = MatOfPoint2f(*hullPoints)
-
-        val perimeter = Imgproc.arcLength(hullMat, true)
         val approx = MatOfPoint2f()
-        Imgproc.approxPolyDP(hullMat, approx, 0.02 * perimeter, true)
-        val approxPoints = approx.toArray()
+        try {
+            val perimeter = Imgproc.arcLength(hullMat, true)
+            Imgproc.approxPolyDP(hullMat, approx, 0.02 * perimeter, true)
+            val approxPoints = approx.toArray()
 
-        if (approxPoints.size == 4) return approxPoints
+            if (approxPoints.size == 4) return approxPoints
 
-        val rect = Imgproc.minAreaRect(hullMat)
-        val rectPoints = arrayOf(Point(), Point(), Point(), Point())
-        rect.points(rectPoints)
-        return rectPoints
+            val rect = Imgproc.minAreaRect(hullMat)
+            val rectPoints = arrayOf(Point(), Point(), Point(), Point())
+            rect.points(rectPoints)
+            return rectPoints
+        } finally {
+            hullMat.release()
+            approx.release()
+        }
     }
 
     private fun polygonArea(points: Array<Point>): Double {
@@ -479,8 +536,6 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
         val maxHeight = max(distance(tl, bl), distance(tr, br)).toInt().coerceAtLeast(1)
 
         val src = Mat()
-        Utils.bitmapToMat(bitmap, src)
-
         val srcPoints = MatOfPoint2f(tl, tr, br, bl)
         val dstPoints = MatOfPoint2f(
             Point(0.0, 0.0),
@@ -488,14 +543,23 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
             Point((maxWidth - 1).toDouble(), (maxHeight - 1).toDouble()),
             Point(0.0, (maxHeight - 1).toDouble()),
         )
-
-        val transform = Imgproc.getPerspectiveTransform(srcPoints, dstPoints)
         val warped = Mat()
-        Imgproc.warpPerspective(src, warped, transform, Size(maxWidth.toDouble(), maxHeight.toDouble()))
+        var transform: Mat? = null
+        try {
+            Utils.bitmapToMat(bitmap, src)
+            transform = Imgproc.getPerspectiveTransform(srcPoints, dstPoints)
+            Imgproc.warpPerspective(src, warped, transform, Size(maxWidth.toDouble(), maxHeight.toDouble()))
 
-        val outBitmap = Bitmap.createBitmap(maxWidth, maxHeight, Bitmap.Config.ARGB_8888)
-        Utils.matToBitmap(warped, outBitmap)
-        return outBitmap
+            val outBitmap = Bitmap.createBitmap(maxWidth, maxHeight, Bitmap.Config.ARGB_8888)
+            Utils.matToBitmap(warped, outBitmap)
+            return outBitmap
+        } finally {
+            src.release()
+            srcPoints.release()
+            dstPoints.release()
+            warped.release()
+            transform?.release()
+        }
     }
 
     private fun distance(a: Point, b: Point): Double {

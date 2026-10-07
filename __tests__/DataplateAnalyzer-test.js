@@ -160,6 +160,40 @@ describe('AI_Alias — derive from AI response + merge into parser', () => {
     expect(aliases).toEqual([]);
   });
 
+  it('does not learn a stray line above an unlabeled manufacturer as its label', () => {
+    const text = [
+      'HOSHIZAKI ICE MAKER', 'MODEL NUMBER', 'SERIAL NUMBER',
+      'NOT BNTENDED FOR OUTDOOR USE', 'ALLY P', 'HOSHIZAKI AMERICA, INC', 'NSF',
+    ].join('\n');
+    const aliases = deriveFieldAliases(text, { Manufacturer: 'HOSHIZAKI AMERICA, INC.' });
+    expect(aliases.filter(a => a.fieldKey === 'manufacturerName')).toEqual([]);
+  });
+
+  it('keeps a real same-line manufacturer label', () => {
+    const aliases = deriveFieldAliases('MFG: ACME CORP\nSERIAL NO 12345', { Manufacturer: 'ACME CORP' });
+    expect(aliases).toContainEqual({ fieldKey: 'manufacturerName', alias: 'MFG' });
+  });
+
+  it('rejects a model label learned as a serial label', () => {
+    const aliases = deriveFieldAliases('MODEL NO.\n4132W411F', { 'Serial Number': '4132W411F' });
+    expect(aliases.filter(a => a.fieldKey === 'serialNumber')).toEqual([]);
+  });
+
+  it('learns real volts/capacity labels but not unrelated words', () => {
+    const aliases = deriveFieldAliases(
+      'INDUCTION MOTOR 115\nVOLTS 208\nREFRIG.CHARGE 18 OZ',
+      { Volts: '208', Capacity: '18 OZ' },
+    );
+    expect(aliases).toContainEqual({ fieldKey: 'volts', alias: 'VOLTS' });
+    expect(aliases).toContainEqual({ fieldKey: 'capacity', alias: 'REFRIG.CHARGE' });
+    expect(deriveFieldAliases('INDUCTION MOTOR 115', { Volts: '115' })).toEqual([]);
+  });
+
+  it('keeps searching past a rejected label for the same value', () => {
+    const aliases = deriveFieldAliases('INDUCTION MOTOR 115\nVOLTS 115', { Volts: '115' });
+    expect(aliases).toEqual([{ fieldKey: 'volts', alias: 'VOLTS' }]);
+  });
+
   it('a learned alias enables extraction of a label not in the hardcoded lists', () => {
     // "MATRICULE" is not a known serial label, so plain parse misses it...
     const text = 'ACME CORP\nMATRICULE 998877\nMODEL AB12';

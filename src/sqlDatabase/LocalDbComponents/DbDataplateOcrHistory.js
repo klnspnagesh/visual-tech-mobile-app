@@ -5,16 +5,22 @@ import Strings from '../../utils/Strings';
 const MIN_HISTORY_SIMILARITY = 0.2;
 const HISTORY_LOOKUP_LIMIT = 200;
 
-db.transaction(tx => {
-  tx.executeSql(
-    `CREATE TABLE IF NOT EXISTS dataplate_ocr_history(dataplate_ocr_history_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INTEGER, equipment_type VARCHAR(80), manufacturer_name VARCHAR(150), model VARCHAR(100), serial_number VARCHAR(50), raw_ocr_text TEXT, created_date TEXT)`,
-    [],
-    () => {},
-    (_tx, error) => {
-      console.error('dataplate_ocr_history ensure-table error:', error);
-    },
-  );
-});
+export const ensureDataplateOcrHistoryTable = () =>
+  new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `CREATE TABLE IF NOT EXISTS dataplate_ocr_history(dataplate_ocr_history_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INTEGER, equipment_type VARCHAR(80), manufacturer_name VARCHAR(150), model VARCHAR(100), serial_number VARCHAR(50), raw_ocr_text TEXT, created_date TEXT)`,
+        [],
+        () => resolve(),
+        (_tx, error) => {
+          console.error('dataplate_ocr_history ensure-table error:', error);
+          resolve();
+        },
+      );
+    });
+  });
+
+ensureDataplateOcrHistoryTable();
 
 const normalizeTokens = text =>
   (text || '')

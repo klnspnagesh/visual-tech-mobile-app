@@ -17,9 +17,23 @@ class DataplateOcr: NSObject {
   @objc func recognizeText(_ imagePath: String,
                             resolve: @escaping RCTPromiseResolveBlock,
                             reject: @escaping RCTPromiseRejectBlock) {
+    recognize(imagePath, degrees: 0, resolve: resolve, reject: reject)
+  }
+
+  @objc func recognizeTextRotated(_ imagePath: String,
+                                   degrees: Int,
+                                   resolve: @escaping RCTPromiseResolveBlock,
+                                   reject: @escaping RCTPromiseRejectBlock) {
+    recognize(imagePath, degrees: degrees, resolve: resolve, reject: reject)
+  }
+
+  private func recognize(_ imagePath: String,
+                         degrees: Int,
+                         resolve: @escaping RCTPromiseResolveBlock,
+                         reject: @escaping RCTPromiseRejectBlock) {
     DispatchQueue.global(qos: .userInitiated).async {
       let path = imagePath.hasPrefix("file://") ? String(imagePath.dropFirst(7)) : imagePath
-      guard let cgImage = self.loadOrientedCGImage(path: path) else {
+      guard let cgImage = self.loadOrientedCGImage(path: path, degrees: degrees) else {
         resolve(["text": ""])
         return
       }
@@ -42,10 +56,21 @@ class DataplateOcr: NSObject {
   // orientation to Vision) keeps all downstream row/crop geometry in one
   // consistent, already-upright pixel space — same approach as the Android
   // EXIF-matrix rotation.
-  private func loadOrientedCGImage(path: String) -> CGImage? {
-    guard let ciImage = CIImage(contentsOf: URL(fileURLWithPath: path),
-                                 options: [.applyOrientationProperty: true]) else {
+  private func loadOrientedCGImage(path: String, degrees: Int = 0) -> CGImage? {
+    guard let loaded = CIImage(contentsOf: URL(fileURLWithPath: path),
+                               options: [.applyOrientationProperty: true]) else {
       return nil
+    }
+    let ciImage: CIImage
+    switch ((degrees % 360) + 360) % 360 {
+    case 90:
+      ciImage = loaded.oriented(.right)
+    case 180:
+      ciImage = loaded.oriented(.down)
+    case 270:
+      ciImage = loaded.oriented(.left)
+    default:
+      ciImage = loaded
     }
     return ciContext.createCGImage(ciImage, from: ciImage.extent)
   }

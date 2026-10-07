@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {
   View,
   Modal,
@@ -12,7 +12,6 @@ import {
   Animated,
   NativeModules,
 } from 'react-native';
-import Svg, {Polygon} from 'react-native-svg';
 import RNFS from 'react-native-fs';
 import {
   Camera,
@@ -44,6 +43,7 @@ const LIVE_MIN_AREA = 0.05;
 const LIVE_STABLE_CENTER = 0.04;
 const LIVE_STABLE_SIZE = 0.12;
 const LIVE_STABLE_FRAMES = 3;
+const LIVE_OUTLINE_ANIMATION_MS = 250;
 
 const quadBox = quad => {
   const xs = [quad[0], quad[2], quad[4], quad[6]];
@@ -256,12 +256,41 @@ const CameraModal = ({
       ? 'Hold steady…'
       : 'Dataplate detected';
 
-  const liveQuadPoints =
-    liveQuad && viewSize.width > 0
-      ? [0, 1, 2, 3]
-          .map(i => `${liveQuad[i * 2] * viewSize.width},${liveQuad[i * 2 + 1] * viewSize.height}`)
-          .join(' ')
-      : '';
+  const outlineLeft = useRef(new Animated.Value(0)).current;
+  const outlineTop = useRef(new Animated.Value(0)).current;
+  const outlineWidth = useRef(new Animated.Value(0)).current;
+  const outlineHeight = useRef(new Animated.Value(0)).current;
+  const outlineShownRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!liveQuad || viewSize.width <= 0) {
+      outlineShownRef.current = false;
+      return;
+    }
+    const box = quadBox(liveQuad);
+    const targets = [
+      [outlineLeft, (box.centerX - box.width / 2) * viewSize.width],
+      [outlineTop, (box.centerY - box.height / 2) * viewSize.height],
+      [outlineWidth, box.width * viewSize.width],
+      [outlineHeight, box.height * viewSize.height],
+    ];
+    if (!outlineShownRef.current) {
+      targets.forEach(([value, to]) => value.setValue(to));
+      outlineShownRef.current = true;
+      return;
+    }
+    Animated.parallel(
+      targets.map(([value, to]) =>
+        Animated.timing(value, {
+          toValue: to,
+          duration: LIVE_OUTLINE_ANIMATION_MS,
+          useNativeDriver: false,
+        }),
+      ),
+    ).start();
+  }, [liveQuad, viewSize.width, viewSize.height, outlineLeft, outlineTop, outlineWidth, outlineHeight]);
+
+  const liveOutlineSteady = stableCount >= LIVE_STABLE_FRAMES - 1;
 
   const triggerFlash = () => {
     flashOpacity.setValue(1);
@@ -432,19 +461,15 @@ const CameraModal = ({
             />
           )}
 
-          {liveDetectionEnabled && liveQuadPoints.length > 0 && (
-            <Svg
+          {liveDetectionEnabled && liveQuad && viewSize.width > 0 && (
+            <Animated.View
               pointerEvents="none"
-              style={StyleSheet.absoluteFill}
-              width={viewSize.width}
-              height={viewSize.height}>
-              <Polygon
-                points={liveQuadPoints}
-                fill={stableCount >= LIVE_STABLE_FRAMES - 1 ? 'rgba(34,197,94,0.18)' : 'rgba(250,204,21,0.12)'}
-                stroke={stableCount >= LIVE_STABLE_FRAMES - 1 ? '#22c55e' : '#facc15'}
-                strokeWidth={4}
-              />
-            </Svg>
+              style={[
+                styles.liveOutline,
+                liveOutlineSteady && styles.liveOutlineSteady,
+                {left: outlineLeft, top: outlineTop, width: outlineWidth, height: outlineHeight},
+              ]}
+            />
           )}
 
           {liveDetectionEnabled && (
@@ -701,6 +726,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: theme.fontSize.md,
     },
+  liveOutline: {
+    position: 'absolute',
+    borderWidth: 4,
+    borderRadius: scale(6),
+    borderColor: '#facc15',
+    backgroundColor: 'rgba(250,204,21,0.12)',
+  },
+  liveOutlineSteady: {
+    borderColor: '#22c55e',
+    backgroundColor: 'rgba(34,197,94,0.18)',
+  },
   liveStatusRow: {
     position: 'absolute',
     top: scale(40),

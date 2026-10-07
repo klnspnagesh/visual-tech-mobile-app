@@ -42,6 +42,8 @@ import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
+import useDataplateScanStore from './DataplateScanStore';
+import { saveConfirmedDataplateResult } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
 import { getRolePermission } from '../../utils/rolePermissions';
 
 const CreateEquipment = ({ route, navigation }) => {
@@ -73,6 +75,8 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
     setCusNo(route?.params?.custNo);
     setInterFaceNo(route?.params?.interfacenumber);
   }, [route]);
+
+  useEffect(() => () => useDataplateScanStore.getState().clearScan(), []);
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -268,6 +272,18 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
         );
         if (resOfAddEquip.success) {
           const item = resOfAddEquip?.data;
+
+          const { scanOcrText, clearScan } = useDataplateScanStore.getState();
+          if (scanOcrText) {
+            saveConfirmedDataplateResult({
+              equipmentType: sanitizedInpObj.equipment_type,
+              manufacturerName: sanitizedInpObj.manufacturer_code,
+              model: sanitizedInpObj.model_number,
+              serialNumber: sanitizedInpObj.serial_number,
+              rawOcrText: scanOcrText,
+            });
+            clearScan();
+          }
 
           // --- Create Equipment Workflow ---
           await createWorkflowEquipFun(

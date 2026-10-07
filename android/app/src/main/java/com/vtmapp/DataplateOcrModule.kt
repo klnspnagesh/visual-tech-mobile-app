@@ -11,13 +11,15 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
-import com.google.android.gms.tasks.Task
+import com.facebook.react.bridge.WritableMap
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 // Crop each detected row and re-recognize it at this many times its original
@@ -27,6 +29,15 @@ private const val ROW_ZOOM_SCALE = 3f
 
 class DataplateOcrModule(reactContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(reactContext) {
+
+    companion object {
+        private const val OCR_TIMEOUT_MS = 20_000L
+        private const val ROW_OCR_TIMEOUT_MS = 5_000L
+        private val ocrExecutor = Executors.newSingleThreadExecutor()
+        private val recognizer: TextRecognizer by lazy {
+            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        }
+    }
 
     override fun getName(): String = "DataplateOcr"
 
@@ -41,23 +52,31 @@ class DataplateOcrModule(reactContext: ReactApplicationContext) :
     }
 
     private fun recognize(imagePath: String, degrees: Int, promise: Promise) {
-        try {
-            val path = imagePath.removePrefix("file://")
-            val decoded = decodeBitmapWithOrientation(path)
-                ?: throw IllegalArgumentException("Could not decode image at $imagePath")
-            val bitmap = if (degrees % 360 == 0) {
-                decoded
-            } else {
-                val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
-                Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-            }
+        ocrExecutor.execute {
+            try {
+                val path = imagePath.removePrefix("file://")
+                val decoded = decodeBitmapWithOrientation(path)
+                    ?: throw IllegalArgumentException("Could not decode image at $imagePath")
+                val bitmap = if (degrees % 360 == 0) {
+                    decoded
+                } else {
+                    val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
+                    val rotated = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+                    if (rotated !== decoded) decoded.recycle()
+                    rotated
+                }
 
-            val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-            recognizer.process(InputImage.fromBitmap(bitmap, 0))
-                .addOnSuccessListener { visionText -> refineByRow(bitmap, visionText, recognizer, promise) }
-                .addOnFailureListener { e -> promise.reject("OCR_FAILED", e.message ?: "Text recognition failed", e) }
-        } catch (e: Exception) {
-            promise.reject("OCR_FAILED", e.message ?: "Text recognition failed", e)
+                val visionText = Tasks.await(
+                    recognizer.process(InputImage.fromBitmap(bitmap, 0)),
+                    OCR_TIMEOUT_MS,
+                    TimeUnit.MILLISECONDS,
+                )
+                val result = refineByRow(bitmap, visionText)
+                bitmap.recycle()
+                promise.resolve(result)
+            } catch (e: Exception) {
+                promise.reject("OCR_FAILED", e.message ?: "Text recognition failed", e)
+            }
         }
     }
 
@@ -127,40 +146,24 @@ class DataplateOcrModule(reactContext: ReactApplicationContext) :
      * or comes back blank, so this can only improve on the first pass, never
      * regress it.
      */
-    private fun refineByRow(
-        bitmap: Bitmap,
-        visionText: Text,
-        recognizer: TextRecognizer,
-        promise: Promise,
-    ) {
+    private fun refineByRow(bitmap: Bitmap, visionText: Text): WritableMap {
+        val result = Arguments.createMap()
         val rows = groupIntoRows(visionText)
         if (rows.isEmpty()) {
-            val result = Arguments.createMap()
             result.putString("text", "")
-            promise.resolve(result)
-            return
+            return result
         }
 
-        val zoomTasks = rows.indices.map { i -> recognizeRowZoomed(bitmap, rows, i, recognizer) }
-
-        Tasks.whenAllComplete(zoomTasks)
-            .addOnSuccessListener {
-                val finalRows = rows.indices.map { i ->
-                    val task = zoomTasks[i]
-                    val zoomedText = if (task.isSuccessful) task.result?.text?.trim() else null
-                    if (!zoomedText.isNullOrBlank()) zoomedText else joinRow(rows[i])
-                }
-                val result = Arguments.createMap()
-                result.putString("text", finalRows.joinToString("\n"))
-                promise.resolve(result)
+        val finalRows = rows.indices.map { i ->
+            val zoomedText = try {
+                recognizeRowZoomed(bitmap, rows, i)
+            } catch (_: Exception) {
+                null
             }
-            .addOnFailureListener { e ->
-                // Zoom pass itself failed to even run — still return the first pass's
-                // result rather than losing the scan entirely.
-                val result = Arguments.createMap()
-                result.putString("text", rows.joinToString("\n") { joinRow(it) })
-                promise.resolve(result)
-            }
+            if (!zoomedText.isNullOrBlank()) zoomedText else joinRow(rows[i])
+        }
+        result.putString("text", finalRows.joinToString("\n"))
+        return result
     }
 
     private fun rowUnion(row: List<Text.Line>): Rect {
@@ -181,8 +184,7 @@ class DataplateOcrModule(reactContext: ReactApplicationContext) :
         bitmap: Bitmap,
         rows: List<List<Text.Line>>,
         index: Int,
-        recognizer: TextRecognizer,
-    ): Task<Text> {
+    ): String? {
         val union = rowUnion(rows[index])
 
         val prevBottom = if (index > 0) rowUnion(rows[index - 1]).bottom else 0
@@ -207,7 +209,14 @@ class DataplateOcrModule(reactContext: ReactApplicationContext) :
             (cropHeight * ROW_ZOOM_SCALE).toInt().coerceAtLeast(1),
             true,
         )
+        if (cropped !== bitmap && cropped !== scaled) cropped.recycle()
 
-        return recognizer.process(InputImage.fromBitmap(scaled, 0))
+        val text = Tasks.await(
+            recognizer.process(InputImage.fromBitmap(scaled, 0)),
+            ROW_OCR_TIMEOUT_MS,
+            TimeUnit.MILLISECONDS,
+        )
+        if (scaled !== bitmap) scaled.recycle()
+        return text.text.trim()
     }
 }
