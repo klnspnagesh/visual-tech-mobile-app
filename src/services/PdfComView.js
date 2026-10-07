@@ -1423,6 +1423,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
     <View
       testID={pdf_view_test_ids.pdf_view_screen}
       accessibilityLabel={pdf_view_test_ids.pdf_view_screen}
+      accessible={true}
       style={{flex: 1}}
       pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}
