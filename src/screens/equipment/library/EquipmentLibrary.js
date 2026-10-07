@@ -599,7 +599,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
                     </View>
                     <Text
                       style={styles.manualName}
-                      numberOfLines={3}
+                      numberOfLines={4}
                       ellipsizeMode="tail"
                     >
                       {item?.manual_name}
