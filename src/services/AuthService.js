@@ -718,47 +718,19 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
   }
 };
 
-export const getMultiplePdfs = async (flagValue) => {
-
-  // Fetch the list of PDFs
-  const pdfres = await middlewareApi.get(`/Maintenance/get/masterformsids?flag=${flagValue}`)
-    .then(resp => resp.data)
-    .then(resJson => {
-      return resJson;
-    })
-    .catch(_err => {
-      return []; // return an empty array in case of error
-    });
-
-  // Fetched a few at a time — all at once was OOM-crashing on large PDFs.
-  const fetchPdfData = async it => {
-    try {
-      const response = await ninePackApi.get(`/pdf/field/mapping/${it.master_form_id}`);
-
-      const data = response.data;
-      return {
-        master_form_id: it.master_form_id,
-        pdfData:{
-          ...data,
-          pdf_mapping_fields: it?.pdf_mapping_fields,
-          pdf_original_fields: it?.pdf_original_fields,
-        }
-        }; // Return structured data
-    } catch (err) {
-      return {master_form_id: it.master_form_id, pdfData: null}; // Return null if there's an error
-    }
-  };
-
-  const PDF_FETCH_BATCH_SIZE = 3;
-  const pdfDataResults = [];
-  for (let i = 0; i < pdfres.length; i += PDF_FETCH_BATCH_SIZE) {
-    const batch = pdfres.slice(i, i + PDF_FETCH_BATCH_SIZE);
-    const batchResults = await Promise.all(batch.map(fetchPdfData));
-    pdfDataResults.push(...batchResults);
+export const getMultiplePdfs = async () => {
+  try{
+    // Fetch the list of PDFs
+    const pdfres = await middlewareApi.get('/Maintenance/MasterFormList')
+      .then(resp => resp.data)
+      .catch(_err => {
+        return [];
+      });
+    return pdfres;
+  } catch (err) {
+    return [];
   }
 
-  // Return the data for each PDF
-  return pdfDataResults;
 };
 
 

@@ -32,8 +32,9 @@ import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { generateUuidV32 } from './Uuid';
-import { processFormAttributePath, updateWorkflowStepOriginalPathUrl } from '../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
+import { updateWorkflowStepOriginalPathUrl } from '../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import { ninePackApi, middlewareApi } from './ApiClient';
+import { downloadAttachmentToCache } from './LocalDeviceStorage';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -512,19 +513,27 @@ export const automationWorkflowsApiCall = async (
   }
 };
 
+// Downloads the step's form PDF as original_<stepId>_<name>.pdf and stores its local path on the step
+const saveFormAttributePdf = async (work_order_workflow_step_id, woId, name, form_attribute_url) => {
+  const fileName = name?.toLowerCase().endsWith('.pdf') ? name : `${name}.pdf`;
+  const pdfName = `original_${work_order_workflow_step_id}_${fileName}`;
+  const original_path_url = await downloadAttachmentToCache(form_attribute_url, pdfName);
+  await updateWorkflowStepOriginalPathUrl(work_order_workflow_step_id, woId, original_path_url);
+  return original_path_url;
+};
+
 export const downloadFormAttribute = async (work_order_workflow_step_id, woId) => {
   try {
     const response = await middlewareApi.get(
-      `/Maintenance/FormStep/${work_order_workflow_step_id}`,
+      `/Maintenance/FormStep/${work_order_workflow_step_id}?url=true`,
     );
 
     const resJson = response.data;
 
     let original_path_url;
     if(resJson.success){
-      const {form_attribute, name} = resJson?.data;
-      original_path_url = await processFormAttributePath(work_order_workflow_step_id, name, form_attribute);
-      await updateWorkflowStepOriginalPathUrl(work_order_workflow_step_id, woId, original_path_url);
+      const {form_attribute_url, name} = resJson?.data;
+      original_path_url = await saveFormAttributePdf(work_order_workflow_step_id, woId, name, form_attribute_url);
     }
     return original_path_url;
   } catch (error) {
@@ -539,16 +548,15 @@ export const downloadFormAttributeByWorkOrder = async (woId) => {
     // (confirmed slow directly against Swagger) - previously raw fetch had
     // no client-side timeout at all, so give this background prefetch call
     // more room instead of aborting early.
-    const response = await middlewareApi.get(`/Maintenance/FormStep/WorkOrder/${woId}`, { timeout: 120000 });
+    const response = await middlewareApi.get(`/Maintenance/FormStep/WorkOrder/${woId}?url=true`, { timeout: 120000 });
     const resJson = response.data;
 
     if (resJson.success) {
       const data = resJson?.data;
       const formAttributes = Array.isArray(data) ? data : data ? [data] : [];
       await Promise.all(
-        formAttributes.map(async ({ work_order_workflow_step_id, name, form_attribute }) => {
-          const original_path_url = await processFormAttributePath(work_order_workflow_step_id, name, form_attribute);
-          await updateWorkflowStepOriginalPathUrl(work_order_workflow_step_id, woId, original_path_url);
+        formAttributes.map(async ({ work_order_workflow_step_id, name, form_attribute_url }) => {
+          await saveFormAttributePdf(work_order_workflow_step_id, woId, name, form_attribute_url);
         })
       );
     }

@@ -189,7 +189,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
   const handleSyncToThirdParty = async () => {
     try {
-     const res = await getTechWoRefreshAync();
+     await getTechWoRefreshAync();
     } catch (error) {
       console.error('Sync to GE failed:', error);
     }

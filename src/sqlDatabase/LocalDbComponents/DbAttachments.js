@@ -379,7 +379,7 @@ export const updateAttachmentLink = async (
       );
     });
   }catch(err){
-
+  console.error('Error in updateAttachmentLink:', err);
   }
 };
 
@@ -388,46 +388,64 @@ export const updateAttachment = async (
   uuid_id,
   handleAttachmentTable,
 ) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        // Update the record where id matches
-        tx.executeSql(
-          `
-            UPDATE attachment
-            SET work_order_id = ?,   
-                file_name = ?, 
-                file_type = ?, 
-                reference_type = ?, 
-                reference_id = ?, 
-                id = ?
-            WHERE id = ?
-          `,
-          [
-            attachment?.work_order_id,
-            attachment?.filename,
-            attachment?.file_type,
-            attachment?.reference_type,
-            attachment?.reference_id,
-            attachment?.attachment_id,
-            uuid_id,
-            // Only update where id matches
-          ],
-          async (_, resultSetUpdate) => {
-            if (resultSetUpdate.rowsAffected > 0) {
-              resolve('updated');
-              await handleAttachmentTable();
-            } else {
-              resolve('no record updated');
-            }
-          },
-          (_, errorUpdate) => reject(errorUpdate),
-        );
-      },
-      error => reject(error),
-      () => {},
-    );
-  });
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          // Update the record where id matches
+          tx.executeSql(
+            `
+              UPDATE attachment
+              SET work_order_id = ?,
+                  file_name = ?,
+                  file_type = ?,
+                  reference_type = ?,
+                  reference_id = ?,
+                  id = ?
+              WHERE id = ?
+            `,
+            [
+              attachment?.work_order_id,
+              attachment?.filename,
+              attachment?.file_type,
+              attachment?.reference_type,
+              attachment?.reference_id,
+              attachment?.attachment_id,
+              uuid_id,
+              // Only update where id matches
+            ],
+            async (_, resultSetUpdate) => {
+              if (resultSetUpdate.rowsAffected > 0) {
+                resolve('updated');
+                // Errors here happen after resolve, so log them instead of rejecting.
+                try {
+                  await handleAttachmentTable?.();
+                } catch (handlerError) {
+                  console.error('[updateAttachment] handleAttachmentTable error:', handlerError);
+                }
+              } else {
+                console.warn('[updateAttachment] no record updated for id:', uuid_id, 'attachment_id:', attachment?.attachment_id);
+                resolve('no record updated');
+              }
+            },
+            (_, errorUpdate) => {
+              console.error('[updateAttachment] SQL error:', errorUpdate, 'id:', uuid_id);
+              reject(errorUpdate);
+              return false;
+            },
+          );
+        },
+        error => {
+          console.error('[updateAttachment] transaction error:', error, 'id:', uuid_id);
+          reject(error);
+        },
+        () => {},
+      );
+    });
+  } catch (error) {
+    console.error('[updateAttachment] failed:', error, { uuid_id, attachment });
+    throw error;
+  }
 };
 
 export const updateReferenceIdWithServerIdInAttachmentLink = async (

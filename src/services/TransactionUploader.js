@@ -156,7 +156,6 @@ export const uploadTransactions = async (
     GconsoleLog('Sync error:', error);
     console.error('Sync error:', error);
   } finally {
-
     // resetAllWorkOrdersFromStore();
     // await fetchOpenWoList()
     setIsOfflineSyncing(false);

@@ -29,7 +29,7 @@ export const insertWorkFlowFolders = async () => {
           tx.executeSql(
               'INSERT OR REPLACE INTO workflow_folder (sponsor_id, workflow_folder_data) VALUES (?, ?)',
               [sponsor_id, complete_folder_text],
-              () => console.log('Workflow folders inserted/replaced successfully'),
+              () => {},
               (_, error) => {
                   console.warn('Error inserting workflow folders:', error);
                   return true;

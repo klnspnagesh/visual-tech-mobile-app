@@ -18,6 +18,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync} from '../../services/AuthService';
 import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
+import { syncDataplateAliases } from '../../services/AIServices';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import {
@@ -220,6 +221,7 @@ const Login = ({ navigation }) => {
        withStep('Insert workflow list', () => insertWorkFlowlistFn());
        withStep('Insert step summary', () => localdbStepSummary());
        withStep('Fetch note types', () => getNoteTypeListHandler());
+       withStep('Sync dataplate aliases', () => syncDataplateAliases());
 
       // const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
       const equipAndManufacture = await withStep('Fetch maintenance data', () => getMaintenanceData());
@@ -229,8 +231,6 @@ const Login = ({ navigation }) => {
       InteractionManager.runAfterInteractions(()=>{
         // Not needed for the passcode screen; deferred to avoid blocking login.
         withStep('Sync technicians', () => localdbAllTechnicians());
-        withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs(1));
-        withStep('Sync PDFs (batch 2)', () => localdbMultiplePdfs(2));
       })
       await Promise.all([
         withStep('Sync step choices', () => localdbStepChoice(undefined)),
@@ -240,6 +240,7 @@ const Login = ({ navigation }) => {
         withStep('Fetch initial browse data', () => initialBrowseData()),
         withStep('Sync countries/states/cities', () => localdbAllCountries()),
         withStep('Fetch tag maintenance data', () => getAllTagMaintanceData()),
+        withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs()),
         // initializeLicenses(),
         // initComPDF(),
       ]);
@@ -299,17 +300,17 @@ const Login = ({ navigation }) => {
       const woTable = Array.isArray(res.data)
         ? res.data.find(t => t.tableName === 'work_order')
         : null;
-      // const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
+      const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
 
       // Deferred and batched — downloading every attribute at once blocked login.
-      // InteractionManager.runAfterInteractions(async () => {
-      //   for (let i = 0; i < woIds.length; i += FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE) {
-      //     const batch = woIds.slice(i, i + FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE);
-      //     await Promise.all(
-      //       batch.map(woId => downloadFormAttributeByWorkOrder(woId).catch(() => {}))
-      //     );
-      //   }
-      // });
+      InteractionManager.runAfterInteractions(async () => {
+        for (let i = 0; i < woIds.length; i += FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE) {
+          const batch = woIds.slice(i, i + FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE);
+          await Promise.all(
+            batch.map(woId => downloadFormAttributeByWorkOrder(woId).catch(() => {}))
+          );
+        }
+      });
 
       return Array.isArray(woTable?.objects) && woTable.objects.length > 0;
     } catch (error) {

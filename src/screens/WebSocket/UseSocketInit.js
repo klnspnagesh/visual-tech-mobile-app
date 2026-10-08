@@ -11,6 +11,7 @@ import {upsertDivision} from '../../sqlDatabase/LocalDbComponents/DbDynamicPrefe
 import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useLoginDetailsStore, getToken } from '../../store/globalStore';
+import { downloadMasterForms } from '../../services/LocalDeviceStorage';
 
 /** Device's IANA zone, or null — the server falls back rather than guessing. */
 const getDeviceTimezone = () => {
@@ -271,10 +272,10 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
             name: pdfName,
             workflow_id: wflowId,
             pdf_mapping_fields,
-            pdf,
+            master_form_url,
           } = objects[0] || {};
           const pdfMappingFields = JSON.stringify(pdf_mapping_fields);
-          const Original_path_url = await processmultiplePdfs(pdfName, pdf);
+          const Original_path_url = await downloadMasterForms(master_form_url, pdfName);
           if (masterFormId) {
             try {
               await upsertMasterForm(

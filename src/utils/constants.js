@@ -815,6 +815,7 @@ export const TransactionTable_Values = {
   SELECT_Attachment: 'SELECT * from attachment',
   SELECT_Customer: 'SELECT * from customer',
   SELECT_Equipment: 'SELECT * from equipment',
+  SELECT_AI_ALIAS: 'SELECT * from ai_alias',
   SELECT_Technician: 'SELECT * from technician',
   SELECT_Work_order_workflow: 'SELECT * from work_order_workflow',
   SELECT_Work_order_step: 'SELECT * from work_order_workflow_step',
