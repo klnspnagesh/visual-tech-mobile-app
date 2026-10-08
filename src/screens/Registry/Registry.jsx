@@ -243,6 +243,7 @@ const prepopulateCart = (apiData) => {
       if (response?.success !== false) {
         setHideSaveIcon(false);
         getPartsinCartList(false);
+        usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
       }
     }
 

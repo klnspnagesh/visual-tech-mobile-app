@@ -317,7 +317,8 @@ export const ContentTypes = {
   CHECKBOX: 'Check Box',
   SIGNATURE:"Signature",
   COLLECTPAYMENT:'Collect Payment',
-  ADDWARRENTY:'Add Warranty'
+  ADDWARRENTY:'Add Warranty',
+  ADDPARTS:'Add Part(s)'
 };
 
 export const DocumentPickerTabs = {

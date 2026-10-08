@@ -15,6 +15,9 @@ import { dynamic_screen_header_test_ids } from '../utils/AutomationTestId';
 import Strings from '../utils/Strings';
 import { notesTagsTypes, partsCostMethod } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
+import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import { updateStepComplete } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { processWorkflowCompletion } from '../screens/workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 import { useLoginDetailsStore } from '../store/globalStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
@@ -172,6 +175,8 @@ const handleSerialPartdata = (partNumber, item) => {
       setLoading(true);
       const response = await addPartToCartApi(payload);
       if(response?.count > 0){
+        await completeAddPartsStep();
+        usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
         handleCartNavigation();
       }
     }
@@ -187,6 +192,23 @@ const handleSerialPartdata = (partNumber, item) => {
     setMessageModalVisible(false);
     navigation.goBack();
     handleBulkDataCartCounter({ type: 'RESET_CART' });
+  };
+
+  const completeAddPartsStep = async () => {
+    const stepId = route?.params?.completeStepOnPartsSave;
+    if (!stepId) return;
+
+    const { stepsById, updateStep } = useWorkflowDataStore.getState();
+    const freshStep = stepsById[stepId] ?? stepsById[Number(stepId)];
+    if (!freshStep || freshStep.step_complete == 1) return;
+
+    updateStep(freshStep.workorder_step_id, { step_complete: 1 });
+    await updateStepComplete(freshStep.workorder_step_id, false);
+    await processWorkflowCompletion({
+      specificStep: { ...freshStep, step_complete: 1 },
+      sono: route?.params?.sono,
+      assignmentId: route?.params?.assignmentId,
+    });
   };
 
   const handleCartNavigation = () => {
