@@ -35,7 +35,7 @@ export const LoginValidation = async (username, password, companyId,uuidNo, tran
 
       const res = await loginAsync(username, password, companyId,uuidNo, inpObj, traningCheck);
       if(!res?.success) {
-          return false
+          return res?.success === false ? res : false
       }
      await Keychain.setGenericPassword(
   'feature_flags',
