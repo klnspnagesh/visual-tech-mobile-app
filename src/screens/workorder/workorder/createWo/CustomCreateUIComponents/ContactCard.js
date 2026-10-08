@@ -15,6 +15,7 @@ import {theme} from '../../../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../../../utils/Values';
 import Colors from '../../../../../utils/Colors';
 import { BOTTOM_TAB_NAVIGATION } from '../../../../../utils/constants';
+import { callPhoneNumber, messagePhoneNumber } from '../../../../../utils/phoneLinks';
 import Strings from '../../../../../utils/Strings';
 import { WoDetailsStyles } from '../../../../workorderdetails/WoDetailsStyles';
 import CreateWoUiStyles from '../CreateWoUiStyles';
@@ -71,26 +72,7 @@ const {subscribedPackages} = UseAppContext()
     return initials.toUpperCase();
   };
 
-const handlePhoneIcon = async () => {
-  try {
-    const sponsorCountry = await getSponsorCountry();
-    const callingCode = sponsorCountry?.callingCode || "";
-    const rawPhone = item?.telephone;
-      if (!rawPhone) {
-      return;
-    }
-    // Remove spaces, dashes, parentheses
-    const cleaned = rawPhone.replace(/\D/g, "");
-
-    // Build full number → +1XXXXXXXXXX
-    // const fullNumber = `+${callingCode}${cleaned}`;
-    // Linking.openURL(`tel:${fullNumber}`);
-    Linking.openURL(`tel:+${callingCode}${cleaned}`);
-
-  } catch (error) {
-    Linking.openURL(`tel:${item?.telephone}`);
-  }
-};
+  const handlePhoneIcon = () => callPhoneNumber(item?.telephone);
 
   // const handleChatIcon = () => {
   //   navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -100,15 +82,7 @@ const handlePhoneIcon = async () => {
     
   // };
 
-    const handleChatIcon = () => {
-          // navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-          //   screen: Strings.COMMUNICATION,
-          //   params: {
-          //     ConArr: [],
-          //     // sono: sono,
-          //   },
-          // })
-    }
+  const handleChatIcon = () => messagePhoneNumber(item?.telephone);
 
   const dialNumberWithCountryCode = async (rawPhone) => {
     try {
@@ -208,7 +182,7 @@ const handlePhoneIcon = async () => {
 
           {/* RIGHT: Icons */}
           <View style={styles.rightSection}>
-            {!subscribedPackages?.hasCommunications && (
+            {subscribedPackages?.hasCommunications && (
               <View style={styles.contactIconsView}>
                 {Boolean(item?.telephone?.length) && (
                   <Pressable

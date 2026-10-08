@@ -515,6 +515,8 @@ export const automationWorkflowsApiCall = async (
 
 // Downloads the step's form PDF as original_<stepId>_<name>.pdf and stores its local path on the step
 const saveFormAttributePdf = async (work_order_workflow_step_id, woId, name, form_attribute_url) => {
+  // steps whose form PDF isn't generated yet come back with a null url — nothing to download
+  if (!form_attribute_url) return null;
   const fileName = name?.toLowerCase().endsWith('.pdf') ? name : `${name}.pdf`;
   const pdfName = `original_${work_order_workflow_step_id}_${fileName}`;
   const original_path_url = await downloadAttachmentToCache(form_attribute_url, pdfName);
@@ -537,7 +539,7 @@ export const downloadFormAttribute = async (work_order_workflow_step_id, woId) =
     }
     return original_path_url;
   } catch (error) {
-    console.error('Error in automationWorkflowsApiCall:', error);
+    console.error('Error in downloadFormAttribute:', error);
     throw error;
   }
 };
@@ -562,7 +564,7 @@ export const downloadFormAttributeByWorkOrder = async (woId) => {
     }
     return resJson;
   } catch (error) {
-    console.error('Error in automationWorkflowsApiCall:', error);
+    console.error('Error in downloadFormAttributeByWorkOrder:', error, woId);
     throw error;
   }
 };
