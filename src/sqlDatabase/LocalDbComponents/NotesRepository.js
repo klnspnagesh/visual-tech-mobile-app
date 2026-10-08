@@ -1,16 +1,11 @@
 import {MathTruncHandler} from '../../components/MathTruncHandler';
-import Environment from '../../config/Environment';
-import { getToken } from '../../store/globalStore';
 import {
-  ACCEPT,
-  APIMETHODS,
-  CONTENT_TYPE,
   Mediacenter_values,
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {insertnotestoDb} from './DbNotes';
 import NetInfo from '@react-native-community/netinfo';
-import ReactNativeBlobUtil from 'react-native-blob-util';
+import { ninePackApi } from '../../services/ApiClient';
 
 export const addWorkflowStepNoteByIdsInLocal = (res, isServerOff) => {
   return new Promise((resolve, reject) => {
@@ -200,17 +195,10 @@ export const addWorkFlowNotesAsyncV2 = async (
         // Handle offline mode
       });
     } else {
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const url =
-        Environment.ninePackUrl +
-        `/notes?woId=${sono}&id=${id}&referenceId=${workordStepId}&referenceType=${refType}&Uuid=test`;
+      const path = `/notes?woId=${sono}&id=${id}&referenceId=${workordStepId}&referenceType=${refType}&Uuid=test`;
 
-      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.POST, url, headers, JSON.stringify(inpObj))
-        .then(resp => resp.json())
+      const res = await ninePackApi.post(path, inpObj)
+        .then(resp => resp.data)
         .then(resJson => {
           return resJson;
         })
@@ -260,25 +248,20 @@ export const editWONotesAsyncV2 = async (user, sono, noteId, inpObj) => {
       // You may implement local storage or other offline handling logic here
       return response;
     } else {
-      const res = await ReactNativeBlobUtil.fetch(
-          APIMETHODS.PUT,
-          Environment.ninePackUrl +
-            `/technician/${user}/service_orders/${sono}/notes/${noteId}`,
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${getToken()}`,
-          },
-          JSON.stringify(inpObj),
+      const res = await ninePackApi.put(
+          `/technician/${user}/service_orders/${sono}/notes/${noteId}`,
+          inpObj,
         )
-        .then(resp => resp.json())
+        .then(resp => resp.data)
         .then(resJson => {
           return resJson;
         })
         .catch(_err => {});
       return res;
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error('[NotesRepository] editWONotesAsyncV2 failed:', error);
+  }
 };
 
 export const findByCustomerId = async (customerId, refType) => {

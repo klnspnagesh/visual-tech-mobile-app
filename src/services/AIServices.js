@@ -1,6 +1,5 @@
-import axios from 'axios';
+import { ninePackApi, middlewareApi } from './ApiClient';
 import Environment from '../config/Environment';
-import { getToken } from '../store/globalStore';
 import { replaceBackendAliases } from '../sqlDatabase/LocalDbComponents/DbAiAlias';
 
 // Canonical field name used by the backend `alias` table <-> mobile parser key.
@@ -23,17 +22,7 @@ const FIELD_MOBILE_TO_BACKEND = {
 
 export const paraphraseFields = async fields => {
   try {
-    const response = await axios.post(
-      `${Environment.ninePackUrl}/AI/paraphrase/fields`,
-      {fields},
-      {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
+    const response = await ninePackApi.post('/AI/paraphrase/fields', { fields });
 
     if (response?.data?.success) {
       return response.data.data;
@@ -48,19 +37,9 @@ export const paraphraseFields = async fields => {
 
 export const uploadDataplate = async (base64Image, additionalFields = []) => {
   try {
-    const response = await axios.post(
-      `${Environment.middleWareUrl}/Equipment/upload/dataplate`,
-      {
-        image: base64Image
-      },
-      {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
+    const response = await middlewareApi.post('/Equipment/upload/dataplate', {
+      image: base64Image
+    });
 
     if (response?.data?.success) {
       return { success: true, data: response?.data?.data };
@@ -84,17 +63,9 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
 
 export const uploadDataplateOcr = async (ocrText) => {
   try {
-    const response = await axios.post(
-      `${Environment.middleWareUrl}/Equipment/upload/dataplate/ocr`,
-      { text: ocrText },
-      {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
+    const response = await middlewareApi.post('/Equipment/upload/dataplate/ocr', {
+      text: ocrText,
+    });
 
     if (response?.data?.success) {
       return { success: true, data: response?.data?.data };
@@ -115,10 +86,7 @@ export const uploadDataplateOcr = async (ocrText) => {
 // so the on-device parser recognizes label synonyms learned across all devices.
 export const syncDataplateAliases = async () => {
   try {
-    const response = await axios.get(
-      `${Environment.middleWareUrl}/Equipment/dataplate/aliases`,
-      { timeout: 8000, headers: { Accept: 'application/json', Authorization: `Bearer ${getToken()}` } },
-    );
+    const response = await middlewareApi.get('/Equipment/dataplate/aliases', { timeout: 8000 });
     if (!Array.isArray(response?.data)) return 0;
     const rows = response.data;
     const entries = [];
@@ -158,10 +126,10 @@ export const pushDataplateAliases = async (derivedEntries, deviceId, database) =
     const aliases = Object.keys(byField).map(field => ({ field, synonyms: [...byField[field]] }));
     if (aliases.length === 0) return;
     const env = database || Environment.mode || '';
-    await axios.post(
-      `${Environment.middleWareUrl}/Equipment/dataplate/aliases`,
+    await middlewareApi.post(
+      '/Equipment/dataplate/aliases',
       { device_id: String(deviceId ?? ''), database: env, aliases },
-      { timeout: 8000, headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` } },
+      { timeout: 8000 },
     );
   } catch (err) {
     console.error('[Alias] pushDataplateAliases error:', err?.response?.status, err?.message, JSON.stringify(err?.response?.data));
@@ -170,15 +138,8 @@ export const pushDataplateAliases = async (derivedEntries, deviceId, database) =
 
 export const getEquipmentManuals = async (manufacturer, model) => {
   try {
-    const response = await axios.get(
-      `${Environment.middleWareUrl}/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturer)}`,
-      {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
+    const response = await middlewareApi.get(
+      `/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturer)}`,
     );
 
     if (response?.data?.success) {

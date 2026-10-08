@@ -1,4 +1,5 @@
 import NetInfo from '@react-native-community/netinfo';
+import { middlewareApi } from './ApiClient';
 
 import {
   action,
@@ -26,24 +27,26 @@ import {
 import Environment from '../config/Environment';
 import { Alert } from 'react-native';
 import { MathTruncHandler } from '../components/MathTruncHandler';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 export const createWorkOrderasync = async (
   createWorkOrderData,
   uuid,
   route,
 ) => {
+  let transaction_object;
+  let isConnected;
   try {
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
-    const requestUrl =
-      Environment.middleWareUrl + '/CommonIntegrations/Workorder';
+    const workOrderPath = '/CommonIntegrations/Workorder';
+    const requestUrl = Environment.middleWareUrl + workOrderPath;
 
     const actionTypeAdd = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
     const actionType = actionTypeAdd ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT
     const activeUuid = !actionTypeAdd ? createWorkOrderData?.uuid_id : uuid;
-    const transaction_object = {
+    transaction_object = {
         table_name: tableName?.work_order,
         transaction_type: actionType,
         server_sync: false,
@@ -76,18 +79,9 @@ export const createWorkOrderasync = async (
 
       return res;
     } else {
-      const headers = {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const response = await fetch(requestUrl, {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify(obj),
-      });
+      const response = await middlewareApi.post(workOrderPath, obj);
 
-      const responseData = await response.json();
+      const responseData = response.data;
       if (responseData?.success === true) {
           const response_assignment = responseData?.data?.workOrderResponse?.data?.assignmentData?.find((item)=>
         item?.technician_code == techId
@@ -116,6 +110,9 @@ export const createWorkOrderasync = async (
       return responseData;
     }
   } catch (error) {
+    if (transaction_object) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+    }
     throw error;
   }
 };

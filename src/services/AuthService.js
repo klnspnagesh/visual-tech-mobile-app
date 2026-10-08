@@ -13,7 +13,6 @@ import {
   DEVICE_DETAIL_ADD,
   REMOVE_PARTICIPANT_API,
   DELETE_CONVERSATION,
-  Req_Failed_Status,
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
   tableName,
@@ -28,12 +27,12 @@ import Strings from '../utils/Strings';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment, { jiraURL } from '../config/Environment';
-import { secretAuthKey } from '@env';
 import CryptoJS from 'crypto-js';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
-import { VERSION } from '@env';
+import { secretAuthKey, VERSION } from '@env';
+import { ninePackApi, middlewareApi } from './ApiClient';
 export { getWoAttachmentsWithLinks,  originalWoDownLoadAttachments } from './AttachmentServices';
 
 export const loginAsync = async (username, password, companyId, uuidNo, inpObj, traningCheck) => {
@@ -73,13 +72,8 @@ export const loginAsync = async (username, password, companyId, uuidNo, inpObj, 
      }
 
   try {
-    const resp = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.POST,
-      requestUrl,
-      {'Content-Type': CONTENT_TYPE, Accept: ACCEPT},
-      JSON.stringify(loginData),
-    );
-    const resJson = await resp.json();
+    const resp = await ninePackApi.post('/auth/login', loginData);
+    const resJson = resp.data;
 
     if (resJson?.success) {
       insertTransactionFromObject({
@@ -95,35 +89,53 @@ export const loginAsync = async (username, password, companyId, uuidNo, inpObj, 
 
     return resJson;
   } catch (err) {
-    return err;
+    console.error('[loginAsync] login request failed:', err);
+    return { success: false, message: err?.response?.data?.message || err?.message || 'Login failed' };
   }
 };
 
+// Exchanges the expired token for a fresh one via POST /auth/refreshtoken.
+// The endpoint is public - it authenticates on the expired token itself,
+// which it accepts either in the body or as the Authorization header - and
+// re-issues only while the token is inside the server's renewal grace
+// period; past that it answers 401 and the technician has to log in again.
+// Returns the new token, or null when it could not be renewed (nothing to
+// renew, offline, or the server declined).
+export const refreshAuthToken = async () => {
+  const token = getToken();
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const response = await ninePackApi.post('/auth/refreshtoken', { token });
+    const newToken = response?.data?.success ? response?.data?.data?.token : null;
+    if (!newToken) {
+      return null;
+    }
+
+    setToken(newToken);
+    setAuthToken(newToken);
+    return newToken;
+  } catch (error) {
+    // 401 here means the grace period has passed, so there is nothing to
+    // retry - the caller's original request fails and the user logs in again.
+    console.error(
+      '[AuthService] refreshAuthToken failed:',
+      error?.response?.data?.reason || error?.message || error,
+    );
+    return null;
+  }
+};
 
 export const fetchRolePermissionsAsync = async (userId) => {
-  const url = `${Environment.middleWareUrl}/Maintenance/user/role_permissions/fetch?user_id=${userId}`;
   try {
-    const res = await fetch(
-      url,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
-    // Read the body as text first so the raw response is loggable even when it
-    // is an error page or malformed JSON.
-    const body = await res.text();
+    const res = await middlewareApi.get(`/Maintenance/user/role_permissions/fetch?user_id=${userId}`);
     // null vs {} is meaningful to the caller: null means the API never
     // answered (offline, HTTP error) so the cached permissions stand, while {}
     // means it answered and this role is granted nothing - every check false.
-    if (!res.ok) return null;
-    const json = body ? JSON.parse(body) : null;
-    return json?.data ?? {};
-  } catch (err) {
+    return res.data?.data ?? {};
+  } catch {
     return null;
   }
 };
@@ -154,116 +166,75 @@ export const fetchMobileSchemaAsync = async () => {
 export const loginUserDataAsync = async (userId, sponsorId) => {
   try {
 
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl + `/workorder/getUserData?sponsorId=${sponsorId}&userId=${userId}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-      )
-      .then(resp => resp.json())
+    const res = await ninePackApi.get(`/workorder/getUserData?sponsorId=${sponsorId}&userId=${userId}`)
+      .then(resp => resp.data)
       .then(resJson => {
         return resJson;
       })
       .catch(_err => {});
 
     return res;
-  } catch (error) {}
+  } catch (error) {
+    console.error('[AuthService] loginUserDataAsync failed:', error);
+  }
 };
 
 export const resetPasswordApi = async (email, newName) => {
   try {
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
-    const requestUrl = Environment.ninePackUrl + `/auth/invite`;
-    const response = await fetch(requestUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      },
-      body: JSON.stringify({
-        email_id: email,
-        password: newName,
-        sponsor_id: Number(sponsor_id),
-      }),
+    const response = await ninePackApi.post('/auth/invite', {
+      email_id: email,
+      password: newName,
+      sponsor_id: Number(sponsor_id),
     });
 
-    if (!response.ok) {
-      const errorDetails = await response.json();
-      throw new Error(errorDetails.reason || 'Something went wrong!');
-    }
-
-    return await response.json();
+    return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.reason || 'Something went wrong!');
+    }
     throw error;
   }
 };
 
 export const reportBugApi = async (payload) => {
   try {
-    const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     const device_id = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID];
     const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID]
 
-
-    const response = await fetch(requestUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      },
-      body: JSON.stringify({
-        summary: payload.summary,
-        description: payload.description,
-        mode: "MOBILE",
-        attachments: payload.attachments,
-        sponsor_id: String(sponsor_id),
-        user_id : String(user_id),
-        device_id: String(device_id),
-        page: 'Work Order',
-        version: VERSION,
-        link_url: jiraURL.urlMethod,
-      }),
+    const response = await ninePackApi.post('/pdf/createIssue', {
+      summary: payload.summary,
+      description: payload.description,
+      mode: "MOBILE",
+      attachments: payload.attachments,
+      sponsor_id: String(sponsor_id),
+      user_id : String(user_id),
+      device_id: String(device_id),
+      page: 'Work Order',
+      version: VERSION,
+      link_url: jiraURL.urlMethod,
     });
-    if (!response.ok) {
-      const errorDetails = await response.json();
-      throw new Error(errorDetails.reason || 'Something went wrong!');
-    }
-    const jsonResponse = await response.json();
 
-    return jsonResponse;
+    return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.reason || 'Something went wrong!');
+    }
     throw error;
   }
 };
 
 export const forgetPasswordAPI = async userEmail => {
-  const url = Environment.ninePackUrl + `/auth/forgotPassword`;
-  const headers = {'Content-Type': CONTENT_TYPE};
-  const body = JSON.stringify({
-    // email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
-  email_id_or_user_name: userEmail,
-  });
-
   try {
-    const response = await fetch(url, {
-      method: 'PUT',
-      headers,
-      body,
+    const response = await ninePackApi.put('/auth/forgotPassword', {
+      // email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
+      email_id_or_user_name: userEmail,
     });
-    if (!response.ok) {
-      throw new Error('Invalid Username or Email or Phone number!');
-    }
 
-    const data = await response.json();
-    return data;
+    return response.data;
   } catch (error) {
-    throw error;
+    throw new Error('Invalid Username or Email or Phone number!');
   }
 };
 
@@ -370,26 +341,9 @@ export const workorderListAsync = async workOrderNum => {
   };
   try {
 
-    const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/GetTechData`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
+    const response = await middlewareApi.post('/CommonData/GetTechData', inpObj);
 
-        body: JSON.stringify(inpObj), // Convert input object to JSON string
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-
-    const responseData = await response.json(); // Parse response data
-    return responseData; // Return parsed data
+    return response.data; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error
   }
@@ -508,25 +462,8 @@ export const initialworkorderListAsync = async workOrderNum => {
   };
   try {
 
-    const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/GetTechDetails`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-
-        body: JSON.stringify(inpObj),
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const responseData = await response.json();
-    return responseData;
+    const response = await middlewareApi.post('/CommonData/GetTechDetails', inpObj);
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -545,34 +482,15 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
       ? beforeLockTime
       : getCurrentTimeWithOffset();
 
-    const bodyData = `{
-      "TechCode": "${Tech_Id}",
-      "TechDate": "${TechncianDate}",
-      "SponsorId": ${Number(Sponsor)},
-      "WoNo": ${workOrderNum ? Number(workOrderNum) : 0}
-    }`;
-    const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/GetWobydate`,
-      {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json; charset=utf-8",
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: bodyData,
-      }
-    );
+    const bodyData = {
+      TechCode: Tech_Id,
+      TechDate: TechncianDate,
+      SponsorId: Number(Sponsor),
+      WoNo: workOrderNum ? Number(workOrderNum) : 0,
+    };
+    const response = await middlewareApi.post('/CommonData/GetWobydate', bodyData);
 
-    // 🔍 Debug response
-    const text = await response.text();
-
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.status}`);
-    }
-
-    const responseData = JSON.parse(text);
-    return responseData;
+    return response.data;
 
   } catch (error) {
     console.error("ERROR =>", error);
@@ -584,23 +502,11 @@ export const getmaintenanceData = async () => {
   const loginTime = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
   try {
 
-    const response = await fetch(
-      Environment.ninePackUrl +
-        `/maintenance/getMaintainenceListByModifiedDate/${loginTime}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
+    const response = await ninePackApi.get(
+      `/maintenance/getMaintainenceListByModifiedDate/${loginTime}`,
     );
 
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const responseData = await response.json(); // Parse response data
+    const responseData = response.data;
     if (responseData.success) return responseData.data; // Return parsed data
   } catch (error) {
     throw error;
@@ -609,23 +515,11 @@ export const getmaintenanceData = async () => {
 
 export const getloginworkOrders = async () => {
   try {
-    const response = await fetch(
-      Environment.ninePackUrl +
-        `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
+    const response = await ninePackApi.get(
+      `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
     );
 
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const responseData = await response.json();
+    const responseData = response.data;
 
     if (responseData.success) return responseData.data; // Return parsed data
   } catch (error) {
@@ -637,41 +531,24 @@ export const getloginworkOrders = async () => {
 
 export const changePasswordApi = async (email, newName, type) => {
   try {
-    const response = await fetch(
-      Environment.ninePackUrl + `/auth/reset_password`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({
-          user_email: email,
-          new_pass: newName,
-          type : type,
-        }),
-      },
-    );
+    const response = await ninePackApi.put('/auth/reset_password', {
+      user_email: email,
+      new_pass: newName,
+      type : type,
+    });
 
-    if (!response.ok) {
-      const errorDetails = await response.json();
-
-      throw new Error(errorDetails.reason || 'Something went wrong!');
-    }
-    return await response.json();
+    return response.data;
   } catch (error) {
+    if (error.response) {
+      throw new Error(error.response.data?.reason || 'Something went wrong!');
+    }
     throw error;
   }
 };
 
 export const getContactsAsync = async () => {
-  const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, Environment.ninePackUrl + GET_TECH_ENDPOINT, {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
-    })
-    .then(resp => resp.json())
+  const res = await ninePackApi.get(GET_TECH_ENDPOINT)
+    .then(resp => resp.data)
     .then(resJson => {
       if (resJson?.data?.length > 0) {
         const technicians = resJson.data.filter(item => {
@@ -686,40 +563,23 @@ export const getContactsAsync = async () => {
 
 export const readMailsFromCust = async inpObj => {
   try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        Environment.ninePackUrl + GET_EMAILS_ENDPOINT,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
-        },
-
-        JSON.stringify(inpObj),
-      )
-
-      .then(resp => resp.json())
+    const res = await ninePackApi.post(GET_EMAILS_ENDPOINT, inpObj)
+      .then(resp => resp.data)
       .then(resJson => {
         return resJson;
       })
       .catch(_err => {});
     return res;
-  } catch (error) {}
+  } catch (error) {
+    console.error('[AuthService] readMailsFromCust failed:', error);
+  }
 };
 
 export const createConversationAsync = async name => {
-  const res = await ReactNativeBlobUtil.fetch(
-    APIMETHODS.POST,
-    Environment.ninePackUrl + CREATECHAT_ENDPOINT,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-      },
-      JSON.stringify({
-        name: `Support Chat with ${name}`,
-      }),
-    )
-    .then(resp => resp.json())
+  const res = await ninePackApi.post(CREATECHAT_ENDPOINT, {
+      name: `Support Chat with ${name}`,
+    })
+    .then(resp => resp.data)
     .then(resJson => {
       return resJson.content;
     })
@@ -728,19 +588,11 @@ export const createConversationAsync = async name => {
 };
 
 export const addParticipant = async (token, user) => {
-  const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.POST,
-      Environment.ninePackUrl + ADDPARCIPANT_ENDPOINT,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-      },
-      JSON.stringify({
-        chatID: token,
-        identity: user,
-      }),
-    )
-    .then(resp => resp.json())
+  const res = await ninePackApi.post(ADDPARCIPANT_ENDPOINT, {
+      chatID: token,
+      identity: user,
+    })
+    .then(resp => resp.data)
     .then(resJson => {
       return resJson.content;
     })
@@ -749,19 +601,11 @@ export const addParticipant = async (token, user) => {
 };
 
 export const generateVideoToken = async (user, room) => {
-  const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.POST,
-      Environment.ninePackUrl + VIDEO_TOKEN_ENDPOINT,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-      },
-      JSON.stringify({
-        room: room,
-        identity: user,
-      }),
-    )
-    .then(resp => resp.json())
+  const res = await ninePackApi.post(VIDEO_TOKEN_ENDPOINT, {
+      room: room,
+      identity: user,
+    })
+    .then(resp => resp.data)
     .then(resJson => {
       return resJson.content;
     })
@@ -772,121 +616,75 @@ export const generateVideoToken = async (user, room) => {
 };
 
 const getOAuthtoken = async () => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, Environment.ninePackUrl + '/firebasetoken/token', {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
-      })
-
-      .then(resp => {
-        return resp;
-      })
-      .catch(_err => {});
-
-    return res.data;
-  } catch (error) {}
+  const res = await ninePackApi.get('/firebasetoken/token').then(resp => resp.data).catch(_err => {});
+  return res;
 };
 export const pushnotifcationasync = async inpObj => {
   const FIREBASE_SERVER_KEY = await getOAuthtoken();
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        FIREBASE_PUSH_NOTIFICATION,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
-        },
-        JSON.stringify(inpObj),
-      )
+  const res = await ReactNativeBlobUtil.fetch(
+      APIMETHODS.POST,
+      FIREBASE_PUSH_NOTIFICATION,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
+      },
+      JSON.stringify(inpObj),
+    )
 
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-    return res;
-  } catch (error) {}
+    .then(resp => resp.json())
+    .then(resJson => {
+      return resJson;
+    })
+    .catch(error => {
+      console.error('[pushnotifcationasync] Failed to send push notification:', error);
+    });
+  return res;
 };
 
 export const wopushnotifcationasync = async inpObj => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.POST,
-      Environment.ninePackUrl + WO_FIREBASE_PUSH_NOTIFICATION,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        JSON.stringify(inpObj),
-      )
-
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-    return res;
-  } catch (error) {}
+  const res = await ninePackApi.post(WO_FIREBASE_PUSH_NOTIFICATION, inpObj)
+    .then(resp => resp.data)
+    .then(resJson => {
+      return resJson;
+    })
+    .catch(error => {
+      console.error('[wopushnotifcationasync] Failed to send work-order push notification:', error);
+    });
+  return res;
 };
 
 
 export const getDeviceDetailsList = async () => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.GET,
-      Environment.ninePackUrl + DEVICE_DETAILS_LIST,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
-      })
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson.data;
-      })
-      .catch(_err => {});
-    return res;
-  } catch (error) {}
+  const res = await ninePackApi.get(DEVICE_DETAILS_LIST)
+    .then(resp => resp.data)
+    .then(resJson => {
+      return resJson.data;
+    })
+    .catch(error => {
+      console.error('[getDeviceDetailsList] Failed to fetch device details:', error);
+    });
+  return res;
 };
 
 export const addDeviceDetailsfun = async inpObj => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.POST,
-      Environment.ninePackUrl + DEVICE_DETAIL_ADD,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        JSON.stringify(inpObj),
-      )
+  const res = await ninePackApi.post(DEVICE_DETAIL_ADD, inpObj)
+    .then(resp => resp.data)
+    .then(resJson => {
+      return resJson;
+    })
+    .catch(error => {
+      console.error('[addDeviceDetailsfun] Failed to add device details:', error);
+    });
 
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-
-    return res;
-  } catch (error) {}
+  return res;
 };
 
 export const removeParticipants = async (token, user) => {
-  const res = await ReactNativeBlobUtil.fetch(
-    APIMETHODS.POST,
-    Environment.ninePackUrl + REMOVE_PARTICIPANT_API,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-      },
-      JSON.stringify({
-        conversationID: token,
-        participantID: user,
-      }),
-    )
-    .then(resp => resp.json())
+  const res = await ninePackApi.post(REMOVE_PARTICIPANT_API, {
+      conversationID: token,
+      participantID: user,
+    })
+    .then(resp => resp.data)
     .then(resJson => {
       return resJson.content;
     })
@@ -895,18 +693,10 @@ export const removeParticipants = async (token, user) => {
 };
 
 export const deleteCoversation = async token => {
-  const res = await ReactNativeBlobUtil.fetch(
-    APIMETHODS.POST,
-    Environment.ninePackUrl + DELETE_CONVERSATION,
-    {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-    },
-      JSON.stringify({
-        conversationID: token,
-      }),
-    )
-    .then(resp => resp.json())
+  const res = await ninePackApi.post(DELETE_CONVERSATION, {
+      conversationID: token,
+    })
+    .then(resp => resp.data)
     .then(resJson => {
       return resJson.content;
     })
@@ -918,22 +708,11 @@ export const deleteCoversation = async token => {
 export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
 
-    const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.POST,
-      Environment.middleWareUrl + `/CommonData/DownloadAttachments`,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`,
-      },
-      JSON.stringify({
-        work_order_id: Number(woNo),
-      }),
-    );
+    const res = await middlewareApi.post('/CommonData/DownloadAttachments', {
+      work_order_id: Number(woNo),
+    });
 
-    const resJson = await res.json();
-
-    return resJson;
+    return res.data;
   } catch (error) {
     return null; // Return null or handle the error appropriately
   }
@@ -942,18 +721,8 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
 export const getMultiplePdfs = async () => {
   try{
     // Fetch the list of PDFs
-    const pdfres = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.GET,
-      Environment.middleWareUrl + `/Maintenance/MasterFormList`,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`,
-      })
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
+    const pdfres = await middlewareApi.get('/Maintenance/MasterFormList')
+      .then(resp => resp.data)
       .catch(_err => {
         return [];
       });
@@ -999,20 +768,11 @@ export const getCustOriginalEquip = async customerData => {
       return null;
     }
 
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
+    const response = await middlewareApi.get(
+      `/VTSEquipment/EquipmentsByCustomerId/?customer_id=${customerId}&reference_type=0`,
+    );
 
-    const url = `${Environment.middleWareUrl}/VTSEquipment/EquipmentsByCustomerId/?customer_id=${customerId}&reference_type=0`;
-    const response = await fetch(url, {method: APIMETHODS.GET, headers});
-
-    if (!response.ok) {
-      throw new Error(`${Req_Failed_Status} ${response.status}`);
-    }
-    const responceData = await response.json();
-    return responceData;
+    return response.data;
   } catch (error) {
     return null;
   }
@@ -1020,46 +780,28 @@ export const getCustOriginalEquip = async customerData => {
 
 // Get encrypted keys
 export const GetLicenseKeysFromAPI = async () => {
-  const res = await fetch(
-    `${Environment.middleWareUrl}/Maintenance/pdfkeys`,
-    {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-      },
-    }
-  );
-
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-
-  if (!res.ok) {
-    throw new Error(data?.reason || 'Failed to fetch keys');
+  try {
+    const response = await middlewareApi.get('/Maintenance/pdfkeys');
+    return response.data?.data;
+  } catch (err) {
+    throw new Error(err.response?.data?.reason || 'Failed to fetch keys');
   }
-
-  return data?.data;
 };
 
 
 
 export const DecryptLicenseKeys = async (key) => {
-  const res = await fetch(
-    `${Environment.middleWareUrl}/Maintenance/decrypt?content=${encodeURIComponent(key)}`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${getToken()}`,
-      },
-    }
-  );
-
-  const text = await res.text();
-  if (!res.ok) {
+  try {
+    const response = await middlewareApi.post(`/Maintenance/decrypt?content=${encodeURIComponent(key)}`);
+    return response.data;
+  } catch (err) {
     let reason = 'Decrypt failed';
-    try { reason = JSON.parse(text)?.reason || reason; } catch {}
+    try {
+      const errData = err.response?.data;
+      reason = (typeof errData === 'string' ? JSON.parse(errData)?.reason : errData?.reason) || reason;
+    } catch {}
     throw new Error(reason);
   }
-  return text;
 };
 
 // Decrypt all + store
@@ -1090,27 +832,11 @@ export const initializeLicenses = async () => {
 
 export const getAiNotesApiHandler = async (text) => {
   try {
-    const response = await fetch(
-      Environment.ninePackUrl+'/AI/paraphrase/text',
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        body: JSON.stringify({
-          text: text,
-        }),
-      },
-    );
+    const response = await ninePackApi.post('/AI/paraphrase/text', {
+      text: text,
+    });
 
-    if (!response.ok) {
-      throw new Error('Login failed');
-    }
-
-    const resJson = await response.json();
-    return resJson?.data || "";
+    return response.data?.data || "";
   } catch (error) {
 
     throw error;
