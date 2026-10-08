@@ -18,6 +18,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync} from '../../services/AuthService';
 import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
+import { syncDataplateAliases } from '../../services/AIServices';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import {
@@ -220,6 +221,7 @@ const Login = ({ navigation }) => {
        withStep('Insert workflow list', () => insertWorkFlowlistFn());
        withStep('Insert step summary', () => localdbStepSummary());
        withStep('Fetch note types', () => getNoteTypeListHandler());
+       withStep('Sync dataplate aliases', () => syncDataplateAliases());
 
       // const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
       const equipAndManufacture = await withStep('Fetch maintenance data', () => getMaintenanceData());

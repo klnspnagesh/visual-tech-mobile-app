@@ -56,6 +56,7 @@ const BalanceChargeTable = ({
                   onChangeText={onCurrentAmountChange}
                   onFocus={() => {
                     handleFocus();
+                    if (currentAmount === '0') onCurrentAmountChange?.('');
                     if (Platform.OS === 'ios') showKeyboardDone();
                   }}
                   onBlur={() => {

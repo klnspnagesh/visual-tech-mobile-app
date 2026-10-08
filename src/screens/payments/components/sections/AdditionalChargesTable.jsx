@@ -77,6 +77,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
                   value={item?.amount}
                   onChangeText={val => updateAmount(item?.id, val)}
                   onFocus={() => {
+                    if (item?.amount === '0') updateAmount(item?.id, '');
                     if (Platform.OS === 'ios') showKeyboardDone();
                   }}
                   onBlur={() => {

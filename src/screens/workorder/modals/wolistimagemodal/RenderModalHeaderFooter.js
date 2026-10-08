@@ -187,6 +187,8 @@ const handleNavigation = (object) => {
 return (
   screenName !== 'ReportBugPreview' && screenName !== 'PartsCatalog' && (
     <View style={styles.footer}>
+      {/* No reference yet (e.g. dataplate scan on equipment that isn't saved) — hide instead of showing ": 0". */}
+      {!!originalRefId && (
       <Pressable style={styles.footerItem}
       testID={wo_list_image_test_ids.wo_image_footer_reference_item}
       accessible={true}
@@ -204,6 +206,7 @@ return (
           <Text numberOfLines={2}>{referenceTypeName}</Text>
         </View>
       </Pressable>
+      )}
       <View style={{
         paddingHorizontal: 10,
         // flex: 1,

@@ -177,6 +177,7 @@ export const equipment_test_ids = {
   equipment_library_manuals_toggle: 'equipment_library_manuals_toggle',
   equipment_library_ai_manuals_retry: 'equipment_library_ai_manuals_retry',
   equipment_library_manual_item: (id) => `equipment_library_manual_item_${id}`,
+  equipment_library_manual_open: (id) => `equipment_library_manual_open_${id}`,
   equipment_add_modal_backdrop: 'equipment_add_modal_backdrop',
   equipment_add_modal_close: 'equipment_add_modal_close',
   equipment_add_modal_current: 'equipment_add_modal_current',
@@ -922,4 +923,8 @@ export const cart_counter_test_ids = {
   qty_input: (partNumber) => `cart_counter_qty_input_${partNumber}`,
   delete: (partNumber) => `cart_counter_delete_${partNumber}`,
   serial_checkbox: (serialNo) => `cart_counter_serial_checkbox_${serialNo}`,
+};
+
+export const pdf_view_test_ids = {
+  pdf_view_screen: 'pdf_view_screen',
 };

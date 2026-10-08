@@ -33,6 +33,9 @@ const config = {
     babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },
   resolver: {
+    extraNodeModules: {
+      'rn-fetch-blob': path.resolve(__dirname, 'node_modules/react-native-blob-util'),
+    },
     /**
      * Icons drawn from .svg assets scale with the app-wide icon setting, so
      * those files get the wrapper in src/theme/ScaledSvg.js instead of the
