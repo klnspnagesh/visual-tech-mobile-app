@@ -256,11 +256,13 @@ export const deleteWorkFlowAsync = async (
       `/VTSWorkflow/workorderworkflow/bulkdelete?work_order_workflow_id=${MathTruncHandler(
         work_order_workflow_id,
       )}&work_order_id=${MathTruncHandler(sono)}`;
+    const uuid = await generateUuidV32();
+
       const apiObj = {
-      end_time: getRoundedHHMM()
+      end_time: getRoundedHHMM(),
+      uuid: uuid
     }
     const transactionData = apiObj
-    const uuid = await generateUuidV32();
     const transaction_object = {
       table_name: tableName?.workorder_workflow_Delete,
       transaction_type: transactionType.TYPE_DELETE,
@@ -1313,6 +1315,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
       woWorkflowid: MathTruncStringHandler(woWorkflowid),
       Type: type ? String(type) : '0',
       endtime: getRoundedHHMM(),
+      uuid: uuidNo,
     };
 
     const actionType = transactionType.TYPE_ADD;

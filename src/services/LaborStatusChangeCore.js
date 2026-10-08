@@ -49,7 +49,9 @@ const synthesizeOfflineLaborStatusResponse = async (request, assignmentId) => {
   const activity_line = {
     workflow_activity_id: request.uuid,
     work_order_workflow_id: 0,
-    work_order_id: Number(request.workorder_id),
+    // Lunch-task calls carry the task number as workorder_id (a placeholder offline);
+    // locally a lunch task lives under work_order_id 0, like its assignment row.
+    work_order_id: request.reference_type === notesTagsTypes.unapplied_time ? 0 : Number(request.workorder_id),
     sponsor_id: sponsorId,
     start_time: request.starttime,
     end_time: null,
@@ -109,16 +111,58 @@ const synthesizeOfflineWorkflowLinkResponse = async (request, assignmentId) => {
 };
 
 
+// Online, the Lunch call makes BE create the lunch-task assignment and its task number
+// (interface_number). Offline both are the request uuid until the queued call syncs and
+// DbInteractor swaps in the real values.
+const synthesizeOfflineLunchResponse = async (request) => {
+  const scheduledAt = moment.utc(request.starttime);
+  return {
+    activity_line: null,
+    assignment: {
+      assignment_id: request.uuid,
+      sponsor_id: useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+      status: 'LUNCH',
+      note: 'Lunch',
+      scheduled: scheduledAt.format('YYYY-MM-DD'),
+      scheduled_time: `${scheduledAt.format('HH:mm:ss')}+00`,
+      transaction_id: null,
+      technician_code: String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]),
+      interface_number: request.uuid,
+      work_order_id: 0,
+      reference_id: null,
+      reference_type: notesTagsTypes.unapplied_time,
+    },
+    workorderstatus: null,
+    assignment_status: null,
+  };
+};
+
+// The Lunch step of the lunch chain (handleLunchStatusPush). Like the existing online code,
+// no write-back here: the caller inserts response.assignment, and the Lunch response's
+// status fields aren't usable statuses, so nothing is written from them.
+export const performLunchAssignmentCreate = async (request) => {
+  const online = await InternetConnectionCheck();
+  if (online) {
+    return statusChangeApi(request);
+  }
+  const offlineRequest = await withUniqueOfflineUuid(request);
+  const response = await synthesizeOfflineLunchResponse(offlineRequest);
+  await queueLaborStatusChangeTransaction(offlineRequest);
+  return response;
+};
+
 const withUniqueOfflineUuid = async (request) => ({ ...request, uuid: await generateUuiduuidv4() });
 
 
-const queueLaborStatusChangeTransaction = async (request, response) => {
-  const fullRequest = { ...request, technician_code: response.activity_line.technician_code };
+// client_id/technician come from the request, not response.activity_line — the offline Lunch
+// call has no activity row of its own (online, BE's one isn't stored either).
+const queueLaborStatusChangeTransaction = async (request) => {
+  const fullRequest = { ...request, technician_code: String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]) };
   const transaction_object = {
     table_name: tableName.labor_status_change,
     transaction_type: transactionType.TYPE_ADD,
     server_sync: false,
-    client_id: response.activity_line.workflow_activity_id,
+    client_id: request.uuid,
     request_uri: Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
     transaction_data: JSON.stringify(fullRequest),
     priority: priorityValc(transactionType.TYPE_ADD),
@@ -142,7 +186,7 @@ export const performLaborStatusChange = async (
     throw new Error('No response from status change API');
   }
   if (!online) {
-    await queueLaborStatusChangeTransaction(offlineRequest, response);
+    await queueLaborStatusChangeTransaction(offlineRequest);
   }
 
   if (response?.activity_line) {
@@ -173,7 +217,7 @@ export const performWorkflowLinkChange = async (
     throw new Error('No response from status change API');
   }
   if (!online) {
-    await queueLaborStatusChangeTransaction(offlineRequest, response);
+    await queueLaborStatusChangeTransaction(offlineRequest);
   }
 
   if (response?.activity_line) {

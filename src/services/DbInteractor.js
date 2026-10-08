@@ -38,30 +38,45 @@ import { DbContactUpdate, updateCustomerContactId, updateWorkOrderContactId } fr
 import { insertWorkflowData } from './WorkFlowService';
 import { insertNestedWOSteps } from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 
-const reconcileOfflineFollowUpAssignment = async (placeholderId, realAssignment) => {
+const reconcileOfflinePlaceholderAssignment = async (placeholderId, realAssignment) => {
   const placeholder = await getAssignmentById(placeholderId);
   if (!placeholder) return;
 
   const realId = MathTruncStringHandler(realAssignment.assignment_id);
   const store = useWorkOrderListStore.getState();
   const customerId = store.assignments[placeholderId]?.customerId;
+  const hasPlaceholderTaskNumber = String(placeholder.interface_number) === String(placeholderId);
+  const interfaceNumber = hasPlaceholderTaskNumber
+    ? realAssignment.interface_number
+    : placeholder.interface_number;
 
   await new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE assignment SET assignment_id = ?, reference_id = ?, transaction_id = ? WHERE assignment_id = ?',
-          [realId, realAssignment.reference_id, realAssignment.transaction_id, placeholderId],
+          'UPDATE assignment SET assignment_id = ?, interface_number = ?, reference_id = ?, transaction_id = ? WHERE assignment_id = ?',
+          [realId, interfaceNumber, realAssignment.reference_id, realAssignment.transaction_id, placeholderId],
         );
         tx.executeSql(
           'UPDATE activity_line SET assignment_id = ? WHERE assignment_id = ?',
           [realId, placeholderId],
         );
 
-        tx.executeSql(
-          'UPDATE Transactions SET transaction_data = REPLACE(transaction_data, ?, ?) WHERE server_sync = 0 AND table_name = ?',
-          [`"assignmentid":"${placeholderId}"`, `"assignmentid":"${realId}"`, tableName.labor_status_change],
-        );
+        // Calls queued behind this one (FIFO) still carry the placeholders — repoint them
+        // before they send. The lunch STARTED call also uses the task number as
+        // workorder_id / reference_id / taskid.
+        const rewrites = [[`"assignmentid":"${placeholderId}"`, `"assignmentid":"${realId}"`]];
+        if (hasPlaceholderTaskNumber) {
+          ['workorder_id', 'reference_id', 'taskid'].forEach(key => {
+            rewrites.push([`"${key}":"${placeholderId}"`, `"${key}":"${interfaceNumber}"`]);
+          });
+        }
+        rewrites.forEach(([from, to]) => {
+          tx.executeSql(
+            'UPDATE Transactions SET transaction_data = REPLACE(transaction_data, ?, ?) WHERE server_sync = 0 AND table_name = ?',
+            [from, to, tableName.labor_status_change],
+          );
+        });
       },
       error => reject(error),
       () => resolve(),
@@ -71,9 +86,9 @@ const reconcileOfflineFollowUpAssignment = async (placeholderId, realAssignment)
   // Same forward-then-remove re-key the offline work-order sync uses, so an open
   // TopTabsNavigation on the placeholder follows over to the real assignment.
   const workorder = await fetchDetails(
-    placeholder.work_order_id,
+    Number(placeholder.work_order_id) === 0 ? null : placeholder.work_order_id,
     customerId,
-    placeholder.interface_number,
+    interfaceNumber,
     placeholder.status || '',
     realId,
     placeholder.reference_type,
@@ -300,6 +315,16 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         await new Promise((resolve, reject) => {
           db.transaction(
             tx => {
+              // A socket push may have inserted this row under the real id before this
+              // response arrived. Drop that copy (only while the offline row still exists)
+              // so the rename below can't hit the primary key; the offline row keeps its
+              // original local_seq. If the push already re-keyed it via uuid_id, both
+              // statements are no-ops.
+              tx.executeSql(
+                `DELETE FROM activity_line WHERE workflow_activity_id = ?
+                   AND EXISTS (SELECT 1 FROM activity_line WHERE workflow_activity_id = ?)`,
+                [realId, clientId],
+              );
               tx.executeSql(
                 `UPDATE activity_line SET workflow_activity_id = ? WHERE workflow_activity_id = ?`,
                 [realId, clientId],
@@ -329,8 +354,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       }
       let queuedLaborStatus = null;
       try { queuedLaborStatus = JSON.parse(transactionData)?.laborstatus; } catch { }
-      if (queuedLaborStatus === 'Suspend' && data?.assignment?.assignment_id != null) {
-        await reconcileOfflineFollowUpAssignment(clientId, data.assignment);
+      if ((queuedLaborStatus === 'Suspend' || queuedLaborStatus === 'Lunch') && data?.assignment?.assignment_id != null) {
+        await reconcileOfflinePlaceholderAssignment(clientId, data.assignment);
       }
       await UpdateTransactionFun(transID, JSON.stringify(data), real?.workflow_activity_id);
       break;

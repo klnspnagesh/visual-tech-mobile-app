@@ -369,6 +369,7 @@ export const upsertTimeSheet = async (responseData) => {
             AND work_order_workflow_id != ?
         `;
 
+        const writeRow = () => {
         // Deactivate others ONLY if this one is started
         if (isStartedWorkflow === 1) {
           tx.executeSql(
@@ -443,6 +444,55 @@ export const upsertTimeSheet = async (responseData) => {
               ],
               (_, result) => {
                 resolve(result.rowsAffected);
+              },
+              (error) => {
+                reject(error);
+                return false;
+              }
+            );
+          },
+          (error) => {
+            reject(error);
+            return false;
+          }
+        );
+        };
+
+        // A row created offline is keyed locally by its request uuid, which BE echoes back
+        // as uuid_id. Re-key that local row to the real id first, so this socket push / API
+        // response updates it instead of inserting a duplicate next to it.
+        const offlineId = data.uuid_id;
+        if (offlineId == null || String(offlineId) === String(data.workflow_activity_id)) {
+          writeRow();
+          return;
+        }
+        tx.executeSql(
+          'SELECT end_time FROM activity_line WHERE workflow_activity_id = ?',
+          [offlineId],
+          (_, found) => {
+            if (found.rows.length === 0) {
+              writeRow();
+              return;
+            }
+            const localEndTime = found.rows.item(0).end_time;
+            // An earlier push without uuid_id may already have inserted this row under the
+            // real id — drop that copy; the offline row keeps its original local_seq.
+            tx.executeSql(
+              'DELETE FROM activity_line WHERE workflow_activity_id = ?',
+              [data.workflow_activity_id],
+            );
+            tx.executeSql(
+              'UPDATE activity_line SET workflow_activity_id = ? WHERE workflow_activity_id = ?',
+              [data.workflow_activity_id, offlineId],
+              () => {
+                // Closed locally already (a later offline status started) while this payload
+                // still shows it open — it's older than local state, so don't reopen it. BE's
+                // closing push for this row follows once that later status syncs.
+                if (localEndTime && !data.end_time) {
+                  resolve(0);
+                  return;
+                }
+                writeRow();
               },
               (error) => {
                 reject(error);

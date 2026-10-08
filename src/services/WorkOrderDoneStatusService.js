@@ -1,5 +1,6 @@
 import { InteractionManager } from 'react-native';
 import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from './StatusChangeService';
+import { performLaborStatusChange } from './LaborStatusChangeCore';
 import { insertOrUpdateTimeSheetFromStatusChange, stopAllRunningWorkflowTimers } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { insertAssignments } from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import { fetchDetails, getClosestOpenAssignmentByTechnician } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -35,7 +36,7 @@ export const completeWoDoneStatus = async ({
 
   let timeData;
   try {
-    const res = await statusChangeApi({
+    const request = {
       workorder_id: isLunchTask ? interface_number : sono,
       laborstatus: apiStatus,
       LunchStatus: isLunchTask ? 'Lunch' : null,
@@ -46,22 +47,34 @@ export const completeWoDoneStatus = async ({
       reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
       uuid: await generateUUID(),
       assignmentid,
-    });
-    if (!res) {
-      throw new Error('No response from status change API');
+    };
+    let res;
+    if (isLunchTask) {
+      // Lunch tasks are a separate assignment with a stoptime-based payload; the offline
+      // path builds rows from starttime, so this stays a direct online call for now.
+      res = await statusChangeApi(request);
+      if (!res) {
+        throw new Error('No response from status change API');
+      }
+      if (res?.activity_line) {
+        await insertOrUpdateTimeSheetFromStatusChange(res.activity_line);
+      }
+      if (res?.assignment) {
+        await insertAssignments([{ ...res.assignment, customer_id }]);
+      }
+      await updateStatusForWorkOrderAndAssignment(
+        sono || 0,
+        res?.workorderstatus,
+        res?.assignment_status,
+        assignmentid
+      );
+    } else {
+      res = await performLaborStatusChange(request, {
+        assignmentId: assignmentid,
+        sono,
+        customerId: customer_id,
+      });
     }
-    if (res?.activity_line) {
-      await insertOrUpdateTimeSheetFromStatusChange(res.activity_line);
-    }
-    if (res?.assignment) {
-      await insertAssignments([{ ...res.assignment, customer_id }]);
-    }
-    await updateStatusForWorkOrderAndAssignment(
-      sono || 0,
-      res?.workorderstatus,
-      res?.assignment_status,
-      assignmentid
-    );
     updateWorkOrderField(assignmentid, 'assignStatus', res?.assignment_status);
     setAssignmentStatus(res?.assignment_status || '');
     if (res?.activity_line?.status) {
