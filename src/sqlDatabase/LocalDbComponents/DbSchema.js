@@ -2,7 +2,6 @@ import db, { ensurePerformanceIndexes } from '../SqliteMainDb';
 import DeviceInfo from 'react-native-device-info';
 import { fetchMobileSchemaAsync } from '../../services/AuthService';
 import { saveUserInLocalStorageAsync, getUserFromStorageAsync } from '../../services/LocalStorage';
-import { useGlobalSessionStore } from '../../store/globalStore';
 import { ensureAiAliasTable } from './DbAiAlias';
 import { ensureDataplateOcrHistoryTable } from './DbDataplateOcrHistory';
 
@@ -187,7 +186,7 @@ const hasSchemaChanged = async (transactionqueries, maintenancequeries) => {
 
 // Offline edits queued in Transactions that haven't reached the server yet.
 // Sending the user to Login wipes every table, so these would be lost.
-const getPendingTransactionCount = () =>
+export const getPendingTransactionCount = () =>
   new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -202,42 +201,44 @@ const getPendingTransactionCount = () =>
     });
   });
 
+export const SCHEMA_UPDATE_RESULT = {
+  NONE: 'none',
+  SCHEMA_CHANGED: 'schema-changed',
+  REFRESH_DATA: 'refresh-data',
+};
+
+export const isAppVersionChanged = async () =>
+  (await getUserFromStorageAsync(APP_VERSION_KEY)) !== DeviceInfo.getVersion();
+
+export const markAppVersionCurrent = () =>
+  saveUserInLocalStorageAsync(DeviceInfo.getVersion(), APP_VERSION_KEY);
+
 // Runs on every app launch for a session that's already logged in (passcode
 // gate, not a fresh login) — a device can stay signed in across app updates
 // for weeks without ever hitting the login screen again.
 //
 // Cheap local check first: has the app itself changed since we last checked?
-// Only if it has do we call the server at all, and only if the local table
-// structure actually differs from what the server defines is the user sent
-// back to Login — whose logout() + applyFreshSchema() drop and rebuild the
-// tables. Nothing is wiped here.
+// Only if it has do we call the server at all. Nothing is wiped here.
 export const checkAndApplySchemaUpdate = async () => {
-  const currentAppVersion = DeviceInfo.getVersion();
-  const storedAppVersion = await getUserFromStorageAsync(APP_VERSION_KEY);
-
-  if (storedAppVersion === currentAppVersion) {
-    return; // app hasn't changed since we last checked — nothing to do
+  if (!(await isAppVersionChanged())) {
+    return SCHEMA_UPDATE_RESULT.NONE; // app hasn't changed since we last checked — nothing to do
   }
 
   const schema = await fetchMobileSchemaAsync();
   const changed = await hasSchemaChanged(schema.transactionqueries, schema.maintenancequeries);
 
   if (changed) {
-    // Unsynced offline work would be wiped by the logout. Leave the version
+    // Unsynced offline work would be wiped by the table rebuild. Leave the version
     // baseline unsaved so this check runs again on the next launch, by which
     // time the queue has had a chance to sync.
-    if ((await getPendingTransactionCount()) > 0) return;
+    if ((await getPendingTransactionCount()) > 0) return SCHEMA_UPDATE_RESULT.NONE;
 
-    // A passcode-unlock resume only does a partial data refresh — after a real
-    // schema change the user needs the full login flow to properly resync
-    // everything. applyFreshSchema() saves the version baseline on that login.
-    useGlobalSessionStore.getState().requireFreshLogin();
-    return;
+    return SCHEMA_UPDATE_RESULT.SCHEMA_CHANGED;
   }
 
   // No existing table changed, but the server may have added whole new tables
   // (hasSchemaChanged skips tables that don't exist locally). IF NOT EXISTS
   // leaves every existing table untouched.
   await createLocalTables(schema.transactionqueries, schema.maintenancequeries);
-  await saveUserInLocalStorageAsync(currentAppVersion, APP_VERSION_KEY);
+  return SCHEMA_UPDATE_RESULT.REFRESH_DATA;
 };
