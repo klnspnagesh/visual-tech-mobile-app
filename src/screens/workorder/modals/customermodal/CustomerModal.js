@@ -5,7 +5,6 @@ import {
   Modal,
   TouchableWithoutFeedback,
   Image,
-  Linking,
   StyleSheet,
   Pressable,
 } from 'react-native';
@@ -17,10 +16,9 @@ import {
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
-import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {getSponsorCountry} from '../../../../services/LocalStorage';
+import {callPhoneNumber, messagePhoneNumber} from '../../../../utils/phoneLinks';
 import Colors from '../../../../utils/Colors';
 import {getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
@@ -84,18 +82,6 @@ const CustomerModal = ({
   };
 
   const iconSizeValue = 24;
-
-  const phoneLink = async telephone => {
-    try {
-      if (!telephone) return;
-      const sponsorCountry = await getSponsorCountry();
-      const callingCode = sponsorCountry?.callingCode || '';
-      const cleaned = telephone.replace(/\D/g, '');
-      Linking.openURL(`tel:+${callingCode}${cleaned}`);
-    } catch {
-      throw new Error('Unable to make phone call');
-    }
-  };
 
   return (
     <Modal
@@ -172,7 +158,7 @@ const CustomerModal = ({
                       testID={wo_list_modal_test_ids.customer_modal_call}
                       accessible={true}
                       accessibilityLabel={wo_list_modal_test_ids.customer_modal_call}
-                      onPress={() => phoneLink(primaryContact?.telephone)}>
+                      onPress={() => callPhoneNumber(primaryContact?.telephone)}>
                       <View style={styles.button}>
                         <Text style={styles.textStyle(fontSize)}>Call</Text>
                         <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
@@ -185,11 +171,7 @@ const CustomerModal = ({
                       testID={wo_list_modal_test_ids.customer_modal_message}
                       accessible={true}
                       accessibilityLabel={wo_list_modal_test_ids.customer_modal_message}
-                      onPress={() =>
-                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                          screen: Strings.COMMUNICATION,
-                        })
-                      }>
+                      onPress={() => messagePhoneNumber(primaryContact?.telephone)}>
                       <View style={styles.button}>
                         <Text style={styles.textStyle(fontSize)}>Message</Text>
                         <ChatIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>

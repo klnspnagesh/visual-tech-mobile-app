@@ -4,7 +4,7 @@
 // awaited it indefinitely. Drop-in replacement: same signature as fetch(),
 // same return value (a Response, or a rejected promise on failure/timeout).
 
-export const DEFAULT_FETCH_TIMEOUT_MS = 30000;
+export const DEFAULT_FETCH_TIMEOUT_MS = 3000000;
 
 export const fetchWithTimeout = (url, options = {}, timeoutMs = DEFAULT_FETCH_TIMEOUT_MS) => {
   const controller = new AbortController();
