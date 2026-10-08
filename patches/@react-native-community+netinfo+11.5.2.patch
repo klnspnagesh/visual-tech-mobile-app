@@ -1,0 +1,14 @@
+diff --git a/node_modules/@react-native-community/netinfo/src/internal/nativeModule.ts b/node_modules/@react-native-community/netinfo/src/internal/nativeModule.ts
+--- a/node_modules/@react-native-community/netinfo/src/internal/nativeModule.ts
++++ b/node_modules/@react-native-community/netinfo/src/internal/nativeModule.ts
+@@ -15,6 +15,9 @@
+ // https://reactnative.dev/docs/the-new-architecture/backward-compatibility-turbomodules#unify-the-javascript-specs
+ // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+ // @ts-ignore
+-const isTurboModuleEnabled = global.__turboModuleProxy != null;
++// In bridgeless (RN 0.74+) `__turboModuleProxy` is not set; RN$Bridgeless is.
++const isTurboModuleEnabled =
++  // @ts-ignore
++  global.__turboModuleProxy != null || global.RN$Bridgeless === true;
+
+ const RNCNetInfo: NetInfoNativeModule = isTurboModuleEnabled

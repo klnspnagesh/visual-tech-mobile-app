@@ -177,6 +177,7 @@ export const equipment_test_ids = {
   equipment_library_manuals_toggle: 'equipment_library_manuals_toggle',
   equipment_library_ai_manuals_retry: 'equipment_library_ai_manuals_retry',
   equipment_library_manual_item: (id) => `equipment_library_manual_item_${id}`,
+  equipment_library_manual_open: (id) => `equipment_library_manual_open_${id}`,
   equipment_add_modal_backdrop: 'equipment_add_modal_backdrop',
   equipment_add_modal_close: 'equipment_add_modal_close',
   equipment_add_modal_current: 'equipment_add_modal_current',
@@ -222,6 +223,7 @@ export const customer_test_ids = {
   customer_notes_list: 'customer_notes_list',
   customer_notes_add: 'customer_notes_add_icon',
   customer_contact_add:'customer_contact_add',
+  customer_contact_header_navigate:'customer_contact_header_navigate',
   customer_contact_list:'customer_contact_list',
   customer_save_button: 'customer_save_button',
   customer_contact_screen_back: 'customer_contact_screen_back',
@@ -834,6 +836,7 @@ export const media_center_test_ids = {
 export const settings_modal_test_ids = {
   data_sync_modal_backdrop: 'data_sync_modal_backdrop',
   data_sync_modal_close: 'data_sync_modal_close_icon',
+  data_sync_modal_view_transaction_logs: 'data_sync_modal_view_transaction_logs',
   logout_modal_backdrop: 'logout_modal_backdrop',
   logout_modal_cancel_button: 'logout_modal_cancel_button',
   logout_modal_confirm_button: 'logout_modal_confirm_button',
@@ -920,4 +923,8 @@ export const cart_counter_test_ids = {
   qty_input: (partNumber) => `cart_counter_qty_input_${partNumber}`,
   delete: (partNumber) => `cart_counter_delete_${partNumber}`,
   serial_checkbox: (serialNo) => `cart_counter_serial_checkbox_${serialNo}`,
+};
+
+export const pdf_view_test_ids = {
+  pdf_view_screen: 'pdf_view_screen',
 };

@@ -77,6 +77,10 @@ const Environment = {
   get shareUrl() {
     return ENV[currentMode].shareUrl;
   },
+  // Active environment name (dev/staging/production) — recorded on alias pushes.
+  get mode() {
+    return currentMode;
+  },
 };
 
 export default Environment;

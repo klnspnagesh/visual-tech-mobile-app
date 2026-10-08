@@ -3,6 +3,13 @@ import DeviceInfo from 'react-native-device-info';
 import { fetchMobileSchemaAsync } from '../../services/AuthService';
 import { saveUserInLocalStorageAsync, getUserFromStorageAsync } from '../../services/LocalStorage';
 import { useGlobalSessionStore } from '../../store/globalStore';
+import { ensureAiAliasTable } from './DbAiAlias';
+import { ensureDataplateOcrHistoryTable } from './DbDataplateOcrHistory';
+
+const DEVICE_OWNED_TABLES = [
+  ['ai_alias', ensureAiAliasTable],
+  ['dataplate_ocr_history', ensureDataplateOcrHistoryTable],
+];
 
 const APP_VERSION_KEY = 'APP_VERSION';
 
@@ -54,6 +61,12 @@ export const applyFreshSchema = async () => {
 
   await dropLocalTables(tableNames);
   await createLocalTables(schema.transactionqueries, schema.maintenancequeries);
+  const serverTables = new Set(tableNames.map(name => name.toLowerCase()));
+  await Promise.all(
+    DEVICE_OWNED_TABLES
+      .filter(([tableName]) => !serverTables.has(tableName))
+      .map(([, ensureTable]) => ensureTable()),
+  );
   // Tables (and so their indexes) only exist from here on — on a fresh install,
   // and after the drop above — so this is the first point the index statements
   // in SqliteMainDb.js can succeed.

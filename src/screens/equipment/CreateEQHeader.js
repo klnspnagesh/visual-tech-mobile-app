@@ -121,13 +121,7 @@ const closeSyncErrorModal = () => {
                   testID={equipment_test_ids.equipment_create_header_camera}
                   accessible={true}
                   accessibilityLabel={equipment_test_ids.equipment_create_header_camera}
-                  onPress={() => {
-                  if (!isConnected) {
-                    Alert.alert('Network unavailable');
-                  } else {
-                    handleScanDataFun();
-                  }
-                }}
+                  onPress={handleScanDataFun}
                    hitSlop={{ top:10, bottom: 10, left: 10, right: 0 }}
                   style={styles.rightSideViewStyle}>
                   <CameraIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />

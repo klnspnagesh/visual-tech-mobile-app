@@ -1,18 +1,19 @@
 diff --git a/node_modules/react-native-network-logger/lib/module/components/Filters.js b/node_modules/react-native-network-logger/lib/module/components/Filters.js
-index 495021d..d85fce2 100644
+index 495021d..532edf1 100644
 --- a/node_modules/react-native-network-logger/lib/module/components/Filters.js
 +++ b/node_modules/react-native-network-logger/lib/module/components/Filters.js
-@@ -4,6 +4,9 @@ import React from 'react';
+@@ -4,6 +4,10 @@ import React from 'react';
  import { View, Text, TextInput, StyleSheet } from 'react-native';
  import NLModal from "./Modal.js";
  import Button from "./Button.js";
 +import DynamicButton from "../../../../../src/components/DynamicButton.jsx";
 +import CancelIcon from "../../../../../src/assets/Images/CloseMain.svg";
 +import ResetIcon from "../../../../../src/assets/Images/Refresh.svg";
++import SaveIcon from "../../../../../src/assets/Images/save.svg";
  import { useAppContext } from "./AppContext.js";
  import { useTheme, useThemedStyles } from "../theme.js";
  import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-@@ -34,7 +37,7 @@ const Filters = ({
+@@ -34,7 +38,7 @@ const Filters = ({
    } = useAppContext();
    const styles = useThemedStyles(themedStyles);
    const theme = useTheme();
@@ -21,7 +22,7 @@ index 495021d..d85fce2 100644
    return /*#__PURE__*/_jsx(View, {
      children: /*#__PURE__*/_jsxs(NLModal, {
        visible: open,
-@@ -104,17 +107,28 @@ const Filters = ({
+@@ -104,17 +108,41 @@ const Filters = ({
              });
            }
          })]
@@ -39,14 +40,7 @@ index 495021d..d85fce2 100644
 +      }), /*#__PURE__*/_jsxs(View, {
 +        style: styles.actionRow,
 +        children: [/*#__PURE__*/_jsx(DynamicButton, {
-+          title: "Cancel",
-+          Icon: CancelIcon,
-+          btnSizeValue: 16,
-+          style: styles.actionButton,
-+          titleStyle: styles.cancelButtonText,
-+          onPress: onClose
-+        }), /*#__PURE__*/_jsx(DynamicButton, {
-+          title: "Reset All Filters",
++          title: "Reset",
 +          Icon: ResetIcon,
 +          btnSizeValue: 16,
 +          style: styles.actionButton,
@@ -57,34 +51,56 @@ index 495021d..d85fce2 100644
 +            });
 +            onClose();
 +          }
++        }), /*#__PURE__*/_jsx(DynamicButton, {
++          title: "Cancel",
++          Icon: CancelIcon,
++          btnSizeValue: 16,
++          style: styles.actionButton,
++          titleStyle: styles.cancelButtonText,
++          onPress: onClose
++        }), /*#__PURE__*/_jsx(DynamicButton, {
++          title: "Save",
++          Icon: SaveIcon,
++          btnSizeValue: 16,
++          style: styles.actionButton,
++          titleStyle: styles.saveButtonText,
++          onPress: () => {
++            dispatch({
++              type: 'SET_FILTER',
++              payload: filter
++            });
++            onClose();
++          }
 +        })]
        })]
      })
    });
-@@ -157,13 +171,21 @@ const themedStyles = theme => StyleSheet.create({
+@@ -157,13 +185,24 @@ const themedStyles = theme => StyleSheet.create({
    buttonActiveText: {
      color: theme.colors.onSecondary
    },
--  clearButton: {
--    color: theme.colors.statusBad
 +  actionRow: {
 +    flexDirection: 'row',
 +    justifyContent: 'space-between',
 +    marginTop: 10
-   },
--  divider: {
--    height: 1,
--    backgroundColor: theme.colors.muted,
--    marginTop: 20
++  },
 +  actionButton: {
-+    width: '48%',
++    width: '31%',
 +    justifyContent: 'center',
 +    alignItems: 'center'
 +  },
 +  cancelButtonText: {
 +    textAlign: 'center'
 +  },
-+  clearButton: {
+   clearButton: {
+-    color: theme.colors.statusBad
++    textAlign: 'center'
+   },
+-  divider: {
+-    height: 1,
+-    backgroundColor: theme.colors.muted,
+-    marginTop: 20
++  saveButtonText: {
 +    textAlign: 'center'
    }
  });

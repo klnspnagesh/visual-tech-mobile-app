@@ -734,23 +734,30 @@ const patchStepCompleteTransactionsFromWf = async (workflowData, clientId) => {
     const localSteps = await dbQuery(
       `SELECT work_order_workflow_step_id, workflow_step_id, work_order_workflow_id
        FROM work_order_workflow_step
-       WHERE workflow_id = ? AND work_order_id = ? AND exchangeId = 0 AND work_order_workflow_id = ?`,
-      [workflowId, workOrderId, clientId],
+       WHERE CAST(work_order_workflow_id AS TEXT) = ?
+         AND CAST(workflow_id AS REAL) = ?
+         AND CAST(work_order_id AS REAL) = ?
+       ORDER BY rowid ASC`,
+      [String(clientId), Number(workflowId), Number(workOrderId)],
     );
-    if (!localSteps.length) continue;
+    if (!localSteps.length) {
+      console.warn('[patchStepCompleteTransactionsFromWf] no local steps for offline wf', clientId);
+    }
 
-    const offlineWfIds = new Set(
-      localSteps.map(s => String(s.work_order_workflow_id)).filter(id => id && id !== '0'),
-    );
+    // The offline workflow id is always remapped, even if no step matched.
+    const offlineWfIds = new Set([String(clientId)]);
 
-    // Map offline step UUID → real server step ID, matched by workflow_step_id template.
+    const localStepsByTemplate = new Map();
+    for (const row of localSteps) {
+      const key = String(Number(row.workflow_step_id));
+      if (!localStepsByTemplate.has(key)) localStepsByTemplate.set(key, []);
+      localStepsByTemplate.get(key).push(row);
+    }
     const stepUuidMap = {};
     for (const serverStep of (wf?.Steps || [])) {
       const realStepId = serverStep?.work_order_workflow_step_id;
       if (!realStepId) continue;
-      const local = localSteps.find(
-        r => String(r.workflow_step_id) === String(serverStep.workflow_step_id),
-      );
+      const local = localStepsByTemplate.get(String(Number(serverStep.workflow_step_id)))?.shift();
       if (local) {
         const oldId = String(local.work_order_workflow_step_id);
         if (oldId && String(oldId) !== String(realStepId)) {
@@ -758,7 +765,6 @@ const patchStepCompleteTransactionsFromWf = async (workflowData, clientId) => {
         }
       }
     }
-    if (!Object.keys(stepUuidMap).length) continue;
 
     for (const row of pending) {
       if (!row.transaction_data) continue;
@@ -782,12 +788,19 @@ const patchStepCompleteTransactionsFromWf = async (workflowData, clientId) => {
         json.workorder_workflow_id = realWfId; changed = true;
       }
 
+      if (json.woWorkflowid != null && offlineWfIds.has(String(json.woWorkflowid))) {
+        json.woWorkflowid = realWfId; changed = true;
+      }
+
       if (!changed) continue;
 
+      const patched = JSON.stringify(json);
       await dbExec(
         `UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?`,
-        [JSON.stringify(json), row.transaction_id],
+        [patched, row.transaction_id],
       );
+      // Keep the in-memory copy current for the next workflow in this response.
+      row.transaction_data = patched;
     }
 
 
@@ -2096,8 +2109,8 @@ export const updatedTransactionListForDependentEndPointStepsComplete = (
     db.transaction(
       tx => {
         tx.executeSql(
-          "UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name IN ('step complete', 'automation step complete') AND transaction_id = ?",
-          [transaction_data, requestUrl, clientId, transaction_id],
+          "UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE transaction_id = ? AND table_name IN ('step complete', 'automation step complete')",
+          [transaction_data, requestUrl, transaction_id],
           (_, results) => {
             resolve(results);
           },

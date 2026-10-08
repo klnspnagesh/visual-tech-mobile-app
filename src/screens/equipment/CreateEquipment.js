@@ -27,7 +27,7 @@ import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import {
   UpdateWorkorderstep,
 } from '../../services/WorkFlowService';
-import { uploadMediaToBlob } from '../../services/AttachmentServices';
+import { getFileTimestamp, uploadMediaToBlob } from '../../services/AttachmentServices';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -42,6 +42,8 @@ import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
+import useDataplateScanStore from './DataplateScanStore';
+import { saveConfirmedDataplateResult } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
 import { getRolePermission } from '../../utils/rolePermissions';
 
 const CreateEquipment = ({ route, navigation }) => {
@@ -73,6 +75,8 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
     setCusNo(route?.params?.custNo);
     setInterFaceNo(route?.params?.interfacenumber);
   }, [route]);
+
+  useEffect(() => () => useDataplateScanStore.getState().clearScan(), []);
 
   NetInfo.fetch().then(state => {
     if (state.isConnected === false) {
@@ -269,6 +273,18 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
         if (resOfAddEquip.success) {
           const item = resOfAddEquip?.data;
 
+          const { scanOcrText, clearScan } = useDataplateScanStore.getState();
+          if (scanOcrText) {
+            saveConfirmedDataplateResult({
+              equipmentType: sanitizedInpObj.equipment_type,
+              manufacturerName: sanitizedInpObj.manufacturer_code,
+              model: sanitizedInpObj.model_number,
+              serialNumber: sanitizedInpObj.serial_number,
+              rawOcrText: scanOcrText,
+            });
+            clearScan();
+          }
+
           // --- Create Equipment Workflow ---
           await createWorkflowEquipFun(
             work_order_workflow_id,
@@ -309,8 +325,8 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
             // Equipment types can contain path characters/spaces (e.g. "COMBI STEAMER/OVEN ELECTRIC");
             // RNFS treats "/" as a sub-directory and the compressor/upload choke on spaces.
             const safeEquipType = String(item?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
-            const imageFileName =
-              MathTruncHandler(item.equipment_id) + safeEquipType + uuidNo + '.jpg';
+            const timestamp = getFileTimestamp();
+            const imageFileName = `${safeEquipType}_${timestamp}.jpg`;
 
             const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
               'original_' + imageFileName,
@@ -345,6 +361,8 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
                 reference_type: EqImageInpObj.reference_type,
                 work_order_id:  EqImageInpObj.work_order_id,
                 uuid_uuid:      EqImageInpObj.uuid_uuid,
+                // Without file_name the upload names it <reference_id>_<timestamp>.
+                file_name:      EqImageInpObj.filename,
                 is_dataplate: "1",
               },
             );
