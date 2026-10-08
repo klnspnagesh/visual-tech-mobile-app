@@ -63,6 +63,17 @@ const usePartsStore = create((set) => ({
 
   setPartsViewMode: (mode) => set({ partsViewMode: mode }),
 
+  // Bumped whenever a part is added to or deleted from a work order, from
+  // wherever that happens (Parts Catalog, Registry tab, …). Registry lives in
+  // a sibling TabView scene under the same screen as the Workflow tab, so
+  // switching between them never fires navigation focus events — components
+  // that need to react to parts changing (e.g. AddPartsComponent's checkbox)
+  // subscribe to this signal instead of relying on focus.
+  partsChangeSignal: { sono: null, nonce: 0 },
+  notifyPartsChanged: (sono) => set((state) => ({
+    partsChangeSignal: { sono, nonce: state.partsChangeSignal.nonce + 1 },
+  })),
+
   pendingSerialUncheck: [],
   queueSerialUncheck: (items) => set((state) => ({
     pendingSerialUncheck: [

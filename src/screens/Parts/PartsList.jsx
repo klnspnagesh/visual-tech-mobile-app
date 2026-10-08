@@ -108,6 +108,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 );
             }
             setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item?.WhsCode });
+            usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
         }
     };
 

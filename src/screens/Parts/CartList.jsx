@@ -6,6 +6,7 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
+import usePartsStore from '../../store/PartsStore';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
@@ -79,6 +80,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 setFilteredData(prevData => filterCheck(prevData, item));
             }
             RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'REMOVE' });
+            usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
         }
     };
 
