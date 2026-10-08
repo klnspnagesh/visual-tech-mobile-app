@@ -1,34 +1,12 @@
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-import Environment from '../config/Environment';
-import { getToken } from '../store/globalStore';
-
-import {
-  ACCEPT,
-  APIMETHODS,
-  BEARER_VALUE,
-  CONTENT_TYPE,
-} from '../utils/constants';
+import { ninePackApi } from './ApiClient';
 
 export const getSponsorAync = async () => {
   const network = await InternetConnectionCheck();
   try {
-    if (network) {      const response = await fetch(
-        Environment.ninePackUrl + '/company/details/fetch',
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-      const resJson = await response.json();
-
-      return resJson;
+    if (network) {
+      const response = await ninePackApi.get('/company/details/fetch');
+      return response.data;
     } else {
     }
   } catch (error) {
@@ -40,24 +18,8 @@ export const getSponsorMaintenanceAync = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-        Environment.ninePackUrl + '/company/companymaintanancedetails/fetch',
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-
-      const resJson = await response.json();
-
-      return resJson;
+      const response = await ninePackApi.get('/company/companymaintanancedetails/fetch');
+      return response.data;
     } else {
     }
   } catch (error) {

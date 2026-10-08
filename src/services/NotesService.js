@@ -1,8 +1,4 @@
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
-  CONTENT_TYPE,
-  ACCEPT,
-  APIMETHODS,
   Mediacenter_values,
   action,
   referenceType,
@@ -24,8 +20,9 @@ import {
 import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
+import { ninePackApi, middlewareApi } from './ApiClient';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { useLoginDetailsStore } from '../store/globalStore';
 import {
   updateWoColumnsBasedOnNoteAddEdit,
   getNoteBySubReferenceId,
@@ -52,21 +49,23 @@ export const addWorkFlowNotesAsync = async (
   refId,
   user_details
 ) => {
+  let transaction_object;
+  let network;
   try {
   //  addTransactionInUUID(inpObj, uuid);
-   const network = await InternetConnectionCheck();
+   network = await InternetConnectionCheck();
     const ReferenceType = refType ? refType : type;
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
-    const requestUrl =
-      Environment.ninePackUrl +
+    const requestPath =
       `/notes/addNoteswithuuid?woId=${MathTruncHandler(
         sono,
       )}&id=${MathTruncHandler(noteID_exit)}&referenceId=${MathTruncHandler(
         referenceId,
       )}&referenceType=${ReferenceType}&Uuid=${uuid}`;
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const actionType = noteID_exit ? 'Edit' : 'Add'
-    const transaction_object = {
+    transaction_object = {
       table_name: 'Notes',
       transaction_type: actionType,
       server_sync: false,
@@ -87,16 +86,8 @@ export const addWorkFlowNotesAsync = async (
       data: inpObj,
     };
     if (network) {
-      const response = await fetch(requestUrl, {
-        method: 'POST',
-        headers:{
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      },
-        body: JSON.stringify(obj),
-      });
-      const resJson = await response.json();
+      const response = await ninePackApi.post(requestPath, obj);
+      const resJson = response.data;
       if (resJson.success) {
         // Execute other methods in background
         const transactionId = await insertTransactionFromObject({
@@ -161,6 +152,9 @@ export const addWorkFlowNotesAsync = async (
       return res;
     }
   } catch (error) {
+    if (transaction_object) {
+      await insertTransactionFromObject(transaction_object, null, network);
+    }
   }
 };
 
@@ -228,7 +222,9 @@ export const offlinenote = async (
           },
         },
       };
-    }catch(err){}
+    }catch(err){
+      console.error('[NotesService] offlinenote failed:', err);
+    }
       // You may implement local storage or other offline handling logic here
       resolve(response);
       return response;
@@ -242,9 +238,8 @@ export const offlinenote = async (
 
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
-    const requestUrl =
-      Environment.ninePackUrl +
-      `/technician/notes/${MathTruncHandler(noteId)}/${uuidNo}`;
+    const requestPath = `/technician/notes/${MathTruncHandler(noteId)}/${uuidNo}`;
+    const requestUrl = Environment.ninePackUrl + requestPath;
 
     const isConnected = await InternetConnectionCheck();
     const actionType = transactionType.TYPE_DELETE
@@ -274,20 +269,10 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
     });
 
     if (isConnected) {
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-
       try {
-        const resp = await ReactNativeBlobUtil.fetch(
-          APIMETHODS.DELETE,
-          requestUrl,
-          headers,
-        );
+        const resp = await ninePackApi.delete(requestPath);
 
-        apiResponse = await resp.json();
+        apiResponse = resp.data;
         if (apiResponse?.success) {
           await insertTransactionFromObject({
               ...transaction_object,
@@ -298,6 +283,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
           insertTransactionFromObject(transaction_object, null, isConnected);
         }
       } catch (err) {
+        await insertTransactionFromObject(transaction_object, null, isConnected);
         console.error('API delete failed:', err);
       }
     } else {
@@ -436,17 +422,10 @@ export const getNotesBasedOnIds = async (
 ) => {
   const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
   try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl +
-          `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordWorkflowId}&workorder_step=${workordStepId}&technician=${user}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
+    const res = await ninePackApi.get(
+        `/notes?equipment=${equipmentId}&workorder=${sono}&workorder_workflow=${workordWorkflowId}&workorder_step=${workordStepId}&technician=${user}`,
       )
-      .then(resp => resp.json())
+      .then(resp => resp.data)
       .then(resJson => {
         return resJson;
       })
@@ -461,25 +440,8 @@ export const getNotesBasedOnIds = async (
 
 export const getNotesTypes = async () => {
   try {
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-      const url =
-       Environment.middleWareUrl +
-       `/Maintenance/Type/List`;
-
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const responseData = await response.json();
-    return responseData;
+    const response = await middlewareApi.get('/Maintenance/Type/List');
+    return response.data;
   } catch (error) {
     // Handle error if needed
   }
@@ -722,7 +684,9 @@ export const syncNotesFromWoColumnsEdit = async (workOrderId, oldValues, newValu
       //   await deleteNoteFromWoColumnEdit(subReferenceId, workOrderId, type);
       // }
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error('[NotesService] syncNotesFromWoColumnsEdit failed:', error);
+  }
 };
 
 const hasBracketViolation = (oldValue, newValue) => {

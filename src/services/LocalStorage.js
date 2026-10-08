@@ -25,7 +25,9 @@ export const getUserFromStorageAsync = async key => {
     const user = JSON.parse(value);
 
     return user;
-  } catch (e) {}
+  } catch (e) {
+    console.error('[LocalStorage] getUserFromStorageAsync failed:', e);
+  }
 };
 
 export const getLoginTimeStampStorageAsync = async key => {
@@ -37,7 +39,9 @@ export const getLoginTimeStampStorageAsync = async key => {
     const timeStamp = JSON.parse(value);
 
     return timeStamp;
-  } catch (e) {}
+  } catch (e) {
+    console.error('[LocalStorage] getLoginTimeStampStorageAsync failed:', e);
+  }
 };
 
 

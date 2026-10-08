@@ -1,8 +1,6 @@
-import Environment from '../config/Environment';
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from '../utils/constants';
-import { getToken } from '../store/globalStore';
+//GET /CommonData/GetSponsorWarrantyErpNames    for showing in EquipmentInfo screen for selecting warranty name in case of multiple warranty names
 
-const getBaseUrl = () => Environment.middleWareUrl;
+import { middlewareApi } from './ApiClient';
 
 export const getVendorPrefix = warrantyName => {
   const normalized = String(warrantyName || '').trim().toLowerCase();
@@ -11,23 +9,21 @@ export const getVendorPrefix = warrantyName => {
   return '/hoshizaki';
 };
 
+// vendor is now passed as a query param rather than a path prefix, so a single
+// route (unlike getVendorPrefix's path-based routing, still used for the
+// per-serial-number claims lookup in EquipmentServices.js) covers Welbilt,
+// Hoshizaki and the newer global-warranty vendor.
+const getClaimsUrl = warrantyName => `/warranty/claims?vendor=${encodeURIComponent(warrantyName)}`;
 
-const getClaimsUrl = warrantyName =>
-`${getBaseUrl()}/warranty/claims?vendor=${encodeURIComponent(warrantyName)}`;
-
-
-const getJobsUrl = (jobId) => `${getBaseUrl()}/warranty/jobs/${jobId}`;
-
-const getSponsorWarrantyErpNamesUrl = () => `${getBaseUrl()}/CommonData/GetSponsorWarrantyErpNames`;
-const getWarrantyAccountsUrl = (vendor, mfgCode) => {
-  return `${getBaseUrl()}/warranty/accounts?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
-};
+const getJobsUrl = jobId => `/warranty/jobs/${jobId}`;
+const getSponsorWarrantyErpNamesUrl = () => `/CommonData/GetSponsorWarrantyErpNames`;
+const getWarrantyAccountsUrl = (vendor, mfgCode) =>
+  `/warranty/accounts?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
 
 const getWarrantyTypesUrl = (vendor, mfgCode) =>
-  `${getBaseUrl()}/warranty/types?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
+  `/warranty/types?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
 
-const getAddAndUpdateWarrantyUrl = () => `${getBaseUrl()}/WorkOrder/AddAndUpdateWarranty`;
-
+const getAddAndUpdateWarrantyUrl = () => `/WorkOrder/AddAndUpdateWarranty`;
 
 
 
@@ -36,23 +32,10 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 // export const createWarrantyClaim = async (payload, warrantyName, { onSubmitted } = {}) => {
 export const createWarrantyClaim = async (payload, warrantyName) => {
   const url = getClaimsUrl(warrantyName);
-  const response = await fetch(url, {
-    method: APIMETHODS.POST,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-    body: JSON.stringify(payload),
-  });
 
-  const rawText = await response.text();
-  let resJson = null;
-  if (rawText) {
-    try {
-      resJson = JSON.parse(rawText);
-    } catch (_) {}
-  }
+  const response = await middlewareApi.post(url, payload);
+  // Claim endpoints can answer with an empty body; axios leaves that as ''.
+  const resJson = response.data || null;
 
   // if (!response.ok) {
   //   const error = new Error(resJson?.message || `Failed to submit warranty claim (${response.status})`);
@@ -85,35 +68,21 @@ export const createWarrantyClaim = async (payload, warrantyName) => {
 // job is polled to completion in the background.
 export const addAndUpdateWarranty = async payload => {
   const url = getAddAndUpdateWarrantyUrl();
-
-  const response = await fetch(url, {
-    method: APIMETHODS.POST,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-    body: JSON.stringify(payload),
-  });
-
-  const rawText = await response.text();
-  let resJson = null;
-  if (rawText) {
-    try {
-      resJson = JSON.parse(rawText);
-    } catch (_) {}
+  console.log('[WarrantyClaim] AddAndUpdateWarranty request:', JSON.stringify(payload));
+  try {
+    const response = await middlewareApi.post(url, payload);
+    console.log(`[WarrantyClaim] AddAndUpdateWarranty response: httpStatus=${response.status} body=${JSON.stringify(response.data)}`);
+    return response.data;
+  } catch (err) {
+    if (err.response) {
+      console.log(`[WarrantyClaim] AddAndUpdateWarranty response: httpStatus=${err.response.status} body=${JSON.stringify(err.response.data)}`);
+      const error = new Error(err.response.data?.message || `Failed to save warranty (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
   }
-
-
-
-  if (!response.ok) {
-    const error = new Error(resJson?.message || `Failed to save warranty (${response.status})`);
-    error.status = response.status;
-    error.data = resJson;
-    throw error;
-  }
-
-  return resJson;
 };
 
 
@@ -121,33 +90,18 @@ export const addAndUpdateWarranty = async payload => {
 
 export const getWarrantyClaimJob = async (jobId, warrantyName) => {
   const url = getJobsUrl(jobId);
-  const response = await fetch(url, {
-    method: APIMETHODS.GET,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-  });
-
-  const rawText = await response.text();
-  let resJson = null;
-  if (rawText) {
-    try {
-      resJson = JSON.parse(rawText);
-    } catch (_) {}
+  try {
+    const response = await middlewareApi.get(url);
+    return response.data;
+  } catch (err) {
+    if (err.response) {
+      const error = new Error(err.response.data?.message || `Failed to fetch warranty claim job (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
   }
-
-
-
-  if (!response.ok) {
-    const error = new Error(resJson?.message || `Failed to fetch warranty claim job (${response.status})`);
-    error.status = response.status;
-    error.data = resJson;
-    throw error;
-  }
-
-  return resJson;
 };
 
 // The job endpoint is observed to return a sequence like: pending -> 404 (not
@@ -156,7 +110,8 @@ export const getWarrantyClaimJob = async (jobId, warrantyName) => {
 // ends the loop.
 export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000, maxAttempts = 60 } = {}) => {
   let attempt = 0;
-
+  let lastJob;
+  console.log(`[WarrantyClaimPoll] start jobId=${jobId} warrantyName=${warrantyName}`);
 
   while (attempt < maxAttempts) {
     attempt += 1;
@@ -173,6 +128,7 @@ export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3
     // (e.g. {"job":{"status":"pending",...}}), unlike the flat shape the
     // initial claims POST returns - unwrap it so status checks see it.
     const jobData = job?.job ?? job;
+    lastJob = jobData;
     const status = String(jobData?.status ?? '').toLowerCase();
 
 
@@ -187,6 +143,9 @@ export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3
   console.error(`[WarrantyClaimPoll] jobId=${jobId} gave up after ${attempt} attempt(s) without a done status`);
   const timeoutError = new Error(`Warranty claim job ${jobId} did not complete after ${attempt} attempts`);
   timeoutError.jobId = jobId;
+  // WarrantyInfo.jsx reads pollError.lastJob on timeout to show the last-seen
+  // job state - keep this alongside Feature's .jobId, don't drop it.
+  timeoutError.lastJob = lastJob;
   throw timeoutError;
 };
 
@@ -195,32 +154,20 @@ export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3
 
 export const getWarrantyAccounts = async (vendor, mfgCode) => {
   const url = getWarrantyAccountsUrl(vendor, mfgCode);
-  const response = await fetch(url, {
-    method: APIMETHODS.GET,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-  });
-
-  const rawText = await response.text();
-  let resJson = null;
-  if (rawText) {
-    try {
-      resJson = JSON.parse(rawText);
-    } catch (_) {}
+  try {
+    const response = await middlewareApi.get(url);
+    const entities = response.data?.data?.payLoad?.entities || [];
+    const accounts = entities.flatMap(entity => entity?.lstLoginManufacturer || []);
+    return accounts.filter(acc => acc?.manufacturerCode === mfgCode);
+  } catch (err) {
+    if (err.response) {
+      const error = new Error(err.response.data?.message || `Failed to fetch warranty accounts (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
   }
-
-  if (!response.ok) {
-    const error = new Error(resJson?.message || `Failed to fetch warranty accounts (${response.status})`);
-    error.status = response.status;
-    error.data = resJson;
-    throw error;
-  }
-  const entities = resJson?.data?.payLoad?.entities || [];
-  const accounts = entities.flatMap(entity => entity?.lstLoginManufacturer || []);
-  return accounts.filter(acc => acc?.manufacturerCode === mfgCode);
 };
 
 
@@ -228,31 +175,18 @@ export const getWarrantyAccounts = async (vendor, mfgCode) => {
 
 export const getWarrantyTypes = async (vendor, mfgCode) => {
   const url = getWarrantyTypesUrl(vendor, mfgCode);
-  const response = await fetch(url, {
-    method: APIMETHODS.GET,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-  });
-
-  const rawText = await response.text();
-  let resJson = null;
-  if (rawText) {
-    try {
-      resJson = JSON.parse(rawText);
-    } catch (_) {}
+  try {
+    const response = await middlewareApi.get(url);
+    return Array.isArray(response.data?.data) ? response.data.data : [];
+  } catch (err) {
+    if (err.response) {
+      const error = new Error(err.response.data?.message || `Failed to fetch warranty types (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
   }
-
-  if (!response.ok) {
-    const error = new Error(resJson?.message || `Failed to fetch warranty types (${response.status})`);
-    error.status = response.status;
-    error.data = resJson;
-    throw error;
-  }
-  const list = Array.isArray(resJson?.data) ? resJson.data : [];
-  return list;
 };
 
 
@@ -261,21 +195,6 @@ export const getWarrantyTypes = async (vendor, mfgCode) => {
 
 export const getSponsorWarrantyErpNames = async () => {
   const url = getSponsorWarrantyErpNamesUrl();
-  const response = await fetch(url, {
-    method: APIMETHODS.GET,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-  });
-
-  const rawText = await response.text();
-  let resJson = null;
-  if (rawText) {
-    try {
-      resJson = JSON.parse(rawText);
-    } catch (_) {}
-  }
-  return resJson;
+  const response = await middlewareApi.get(url);
+  return response.data;
 };

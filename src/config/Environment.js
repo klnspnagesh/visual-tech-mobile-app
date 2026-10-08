@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const ENV = {
   dev: {
-    ninePackUrl: 'https://vtapi-dev.azurewebsites.net',
+    ninePackUrl: 'https://vt-api-dev.whiteocean-bada6c42.eastus.azurecontainerapps.io',
     middleWareUrl:
       'https://vt-middleware-dev.whiteocean-bada6c42.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://thankful-field-07bf45b0f.4.azurestaticapps.net/',
