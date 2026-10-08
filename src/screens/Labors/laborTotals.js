@@ -24,17 +24,24 @@ export const nowInStoredTimeConvention = () =>
 export const calculateTotalSeconds = (items) => {
   if (!items?.length) return 0;
   let totalSeconds = 0;
-  const lastItem = items.reduce((latest, item) => {
-    if (!item.start_time) return latest;
-    if (!latest || moment(item.start_time).isAfter(moment(latest.start_time))) return item;
-    return latest;
+  const latestStart = items.reduce((max, item) => {
+    if (!item.start_time) return max;
+    const s = moment(item.start_time);
+    if (!s.isValid()) return max;
+    return !max || s.isAfter(max) ? s : max;
   }, null);
+  const latestItems = latestStart
+    ? items.filter((item) => item.start_time && moment(item.start_time).isSame(latestStart))
+    : [];
+  const openItem = latestItems.some((item) => isClockOutStatus(item.status))
+    ? null
+    : latestItems.find((item) => !item.end_time) ?? null;
   items.forEach((item) => {
     if (!item.start_time) return;
     if (item.end_time) {
       const diff = diffSecondsExact(item.start_time, item.end_time);
       if (diff > 0) totalSeconds += diff;
-    } else if (item === lastItem && !isClockOutStatus(item.status)) {
+    } else if (item === openItem) {
       const diff = diffSecondsExact(item.start_time, nowInStoredTimeConvention());
       if (diff > 0) totalSeconds += diff;
     }

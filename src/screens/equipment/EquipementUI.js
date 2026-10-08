@@ -79,6 +79,7 @@ import ListIcon from '../../assets/Images/list.svg';
 import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { getFileTimestamp } from '../../services/AttachmentServices';
 import EquipScanErrorModal from './EquipScanErrorModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
@@ -628,8 +629,10 @@ getAttachmentByWoId,
       if (type === 'Add') {
         const presentDate = moment().format('YYYY-MM-DD');
 
+        // Only prefill defaults for fields that are enabled in create mode.
+        const isCreateEnabled = key => !!fieldMap[key]?.create;
         const getDefault = key =>
-          fieldMap[key]?.default_value || '';
+          isCreateEnabled(key) ? fieldMap[key]?.default_value || '' : '';
 
         // 🔥 No more .find()
         setEquipLoc(getDefault(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION));
@@ -666,7 +669,11 @@ getAttachmentByWoId,
           getDefault(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE);
 
         setInstallDate(
-          installDateValue?.trim() ? installDateValue : presentDate
+          installDateValue?.trim()
+            ? installDateValue
+            : isCreateEnabled(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE)
+              ? presentDate
+              : ''
         );
 
         setWarrantyDate(
@@ -1447,8 +1454,14 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       }
       const uuidNo = await generateUuidGlobal();
       // Strip path characters (e.g. "COMBI STEAMER/OVEN ELECTRIC") so RNFS doesn't treat them as directories.
-      const safeEquipType = String(data?.equipObj?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
-      const imageFileName = data?.equipObj?.equipment_id + safeEquipType + uuidNo + '.jpg';
+      // const safeEquipType = String(data?.equipObj?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
+      // In Add mode the equipment isn't saved yet, so there is no equipment_id.
+      // const equipIdPart = data?.equipObj?.equipment_id
+      //   ? MathTruncHandler(data.equipObj.equipment_id)
+      //   : 'dataplate_';
+      // const imageFileName = equipIdPart + safeEquipType + uuidNo + '.jpg';
+      // Preview before the equipment is saved; CreateEquipment renames it to <type>_<timestamp> on save.
+      const imageFileName = `dataplate_${getFileTimestamp()}.jpg`;
       const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
         'original_' + imageFileName,
         base64Image,
@@ -1506,13 +1519,32 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         return;
       }
 
+      // Only fill fields that are shown and editable for the current mode
+      // (create in Add mode, edit permission in Edit mode).
+      const canFill = key => isFieldVisible(key) && !handleDisabledField(key);
+      const canSetSerial = canFill(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL);
+      const canSetNote = canFill(ORIGINALEQPTMASTERFIELDS.EQPTNOTE);
+      const canSetLocation = canFill(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION);
+      const canSetWarrantyDate = canFill(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE);
+      const canSetManufacturer = canFill(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
+      const canSetEquipType = canFill(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE);
+      const canSetModel = canFill(ORIGINALEQPTMASTERFIELDS.EQPTMODAL);
+
+      // Scanned text bypasses the input's maxLength and leading-space trim, so
+      // collapse line breaks/extra spaces and cut it to the note's limit.
+      const noteMaxLength = getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTNOTE, 500);
+      const setScannedNote = value => {
+        if (!canSetNote) return;
+        setEquipNote(String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, noteMaxLength));
+      };
+
       // Support both API result keys and OCR-parsed dataplate keys
       const serialNumber = resultObject.serialNumber ?? resultObject['Serial Number'] ?? '';
-      const aiManufacturer = resultObject.manufacturerName ?? resultObject['Manufacturer'] ?? '';
-      const aiEquipmentType = resultObject['Type'] ?? '';
+      const aiManufacturer = canSetManufacturer ? resultObject.manufacturerName ?? resultObject['Manufacturer'] ?? '' : '';
+      const aiEquipmentType = canSetEquipType ? resultObject['Type'] ?? '' : '';
       const aiModelNumber = resultObject.model ?? resultObject['Model Number'] ?? '';
-      const noteVal = resultObject['Note'] ?? '';
-      const locationVal = resultObject['Location'] ?? '';
+      const noteVal = canSetNote ? resultObject['Note'] ?? '' : '';
+      const locationVal = canSetLocation ? resultObject['Location'] ?? '' : '';
 
       let scanEquipTypeCode = null;
       let scanManufacturerCode = null;
@@ -1532,15 +1564,17 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         setHighlightedFields(highlightedFields.filter(it => !keysToRemove.includes(it)));
       }
 
-      setEquipSeqNo(serialNumber);
-      setSerial(serialNumber);
-      setEquipNote(noteVal);
-      setEquipLoc(locationVal);
+      if (canSetSerial) {
+        setEquipSeqNo(serialNumber);
+        setSerial(serialNumber);
+      }
+      setScannedNote(noteVal);
+      canSetLocation && setEquipLoc(locationVal);
       let aiEquipmentTypeMatched = false;
       let aiManufacturerMatched = false;
 
       const aiWarrantyDate = normalizeAIDate(resultObject['Warranty Date']);
-      if (aiWarrantyDate) {
+      if (canSetWarrantyDate && aiWarrantyDate) {
         setWarrantyDate(aiWarrantyDate);
         const higlitField = highlightedFields.filter(
           it => it !== equipementUI_keys.Warranty_Date,
@@ -1588,7 +1622,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         if (matchedEquipType) {
           applyScanEquipType(matchedEquipType);
           aiEquipmentTypeMatched = true;
-          setEquipNote(matchedEquipType?.equipment_description)
+          setScannedNote(matchedEquipType?.equipment_description)
           await setAddFieldsDynamic(matchedEquipType?.equipment_code);
         } else {
           const matchedEquipTypes = backupEquipTypeArr?.filter(eqType =>
@@ -1597,7 +1631,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           if (matchedEquipTypes.length > 0) {
             applyScanEquipType(matchedEquipTypes[0]);
             aiEquipmentTypeMatched = true;
-            setEquipNote(matchedEquipTypes[0]?.equipment_description)
+            setScannedNote(matchedEquipTypes[0]?.equipment_description)
             await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
           }
         }
@@ -1605,26 +1639,26 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 
       if (aiModelNumber) {
         if (!IsConnected) {
-          setModelNumber({ model: aiModelNumber, category: 'manual' });
+          canSetModel && setModelNumber({ model: aiModelNumber, category: 'manual' });
         } else {
           const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(aiModelNumber)}`;
           const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
 
           if (modalsResponse?.length > 0) {
-            setModelNumber(modalsResponse[0]);
+            canSetModel && setModelNumber(modalsResponse[0]);
             // Also update equipment type and manufacturer from the matched model
-            if (modalsResponse[0]?.equip_type) {
+            if (canSetEquipType && modalsResponse[0]?.equip_type) {
               const equiTypeFromModel = backupEquipTypeArr?.find(
                 it => it?.equipment_code === modalsResponse[0]?.equip_type
               );
               if (equiTypeFromModel) {
                 applyScanEquipType(equiTypeFromModel);
                 aiEquipmentTypeMatched = true;
-                setEquipNote(equiTypeFromModel?.equipment_description || modalsResponse[0]?.equip_type_desc)
+                setScannedNote(equiTypeFromModel?.equipment_description || modalsResponse[0]?.equip_type_desc)
                 await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
               }
             }
-            if (modalsResponse[0]?.brand) {
+            if (canSetManufacturer && modalsResponse[0]?.brand) {
               const manfCodeFromModel = backupManfacturerArr?.find(
                 it => it?.manufacturer_code === modalsResponse[0]?.brand
               );
@@ -1633,19 +1667,22 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
                 aiManufacturerMatched = true;
               }
             }
-            const newEquipTypeArr = backupEquipTypeArr?.filter(
-              item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
-            );
-            setEquipTypeArr(newEquipTypeArr);
+            // Narrowing the dropdowns to the model only makes sense when the model is filled in.
+            if (canSetModel) {
+              const newEquipTypeArr = backupEquipTypeArr?.filter(
+                item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+              );
+              setEquipTypeArr(newEquipTypeArr);
 
-            const newManfArr = backupManfacturerArr?.filter(
-              item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
-            );
-            setManfArr(newManfArr);
+              const newManfArr = backupManfacturerArr?.filter(
+                item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+              );
+              setManfArr(newManfArr);
 
-            !newEquipTypeArr?.length && setEquipTypeArr([]);
-            !newManfArr?.length && setManfArr([]);
-          } else {
+              !newEquipTypeArr?.length && setEquipTypeArr([]);
+              !newManfArr?.length && setManfArr([]);
+            }
+          } else if (canSetModel) {
             setModelNumber({ model: aiModelNumber, category: 'manual' });
             setScanEquipErrors(prev => ({
               ...prev,
