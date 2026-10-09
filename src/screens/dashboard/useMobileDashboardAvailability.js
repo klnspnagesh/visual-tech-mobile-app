@@ -9,8 +9,9 @@ import Environment from '../../config/Environment';
 // would otherwise land people on "No mobile dashboard has been set up".
 //
 // Same list the dashboard itself loads (the middleware's per-user grants).
-// The answer is cached per environment, for starts with no signal or a slow
-// network; logout clears AsyncStorage, so the cache with it.
+// The answer is cached per environment and returned at once when present,
+// then refreshed from the network; logout clears AsyncStorage, so the cache
+// with it.
 
 const CHECK_TIMEOUT_MS = 3000;
 const cacheKey = () => `dashboard_has_mobile_boards_${Environment.mode}`;
@@ -53,6 +54,13 @@ export const useMobileDashboardAvailability = (enabled, online) => {
       if (!online) {
         finish(cachedValue);
         return;
+      }
+      // A cached answer (any start after the first login, e.g. PIN unlock)
+      // is used straight away so the tabs don't wait on the network; the
+      // request below still refreshes it, adding or removing the tab if the
+      // grants changed since.
+      if (cached !== null) {
+        finish(cachedValue);
       }
       try {
         const res = await withTimeout(middlewareApi.get('/Dashboard/list/mobile'));
