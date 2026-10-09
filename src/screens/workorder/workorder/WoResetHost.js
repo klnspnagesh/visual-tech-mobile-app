@@ -5,7 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
-import { notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES } from '../../../utils/constants';
+import { notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES, ViewType } from '../../../utils/constants';
 import { getAssignIdsViaOnWoId } from '../../../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
@@ -159,6 +159,8 @@ const setSocketUpdate = useCallback(
         // ✅ RECENT VIEW
         case 'recent_view': {
           if (obj?.reference_type !== notesTagsTypes.work_order) break;
+
+          if (Number(obj?.view_type) !== ViewType.MEMORY_BOARD) break;
 
           const assignmentIds = await getAssignIdsViaOnWoId(
             obj?.work_order_id

@@ -659,9 +659,9 @@ export const insertWorkflowData = async (dataArray) => {
             w.created_date ?? data.created_date ?? null,
             w.exchangeId ? 1 : 0,
             Number(w.line_number ?? data.line_number ?? null),
-            JSON.stringify(w.attribute ?? []),
+            JSON.stringify(w.attribute ?? data.attribute ?? []),
             w.uuid_id ?? null,
-            Number(w.workflow_complete) ? 1 : 0,
+            Number(w.workflow_complete ?? data.workflow_complete) ? 1 : 0,
             Number(w.modified_by ?? data.modified_by ?? null),
             w.modified_date ?? data.modified_date ?? null,
             // NULL for top-level WFs (so getWoWorkFlow's IS NULL filter includes them);
