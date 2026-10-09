@@ -76,3 +76,6 @@ yarn-error.log
 # Scratch/debug docs (AI-assisted troubleshooting write-ups) — not project docs
 *.md
 !README.md
+
+# Per-developer overrides of .env (e.g. a local DASHBOARD_URL) - never committed
+.env.local
