@@ -180,8 +180,7 @@ const handleOpenMap = () => {
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       text={moment(scheduledTime, 'HH:mm:ss')
                         .local()
-                        .format('h:mm A')
-                        .replace(':00', '')}
+                        .format('h:mm A')}
                     />
                     <View>
                       <Text style={Workorderstyles.reqONDate(fontSize)}>

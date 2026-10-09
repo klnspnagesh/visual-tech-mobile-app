@@ -511,12 +511,17 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         }
       }
       const automation_workflows = res?.data?.workOrderResponse?.data?.autoworkflows
+      // flat() handles both a flat list of workflows and a nested list
       const autoWkflwData = Array.isArray(automation_workflows)
-        ? automation_workflows : [];
+        ? automation_workflows.flat() : [];
 
-      autoWkflwData?.flatMap(async innerArray => {
-        await insertWorkflowData(innerArray);
-      });
+      if (autoWkflwData.length > 0) {
+        try {
+          await insertWorkflowData(autoWkflwData);
+        } catch (wfErr) {
+          console.error('Error inserting automation workflows:', wfErr);
+        }
+      }
 
       return res;
     } catch (error) {
