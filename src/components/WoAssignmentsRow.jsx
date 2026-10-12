@@ -37,6 +37,54 @@ export const formatAssignmentTime = stime => {
   return moment({hour}).format('h:mm A');
 };
 
+// One assignment card. Exported on its own so pickers (e.g. the Global Search
+// assignment picker) can show the same card the row does.
+export const WoAssignmentCard = ({assignment, style}) => {
+  const statusIconName = getAssignmentStatusIcon(
+    assignment?.assignment_status ?? assignment?.assign_status ?? assignment?.status,
+  );
+  return (
+    <View style={[styles.card, style]}>
+      <View style={styles.headerRow}>
+        <Avatar.Text
+          size={25}
+          label={getTechnicianInitials(assignment?.technician_name, assignment?.technician_code)}
+          style={styles.avatar}
+          labelStyle={styles.avatarLabel}
+        />
+        <Text style={styles.tech} numberOfLines={1}>
+          {assignment?.technician_name ?? assignment?.technician_code ?? '-'}
+        </Text>
+        {statusIconName && (
+          <Icon name={statusIconName} size={theme.iconSize.px22} color={Colors.gray2} />
+        )}
+      </View>
+      <View style={styles.detailRow}>
+        <Text style={styles.detail} numberOfLines={1}>
+          {assignment?.sdate ? moment(assignment.sdate).format('MM/DD/YY') : '-'}
+        </Text>
+        <View style={styles.badgesRow}>
+          {assignment?.stime != null && (
+            <View style={styles.timeBadge}>
+              <Text style={styles.timeText}>{formatAssignmentTime(assignment.stime)}</Text>
+            </View>
+          )}
+          {!!assignment?.duration && (
+            <View style={styles.durationBadge}>
+              <Text style={styles.durationText}>{assignment.duration}</Text>
+            </View>
+          )}
+        </View>
+      </View>
+      {!!assignment?.bill_comment && (
+        <Text style={[styles.detail, styles.comment]} numberOfLines={1}>
+          {assignment.bill_comment}
+        </Text>
+      )}
+    </View>
+  );
+};
+
 const WoAssignmentsRow = ({assignments}) => {
   if (!assignments?.length) return null;
   return (
@@ -45,55 +93,9 @@ const WoAssignmentsRow = ({assignments}) => {
       nestedScrollEnabled
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.scrollContent}>
-      {assignments?.map((assignment, i) => {
-        const statusIconName = getAssignmentStatusIcon(
-          assignment?.assignment_status ?? assignment?.assign_status ?? assignment?.status,
-        );
-        return (
-        <View key={assignment?.assignment_id ?? i} style={styles.card}>
-          <View style={styles.headerRow}>
-            <Avatar.Text
-              size={25}
-              label={getTechnicianInitials(assignment?.technician_name, assignment?.technician_code)}
-              style={styles.avatar}
-              labelStyle={styles.avatarLabel}
-            />
-            <Text style={styles.tech} numberOfLines={1}>
-        {assignment?.technician_name ?? assignment?.technician_code ?? '-'}
-            </Text>
-   {statusIconName && (
-  <Icon
-    name={statusIconName}
-    size={theme.iconSize.px22}
-    color={Colors.gray2}
-  />
-)}
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.detail} numberOfLines={1}>
-              {assignment?.sdate ? moment(assignment.sdate).format('MM/DD/YY') : '-'}
-            </Text>
-            <View style={styles.badgesRow}>
-              {assignment?.stime != null && (
-                <View style={styles.timeBadge}>
-                  <Text style={styles.timeText}>{formatAssignmentTime(assignment.stime)}</Text>
-                </View>
-              )}
-              {!!assignment?.duration && (
-                <View style={styles.durationBadge}>
-                  <Text style={styles.durationText}>{assignment.duration}</Text>
-                </View>
-              )}
-            </View>
-          </View>
-          {!!assignment?.bill_comment && (
-            <Text style={[styles.detail, styles.comment]} numberOfLines={1}>
-              {assignment.bill_comment}
-            </Text>
-          )}
-        </View>
-        );
-      })}
+      {assignments?.map((assignment, i) => (
+        <WoAssignmentCard key={assignment?.assignment_id ?? i} assignment={assignment} />
+      ))}
     </ScrollView>
   );
 };

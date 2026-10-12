@@ -772,6 +772,9 @@ export const global_search_test_ids = {
   global_search_result_download: (key) => `global_search_result_download_${key}`,
   global_search_contact_modal_close: 'global_search_contact_modal_close',
   global_search_contact_modal_close_button: 'global_search_contact_modal_close_button',
+  global_search_assignment_picker_close: 'global_search_assignment_picker_close',
+  global_search_assignment_picker_cancel: 'global_search_assignment_picker_cancel',
+  global_search_assignment_picker_item: (assignmentId) => `global_search_assignment_picker_item_${assignmentId}`,
 };
 
 export const wo_list_image_test_ids = {
