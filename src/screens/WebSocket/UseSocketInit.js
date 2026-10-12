@@ -5,7 +5,7 @@ import Environment from '../../config/Environment';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {BottomTabValues} from '../../utils/constants';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {getCurrentTimeWithOffset, getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {upsertDivision} from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
@@ -57,6 +57,7 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
   const batchTimerRef = useRef(null);
   const syncDateRef = useRef(getLocalDate());
   const onResyncRef = useRef(onResync);
+  const disconnectedAtRef = useRef(null);
 
   // Held in a ref so reconnect handlers never close over a stale callback.
   useEffect(() => {
@@ -82,6 +83,96 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
       onResyncRef.current?.({reason: 'date-rollover', date: today});
     }
   }, []);
+
+  const routeUpdateEvent = useCallback(
+    async data => {
+      const shouldProcessEvent = (eventData) => {
+        const table = eventData?.[0]?.tableName;
+        const obj = eventData?.[0]?.objects?.[0];
+
+        if (!['work_order', 'assignment', 'customer'].includes(table)) {
+          return true;
+        }
+
+        const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+        const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+
+        if (table === 'work_order') {
+          const incomingSponsor = eventData?.[1]?.objects?.[0]?.sponsor_id || obj?.sponsor_id;
+          if (incomingSponsor && sponsorId && incomingSponsor !== sponsorId) {
+            console.warn('⏭️  Skipping work_order event for different sponsor');
+            return false;
+          }
+        }
+
+        if (table === 'assignment') {
+          const incomingTech = obj?.technician_code;
+          if (incomingTech && techId && incomingTech !== techId) {
+            console.warn('⏭️  Skipping assignment event for different technician');
+            return false;
+          }
+        }
+
+        if (table === 'customer') {
+          return true;
+        }
+
+        return true;
+      };
+
+      if (!shouldProcessEvent(data)) {
+        return;
+      }
+
+      if (
+        [
+          'workflow',
+          'workflow_step',
+          'workflow_step_choice',
+          'division',
+        ].includes(data[0]?.tableName)
+      ) {
+        const tableName = data[0]?.tableName;
+        const tableType = data[0]?.type;
+
+        if (tableType === 'maintenance' && tableName !== 'division') {
+          await processWorkflowUpdateBatch(data);
+        } else if (tableName === 'division') {
+          const storedDivisionId = Number(
+           useLoginDetailsStore.getState()?.[Strings.COMPANYID],
+          );
+          const incomingDivisionId = Number(data[0]?.objects[0]?.division_id);
+          if (storedDivisionId === incomingDivisionId) {
+            try {
+              const result = await upsertDivision(
+                data[0]?.objects[0],
+                data[0]?.preference_type,
+              );
+              return result;
+            } catch (err) {
+              console.error('Error upserting division:', err);
+            }
+          }
+        }
+      } else if (
+        data[0]?.tableName === 'work_order_workflow' &&
+        data.length <= 2
+      ) {
+        batchDataRef.current.push(data);
+        if (!batchTimerRef.current) {
+          batchTimerRef.current = setTimeout(() => {
+            const batch = batchDataRef.current;
+            batchDataRef.current = [];
+            batchTimerRef.current = null;
+            onUpdateEvent(batch);
+          }, 1000);
+        }
+      } else {
+        return onUpdateEvent(data);
+      }
+    },
+    [onUpdateEvent],
+  );
 
   const initializeSocket = useCallback(
     async deviceId => {
@@ -137,100 +228,16 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
         // A reconnect means an unknown period offline; whatever was missed is
         // only recoverable by pulling.
         checkDateRollover();
-        onResyncRef.current?.({reason: 'reconnect', date: getLocalDate()});
+        const since = disconnectedAtRef.current;
+        disconnectedAtRef.current = null;
+        onResyncRef.current?.({reason: 'reconnect', date: getLocalDate(), since});
       });
 
       socketRef.current.on('connect_error', err => {
         console.warn('Socket connect_error:', err?.message);
       });
 
-      const shouldProcessEvent = (eventData) => {
-        const table = eventData?.[0]?.tableName;
-        const obj = eventData?.[0]?.objects?.[0];
-
-        if (!['work_order', 'assignment', 'customer'].includes(table)) {
-          return true;
-        }
-
-        const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-        const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-
-        if (table === 'work_order') {
-          const incomingSponsor = eventData?.[1]?.objects?.[0]?.sponsor_id || obj?.sponsor_id;
-          if (incomingSponsor && sponsorId && incomingSponsor !== sponsorId) {
-            console.warn('⏭️  Skipping work_order event for different sponsor');
-            return false;
-          }
-        }
-
-        if (table === 'assignment') {
-          const incomingTech = obj?.technician_code;
-          if (incomingTech && techId && incomingTech !== techId) {
-            console.warn('⏭️  Skipping assignment event for different technician');
-            return false;
-          }
-        }
-
-        if (table === 'customer') {
-          return true;
-        }
-
-        return true;
-      };
-
-      socketRef.current.on('updateEvent', async data => {
-
-        if (!shouldProcessEvent(data)) {
-          return;
-        }
-
-        if (
-          [
-            'workflow',
-            'workflow_step',
-            'workflow_step_choice',
-            'division',
-          ].includes(data[0]?.tableName)
-        ) {
-          const tableName = data[0]?.tableName;
-          const tableType = data[0]?.type;
-
-          if (tableType === 'maintenance' && tableName !== 'division') {
-            await processWorkflowUpdateBatch(data);
-          } else if (tableName === 'division') {
-            const storedDivisionId = Number(
-             useLoginDetailsStore.getState()?.[Strings.COMPANYID],
-            );
-            const incomingDivisionId = Number(data[0]?.objects[0]?.division_id);
-            if (storedDivisionId === incomingDivisionId) {
-              try {
-                const result = await upsertDivision(
-                  data[0]?.objects[0],
-                  data[0]?.preference_type,
-                );
-                return result;
-              } catch (err) {
-                console.error('Error upserting division:', err);
-              }
-            }
-          }
-        } else if (
-          data[0]?.tableName === 'work_order_workflow' &&
-          data.length <= 2
-        ) {
-          batchDataRef.current.push(data);
-          if (!batchTimerRef.current) {
-            batchTimerRef.current = setTimeout(() => {
-              const batch = batchDataRef.current;
-              batchDataRef.current = [];
-              batchTimerRef.current = null;
-              onUpdateEvent(batch);
-            }, 1000);
-          }
-        } else {
-          onUpdateEvent(data);
-        }
-      });
+      socketRef.current.on('updateEvent', routeUpdateEvent);
 
       // No manual re-init here. socket.io already retries with backoff; calling
       // initializeSocket from this handler built a *second* socket and
@@ -238,12 +245,15 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
       // event processing.
       socketRef.current.on('disconnect', reason => {
         console.warn('Socket disconnected:', reason);
+        if (!disconnectedAtRef.current) {
+          disconnectedAtRef.current = getCurrentTimeWithOffset();
+        }
         flushBatch();
         // The one case the client has to restart itself.
         if (reason === 'io server disconnect') socketRef.current?.connect();
       });
     },
-    [onUpdateEvent, checkDateRollover, flushBatch],
+    [routeUpdateEvent, checkDateRollover, flushBatch],
   );
 
   const processWorkflowUpdateBatch = async dataArray => {
@@ -339,5 +349,5 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
     };
   }, [disconnectSocket]);
 
-  return {initializeSocket, disconnectSocket};
+  return {initializeSocket, disconnectSocket, routeUpdateEvent};
 };

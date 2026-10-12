@@ -3,7 +3,6 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment, updateSignatureAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
-import NetInfo from '@react-native-community/netinfo';
 import {notesTagsTypes, PREFERENCES} from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
@@ -130,11 +129,10 @@ const insertAttachmentLinkRecords = async (linkObjects) => {
 };
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
-  const netState = await NetInfo.fetch();
-
-  if (!netState.isConnected) {
-    return false; // or handle offline case as required
-  }
+  // No NetInfo guard: an event that arrived over the socket proves we're
+  // connected. On iOS a socket survives a short outage and flushes the server's
+  // backlog the instant the radio returns — while NetInfo still reports
+  // offline — so a guard here silently dropped exactly those events.
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
     if(data[0].tableName === 'attachment_link'){
       const linkObjects = data?.[0]?.objects ?? [];
@@ -313,12 +311,6 @@ export const SocketDataDeleteFunction = async (
   data,
   saveFlagForSocketRender,
 ) => {
-  const netState = await NetInfo.fetch();
-
-  if (!netState.isConnected) {
-    return false; // Handle this as needed (e.g., throw error, show alert, etc.)
-  }
-
   const {tableName, objects} = data;
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
@@ -380,12 +372,6 @@ export const SocketDataDeleteFunction = async (
 // (attachment.id / attachment_link.attachment_link_id) rather than matching every field,
 // since the delete payload only carries a subset of the row's columns.
 export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) => {
-  const netState = await NetInfo.fetch();
-
-  if (!netState.isConnected) {
-    return false;
-  }
-
   let anyDeleted = false;
 
   for (const entry of data) {

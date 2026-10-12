@@ -1,9 +1,9 @@
 
-import { AppState } from 'react-native';
+import { AppState, NativeModules } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { APIMETHODS, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, tableName, transactionType } from "../utils/constants";
-import { Image, Video } from 'react-native-compressor';
+import { Image, Video, createVideoThumbnail } from 'react-native-compressor';
 import { generateUuidGlobal } from './Uuid';
 import { getTransactionIdFun, insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { UpdateTransactionFun } from './DbInteractor';
@@ -161,9 +161,27 @@ export const reconcileCachedAttachments = async () => {
 
     if (!isLocal(row.thumbnail_url) && row.thumbnail_url) {
       const candidate = localThumbnailPath(row.id, row.file_name);
-      if (await RNFS.exists(candidate).catch(() => false)) {
+      const legacy = legacyThumbnailPath(row.id, row.file_name);
+      let hasCandidate = await RNFS.exists(candidate).catch(() => false);
+      if (!hasCandidate && legacy !== candidate && await RNFS.exists(legacy).catch(() => false)) {
+        try {
+          await RNFS.moveFile(legacy, candidate);
+          hasCandidate = true;
+        } catch (e) {}
+      }
+      if (hasCandidate) {
         await updateAttachmentThumbnailPath(row.id, candidate);
         thumbnailsRecorded++;
+      }
+    } else if (isLocal(row.thumbnail_url)) {
+      const legacy = legacyThumbnailPath(row.id, row.file_name);
+      const expected = localThumbnailPath(row.id, row.file_name);
+      if (legacy !== expected && row.thumbnail_url.replace(/^file:\/\//, '') === legacy) {
+        try {
+          if (!(await RNFS.exists(expected))) await RNFS.moveFile(legacy, expected);
+          await updateAttachmentThumbnailPath(row.id, expected);
+          thumbnailsRecorded++;
+        } catch (e) {}
       }
     }
   }
@@ -327,10 +345,68 @@ export const localAttachmentPath = (attachmentId, fileName) => {
  * reconcileCachedAttachments so the download queue and the reconciler can never
  * disagree about where a thumbnail lives.
  */
-export const localThumbnailPath = (attachmentId, fileName) =>
+export const localThumbnailPath = (attachmentId, fileName) => {
+  const raw = fileName || `attachment_${attachmentId}`;
+  return `${RNFS.DocumentDirectoryPath}/${attachmentId}_thumb_${thumbnailFileName(
+    sanitizeDisplayName(raw),
+    raw,
+  )}`;
+};
+
+const legacyThumbnailPath = (attachmentId, fileName) =>
   `${RNFS.DocumentDirectoryPath}/${attachmentId}_thumb_${sanitizeDisplayName(
     fileName || `attachment_${attachmentId}`,
   )}`;
+
+const IMAGE_FILE_EXT_RE = /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i;
+
+export const thumbnailFileName = (name, originalName = name) =>
+  IMAGE_FILE_EXT_RE.test(String(originalName)) ? name : `${name}.jpg`;
+
+const createLocalVideoThumbnail = async (videoPath, attachmentId, fileName) => {
+  try {
+    const source = videoPath.startsWith('file://') ? videoPath : `file://${videoPath}`;
+    const { path } = await createVideoThumbnail(source, { quality: 0.6 });
+    if (!path) return null;
+    const destination = localThumbnailPath(attachmentId, fileName);
+    if (await RNFS.exists(destination)) await RNFS.unlink(destination);
+    await RNFS.moveFile(path.replace(/^file:\/\//, ''), destination);
+    return destination;
+  } catch (e) {
+    return null;
+  }
+};
+
+// iOS picker/keepLocalCopy URIs are percent-encoded (`My%20File.pdf`); once the
+// file:// scheme is stripped, PDFKit reads `%20` literally and can't open the file.
+const toFileSystemPath = async uri => {
+  const raw = uri.replace(/^file:\/\//, '');
+  if (await RNFS.exists(raw)) return raw;
+  try {
+    return decodeURIComponent(raw);
+  } catch (e) {
+    return raw;
+  }
+};
+
+const createLocalPdfThumbnail = async (pdfPath, attachmentId, fileName) => {
+  if (!NativeModules.PdfThumbnail?.generate) {
+    console.warn('[AttachmentServices] PdfThumbnail native module missing — rebuild the native app');
+    return null;
+  }
+  try {
+    const destination = localThumbnailPath(attachmentId, fileName);
+    if (await RNFS.exists(destination)) await RNFS.unlink(destination);
+    return await NativeModules.PdfThumbnail.generate(
+      await toFileSystemPath(pdfPath),
+      destination,
+      512,
+    );
+  } catch (e) {
+    console.warn('[AttachmentServices] PDF thumbnail failed:', pdfPath, e?.message);
+    return null;
+  }
+};
 
 /**
  * The URL to fetch an attachment's original from.
@@ -1099,7 +1175,7 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
         if (thumbnailUrl) {
           localThumbnailPath = await downloadThumbnailAttachmentToCache(
             thumbnailUrl,
-            `thumb_${attachment.filename || attachment.file_name}`,
+            thumbnailFileName(`thumb_${attachment.filename || attachment.file_name}`),
           );
         }
       } catch (e) {
@@ -1273,6 +1349,12 @@ const _buildPendingRecord = async (localUri, meta) => {
     // Could not copy to persistent storage, using original path
   }
 
+  const localThumbPath = mime.startsWith('video/')
+    ? await createLocalVideoThumbnail(persistedUri, uuid, fileName)
+    : mime === MIME_BY_EXT.pdf
+      ? await createLocalPdfThumbnail(persistedUri, uuid, fileName)
+      : null;
+
   const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
   // Store local_uri so TransactionUploader can execute the full SAS blob upload on retry.
@@ -1323,6 +1405,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     file_type:         mime,
     path_url:          persistedUri,
     original_path_url: persistedUri,
+    thumbnail_url:     localThumbPath,
     work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
@@ -1334,7 +1417,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     await DeleteAttachmentLinkFromDb(meta.existing_attachment_id).catch(() => {});
   }
 
-  await insertAttachment(pendingRecord, persistedUri, persistedUri).catch(error => {
+  await insertAttachment(pendingRecord, persistedUri, persistedUri, localThumbPath).catch(error => {
     console.error('[AttachmentServices] _buildPendingRecord insertAttachment failed:', error);
   });
     await insertAttachmentLinksfirsttime({
@@ -1465,6 +1548,24 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
 
     let cacheId = null;
     if (pendingUuid) {
+      const pendingThumbPath = localThumbnailPath(pendingUuid, fileName);
+      let cachedThumbPath = null;
+      if (
+        attachmentRecord?.attachment_id != null &&
+        await RNFS.exists(pendingThumbPath).catch(() => false)
+      ) {
+        const serverThumbPath = localThumbnailPath(
+          attachmentRecord.attachment_id,
+          recordToSave?.file_name || recordToSave?.filename || fileName,
+        );
+        try {
+          if (await RNFS.exists(serverThumbPath)) {
+            await RNFS.unlink(serverThumbPath);
+          }
+          await RNFS.moveFile(pendingThumbPath, serverThumbPath);
+          cachedThumbPath = serverThumbPath;
+        } catch (e) {}
+      }
       // Retry path: UPDATE the existing offline record in-place — no duplicate row.
       await updateAttachmentByUuid(
         pendingUuid,
@@ -1472,7 +1573,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         recordToSave?.path_url,
         sasUrl,
         recordToSave?.reference_id,
-        thumbnailUrl,
+        cachedThumbPath ?? thumbnailUrl,
       ).catch(e => {});
       // Swing the pending attachment_link row to the real server ID.
       await updateAttachmentLinkByAttachmentId(pendingUuid, attachmentRecord?.attachment_id)
@@ -1851,9 +1952,9 @@ export const deleteVideoAttachmentById = async (attachmentId) => {
 }
 
 
-export const formattedDateHandler = async () => {
+export const formattedDateHandler = async (date) => {
 
-    const formattedLoginDate = moment()
+    const formattedLoginDate = moment(date)
       .local()
       .format('YYYY-MM-DD HH:mm:ssZ');
     await saveLoginTimeStampAsync(

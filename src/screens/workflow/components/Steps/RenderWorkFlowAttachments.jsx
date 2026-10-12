@@ -25,6 +25,7 @@ import AttachmentDeleteModal from '../../../workorder/modals/wolistimagemodal/At
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import { normalizeAttachmentId } from '../../../../utils/attachmentIdentity';
+import { isPdf, isVideo } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -293,7 +294,7 @@ const RenderWorkFlowAttachments = ({route,
             id:                 attachmentRecord?.attachment_id,
             file_path:          attachmentRecord?.path_url,
             original_file_path: localPath || sasUrl,
-            thumbnail_url:      null,
+            thumbnail_url:      isVideo(attachmentRecord?.file_type) || isPdf(attachmentRecord?.file_type) ? attachmentRecord?.thumbnail_url ?? null : null,
             local_file_path:    localPath || localUri,
             attachment_name:    attachmentRecord?.file_name,
           });
@@ -612,7 +613,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       Object.assign({}, attachmentRecord, {
         file_path:          attachmentRecord?.path_url,
         original_file_path: localPath || sasUrl,
-        thumbnail_url: null,
+        thumbnail_url: attachmentRecord?.thumbnail_url ?? null,
         attachment_name:    attachmentRecord?.file_name,
       }),
       itemRef.current,

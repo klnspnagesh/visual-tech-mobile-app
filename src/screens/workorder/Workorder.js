@@ -51,6 +51,9 @@ import CustomerModal from './modals/customermodal/CustomerModal';
 import WoDateFilterSection from './workorder/WoDateFilterSection';
 import { canSyncFromErp, fetchUpdatedDataFromErp } from '../workorderdetails/DetailAsyncServices';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
+
+const REFRESH_WINDOW_OVERLAP_MS = 2 * 60 * 1000;
+
 const Workorder = ({navigation}) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
@@ -321,8 +324,12 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       const TechncianDate = await getLoginTimeStampStorageAsync(
         Strings.FORMATTEDLOGINDATE,
       );
+      const refreshStartedAt = Date.now();
       const res = await getModifiedWoByDate(0, TechncianDate);
       await insertOrReplaceBulkObjects(res?.data);
+      if (res?.data) {
+        await formattedDateHandler(new Date(refreshStartedAt - REFRESH_WINDOW_OVERLAP_MS));
+      }
       refreshRolePermissions();
       // await Promise.all(
       //   allWoAssignAndWoIds?.map(async (item) => {
@@ -336,10 +343,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       await getAssaignmentViaOpen(true);
     } catch (error) {
     } finally {
-      setisRefreshing(false);
-          setTimeout(()=>{
-            formattedDateHandler()
-          },5000)
       setisRefreshing(false);
     }
   };
