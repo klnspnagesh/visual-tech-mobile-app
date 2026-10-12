@@ -10,6 +10,7 @@ import { getAssignIdsViaOnWoId } from '../../../sqlDatabase/LocalDbComponents/Db
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import { getFormattedDate } from './workOrderUtils/WorkOrderUtils';
+import { refreshWorkOrderContactsIfMissing } from '../../../services/CustomerService';
 
 export default function WoResetHost() {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
@@ -83,6 +84,7 @@ const setSocketUpdate = useCallback(
                 store.addAssignmentWithDetails(workorder);
               }
             }
+            await refreshWorkOrderContactsIfMissing(obj?.work_order_id, obj?.customer_id, obj?.contact_id);
             break;
           }
 
@@ -121,6 +123,7 @@ const setSocketUpdate = useCallback(
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
           }
+          await refreshWorkOrderContactsIfMissing(obj?.work_order_id, obj?.customer_id, obj?.contact_id);
           break;
         }
         case 'assignment': {
@@ -139,9 +142,12 @@ const setSocketUpdate = useCallback(
           break;
         }
         case 'contact': {
-          const workOrderExist = allWoAssignAndWoIds?.some((wo) => wo?.woId == sono);
-          if (!workOrderExist) break;
-          store.upsertContactById(obj, sono);
+          const contactRecords = isArray ? workOrderData.flat() : [workOrderData];
+          store.mergeContacts(
+            contactRecords
+              .filter((record) => record?.tableName === 'contact')
+              .flatMap((record) => record?.objects || [])
+          );
           break;
         }
 

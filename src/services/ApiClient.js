@@ -25,11 +25,10 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use(config => {
-  config.headers = {
-    Accept: ACCEPT,
-    'Content-Type': CONTENT_TYPE,
-    ...config.headers,
-  };
+  config.headers.set('Accept', ACCEPT, false);
+  if (!(config.data instanceof FormData)) {
+    config.headers.set('Content-Type', CONTENT_TYPE, false);
+  }
   const token = getToken();
   if (token) {
     config.headers.Authorization = `${BEARER_VALUE} ${token}`;

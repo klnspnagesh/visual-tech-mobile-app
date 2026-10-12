@@ -16,6 +16,8 @@ import { Alert } from 'react-native';
 import { useLoginDetailsStore } from '../store/globalStore';
 import { MathTruncStringHandler } from '../components/MathTruncHandler';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 
 
 export const getCustomersOnlineAsync = async () => {
@@ -62,6 +64,126 @@ export const getCustomerContactsOnlineAsync = async custId => {
     console.error('getCustomerContactsOnlineAsync error:', error);
     throw error;
   }
+};
+
+const CONTACT_COLUMNS = [
+  'sponsor_id',
+  'contact_id',
+  'name',
+  'created_date',
+  'modified_date',
+  'created_by',
+  'modified_by',
+  'telephone',
+  'email',
+  'note',
+  'telephone_2',
+  'active',
+  'picture',
+  'customer_id',
+  'first_name',
+  'last_name',
+  'primary_contact',
+  'uuid_id',
+];
+
+const pickContactColumns = contact =>
+  Object.fromEntries(
+    Object.entries(contact).filter(
+      ([key, value]) => CONTACT_COLUMNS.includes(key) && !(key === 'uuid_id' && value == null),
+    ),
+  );
+
+const readRows = (sql, params) =>
+  new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_, {rows}) => resolve(rows.raw()),
+        () => {
+          resolve([]);
+          return false;
+        },
+      );
+    });
+  });
+
+export const syncCustomerContactsFromServer = async customerId => {
+  try {
+    const custId = Number(customerId);
+    if (!custId) {
+      return null;
+    }
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      return null;
+    }
+    const response = await getCustomerContactsOnlineAsync(custId);
+    const contacts = (Array.isArray(response?.data) ? response.data : [])
+      .filter(contact => contact?.contact_id != null)
+      .map(pickContactColumns);
+    if (contacts.length > 0) {
+      await insertOrReplaceBulkObjects({tableName: 'contact', objects: contacts});
+    }
+    return contacts;
+  } catch (error) {
+    console.error('syncCustomerContactsFromServer error:', error);
+    return null;
+  }
+};
+
+export const refreshWorkOrderContacts = async (workOrderId, customerId) => {
+  const contacts = await syncCustomerContactsFromServer(customerId);
+  if (!contacts) {
+    return;
+  }
+  const store = useWorkOrderListStore.getState();
+  store.mergeContacts(contacts);
+  const woId = MathTruncStringHandler(workOrderId);
+  if (!woId) {
+    return;
+  }
+  const [workOrder] = await readRows(
+    'SELECT contact_id FROM work_order WHERE work_order_id = ?',
+    [woId],
+  );
+  const primary = contacts.find(
+    contact => String(contact.contact_id) === String(workOrder?.contact_id),
+  );
+  if (primary) {
+    store.upsertContactById(primary, woId);
+  }
+};
+
+export const refreshWorkOrderContactsIfMissing = async (workOrderId, customerId, contactId) => {
+  if (contactId == null || !customerId) {
+    return;
+  }
+  const rows = await readRows('SELECT contact_id FROM contact WHERE contact_id = ?', [
+    String(MathTruncStringHandler(contactId)),
+  ]);
+  if (rows.length > 0) {
+    return;
+  }
+  await refreshWorkOrderContacts(workOrderId, customerId);
+};
+
+export const syncCustomerTagsNotesFromServer = async customerId => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  if (!isConnected) {
+    return null;
+  }
+  const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(customerId);
+  const bulkInserts = [
+    { tableName: 'tag', objects: tagNoteMemoryData?.tags },
+    { tableName: 'note', objects: tagNoteMemoryData?.notes },
+    { tableName: 'recent_view', objects: tagNoteMemoryData?.recent_views },
+  ].filter(item => item.objects?.length);
+  if (bulkInserts.length > 0) {
+    await insertOrReplaceBulkObjects(bulkInserts);
+  }
+  return tagNoteMemoryData;
 };
 
 export const getTagsNotesRecentViewsByReferenceId = async referenceId => {

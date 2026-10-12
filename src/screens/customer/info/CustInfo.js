@@ -69,7 +69,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
-import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../services/CustomerService';
+import { customerContactDelete, customerContactDeleteInLocalDb, syncCustomerContactsFromServer, syncCustomerTagsNotesFromServer } from '../../../services/CustomerService';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
@@ -339,8 +339,10 @@ const CustInfo = ({ route, navigation }) => {
     };
   }, [showCustomerDetailsHandle]);
 
-  const getCustomerInfo = React.useCallback(async () => {
-    setLoading(true);
+  const getCustomerInfo = React.useCallback(async (showLoader = true) => {
+    if (showLoader) {
+      setLoading(true);
+    }
     const customerData = [];
     db.transaction(tx => {
       tx.executeSql(
@@ -492,7 +494,16 @@ const fetchFormattedPhone = async (contactList) => {
         } catch (error) { }
       };
       loadData();
-    }, [getCustomerInfo]),
+      const custId = MathTruncHandler(route?.params?.custItem);
+      Promise.allSettled([
+        syncCustomerContactsFromServer(custId),
+        syncCustomerTagsNotesFromServer(custId),
+      ]).then(results => {
+        if (results.some(result => result.status === 'fulfilled' && result.value)) {
+          getCustomerInfo(false);
+        }
+      });
+    }, [getCustomerInfo, route?.params?.custItem]),
   );
 
   React.useEffect(() => {
@@ -503,6 +514,18 @@ const fetchFormattedPhone = async (contactList) => {
 
   const setSocketNote = React.useCallback(
     async (_fetchFlag, workOrderData) => {
+      const custId = String(route?.params?.custItem);
+      const socketRecords = Array.isArray(workOrderData) ? workOrderData.flat() : [workOrderData];
+      const touchesThisCustomer = socketRecords.some(record =>
+        (record?.objects || []).some(obj =>
+          record?.tableName === 'tag'
+            ? obj?.reference_type == notesTagsTypes.customer && String(obj?.reference_id) === custId
+            : ['contact', 'customer'].includes(record?.tableName) && String(obj?.customer_id) === custId,
+        ),
+      );
+      if (touchesThisCustomer) {
+        getCustomerInfo(false);
+      }
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
         if (
@@ -529,7 +552,7 @@ const fetchFormattedPhone = async (contactList) => {
         }
       }
     },
-    [handleCustomerSelectedNoteId],
+    [handleCustomerSelectedNoteId, getCustomerInfo, route?.params?.custItem],
   );
 
   const setNewContact = item => {

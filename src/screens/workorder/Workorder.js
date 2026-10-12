@@ -34,7 +34,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
 import {Platform, View} from 'react-native';
-import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
+import { syncCustomerTagsNotesFromServer } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
@@ -249,21 +249,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
           for (const customer of uniqueCustomers) {
             try {
-              const refId = MathTruncHandler(customer?.Customer?.id);
-              const tagNoteMemoryData =
-                await getTagsNotesRecentViewsByReferenceId(refId);
-
-              const bulkInserts = [
-                { tableName: 'tag', objects: tagNoteMemoryData?.tags },
-                { tableName: 'note', objects: tagNoteMemoryData?.notes },
-                { tableName: 'recent_view', objects: tagNoteMemoryData?.recent_views },
-              ];
-
-              for (const item of bulkInserts) {
-                if (item.objects?.length) {
-                  insertOrReplaceBulkObjects(item);
-                }
-              }
+              await syncCustomerTagsNotesFromServer(MathTruncHandler(customer?.Customer?.id));
             } catch { }
           }
         } finally {
