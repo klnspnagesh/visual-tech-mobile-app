@@ -109,7 +109,7 @@ const isLandscape = width > height;
     const woid = route?.params?.sono;
     const wowfid = route?.params?.work_order_workflow_id;
     const query =
-      route?.params.creation_type === 'Duplicate'
+      route?.params.creation_type === 'Duplicate' || route?.params.pageName === CREATE_WARRANTY
         ? `SELECT * FROM equipment WHERE customer_id = ?`
         : route?.params.pageName === 'workflows'
           ? `SELECT *
@@ -134,7 +134,7 @@ const isLandscape = width > height;
           )`;
 
     const params =
-      route?.params.creation_type === 'Duplicate'
+      route?.params.creation_type === 'Duplicate' || route?.params.pageName === CREATE_WARRANTY
         ? [route?.params?.custNo]
         : route?.params.pageName === 'workflows'
           ? [

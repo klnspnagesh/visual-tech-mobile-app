@@ -124,7 +124,7 @@ export const CustomerContactAsyn = async data => {
 
 export const CreateWoDuplicate = async data => {
   try {
-    const response = await ninePackApi.put('/workorder/management/update/equipment/workflows', data);
+    const response = await ninePackApi.put('/workorder/workorder/update/equipment/workflows', data);
     return response.data;
   } catch (error) {
     throw error;
