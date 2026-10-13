@@ -9,6 +9,7 @@ import BarCodeIcon from '../assets/Images/Bar_code_outline.svg';
 import CartIcon from '../assets/Images/Cart.svg';
 import SaveIcon from '../assets/Images/save.svg';
 import usePartsStore from '../store/PartsStore';
+import useRegistryStore from '../store/RegistryStore';
 import {  Badge } from 'react-native-paper';
 import { addPartToCartApi } from '../services/PartsService';
 import { dynamic_screen_header_test_ids } from '../utils/AutomationTestId';
@@ -33,18 +34,23 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const titleSize = isSmallScreen ? 18 : 20;
 
   const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter } = usePartsStore();
+  const { RegistrycartCounter, RegistryHandleBulkDataCartCounter } = useRegistryStore();
   const canSaveCart = getRolePermission('parts.cart.save');
   const [loading, setLoading] = useState(false);
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
   const [cartModalVisible, setCartModalVisible] = useState(false);
-  
+
+  // Part Details can be opened either from the Parts Catalog (items tracked in
+  // usePartsStore) or from the Registry cart (items tracked in useRegistryStore,
+  // keyed by line_item_id) — the header needs to reflect whichever one applies.
+  const isPartDetails = headerTitle === 'Part Details';
 
    const handleBackPress = () => { 
     
      const hasChange = Object.values(cartCounter || {}).some(
       item => item?.isChange === true
-    );
+    ) || (isPartDetails && Object.values(RegistrycartCounter || {}).some(item => item?.isChange === true));
     if(hasChange){
      setMessageModalVisible(true);
     }else{
@@ -62,8 +68,14 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   }
 
   const totalPartsCount = useMemo(
-    () => Object.values(cartCounter || {}).reduce((acc, curr) => acc + (curr?.count || 0), 0),
-    [cartCounter]
+    () => {
+      const partsTotal = Object.values(cartCounter || {}).reduce((acc, curr) => acc + (curr?.count || 0), 0);
+      const registryTotal = isPartDetails
+        ? Object.values(RegistrycartCounter || {}).reduce((acc, curr) => acc + (curr?.count || 0), 0)
+        : 0;
+      return partsTotal + registryTotal;
+    },
+    [cartCounter, RegistrycartCounter, isPartDetails]
   );
 
   useEffect(() => {
@@ -71,6 +83,13 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
       setCartModalVisible(false);
     }
   }, [totalPartsCount, cartModalVisible]);
+
+  const hasUnsavedChange = useMemo(() => {
+    const hasCartChange = Object.values(cartCounter || {}).some(item => item?.isChange === true);
+    const hasRegistryChange = isPartDetails
+      && Object.values(RegistrycartCounter || {}).some(item => item?.isChange === true);
+    return hasCartChange || hasRegistryChange;
+  }, [cartCounter, RegistrycartCounter, isPartDetails]);
 
 const handleSerialPartdata = (partNumber, item) => {
   
@@ -104,8 +123,11 @@ const handleSerialPartdata = (partNumber, item) => {
      const hasChange = Object.values(cartCounter || {}).some(
        item => item?.isChange === true
       );
-      
-      if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
+     const hasRegistryChange = isPartDetails && Object.values(RegistrycartCounter || {}).some(
+       item => item?.isChange === true
+      );
+
+      if ((Object.values(cartCounter || {}).length < 1 || !hasChange) && !hasRegistryChange) {
         return;
       }
 
@@ -165,24 +187,47 @@ const handleSerialPartdata = (partNumber, item) => {
         itemno: item?.part_number,
         description: item.description,
         whscode: item?.whscode,
+        ...(!partsCostMethod.includes(String(item.costMethod)) && { lineStatus: item?.lineStatus }),
         ...handleSerialPartdata(item.part_number, item),
         ...apiCommonData,
       }));
-    
-    
+
+      // Registry-sourced items (opened via the Registry cart's info icon) live
+      // in RegistrycartCounter, keyed by line_item_id — resolve their part
+      // number from filteredData (PartsDetails passes the viewed item through).
+      const registryPayload = hasRegistryChange
+        ? Object.entries(RegistrycartCounter)
+            .filter(([_, item]) => item?.isChange)
+            .map(([lineItemId, item]) => ({
+              itemno: filteredData?.find(s => String(s?.line_item_id) === lineItemId)?.part_number || '',
+              description: item.description,
+              whscode: item?.whscode,
+              lineStatus: item?.lineStatus,
+              serialnumbers: [],
+              qtyshipped: item.count,
+              ...apiCommonData,
+              line_item_id: Number(lineItemId) || 0,
+              interface_number: lineItemId,
+            }))
+        : [];
+
+      const combinedPayload = [...payload, ...registryPayload];
+
     // ✅ Single API call with array
-    if (payload.length > 0) {
+    if (combinedPayload.length > 0) {
       setLoading(true);
-      const response = await addPartToCartApi(payload);
-      if(response?.count > 0){
+      const response = await addPartToCartApi(combinedPayload);
+      if(response?.success !== false){
         await completeAddPartsStep();
         usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
+        if (hasRegistryChange) {
+          RegistryHandleBulkDataCartCounter({ type: 'COMMIT_CART' });
+        }
         handleCartNavigation();
       }
     }
 
   } catch (err) {
-    console.error(err);
   } finally {
     setLoading(false);
   }
@@ -192,6 +237,9 @@ const handleSerialPartdata = (partNumber, item) => {
     setMessageModalVisible(false);
     navigation.goBack();
     handleBulkDataCartCounter({ type: 'RESET_CART' });
+    if (isPartDetails) {
+      RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
+    }
   };
 
   const completeAddPartsStep = async () => {
@@ -212,7 +260,23 @@ const handleSerialPartdata = (partNumber, item) => {
   };
 
   const handleCartNavigation = () => {
-     navigation.goBack();
+    // Part Details for a Parts Catalog item is pushed on top of Parts Screen
+    // (TopTabs/Registry -> Parts Screen -> Part Details), so saving directly
+    // from here should land back on Registry, not the catalog list in between.
+    // Registry-sourced Part Details (opened from the Registry cart) sits
+    // directly on top of the Registry tab, so a single goBack already works.
+    const isRegistryItemDetails = isPartDetails
+      && route?.params?.line_item_id !== undefined
+      && route?.params?.line_item_id !== null;
+    // Only Registry's Part Details -> Parts Screen -> Part Details stack has
+    // the extra Parts Screen hop to skip; other entry points (workflow "Add
+    // Parts" step, warranty creation, Add Cart modal) push Parts Screen
+    // directly on the caller, so a single goBack is correct there.
+    if (isPartDetails && !isRegistryItemDetails && route?.params?.fromRegistry) {
+      navigation.pop(2);
+    } else {
+      navigation.goBack();
+    }
     handleBulkDataCartCounter({ type: 'RESET_CART' });
   }
 
@@ -278,35 +342,37 @@ const handleSerialPartdata = (partNumber, item) => {
           /> */}
         </Pressable>}
         <View style={{ flexDirection: 'row' }}>
-            <Pressable
-              testID={dynamic_screen_header_test_ids.cart_button}
-              accessible={true}
-              accessibilityLabel={dynamic_screen_header_test_ids.cart_button}
-              style={styles.padding8}
-              onPress={handleCartPress}
-            >
-              {totalPartsCount > 0 && (
-                <Badge
-                  visible={totalPartsCount}
-                  size={18}
-                  style={styles.badgeStyle}
-                >
-                  <Text style={styles.counterText}>
-                    {totalPartsCount > 99 ? "99+" : totalPartsCount}
-                  </Text>
-                </Badge>
+            {headerTitle !== 'Part Details' && (
+              <Pressable
+                testID={dynamic_screen_header_test_ids.cart_button}
+                accessible={true}
+                accessibilityLabel={dynamic_screen_header_test_ids.cart_button}
+                style={styles.padding8}
+                onPress={handleCartPress}
+              >
+                {totalPartsCount > 0 && (
+                  <Badge
+                    visible={totalPartsCount}
+                    size={18}
+                    style={styles.badgeStyle}
+                  >
+                    <Text style={styles.counterText}>
+                      {totalPartsCount > 99 ? "99+" : totalPartsCount}
+                    </Text>
+                  </Badge>
 
-              )}
-              <CartIcon width={iconSizeValue} height={iconSizeValue}/>
-              
-            </Pressable>
-            {canSaveCart && totalPartsCount > 0 && (
+                )}
+                <CartIcon width={iconSizeValue} height={iconSizeValue}/>
+
+              </Pressable>
+            )}
+            {((headerTitle === 'Part Details' && hasUnsavedChange) || (headerTitle !== 'Part Details' && canSaveCart && totalPartsCount > 0)) && (
               <Pressable
                 testID={dynamic_screen_header_test_ids.save_button}
                 accessible={true}
                 accessibilityLabel={dynamic_screen_header_test_ids.save_button}
                 style={styles.padding8}
-                onPress={handleSave}
+                onPress={canSaveCart ? handleSave : undefined}
               >
                 <View style={styles.saveIconBox}>
                   {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}

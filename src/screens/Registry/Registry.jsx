@@ -103,14 +103,15 @@ const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
 
   const handleNavigation = (selectedType) => {
     setAddCartModal(false);
+    const params = selectedType === PARTSSCREEN ? { ...route?.params, fromRegistry: true } : route?.params;
     if (hideSaveIcon) {
-      navWarningDiscardRef.current = () => SubNavigation({ to: selectedType, params: route?.params, navigation });
+      navWarningDiscardRef.current = () => SubNavigation({ to: selectedType, params, navigation });
       setNavWarningModalVisible(true);
       return;
     }
     SubNavigation({
       to: selectedType,
-      params: route?.params,
+      params,
       navigation: navigation,
     });
   }
@@ -118,13 +119,13 @@ const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   const toggleAddCartModal = () => {
     if (isReadOnly) return onReadOnlyPress?.();
     if (hideSaveIcon) {
-      navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: route?.params, navigation });
+      navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: { ...route?.params, fromRegistry: true }, navigation });
       setNavWarningModalVisible(true);
       return;
     }
     SubNavigation({
       to: PARTSSCREEN,
-      params: route?.params,
+      params: { ...route?.params, fromRegistry: true },
       navigation: navigation,
     });
   };
@@ -230,6 +231,7 @@ const prepopulateCart = (apiData) => {
         line_item_id: Number(line_item_id) || 0,
         description: item.description,
         whscode: item?.whscode,
+        lineStatus: item?.lineStatus,
         cost_method: item?.costMethod,
             interface_number: String(line_item_id) ,
         ...handleSerialPartdata(line_item_id, item),
@@ -248,7 +250,6 @@ const prepopulateCart = (apiData) => {
     }
 
   } catch (err) {
-    console.error(err);
   } finally {
     setSaveLoading(false);
   }

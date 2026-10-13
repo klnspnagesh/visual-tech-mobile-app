@@ -168,18 +168,29 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           <View style={styles.itemDetails}>
             <View style={styles.itemTopRow}>
               <Text numberOfLines={2} style={styles.partName}>{item.manufacturer_description || item.description || item.part_number}</Text>
-              {stock != null && (
-                <Text style={styles.stockBadge}>{stock} in Stock</Text>
-              )}
+              {item.lineStatus ? (
+                <View style={styles.lineStatusBadge}>
+                  <Text style={styles.lineStatusText}>{item.lineStatus}</Text>
+                </View>
+              ) : null}
             </View>
             {item.manufacturer_code ? (
               <Text style={styles.infoText}>Manufacture # : {item.manufacturer_code}</Text>
             ) : null}
             <Text style={styles.infoText}>Part # : {item.part_number}</Text>
-            <View style={styles.priceQtyRow}>
-              <Text style={styles.priceText}>${price}</Text>
+            {item.whscode ? (
+              <Text style={styles.infoText}>Warehouse : {item.whscode}</Text>
+            ) : null}
+            <Text style={styles.priceText}>${price}</Text>
+            {item.description ? (
+              <Text style={styles.infoText}>Description : {item.description}</Text>
+            ) : null}
+            <View style={styles.stockCounterRow}>
+              {stock != null ? (
+                <Text style={styles.stockBadge}>{stock} in Stock</Text>
+              ) : <View />}
               {!isSerialPart && (
-                <View style={styles.counterWrapper}>
+                <View style={styles.counterRow}>
                   <CartItemCounter
                     handleAddPress={handleIncrement}
                     handleDecrement={handleDecrement}
@@ -463,7 +474,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: scale(2),
   },
 
   partName: {
@@ -474,9 +484,9 @@ const styles = StyleSheet.create({
   },
 
   stockBadge: {
-    fontSize: theme.fontSize.px11,
-    color: '#2e7d32',
-    fontFamily: theme.fontFamily.regular,
+    color: Colors.DEFAULTGREEN,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
   },
 
   infoText: {
@@ -486,22 +496,22 @@ const styles = StyleSheet.create({
     marginTop: scale(1),
   },
 
-  priceQtyRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: scale(6),
-  },
-
   priceText: {
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
+    marginTop: scale(2),
   },
 
-  counterWrapper: {
+  stockCounterRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: scale(4),
+  },
+
+  counterRow: {
     height: 40,
-    flex: 1,
   },
 
   emptyContainer: {
@@ -534,6 +544,19 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.md,
     height: 42,
     marginTop: 2,
+  },
+
+  lineStatusBadge: {
+    backgroundColor: Colors.blue7,
+    borderRadius: 4,
+    paddingHorizontal: scale(8),
+    paddingVertical: scale(2),
+  },
+
+  lineStatusText: {
+    color: Colors.white,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.px11,
   },
 
   serialContainer: {

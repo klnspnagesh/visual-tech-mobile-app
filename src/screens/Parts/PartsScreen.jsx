@@ -157,31 +157,30 @@ const PartsScreen = ({ navigation, route }) => {
   };
 
   // ✅ updated with pagination
-  const getPartsList = async (searchText = '', pageNo = 1, warehouseList = false, WarehouseCode = undefined) => {
-    if (!searchText || searchText.trim().length === 0) return;
-    const customerObj = await getOne('SELECT * FROM customer WHERE customer_id = ?', [
-            MathTruncStringHandler(route?.params?.custNo),
-          ])
+  const getPartsList = async (searchText = '', pageNo = 1, warehouseList = false, WarehouseCode = undefined, inHandCount = true) => {
     const requestId = searchIdRef.current;
-
-    const PartsObj = {
-      itemNo: searchText,
-      wono: route?.params?.sono,
-      reference_id: route?.params?.sono,
-      customer_interface_number: customerObj?.interface_number,
-      reference_type: notesTagsTypes.work_order,
-      warehouseList,
-      pageNo,
-      pageSize: 500,
-      ...(WarehouseCode !== undefined && { WarehouseCode }),
-    };
 
     try {
       pageNo === 1 ? setLoading(true) : setLoadingMore(true);
       if (pageNo === 1) startRotation();
 
-      const res = await getPartsDataAync(PartsObj);
+      const customerObj = await getOne('SELECT * FROM customer WHERE customer_id = ?', [
+        MathTruncStringHandler(route?.params?.custNo),
+      ]);
 
+      const PartsObj = {
+        itemNo: searchText,
+        wono: route?.params?.sono,
+        reference_id: route?.params?.sono,
+        customer_interface_number: customerObj?.interface_number,
+        reference_type: notesTagsTypes.work_order,
+        warehouseList,
+        pageNo,
+        pageSize: 500,
+        ...(WarehouseCode !== undefined && { WarehouseCode }),
+        inHandCount,
+      };
+      const res = await getPartsDataAync(PartsObj);
       // Discard results from a stale request (newer search was started)
       if (requestId !== searchIdRef.current) return;
 
@@ -209,7 +208,6 @@ const PartsScreen = ({ navigation, route }) => {
       }
 
     } catch (error) {
-      console.error('Error:', error);
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -286,16 +284,15 @@ const searchFilterFunction = useCallback((text) => {
     getPartsList(search, nextPage, warehouseChecked);
   }, [Loading, loadingMore, hasMore, page, search, warehouseChecked]);
 
-  const handleFilterApply = ({ partNumber, warehouseList, WarehouseCode }) => {
+  const handleFilterApply = ({ partNumber, warehouseList, WarehouseCode, inHandCount = true }) => {
     setfilterModal(false);
     const searchText = partNumber?.trim() || search;
-    if (!searchText) return;
     if (searchText !== search) setSearch(searchText);
     setPage(1);
     setHasMore(true);
     setHasSearched(false);
     searchIdRef.current += 1;
-    getPartsList(searchText, 1, warehouseList, WarehouseCode);
+    getPartsList(searchText, 1, warehouseList, WarehouseCode, inHandCount);
   };
 
   const spin = rotateAnim.interpolate({

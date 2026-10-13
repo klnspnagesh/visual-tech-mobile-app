@@ -15,6 +15,7 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import PartsTableView from './PartsTableView';
 import { getRolePermission } from '../../utils/rolePermissions';
 import EmptyListView from '../../components/molecules/EmptyListView';
+import PartsCancelDiscardModal from './modal/PartsCancelDiscardModal';
 
 const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode, isReadOnly, onReadOnlyPress }) => {
     const navigation = useNavigation();
@@ -31,9 +32,12 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const [editingPartNumber, setEditingPartNumber] = useState(null);
     const [serialLastUncheckModal, setSerialLastUncheckModal] = useState(false);
     const pendingSerialUncheckRef = useRef(null);
-    
+    const [navDiscardModalVisible, setNavDiscardModalVisible] = useState(false);
+    const pendingNavRef = useRef(null);
 
-    const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter } = useRegistryStore();
+
+    const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistryRevertItem } = useRegistryStore();
+    const pendingNavItemRef = useRef(null);
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
@@ -46,14 +50,14 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
     const handleIncrement = (item) => {
         if (isReadOnly) return onReadOnlyPress?.();
-        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode });
+        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode, lineStatus: item?.LineStatus });
     };
 
     const handleDecrement = (item) => {
         if (isReadOnly) return onReadOnlyPress?.();
         return RegistrycartCounter[item.line_item_id]?.count === 1
             ? deleteApiCallHandler(item)
-            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode });
+            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode, lineStatus: item?.LineStatus });
     };
 
     const deleteApiCallHandler = async (item) => {
@@ -65,6 +69,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             reference_id: route?.params?.sono,
             reference_type: notesTagsTypes.work_order,
             whsCode: item?.WhsCode,
+            lineStatus: item?.LineStatus,
         };
         
 
@@ -103,6 +108,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             isChange: true,
             costMethod: String(item.cost_method ?? ''),
             whscode: item?.WhsCode,
+            lineStatus: item?.LineStatus,
         });
     };
 
@@ -116,6 +122,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 isChange: true,
                 costMethod: String(item.cost_method ?? ''),
                 whscode: item?.WhsCode,
+                lineStatus: item?.LineStatus,
             });
         }
 
@@ -128,6 +135,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 isChange: true,
                 costMethod: String(item.cost_method ?? ''),
                 whscode: item?.WhsCode,
+                lineStatus: item?.LineStatus,
             });
         }
     };
@@ -188,7 +196,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             setDeleteLoading(true);
             await deleteApiCallHandler(pendingSerialUncheckRef.current);
         } catch (e) {
-            console.error(e);
         } finally {
             setDeleteLoading(false);
             pendingSerialUncheckRef.current = null;
@@ -277,7 +284,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             setDeleteLoading(true);
             await deleteApiCallHandler(deleteItem);
         } catch (e) {
-            console.error(e);
         } finally {
             setDeleteLoading(false);
             setPartsDeleteModal(false);
@@ -285,12 +291,35 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         };
 
     const navigateToPartsDetails = (partObj) => {
-        SubNavigation({
+        const goToDetails = () => SubNavigation({
               to: PARTSDETAILS,
-              params: { ...partObj, partslogo },
+              params: { ...partObj, partslogo, sono: route?.params?.sono },
               navigation
             });
+
+        const hasChange = RegistrycartCounter[partObj?.line_item_id]?.isChange === true;
+        if (hasChange) {
+            pendingNavRef.current = goToDetails;
+            pendingNavItemRef.current = partObj?.line_item_id;
+            setNavDiscardModalVisible(true);
+            return;
+        }
+        goToDetails();
     }
+
+    const handleDiscardNav = () => {
+        setNavDiscardModalVisible(false);
+        RegistryRevertItem(pendingNavItemRef.current);
+        pendingNavItemRef.current = null;
+        pendingNavRef.current?.();
+        pendingNavRef.current = null;
+    };
+
+    const handleCancelNav = () => {
+        setNavDiscardModalVisible(false);
+        pendingNavRef.current = null;
+        pendingNavItemRef.current = null;
+    };
 
     const onToggleSerialParts = ({partNumber}) => {
         setToggleSerialParts((prev) => ({
@@ -474,6 +503,13 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                               deleteCartLoader={deleteLoading}
                             />
                           )}
+            {navDiscardModalVisible && (
+                <PartsCancelDiscardModal
+                    visible={navDiscardModalVisible}
+                    onDiscard={handleDiscardNav}
+                    onCancel={handleCancelNav}
+                />
+            )}
         </>
     )
 }

@@ -5,7 +5,7 @@ const useRegistryStore = create((set) => ({
   RegistrypartSerialChecksApiData: {},
 
   RegistrySetCartCounter: (payload) => set((state) => {
-    const { lineItemId, description, operation, quantity, isChange, costMethod, whscode } = payload;
+    const { lineItemId, description, operation, quantity, isChange, costMethod, whscode, lineStatus } = payload;
 
     const currentItem = state.RegistrycartCounter[lineItemId] || { count: 0, description };
     const currentQty = currentItem.count;
@@ -36,8 +36,28 @@ const useRegistryStore = create((set) => ({
           isChange: effectiveIsChange,
           costMethod: costMethod ?? currentItem.costMethod,
           whscode: whscode ?? currentItem.whscode,
+          lineStatus: lineStatus ?? currentItem.lineStatus,
           ...(effectiveIsChange && originalCount !== undefined ? { originalCount } : {}),
         },
+      },
+    };
+  }),
+
+  // Reverts a single line item's pending edit (used when the user discards an
+  // in-progress change on just the item they're navigating away from), unlike
+  // RESET_CART which reverts every changed item in the whole cart.
+  RegistryRevertItem: (lineItemId) => set((state) => {
+    const item = state.RegistrycartCounter[lineItemId];
+    if (!item?.isChange) return {};
+    if (item.originalCount === undefined) {
+      const { [lineItemId]: _, ...rest } = state.RegistrycartCounter;
+      return { RegistrycartCounter: rest };
+    }
+    const { originalCount, ...rest } = item;
+    return {
+      RegistrycartCounter: {
+        ...state.RegistrycartCounter,
+        [lineItemId]: { ...rest, count: originalCount, isChange: false },
       },
     };
   }),
@@ -59,6 +79,18 @@ const useRegistryStore = create((set) => ({
           .filter(Boolean)
       );
       return { RegistrycartCounter: restored };
+    }
+    if (payload?.type === 'COMMIT_CART') {
+      // save succeeded → keep the new counts, just clear change-tracking
+      // (unlike RESET_CART, which rolls counts back to their pre-edit value)
+      const committed = Object.fromEntries(
+        Object.entries(state.RegistrycartCounter).map(([id, item]) => {
+          if (!item.isChange) return [id, item];
+          const { originalCount, ...rest } = item;
+          return [id, { ...rest, isChange: false }];
+        })
+      );
+      return { RegistrycartCounter: committed };
     }
     if (payload?.type === 'BULK_DATA') {
       // return { RegistrycartCounter: { ...state.RegistrycartCounter, ...payload.data } };

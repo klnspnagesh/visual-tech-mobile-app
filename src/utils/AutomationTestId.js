@@ -536,6 +536,8 @@ export const ai_modal_test_ids = {
 export const parts_test_ids = {
   parts_catalog_card: 'parts_catalog_card',
   parts_catalog_card_image: 'parts_catalog_card_image',
+  parts_catalog_card_status: (partNumber) => `parts_catalog_card_status_${partNumber}`,
+  parts_catalog_card_status_item: (partNumber, status) => `parts_catalog_card_status_item_${partNumber}_${status}`,
   parts_delete: 'parts_delete_button',
   parts_info_button: 'parts_info_button',
   parts_barcode_button: 'parts_barcode_button',
@@ -553,6 +555,8 @@ export const parts_test_ids = {
   parts_table_serial_checkbox: (serialNo) => `parts_table_serial_checkbox_${serialNo}`,
   parts_table_cost_input: (serialNo) => `parts_table_cost_input_${serialNo}`,
   parts_table_description_link: (partNumber) => `parts_table_description_link_${partNumber}`,
+  parts_table_status: (partNumber) => `parts_table_status_${partNumber}`,
+  parts_table_status_item: (partNumber, status) => `parts_table_status_item_${partNumber}_${status}`,
   parts_filter_button: 'parts_filter_button',
   parts_serial_card_checkbox: (serialNo) => `parts_serial_card_checkbox_${serialNo}`,
   cart_preview_modal_backdrop: 'cart_preview_modal_backdrop',

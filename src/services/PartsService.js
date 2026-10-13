@@ -28,6 +28,7 @@ export const getPartsDataAync = async (PartsObj) => {
     pageNo = 1,
     customer_interface_number,
     pageSize = 500,
+    inHandCount = true,
   } = PartsObj;
 
 
@@ -35,10 +36,10 @@ export const getPartsDataAync = async (PartsObj) => {
 
   try {
     if (network) {
-        const path = `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&custNo=${customer_interface_number}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
+        const path = `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&custNo=${customer_interface_number}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}&isInhandCount=${inHandCount}`;
 
       const response = await middlewareApi.get(path);
-      return response.data;
+      return response?.data;
     }
   } catch (error) {
     throw error;
@@ -73,7 +74,6 @@ export const addPartToCartApi = async inpObj => {
     return response.data;
 
   } catch (error) {
-    console.error('addPartToCartApi crashed:', error);
     return {
       success: false,
       message: 'Network or unexpected error',
@@ -105,10 +105,11 @@ export const deletePartApi = async ({
   reference_id,
   reference_type,
   line_item_id,
-  whsCode
+  whsCode,
+  lineStatus,
 }) => {
   try {
- 
+
     const path =
       `/PartsAndLabour/Item/DeleteItemWo` +
       `?itemNo=${encodeURIComponent(itemNo)}` +
@@ -116,12 +117,12 @@ export const deletePartApi = async ({
       `&reference_id=${reference_id}` +
       `&reference_type=${reference_type}` +
       `&whsCode=${whsCode}` +
-      `&line_item_id=${line_item_id}`;
+      `&line_item_id=${line_item_id}` +
+      (lineStatus ? `&lineStatus=${encodeURIComponent(lineStatus)}` : '');
 
     const response = await middlewareApi.delete(path);
 
-    const resJson = response.data;
-    return resJson; // 🔴 FIXED (you were returning undefined "json")
+    return response.data;
   } catch (error) {
     return { success: false, error: error.message };
   }
