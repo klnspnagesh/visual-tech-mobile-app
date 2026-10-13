@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator, Platform } from 'react-native';
-import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
-import { getAdditionalChargeFields } from '../../services/PaymentService';
-import { payments_test_ids } from '../../utils/AutomationTestId';
-import { showKeyboardDone, hideKeyboardDone } from '../../components/KeyboardDoneOverlay';
-import EmptyListView from '../../components/molecules/EmptyListView';
-import Strings from '../../utils/Strings';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
+import { getAdditionalChargeFields } from '../../../../services/PaymentService';
+import { payments_test_ids } from '../../../../utils/AutomationTestId';
+import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+import EmptyListView from '../../../../components/molecules/EmptyListView';
+import Strings from '../../../../utils/Strings';
 
 const buildChargesList = data =>
   Array.from({ length: 10 }, (_, i) => {
@@ -77,6 +77,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
                   value={item?.amount}
                   onChangeText={val => updateAmount(item?.id, val)}
                   onFocus={() => {
+                    if (item?.amount === '0') updateAmount(item?.id, '');
                     if (Platform.OS === 'ios') showKeyboardDone();
                   }}
                   onBlur={() => {

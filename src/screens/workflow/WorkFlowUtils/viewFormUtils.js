@@ -138,7 +138,7 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
   } else if (!workflowStepRow.original_path_url && isConnected) {
     originalPath = await downloadFormAttribute(selectedstep?.workorder_step_id, workorderId)
   } else {
-    originalPath = `${folderPath}/original_${mappings?.name}`;
+    originalPath = `${folderPath}/${mappings?.name}`;
   }
   
   const newFileName = resolvePdfFileName(selectedstep, signaturePdfFileName);

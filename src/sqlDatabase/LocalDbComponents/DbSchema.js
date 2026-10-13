@@ -1,12 +1,16 @@
 import db, { ensurePerformanceIndexes } from '../SqliteMainDb';
 import DeviceInfo from 'react-native-device-info';
 import { fetchMobileSchemaAsync } from '../../services/AuthService';
-import { clearAllTableData } from './ClearAllData';
 import { saveUserInLocalStorageAsync, getUserFromStorageAsync } from '../../services/LocalStorage';
-import { useGlobalSessionStore } from '../../store/globalStore';
+import { ensureAiAliasTable } from './DbAiAlias';
+import { ensureDataplateOcrHistoryTable } from './DbDataplateOcrHistory';
+
+const DEVICE_OWNED_TABLES = [
+  ['ai_alias', ensureAiAliasTable],
+  ['dataplate_ocr_history', ensureDataplateOcrHistoryTable],
+];
 
 const APP_VERSION_KEY = 'APP_VERSION';
-const SCHEMA_VERSION_KEY = 'SCHEMA_VERSION';
 
 export const createLocalTables = (transactionqueries, maintenancequeries) =>
   new Promise((resolve, reject) => {
@@ -29,17 +33,43 @@ export const createLocalTables = (transactionqueries, maintenancequeries) =>
     });
   });
 
-// Login always re-authenticates and re-downloads everything anyway, so there's
-// nothing to gain from comparing schemas here. Just apply whatever the server
-// currently says, and record the app version as the baseline that
-// checkAndApplySchemaUpdate() below compares against later.
+const dropLocalTables = tableNames =>
+  new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tableNames.forEach(tableName => tx.executeSql(`DROP TABLE IF EXISTS ${tableName}`));
+      },
+      reject,
+      resolve,
+    );
+  });
+
+// Login always re-authenticates and re-downloads everything anyway (logout()
+// has already emptied every table), so there's nothing to gain from comparing
+// schemas here. Every server-defined table is dropped and recreated: the
+// statements are all CREATE TABLE IF NOT EXISTS, which never alters a table
+// that already exists, so without the drop an added/changed column would never
+// reach a device that already has the table. Also records the app version as
+// the baseline that checkAndApplySchemaUpdate() below compares against later.
 export const applyFreshSchema = async () => {
   const schema = await fetchMobileSchemaAsync();
+  const tableNames = [...schema.maintenancequeries, ...schema.transactionqueries]
+    .map(parseCreateTableColumns)
+    .filter(Boolean)
+    .map(t => t.tableName);
+
+  await dropLocalTables(tableNames);
   await createLocalTables(schema.transactionqueries, schema.maintenancequeries);
-  // Tables only exist from here on for a fresh install, so this is the first
-  // point the index statements in SqliteMainDb.js can succeed.
+  const serverTables = new Set(tableNames.map(name => name.toLowerCase()));
+  await Promise.all(
+    DEVICE_OWNED_TABLES
+      .filter(([tableName]) => !serverTables.has(tableName))
+      .map(([, ensureTable]) => ensureTable()),
+  );
+  // Tables (and so their indexes) only exist from here on — on a fresh install,
+  // and after the drop above — so this is the first point the index statements
+  // in SqliteMainDb.js can succeed.
   await ensurePerformanceIndexes();
-  await saveUserInLocalStorageAsync(schema.version, SCHEMA_VERSION_KEY);
   await saveUserInLocalStorageAsync(DeviceInfo.getVersion(), APP_VERSION_KEY);
 };
 
@@ -154,34 +184,61 @@ const hasSchemaChanged = async (transactionqueries, maintenancequeries) => {
   return false;
 };
 
+// Offline edits queued in Transactions that haven't reached the server yet.
+// Sending the user to Login wipes every table, so these would be lost.
+export const getPendingTransactionCount = () =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT COUNT(*) AS count FROM Transactions WHERE server_sync = 0',
+        [],
+        (_, resultSet) => resolve(resultSet.rows.item(0).count),
+        (_, error) => {
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
+
+export const SCHEMA_UPDATE_RESULT = {
+  NONE: 'none',
+  SCHEMA_CHANGED: 'schema-changed',
+  REFRESH_DATA: 'refresh-data',
+};
+
+export const isAppVersionChanged = async () =>
+  (await getUserFromStorageAsync(APP_VERSION_KEY)) !== DeviceInfo.getVersion();
+
+export const markAppVersionCurrent = () =>
+  saveUserInLocalStorageAsync(DeviceInfo.getVersion(), APP_VERSION_KEY);
+
 // Runs on every app launch for a session that's already logged in (passcode
 // gate, not a fresh login) — a device can stay signed in across app updates
 // for weeks without ever hitting the login screen again.
 //
 // Cheap local check first: has the app itself changed since we last checked?
-// Only if it has do we call the server at all, and only if the local table
-// structure actually differs from what the server defines do we wipe and
-// rebuild the local tables.
+// Only if it has do we call the server at all. Nothing is wiped here.
 export const checkAndApplySchemaUpdate = async () => {
-  const currentAppVersion = DeviceInfo.getVersion();
-  const storedAppVersion = await getUserFromStorageAsync(APP_VERSION_KEY);
-
-  if (storedAppVersion === currentAppVersion) {
-    return; // app hasn't changed since we last checked — nothing to do
+  if (!(await isAppVersionChanged())) {
+    return SCHEMA_UPDATE_RESULT.NONE; // app hasn't changed since we last checked — nothing to do
   }
 
   const schema = await fetchMobileSchemaAsync();
   const changed = await hasSchemaChanged(schema.transactionqueries, schema.maintenancequeries);
 
   if (changed) {
-    await clearAllTableData();
-    await createLocalTables(schema.transactionqueries, schema.maintenancequeries);
-    // A passcode-unlock resume only does a partial data refresh — after a real
-    // schema change the user needs the full login flow to properly resync
-    // everything, not land back on the passcode screen over emptied tables.
-    useGlobalSessionStore.getState().requireFreshLogin();
+    // Unsynced offline work would be wiped by the table rebuild. Leave the version
+    // baseline unsaved so this check runs again on the next launch, by which
+    // time the queue has had a chance to sync.
+    if ((await getPendingTransactionCount()) > 0) return SCHEMA_UPDATE_RESULT.NONE;
+
+    return SCHEMA_UPDATE_RESULT.SCHEMA_CHANGED;
   }
 
-  await saveUserInLocalStorageAsync(schema.version, SCHEMA_VERSION_KEY);
-  await saveUserInLocalStorageAsync(currentAppVersion, APP_VERSION_KEY);
+  // No existing table changed, but the server may have added whole new tables
+  // (hasSchemaChanged skips tables that don't exist locally). IF NOT EXISTS
+  // leaves every existing table untouched.
+  await createLocalTables(schema.transactionqueries, schema.maintenancequeries);
+  return SCHEMA_UPDATE_RESULT.REFRESH_DATA;
 };

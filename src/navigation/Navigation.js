@@ -29,6 +29,7 @@ import {
   SETTINGS_CUSTOMER,
   TOP_CUST_TABS_NAVIGATION,
   DBTRANSACTION,
+  NETWORKLOGS,
   CREATEEQUIPMENT,
   CREATEWARRANTY,
   WARRANTYINFO,
@@ -49,7 +50,6 @@ import {
   EDITLABORTIMESHEET,
   GLOBALSEARCH,
   APPLY_COLLECT_PAYMENTS,
-  EDIT_PAYMENT,
 } from '../utils/constants';
 import EditLabourTimeScreen from '../screens/Labors/EditLabourTimeScreen';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
@@ -91,13 +91,13 @@ import EnterPassCode from '../screens/login/EnterPassCode';
 import PdfComView from '../services/PdfComView';
 import DynamicTableInfo from '../sqlDatabase/LocalDbComponents/DynamicTableInfo';
 import ReportBug from '../utils/ReportBug';
+import NetworkLogsScreen from '../utils/NetworkLogsScreen';
 import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
 import UserTopTabsNavigation from './UserTopTabsNavigation';
 import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
-import EditPaymentScreen from '../screens/payments/EditPaymentScreen';
 import { getPassCodePin } from '../screens/login/pinStore';
 import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
@@ -193,7 +193,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={CREATEWARRANTY} component={CreateWarrantyScreen} />
       <ProtectedStack.Screen name={WARRANTYINFO} component={WarrantyInfo} />
       <ProtectedStack.Screen name={APPLY_COLLECT_PAYMENTS} component={ApplyAndCollectPayments} />
-      <ProtectedStack.Screen name={EDIT_PAYMENT} component={EditPaymentScreen} />
+      <ProtectedStack.Screen name={NETWORKLOGS} component={NetworkLogsScreen} />
 
       
     </ProtectedStack.Navigator>

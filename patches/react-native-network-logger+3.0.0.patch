@@ -1,0 +1,1315 @@
+diff --git a/node_modules/react-native-network-logger/lib/module/components/Filters.js b/node_modules/react-native-network-logger/lib/module/components/Filters.js
+index 495021d..532edf1 100644
+--- a/node_modules/react-native-network-logger/lib/module/components/Filters.js
++++ b/node_modules/react-native-network-logger/lib/module/components/Filters.js
+@@ -4,6 +4,10 @@ import React from 'react';
+ import { View, Text, TextInput, StyleSheet } from 'react-native';
+ import NLModal from "./Modal.js";
+ import Button from "./Button.js";
++import DynamicButton from "../../../../../src/components/DynamicButton.jsx";
++import CancelIcon from "../../../../../src/assets/Images/CloseMain.svg";
++import ResetIcon from "../../../../../src/assets/Images/Refresh.svg";
++import SaveIcon from "../../../../../src/assets/Images/save.svg";
+ import { useAppContext } from "./AppContext.js";
+ import { useTheme, useThemedStyles } from "../theme.js";
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+@@ -34,7 +38,7 @@ const Filters = ({
+   } = useAppContext();
+   const styles = useThemedStyles(themedStyles);
+   const theme = useTheme();
+-  const methods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD'];
++  const methods = ['GET', 'POST', 'PUT', 'DELETE'];
+   return /*#__PURE__*/_jsx(View, {
+     children: /*#__PURE__*/_jsxs(NLModal, {
+       visible: open,
+@@ -104,17 +108,41 @@ const Filters = ({
+             });
+           }
+         })]
+-      }), /*#__PURE__*/_jsx(View, {
+-        style: styles.divider
+-      }), /*#__PURE__*/_jsx(Button, {
+-        textStyle: styles.clearButton,
+-        onPress: () => {
+-          dispatch({
+-            type: 'CLEAR_FILTER'
+-          });
+-          onClose();
+-        },
+-        children: "Reset All Filters"
++      }), /*#__PURE__*/_jsxs(View, {
++        style: styles.actionRow,
++        children: [/*#__PURE__*/_jsx(DynamicButton, {
++          title: "Reset",
++          Icon: ResetIcon,
++          btnSizeValue: 16,
++          style: styles.actionButton,
++          titleStyle: styles.clearButton,
++          onPress: () => {
++            dispatch({
++              type: 'CLEAR_FILTER'
++            });
++            onClose();
++          }
++        }), /*#__PURE__*/_jsx(DynamicButton, {
++          title: "Cancel",
++          Icon: CancelIcon,
++          btnSizeValue: 16,
++          style: styles.actionButton,
++          titleStyle: styles.cancelButtonText,
++          onPress: onClose
++        }), /*#__PURE__*/_jsx(DynamicButton, {
++          title: "Save",
++          Icon: SaveIcon,
++          btnSizeValue: 16,
++          style: styles.actionButton,
++          titleStyle: styles.saveButtonText,
++          onPress: () => {
++            dispatch({
++              type: 'SET_FILTER',
++              payload: filter
++            });
++            onClose();
++          }
++        })]
+       })]
+     })
+   });
+@@ -157,13 +185,24 @@ const themedStyles = theme => StyleSheet.create({
+   buttonActiveText: {
+     color: theme.colors.onSecondary
+   },
++  actionRow: {
++    flexDirection: 'row',
++    justifyContent: 'space-between',
++    marginTop: 10
++  },
++  actionButton: {
++    width: '31%',
++    justifyContent: 'center',
++    alignItems: 'center'
++  },
++  cancelButtonText: {
++    textAlign: 'center'
++  },
+   clearButton: {
+-    color: theme.colors.statusBad
++    textAlign: 'center'
+   },
+-  divider: {
+-    height: 1,
+-    backgroundColor: theme.colors.muted,
+-    marginTop: 20
++  saveButtonText: {
++    textAlign: 'center'
+   }
+ });
+ export default Filters;
+diff --git a/node_modules/react-native-network-logger/lib/module/components/Header.js b/node_modules/react-native-network-logger/lib/module/components/Header.js
+index 40fcb12..f6e3dcf 100644
+--- a/node_modules/react-native-network-logger/lib/module/components/Header.js
++++ b/node_modules/react-native-network-logger/lib/module/components/Header.js
+@@ -1,9 +1,9 @@
+ "use strict";
+ 
+ import React from 'react';
+-import { View, Text, StyleSheet, Share } from 'react-native';
++import { View, Text, StyleSheet, Share, Pressable } from 'react-native';
+ import { useThemedStyles } from "../theme.js";
+-import Icon from "./Icon.js";
++import ShareIcon from "../../../../../src/assets/Images/share.svg";
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+ const Header = ({
+   children,
+@@ -17,32 +17,32 @@ const Header = ({
+       accessibilityRole: "header",
+       testID: "header-text",
+       children: children
+-    }), !!shareContent && /*#__PURE__*/_jsx(Icon, {
+-      name: "share",
++    }), !!shareContent && /*#__PURE__*/_jsx(Pressable, {
+       testID: "header-share",
++      accessibilityRole: "button",
+       accessibilityLabel: "Share",
++      hitSlop: 10,
+       onPress: () => {
+         Share.share({
+           message: shareContent
+         });
+       },
+-      iconStyle: styles.shareIcon
++      children: /*#__PURE__*/_jsx(ShareIcon, {
++        width: 20,
++        height: 20
++      })
+     })]
+   });
+ };
+ const themedStyles = theme => StyleSheet.create({
+   header: {
+     fontWeight: 'bold',
+-    fontSize: 20,
++    fontSize: 15,
+     marginTop: 10,
+     marginBottom: 5,
+     marginHorizontal: 10,
+     color: theme.colors.text
+   },
+-  shareIcon: {
+-    width: 24,
+-    height: 24
+-  },
+   container: {
+     justifyContent: 'space-between',
+     flexDirection: 'row',
+diff --git a/node_modules/react-native-network-logger/lib/module/components/Modal.js b/node_modules/react-native-network-logger/lib/module/components/Modal.js
+index 4fabbef..9f99762 100644
+--- a/node_modules/react-native-network-logger/lib/module/components/Modal.js
++++ b/node_modules/react-native-network-logger/lib/module/components/Modal.js
+@@ -1,9 +1,9 @@
+ "use strict";
+ 
+ import React from 'react';
+-import { View, StyleSheet, Modal, TouchableWithoutFeedback, Text } from 'react-native';
++import { View, StyleSheet, Modal, TouchableWithoutFeedback, Text, Pressable } from 'react-native';
+ import { useThemedStyles } from "../theme.js";
+-import Icon from "./Icon.js";
++import CloseIcon from "../../../../../src/assets/Images/CloseOverlay.svg";
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+ const NLModal = ({
+   visible,
+@@ -33,10 +33,15 @@ const NLModal = ({
+             style: styles.title,
+             accessibilityRole: "header",
+             children: title
+-          }), /*#__PURE__*/_jsx(Icon, {
+-            name: "close",
++          }), /*#__PURE__*/_jsx(Pressable, {
+             onPress: onClose,
+-            accessibilityLabel: "Close"
++            accessibilityRole: "button",
++            accessibilityLabel: "Close",
++            hitSlop: 10,
++            children: /*#__PURE__*/_jsx(CloseIcon, {
++              width: 22,
++              height: 22
++            })
+           })]
+         }), children]
+       })]
+@@ -67,7 +72,7 @@ const themedStyles = theme => StyleSheet.create({
+   },
+   title: {
+     color: theme.colors.text,
+-    fontSize: 25,
++    fontSize: 18,
+     fontWeight: 'bold'
+   },
+   backdrop: {
+diff --git a/node_modules/react-native-network-logger/lib/module/components/NetworkLogger.js b/node_modules/react-native-network-logger/lib/module/components/NetworkLogger.js
+index ea7e731..66d29a1 100644
+--- a/node_modules/react-native-network-logger/lib/module/components/NetworkLogger.js
++++ b/node_modules/react-native-network-logger/lib/module/components/NetworkLogger.js
+@@ -1,15 +1,17 @@
+ "use strict";
+ 
+ import React, { useEffect, useState, useCallback, useMemo } from 'react';
+-import { View, StyleSheet, BackHandler, Share, Text } from 'react-native';
++import { View, StyleSheet, Share, Text, Alert } from 'react-native';
+ import logger from "../loggerSingleton.js";
+ import { ThemeContext } from "../theme.js";
+-import { setBackHandler } from "../backHandler.js";
+ import RequestList from "./RequestList.js";
+-import RequestDetails from "./RequestDetails.js";
++import TopBar from "./TopBar.js";
+ import createHar from "../utils/createHar.js";
+ import Unmounted from "./Unmounted.js";
+ import { AppContextProvider } from "./AppContext.js";
++import { generateNetworkLogsPdf } from "../../../../../src/utils/generateNetworkLogsPdf.js";
++import { SubNavigation } from "../../../../../src/navigation/SubNavigation.js";
++import { PDFCOMVIEW } from "../../../../../src/utils/constants.js";
+ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+ const sortRequests = (requests, sort) => {
+   if (sort === 'asc') {
+@@ -21,21 +23,15 @@ const NetworkLogger = ({
+   theme = 'light',
+   sort = 'desc',
+   compact = false,
+-  maxRows
++  maxRows,
++  title,
++  onBack,
++  navigation
+ }) => {
+   const [requests, setRequests] = useState(logger.getRequests());
+-  const [request, setRequest] = useState();
+-  const [showDetails, _setShowDetails] = useState(false);
+   const [mounted, setMounted] = useState(false);
+   const [paused, setPaused] = useState(logger.isPaused);
+-  const setShowDetails = useCallback(shouldShow => {
+-    _setShowDetails(shouldShow);
+-    if (shouldShow) {
+-      setBackHandler(() => setShowDetails(false));
+-    } else {
+-      setBackHandler(undefined);
+-    }
+-  }, []);
++  const [generatingPdf, setGeneratingPdf] = useState(false);
+   useEffect(() => {
+     logger.setCallback(updatedRequests => {
+       setRequests([...updatedRequests]);
+@@ -47,25 +43,33 @@ const NetworkLogger = ({
+       logger.setCallback(() => {});
+     };
+   }, [sort]);
+-  useEffect(() => {
+-    const onBack = () => {
+-      if (showDetails) {
+-        setShowDetails(false);
+-        return true;
+-      }
+-
+-      // Let default back handler take over
+-      return false;
+-    };
+-    const backHandler = BackHandler.addEventListener('hardwareBackPress', onBack);
+-    return () => backHandler.remove();
+-  }, [showDetails, setShowDetails]);
+   const getHar = useCallback(async () => {
+     const har = await createHar(logger.getRequests());
+     await Share.share({
+       message: JSON.stringify(har)
+     });
+   }, []);
++  const handleSharePdf = useCallback(async () => {
++    if (generatingPdf || !navigation) return;
++    setGeneratingPdf(true);
++    try {
++      const failedRequests = logger.getRequests().filter(r => r.status < 0 || r.status >= 400);
++      const filePath = await generateNetworkLogsPdf(failedRequests);
++      SubNavigation({
++        to: PDFCOMVIEW,
++        navigation,
++        params: {
++          fileName: 'NetworkLogs',
++          filePath,
++          action: 'view'
++        }
++      });
++    } catch (err) {
++      Alert.alert('Error', 'Failed to generate PDF.');
++    } finally {
++      setGeneratingPdf(false);
++    }
++  }, [navigation, generatingPdf]);
+   const options = useMemo(() => {
+     return [{
+       text: paused ? 'Resume' : 'Pause',
+@@ -88,19 +92,21 @@ const NetworkLogger = ({
+   const requestsInfo = useMemo(() => {
+     return sortRequests(requests, sort).map(r => r.toRow());
+   }, [sort, requests]);
++  const hasFailedRequests = useMemo(() => requests.some(r => r.status < 0 || r.status >= 400), [requests]);
+   return /*#__PURE__*/_jsx(ThemeContext.Provider, {
+     value: theme,
+     children: /*#__PURE__*/_jsx(AppContextProvider, {
+       children: /*#__PURE__*/_jsxs(View, {
+         style: styles.visible,
+-        children: [showDetails && !!request && /*#__PURE__*/_jsx(View, {
+-          style: styles.visible,
+-          children: /*#__PURE__*/_jsx(RequestDetails, {
+-            onClose: () => setShowDetails(false),
+-            request: request
+-          })
++        children: [/*#__PURE__*/_jsx(TopBar, {
++          title: title,
++          onBack: onBack,
++          options: options,
++          onShare: handleSharePdf,
++          isSharing: generatingPdf,
++          shareDisabled: !hasFailedRequests
+         }), /*#__PURE__*/_jsx(View, {
+-          style: showDetails && !!request ? styles.hidden : styles.visible,
++          style: styles.visible,
+           children: mounted && !logger.enabled && !requests.length ? /*#__PURE__*/_jsx(Unmounted, {}) : /*#__PURE__*/_jsxs(_Fragment, {
+             children: [paused && /*#__PURE__*/_jsx(View, {
+               style: styles.pausedBanner,
+@@ -110,13 +116,9 @@ const NetworkLogger = ({
+             }), /*#__PURE__*/_jsx(RequestList, {
+               compact: compact,
+               requestsInfo: requestsInfo,
++              requests: requests,
+               options: options,
+-              showDetails: showDetails && !!request,
+-              maxRows: maxRows ?? requests.length,
+-              onPressItem: id => {
+-                setRequest(requests.find(r => r.id === id));
+-                setShowDetails(true);
+-              }
++              maxRows: maxRows ?? requests.length
+             })]
+           })
+         })]
+@@ -138,4 +140,3 @@ const styles = StyleSheet.create({
+   }
+ });
+ export { NetworkLogger as default };
+-//# sourceMappingURL=NetworkLogger.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-network-logger/lib/module/components/Options.js b/node_modules/react-native-network-logger/lib/module/components/Options.js
+index 2dc5107..7448d18 100644
+--- a/node_modules/react-native-network-logger/lib/module/components/Options.js
++++ b/node_modules/react-native-network-logger/lib/module/components/Options.js
+@@ -39,7 +39,8 @@ const Options = ({
+ };
+ const themedStyles = () => StyleSheet.create({
+   iconButton: {
+-    width: 30
++    width: 30,
++    marginRight: 0
+   }
+ });
+ export default Options;
+diff --git a/node_modules/react-native-network-logger/lib/module/components/RequestDetails.js b/node_modules/react-native-network-logger/lib/module/components/RequestDetails.js
+index a2b83c5..635134d 100644
+--- a/node_modules/react-native-network-logger/lib/module/components/RequestDetails.js
++++ b/node_modules/react-native-network-logger/lib/module/components/RequestDetails.js
+@@ -1,140 +1,36 @@
+ "use strict";
+ 
+-import React, { useState, useEffect } from 'react';
+-import { View, Text, StyleSheet, ScrollView, Share, TextInput, Platform } from 'react-native';
++import React from 'react';
++import { View, StyleSheet, ScrollView, Pressable } from 'react-native';
+ import { useThemedStyles } from "../theme.js";
+ import { backHandlerSet } from "../backHandler.js";
+ import ResultItem from "./ResultItem.js";
+-import Header from "./Header.js";
+-import Button from "./Button.js";
++import RequestDetailsSections from "./RequestDetailsSections.js";
++import CloseIcon from "../../../../../src/assets/Images/CloseOverlay.svg";
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+-const Headers = ({
+-  title = 'Headers',
+-  headers
+-}) => {
+-  const styles = useThemedStyles(themedStyles);
+-  return /*#__PURE__*/_jsxs(View, {
+-    children: [/*#__PURE__*/_jsx(Header, {
+-      shareContent: headers && JSON.stringify(headers, null, 2),
+-      children: title
+-    }), /*#__PURE__*/_jsx(View, {
+-      style: styles.content,
+-      children: Object.entries(headers || {}).map(([name, value]) => /*#__PURE__*/_jsxs(View, {
+-        style: styles.headerContainer,
+-        children: [/*#__PURE__*/_jsxs(Text, {
+-          style: styles.headerKey,
+-          children: [name, ": "]
+-        }), /*#__PURE__*/_jsx(Text, {
+-          style: styles.headerValue,
+-          children: value
+-        })]
+-      }, name))
+-    })]
+-  });
+-};
+-const LargeText = ({
+-  children
+-}) => {
+-  const styles = useThemedStyles(themedStyles);
+-  if (Platform.OS === 'ios') {
+-    /**
+-     * A readonly TextInput is used because large Text blocks sometimes don't render on iOS
+-     * See this issue https://github.com/facebook/react-native/issues/19453
+-     * Note: Even with the fix mentioned in the comments, text with ~10,000 lines still fails to render
+-     */
+-    return /*#__PURE__*/_jsx(TextInput, {
+-      style: [styles.content, styles.largeContent],
+-      multiline: true,
+-      editable: false,
+-      value: children
+-    });
+-  }
+-  return /*#__PURE__*/_jsx(View, {
+-    style: styles.largeContent,
+-    children: /*#__PURE__*/_jsx(ScrollView, {
+-      nestedScrollEnabled: true,
+-      children: /*#__PURE__*/_jsx(View, {
+-        children: /*#__PURE__*/_jsx(Text, {
+-          style: styles.content,
+-          selectable: true,
+-          children: children
+-        })
+-      })
+-    })
+-  });
+-};
+ const RequestDetails = ({
+   request,
+   onClose
+ }) => {
+-  const [responseBody, setResponseBody] = useState('Loading...');
+   const styles = useThemedStyles(themedStyles);
+-  useEffect(() => {
+-    (async () => {
+-      const body = await request.getResponseBody();
+-      setResponseBody(body);
+-    })();
+-  }, [request]);
+-  const requestBody = request.getRequestBody(!!request.gqlOperation);
+-  const getFullRequest = () => {
+-    let response;
+-    if (responseBody) {
+-      try {
+-        response = JSON.parse(responseBody);
+-      } catch {
+-        response = `${responseBody}`;
+-      }
+-    }
+-    const processedRequest = {
+-      ...request,
+-      response,
+-      duration: request.duration
+-    };
+-    return JSON.stringify(processedRequest, null, 2);
+-  };
+   return /*#__PURE__*/_jsxs(View, {
+     style: styles.container,
+     children: [/*#__PURE__*/_jsx(ResultItem, {
+       request: request,
+       style: styles.info
+-    }), /*#__PURE__*/_jsxs(ScrollView, {
++    }), /*#__PURE__*/_jsx(ScrollView, {
+       style: styles.scrollView,
+       nestedScrollEnabled: true,
+-      children: [/*#__PURE__*/_jsx(Headers, {
+-        title: "Request Headers",
+-        headers: request.requestHeaders
+-      }), /*#__PURE__*/_jsx(Header, {
+-        shareContent: requestBody,
+-        children: "Request Body"
+-      }), /*#__PURE__*/_jsx(LargeText, {
+-        children: requestBody
+-      }), /*#__PURE__*/_jsx(Headers, {
+-        title: "Response Headers",
+-        headers: request.responseHeaders
+-      }), /*#__PURE__*/_jsx(Header, {
+-        shareContent: responseBody,
+-        children: "Response Body"
+-      }), /*#__PURE__*/_jsx(LargeText, {
+-        children: responseBody
+-      }), /*#__PURE__*/_jsx(Header, {
+-        children: "More"
+-      }), /*#__PURE__*/_jsx(Button, {
+-        onPress: () => Share.share({
+-          message: getFullRequest()
+-        }),
+-        fullWidth: true,
+-        children: "Share full request"
+-      }), /*#__PURE__*/_jsx(Button, {
+-        onPress: () => Share.share({
+-          message: request.curlRequest
+-        }),
+-        fullWidth: true,
+-        children: "Share as cURL"
+-      })]
+-    }), !backHandlerSet() && /*#__PURE__*/_jsx(Button, {
++      children: /*#__PURE__*/_jsx(RequestDetailsSections, {
++        request: request
++      })
++    }), !backHandlerSet() && /*#__PURE__*/_jsx(Pressable, {
+       onPress: onClose,
+       style: styles.close,
+-      children: "Close"
++      children: /*#__PURE__*/_jsx(CloseIcon, {
++        width: 22,
++        height: 22
++      })
+     })]
+   });
+ };
+@@ -157,31 +53,6 @@ const themedStyles = theme => StyleSheet.create({
+   },
+   scrollView: {
+     width: '100%'
+-  },
+-  headerContainer: {
+-    flexDirection: 'row',
+-    flexWrap: 'wrap'
+-  },
+-  headerKey: {
+-    fontWeight: 'bold',
+-    color: theme.colors.text
+-  },
+-  headerValue: {
+-    color: theme.colors.text
+-  },
+-  text: {
+-    fontSize: 16,
+-    color: theme.colors.text
+-  },
+-  content: {
+-    backgroundColor: theme.colors.card,
+-    padding: 10,
+-    color: theme.colors.text
+-  },
+-  largeContent: {
+-    maxHeight: 300,
+-    flex: 1
+   }
+ });
+ export default RequestDetails;
+-//# sourceMappingURL=RequestDetails.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-network-logger/lib/module/components/RequestDetailsSections.js b/node_modules/react-native-network-logger/lib/module/components/RequestDetailsSections.js
+new file mode 100644
+index 0000000..e5a0c32
+--- /dev/null
++++ b/node_modules/react-native-network-logger/lib/module/components/RequestDetailsSections.js
+@@ -0,0 +1,150 @@
++"use strict";
++
++import React, { useState, useEffect } from 'react';
++import { View, Text, StyleSheet, ScrollView, TextInput, Platform, Pressable } from 'react-native';
++import { useThemedStyles } from "../theme.js";
++import Header from "./Header.js";
++import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
++const CollapsibleSection = ({
++  title,
++  defaultCollapsed = true,
++  children
++}) => {
++  const styles = useThemedStyles(themedStyles);
++  const [collapsed, setCollapsed] = useState(defaultCollapsed);
++  return /*#__PURE__*/_jsxs(View, {
++    children: [/*#__PURE__*/_jsxs(Pressable, {
++      onPress: () => setCollapsed(!collapsed),
++      style: styles.sectionHeaderRow,
++      children: [/*#__PURE__*/_jsx(Text, {
++        style: styles.collapseIcon,
++        children: collapsed ? '▸' : '▾'
++      }), /*#__PURE__*/_jsx(View, {
++        style: styles.sectionHeaderTitle,
++        children: /*#__PURE__*/_jsx(Header, {
++          children: title
++        })
++      })]
++    }), !collapsed && children]
++  });
++};
++const Headers = ({
++  title = 'Headers',
++  headers
++}) => {
++  const styles = useThemedStyles(themedStyles);
++  return /*#__PURE__*/_jsx(CollapsibleSection, {
++    title: title,
++    children: /*#__PURE__*/_jsx(View, {
++      style: styles.content,
++      children: Object.entries(headers || {}).map(([name, value]) => /*#__PURE__*/_jsxs(View, {
++        style: styles.headerContainer,
++        children: [/*#__PURE__*/_jsxs(Text, {
++          style: styles.headerKey,
++          children: [name, ": "]
++        }), /*#__PURE__*/_jsx(Text, {
++          style: styles.headerValue,
++          children: value
++        })]
++      }, name))
++    })
++  });
++};
++const LargeText = ({
++  children
++}) => {
++  const styles = useThemedStyles(themedStyles);
++  if (Platform.OS === 'ios') {
++    /**
++     * A readonly TextInput is used because large Text blocks sometimes don't render on iOS
++     * See this issue https://github.com/facebook/react-native/issues/19453
++     * Note: Even with the fix mentioned in the comments, text with ~10,000 lines still fails to render
++     */
++    return /*#__PURE__*/_jsx(TextInput, {
++      style: [styles.content, styles.largeContent],
++      multiline: true,
++      editable: false,
++      value: children
++    });
++  }
++  return /*#__PURE__*/_jsx(View, {
++    style: styles.largeContent,
++    children: /*#__PURE__*/_jsx(ScrollView, {
++      nestedScrollEnabled: true,
++      children: /*#__PURE__*/_jsx(View, {
++        children: /*#__PURE__*/_jsx(Text, {
++          style: styles.content,
++          selectable: true,
++          children: children
++        })
++      })
++    })
++  });
++};
++const RequestDetailsSections = ({
++  request
++}) => {
++  const [responseBody, setResponseBody] = useState('Loading...');
++  useEffect(() => {
++    let active = true;
++    (async () => {
++      const body = await request.getResponseBody();
++      if (active) {
++        setResponseBody(body);
++      }
++    })();
++    return () => {
++      active = false;
++    };
++  }, [request]);
++  const requestBody = request.getRequestBody(!!request.gqlOperation);
++  return /*#__PURE__*/_jsxs(View, {
++    children: [/*#__PURE__*/_jsx(CollapsibleSection, {
++      title: "Request Body",
++      children: /*#__PURE__*/_jsx(LargeText, {
++        children: requestBody
++      })
++    }), /*#__PURE__*/_jsx(CollapsibleSection, {
++      title: "Response Body",
++      children: /*#__PURE__*/_jsx(LargeText, {
++        children: responseBody
++      })
++    })]
++  });
++};
++const themedStyles = theme => StyleSheet.create({
++  headerContainer: {
++    flexDirection: 'row',
++    flexWrap: 'wrap'
++  },
++  headerKey: {
++    fontWeight: 'bold',
++    color: theme.colors.text
++  },
++  headerValue: {
++    color: theme.colors.text
++  },
++  content: {
++    backgroundColor: theme.colors.card,
++    padding: 10,
++    color: theme.colors.text
++  },
++  largeContent: {
++    maxHeight: 300,
++    flex: 1
++  },
++  sectionHeaderRow: {
++    flexDirection: 'row',
++    alignItems: 'center'
++  },
++  sectionHeaderTitle: {
++    flex: 1
++  },
++  collapseIcon: {
++    fontSize: 14,
++    marginLeft: 10,
++    color: theme.colors.text
++  }
++});
++export { CollapsibleSection, Headers, LargeText };
++export default RequestDetailsSections;
+diff --git a/node_modules/react-native-network-logger/lib/module/components/RequestList.js b/node_modules/react-native-network-logger/lib/module/components/RequestList.js
+index 2d24044..459618c 100644
+--- a/node_modules/react-native-network-logger/lib/module/components/RequestList.js
++++ b/node_modules/react-native-network-logger/lib/module/components/RequestList.js
+@@ -1,15 +1,19 @@
+ "use strict";
+ 
+-import React, { useMemo, useState } from 'react';
+-import { View, StyleSheet, FlatList } from 'react-native';
++import React, { useCallback, useMemo, useState } from 'react';
++import { View, Text, StyleSheet, FlatList, Share } from 'react-native';
+ import { useThemedStyles } from "../theme.js";
+ import ResultItem from "./ResultItem.js";
+ import SearchBar from "./SearchBar.js";
++import RequestDetailsSections from "./RequestDetailsSections.js";
+ import { useAppContext } from "./AppContext.js";
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
++function buildShareText(request, requestBody, responseBody) {
++  return [`${request.method} ${request.url}`, `Status: ${request.status}  Duration: ${request.duration > 0 ? `${request.duration}ms` : 'pending'}`, '', 'Request Body:', requestBody, '', 'Response Body:', responseBody].join('\n');
++}
+ const RequestList = ({
+   requestsInfo,
+-  onPressItem,
++  requests,
+   options,
+   showDetails,
+   compact,
+@@ -21,6 +25,7 @@ const RequestList = ({
+     search,
+     filter
+   } = useAppContext();
++  const [expandedId, setExpandedId] = useState(null);
+   const lcSearch = search.toLowerCase().trim();
+   const filteredRequests = useMemo(() => {
+     return requestsInfo.filter(request => {
+@@ -31,6 +36,15 @@ const RequestList = ({
+       return searchMatches && filterMatches;
+     }).slice(0, maxRows);
+   }, [requestsInfo, lcSearch, filter, maxRows]);
++  const requestsById = useMemo(() => new Map((requests || []).map(r => [r.id, r])), [requests]);
++  const handleShare = useCallback(async fullRequest => {
++    if (!fullRequest) return;
++    const requestBody = fullRequest.getRequestBody(!!fullRequest.gqlOperation);
++    const responseBody = await fullRequest.getResponseBody();
++    Share.share({
++      message: buildShareText(fullRequest, requestBody, responseBody)
++    });
++  }, []);
+   return /*#__PURE__*/_jsxs(View, {
+     style: styles.container,
+     children: [!showDetails && /*#__PURE__*/_jsx(SearchBar, {
+@@ -40,14 +54,34 @@ const RequestList = ({
+     }), /*#__PURE__*/_jsx(FlatList, {
+       keyExtractor: item => item.id,
+       data: filteredRequests,
++      ListEmptyComponent: /*#__PURE__*/_jsx(View, {
++        style: styles.emptyContainer,
++        children: /*#__PURE__*/_jsx(Text, {
++          style: styles.emptyText,
++          children: "No Results Found"
++        })
++      }),
+       renderItem: ({
+         item
+-      }) => /*#__PURE__*/_jsx(ResultItem, {
+-        request: item,
+-        onPress: () => onPressItem(item.id),
+-        compact: compact,
+-        list: true
+-      })
++      }) => {
++        const isExpanded = expandedId === item.id;
++        const fullRequest = requestsById.get(item.id);
++        return /*#__PURE__*/_jsxs(View, {
++          children: [/*#__PURE__*/_jsx(ResultItem, {
++            request: item,
++            onPress: () => setExpandedId(isExpanded ? null : item.id),
++            onShare: fullRequest ? () => handleShare(fullRequest) : undefined,
++            compact: compact,
++            list: true,
++            style: isExpanded && !!fullRequest ? styles.expandedResultItem : undefined
++          }), isExpanded && !!fullRequest && /*#__PURE__*/_jsx(View, {
++            style: styles.expandedContainer,
++            children: /*#__PURE__*/_jsx(RequestDetailsSections, {
++              request: fullRequest
++            })
++          })]
++        });
++      }
+     })]
+   });
+ };
+@@ -55,7 +89,31 @@ const themedStyles = theme => StyleSheet.create({
+   container: {
+     backgroundColor: theme.colors.background,
+     flex: 1
++  },
++  emptyContainer: {
++    alignItems: 'center',
++    marginTop: 40
++  },
++  emptyText: {
++    fontSize: 15,
++    color: theme.colors.muted
++  },
++  expandedResultItem: {
++    marginBottom: 0,
++    borderBottomWidth: 0,
++    borderBottomLeftRadius: 0,
++    borderBottomRightRadius: 0
++  },
++  expandedContainer: {
++    marginHorizontal: 10,
++    marginBottom: 10,
++    paddingBottom: 8,
++    borderWidth: 1,
++    borderTopWidth: 0,
++    borderColor: '#e7dcdc',
++    borderBottomLeftRadius: 8,
++    borderBottomRightRadius: 8,
++    backgroundColor: '#fff'
+   }
+ });
+ export default RequestList;
+-//# sourceMappingURL=RequestList.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-network-logger/lib/module/components/ResultItem.js b/node_modules/react-native-network-logger/lib/module/components/ResultItem.js
+index ec07306..930b9ac 100644
+--- a/node_modules/react-native-network-logger/lib/module/components/ResultItem.js
++++ b/node_modules/react-native-network-logger/lib/module/components/ResultItem.js
+@@ -1,28 +1,22 @@
+ "use strict";
+ 
+ import React from 'react';
+-import { View, TouchableOpacity, Text, StyleSheet, ScrollView } from 'react-native';
++import { View, TouchableOpacity, Pressable, Text, StyleSheet, ScrollView } from 'react-native';
+ import { useThemedStyles, useTheme } from "../theme.js";
+ import { backHandlerSet } from "../backHandler.js";
+-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
++import ShareIcon from "../../../../../src/assets/Images/share.svg";
++import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+ const ResultItem = ({
+   style,
+   request,
+   onPress,
++  onShare,
+   compact,
+   list
+ }) => {
+   const styles = useThemedStyles(themedStyles);
+   const theme = useTheme();
+   const onDetailsPage = !onPress;
+-  const getUrlTextColor = status => {
+-    if (status >= 400) {
+-      return {
+-        color: getStatusTextColor(status)
+-      };
+-    }
+-    return {};
+-  };
+   const getStatusTextColor = status => {
+     if (status < 0) {
+       return theme.colors.text;
+@@ -35,10 +29,6 @@ const ResultItem = ({
+     }
+     return theme.colors.statusBad;
+   };
+-  const getStatusStyles = status => ({
+-    color: getStatusTextColor(status),
+-    borderColor: getStatusTextColor(status)
+-  });
+   const MaybeTouchable = onPress ? TouchableOpacity : View;
+   const status = request.status > 0 ? request.status : '-';
+   const pad = num => `0${num}`.slice(-2);
+@@ -58,42 +48,54 @@ const ResultItem = ({
+       accessibilityRole: 'button',
+       onPress
+     }),
+-    children: [/*#__PURE__*/_jsxs(View, {
+-      style: compact ? styles.leftContainerCompact : styles.leftContainer,
+-      children: [/*#__PURE__*/_jsxs(View, {
+-        style: styles.leftContainerSplit,
+-        children: [/*#__PURE__*/_jsx(Text, {
+-          style: [styles.text, styles.method],
+-          accessibilityLabel: `Method: ${request.method}`,
+-          children: request.method
+-        }), compact && /*#__PURE__*/_jsx(Text, {
+-          style: styles.time,
+-          children: getTime(request.startTime)
+-        })]
+-      }), /*#__PURE__*/_jsxs(View, {
+-        style: styles.leftContainerSplit,
+-        children: [/*#__PURE__*/_jsx(Text, {
+-          style: [styles.status, getStatusStyles(request.status)],
+-          accessibilityLabel: `Response status ${status}`,
+-          children: status
+-        }), /*#__PURE__*/_jsx(Text, {
+-          style: styles.time,
+-          children: request.duration > 0 ? `${request.duration}ms` : 'pending'
+-        }), !compact && /*#__PURE__*/_jsx(Text, {
+-          style: styles.time,
+-          children: getTime(request.startTime)
+-        })]
++    children: [!!onShare && /*#__PURE__*/_jsx(Pressable, {
++      onPress: onShare,
++      hitSlop: 10,
++      style: styles.shareButton,
++      accessibilityRole: 'button',
++      accessibilityLabel: 'Share',
++      children: /*#__PURE__*/_jsx(ShareIcon, {
++        width: 18,
++        height: 18
++      })
++    }), /*#__PURE__*/_jsxs(Text, {
++      style: styles.labelText,
++      children: ["Method : ", /*#__PURE__*/_jsx(Text, {
++        style: styles.valueText,
++        accessibilityLabel: `Method: ${request.method}`,
++        children: request.method
++      })]
++    }), /*#__PURE__*/_jsxs(Text, {
++      style: styles.labelText,
++      children: ["Status : ", /*#__PURE__*/_jsx(Text, {
++        style: [styles.valueText, {
++          color: getStatusTextColor(request.status)
++        }],
++        accessibilityLabel: `Response status ${status}`,
++        children: status
++      })]
++    }), /*#__PURE__*/_jsxs(Text, {
++      style: styles.labelText,
++      children: ["Duration : ", /*#__PURE__*/_jsx(Text, {
++        style: styles.valueText,
++        children: request.duration > 0 ? `${request.duration}ms` : 'pending'
++      }), !!getTime(request.startTime) && /*#__PURE__*/_jsx(Text, {
++        style: styles.valueText,
++        children: ` (${getTime(request.startTime)})`
+       })]
+     }), /*#__PURE__*/_jsxs(UrlContainer, {
+-      style: [styles.content],
+-      children: [/*#__PURE__*/_jsx(Text, {
+-        numberOfLines: list ? 5 : undefined,
+-        style: [styles.text, getUrlTextColor(request.status), onDetailsPage && !backHandlerSet() && styles.paddedUrl],
+-        children: request.url
++      style: styles.urlContainer,
++      children: [/*#__PURE__*/_jsxs(Text, {
++        style: styles.labelText,
++        children: ["Request Url : ", /*#__PURE__*/_jsx(Text, {
++          numberOfLines: list ? 5 : undefined,
++          style: [styles.valueText, onDetailsPage && !backHandlerSet() && styles.paddedUrl],
++          children: request.url
++        })]
+       }), gqlOperation && /*#__PURE__*/_jsx(View, {
+         style: styles.gqlOperation,
+         children: /*#__PURE__*/_jsxs(Text, {
+-          style: [styles.text, styles.gqlText],
++          style: styles.gqlText,
+           children: ["gql: ", gqlOperation]
+         })
+       })]
+@@ -102,60 +104,37 @@ const ResultItem = ({
+ };
+ const themedStyles = theme => StyleSheet.create({
+   container: {
+-    justifyContent: 'flex-start',
+-    alignItems: 'center',
+-    backgroundColor: theme.colors.card,
+-    flexDirection: 'row',
+-    margin: 5,
+-    paddingTop: 10,
+-    paddingBottom: 10,
+-    borderRadius: 5
+-  },
+-  leftContainer: {
+-    flexDirection: 'column',
+-    alignItems: 'center'
+-  },
+-  leftContainerCompact: {
+-    flexDirection: 'row',
+-    alignItems: 'center'
+-  },
+-  leftContainerSplit: {
+-    alignItems: 'center'
+-  },
+-  status: {
+-    fontWeight: 'bold',
+     borderWidth: 1,
+-    borderRadius: 10,
+-    paddingVertical: 1,
+-    paddingHorizontal: 4,
+-    textAlign: 'center',
+-    marginVertical: 3
++    borderColor: '#e7dcdc',
++    borderRadius: 8,
++    marginHorizontal: 10,
++    marginBottom: 10,
++    backgroundColor: '#fff',
++    elevation: 1,
++    padding: 8
+   },
+-  text: {
+-    color: theme.colors.text,
+-    fontSize: 16
++  shareButton: {
++    position: 'absolute',
++    top: 8,
++    right: 8,
++    zIndex: 1
+   },
+-  content: {
+-    paddingLeft: 5,
+-    paddingRight: 5,
+-    flexShrink: 1,
+-    flex: 1,
+-    maxHeight: 250
++  labelText: {
++    fontSize: 15,
++    fontWeight: '500',
++    color: theme.colors.muted,
++    marginTop: 4
+   },
+-  method: {
+-    fontSize: 18,
+-    fontWeight: 'bold',
+-    textAlign: 'center',
+-    padding: 0,
+-    width: 80
++  valueText: {
++    fontSize: 15,
++    fontWeight: '500',
++    color: theme.colors.text
+   },
+-  time: {
+-    color: theme.colors.muted,
+-    marginTop: 5,
+-    marginHorizontal: 2
++  urlContainer: {
++    maxHeight: 250
+   },
+   paddedUrl: {
+-    paddingVertical: 20
++    paddingVertical: 10
+   },
+   gqlOperation: {
+     backgroundColor: theme.colors.secondary,
+diff --git a/node_modules/react-native-network-logger/lib/module/components/SearchBar.js b/node_modules/react-native-network-logger/lib/module/components/SearchBar.js
+index a588b2f..3068955 100644
+--- a/node_modules/react-native-network-logger/lib/module/components/SearchBar.js
++++ b/node_modules/react-native-network-logger/lib/module/components/SearchBar.js
+@@ -1,96 +1,42 @@
+ "use strict";
+ 
+-import React, { useState } from 'react';
+-import { View, TextInput, StyleSheet } from 'react-native';
+-import { useThemedStyles, useTheme } from "../theme.js";
+-import Options from "./Options.js";
+-import Filters from "./Filters.js";
++import React from 'react';
++import { View, StyleSheet } from 'react-native';
++import { useThemedStyles } from "../theme.js";
+ import { useAppContext } from "./AppContext.js";
+-import Icon from "./Icon.js";
+-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+-const SearchBar = ({
+-  options
+-}) => {
++import AppSearch from "../../../../../src/screens/workorder/search/Search.js";
++import Colors from "../../../../../src/utils/Colors.js";
++import { jsx as _jsx } from "react/jsx-runtime";
++const SearchBar = () => {
+   const styles = useThemedStyles(themedStyles);
+-  const theme = useTheme();
+   const {
+     search,
+-    filterActive,
+     dispatch
+   } = useAppContext();
+-  const [showFilters, setShowFilters] = useState(false);
+-  return /*#__PURE__*/_jsxs(_Fragment, {
+-    children: [/*#__PURE__*/_jsxs(View, {
+-      style: styles.searchContainer,
+-      children: [/*#__PURE__*/_jsxs(View, {
+-        style: styles.searchBar,
+-        children: [/*#__PURE__*/_jsx(Icon, {
+-          name: "search"
+-        }), /*#__PURE__*/_jsx(TextInput, {
+-          onChangeText: text => dispatch({
+-            type: 'SET_SEARCH',
+-            payload: text
+-          }),
+-          value: search,
+-          placeholder: "Filter URLs",
+-          underlineColorAndroid: "transparent",
+-          style: styles.textInputSearch,
+-          placeholderTextColor: theme.colors.muted
+-        }), /*#__PURE__*/_jsx(Icon, {
+-          name: "filter",
+-          onPress: () => setShowFilters(!showFilters),
+-          accessibilityLabel: "Filter",
+-          iconStyle: [styles.filterIcon, filterActive && styles.filterActive]
+-        })]
+-      }), /*#__PURE__*/_jsx(Options, {
+-        options: options
+-      })]
+-    }), /*#__PURE__*/_jsx(Filters, {
+-      open: showFilters,
+-      onClose: () => setShowFilters(false)
+-    })]
++  return /*#__PURE__*/_jsx(View, {
++    style: styles.searchContainer,
++    children: /*#__PURE__*/_jsx(AppSearch, {
++      value: search,
++      onChangeText: text => dispatch({
++        type: 'SET_SEARCH',
++        payload: text
++      }),
++      placeholder: "Search",
++      isIconVisible: true,
++      width: '100%',
++      height: 44,
++      backgroundColor: Colors.white,
++      borderWidth: 1,
++      borderColor: Colors.gray4,
++      borderBottomWidth: 4,
++      borderBottomColor: Colors.shadowColor
++    })
+   });
+ };
+-const themedStyles = theme => StyleSheet.create({
+-  searchBar: {
+-    flexDirection: 'row',
+-    alignItems: 'center',
+-    paddingHorizontal: 10,
+-    margin: 5,
+-    borderWidth: 1,
+-    borderColor: theme.colors.muted,
+-    borderRadius: 10,
+-    flex: 1,
+-    paddingVertical: 5
+-  },
+-  backdrop: {
+-    ...StyleSheet.absoluteFillObject,
+-    backgroundColor: 'rgba(0,0,0,0.5)'
+-  },
+-  filterIcon: {
+-    marginRight: 0
+-  },
+-  filterActive: {
+-    tintColor: theme.colors.link
+-  },
+-  textInputSearch: {
+-    height: 30,
+-    padding: 0,
+-    flexGrow: 1,
+-    color: theme.colors.text
+-  },
++const themedStyles = () => StyleSheet.create({
+   searchContainer: {
+-    flexDirection: 'row'
+-  },
+-  menu: {
+-    alignSelf: 'center'
+-  },
+-  title: {
+-    fontSize: 20,
+-    paddingBottom: 10,
+-    fontWeight: 'bold',
+-    textAlign: 'center'
++    paddingHorizontal: 10,
++    paddingVertical: 10
+   }
+ });
+ export default SearchBar;
+-//# sourceMappingURL=SearchBar.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-network-logger/lib/module/components/TopBar.js b/node_modules/react-native-network-logger/lib/module/components/TopBar.js
+new file mode 100644
+index 0000000..b1adb46
+--- /dev/null
++++ b/node_modules/react-native-network-logger/lib/module/components/TopBar.js
+@@ -0,0 +1,115 @@
++"use strict";
++
++import React, { useState } from 'react';
++import { View, Text, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
++import RNVIcon from 'react-native-vector-icons/Ionicons';
++import FilterIcon from "../../../../../src/assets/Images/Filter.svg";
++import ShareIcon from "../../../../../src/assets/Images/share.svg";
++import Filters from "./Filters.js";
++import { useAppContext } from "./AppContext.js";
++import Colors from "../../../../../src/utils/Colors.js";
++import { theme as appTheme } from "../../../../../src/theme/index.js";
++import Strings from "../../../../../src/utils/Strings.js";
++import { settings_modal_test_ids } from "../../../../../src/utils/AutomationTestId.js";
++import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
++const TopBar = ({
++  title,
++  onBack,
++  onShare,
++  isSharing,
++  shareDisabled
++}) => {
++  const {
++    filterActive
++  } = useAppContext();
++  const [showFilters, setShowFilters] = useState(false);
++  return /*#__PURE__*/_jsxs(View, {
++    style: styles.header,
++    children: [!!onBack && /*#__PURE__*/_jsx(Pressable, {
++      testID: settings_modal_test_ids.settings_modal_network_logs_close,
++      accessible: true,
++      accessibilityLabel: settings_modal_test_ids.settings_modal_network_logs_close,
++      onPress: onBack,
++      style: styles.backButton,
++      children: /*#__PURE__*/_jsx(RNVIcon, {
++        name: Strings.ARROWBACK,
++        size: appTheme.iconSize.px25,
++        color: Colors.shadow
++      })
++    }), /*#__PURE__*/_jsx(View, {
++      style: styles.titleContainer,
++      pointerEvents: "none",
++      children: /*#__PURE__*/_jsx(Text, {
++        style: styles.title,
++        children: title
++      })
++    }), /*#__PURE__*/_jsxs(View, {
++      style: styles.actions,
++      children: [/*#__PURE__*/_jsx(Pressable, {
++        onPress: () => setShowFilters(!showFilters),
++        style: styles.actionButton,
++        accessibilityRole: "button",
++        accessibilityLabel: "Filter",
++        children: /*#__PURE__*/_jsx(FilterIcon, {
++          width: 22,
++          height: 22,
++          color: filterActive ? Colors.blue7 : Colors.shadow
++        })
++      }), !!onShare && /*#__PURE__*/_jsx(Pressable, {
++        onPress: onShare,
++        disabled: isSharing || shareDisabled,
++        style: [styles.actionButton, shareDisabled && styles.actionButtonDisabled],
++        accessibilityRole: "button",
++        accessibilityLabel: "Share",
++        children: isSharing ? /*#__PURE__*/_jsx(ActivityIndicator, {
++          size: "small",
++          color: Colors.shadow
++        }) : /*#__PURE__*/_jsx(ShareIcon, {
++          width: 20,
++          height: 20,
++          color: Colors.shadow
++        })
++      })]
++    }), /*#__PURE__*/_jsx(Filters, {
++      open: showFilters,
++      onClose: () => setShowFilters(false)
++    })]
++  });
++};
++const styles = StyleSheet.create({
++  header: {
++    flexDirection: 'row',
++    alignItems: 'center',
++    paddingLeft: 14,
++    paddingVertical: 10,
++    borderBottomWidth: 2,
++    borderBottomColor: Colors.blue7,
++    backgroundColor: Colors.white
++  },
++  backButton: {
++    zIndex: 1
++  },
++  titleContainer: {
++    ...StyleSheet.absoluteFillObject,
++    alignItems: 'center',
++    justifyContent: 'center'
++  },
++  title: {
++    fontSize: appTheme.fontSize.lg,
++    fontFamily: appTheme.fontFamily.bold,
++    color: Colors.black3
++  },
++  actions: {
++    flexDirection: 'row',
++    alignItems: 'center',
++    marginLeft: 'auto',
++    zIndex: 1
++  },
++  actionButton: {
++    marginRight: 14
++  },
++  actionButtonDisabled: {
++    opacity: 0.4
++  }
++});
++export default TopBar;

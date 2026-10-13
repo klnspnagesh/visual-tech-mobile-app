@@ -44,6 +44,7 @@ export default {
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',
   COPYRIGHT: '© 2026 9 Pack Software - All Rights Reserved.',
+  APP_UPDATING: 'App is updating...',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'companyId',
   TECHEMAIL: 'TechEmail',
@@ -507,7 +508,7 @@ export default {
   VIDEOSLASH: 'video/',
 
   DATASYNCERROR:
-    'You are offline. The data has been modified but not synced to the database. Please refresh the data. Make sure you have a secure network connection otherwise it will upload once you reach a connection.',
+    'You are offline. The data has been modified but not synced to the database. Click on the View Transaction Logs button below to view the transaction logs.',
   CREATENEWWO: 'Create New Work Order',
   WODESC: 'Select a workflow from below to duplicate a current work order.',
   DUPLICATEWODESC: 'Select a work order from below to duplicate a current work order.',

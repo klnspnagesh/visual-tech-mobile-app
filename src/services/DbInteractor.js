@@ -383,7 +383,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         upsertTagById(data?.tag?.tagsResponse, data?.tag?.tagsResponse?.work_order_id)
       } 
       await updateTagFnWithUUID(data?.tag?.tagsResponse, clientId);
-    }catch(err){}
+    }catch(err){
+      console.error('[DbInteractor] updateMobileClientOnSuccessfulServerRequest: TYPE_ADD_TAGS reconciliation failed:', err);
+    }
       break;
 
     case transactionType.TYPE_ADD_WORK_FLOW: {
@@ -432,7 +434,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
           const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
           getWoStatsBasedOnId(MathTruncStringHandler(data?.attachment?.attachResponses?.work_order_id), { attachment: true });
         }
-      } catch (err) { }
+      } catch (err) {
+        console.error('[DbInteractor] TYPE_ADD_ATTACHMENT sync failed:', err);
+      }
       break;
 
     case transactionType.TYPE_ADD_STEP_COMPLETE:
@@ -619,23 +623,30 @@ const patchStepCompleteTransactionsFromWf = async (workflowData, clientId) => {
     const localSteps = await dbQuery(
       `SELECT work_order_workflow_step_id, workflow_step_id, work_order_workflow_id
        FROM work_order_workflow_step
-       WHERE workflow_id = ? AND work_order_id = ? AND exchangeId = 0 AND work_order_workflow_id = ?`,
-      [workflowId, workOrderId, clientId],
+       WHERE CAST(work_order_workflow_id AS TEXT) = ?
+         AND CAST(workflow_id AS REAL) = ?
+         AND CAST(work_order_id AS REAL) = ?
+       ORDER BY rowid ASC`,
+      [String(clientId), Number(workflowId), Number(workOrderId)],
     );
-    if (!localSteps.length) continue;
+    if (!localSteps.length) {
+      console.warn('[patchStepCompleteTransactionsFromWf] no local steps for offline wf', clientId);
+    }
 
-    const offlineWfIds = new Set(
-      localSteps.map(s => String(s.work_order_workflow_id)).filter(id => id && id !== '0'),
-    );
+    // The offline workflow id is always remapped, even if no step matched.
+    const offlineWfIds = new Set([String(clientId)]);
 
-    // Map offline step UUID → real server step ID, matched by workflow_step_id template.
+    const localStepsByTemplate = new Map();
+    for (const row of localSteps) {
+      const key = String(Number(row.workflow_step_id));
+      if (!localStepsByTemplate.has(key)) localStepsByTemplate.set(key, []);
+      localStepsByTemplate.get(key).push(row);
+    }
     const stepUuidMap = {};
     for (const serverStep of (wf?.Steps || [])) {
       const realStepId = serverStep?.work_order_workflow_step_id;
       if (!realStepId) continue;
-      const local = localSteps.find(
-        r => String(r.workflow_step_id) === String(serverStep.workflow_step_id),
-      );
+      const local = localStepsByTemplate.get(String(Number(serverStep.workflow_step_id)))?.shift();
       if (local) {
         const oldId = String(local.work_order_workflow_step_id);
         if (oldId && String(oldId) !== String(realStepId)) {
@@ -643,7 +654,6 @@ const patchStepCompleteTransactionsFromWf = async (workflowData, clientId) => {
         }
       }
     }
-    if (!Object.keys(stepUuidMap).length) continue;
 
     for (const row of pending) {
       if (!row.transaction_data) continue;
@@ -667,12 +677,19 @@ const patchStepCompleteTransactionsFromWf = async (workflowData, clientId) => {
         json.workorder_workflow_id = realWfId; changed = true;
       }
 
+      if (json.woWorkflowid != null && offlineWfIds.has(String(json.woWorkflowid))) {
+        json.woWorkflowid = realWfId; changed = true;
+      }
+
       if (!changed) continue;
 
+      const patched = JSON.stringify(json);
       await dbExec(
         `UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?`,
-        [JSON.stringify(json), row.transaction_id],
+        [patched, row.transaction_id],
       );
+      // Keep the in-memory copy current for the next workflow in this response.
+      row.transaction_data = patched;
     }
 
 
@@ -1195,7 +1212,7 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
 
               url = dataItem?.request_uri;
             } else {
-              resolve('completed'); // Skip this item
+              return; // Unrecognized table_name - skip this item only
             }
 
             dataItem.transaction_data = JSON.stringify(transactionData);
@@ -1232,6 +1249,7 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
         async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
+          const failures = [];
 
           for (let transData of data) {
             let requestUrl = transData?.request_uri;
@@ -1350,7 +1368,12 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                   )
                 );
               }
-            } catch (err) {}
+            } catch (err) {
+              failures.push({ transaction_id: transData?.transaction_id, table_name: transData?.table_name, error: err });
+            }
+          }
+          if (failures.length) {
+            console.error(`[DbInteractor] updateDependcyEndPoints: ${failures.length} of ${data.length} failed:`, failures);
           }
 
           try {
@@ -1375,6 +1398,7 @@ const updateWorkorderTransactions = async (clientUuid, serverId) => {
         async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
+          const failures = [];
 
           for (let transData of data) {
             let requestUrl = transData?.request_uri;
@@ -1401,7 +1425,12 @@ const updateWorkorderTransactions = async (clientUuid, serverId) => {
                   )
                 );
               }
-            } catch (err) {}
+            } catch (err) {
+              failures.push({ transaction_id: transData?.transaction_id, table_name: transData?.table_name, error: err });
+            }
+          }
+          if (failures.length) {
+            console.error(`[DbInteractor] updateWorkorderTransactions: ${failures.length} of ${data.length} failed:`, failures);
           }
 
           try {
@@ -1426,6 +1455,7 @@ const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
         async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
+          const failures = [];
 
           for (let transData of data) {
             let requestUrl = transData?.request_uri;
@@ -1455,7 +1485,12 @@ const updateDependcyEndPointsMemoryBoard = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {}
+            } catch (err) {
+              failures.push({ transaction_id: transData?.transaction_id, table_name: transData?.table_name, error: err });
+            }
+          }
+          if (failures.length) {
+            console.error(`[DbInteractor] updateDependcyEndPointsMemoryBoard: ${failures.length} of ${data.length} failed:`, failures);
           }
 
           try {
@@ -1483,6 +1518,7 @@ const updateDependcyEndPointsWorkOrderEquipment = async (
         async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
+          const failures = [];
 
           for (let transData of data) {
             let requestUrl = transData?.request_uri;
@@ -1516,7 +1552,12 @@ const updateDependcyEndPointsWorkOrderEquipment = async (
                   ),
                 );
               }
-            } catch (err) {}
+            } catch (err) {
+              failures.push({ transaction_id: transData?.transaction_id, table_name: transData?.table_name, error: err });
+            }
+          }
+          if (failures.length) {
+            console.error(`[DbInteractor] updateDependcyEndPointsWorkOrderEquipment: ${failures.length} of ${data.length} failed:`, failures);
           }
 
           try {
@@ -1599,6 +1640,7 @@ const updateDependcyEndPointsWorkFlowEquipment = async (
         async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
+          const failures = [];
 
           for (let transData of data) {
             let requestUrl;
@@ -1632,7 +1674,12 @@ const updateDependcyEndPointsWorkFlowEquipment = async (
                   ),
                 );
               }
-            } catch (err) {}
+            } catch (err) {
+              failures.push({ transaction_id: transData?.transaction_id, table_name: transData?.table_name, error: err });
+            }
+          }
+          if (failures.length) {
+            console.error(`[DbInteractor] updateDependcyEndPointsWorkFlowEquipment: ${failures.length} of ${data.length} failed:`, failures);
           }
 
           try {
@@ -1660,6 +1707,7 @@ const updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote = async (
         async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
+          const failures = [];
 
           for (let transData of data) {
             let requestUrl = transData?.request_uri;
@@ -1698,7 +1746,12 @@ const updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote = async (
                   ),
                 );
               }
-            } catch (err) {}
+            } catch (err) {
+              failures.push({ transaction_id: transData?.transaction_id, table_name: transData?.table_name, error: err });
+            }
+          }
+          if (failures.length) {
+            console.error(`[DbInteractor] updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote: ${failures.length} of ${data.length} failed:`, failures);
           }
 
           try {
@@ -1723,6 +1776,7 @@ const updateDependcyEndPointsNotes = async (clientUuid, serverId) => {
         async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
+          const failures = [];
 
           for (let transData of data) {
             let requestUrl = transData?.request_uri;
@@ -1749,7 +1803,12 @@ const updateDependcyEndPointsNotes = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {}
+            } catch (err) {
+              failures.push({ transaction_id: transData?.transaction_id, table_name: transData?.table_name, error: err });
+            }
+          }
+          if (failures.length) {
+            console.error(`[DbInteractor] updateDependcyEndPointsNotes: ${failures.length} of ${data.length} failed:`, failures);
           }
 
           try {
@@ -1774,6 +1833,7 @@ const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
         async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
+          const failures = [];
 
           for (let transData of data) {
             let requestUrl = transData?.request_uri;
@@ -1807,7 +1867,12 @@ const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
                   ),
                 );
               }
-            } catch (err) {}
+            } catch (err) {
+              failures.push({ transaction_id: transData?.transaction_id, table_name: transData?.table_name, error: err });
+            }
+          }
+          if (failures.length) {
+            console.error(`[DbInteractor] updateDependcyEndPointsStepComplete: ${failures.length} of ${data.length} failed:`, failures);
           }
 
           try {
@@ -1981,8 +2046,8 @@ export const updatedTransactionListForDependentEndPointStepsComplete = (
     db.transaction(
       tx => {
         tx.executeSql(
-          "UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name IN ('step complete', 'automation step complete') AND transaction_id = ?",
-          [transaction_data, requestUrl, clientId, transaction_id],
+          "UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE transaction_id = ? AND table_name IN ('step complete', 'automation step complete')",
+          [transaction_data, requestUrl, transaction_id],
           (_, results) => {
             resolve(results);
           },
@@ -2092,22 +2157,21 @@ const UpdateTransactionDataFunFor_Work_Flow_Step = (
 };
 
 export const updateWorkorderEquipmentWOID = async (WoId, clientId) => {
-  try {
+  return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         'UPDATE work_order_equipment SET work_order_id=? WHERE work_order_id =?',
         [WoId, clientId],
-        async (_tx, results) => {
-          if (results.rowsAffected > 0) {
-          }
+        (_tx, results) => {
+          resolve(results.rowsAffected);
         },
-        (_err, error) => ({}),
+        (_tx, error) => {
+          console.error('[DbInteractor] updateWorkorderEquipmentWOID failed:', error);
+          reject(error);
+        },
       );
     });
-  } catch (error) {
-    // Handle any unexpected errors during insertion
-    throw error; // Rethrow the error to propagate it upwards
-  }
+  });
 };
 
 const UpdateWork_Order_WorkflowDependency = async (client_id, workflowData) => {

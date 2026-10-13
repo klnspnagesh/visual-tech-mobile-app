@@ -54,7 +54,7 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2025053323
+        versionCode 2025053326
         versionName getFinalVersionName()
         ndk {
       abiFilters "arm64-v8a"
@@ -123,6 +123,8 @@ dependencies {
     implementation "com.google.android.gms:play-services-location:21.0.1"
     implementation "com.google.android.gms:play-services-base:18.5.0"
     implementation 'com.caverock:androidsvg:1.4'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    implementation 'org.opencv:opencv:4.12.0'
     implementation project(':react-native-vector-icons')
     implementation project(':rn-qr-generator')
     if (enableHermes) {
@@ -148,5 +150,19 @@ configurations.all {
         force "com.google.android.gms:play-services-location:21.0.1"
         force "com.google.android.gms:play-services-base:18.5.0"
         force "com.google.android.gms:play-services-tasks:18.1.0"
+    }
+}
+
+// The .cxx CMake/ninja cache is keyed to a snapshot of the native source file
+// list. Any git checkout/merge that adds, removes, or renames a native file
+// leaves it stale, and externalNativeBuildClean* then fails outright on a
+// GLOB mismatch instead of falling back to a full reconfigure. Wiping it
+// before the native clean runs sidesteps that and makes `gradlew clean`
+// self-healing instead of requiring a manual rm -rf every time.
+afterEvaluate {
+    tasks.matching { it.name.startsWith("externalNativeBuildClean") }.configureEach {
+        doFirst {
+            delete file("${projectDir}/.cxx")
+        }
     }
 }

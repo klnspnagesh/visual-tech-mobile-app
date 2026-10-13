@@ -24,7 +24,7 @@ import { SubNavigation } from '../../../../navigation/SubNavigation';
 import ContactDeleteModal from '../../modals/ContactDeleteModal';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
-import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../../services/CustomerService';
+import { customerContactDelete, customerContactDeleteInLocalDb, refreshWorkOrderContacts } from '../../../../services/CustomerService';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getContactList } from '../../../../services/CreateWoService';
@@ -55,6 +55,7 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   const contactsById = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]) || {};
   const upsertContactById = useWorkOrderListStore((state) => state.upsertContactById);
   const deleteContactById = useWorkOrderListStore((state) => state.deleteContactById);
+  const contactsSyncVersion = useWorkOrderListStore((state) => state.contactsSyncVersion);
   const [search, setSearch] = useState('');
   const [filteredContacts, setFilteredContacts] = useState([]);
   const addContactHandler = () => {
@@ -190,7 +191,11 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
 
     useLayoutEffect(() => {
         handleAdditionalContactsData();
-    }, [contactsById?.contact_id]);
+    }, [contactsById?.contact_id, contactsSyncVersion]);
+
+  useEffect(() => {
+    refreshWorkOrderContacts(sono, custNo);
+  }, [sono, custNo]);
 
   useEffect(() => {
     if (search.length > 0) {
@@ -247,12 +252,14 @@ const searchFilterFunction = (text) => {
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.iconTxtView}>
-                    <View style={WoDetailsStyles.mainSub}>
+                    <Pressable
+                      onPress={addContactHandler}
+                      style={WoDetailsStyles.mainSub}>
                     <PersonsIcon
                       height={iconSizeValue}
                       width={iconSizeValue}
                     />
-                  </View>
+                  </Pressable>
 
                   <View>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>

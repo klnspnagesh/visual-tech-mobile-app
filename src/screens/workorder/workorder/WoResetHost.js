@@ -5,11 +5,12 @@ import { useFocusEffect } from '@react-navigation/native';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
-import { notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES } from '../../../utils/constants';
+import { notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES, ViewType } from '../../../utils/constants';
 import { getAssignIdsViaOnWoId } from '../../../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import { getFormattedDate } from './workOrderUtils/WorkOrderUtils';
+import { refreshWorkOrderContactsIfMissing } from '../../../services/CustomerService';
 
 export default function WoResetHost() {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
@@ -65,6 +66,28 @@ const setSocketUpdate = useCallback(
           const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
           const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
+          if (!record2) {
+            const existingAssignments = (store.allWoAssignAndWoIdsMaster || []).filter(
+              (item) => Number(item?.woId) === Number(sono)
+            );
+            for (const item of existingAssignments) {
+              const workorder = await fetchDetails(
+                MathTruncHandler(obj?.work_order_id),
+                obj?.customer_id,
+                obj?.interface_number,
+                // Keep the assignment's own status - the WO payload has none.
+                store.workOrdersById?.[item.assignmentId]?.assignStatus || '',
+                item.assignmentId,
+                obj?.reference_type
+              );
+              if (workorder) {
+                store.addAssignmentWithDetails(workorder);
+              }
+            }
+            await refreshWorkOrderContactsIfMissing(obj?.work_order_id, obj?.customer_id, obj?.contact_id);
+            break;
+          }
+
           const assignmentId = record2?.objects?.[0]?.assignment_id;
           const sponsorId = record2?.objects?.[0]?.sponsor_id;
           const technicianId = record2?.objects?.[0]?.technician_code;
@@ -100,6 +123,7 @@ const setSocketUpdate = useCallback(
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
           }
+          await refreshWorkOrderContactsIfMissing(obj?.work_order_id, obj?.customer_id, obj?.contact_id);
           break;
         }
         case 'assignment': {
@@ -118,9 +142,12 @@ const setSocketUpdate = useCallback(
           break;
         }
         case 'contact': {
-          const workOrderExist = allWoAssignAndWoIds?.some((wo) => wo?.woId == sono);
-          if (!workOrderExist) break;
-          store.upsertContactById(obj, sono);
+          const contactRecords = isArray ? workOrderData.flat() : [workOrderData];
+          store.mergeContacts(
+            contactRecords
+              .filter((record) => record?.tableName === 'contact')
+              .flatMap((record) => record?.objects || [])
+          );
           break;
         }
 
@@ -138,6 +165,8 @@ const setSocketUpdate = useCallback(
         // ✅ RECENT VIEW
         case 'recent_view': {
           if (obj?.reference_type !== notesTagsTypes.work_order) break;
+
+          if (Number(obj?.view_type) !== ViewType.MEMORY_BOARD) break;
 
           const assignmentIds = await getAssignIdsViaOnWoId(
             obj?.work_order_id

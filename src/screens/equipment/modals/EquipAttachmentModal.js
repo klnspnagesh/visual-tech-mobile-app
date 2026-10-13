@@ -19,8 +19,7 @@ const EquipAttachmentModal = ({
   onCameraPress,
   onGalleryPress,
 }) => {
-    
-  const { fontSize } = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
 
   return (
     <Modal
@@ -83,7 +82,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: Colors.PickerbgColor,
-    height: 150, // 100–200 as requested
+    height: 150,
     width: '100%',
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,

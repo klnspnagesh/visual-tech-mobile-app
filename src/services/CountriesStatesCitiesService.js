@@ -1,36 +1,14 @@
 
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-import Environment from '../config/Environment';
-import { getToken } from '../store/globalStore';
-import {
-  ACCEPT,
-  APIMETHODS,
-  BEARER_VALUE,
-  CONTENT_TYPE,
-} from '../utils/constants';
+import { middlewareApi } from './ApiClient';
 
 
 export const getCountriesAync = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-        Environment.middleWareUrl + '/Maintenance/search/countries',
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get('/Maintenance/search/countries');
+      return response.data;
     }
   } catch (error) {
     throw error;
@@ -42,23 +20,8 @@ export const getStateByIdSearchAync = async (stateId) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-        Environment.middleWareUrl + `/Maintenance/search/states?stateId=${stateId}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get(`/Maintenance/search/states?stateId=${stateId}`);
+      return response.data;
     }
 
   } catch (error) {
@@ -96,24 +59,11 @@ export const searchLocationAsync = async ({
       throw new Error(`Invalid fieldStatus: ${fieldStatus}`);
     }
 
-    const url =
-      Environment.middleWareUrl +
-      `${config.endpoint}?${config.queryKey}=${encodeURIComponent(searchText)}`;
+    const url = `${config.endpoint}?${config.queryKey}=${encodeURIComponent(searchText)}`;
 
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`,
-      },
-    });
+    const response = await middlewareApi.get(url);
 
-    if (!response.ok) {
-      throw new Error('Failed to fetch data');
-    }
-
-    return await response.json();
+    return response.data;
 
   } catch (error) {
     throw error;
@@ -126,23 +76,8 @@ export const getStatesAync = async (countryId) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-        Environment.middleWareUrl + `/Maintenance/search/states?countryId=${countryId}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get(`/Maintenance/search/states?countryId=${countryId}`);
+      return response.data;
     }
 
   } catch (error) {
@@ -154,25 +89,10 @@ export const getCitiesAync = async (stateId) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-        Environment.middleWareUrl + `/Maintenance/search/cities?state_id=${stateId}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get(`/Maintenance/search/cities?state_id=${stateId}`);
+      return response.data;
     }
-   
+
   } catch (error) {
     throw error;
   }

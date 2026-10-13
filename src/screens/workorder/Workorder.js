@@ -34,7 +34,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
 import {Platform, View} from 'react-native';
-import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
+import { syncCustomerTagsNotesFromServer } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
@@ -47,13 +47,17 @@ import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { setRolePermissions, useLoginDetailsStore } from '../../store/globalStore';
-
 import CustomerModal from './modals/customermodal/CustomerModal';
 import WoDateFilterSection from './workorder/WoDateFilterSection';
+import { canSyncFromErp, fetchUpdatedDataFromErp } from '../workorderdetails/DetailAsyncServices';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
+
+const REFRESH_WINDOW_OVERLAP_MS = 2 * 60 * 1000;
 
 const Workorder = ({navigation}) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
+  const { saveFlagForSocketRender } = useWebSocket();
   const { resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
   const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
 
@@ -245,21 +249,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
           for (const customer of uniqueCustomers) {
             try {
-              const refId = MathTruncHandler(customer?.Customer?.id);
-              const tagNoteMemoryData =
-                await getTagsNotesRecentViewsByReferenceId(refId);
-
-              const bulkInserts = [
-                { tableName: 'tag', objects: tagNoteMemoryData?.tags },
-                { tableName: 'note', objects: tagNoteMemoryData?.notes },
-                { tableName: 'recent_view', objects: tagNoteMemoryData?.recent_views },
-              ];
-
-              for (const item of bulkInserts) {
-                if (item.objects?.length) {
-                  insertOrReplaceBulkObjects(item);
-                }
-              }
+              await syncCustomerTagsNotesFromServer(MathTruncHandler(customer?.Customer?.id));
             } catch { }
           }
         } finally {
@@ -301,11 +291,31 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     setisRefreshing(true);
     try {
       isFirstLoad.current = true;
+
+      if (await canSyncFromErp()) {
+        const {workOrdersById} = useWorkOrderListStore.getState();
+        const interfaceNumbers = [
+          ...new Set(
+            Object.values(workOrdersById || {})
+              .map(wo => wo?.interfacenumber || wo?.interface_number || wo?.id)
+              .filter(Boolean)
+              .map(String),
+          ),
+        ];
+        await Promise.all(
+          interfaceNumbers.map(number => fetchUpdatedDataFromErp(number, saveFlagForSocketRender)),
+        );
+      }
+
       const TechncianDate = await getLoginTimeStampStorageAsync(
         Strings.FORMATTEDLOGINDATE,
       );
+      const refreshStartedAt = Date.now();
       const res = await getModifiedWoByDate(0, TechncianDate);
       await insertOrReplaceBulkObjects(res?.data);
+      if (res?.data) {
+        await formattedDateHandler(new Date(refreshStartedAt - REFRESH_WINDOW_OVERLAP_MS));
+      }
       refreshRolePermissions();
       // await Promise.all(
       //   allWoAssignAndWoIds?.map(async (item) => {
@@ -319,10 +329,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       await getAssaignmentViaOpen(true);
     } catch (error) {
     } finally {
-      setisRefreshing(false);
-          setTimeout(()=>{
-            formattedDateHandler()
-          },5000)
       setisRefreshing(false);
     }
   };

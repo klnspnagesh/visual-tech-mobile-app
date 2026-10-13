@@ -62,6 +62,7 @@ const DbTransaction = ({navigation}) => {
       ['SELECT_Notes', 'Notes'],
       ['SELECT_Customer', 'Customers'],
       ['SELECT_Equipment', 'Equipments'],
+      ['SELECT_AI_ALIAS', 'AI_Alias'],
       ['SELECT_Technician', 'Technicians'],
       ['SELECT_Work_order_workflow', 'Workorder_workflow'],
       ['SELECT_Work_order_step', 'work_order_step'],

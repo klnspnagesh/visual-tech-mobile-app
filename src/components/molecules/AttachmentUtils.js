@@ -282,20 +282,63 @@ const normalizeUri = uri => {
   return `file://${safe}`;
 };
 
+const SERVER_THUMBNAIL_FILE_TYPES = [PICK_MEDIA.VIDEO, PICK_MEDIA.PDF];
+
+const pathKey = p => String(p).split('?')[0].replace(/^file:\/\//, '');
+
+const getServerThumbnailUrl = attachment => {
+  const thumb = attachment?.thumbnail_url;
+  if (!thumb || typeof thumb !== 'string') return null;
+  if (thumb.endsWith('/undefined') || isStaleLocalPath(thumb)) return null;
+  const thumbKey = pathKey(thumb);
+  const isOriginalFile = [
+    attachment?.path_url,
+    attachment?.original_path_url,
+    attachment?.original_file_path,
+  ].some(p => p && pathKey(p) === thumbKey);
+  return isOriginalFile ? null : thumb;
+};
+
+export const getStaticFileIcon = fileType =>
+  fileTypeMapping[fileType] || fileTypeMapping.default;
+
+const toCachedSource = uri => {
+  const normalizedUri = normalizeUri(uri);
+
+  // IMPORTANT
+  if (imageSourceCache.has(normalizedUri)) {
+    return imageSourceCache.get(normalizedUri);
+  }
+
+  const source = { uri: normalizedUri };
+
+  // Prevent unbounded memory growth
+  if (imageSourceCache.size > 2000) {
+    imageSourceCache.clear();
+  }
+
+  imageSourceCache.set(normalizedUri, source);
+
+  return source;
+};
+
 export const resolveImageSource = (
   attachment,
   fileType,
   _debugTag = '',
 ) => {
   if (!attachment) {
-    return fileTypeMapping[fileType] || fileTypeMapping.default;
+    return getStaticFileIcon(fileType);
   }
 
   // Static icons — falls back to the generic file icon for an unrecognized/empty
   // file_type (e.g. an extension Android has no mime mapping for) instead of
   // resolving to `undefined` and rendering nothing.
   if (fileType !== PICK_MEDIA.IMAGE) {
-    return fileTypeMapping[fileType] || fileTypeMapping.default;
+    const serverThumb = SERVER_THUMBNAIL_FILE_TYPES.includes(fileType)
+      ? getServerThumbnailUrl(attachment)
+      : null;
+    return serverThumb ? toCachedSource(serverThumb) : getStaticFileIcon(fileType);
   }
 
   let uri = null;
@@ -358,25 +401,7 @@ export const resolveImageSource = (
     return fileTypeMapping[fileType];
   }
 
-  const normalizedUri = normalizeUri(uri);
-
-  // IMPORTANT
-  if (imageSourceCache.has(normalizedUri)) {
-    return imageSourceCache.get(normalizedUri);
-  }
-
-  const source = {
-    uri: normalizedUri,
-  };
-
-  // Prevent unbounded memory growth
-  if (imageSourceCache.size > 2000) {
-    imageSourceCache.clear();
-  }
-
-  imageSourceCache.set(normalizedUri, source);
-
-  return source;
+  return toCachedSource(uri);
 };
 
 

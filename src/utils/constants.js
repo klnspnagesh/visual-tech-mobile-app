@@ -3,6 +3,7 @@ import {Dimensions} from 'react-native';
 import config from '../config/config';
 export const ninePackUrl = config.ninePackUrl;
 export const GEMINI_VERSION = 'gemini-3-flash-preview';
+export const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';//paymentInvoicePdf
 export const middleWareUrl = config.middleWareUrl;
 export const shareUrl = config.shareUrl;
 export const FIREBASE_PUSH_NOTIFICATION =
@@ -37,6 +38,7 @@ export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const WINDOWHEIGHT = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
+export const PARTS_STATUS_OPTIONS = ['OSHV', 'BIN', 'RWHS', 'OTRK', 'INST'];
 export const CHANNEL_NAME = 'NINE_PACK';
 export const CHANNEL_DES = 'A channel to categorise your notifications';
 export const CHANNEL_SOUND = 'default';
@@ -316,7 +318,8 @@ export const ContentTypes = {
   CHECKBOX: 'Check Box',
   SIGNATURE:"Signature",
   COLLECTPAYMENT:'Collect Payment',
-  ADDWARRENTY:'Add Warranty'
+  ADDWARRENTY:'Add Warranty',
+  ADDPARTS:'Add Part(s)'
 };
 
 export const DocumentPickerTabs = {
@@ -409,6 +412,7 @@ export const REGISTRY = 'Registry';
 export const TABWORKFLOW = 'WorkFlows';
 export const CAMERASCREEN = 'CameraScreen';
 export const DBTRANSACTION = 'DbTransaction';
+export const NETWORKLOGS = 'NetworkLogs';
 export const DYNAMICTABLEINFO = 'DynamicTableInfo';
 export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
@@ -417,7 +421,6 @@ export const LABORSCREEN = 'Labor Screen';
 export const USERSCREEN = 'User Screen';
 export const APPLY_COLLECT_PAYMENTS = 'Apply & Collect Payments';
 export const PAYMENT_PROCESS_SCREEN = 'Collect Payment';
-export const EDIT_PAYMENT = 'Edit Payment';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
@@ -815,6 +818,7 @@ export const TransactionTable_Values = {
   SELECT_Attachment: 'SELECT * from attachment',
   SELECT_Customer: 'SELECT * from customer',
   SELECT_Equipment: 'SELECT * from equipment',
+  SELECT_AI_ALIAS: 'SELECT * from ai_alias',
   SELECT_Technician: 'SELECT * from technician',
   SELECT_Work_order_workflow: 'SELECT * from work_order_workflow',
   SELECT_Work_order_step: 'SELECT * from work_order_workflow_step',
@@ -844,6 +848,7 @@ export const dropdownOptions = [
   {key: 'all_tables', value: 'All Tables'},
   {key: 'transactions_only', value: 'Transactions Only'},
   {key: 'recent_logs', value: 'Recent Logs'},
+  {key: 'network_logs', value: 'Network Logs'},
 ];
 
 export const fontContext_values = {

@@ -12,7 +12,10 @@ import {
   Platform,
   Pressable,
   TouchableWithoutFeedback,
+  NativeModules,
 } from 'react-native';
+
+const { ImagePreprocessor, DataplateOcr, DocumentEdgeDetector } = NativeModules;
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -27,8 +30,9 @@ import {
   equipement_type,
   manufacture_type,
   notesTagsTypes,
-  PICK_MEDIA,
+  PickerTypes,
 } from '../../utils/constants';
+import { requestPickerPermission } from '../../components/Permissions/permissionPickerHelper';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import EquipmentUiStyles from './EquipmentUiStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -56,7 +60,6 @@ import CreateWoUiStyles from '../workorder/workorder/createWo/CreateWoUiStyles';
 import { WorkOrderUseContext } from '../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import BrowseDropdown from '../../utils/BrowseDropdownTemp';
 import RNFS from 'react-native-fs';
-import DocumentScanner from 'react-native-document-scanner-plugin';
 import {
   getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -75,20 +78,29 @@ import ListIcon from '../../assets/Images/list.svg';
 import AddFieldsIcon from '../../assets/Images/addFields.svg';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { getFileTimestamp } from '../../services/AttachmentServices';
 import EquipScanErrorModal from './EquipScanErrorModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
-import { launchImageLibrary } from 'react-native-image-picker';
+import OcrResultModal from './modals/OcrResultModal';
+import CameraModal from '../workflow/CameraModal';
+import ImageResizer from 'react-native-image-resizer';
+import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField, getFileCategory } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
-import { uploadDataplate } from '../../services/AIServices';
+import { uploadDataplate, uploadDataplateOcr, syncDataplateAliases, pushDataplateAliases } from '../../services/AIServices';
+import { analyzeDataplate, analyzeDataplateBestEffort, deriveFieldAliases, inferEquipmentTypeFromText, inferManufacturerFromText, detectEquipmentCategory, UNKNOWN_PLACEHOLDER } from '../../utils/DataplateAnalyzer';
+import { findClosestDataplateMatch, findEquipmentTypeForModel, findHistoryByModelInText } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
+import { saveDerivedAliases, getAiAliasesByField } from '../../sqlDatabase/LocalDbComponents/DbAiAlias';
+import useDataplateScanStore from './DataplateScanStore';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { useAuthStore } from '../../store/globalStore';
-import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
+import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail';
 import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getRolePermission } from '../../utils/rolePermissions';
+
 
 const EquipementUI = ({
   data,
@@ -195,6 +207,8 @@ const EquipementUI = ({
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
+  const scannedEquipTypeRef = React.useRef(null);
+  const scannedManufacturerRef = React.useRef(null);
   const IsConnected = useIsConnected();
   const [serial, setSerial] = React.useState('');
   const [installDate, setInstallDate] = useState('');
@@ -219,6 +233,10 @@ const EquipementUI = ({
   const [isPageApiCalling, setIsPageApiCalling] = useState(false);
   const [scanEquipErrors, setScanEquipErrors] = useState({});
   const [shouldLoadAtEnd, setShouldLoadAtEnd] = useState(true);
+  const [ocrResultModalVisible, setOcrResultModalVisible] = useState(false);
+  const [ocrPendingData, setOcrPendingData] = useState(null);
+  const [dataplateCameraVisible, setDataplateCameraVisible] = useState(false);
+  const [dataplateCameraFlip, setDataplateCameraFlip] = useState(false);
 
   const uuid = Uuid();
   const equipmentPreferences = useAuthStore.getState().preferences.equipment;
@@ -610,8 +628,10 @@ getAttachmentByWoId,
       if (type === 'Add') {
         const presentDate = moment().format('YYYY-MM-DD');
 
+        // Only prefill defaults for fields that are enabled in create mode.
+        const isCreateEnabled = key => !!fieldMap[key]?.create;
         const getDefault = key =>
-          fieldMap[key]?.default_value || '';
+          isCreateEnabled(key) ? fieldMap[key]?.default_value || '' : '';
 
         // 🔥 No more .find()
         setEquipLoc(getDefault(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION));
@@ -648,7 +668,11 @@ getAttachmentByWoId,
           getDefault(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE);
 
         setInstallDate(
-          installDateValue?.trim() ? installDateValue : presentDate
+          installDateValue?.trim()
+            ? installDateValue
+            : isCreateEnabled(ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE)
+              ? presentDate
+              : ''
         );
 
         setWarrantyDate(
@@ -985,24 +1009,166 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
   };
 
+  // Shared on-device OCR pipeline: edge-crop -> Python glare/illumination fix
+  // -> ML Kit 2-pass recognition. Used by BOTH the live camera scan and
+  // gallery/uploaded images so OCR quality is identical regardless of source.
+  // Returns the recognized text plus the base64 the caller hands to
+  // recognizeText(), and edge-crop debug info.
+  const deleteTempFile = path => {
+    if (typeof path !== 'string' || !path) return;
+    RNFS.unlink(path.replace('file://', '')).catch(() => {});
+  };
+
+  const runDataplateOcrOnImage = async (imagePath, options = {}) => {
+    let lastImage = imagePath;
+    let edgeDetectorCropped = !!options.preCropped;
+    let edgeOutputPath = null;
+    const fallbackPath = options.fallbackPath || imagePath;
+    if (DocumentEdgeDetector && !options.preCropped) {
+      try {
+        const edgeResult = await DocumentEdgeDetector.detectAndCrop(imagePath);
+        if (edgeResult?.path) {
+          edgeOutputPath = edgeResult.path;
+          lastImage = edgeResult.path;
+          edgeDetectorCropped = !!edgeResult?.cropped;
+        }
+      } catch (e) {
+        // detection failed — fall back to the original, uncropped image
+      }
+    }
+
+    const base64Image = await RNFS.readFile(lastImage, 'base64');
+    const debugEdgeCropBase64 = base64Image;
+
+    const ocrPath = async (p, degrees = 0) => {
+      try {
+        const mlKitPath = p.startsWith('file://') ? p : `file://${p}`;
+        let r = null;
+        if (degrees) {
+          if (DataplateOcr.recognizeTextRotated) {
+            r = await DataplateOcr.recognizeTextRotated(mlKitPath, degrees);
+          }
+        } else {
+          r = await DataplateOcr.recognizeText(mlKitPath);
+        }
+        return r?.text || null;
+      } catch (_) {
+        return null;
+      }
+    };
+    // Score OCR text by how many dataplate fields the parser can pull from it —
+    // a direct, objective measure of how usable the recognized text is.
+    const scoreText = (t) => (t ? Object.keys(analyzeDataplate(t).fields).length : -1);
+
+    // A) OCR the raw (edge-cropped, NON-preprocessed) image.
+    const rawText = await ocrPath(lastImage);
+
+    // B) OCR the preprocessed (glare/illumination-corrected) image.
+    let ppText = null;
+    let preprocessedPath = null;
+    if (ImagePreprocessor) {
+      try {
+        const ppJson = await ImagePreprocessor.preprocessImage(base64Image);
+        const pp = JSON.parse(ppJson);
+        if (pp.success) {
+          preprocessedPath = `${RNFS.CachesDirectoryPath}/pp_${Date.now()}.jpg`;
+          await RNFS.writeFile(preprocessedPath, pp.data, 'base64');
+          ppText = await ocrPath(preprocessedPath);
+        }
+      } catch (_) {
+        // preprocessing failed — raw-only
+      }
+    }
+    if (preprocessedPath) {
+      await RNFS.unlink(preprocessedPath).catch(() => {});
+    }
+
+    // Use whichever source yields more parseable fields. Tie -> raw (no
+    // preprocessing artifacts, original pixels). Preprocessing frequently
+    // destroys detail on shiny embossed plates, so this lets each scan pick
+    // the source that actually reads better instead of always preprocessing.
+    const rawScore = scoreText(rawText);
+    const ppScore = scoreText(ppText);
+    const useRaw = rawScore >= ppScore;
+    let ocrText = useRaw ? rawText : ppText;
+    let ocrBase64 = base64Image;
+    let bestScore = Math.max(rawScore, ppScore);
+    const textLength = t => (t || '').length;
+    const isBetter = t => {
+      const s = scoreText(t);
+      return s > bestScore || (s === bestScore && textLength(t) > textLength(ocrText) * 1.5);
+    };
+
+    if (edgeDetectorCropped && (bestScore < 3 || textLength(ocrText) < 100)) {
+      const originalText = await ocrPath(fallbackPath);
+      if (isBetter(originalText)) {
+        ocrText = originalText;
+        bestScore = scoreText(originalText);
+        lastImage = fallbackPath;
+        ocrBase64 = await RNFS.readFile(fallbackPath, 'base64');
+      }
+    }
+
+    if (bestScore < 2 && textLength(ocrText) < 60) {
+      for (const degrees of [180, 90, 270]) {
+        const rotatedText = await ocrPath(lastImage, degrees);
+        if (isBetter(rotatedText)) {
+          ocrText = rotatedText;
+          bestScore = scoreText(rotatedText);
+        }
+        if (bestScore >= 2) break;
+      }
+    }
+    if (edgeOutputPath && edgeOutputPath !== lastImage) {
+      deleteTempFile(edgeOutputPath);
+    }
+    return { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 };
+  };
+
+  const ocrBatchStartedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!__DEV__ || ocrBatchStartedRef.current || !backupManfacturerArr?.length) return;
+    const runOcrBatch = async () => {
+      const dir = `${RNFS.ExternalDirectoryPath}/ocr_batch`;
+      if (!(await RNFS.exists(dir))) return;
+      ocrBatchStartedRef.current = true;
+      const files = (await RNFS.readDir(dir))
+        .filter(f => f.isFile() && /\.(jpe?g|png)$/i.test(f.name))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      console.log('[OCRBATCH] start count=', files.length);
+      const aliasesByField = await getAiAliasesByField();
+      for (const file of files) {
+        try {
+          const { ocrText } = await runDataplateOcrOnImage(file.path);
+          const fields = { ...analyzeDataplateBestEffort(ocrText || '', aliasesByField).fields };
+          await enrichOfflineFields(ocrText || '', fields);
+          const payload = JSON.stringify({ name: file.name, ocrText, fields });
+          const partCount = Math.ceil(payload.length / 2500);
+          for (let part = 0; part < partCount; part++) {
+            console.log(`[OCRBATCH] part ${file.name} ${part}/${partCount} ${payload.slice(part * 2500, (part + 1) * 2500)}`);
+          }
+          console.log('[OCRBATCH] result', file.name);
+        } catch (e) {
+          console.log('[OCRBATCH] failed', file.name, e?.message);
+        }
+      }
+      await RNFS.moveFile(dir, `${dir}_done_${Date.now()}`).catch(() => {});
+      console.log('[OCRBATCH] done');
+    };
+    runOcrBatch();
+  }, [backupManfacturerArr]);
+
   React.useEffect(() => {
     const processScanner = async () => {
       eqptScanLoader(true);
       try {
        if(openCamera)
-        { const { scannedImages } = await DocumentScanner.scanDocument();
-        if (
-          scannedImages &&
-          scannedImages.length > 0 &&
-          typeof scannedImages[0] === 'string'
-        ) {
-          const lastImage = scannedImages[scannedImages.length - 1];
-          const base64Image = await RNFS.readFile(lastImage, 'base64');
+        { const cameraGranted = await requestPickerPermission(PickerTypes.PICKERIMAGE);
+        if (cameraGranted) {
           openCamera = false;
-          handleclose();
-          HandleCloseErrorModal()
-          closeEqAttachModal();
-          await recognizeText(base64Image, lastImage);
+          HandleCloseErrorModal();
+          setDataplateCameraFlip(false);
+          setDataplateCameraVisible(true);
         } else {
           setEquiScanModal(true);
         }}
@@ -1015,11 +1181,28 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           if (result.assets && result.assets.length > 0) {
             const asset = result.assets[0];
             if (asset.base64) {
-              const base64Image = asset.base64;
               setShowGalleryModal(false);
-               closeEqAttachModal();
-              HandleCloseErrorModal();             
-              await recognizeText(base64Image, asset);
+              closeEqAttachModal();
+              HandleCloseErrorModal();
+              // Run the SAME on-device OCR pipeline the camera scan uses on the
+              // uploaded image, so a picked photo is OCR'd exactly like a live
+              // scan — no separate scan step. Native modules need a file path,
+              // so stage the picked image to a temp file first.
+              const uploadPath = `${RNFS.CachesDirectoryPath}/upload_${Date.now()}.jpg`;
+              await RNFS.writeFile(uploadPath, asset.base64, 'base64');
+              try {
+                const { ocrText, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
+                  await runDataplateOcrOnImage(uploadPath);
+                // Extract fields from the pipeline's OCR text, but save/display
+                // the ORIGINAL picked photo (not the grayscale preprocessed
+                // copy) as the equipment attachment.
+                await recognizeText(asset.base64, lastImage, ocrText, {
+                  debugEdgeCropBase64,
+                  edgeDetectorCropped,
+                });
+              } finally {
+                await RNFS.unlink(uploadPath).catch(() => {});
+              }
             }
           }
 
@@ -1041,6 +1224,62 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
    
   }, [openCamera,openGallery]);
 
+  const handleDataplateCapture = async photo => {
+    setDataplateCameraVisible(false);
+    let rawScanPath = photo?.path;
+    if (typeof rawScanPath !== 'string' || rawScanPath.length === 0) {
+      setEquiScanModal(true);
+      return;
+    }
+    eqptScanLoader(true);
+    try {
+      closeEqAttachModal();
+      try {
+        const resized = await ImageResizer.createResizedImage(
+          rawScanPath, 3000, 3000, 'JPEG', 92, 0, undefined, false,
+          { mode: 'contain', onlyScaleDown: true },
+        );
+        if (resized?.uri) {
+          await RNFS.unlink(rawScanPath.replace('file://', '')).catch(() => {});
+          rawScanPath = resized.uri;
+        }
+      } catch (_) {
+        rawScanPath = photo.path;
+      }
+      let ocrInputPath = rawScanPath;
+      let ocrOptions = {};
+      if (Array.isArray(photo.quad) && typeof DocumentEdgeDetector?.cropToQuad === 'function') {
+        try {
+          const liveCrop = await DocumentEdgeDetector.cropToQuad(rawScanPath, photo.quad, photo.viewAspect || 0);
+          if (liveCrop?.path) {
+            ocrInputPath = liveCrop.path;
+            ocrOptions = { preCropped: true, fallbackPath: rawScanPath };
+          }
+        } catch (_) {
+          ocrInputPath = rawScanPath;
+        }
+      }
+      const { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
+        await runDataplateOcrOnImage(ocrInputPath, ocrOptions);
+      [...new Set([rawScanPath, ocrInputPath])]
+        .filter(path => path !== lastImage)
+        .forEach(deleteTempFile);
+      await recognizeText(ocrBase64, lastImage, ocrText, {
+        debugEdgeCropBase64,
+        edgeDetectorCropped,
+      });
+    } catch (error) {
+      Alert.alert('Scanner Error', error.message || 'ERROR.');
+    } finally {
+      eqptScanLoader(false);
+    }
+  };
+
+  const handleDataplateCameraClose = () => {
+    setDataplateCameraVisible(false);
+    setEquiScanModal(true);
+  };
+
   const normalizeAIDate = (dateStr) => {
   if (!dateStr) return '';
 
@@ -1054,11 +1293,140 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 };
 
-  const recognizeText = async (base64Image, _uri) => {
+  const resolveOfflineEquipmentType = async (ocrText, model, historyMatch) => {
     try {
+      const fromModel = await findEquipmentTypeForModel(model);
+      if (fromModel) return fromModel;
+      const fromText = inferEquipmentTypeFromText(ocrText, backupEquipTypeArr);
+      if (fromText) return fromText;
+      const fromHeader = detectEquipmentCategory(ocrText);
+      if (fromHeader) return fromHeader;
+      const match = historyMatch === undefined ? await findClosestDataplateMatch(ocrText) : historyMatch;
+      return match?.equipmentType || '';
+    } catch (error) {
+      console.error('resolveOfflineEquipmentType error:', error);
+      return '';
+    }
+  };
+
+  const enrichOfflineFields = async (ocrText, fields, historyMatch) => {
+    const modelHit = await findHistoryByModelInText(ocrText);
+    if (modelHit?.model) {
+      fields.model = modelHit.model;
+      if (modelHit.manufacturerName) {
+        fields.manufacturerName = modelHit.manufacturerName;
+      }
+    }
+    if (!modelHit?.manufacturerName) {
+      const parsedName = String(fields.manufacturerName || '').trim().toLowerCase();
+      const parsedIsKnown = parsedName.length > 0 && backupManfacturerArr?.some(mfg =>
+        String(mfg?.manufacturer_code || '').trim().toLowerCase() === parsedName ||
+        String(mfg?.manufacturer_description || '').trim().toLowerCase() === parsedName,
+      );
+      if (!parsedIsKnown) {
+        const fromList = inferManufacturerFromText(ocrText, backupManfacturerArr);
+        if (fromList) {
+          fields.manufacturerName = fromList;
+        }
+      }
+    }
+    const equipType = await resolveOfflineEquipmentType(ocrText, fields.model, historyMatch);
+    if (equipType) {
+      fields['Type'] = equipType;
+    }
+    if (!fields['Note'] && fields.manufactureDate) {
+      fields['Note'] = `MFR DATE ${fields.manufactureDate}`;
+    }
+    return fields;
+  };
+
+  const withoutPlaceholder = value => (value === UNKNOWN_PLACEHOLDER ? '' : value);
+
+  const recognizeText = async (base64Image, _uri, ocrText = null, edgeDebug = {}) => {
+    try {
+      if (ocrText !== null) {
+        if (IsConnected) {
+          // Refresh the local alias dictionary from the shared backend table for
+          // NEXT time — fire-and-forget so a slow/absent endpoint never blocks
+          // the scan (this used to await and hung ~30s on a 404).
+          syncDataplateAliases().catch(() => {});
+          // The dataplate AI is IMAGE-based (/Equipment/upload/dataplate) — send
+          // the image, not OCR text (the text /ocr endpoint doesn't exist -> 404).
+          const apiResponse = await uploadDataplate(base64Image, []);
+          eqptScanLoader(false);
+          if (apiResponse?.success && apiResponse?.data) {
+            const resultObject = apiResponse.data?.text?.result || apiResponse.data;
+            // Learn the label the AI keyed off each field (e.g. "S/N" -> serial)
+            // by pairing the AI's returned values with our on-device OCR text.
+            // Store locally AND push to the shared table (created_by = device_id).
+            const derivedAliases = deriveFieldAliases(ocrText, resultObject);
+            saveDerivedAliases(derivedAliases);
+            const deviceIdOnline = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID] || '';
+            pushDataplateAliases(derivedAliases, deviceIdOnline);
+            setOcrPendingData({ resultObject, rawOcrText: null, debugRawText: ocrText, debugImageBase64: base64Image, ...edgeDebug, base64Image, _uri });
+            setOcrResultModalVisible(true);
+            return;
+          }
+        }
+
+        // Offline (or the online lookup failed/found nothing) — layer the
+        // local history match over the on-device parser so MFG/Model are
+        // always populated with the best available estimate, never blank.
+        // Merge learned/synced AI aliases into the parser's label matching.
+        const aliasesByField = await getAiAliasesByField();
+        const fields = { ...analyzeDataplate(ocrText, aliasesByField).fields };
+
+        let historyMatch;
+        if (!fields.manufacturerName || !fields.model) {
+          historyMatch = await findClosestDataplateMatch(ocrText);
+          if (historyMatch) {
+            fields.manufacturerName = fields.manufacturerName || historyMatch.manufacturerName;
+            fields.model = fields.model || historyMatch.model;
+          }
+        }
+
+        if (!fields.manufacturerName || !fields.model) {
+          const bestEffort = analyzeDataplateBestEffort(ocrText, aliasesByField);
+          fields.manufacturerName = fields.manufacturerName || withoutPlaceholder(bestEffort.fields.manufacturerName);
+          fields.model = fields.model || withoutPlaceholder(bestEffort.fields.model);
+        }
+
+        await enrichOfflineFields(ocrText, fields, historyMatch);
+
+        eqptScanLoader(false);
+        setOcrPendingData({ resultObject: fields, rawOcrText: null, debugRawText: ocrText, debugImageBase64: base64Image, ...edgeDebug, base64Image, _uri });
+        setOcrResultModalVisible(true);
+        return;
+      }
+
       const response = await uploadDataplate(base64Image, []);
 
       if (!response?.success) {
+        // AI/API failed (e.g. 500/404) — fall back to the on-device OCR + local
+        // parser instead of failing outright, so a scan always yields a result.
+        try {
+          const tmpPath = `${RNFS.CachesDirectoryPath}/aifallback_${Date.now()}.jpg`;
+          await RNFS.writeFile(tmpPath, base64Image, 'base64');
+          const { ocrText: localOcrText, lastImage: localLastImage } = await runDataplateOcrOnImage(tmpPath);
+          await RNFS.unlink(tmpPath).catch(() => {});
+          if (localLastImage !== tmpPath) deleteTempFile(localLastImage);
+          if (localOcrText) {
+            const aliasesByField = await getAiAliasesByField();
+            const bestEffortFields = analyzeDataplateBestEffort(localOcrText, aliasesByField).fields;
+            const localFields = {
+              ...bestEffortFields,
+              manufacturerName: withoutPlaceholder(bestEffortFields.manufacturerName),
+              model: withoutPlaceholder(bestEffortFields.model),
+            };
+            await enrichOfflineFields(localOcrText, localFields);
+            eqptScanLoader(false);
+            setOcrPendingData({ resultObject: localFields, rawOcrText: null, debugRawText: localOcrText, base64Image, _uri });
+            setOcrResultModalVisible(true);
+            return;
+          }
+        } catch (_) {
+          // fall through to the alert below
+        }
         Alert.alert(
           'Dataplate Scan Failed',
           response?.error || 'Failed to process dataplate image. Please try again.'
@@ -1068,236 +1436,39 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       }
 
       const resultObject = response.data?.text?.result || response.data;
+      eqptScanLoader(false);
+      setOcrPendingData({ resultObject, rawOcrText: null, base64Image, _uri });
+      setOcrResultModalVisible(true);
+    } catch (error) {
+      console.error('Error in recognizeText:', error);
+      eqptScanLoader(false);
+    }
+  };
 
-      const keysToRemove = [];
-      if (resultObject['Note']?.length > 0)
-        keysToRemove.push(equipementUI_keys.Note);
-      if (resultObject['Location']?.length > 0)
-        keysToRemove.push(equipementUI_keys.Equipment_Loacation);
-
-      if (keysToRemove.length > 0) {
-        setHighlightedFields(
-          highlightedFields.filter(it => !keysToRemove.includes(it)),
-        );
-      }
-
-      // const extractedMap = {};
-      // resultObject['AdditionalFields']?.forEach(field => {
-      //   const key = (field?.name || '').toLowerCase();
-      //   const value = (field.value || '').trim();
-      //   if (value) extractedMap[key] = value;
-      // });
-
-      // const mergedAdditionalFields = addtionalFields.map(field => {
-      //   const key = (field?.name || '').toLowerCase();
-      //   const matchedValue = extractedMap[key] || '';
-
-      //   if (
-      //     field.control_type === 'Character' ||
-      //     field.control_type === 'Numeric'
-      //   ) {
-      //     return { ...field, value: matchedValue };
-      //   }
-
-      //   return field;
-      // });
-
-      // if (emptyRequiredFields.length > 0) {
-      //   const updatedEmptyFields = mergedAdditionalFields.reduce(
-      //     (acc, field) => {
-      //       const id = field?.field_id;
-      //       if (field?.required) {
-      //         if (!field?.value) {
-      //           if (!acc.includes(id)) acc.push(id);
-      //         } else {
-      //           acc = acc.filter(it => it !== id);
-      //         }
-      //       }
-      //       return acc;
-      //     },
-      //     [...emptyRequiredFields],
-      //   );
-
-      //   setEmptyRequiredFields(updatedEmptyFields);
-      // }
-
-      // setAdditionalFields(mergedAdditionalFields);
-
-      setEquipSeqNo(resultObject['Serial Number'] || '');
-      setSerial(resultObject['Serial Number'] || '');
-      // setEquipLoc(resultObject['Location'] || '');
-
-      // Match AI extracted data with dropdown options using LIKE operator logic
-      const aiManufacturer = resultObject['Manufacturer'] || '';
-      const aiEquipmentType = resultObject['Type'] || '';
-      const aiModelNumber = resultObject['Model Number'] || '';
-      setEquipNote(resultObject['Note']|| '');
-      setEquipLoc(resultObject['Location'] || '');
-      let aiEquipmentTypeMatched = false;
-      let aiManufacturerMatched = false;
-const aiWarrantyDate = normalizeAIDate(resultObject['Warranty Date']);
-if (aiWarrantyDate) {
-  setWarrantyDate(aiWarrantyDate);
-
-  const higlitField = highlightedFields.filter(
-    it => it !== equipementUI_keys.Warranty_Date,
-  );
-  setHighlightedFields(higlitField);
-}
-      // Helper function to perform case-insensitive partial matching (LIKE operator)
-      const matchLike = (searchValue, targetValue) => {
-        if (!searchValue || !targetValue) return false;
-        const search = searchValue.toLowerCase().trim();
-        const target = targetValue.toLowerCase().trim();
-        return search === target;
-      };
-      
-      const matchWithIncludes = (searchValue, targetValue) => {
-        if (!searchValue || !targetValue) return false;
-        const search = searchValue.toLowerCase().trim();
-        const target = targetValue.toLowerCase().trim();
-        if (!search || !target) return false;
-        return search.includes(target) || target.includes(search);
-      };
-      // Match Manufacturer
-      if (aiManufacturer) {
-        const matchedManufacturer = backupManfacturerArr?.find(mfg =>
-          matchLike(aiManufacturer, mfg?.manufacturer_code)
-        );
-        if (matchedManufacturer) {
-          setManfactureID(matchedManufacturer);
-          aiManufacturerMatched = true;
-        } else {
-          const matchedManufacturers = backupManfacturerArr?.filter(mfg =>
-            matchWithIncludes(aiManufacturer, mfg?.manufacturer_description)
-          ) || [];
-          if (matchedManufacturers.length > 0) {
-            setManfactureID(matchedManufacturers[0]);
-            aiManufacturerMatched = true;
-          }
-        }
-      }
-
-      // Match Equipment Type (match with equipment_code field based on Type/description)
-      if (aiEquipmentType) {
-        const matchedEquipType = backupEquipTypeArr?.find(eqType =>
-          matchLike(aiEquipmentType, eqType?.equipment_code)
-        );
-        if (matchedEquipType) {
-          setEquipType(matchedEquipType);
-          aiEquipmentTypeMatched = true;
-          setEquipNote(matchedEquipType?.equipment_description)
-          await setAddFieldsDynamic(matchedEquipType?.equipment_code);
-        } else {
-          const matchedEquipTypes = backupEquipTypeArr?.filter(eqType =>
-            matchWithIncludes(aiEquipmentType, eqType?.equipment_description)
-          ) || [];
-          if (matchedEquipTypes.length > 0) {
-            setEquipType(matchedEquipTypes[0]);
-            aiEquipmentTypeMatched = true;
-            setEquipNote(matchedEquipTypes[0]?.equipment_description)
-            await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
-          }
-        }
-      }
-
-      // Match Model Number from equipModels array
-      let modalsResponse = []
-      if (aiModelNumber) {
-        const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(aiModelNumber)}`
-        modalsResponse = await getEquipmentModelNumers(dynamicUrl);
-
-        if (modalsResponse?.length > 0) {
-          setModelNumber(modalsResponse[0]);
-          // Also update equipment type and manufacturer from the matched model
-          if (modalsResponse[0]?.equip_type) {
-            const equiTypeFromModel = backupEquipTypeArr?.find(
-              it => it?.equipment_code === modalsResponse[0]?.equip_type
-            );
-            if (equiTypeFromModel) {
-              setEquipType(equiTypeFromModel);
-              aiEquipmentTypeMatched = true;
-              setEquipNote(equiTypeFromModel?.equipment_description || modalsResponse[0]?.equip_type_desc)
-              await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
-            }
-          }
-          if (modalsResponse[0]?.brand) {
-            const manfCodeFromModel = backupManfacturerArr?.find(
-              it => it?.manufacturer_code === modalsResponse[0]?.brand
-            );
-            if(manfCodeFromModel){
-              setManfactureID(manfCodeFromModel || {});
-              aiManufacturerMatched = true;
-            }
-          }
-          const newEquipTypeArr = backupEquipTypeArr?.filter(
-            item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
-          );
-          setEquipTypeArr(newEquipTypeArr);
-
-          const newManfArr = backupManfacturerArr?.filter(
-            item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
-          );
-          setManfArr(newManfArr);
-
-          !newEquipTypeArr?.length && setEquipTypeArr([]);
-          !newManfArr?.length && setManfArr([]);
-        }else{
-          setModelNumber({
-            model: aiModelNumber,
-            category: 'manual'
-          });
-        }
-      }
-
-      setScanEquipErrors(prev => ({
-        ...prev,
-        ...(aiModelNumber && modalsResponse?.length <= 0 && {
-          model: `Model number "${aiModelNumber}" was not found. Please select a valid model number or validate this is correct prior to saving.`,
-        }),
-        ...(aiEquipmentType && !aiEquipmentTypeMatched && {
-          equipment_type: `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
-        }),
-        ...(aiManufacturer && !aiManufacturerMatched && {
-          manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
-        }),
-      }));
-
-      // Not found in dropdown options: keep the scanned value as-is
-      if (aiEquipmentType && !aiEquipmentTypeMatched) {
-        setEquipType({
-          equipment_code: aiEquipmentType,
-          category: 'manual',
-        });
-      }
-      if (aiManufacturer && !aiManufacturerMatched) {
-        setManfactureID({
-          manufacturer_code: aiManufacturer,
-          category: 'manual',
-        });
-      }
-
-      let EquipmentImage = await getUserFromStorageAsync(
-        Strings.EQUIPMENTIMAGE,
-      );
+  const saveOcrAttachment = async (base64Image, _uri) => {
+    try {
+      let EquipmentImage = await getUserFromStorageAsync(Strings.EQUIPMENTIMAGE);
       if (EquipmentImage !== undefined) {
         await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
       }
-
       const uuidNo = await generateUuidGlobal();
       // Strip path characters (e.g. "COMBI STEAMER/OVEN ELECTRIC") so RNFS doesn't treat them as directories.
-      const safeEquipType = String(data?.equipObj?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
-      const imageFileName = data?.equipObj?.equipment_id + safeEquipType + uuidNo + '.jpg';
+      // const safeEquipType = String(data?.equipObj?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
+      // In Add mode the equipment isn't saved yet, so there is no equipment_id.
+      // const equipIdPart = data?.equipObj?.equipment_id
+      //   ? MathTruncHandler(data.equipObj.equipment_id)
+      //   : 'dataplate_';
+      // const imageFileName = equipIdPart + safeEquipType + uuidNo + '.jpg';
+      // Preview before the equipment is saved; CreateEquipment renames it to <type>_<timestamp> on save.
+      const imageFileName = `dataplate_${getFileTimestamp()}.jpg`;
       const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
         'original_' + imageFileName,
         base64Image,
       );
-
       const localfileattachmentscompressed = await storeLocalDeviceAttachments(
         imageFileName,
         base64Image,
       );
-
       const EqImageInpObj = {
         file_type: 'image/jpg',
         filename: imageFileName,
@@ -1313,30 +1484,244 @@ if (aiWarrantyDate) {
         file_path: localfileattachmentscompressed,
         original_file_path: localfileattachmentsoriginal,
       };
-
       await saveUserInLocalStorageAsync(base64Image, Strings.EQUIPMENTIMAGE);
       setTempScanAttachments([EqImageInpObj]);
-
       setGalleryAttachments(prevAttachs => {
         if (tempScanAttachments.length > 0) {
-          return prevAttachs.map(att => {
-            if (
-              att.reference_type === notesTagsTypes.equipment &&
-              tempScanAttachments.some(tmp => tmp.id === att.id)
-            ) {
-              return EqImageInpObj;
-            }
-            return att;
-          });
-        } else {
-          return [...prevAttachs, EqImageInpObj];
+          return prevAttachs.map(att =>
+            att.reference_type === notesTagsTypes.equipment && tempScanAttachments.some(tmp => tmp.id === att.id)
+              ? EqImageInpObj
+              : att
+          );
         }
+        return [...prevAttachs, EqImageInpObj];
       });
-      await RNFS.unlink(_uri);
+      deleteTempFile(_uri);
       eqptScanLoader(false);
       setHasEdited(true);
     } catch (error) {
-      console.error('Error in recognizeText:', error);
+      console.error('Error in saveOcrAttachment:', error);
+      eqptScanLoader(false);
+    }
+  };
+
+  const applyOcrResult = async () => {
+    if (!ocrPendingData) return;
+    const { resultObject, rawOcrText, base64Image, _uri, debugRawText } = ocrPendingData;
+    useDataplateScanStore.getState().setScanOcrText(debugRawText || null);
+    setOcrResultModalVisible(false);
+    setOcrPendingData(null);
+    eqptScanLoader(true);
+    try {
+      if (rawOcrText !== null) {
+        await saveOcrAttachment(base64Image, _uri);
+        return;
+      }
+
+      // Only fill fields that are shown and editable for the current mode
+      // (create in Add mode, edit permission in Edit mode).
+      const canFill = key => isFieldVisible(key) && !handleDisabledField(key);
+      const canSetSerial = canFill(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL);
+      const canSetNote = canFill(ORIGINALEQPTMASTERFIELDS.EQPTNOTE);
+      const canSetLocation = canFill(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION);
+      const canSetWarrantyDate = canFill(ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE);
+      const canSetManufacturer = canFill(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER);
+      const canSetEquipType = canFill(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE);
+      const canSetModel = canFill(ORIGINALEQPTMASTERFIELDS.EQPTMODAL);
+
+      // Scanned text bypasses the input's maxLength and leading-space trim, so
+      // collapse line breaks/extra spaces and cut it to the note's limit.
+      const noteMaxLength = getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTNOTE, 500);
+      const setScannedNote = value => {
+        if (!canSetNote) return;
+        setEquipNote(String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, noteMaxLength));
+      };
+
+      // Support both API result keys and OCR-parsed dataplate keys
+      const serialNumber = resultObject.serialNumber ?? resultObject['Serial Number'] ?? '';
+      const aiManufacturer = canSetManufacturer ? resultObject.manufacturerName ?? resultObject['Manufacturer'] ?? '' : '';
+      const aiEquipmentType = canSetEquipType ? resultObject['Type'] ?? '' : '';
+      const aiModelNumber = resultObject.model ?? resultObject['Model Number'] ?? '';
+      const noteVal = canSetNote ? resultObject['Note'] ?? '' : '';
+      const locationVal = canSetLocation ? resultObject['Location'] ?? '' : '';
+
+      let scanEquipTypeCode = null;
+      let scanManufacturerCode = null;
+      const applyScanEquipType = value => {
+        setEquipType(value);
+        scanEquipTypeCode = value?.equipment_code ?? null;
+      };
+      const applyScanManufacturer = value => {
+        setManfactureID(value);
+        scanManufacturerCode = value?.manufacturer_code ?? null;
+      };
+
+      const keysToRemove = [];
+      if (noteVal?.length > 0) keysToRemove.push(equipementUI_keys.Note);
+      if (locationVal?.length > 0) keysToRemove.push(equipementUI_keys.Equipment_Loacation);
+      if (keysToRemove.length > 0) {
+        setHighlightedFields(highlightedFields.filter(it => !keysToRemove.includes(it)));
+      }
+
+      if (canSetSerial) {
+        setEquipSeqNo(serialNumber);
+        setSerial(serialNumber);
+      }
+      setScannedNote(noteVal);
+      canSetLocation && setEquipLoc(locationVal);
+      let aiEquipmentTypeMatched = false;
+      let aiManufacturerMatched = false;
+
+      const aiWarrantyDate = normalizeAIDate(resultObject['Warranty Date']);
+      if (canSetWarrantyDate && aiWarrantyDate) {
+        setWarrantyDate(aiWarrantyDate);
+        const higlitField = highlightedFields.filter(
+          it => it !== equipementUI_keys.Warranty_Date,
+        );
+        setHighlightedFields(higlitField);
+      }
+
+      const matchLike = (searchValue, targetValue) => {
+        if (!searchValue || !targetValue) return false;
+        const search = searchValue.toLowerCase().trim();
+        const target = targetValue.toLowerCase().trim();
+        return search === target;
+      };
+
+      const matchWithIncludes = (searchValue, targetValue) => {
+        if (!searchValue || !targetValue) return false;
+        const search = searchValue.toLowerCase().trim();
+        const target = targetValue.toLowerCase().trim();
+        if (!search || !target) return false;
+        return search.includes(target) || target.includes(search);
+      };
+
+      if (aiManufacturer) {
+        const matchedManufacturer = backupManfacturerArr?.find(mfg =>
+          matchLike(aiManufacturer, mfg?.manufacturer_code)
+        );
+        if (matchedManufacturer) {
+          applyScanManufacturer(matchedManufacturer);
+          aiManufacturerMatched = true;
+        } else {
+          const matchedManufacturers = backupManfacturerArr?.filter(mfg =>
+            matchWithIncludes(aiManufacturer, mfg?.manufacturer_description)
+          ) || [];
+          if (matchedManufacturers.length > 0) {
+            applyScanManufacturer(matchedManufacturers[0]);
+            aiManufacturerMatched = true;
+          }
+        }
+      }
+
+      if (aiEquipmentType) {
+        const matchedEquipType = backupEquipTypeArr?.find(eqType =>
+          matchLike(aiEquipmentType, eqType?.equipment_code)
+        );
+        if (matchedEquipType) {
+          applyScanEquipType(matchedEquipType);
+          aiEquipmentTypeMatched = true;
+          setScannedNote(matchedEquipType?.equipment_description)
+          await setAddFieldsDynamic(matchedEquipType?.equipment_code);
+        } else {
+          const matchedEquipTypes = backupEquipTypeArr?.filter(eqType =>
+            matchWithIncludes(aiEquipmentType, eqType?.equipment_description)
+          ) || [];
+          if (matchedEquipTypes.length > 0) {
+            applyScanEquipType(matchedEquipTypes[0]);
+            aiEquipmentTypeMatched = true;
+            setScannedNote(matchedEquipTypes[0]?.equipment_description)
+            await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
+          }
+        }
+      }
+
+      if (aiModelNumber) {
+        if (!IsConnected) {
+          canSetModel && setModelNumber({ model: aiModelNumber, category: 'manual' });
+        } else {
+          const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(aiModelNumber)}`;
+          const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
+
+          if (modalsResponse?.length > 0) {
+            canSetModel && setModelNumber(modalsResponse[0]);
+            // Also update equipment type and manufacturer from the matched model
+            if (canSetEquipType && modalsResponse[0]?.equip_type) {
+              const equiTypeFromModel = backupEquipTypeArr?.find(
+                it => it?.equipment_code === modalsResponse[0]?.equip_type
+              );
+              if (equiTypeFromModel) {
+                applyScanEquipType(equiTypeFromModel);
+                aiEquipmentTypeMatched = true;
+                setScannedNote(equiTypeFromModel?.equipment_description || modalsResponse[0]?.equip_type_desc)
+                await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
+              }
+            }
+            if (canSetManufacturer && modalsResponse[0]?.brand) {
+              const manfCodeFromModel = backupManfacturerArr?.find(
+                it => it?.manufacturer_code === modalsResponse[0]?.brand
+              );
+              if (manfCodeFromModel) {
+                applyScanManufacturer(manfCodeFromModel);
+                aiManufacturerMatched = true;
+              }
+            }
+            // Narrowing the dropdowns to the model only makes sense when the model is filled in.
+            if (canSetModel) {
+              const newEquipTypeArr = backupEquipTypeArr?.filter(
+                item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+              );
+              setEquipTypeArr(newEquipTypeArr);
+
+              const newManfArr = backupManfacturerArr?.filter(
+                item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+              );
+              setManfArr(newManfArr);
+
+              !newEquipTypeArr?.length && setEquipTypeArr([]);
+              !newManfArr?.length && setManfArr([]);
+            }
+          } else if (canSetModel) {
+            setModelNumber({ model: aiModelNumber, category: 'manual' });
+            setScanEquipErrors(prev => ({
+              ...prev,
+              model: `Model number "${aiModelNumber}" was not found. Please select a valid model number or validate this is correct prior to saving.`,
+            }));
+          }
+        }
+      }
+
+      // Not found in dropdown options: keep the scanned value as-is
+      setScanEquipErrors(prev => ({
+        ...prev,
+        ...(aiEquipmentType && !aiEquipmentTypeMatched && {
+          equipment_type: `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
+        }),
+        ...(aiManufacturer && !aiManufacturerMatched && {
+          manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
+        }),
+      }));
+      if (aiEquipmentType && !aiEquipmentTypeMatched) {
+        applyScanEquipType({ equipment_code: aiEquipmentType, category: 'manual' });
+      }
+      if (aiManufacturer && !aiManufacturerMatched) {
+        applyScanManufacturer({ manufacturer_code: aiManufacturer, category: 'manual' });
+      }
+
+      if (!scanEquipTypeCode && scannedEquipTypeRef.current &&
+          equipType?.equipment_code === scannedEquipTypeRef.current) {
+        setEquipType({});
+      }
+      if (!scanManufacturerCode && scannedManufacturerRef.current &&
+          manufactureID?.manufacturer_code === scannedManufacturerRef.current) {
+        setManfactureID({});
+      }
+      scannedEquipTypeRef.current = scanEquipTypeCode;
+      scannedManufacturerRef.current = scanManufacturerCode;
+
+      await saveOcrAttachment(base64Image, _uri);
+    } catch (error) {
+      console.error('Error in applyOcrResult:', error);
       eqptScanLoader(false);
     }
   };
@@ -2526,13 +2911,14 @@ const dropdownErrorModalScroll = (fieldRef) => {
                         accessibilityLabel={equipment_test_ids.equipment_gallery_image(data?.attachment_id ?? data?.ID ?? index)}
                         onPress={() => NavigateToImage(data, index)}
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
-                        style={getFileCategory(data?.file_type) === PICK_MEDIA.IMAGE && styles.imageShadow}
                       >
 
-                        <Image
-                          source={resolveImageSource(data, getFileCategory(data?.file_type))}
+                        <AttachmentThumbnail
+                          item={data}
+                          fileType={getFileCategory(data?.file_type)}
                           style={styles.excelandText(iconSize)}
                           resizeMode="cover"
+                          shadowStyle={styles.imageShadow}
                         />
 
                       </Pressable>
@@ -2563,12 +2949,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
                                 }
                                 onLongPress={() =>
                                   HandleAttachmentDeleteModal(it)
-                                }
-                                style={getFileCategory(it?.file_type) === PICK_MEDIA.IMAGE && styles.imageShadow}>
-                                <Image
-                                  source={resolveImageSource(it, getFileCategory(it?.file_type))}
+                                }>
+                                <AttachmentThumbnail
+                                  item={it}
+                                  fileType={getFileCategory(it?.file_type)}
                                   style={styles.excelandText(iconSize)}
                                   resizeMode="cover"
+                                  shadowStyle={styles.imageShadow}
                                 />
 
                               </Pressable>
@@ -2695,6 +3082,37 @@ const dropdownErrorModalScroll = (fieldRef) => {
             visible={equiScanModal} 
             closeModal={() => setEquiScanModal(false)} 
           />)}
+          {dataplateCameraVisible && (
+            <CameraModal
+              handleCameraModal={handleDataplateCameraClose}
+              handleCameraCloseModal={dataplateCameraVisible}
+              takePicture={handleDataplateCapture}
+              switchCameraFun={() => setDataplateCameraFlip(prev => !prev)}
+              cameraFlip={dataplateCameraFlip}
+              setcameraSwitch={setDataplateCameraFlip}
+              loading={false}
+              setloading={() => {}}
+              singleCapture={true}
+              fullResolution={true}
+              showZoomPresets={true}
+              autoCapture={true}
+            />
+          )}
+          <OcrResultModal
+            visible={ocrResultModalVisible}
+            data={ocrPendingData?.resultObject}
+            rawOcrText={ocrPendingData?.rawOcrText ?? null}
+            debugRawText={__DEV__ ? ocrPendingData?.debugRawText ?? null : null}
+            debugImageBase64={__DEV__ ? ocrPendingData?.debugImageBase64 ?? null : null}
+            debugEdgeCropBase64={__DEV__ ? ocrPendingData?.debugEdgeCropBase64 ?? null : null}
+            edgeDetectorCropped={ocrPendingData?.edgeDetectorCropped ?? false}
+            onConfirm={applyOcrResult}
+            onCancel={() => {
+              deleteTempFile(ocrPendingData?._uri);
+              setOcrResultModalVisible(false);
+              setOcrPendingData(null);
+            }}
+          />
           {equipAttachModal && (<EquipAttachmentModal
             visible={equipAttachModal}
             onClose={closeEqAttachModal}
@@ -2702,7 +3120,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
               setCameraVisible(!openCamera);
             }}
             onGalleryPress={() => {
-              setShowGalleryModal(!openGallery);
+              closeEqAttachModal();
+              setShowGalleryModal(true);
             }}
           />)}
       </View>

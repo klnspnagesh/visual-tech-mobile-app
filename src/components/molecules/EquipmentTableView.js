@@ -5,7 +5,6 @@ import {
   ScrollView,
   StyleSheet,
   Pressable,
-  Image,
   useWindowDimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -16,7 +15,7 @@ import {
 import Colors from '../../utils/Colors';
 import {scale, isTablet} from '../../utils/Responsive';
 import Strings from '../../utils/Strings';
-import {notesTagsTypes, PICK_MEDIA} from '../../utils/constants';
+import {notesTagsTypes} from '../../utils/constants';
 import {Uuid} from '../../services/Uuid';
 import {getEquiptagDetails} from '../../sqlDatabase/LocalDbComponents/DbTags';
 import {findByEquipmentRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
@@ -24,7 +23,7 @@ import {getAttachmentByWoId} from '../../sqlDatabase/LocalDbComponents/DbAttachm
 import db from '../../sqlDatabase/SqliteMainDb';
 import {MathTruncHandler} from '../MathTruncHandler';
 import {getFileCategory} from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import {resolveImageSource} from './AttachmentUtils';
+import AttachmentThumbnail from './AttachmentThumbnail';
 import DynamicTagRow from '../DynamicTagRow';
 import Workorderstyles from '../../screens/workorder/workorder/WorkorderStyles';
 import ColorModal from '../../screens/workorderdetails/ColorModal';
@@ -356,15 +355,14 @@ const EquipmentTableView = ({
                           // generic file icon rather than hiding the attachment entirely.
                           const fileType = getFileCategory(attachment?.file_type);
                           return (
-                            <View
+                            <AttachmentThumbnail
                               key={attachment.attachment_id ?? attIndex}
-                              style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}>
-                              <Image
-                                source={resolveImageSource(attachment, fileType)}
-                                style={styles.thumbnailImage(iconSize)}
-                                resizeMode="cover"
-                              />
-                            </View>
+                              item={attachment}
+                              fileType={fileType}
+                              style={styles.thumbnailImage(iconSize)}
+                              resizeMode="cover"
+                              shadowStyle={styles.imageShadow}
+                            />
                           );
                         })}
                       </View>

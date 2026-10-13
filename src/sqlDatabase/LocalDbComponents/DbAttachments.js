@@ -1,9 +1,6 @@
 ﻿import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {
-  ACCEPT,
-  APIMETHODS,
-  CONTENT_TYPE,
   ContentTypes,
   DELETE_REQUEST_TIMEOUT_MS,
   notesTagsTypes,
@@ -21,8 +18,7 @@ import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from 
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { getToken } from '../../store/globalStore';
+import { ninePackApi } from '../../services/ApiClient';
 
 // login sync already stores the API's signed SAS url (near-permanent expiry) in
 // original_path_url — reuse it instead of re-fetching a SAS url over the network
@@ -383,7 +379,7 @@ export const updateAttachmentLink = async (
       );
     });
   }catch(err){
-
+  console.error('Error in updateAttachmentLink:', err);
   }
 };
 
@@ -392,46 +388,64 @@ export const updateAttachment = async (
   uuid_id,
   handleAttachmentTable,
 ) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        // Update the record where id matches
-        tx.executeSql(
-          `
-            UPDATE attachment
-            SET work_order_id = ?,   
-                file_name = ?, 
-                file_type = ?, 
-                reference_type = ?, 
-                reference_id = ?, 
-                id = ?
-            WHERE id = ?
-          `,
-          [
-            attachment?.work_order_id,
-            attachment?.filename,
-            attachment?.file_type,
-            attachment?.reference_type,
-            attachment?.reference_id,
-            attachment?.attachment_id,
-            uuid_id,
-            // Only update where id matches
-          ],
-          async (_, resultSetUpdate) => {
-            if (resultSetUpdate.rowsAffected > 0) {
-              resolve('updated');
-              await handleAttachmentTable();
-            } else {
-              resolve('no record updated');
-            }
-          },
-          (_, errorUpdate) => reject(errorUpdate),
-        );
-      },
-      error => reject(error),
-      () => {},
-    );
-  });
+  try {
+    return await new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          // Update the record where id matches
+          tx.executeSql(
+            `
+              UPDATE attachment
+              SET work_order_id = ?,
+                  file_name = ?,
+                  file_type = ?,
+                  reference_type = ?,
+                  reference_id = ?,
+                  id = ?
+              WHERE id = ?
+            `,
+            [
+              attachment?.work_order_id,
+              attachment?.filename,
+              attachment?.file_type,
+              attachment?.reference_type,
+              attachment?.reference_id,
+              attachment?.attachment_id,
+              uuid_id,
+              // Only update where id matches
+            ],
+            async (_, resultSetUpdate) => {
+              if (resultSetUpdate.rowsAffected > 0) {
+                resolve('updated');
+                // Errors here happen after resolve, so log them instead of rejecting.
+                try {
+                  await handleAttachmentTable?.();
+                } catch (handlerError) {
+                  console.error('[updateAttachment] handleAttachmentTable error:', handlerError);
+                }
+              } else {
+                console.warn('[updateAttachment] no record updated for id:', uuid_id, 'attachment_id:', attachment?.attachment_id);
+                resolve('no record updated');
+              }
+            },
+            (_, errorUpdate) => {
+              console.error('[updateAttachment] SQL error:', errorUpdate, 'id:', uuid_id);
+              reject(errorUpdate);
+              return false;
+            },
+          );
+        },
+        error => {
+          console.error('[updateAttachment] transaction error:', error, 'id:', uuid_id);
+          reject(error);
+        },
+        () => {},
+      );
+    });
+  } catch (error) {
+    console.error('[updateAttachment] failed:', error, { uuid_id, attachment });
+    throw error;
+  }
 };
 
 export const updateReferenceIdWithServerIdInAttachmentLink = async (
@@ -1336,8 +1350,8 @@ export const insertAttachmentLink = async attachmentLinkData => {
 };
 export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
-    const requestUrl =
-      Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
+    const requestPath = `/attachment/attachment/${attachId}/delete/${uuidNo}`;
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const actionType = transactionType.TYPE_DELETE
     const transactionData = {Attachment: `Delete${attachId}`}
     const transaction_object = {
@@ -1350,13 +1364,8 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       priority: priorityValc(actionType),
     }
     if (isConnected) {
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const res = await ReactNativeBlobUtil.config({timeout: DELETE_REQUEST_TIMEOUT_MS}).fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
+      const res = await ninePackApi.delete(requestPath, { timeout: DELETE_REQUEST_TIMEOUT_MS })
+        .then(resp => resp.data)
         .then(async resJson => {
           if (resJson.success) {
             await insertTransactionFromObject({
@@ -1370,8 +1379,13 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
           }
           return resJson;
         })
-        .catch(_err => {
+        .catch(async _err => {
           console.error('[DeleteAttachmnetById] API fetch error:', _err);
+          // A non-2xx response now rejects here too (axios throws on non-2xx,
+          // unlike the old fetch-based call) - it must still queue the
+          // transaction for retry, same as the falsy-success branch above,
+          // or the delete is silently lost instead of retried.
+          await insertTransactionFromObject(transaction_object, null, isConnected);
           throw new Error('Failed to delete Attachment online');
         });
 

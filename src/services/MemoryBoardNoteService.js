@@ -1,5 +1,4 @@
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import {ACCEPT, APIMETHODS, CONTENT_TYPE, tableName, transactionType} from '../utils/constants';
+import {APIMETHODS, tableName, transactionType} from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {addTransactionInUUID} from './uuidOperations';
@@ -10,9 +9,10 @@ import {
 import {UpdateTransactionFun} from './DbInteractor';
 import {uploadTransactions} from './TransactionUploader';
 import Environment from '../config/Environment';
+import { ninePackApi } from './ApiClient';
 import Strings from '../utils/Strings';
 import {MathTruncHandler} from '../components/MathTruncHandler';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) => {
   const network = await InternetConnectionCheck();
@@ -28,7 +28,8 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) =>
       device_local_db_id : 2,
       action : APIMETHODS.POST,
       };
-    const requestUrl = Environment.ninePackUrl + `/customer/recent/view`;
+    const requestPath = `/customer/recent/view`;
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const transaction_object = {
       table_name: tableName?.memory_board_note,
       transaction_type: action_type,
@@ -42,17 +43,9 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) =>
     if (network) {
       try {
 
-        const apiResponse = await fetch(requestUrl, {
-          method: APIMETHODS.POST,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${getToken()}`,
-          },
-          body: JSON.stringify(InpObj),
-        });
+        const apiResponse = await ninePackApi.post(requestPath, InpObj);
 
-        const resJson = await apiResponse.json();
+        const resJson = apiResponse.data;
         if (resJson?.success) {
           await insertTransactionFromObject({
             ...transaction_object,
@@ -65,7 +58,12 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) =>
         }
         response = resJson;
       } catch (error) {
-        throw new Error('Error fetching data');
+        // A non-2xx response (or a network failure) must still queue the
+        // note locally, same as a falsy `success` above - axios throwing
+        // here (unlike the old fetch-based response.ok check) must not
+        // skip that safety net, or the note is silently lost.
+        await insertTransactionFromObject(transaction_object, null, network);
+        response = error?.response?.data ?? { success: false };
       }
     } else {
       await insertTransactionFromObject(transaction_object, null, network);
@@ -180,14 +178,9 @@ export const deleteMemoryBoardNoteAsync = async (
 ) => {
   try {
     const isConnected = await InternetConnectionCheck();
-    const requestUrl =
-      Environment.ninePackUrl +
+    const requestPath =
       `/customer/delete/recent/view/${MathTruncHandler(recViewId)}/${MathTruncHandler(woId)}/${uuidNo}`;
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const actionType = transactionType.TYPE_DELETE
     const transactionData = {Memory_Board_Note_Delete: `Delete${recViewId}`}
     const transaction_object = {
@@ -200,8 +193,8 @@ export const deleteMemoryBoardNoteAsync = async (
       priority: priorityValc(actionType),
     }
     if (isConnected) {
-      const response = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
+      const response = await ninePackApi.delete(requestPath)
+        .then(resp => resp.data)
         .then(async resJson => {
           if (resJson.success) {
             await insertTransactionFromObject({
@@ -215,7 +208,9 @@ export const deleteMemoryBoardNoteAsync = async (
           }
           return resJson;
         })
-        .catch(_err => { });
+        .catch(async _err => {
+          await insertTransactionFromObject(transaction_object, null, isConnected);
+        });
 
       return response;
     } else {

@@ -15,6 +15,7 @@ import NoRelatedSteps from './components/Steps/NoRelatedSteps';
 import NumericTypeComponent from './components/Steps/NumericTypeComponent';
 import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import CollectPaymentComponent from './components/Steps/CollectPaymentComponent';
+import AddPartsComponent from './components/Steps/AddPartsComponent';
 
 const WorkFlowSteps = React.memo(
   ({
@@ -47,7 +48,8 @@ const WorkFlowSteps = React.memo(
       CREATESERIES,
       SIGNATURE,
       COLLECTPAYMENT,
-      ADDWARRENTY
+      ADDWARRENTY,
+      ADDPARTS
     } = ContentTypes;
 
     switch (step.type) {
@@ -186,6 +188,18 @@ const WorkFlowSteps = React.memo(
       case ADDWARRENTY:
         return (
           <AddWarrantyComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono,
+              assignmentId
+            }}
+          />
+        );
+      case ADDPARTS:
+        return (
+          <AddPartsComponent
             item={step}
             {...{
               navigation,

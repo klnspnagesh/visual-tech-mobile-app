@@ -1,34 +1,20 @@
-import Environment from "../config/Environment";
-import { getToken } from "../store/globalStore";
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from "../utils/constants";
+import { middlewareApi } from './ApiClient';
 
 export const GlobalSearchAsync = async inpObj => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl + `/Maintenance/GlobalSearch`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({
-          SearchTerm: inpObj.SearchTerm,
-          SponsorId: inpObj.SponsorId ?? '',
-          PageNo: inpObj.PageNo || 1,
-          PageCount: inpObj?.PageCount || 5,
-          IsFromMobile: inpObj?.IsFromMobile || "1",
-        }),
-      },
-    );
+    const response = await middlewareApi.post('/Maintenance/GlobalSearch', {
+      SearchTerm: inpObj.SearchTerm,
+      SponsorId: inpObj.SponsorId ?? '',
+      PageNo: inpObj.PageNo || 1,
+      PageCount: inpObj?.PageCount || 5,
+      IsFromMobile: inpObj?.IsFromMobile || "1",
+    });
 
-    if (!response.ok) {
-        return { success: false };
-      }
-    const resJson = await response?.json();
-    return resJson;
+    return response.data;
   } catch (error) {
+    if (error?.response) {
+      return { success: false };
+    }
     console.error('[GlobalSearch] Network or unexpected error:', error);
     return {
       success: false,
@@ -39,21 +25,8 @@ export const GlobalSearchAsync = async inpObj => {
 
 export const saveSearchHistoryAsync = async historyArray => {
   try {
-    const response = await fetch(
-      `${Environment.middleWareUrl}/user/settings/add/update`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(historyArray),
-      },
-    );
-    const rawText = await response?.text();
-    if (!rawText || !rawText.trim()) return {success: response.ok};
-    return JSON.parse(rawText);
+    const response = await middlewareApi.post('/user/settings/add/update', historyArray);
+    return response.data;
   } catch (error) {
     console.error('[SearchHistory] Failed to save:', error);
     return {success: false};
@@ -62,21 +35,8 @@ export const saveSearchHistoryAsync = async historyArray => {
 
 export const processTechData = async inpObj => {
   try {
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonData/ProcessTechData`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(inpObj),
-      },
-    );
-    const rawText = await response?.text();
-    if (!rawText || !rawText.trim()) return {success: response.ok};
-    return JSON.parse(rawText);
+    const response = await middlewareApi.post('/CommonData/ProcessTechData', inpObj);
+    return response.data;
   } catch (error) {
     console.error('[SearchHistory] Failed to save:', error);
     return {success: false};
@@ -85,24 +45,10 @@ export const processTechData = async inpObj => {
 
 export const postEquipmentGlobalSearch = async (interface_number) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/CommonData/ProcessEquipmentofCustomer?interfaceNumber=${interface_number}`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
+    const response = await middlewareApi.post(
+      `/CommonData/ProcessEquipmentofCustomer?interfaceNumber=${interface_number}`,
     );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -110,24 +56,10 @@ export const postEquipmentGlobalSearch = async (interface_number) => {
 
 export const postContactGlobalSearch = async (interface_number) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/CommonData/ProcessContactofCustomer?interfaceNumber=${interface_number}`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
+    const response = await middlewareApi.post(
+      `/CommonData/ProcessContactofCustomer?interfaceNumber=${interface_number}`,
     );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -135,24 +67,10 @@ export const postContactGlobalSearch = async (interface_number) => {
 
 export const getEquipmentDataOnSearch = async (interface_number) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/Equipment/fetch?interface_number=${interface_number}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
+    const response = await middlewareApi.get(
+      `/Equipment/fetch?interface_number=${interface_number}`,
     );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -160,24 +78,10 @@ export const getEquipmentDataOnSearch = async (interface_number) => {
 
 export const getContactDataOnSearch = async (interface_number) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/Contact/fetch?interface_number=${interface_number}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
+    const response = await middlewareApi.get(
+      `/Contact/fetch?interface_number=${interface_number}`,
     );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    return response.data;
   } catch (error) {
     throw error;
   }

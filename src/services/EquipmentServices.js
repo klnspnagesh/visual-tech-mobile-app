@@ -1,10 +1,6 @@
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {v4 as uuidv4} from 'uuid';
 import {
-  ACCEPT,
   APIMETHODS,
-  BEARER_VALUE,
-  CONTENT_TYPE,
   action,
   equipement_type,
   manufacture_type,
@@ -34,12 +30,13 @@ import {
 
 import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
+import { ninePackApi, middlewareApi } from './ApiClient';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
 import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { useLoginDetailsStore } from '../store/globalStore';
 import { createWorkflowEquipFun, deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../screens/equipment/workflows/workflowEquipUtils';
 import { getUUidBasedOnId } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
@@ -85,8 +82,8 @@ export const addEquipmentFun = async (
       work_order_workflow_id: MathTruncStringHandler(workOrderWorkflowid ?? 0),
     };
 
-    const requestUrl = `${
-      Environment.middleWareUrl}/CommonIntegrations/Equipment`;
+    const requestPath = `/CommonIntegrations/Equipment`;
+    const requestUrl = Environment.middleWareUrl + requestPath;
 
     const transaction_object = {
       table_name: tableName?.equipment,
@@ -102,16 +99,8 @@ export const addEquipmentFun = async (
     let transactionResultId;
     if (isConnected) {
       try {
-        const response = await fetch(requestUrl, {
-          method: APIMETHODS.POST,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-          body: JSON.stringify(obj),
-        });
-        const resJson = await response.json();
+        const response = await middlewareApi.post(requestPath, obj);
+        const resJson = response.data;
         const isSuccess = resJson?.success;
 
         if (isSuccess) {
@@ -132,6 +121,7 @@ export const addEquipmentFun = async (
         }
         res = resJson;
       } catch (err) {
+        await insertTransactionFromObject(transaction_object, null);
         Alert.alert('Network Error', err.message || 'Unexpected end of stream');
       }
     } else {
@@ -238,9 +228,9 @@ export const addEquipmentFun = async (
 export const equipmentDelete = async (eqid, woid, wowfid) => {
     const isConnected = await InternetConnectionCheck();
   const uuidNo = await generateUuidGlobal();
-  const requestUrl =
-    Environment.ninePackUrl + `/equipment/delete/${MathTruncHandler(eqid)}/${uuidNo}?workorder_id=${MathTruncHandler(woid)}&workorderworkflow_id=${wowfid}`;
-  
+  const requestPath = `/equipment/delete/${MathTruncHandler(eqid)}/${uuidNo}?workorder_id=${MathTruncHandler(woid)}&workorderworkflow_id=${wowfid}`;
+  const requestUrl = Environment.ninePackUrl + requestPath;
+
   const actionType = transactionType.TYPE_DELETE
   const transactionData = { Equipment: `Delete${eqid}` }
   const transaction_object = {
@@ -253,13 +243,8 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
     priority: priorityValc(actionType),
   }
   if (isConnected) {
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-    await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-      .then(resp => resp.json())
+    await ninePackApi.delete(requestPath)
+      .then(resp => resp.data)
       .then(async resJson => {
           if (resJson?.success) {
             await insertTransactionFromObject({
@@ -272,7 +257,9 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
           }
           return resJson;
         })
-      .catch(_err => {});
+      .catch(async _err => {
+        await insertTransactionFromObject(transaction_object, null, isConnected);
+      });
   } else {
     insertTransactionFromObject(transaction_object, null, isConnected);
   }
@@ -284,8 +271,8 @@ export const updateWoWfEquipment = async inputObj => {
   try {
     const uuidNo = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const requestUrl =
-      Environment.ninePackUrl + `/equipment/equipments/upDateworkflowEquipment`;
+    const requestPath = `/equipment/equipments/upDateworkflowEquipment`;
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const actionType = transactionType.TYPE_PUT
     const transaction_object = {
       table_name: tableName?.update_workorder_workflow_equipment,
@@ -297,17 +284,8 @@ export const updateWoWfEquipment = async inputObj => {
       priority: priorityValc(actionType),
     }
     if (isConnected) {
-      const res = await ReactNativeBlobUtil.fetch(
-          APIMETHODS.PUT,
-          requestUrl,
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${getToken()}`,
-          },
-          JSON.stringify(inputObj),
-        )
-        .then(resp => resp.json())
+      const res = await ninePackApi.put(requestPath, inputObj)
+        .then(resp => resp.data)
         .then(async resJson => {
           if (resJson?.success === true) {
             await insertTransactionFromObject({
@@ -321,13 +299,17 @@ export const updateWoWfEquipment = async inputObj => {
           }
           return resJson;
         })
-        .catch(_err => { });
+        .catch(async _err => {
+          await insertTransactionFromObject(transaction_object, null, isConnected);
+        });
       return res;
     } else {
       insertTransactionFromObject(transaction_object, null, isConnected);
       return {};
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error('[EquipmentServices] updateWoWfEquipment failed:', error);
+  }
 };
 
 export const handleBulkEquipmentSaveDelete = async (
@@ -338,7 +320,8 @@ export const handleBulkEquipmentSaveDelete = async (
   interfacenumber,
 ) => {
   try {
-    const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
+    const requestPath = `/equipment/equipmentsinsertanddelete`;
+    const requestUrl = `${Environment.ninePackUrl}${requestPath}`;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const addAction = action === 'Add'
     const obj = {
@@ -363,18 +346,8 @@ export const handleBulkEquipmentSaveDelete = async (
       }
 
     if (isConnected) {
-      await ReactNativeBlobUtil.fetch(
-          APIMETHODS.POST,
-          requestUrl,
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-
-          JSON.stringify(obj),
-        )
-        .then(resp => resp.json())
+      await ninePackApi.post(requestPath, obj)
+        .then(resp => resp.data)
         .then(async resJson => {
           if (
             resJson?.success === true &&
@@ -398,9 +371,13 @@ export const handleBulkEquipmentSaveDelete = async (
           }
           return resJson;
         })
-        .catch(_err => {});
+        .catch(async _err => {
+          await insertTransactionFromObject(transaction_object, null, isConnected);
+        });
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error('[EquipmentServices] handleBulkEquipmentSaveDelete failed:', error);
+  }
 };
 
 const generateUuid = () => {
@@ -455,29 +432,17 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
       insertTransactionFromObject(transaction_object, null, isConnected);
       }),
     );
-  } catch (error) {}
+  } catch (error) {
+    console.error('[EquipmentServices] handleBulkEquipmentSaveDeleteOfline failed:', error);
+  }
 };
 
 export const getEqptManualsAsync = async (manufacturecode, modalnumber, alt_mfg, manualPageNo) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/Manuals/ManualsSearch?modelCode=${modalnumber}&manufacturerName=${manufacturecode}&alt_mfg=${alt_mfg}&page=${manualPageNo}&count=${100}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
+    const response = await middlewareApi.get(
+      `/Manuals/ManualsSearch?modelCode=${modalnumber}&manufacturerName=${manufacturecode}&alt_mfg=${alt_mfg}&page=${manualPageNo}&count=${100}`,
     );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -485,24 +450,8 @@ export const getEqptManualsAsync = async (manufacturecode, modalnumber, alt_mfg,
 
 export const getEqptManualsBase64 = async (manufacturecode, modalnumber, path, manualPageNo) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/Manuals/GetModelsBytes?path=${path}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.get(`/Manuals/GetModelsBytes?path=${path}`);
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -514,24 +463,10 @@ export const getViewEqptManualsAsync = async (
   manufCode,
 ) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/Manuals/ManualsDocument?manualCode=${manualCode}&manualName=${manualName}&manufacturerCode=${manufCode}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
+    const response = await middlewareApi.get(
+      `/Manuals/ManualsDocument?manualCode=${manualCode}&manualName=${manualName}&manufacturerCode=${manufCode}`,
     );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -539,24 +474,10 @@ export const getViewEqptManualsAsync = async (
 
 export const getManualCountAsync = async (manufacturecode, modalnumber) => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/Manuals/ManualsCount?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
+    const response = await middlewareApi.get(
+      `/Manuals/ManualsCount?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
     );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -586,38 +507,9 @@ export const getCustomerEquipmentCount = custId => {
 
 export const getEquipmentModelNumers = async url => {
   try {
-
-    const response = await fetch(
-      Environment.middleWareUrl + url,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-
-    // Read raw text FIRST
-    const rawText = await response.text();
-
-    // Handle empty or no-content responses
-    if (!rawText || !rawText.trim()) {
-      return [];
-    }
-
-    // Optional: handle non-2xx responses
-    if (!response.ok) {
-      return [];
-    }
-
-    try {
-      return JSON.parse(rawText);
-    } catch (parseError) {
-      console.error('Invalid JSON from getEquipmentModelNumers:', rawText);
-      return [];
-    }
+    const response = await middlewareApi.get(url);
+    // Empty/no-content responses come back as '' from axios; non-2xx throws below.
+    return response.data || [];
   } catch (error) {
     console.error('getEquipmentModelNumers failed:', error);
     return [];
@@ -627,37 +519,9 @@ export const getEquipmentModelNumers = async url => {
 export const getEquipmentTypesAndManufacturers = async () => {
   try {
     const url = `/Manuals/GetActiveBrandsAndEquipTypes`
-    const response = await fetch(
-      Environment.middleWareUrl + url,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-
-    // Read raw text FIRST
-    const rawText = await response.text();
-
-    // Handle empty or no-content responses
-    if (!rawText || !rawText.trim()) {
-      return [];
-    }
-
-    // Optional: handle non-2xx responses
-    if (!response.ok) {
-      return [];
-    }
-
-    try {
-      return JSON.parse(rawText);
-    } catch (parseError) {
-      console.error('Invalid JSON from getEquipmentModelNumers:', rawText);
-      return [];
-    }
+    const response = await middlewareApi.get(url);
+    // Empty/no-content responses come back as '' from axios; non-2xx throws below.
+    return response.data || [];
   } catch (error) {
     console.error('getEquipmentModelNumers failed:', error);
     return [];
@@ -948,27 +812,8 @@ export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10, s
           pageNo: pageNo,
           pageSize: pageSize,
         };
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonData/GetWorkordersByEquipment`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        body: JSON.stringify(apiObj),
-      },
-    );
- 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch customers: ${response.status} ${errorText}`,
-      );
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/CommonData/GetWorkordersByEquipment', apiObj);
+    return response.data;
   } catch (error) {
     console.error('getAllEqptWorkOrders error:', error);
     throw error;
@@ -1010,28 +855,11 @@ export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10, s
 export const getEquipmentClaimsBySerialNumber = async serialNumber => {
   try {
     const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-    const url = Environment.middleWareUrl + '/warranty/Records/Fetch';
-    const response = await fetch(url, {
-      method: APIMETHODS.POST,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`,
-      },
-      body: JSON.stringify({
-        serial_number: serialNumber,
-        sponsor_id: sponsorId,
-      }),
+    const response = await middlewareApi.post('/warranty/Records/Fetch', {
+      serial_number: serialNumber,
+      sponsor_id: sponsorId,
     });
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch claims: ${response.status} ${errorText}`,
-      );
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -1110,20 +938,8 @@ export const getEqptReportsHistoryAsync = async (equipmentId, options = {}) => {
   }
 
   const query = new URLSearchParams(params).toString();
-  const response = await fetch(
-    `${Environment.middleWareUrl}/VTSWorkOrders/Equipment/History?${query}`,
-    {
-      method: APIMETHODS.GET,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`,
-      },
-    },
-  );
-  const x = await response.json();
-  if (!response.ok) throw new Error('Failed to fetch reports');
-  return x
+  const response = await middlewareApi.get(`/VTSWorkOrders/Equipment/History?${query}`);
+  return response.data;
 };
 
 

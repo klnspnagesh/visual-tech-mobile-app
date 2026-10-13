@@ -55,7 +55,7 @@ const TableHeader = () => (
 
 const keyExtractor = (log) => String(log.id);
 
-const DataLoadingScreen = ({ isLoading }) => {
+const DataLoadingScreen = ({ isLoading, title }) => {
 
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
     const [showLogs, setShowLogs] = useState(true);
@@ -96,9 +96,13 @@ const DataLoadingScreen = ({ isLoading }) => {
         <View style={Loginstyles.overlay} pointerEvents="auto">
             <ActivityIndicator animating={true} size={48} color={Colors.blue7} />
 
-            <Text style={Loginstyles.loadingTextt}>
-                {loadingMessages[loadingTextIndex]}
-            </Text>
+            {title ? (
+                <Text style={styles.title}>{title}</Text>
+            ) : (
+                <Text style={Loginstyles.loadingTextt}>
+                    {loadingMessages[loadingTextIndex]}
+                </Text>
+            )}
 
             {logs.length > 0 && (
                 <View style={styles.logsSection}>
@@ -170,6 +174,14 @@ const DataLoadingScreen = ({ isLoading }) => {
 export default memo(DataLoadingScreen)
 
 const styles = StyleSheet.create({
+    title: {
+        marginTop: 16,
+        textAlign: 'center',
+        fontSize: theme.fontSize.base,
+        color: Colors.blue7,
+        fontFamily: theme.fontFamily.medium,
+    },
+
     overlayFooter: {
         position: 'absolute',
         bottom: '8%',

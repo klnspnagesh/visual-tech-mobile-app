@@ -62,6 +62,7 @@ import { ProcessTechDataApi, getTechDataApi, processWoAttachmentApi } from '../.
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { useAuthStore } from '../../store/globalStore';
 import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
+import { calculateTotalSeconds, formatHM } from '../../screens/Labors/laborTotals';
 
 import { useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
 
@@ -80,6 +81,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [activeWo, setActiveWo] = useState({});
   const [activeWoLoading, setActiveWoLoading] = useState(false);
   const [clockText, setClockText] = useState('');
+  const [totalHours, setTotalHours] = useState('');
   const clockActionLoading = useTimesheetClockInStore(s => s.clockActionInProgress);
   const setClockActionLoading = useTimesheetClockInStore(s => s.setClockActionInProgress);
   const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
@@ -188,7 +190,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
 
   const handleSyncToThirdParty = async () => {
     try {
-     const res = await getTechWoRefreshAync();
+     await getTechWoRefreshAync();
     } catch (error) {
       console.error('Sync to GE failed:', error);
     }
@@ -223,6 +225,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     try {
       const res = await getActivityLines();
       setClockText(res?.Clock || '');
+      const activityLines = res?.data || [];
+      setTotalHours(activityLines.length > 0 ? formatHM(calculateTotalSeconds(activityLines)) : '');
     } catch (err) {
       console.error('fetchClockText error:', err);
     }
@@ -522,6 +526,14 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
               </Pressable>
             )} */}
           </View>
+
+          {/* TOTAL HOURS — same look as the LaborTimeSheet total bar */}
+          {!!totalHours && (
+            <View style={styles.totalHoursBar}>
+              <Text style={styles.totalHoursLabel}>Total Hours:</Text>
+              <Text style={styles.totalHoursValue}>{totalHours}</Text>
+            </View>
+          )}
 
               <ScrollView
                 contentContainerStyle={styles.scrollContent}
@@ -914,6 +926,34 @@ const styles = StyleSheet.create({
     color: '#585A5B',
     marginTop: moderateScale(2),
   }),
+  totalHoursBar: {
+    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginBottom: moderateScale(8),
+    backgroundColor: Colors.blue7,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  totalHoursLabel: {
+    fontSize: theme.fontSize.px17,
+    letterSpacing: 0.5,
+    fontWeight: '600',
+    color: 'white',
+  },
+  totalHoursValue: {
+    fontSize: theme.fontSize.base,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
   greenDot: {
     width: moderateScale(8),
     height: moderateScale(8),

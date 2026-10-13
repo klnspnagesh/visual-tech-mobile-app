@@ -46,9 +46,11 @@ import AttachmentRenderItem from '../../../components/molecules/AttachmentRender
 import AttachmentSectionHeader from '../../../components/molecules/AttachmentSectionHeader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { getRolePermission } from '../../../utils/rolePermissions';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
+  const canViewManuals = getRolePermission('manuals.view');
   const [equipmentManuals, setEquipmentManuals] = useState({});
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
@@ -130,14 +132,18 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const openManuals = async (manual) => {
     try {
       let manualBase64;
-      const safeFileName = manual?.manual_name
-        ?.replace(/[\/\\?%*:|"<>]/g, '-')
-        ?.replace(/\s+/g, '_');
+      // Android caps file names at 255 bytes, so truncate long manual names
+      // and append the manual_id to keep truncated names unique.
+      const safeBaseName = (manual?.manual_name || 'manual')
+        .replace(/\.pdf$/i, '')
+        .replace(/[\/\\?%*:|"<>]/g, '-')
+        .replace(/\s+/g, '_')
+        .slice(0, 100);
+      const finalFileName = `${safeBaseName}${
+        manual?.manual_id != null ? `_${manual.manual_id}` : ''
+      }.pdf`;
       if (manual?.manual_link) {
         setManualPressed(true);
-        const finalFileName = safeFileName?.endsWith('.pdf')
-          ? safeFileName
-          : `${safeFileName}.pdf`;
         manualBase64 = await getEqptManualsBase64(
           manual?.manufacturer_code,
           manual?.model_code,
@@ -166,9 +172,6 @@ const EquipmentLibrary = ({ route, navigation }) => {
         const isDirectFileLink = /\.(pdf|docx?|xlsx?|pptx?)(\?.*)?$/i.test(url);
         if (isDirectFileLink) {
           setManualPressed(true);
-          const finalFileName = safeFileName?.endsWith('.pdf')
-            ? safeFileName
-            : `${safeFileName}.pdf`;
           const localFilePath = await downloadAttachmentToCache(url, finalFileName);
           SubNavigation({
             to: PDFCOMVIEW,
@@ -190,6 +193,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
         }
       }
     } catch (error) {
+      setManualPressed(false);
       Alert.alert('Error', 'Failed to fetch manual.');
     }
   };
@@ -261,8 +265,10 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   React.useEffect(() => {
     getWoEquipmentAttachments();
-    getManuals();
-  }, [route?.params?.equipmentId]);
+    if (canViewManuals) {
+      getManuals();
+    }
+  }, [route?.params?.equipmentId, canViewManuals]);
 
   // Refetch when equipment attachments sync from WebSocket
   React.useEffect(() => {
@@ -579,9 +585,9 @@ const EquipmentLibrary = ({ route, navigation }) => {
                 {equipmentManuals?.manuals?.map((item, index) => (
                   <Pressable
                     key={index}
-                    testID={equipment_test_ids.equipment_library_manual_item(item?.manual_id ?? index)}
+                    testID={equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index)}
                     accessible={true}
-                    accessibilityLabel={equipment_test_ids.equipment_library_manual_item(item?.manual_id ?? index)}
+                    accessibilityLabel={equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index)}
                     onPress={() => openManuals(item)}
                     style={({ pressed }) => ({
                       alignItems: 'center',
@@ -595,7 +601,13 @@ const EquipmentLibrary = ({ route, navigation }) => {
                         style={{ height: 60, width: 60 }}
                       />
                     </View>
-                    <Text style={styles.manualName}>{item?.manual_name}</Text>
+                    <Text
+                      style={styles.manualName}
+                      numberOfLines={4}
+                      ellipsizeMode="tail"
+                    >
+                      {item?.manual_name}
+                    </Text>
                   </Pressable>
                 ))}
               </View>
@@ -652,7 +664,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
           contentContainerStyle={{ paddingLeft: 2 }}
-          ListFooterComponent={ManualsFooter}
+          ListFooterComponent={canViewManuals ? ManualsFooter : null}
         />
       ) : (
         <Loader />

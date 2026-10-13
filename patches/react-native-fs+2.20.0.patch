@@ -1,0 +1,59 @@
+diff --git a/node_modules/react-native-fs/android/src/main/java/com/rnfs/RNFSManager.java b/node_modules/react-native-fs/android/src/main/java/com/rnfs/RNFSManager.java
+index 351ac06..56e271a 100755
+--- a/node_modules/react-native-fs/android/src/main/java/com/rnfs/RNFSManager.java
++++ b/node_modules/react-native-fs/android/src/main/java/com/rnfs/RNFSManager.java
+@@ -5,6 +5,8 @@ import android.content.res.AssetManager;
+ import android.database.Cursor;
+ import android.net.Uri;
+ import android.os.AsyncTask;
++import android.os.Handler;
++import android.os.Looper;
+ import android.os.Environment;
+ import android.os.StatFs;
+ import android.provider.MediaStore;
+@@ -721,18 +723,24 @@ public class RNFSManager extends ReactContextBaseJavaModule {
+       params.connectionTimeout = connectionTimeout;
+ 
+       params.onTaskCompleted = new DownloadParams.OnTaskCompleted() {
+-        public void onTaskCompleted(DownloadResult res) {
+-          if (res.exception == null) {
+-            WritableMap infoMap = Arguments.createMap();
+-
+-            infoMap.putInt("jobId", jobId);
+-            infoMap.putInt("statusCode", res.statusCode);
+-            infoMap.putDouble("bytesWritten", (double)res.bytesWritten);
+-
+-            promise.resolve(infoMap);
+-          } else {
+-            reject(promise, options.getString("toFile"), res.exception);
+-          }
++        public void onTaskCompleted(final DownloadResult res) {
++          final String toFile = options.getString("toFile");
++          new Handler(Looper.getMainLooper()).post(new Runnable() {
++            @Override
++            public void run() {
++              if (res.exception == null) {
++                WritableMap infoMap = Arguments.createMap();
++
++                infoMap.putInt("jobId", jobId);
++                infoMap.putInt("statusCode", res.statusCode);
++                infoMap.putDouble("bytesWritten", (double)res.bytesWritten);
++
++                promise.resolve(infoMap);
++              } else {
++                reject(promise, toFile, res.exception);
++              }
++            }
++          });
+         }
+       };
+ 
+@@ -975,7 +983,7 @@ public class RNFSManager extends ReactContextBaseJavaModule {
+       return;
+     }
+ 
+-    promise.reject(null, ex.getMessage());
++    promise.reject("EUNSPECIFIED", ex.getMessage());
+   }
+ 
+   private void rejectFileNotFound(Promise promise, String filepath) {
