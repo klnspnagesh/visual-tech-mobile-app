@@ -45,6 +45,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import { shallow, useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const ITEM_HEIGHT = 100;
@@ -134,6 +135,10 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
       await deleteWorkflowsMissingFromServer(sono, serverWorkflowIds);
 
       await insertOrReplaceBulkObjects(workFlowRes?.data);
+      // Recount the work order card — removed workflows also take their step attachments.
+      useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), {
+        workflow: true
+      });
       await getWoResponse();
     } catch (error) {
       console.error('Error in onRefresh:', error);

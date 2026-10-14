@@ -19,6 +19,7 @@ import { partsCostMethod, PARTS_STATUS_OPTIONS } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import SerialCatalogCard from './SerialCatalogCard';
+import PartImage, { usePartImage } from './PartImage';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
@@ -63,6 +64,7 @@ const PartsCatalogCard = ({
   const [statusModalVisible, setStatusModalVisible] = useState(false);
   const [statusAnchor, setStatusAnchor] = useState(null);
   const statusPillRef = useRef(null);
+  const partImage = usePartImage(product?.image_url);
 
   const openStatusDropdown = () => {
     statusPillRef.current?.measureInWindow((x, y, width, height) => {
@@ -139,8 +141,10 @@ const PartsCatalogCard = ({
   const handleImagePress = () => {
     // partslogo is either a { uri } object (downloaded company logo) or a
     // bundled require() asset — resolveAssetSource normalizes both to a uri
-    // the viewer's <Image source={{ uri }}> can load.
-    const fallbackSource = product?.image_url ? { uri: product.image_url } : partslogo;
+    // the viewer's <Image source={{ uri }}> can load. The viewer can't render
+    // SVG, so don't open it onto a blank screen.
+    if (partImage.isSvg) return;
+    const fallbackSource = partImage.showRemote ? { uri: partImage.url } : partslogo;
     const uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
     if (!uri) return;
 
@@ -285,10 +289,10 @@ const PartsCatalogCard = ({
             onPress={handleImagePress}
             style={styles.imageContainer}
           >
-            <Image
-              source={product?.image_url ? { uri: product.image_url } : partslogo}
+            <PartImage
+              image={partImage}
+              fallbackSource={partslogo}
               style={{ height: 64, width: 64 }}
-              resizeMode="contain"
             />
           </Pressable>
  

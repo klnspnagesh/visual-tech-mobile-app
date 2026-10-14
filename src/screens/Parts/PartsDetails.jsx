@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   ScrollView,
   useWindowDimensions,
@@ -30,6 +29,7 @@ import { parts_test_ids } from '../../utils/AutomationTestId';
 import { deletePartApi } from '../../services/PartsService';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
+import PartImage, { usePartImage } from './PartImage';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
 
@@ -48,6 +48,7 @@ const PartsDetails = ({ navigation, route }) => {
   const [partsDeleteModal, setPartsDeleteModal] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const statusPillRef = useRef(null);
+  const partImage = usePartImage(partDetails?.image_url);
 
   // Items opened from the Registry cart (CartList) live in useRegistryStore,
   // keyed by line_item_id — they're already-saved order lines, unlike Parts
@@ -247,10 +248,10 @@ const PartsDetails = ({ navigation, route }) => {
             { height: isLandscape ? 120 : 200 },
           ]}
         >
-          <Image
-             source={partDetails?.image_url ? {uri: partDetails?.image_url} : partDetails?.partslogo}
+          <PartImage
+            image={partImage}
+            fallbackSource={partDetails?.partslogo}
             style={styles.productImage}
-            resizeMode="contain"
           />
         </View>
  

@@ -15,7 +15,6 @@ import {
   alignProps,
 } from '../../../../utils/Values';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
-import {workorderListAsync} from '../../../../services/AuthService';
 import Strings from '../../../../utils/Strings';
 import CustomText from '../../../../components/atoms/CustomText';
 import {HandleModeChange} from '../../../../utils/OrientationChange';

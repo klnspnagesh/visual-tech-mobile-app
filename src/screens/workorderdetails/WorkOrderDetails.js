@@ -49,6 +49,7 @@ import Loader from '../../utils/Loader';
 import { WorkFlowStyles } from '../workflow/WorkFlowStyles';
 
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import { deleteWoRecordsMissingFromServer } from '../../sqlDatabase/LocalDbComponents/DbSyncMaintenance';
 
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
@@ -119,7 +120,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       if (await canSyncFromErp()) {
         await fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
       }
-      const woRes = await workorderListAsync(sono);
+      const woRes = await workorderListAsync(interfacenumber);
+      await deleteWoRecordsMissingFromServer(sono, woRes?.data).catch(error => {
+        console.error('Error removing records deleted on server:', error);
+      });
       await insertOrReplaceBulkObjects(woRes?.data);
       const workorder = await fetchDetails(
         MathTruncHandler(sono),

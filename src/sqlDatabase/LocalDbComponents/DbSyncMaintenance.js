@@ -104,6 +104,89 @@ export const deleteRecordsByIds = async (tableName, ids, pkOverride) => {
 };
 
 /**
+ * Per-work-order tables reconciled against a single-work-order GetTechData
+ * response. pendingCheck: the table carries the Transactions id of an offline
+ * write, so rows still waiting to be pushed are kept.
+ */
+const WO_RECONCILE_TABLES = [
+  {table: 'work_order_equipment', pk: 'equipment_id', pendingCheck: true},
+  {table: 'note', pk: 'note_id', pendingCheck: true},
+  {table: 'tag', pk: 'tag_id'},
+  {table: 'recent_view', pk: 'recent_view_id'},
+];
+
+const normaliseId = id => String(Number(id));
+
+// Offline-created rows carry a UUID (or nothing) until the server assigns an id.
+const isServerId = id => id !== null && id !== undefined && id !== '' && Number.isFinite(Number(id));
+
+/**
+ * Removes this work order's equipment links, notes, tags and recent views that
+ * the server no longer returns — deletes made on web never reach the device
+ * while live sync is off. Only tables present in the response are touched, and
+ * only when the response actually contains this work order.
+ *
+ * @param workOrderId the work order (sono)
+ * @param serverData  GetTechData `data`: [{tableName, objects}]
+ * @returns {Promise<Object<string, Array>>} deleted ids per table
+ */
+export const deleteWoRecordsMissingFromServer = async (workOrderId, serverData) => {
+  const woId = Number(workOrderId);
+  if (!Number.isFinite(woId) || !Array.isArray(serverData)) return {};
+
+  const section = name => serverData.find(t => t?.tableName === name)?.objects;
+  const serverWorkOrders = section('work_order');
+  if (!serverWorkOrders?.some(wo => normaliseId(wo?.work_order_id) === normaliseId(woId))) {
+    return {};
+  }
+
+  await waitForCriticalWrites();
+
+  const pendingClause =
+    'AND (transaction_id IS NULL OR transaction_id = 0 OR transaction_id NOT IN (SELECT transaction_id FROM Transactions WHERE server_sync = 0))';
+
+  const localRows = {};
+  await transaction(tx => {
+    WO_RECONCILE_TABLES.forEach(({table, pk, pendingCheck}) => {
+      if (!Array.isArray(section(table))) return;
+      runSql(
+        tx,
+        `SELECT ${pk} AS id FROM ${table} WHERE work_order_id = ? ${pendingCheck ? pendingClause : ''}`,
+        [woId],
+      )
+        .then(res => {
+          localRows[table] = Array.from({length: res.rows.length}, (_, i) => res.rows.item(i).id);
+        })
+        .catch(err => console.error(`Reconcile read ${table} failed:`, err?.message));
+    });
+  });
+
+  const toDelete = {};
+  WO_RECONCILE_TABLES.forEach(({table, pk}) => {
+    if (!localRows[table]) return;
+    const serverIds = new Set(section(table).map(o => o?.[pk]).filter(isServerId).map(normaliseId));
+    const ids = localRows[table].filter(isServerId).filter(id => !serverIds.has(normaliseId(id)));
+    if (ids.length) toDelete[table] = ids;
+  });
+
+  if (!Object.keys(toDelete).length) return toDelete;
+
+  await transaction(tx => {
+    WO_RECONCILE_TABLES.forEach(({table, pk}) => {
+      chunked(toDelete[table] ?? []).forEach(batch => {
+        runSql(
+          tx,
+          `DELETE FROM ${table} WHERE work_order_id = ? AND ${pk} IN (${batch.map(() => '?').join(',')})`,
+          [woId, ...batch],
+        ).catch(err => console.error(`Reconcile delete ${table} failed:`, err?.message));
+      });
+    });
+  });
+
+  return toDelete;
+};
+
+/**
  * Keeps only the work orders the server says are in scope, and everything
  * hanging off them.
  *

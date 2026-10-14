@@ -801,20 +801,8 @@ const handleEquipNav = () => {
     });
   };
 
-  const openWorkflowEquipmentWithGate = useCallback(async () => {
-    if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
-      await gateStepAction({
-        // specificStep: stepData,
-        sono: woId || route?.params?.sono,
-        assignmentId: route?.params?.assignmentId,
-        workflowId: workorderworkflowid,
-        onProceed: () => handleEquipNav(),
-      });
-    } else {
-      handleEquipNav();
-    }
-  }, [handleEquipNav, woId, route, workorderworkflowid]);
-
+  // Opening the equipment is read-only (editable: false), so it is not gated
+  // behind the "Reopen Workflow" prompt; only the delete below is.
   const deleteWfEquipmentWithGate = useCallback(async (item) => {
     if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
       await gateStepAction({
@@ -932,7 +920,7 @@ const goToEquipLink = async () => {
         accessible={true}
         accessibilityLabel={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
-        onPress={openWorkflowEquipmentWithGate}
+        onPress={handleEquipNav}
         onLongPress={() => {
           if (pageName !== 'Customer') {
             deleteWfEquipmentWithGate(item);
