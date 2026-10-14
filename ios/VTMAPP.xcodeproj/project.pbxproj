@@ -46,7 +46,7 @@
 		4A0C1D0100000000000000A4 /* DocumentEdgeDetectorModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DocumentEdgeDetectorModule.m; path = VTMAPP/DocumentEdgeDetectorModule.m; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A5 /* ImagePreprocessorModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImagePreprocessorModule.swift; path = VTMAPP/ImagePreprocessorModule.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A6 /* ImagePreprocessorModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ImagePreprocessorModule.m; path = VTMAPP/ImagePreprocessorModule.m; sourceTree = "<group>"; };
-		4A0C1D0100000000000000A7 /* VTMAPP-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = "VTMAPP-Bridging-Header.h"; path = "VTMAPP-Bridging-Header.h"; sourceTree = "<group>"; };
+		4A0C1D0100000000000000A7 /* VTMAPP-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "VTMAPP-Bridging-Header.h"; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A8 /* PdfThumbnailModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PdfThumbnailModule.swift; path = VTMAPP/PdfThumbnailModule.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A9 /* PdfThumbnailModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = PdfThumbnailModule.m; path = VTMAPP/PdfThumbnailModule.m; sourceTree = "<group>"; };
 		4A488B9569D946FD2AB9ACF9 /* Pods-VTMAPP.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.debug.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.debug.xcconfig"; sourceTree = "<group>"; };
@@ -262,9 +262,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -316,9 +320,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -503,10 +511,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -867,10 +872,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -939,10 +941,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

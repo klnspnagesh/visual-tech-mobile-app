@@ -5,7 +5,7 @@ import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
 import { ContentTypes, notesTagsTypes, Varaitions } from '../../../../utils/constants';
-import { generateUuiduuidv4 } from '../../../../services/Uuid';
+import { generateUniqueUuid32, generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, DeleteTransactionforWorkFlowDeleteTag, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
@@ -556,7 +556,9 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
             sponsor_id: wf?.sponsor_id,
             workflow_name: wf?.name || wf?.workflow_name || '',
             note: wf?.note || '',
-            uuid_id: await generateUuiduuidv4(),
+            // Not generateUuiduuidv4: these run concurrently and it repeats within a
+            // millisecond, merging several added workflows under one id (steps shown twice).
+            uuid_id: generateUniqueUuid32(),
             line_number: wf?.line_number || 0,
           };
         })
@@ -578,6 +580,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
           newWorkflowIds.push(data.uuid_id);
         } catch {}
       }
+    }
+
+    const rootWfId = MathTruncStringHandler(item.parent_work_order_workflow_id ?? item.work_order_workflow_id);
+
+    // Stamp response_workflow_id like handleOnlineConfirmation does. Without it getWoWorkFlow
+    // treats these automation children as top-level, so the next full fetch shows them (and
+    // their steps) a second time as separate workflow sections.
+    if (newWorkflowIds.length > 0) {
+      await Promise.all(newWorkflowIds.map(childId => updateWorkflowResponseId(childId, rootWfId)));
     }
 
     const workflowNames = selOptions.map(o => o.workflow_name);
@@ -603,7 +614,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     if (hasNestedSteps && isChoiceSelected) {
       // Also refetch the current step's own workflow so the freshly-inserted nested step rows
       // land in stepsById and get expanded — mirrors handleOnlineConfirmation's rootWfId handling.
-      const rootWfId = MathTruncStringHandler(item.parent_work_order_workflow_id ?? item.work_order_workflow_id);
       const topLevelIds = new Set(
         useWorkflowDataStore.getState().workflows.map(w => String(w.work_order_workflow_id))
       );
