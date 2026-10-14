@@ -1,15 +1,8 @@
 
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-import Environment from '../config/Environment';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
-import {
-    ACCEPT,
-    APIMETHODS,
-    BEARER_VALUE,
-    CONTENT_TYPE
-} from '../utils/constants';
+import { middlewareApi } from './ApiClient';
+import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 
 
 export const getWarehouseListByTech = async () => {
@@ -18,19 +11,8 @@ export const getWarehouseListByTech = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-        Environment.middleWareUrl + `/Maintenance/GetWhsCodeByTech?techCode=${techCode}&sponsorid=${sponsorId}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) throw new Error('Failed to fetch warehouse list');
-      return await response.json();
+      const response = await middlewareApi.get(`/Maintenance/GetWhsCodeByTech?techCode=${techCode}&sponsorid=${sponsorId}`);
+      return response.data;
     }
   } catch (error) {
     throw error;
@@ -46,6 +28,7 @@ export const getPartsDataAync = async (PartsObj) => {
     pageNo = 1,
     customer_interface_number,
     pageSize = 500,
+    inHandCount = true,
   } = PartsObj;
 
 
@@ -53,27 +36,10 @@ export const getPartsDataAync = async (PartsObj) => {
 
   try {
     if (network) {
-        const url = Environment.middleWareUrl + `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&custNo=${customer_interface_number}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
+        const path = `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&custNo=${customer_interface_number}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}&isInhandCount=${inHandCount}`;
 
-      const response = await fetch(
-        url,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        }
-      );
-
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch parts');
-      }
-
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get(path);
+      return response?.data;
     }
   } catch (error) {
     throw error;
@@ -82,42 +48,11 @@ export const getPartsDataAync = async (PartsObj) => {
 
 export const addPartToCartApi = async inpObj => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl + '/PartsAndLabour/PartsCreate',
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(inpObj),
-      },
-    );
+    const response = await middlewareApi.post('/PartsAndLabour/PartsCreate', inpObj);
 
-    const rawText = await response?.text();
-
-    if (!rawText || !rawText.trim()) {
-      // HTTP 2xx with empty body is a valid success (e.g. decrement/update operations)
-      if (response.ok) {
-        return { success: true };
-      }
-      return {
-        success: false,
-        message: 'Empty response from server',
-      };
-    }
-
-
-    let parsed;
-    try {
-      parsed = JSON.parse(rawText);
-    } catch (e) {
-      console.error('Invalid JSON:', rawText);
-      return {
-        success: false,
-        message: 'Invalid server response',
-      };
+    // HTTP 2xx with empty body is a valid success (e.g. decrement/update operations)
+    if (response.data === '' || response.data === undefined || response.data === null) {
+      return { success: true };
     }
 
     // // Handle vt_response inside array
@@ -136,10 +71,9 @@ export const addPartToCartApi = async inpObj => {
     //     }
     //   });
     // }
-    return parsed;
+    return response.data;
 
   } catch (error) {
-    console.error('addPartToCartApi crashed:', error);
     return {
       success: false,
       message: 'Network or unexpected error',
@@ -153,22 +87,8 @@ export const getRegistryDataAync = async (interfaceNumber) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-           Environment.middleWareUrl + `/PartsAndLabour/PartList/ServiceOrder?interface_number=${interfaceNumber}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch registry');
-      }
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get(`/PartsAndLabour/PartList/ServiceOrder?interface_number=${interfaceNumber}`);
+      return response.data;
     } else {
 
     }
@@ -185,31 +105,24 @@ export const deletePartApi = async ({
   reference_id,
   reference_type,
   line_item_id,
-  whsCode
+  whsCode,
+  lineStatus,
 }) => {
   try {
- 
-    const url =
-      `${Environment.middleWareUrl}/PartsAndLabour/Item/DeleteItemWo` +
+
+    const path =
+      `/PartsAndLabour/Item/DeleteItemWo` +
       `?itemNo=${encodeURIComponent(itemNo)}` +
       `&wono=${wono}` +
       `&reference_id=${reference_id}` +
       `&reference_type=${reference_type}` +
       `&whsCode=${whsCode}` +
-      `&line_item_id=${line_item_id}`;
- 
-    const response = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.DELETE,
-      url,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      }
-    );
- 
-    const resJson = await response.json();
-    return resJson; // 🔴 FIXED (you were returning undefined "json")
+      `&line_item_id=${line_item_id}` +
+      (lineStatus ? `&lineStatus=${encodeURIComponent(lineStatus)}` : '');
+
+    const response = await middlewareApi.delete(path);
+
+    return response.data;
   } catch (error) {
     return { success: false, error: error.message };
   }

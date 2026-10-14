@@ -49,11 +49,12 @@ import Loader from '../../utils/Loader';
 import { WorkFlowStyles } from '../workflow/WorkFlowStyles';
 
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import { deleteWoRecordsMissingFromServer } from '../../sqlDatabase/LocalDbComponents/DbSyncMaintenance';
 
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import ChatIcon from '../../assets/Images/chat.svg';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
@@ -91,6 +92,11 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   const [id, setId] = useState(null);
 
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
+  // New reference whenever this assignment is re-fetched after a sync/refresh,
+  // which only happens once the DB write has committed.
+  const woStoreEntry = useWorkOrderListStore(
+    state => state.workOrdersById?.[MathTruncStringHandler(assignmentId)],
+  );
   const setAllCollapsesFalse = useWorkOrderDetailsStore(state => state.setAllCollapsesFalse);
   const statusData = useLabourStore(state => state.statusData);
 
@@ -114,7 +120,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       if (await canSyncFromErp()) {
         await fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
       }
-      const woRes = await workorderListAsync(sono);
+      const woRes = await workorderListAsync(interfacenumber);
+      await deleteWoRecordsMissingFromServer(sono, woRes?.data).catch(error => {
+        console.error('Error removing records deleted on server:', error);
+      });
       await insertOrReplaceBulkObjects(woRes?.data);
       const workorder = await fetchDetails(
         MathTruncHandler(sono),
@@ -182,12 +191,14 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   }, []);
 
   const {subscribedPackages} = UseAppContext()
-
-  useEffect(() => { 
+ 
+  // Additional fields are read straight from SQLite, not the store, so re-read
+  // them whenever the store entry for this assignment changes.
+  useEffect(() => {
      triggerApiIfNeeded();
-
-  }, [ getWorkOrdersDetails]);
-
+ 
+  }, [ getWorkOrdersDetails, woStoreEntry]);
+ 
   const triggerApiIfNeeded = () => {
 
     getWorkOrdersDetails();

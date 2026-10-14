@@ -8,7 +8,7 @@ import Strings from '../../utils/Strings';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import { buildWOStepObject } from '../../screens/workflow/WorkflowStore/Services/workflowDbService';
 import { useLoginDetailsStore } from '../../store/globalStore';
-import { generateUuiduuidv4 } from '../../services/Uuid';
+import { generateUniqueUuid32 } from '../../services/Uuid';
 import useWorkflowDataStore from '../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 
 
@@ -2460,16 +2460,16 @@ export const buildOfflineWosteps = async (sono, templateStepIds) => {
   // reference_ids only names a nested series' "Create Series" step. Its children
   // share its series_number and are not listed, so add them here, the way the
   // server includes them in the parent's wostepsids.
-  const expandedTemplateStepIds = [];
-  for (const templateStepId of templateStepIds) {
-    expandedTemplateStepIds.push(templateStepId);
+  // A Set, so a template id listed twice (or a series child also listed
+  // explicitly) yields one wostep, not a duplicate rendered twice.
+  const uniqueTemplateStepIds = [...new Set(templateStepIds.map(Number))];
+  const expandedTemplateStepIds = new Set(uniqueTemplateStepIds);
+  for (const templateStepId of uniqueTemplateStepIds) {
     const templateRow = (await getworkflowsteps(templateStepId))?.[0];
     if (templateRow?.step_type === 'Create Series' && templateRow.series_number != null) {
       const childIds = await getSeriesChildTemplateStepIds(templateRow.workflow_id, templateRow.series_number);
       for (const childId of childIds) {
-        if (!templateStepIds.some(id => Number(id) === childId)) {
-          expandedTemplateStepIds.push(childId);
-        }
+        expandedTemplateStepIds.add(childId);
       }
     }
   }
@@ -2496,7 +2496,9 @@ export const buildOfflineWosteps = async (sono, templateStepIds) => {
 
     const templateChoices = await getworkflowstepchoice(templateStepId, sponsorId, templateRow.workflow_id);
 
-    const uuid = await generateUuiduuidv4();
+    // Not generateUuiduuidv4: it repeats within a millisecond, so two nested
+    // steps built in this loop could share an id and render as duplicates.
+    const uuid = generateUniqueUuid32();
     newIds.push(uuid);
     steps.push({
       work_order_workflow_step_id: uuid,

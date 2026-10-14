@@ -1,9 +1,6 @@
 ﻿import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {
-  ACCEPT,
-  APIMETHODS,
-  CONTENT_TYPE,
   ContentTypes,
   DELETE_REQUEST_TIMEOUT_MS,
   notesTagsTypes,
@@ -21,8 +18,7 @@ import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from 
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { getToken } from '../../store/globalStore';
+import { ninePackApi } from '../../services/ApiClient';
 
 // login sync already stores the API's signed SAS url (near-permanent expiry) in
 // original_path_url — reuse it instead of re-fetching a SAS url over the network
@@ -1354,8 +1350,8 @@ export const insertAttachmentLink = async attachmentLinkData => {
 };
 export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
-    const requestUrl =
-      Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
+    const requestPath = `/attachment/attachment/${attachId}/delete/${uuidNo}`;
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const actionType = transactionType.TYPE_DELETE
     const transactionData = {Attachment: `Delete${attachId}`}
     const transaction_object = {
@@ -1368,13 +1364,8 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       priority: priorityValc(actionType),
     }
     if (isConnected) {
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const res = await ReactNativeBlobUtil.config({timeout: DELETE_REQUEST_TIMEOUT_MS}).fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
+      const res = await ninePackApi.delete(requestPath, { timeout: DELETE_REQUEST_TIMEOUT_MS })
+        .then(resp => resp.data)
         .then(async resJson => {
           if (resJson.success) {
             await insertTransactionFromObject({
@@ -1388,8 +1379,13 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
           }
           return resJson;
         })
-        .catch(_err => {
+        .catch(async _err => {
           console.error('[DeleteAttachmnetById] API fetch error:', _err);
+          // A non-2xx response now rejects here too (axios throws on non-2xx,
+          // unlike the old fetch-based call) - it must still queue the
+          // transaction for retry, same as the falsy-success branch above,
+          // or the delete is silently lost instead of retried.
+          await insertTransactionFromObject(transaction_object, null, isConnected);
           throw new Error('Failed to delete Attachment online');
         });
 
@@ -1932,6 +1928,107 @@ export const batchInsertAttachments = async (attachments) => {
       resolve(inserted);
     });
   });
+};
+
+// Server-issued ids only — an attachment/link created offline carries a uuid
+// until it is uploaded, and must never be pruned for being "missing".
+const isServerAttachmentId = id => /^\d+(\.\d+)?$/.test(String(id ?? ''));
+
+const attachmentIdKey = id => String(Math.trunc(Number(id)));
+
+const runAttachmentSql = (sql, params) =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_, result) => resolve(result),
+        (_, error) => {
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
+
+const rowsOf = result =>
+  Array.from({length: result?.rows?.length ?? 0}, (_, i) => result.rows.item(i));
+
+// Deletes rows whose `column` matches any stored form of the given ids,
+// chunked to stay under SQLite's 999 bind-parameter cap.
+const deleteByIdVariants = async (table, column, ids) => {
+  const variants = ids.flatMap(attachmentIdMatchVariants);
+  for (let i = 0; i < variants.length; i += 900) {
+    const batch = variants.slice(i, i + 900);
+    await runAttachmentSql(
+      `DELETE FROM ${table} WHERE ${column} IN (${attachmentIdPlaceholders(batch)})`,
+      batch,
+    );
+  }
+};
+
+/**
+ * Removes work-order attachments deleted on web, which never reach the device
+ * while live sync is off. Compares the local rows with a
+ * getWoAttachmentsWithLinks(woId, work_order) response:
+ *  - attachment_link rows for this work order missing from the server are deleted;
+ *  - an attachment row is deleted only when it is missing from the server, its
+ *    own home is this work order, and its work-order link was removed above.
+ *    Attachments homed elsewhere (equipment, customer) keep their row — losing
+ *    the link already drops them from this work order.
+ * Sections absent from the response are left untouched.
+ *
+ * @returns {Promise<Array>} ids of the attachments no longer on this work order,
+ *   for clearing them from in-memory stores
+ */
+export const deleteWoAttachmentsMissingFromServer = async (workOrderId, serverData) => {
+  if (!Array.isArray(serverData)) return [];
+  const serverAttachments = serverData.find(t => t?.tableName === 'attachment')?.objects;
+  const serverLinks = serverData.find(t => t?.tableName === 'attachment_link')?.objects;
+  const woVariants = attachmentIdMatchVariants(workOrderId);
+  if (!woVariants.length || !Array.isArray(serverLinks)) return [];
+
+  const serverLinkIds = new Set(
+    serverLinks.map(l => l?.attachment_link_id).filter(isServerAttachmentId).map(attachmentIdKey),
+  );
+  const localLinks = rowsOf(
+    await runAttachmentSql(
+      `SELECT attachment_link_id, attachment_id FROM attachment_link
+       WHERE reference_type = ? AND reference_id IN (${attachmentIdPlaceholders(woVariants)})`,
+      [notesTagsTypes.work_order, ...woVariants],
+    ),
+  );
+  const staleLinks = localLinks.filter(
+    l => isServerAttachmentId(l.attachment_link_id) && !serverLinkIds.has(attachmentIdKey(l.attachment_link_id)),
+  );
+  if (!staleLinks.length) return [];
+
+  await deleteByIdVariants('attachment_link', 'attachment_link_id', staleLinks.map(l => l.attachment_link_id));
+
+  if (!Array.isArray(serverAttachments)) return [];
+
+  const serverAttachmentIds = new Set(
+    serverAttachments.map(a => a?.attachment_id ?? a?.id).filter(isServerAttachmentId).map(attachmentIdKey),
+  );
+  const unlinkedIds = staleLinks
+    .map(l => l.attachment_id)
+    .filter(isServerAttachmentId)
+    .filter(id => !serverAttachmentIds.has(attachmentIdKey(id)));
+  if (!unlinkedIds.length) return [];
+
+  const idVariants = unlinkedIds.flatMap(attachmentIdMatchVariants);
+  const homedHere = rowsOf(
+    await runAttachmentSql(
+      `SELECT id FROM attachment
+       WHERE reference_type = ? AND reference_id IN (${attachmentIdPlaceholders(woVariants)})
+         AND id IN (${attachmentIdPlaceholders(idVariants)})`,
+      [notesTagsTypes.work_order, ...woVariants, ...idVariants],
+    ),
+  ).map(r => r.id);
+  if (homedHere.length) {
+    await deleteByIdVariants('attachment', 'id', homedHere);
+  }
+  return unlinkedIds;
 };
 
 export default insertattachmentlistFn;

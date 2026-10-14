@@ -52,6 +52,16 @@ target 'VTMAPP' do
         if config.name == 'Release'
           config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'NO'
         end
+
+        # Xcode 27 rejects pod deployment targets below iOS 15
+        if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.5
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
+        end
+
+        # fmt 11.0.2 fails consteval checks with Xcode 27's clang; build it as C++17
+        if target.name == 'fmt'
+          config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+        end
       end
     end
   end

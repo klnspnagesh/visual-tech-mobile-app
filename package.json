@@ -30,7 +30,7 @@
     "@shopify/react-native-skia": "^2.6.2",
     "@twilio/conversations": "^2.6.1-rc.1",
     "accordion-collapse-react-native": "^1.1.1",
-    "axios": "^1.7.9",
+    "axios": "^1.20.0",
     "buffer": "^6.0.3",
     "crypto-js": "^3.1.9-1",
     "immer": "^10.2.0",

@@ -33,7 +33,9 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
     const [editingPartNumber, setEditingPartNumber] = useState(null);
 
-    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData, handleBulkDataCartCounter, pendingSerialUncheck, clearSerialUncheckQueue } = usePartsStore();
+    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData, handleBulkDataCartCounter, pendingSerialUncheck, clearSerialUncheckQueue, lineStatusByKey, setLineStatus } = usePartsStore();
+
+    const getLineStatus = (item) => lineStatusByKey[item.part_number + (item?.WhsCode || '')] ?? item?.LineStatus;
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
@@ -68,12 +70,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     }, [pendingSerialUncheck]);
 
     const handleIncrement = (item) =>
-        setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
+        setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode, lineStatus: getLineStatus(item) });
 
     const handleDecrement = (item) =>
         cartCounter[item.part_number + (item?.WhsCode || '')]?.count === 1
             ? deleteApiCallHandler(item)
-            : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
+            : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode, lineStatus: getLineStatus(item) });
 
     const deleteApiCallHandler = async (item) => {
         if (!getRolePermission('parts.cart.edit') || !getRolePermission('parts.cart.remove')) return;
@@ -84,6 +86,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             line_item_id: 0,
             reference_type: notesTagsTypes.work_order,
             whsCode: item?.WhsCode,
+            lineStatus: getLineStatus(item),
         };
 
         const deleteApiObj = await deletePartApi(delObj);
@@ -108,6 +111,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 );
             }
             setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item?.WhsCode });
+            usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
         }
     };
 
@@ -123,6 +127,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             quantity_on_hand: item.quantity_on_hand,
             manufacturer_code: item.manufacturer_code,
             whscode: item?.WhsCode,
+            lineStatus: getLineStatus(item),
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -134,6 +139,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 isChange: true,
                 costMethod: item.cost_method,
                 whscode: item?.WhsCode,
+                lineStatus: getLineStatus(item),
             });
         }
 
@@ -146,6 +152,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 isChange: true,
                 costMethod: item.cost_method,
                 whscode: item?.WhsCode,
+                lineStatus: getLineStatus(item),
             });
         }
     };
@@ -308,7 +315,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
            await deleteApiCallHandler(deleteItem);
             setEditingPartNumber(null);
         } catch (e) {
-            console.error(e);
         } finally {
             setDeleteLoading(false);
             setPartsDeleteModal(false);
@@ -318,7 +324,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const navigateToPartsDetails = (partObj) => {
         SubNavigation({
               to: PARTSDETAILS,
-              params: { ...partObj, partslogo },
+              params: { ...partObj, partslogo, sono: route?.params?.sono, onLocalSave: route?.params?.onLocalSave, fromRegistry: route?.params?.fromRegistry },
               navigation
             });
     }
@@ -433,6 +439,8 @@ if (viewMode === 'grid') {
                 loadMore={loadMore}
                 loadingMore={loadingMore}
                 isWoCompleted={isWoCompleted}
+                getStatus={getLineStatus}
+                onStatusChange={(item, newStatus) => setLineStatus(item.part_number + (item?.WhsCode || ''), newStatus)}
             />
             {partsDeleteModal && (
                 <ContactDeleteModal
@@ -486,6 +494,8 @@ if (viewMode === 'grid') {
       onEditCost={handleEditCost}
       section={section}
       isWoCompleted={isWoCompleted}
+      status={getLineStatus(section)}
+      onStatusChange={(newStatus) => setLineStatus(section.part_number + (section?.WhsCode || ''), newStatus)}
     />
   )}
 

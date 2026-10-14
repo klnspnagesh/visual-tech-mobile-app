@@ -15,10 +15,11 @@ import {theme} from '../../../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../../../utils/Values';
 import Colors from '../../../../../utils/Colors';
 import { BOTTOM_TAB_NAVIGATION } from '../../../../../utils/constants';
+import { callPhoneNumber, messagePhoneNumber } from '../../../../../utils/phoneLinks';
 import Strings from '../../../../../utils/Strings';
 import { WoDetailsStyles } from '../../../../workorderdetails/WoDetailsStyles';
 import CreateWoUiStyles from '../CreateWoUiStyles';
-import { getImageUri } from '../../workOrderUtils/WorkOrderUtils';
+import { getImageUri, normalizeImageBase64 } from '../../workOrderUtils/WorkOrderUtils';
 import { useFontSize } from '../../../../../components/FontSizeContext';
 import { getSponsorCountry } from '../../../../../services/LocalStorage';
 import { UseAppContext } from '../../../../AppContextLogin/LoginAppContext';
@@ -39,9 +40,9 @@ const ContactCard = ({
   const { fontSize } = useFontSize();  
 const {subscribedPackages} = UseAppContext()
 
-  const processedPicture = item?.picture
-    ? getImageUri(item?.picture)
-    : null;
+  const normalizedPicture = normalizeImageBase64(item?.picture);
+  const hasPicture = Boolean(normalizedPicture);
+  const processedPicture = hasPicture ? getImageUri(normalizedPicture) : null;
   const iconSizeValue = 22;
   const avatarSize = size.avatar;
 
@@ -71,26 +72,7 @@ const {subscribedPackages} = UseAppContext()
     return initials.toUpperCase();
   };
 
-const handlePhoneIcon = async () => {
-  try {
-    const sponsorCountry = await getSponsorCountry();
-    const callingCode = sponsorCountry?.callingCode || "";
-    const rawPhone = item?.telephone;
-      if (!rawPhone) {
-      return;
-    }
-    // Remove spaces, dashes, parentheses
-    const cleaned = rawPhone.replace(/\D/g, "");
-
-    // Build full number → +1XXXXXXXXXX
-    // const fullNumber = `+${callingCode}${cleaned}`;
-    // Linking.openURL(`tel:${fullNumber}`);
-    Linking.openURL(`tel:+${callingCode}${cleaned}`);
-
-  } catch (error) {
-    Linking.openURL(`tel:${item?.telephone}`);
-  }
-};
+  const handlePhoneIcon = () => callPhoneNumber(item?.telephone);
 
   // const handleChatIcon = () => {
   //   navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -100,15 +82,7 @@ const handlePhoneIcon = async () => {
     
   // };
 
-    const handleChatIcon = () => {
-          // navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-          //   screen: Strings.COMMUNICATION,
-          //   params: {
-          //     ConArr: [],
-          //     // sono: sono,
-          //   },
-          // })
-    }
+  const handleChatIcon = () => messagePhoneNumber(item?.telephone);
 
   const dialNumberWithCountryCode = async (rawPhone) => {
     try {
@@ -182,7 +156,7 @@ const handlePhoneIcon = async () => {
               accessible={true}
               accessibilityLabel={work_order_test_ids.contact_card_avatar(contactKey)}
               onPress={handleContactEdit}>
-              {item?.picture && item?.picture !== 'null' ? (
+              {hasPicture ? (
                 <Image
                   source={{ uri: processedPicture }}
                   style={[WoDetailsStyles.contactUserPic(avatarSize), { width: avatarSize, height: avatarSize }]}
@@ -208,7 +182,7 @@ const handlePhoneIcon = async () => {
 
           {/* RIGHT: Icons */}
           <View style={styles.rightSection}>
-            {!subscribedPackages?.hasCommunications && (
+            {subscribedPackages?.hasCommunications && (
               <View style={styles.contactIconsView}>
                 {Boolean(item?.telephone?.length) && (
                   <Pressable

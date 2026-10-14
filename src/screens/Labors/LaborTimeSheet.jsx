@@ -713,14 +713,16 @@ export default function LaborTimeSheet({ route, navigation }) {
 
         <View style={styles.headerSpacer} />
 
-        <Pressable
-          testID={labor_test_ids.labor_time_sheet_share}
-          accessible={true}
-          accessibilityLabel={labor_test_ids.labor_time_sheet_share}
-          style={styles.editButtonView}
-          onPress={handleShare}>
-          <ShareIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-        </Pressable>
+        {filteredData.length > 0 && (
+          <Pressable
+            testID={labor_test_ids.labor_time_sheet_share}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_time_sheet_share}
+            style={styles.editButtonView}
+            onPress={handleShare}>
+            <ShareIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+          </Pressable>
+        )}
 
         {selectedFilterType === "time" && (
           <Pressable

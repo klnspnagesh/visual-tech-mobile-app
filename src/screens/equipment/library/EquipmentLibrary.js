@@ -46,9 +46,11 @@ import AttachmentRenderItem from '../../../components/molecules/AttachmentRender
 import AttachmentSectionHeader from '../../../components/molecules/AttachmentSectionHeader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { getRolePermission } from '../../../utils/rolePermissions';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
+  const canViewManuals = getRolePermission('manuals.view');
   const [equipmentManuals, setEquipmentManuals] = useState({});
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
@@ -263,8 +265,10 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   React.useEffect(() => {
     getWoEquipmentAttachments();
-    getManuals();
-  }, [route?.params?.equipmentId]);
+    if (canViewManuals) {
+      getManuals();
+    }
+  }, [route?.params?.equipmentId, canViewManuals]);
 
   // Refetch when equipment attachments sync from WebSocket
   React.useEffect(() => {
@@ -660,7 +664,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
           contentContainerStyle={{ paddingLeft: 2 }}
-          ListFooterComponent={ManualsFooter}
+          ListFooterComponent={canViewManuals ? ManualsFooter : null}
         />
       ) : (
         <Loader />

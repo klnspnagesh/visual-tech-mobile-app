@@ -1,7 +1,6 @@
 ﻿import React from 'react';
 import {
   View,
-  Image,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -16,7 +15,7 @@ import FileViewer from 'react-native-file-viewer';
 import {theme} from '../../../theme';
 import { scaleIconBox } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '../../../utils/constants';
+import { notesTagsTypes, PDFCOMVIEW, tableName, Varaitions } from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -34,7 +33,8 @@ import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openFilePreview, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbnail';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -639,7 +639,6 @@ const numRows = Math.ceil(
     // recognize it — still render the row with the generic file icon rather than
     // hiding the attachment entirely.
     const fileType = getFileCategory(it?.file_type);
-    const imageSource = resolveImageSource(it, fileType);
     const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
     const attachmentKey = it?.id || index;
@@ -659,18 +658,15 @@ const numRows = Math.ceil(
         onLongPress={() => HandleAttachmentDeleteModal(it, true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth, marginRight: index === rowItems.length - 1 ? 0 : dynamicGap }}>
-        <View
-          style={[
-            { width: imageIconWidth, height: imageIconWidth },
-            fileType === PICK_MEDIA.IMAGE && styles.imageShadow,
-          ]}>
-          <Image
-            source={imageSource}
-            style={styles.excelandText(iconSize)}
-            resizeMode={isSignature ? 'contain' : 'cover'}
-            fadeDuration={0}
-          />
-        </View>
+        <AttachmentThumbnail
+          item={it}
+          fileType={fileType}
+          style={styles.excelandText(iconSize)}
+          resizeMode={isSignature ? 'contain' : 'cover'}
+          fadeDuration={0}
+          containerStyle={{ width: imageIconWidth, height: imageIconWidth }}
+          shadowStyle={styles.imageShadow}
+        />
         {it?._loading && (
           <View style={styles.loadingOverlay}>
             <ActivityIndicator size="small" color="#ffffff" />

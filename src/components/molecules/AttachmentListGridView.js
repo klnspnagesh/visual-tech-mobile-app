@@ -1,10 +1,9 @@
 import React from 'react';
-import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import {theme} from '../../theme';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { resolveImageSource } from './AttachmentUtils';
+import AttachmentThumbnail from './AttachmentThumbnail';
 import AttachmentDownloadBadge from './AttachmentDownloadBadge';
-import { PICK_MEDIA } from '../../utils/constants';
 
 const formatAttachmentDate = (dateStr) => {
   if (!dateStr) return '';
@@ -25,7 +24,6 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
   // hiding the attachment entirely.
   const fileType = getFileCategory(item?.file_type);
 
-  const imageSource = resolveImageSource(item, fileType, logTag);
   const isSignature = item?.file_type?.toLowerCase() === 'signature';
 
   return (
@@ -36,15 +34,16 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
         onPress={onPress}
         onLongPress={onLongPress}
         style={styles.listRow}>
-          <View style={[{ height: thumbSize, width: thumbSize }, fileType === PICK_MEDIA.IMAGE && styles.imageShadow]}>
-            <Image
-              source={imageSource}
-              resizeMode={isSignature ? 'contain' : 'cover'}
-              style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
-            />
+          <AttachmentThumbnail
+            item={item}
+            fileType={fileType}
+            resizeMode={isSignature ? 'contain' : 'cover'}
+            style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
+            containerStyle={{ height: thumbSize, width: thumbSize }}
+            shadowStyle={styles.imageShadow}>
             {/* Background download progress; renders nothing when idle. */}
             <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
-          </View>
+          </AttachmentThumbnail>
           <View style={styles.listInfo}>
             <Text style={styles.listFileName} numberOfLines={2}>
               {item?.attachment_name || item?.file_name}
@@ -73,7 +72,6 @@ export const AttachmentGridThumb = ({
   if (!item) return null;
   const fileType = getFileCategory(item?.file_type);
 
-  const imageSource = resolveImageSource(item, fileType, logTag);
   const isSignature = item?.file_type?.toLowerCase() === 'signature';
 
   return (
@@ -86,15 +84,16 @@ export const AttachmentGridThumb = ({
       style={wrapperStyle}
     >
       <View style={showFileName ? styles.gridItemWithLabel : styles.gridItem}>
-        <View style={[{ height: itemSize, width: itemSize }, fileType === PICK_MEDIA.IMAGE && styles.imageShadow]}>
-          <Image
-            source={imageSource}
-            resizeMode={isSignature ? 'contain' : 'cover'}
-            style={[styles.thumb, { height: itemSize, width: itemSize }]}
-          />
+        <AttachmentThumbnail
+          item={item}
+          fileType={fileType}
+          resizeMode={isSignature ? 'contain' : 'cover'}
+          style={[styles.thumb, { height: itemSize, width: itemSize }]}
+          containerStyle={{ height: itemSize, width: itemSize }}
+          shadowStyle={styles.imageShadow}>
           {/* Background download progress; renders nothing when idle. */}
           <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
-        </View>
+        </AttachmentThumbnail>
         {showFileName && (
           <Text numberOfLines={1} style={[styles.fileName, { width: itemSize }]}>
             {item.attachment_name || item.file_name}

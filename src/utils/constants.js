@@ -38,6 +38,7 @@ export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const WINDOWHEIGHT = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
+export const PARTS_STATUS_OPTIONS = ['OSHV', 'BIN', 'RWHS', 'OTRK', 'INST'];
 export const CHANNEL_NAME = 'NINE_PACK';
 export const CHANNEL_DES = 'A channel to categorise your notifications';
 export const CHANNEL_SOUND = 'default';
@@ -317,7 +318,8 @@ export const ContentTypes = {
   CHECKBOX: 'Check Box',
   SIGNATURE:"Signature",
   COLLECTPAYMENT:'Collect Payment',
-  ADDWARRENTY:'Add Warranty'
+  ADDWARRENTY:'Add Warranty',
+  ADDPARTS:'Add Part(s)'
 };
 
 export const DocumentPickerTabs = {

@@ -86,6 +86,16 @@ const enqueue = (run, priority) =>
     drainQueue();
   });
 
+const MERGE_KEY_BY_TABLE = {
+  contact: 'contact_id',
+};
+
+// SQLite has no object/array param type — the driver silently falls
+// back to Object.prototype.toString() ("[object Object]") for these,
+// which corrupts any JSON column. Serialize explicitly instead.
+const toSqlValue = value =>
+  value !== null && typeof value === 'object' ? JSON.stringify(value) : value;
+
 // Rows in one payload do not always carry the same keys. A query built from
 // objects[0] alone binds every later row against the wrong columns, so group the
 // rows by their key signature and give each group its own statement.
@@ -108,6 +118,7 @@ const buildStatements = (tableName, objects) => {
     group.rows.push(object);
   }
 
+  const mergeKey = MERGE_KEY_BY_TABLE[tableName];
   const statements = [];
   for (const {keys, rows} of groups.values()) {
     const columnList = keys.join(', ');
@@ -116,24 +127,39 @@ const buildStatements = (tableName, objects) => {
       1,
       Math.min(MAX_ROWS_PER_STATEMENT, Math.floor(MAX_BIND_PARAMS / keys.length)),
     );
+    const isMerge = Boolean(mergeKey) && keys.includes(mergeKey);
+    const insertVerb = isMerge ? 'INSERT OR IGNORE' : 'INSERT OR REPLACE';
 
     for (let i = 0; i < rows.length; i += rowsPerStatement) {
       const chunk = rows.slice(i, i + rowsPerStatement);
       const args = [];
       for (const row of chunk) {
         for (const key of keys) {
-          const value = row[key];
-          // SQLite has no object/array param type — the driver silently falls
-          // back to Object.prototype.toString() ("[object Object]") for these,
-          // which corrupts any JSON column. Serialize explicitly instead.
-          args.push(value !== null && typeof value === 'object' ? JSON.stringify(value) : value);
+          args.push(toSqlValue(row[key]));
         }
       }
       const values = Array(chunk.length).fill(rowPlaceholder).join(', ');
       statements.push({
-        sql: `INSERT OR REPLACE INTO ${tableName} (${columnList}) VALUES ${values}`,
+        sql: `${insertVerb} INTO ${tableName} (${columnList}) VALUES ${values}`,
         args,
       });
+    }
+
+    if (isMerge) {
+      const updateKeys = keys.filter(key => key !== mergeKey);
+      if (updateKeys.length === 0) {
+        continue;
+      }
+      const setClause = updateKeys.map(key => `${key} = ?`).join(', ');
+      for (const row of rows) {
+        if (row[mergeKey] == null) {
+          continue;
+        }
+        statements.push({
+          sql: `UPDATE ${tableName} SET ${setClause} WHERE ${mergeKey} = ?`,
+          args: [...updateKeys.map(key => toSqlValue(row[key])), row[mergeKey]],
+        });
+      }
     }
   }
   return statements;

@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   Image,
+  Modal,
+  Dimensions,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
@@ -13,10 +15,11 @@ import CartItemCounter from '../../components/CartItemCounter';
 import BarCodeIcon from '../../assets/Images/Bar_code_outline.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
-import { partsCostMethod } from '../../utils/constants';
+import { partsCostMethod, PARTS_STATUS_OPTIONS } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import SerialCatalogCard from './SerialCatalogCard';
+import PartImage, { usePartImage } from './PartImage';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
@@ -24,8 +27,8 @@ import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 
- 
- 
+const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
+
 const PartsCatalogCard = ({
   product,
   handleAddPress,
@@ -53,9 +56,41 @@ const PartsCatalogCard = ({
   isWoCompleted,
   isReadOnly,
   showDeleteWhenReadOnly,
+  status,
+  onStatusChange,
 }) => {
   const navigation = useNavigation();
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
+  const [statusModalVisible, setStatusModalVisible] = useState(false);
+  const [statusAnchor, setStatusAnchor] = useState(null);
+  const statusPillRef = useRef(null);
+  const partImage = usePartImage(product?.image_url);
+
+  const openStatusDropdown = () => {
+    statusPillRef.current?.measureInWindow((x, y, width, height) => {
+      setStatusAnchor({
+        x,
+        width,
+        pillTop: y,
+        pillBottom: y + height,
+        top: y + height,
+        ready: false,
+      });
+      setStatusModalVisible(true);
+    });
+  };
+
+  const onStatusDropdownLayout = (e) => {
+    const { height } = e.nativeEvent.layout;
+    setStatusAnchor(prev => {
+      if (!prev) return prev;
+      const windowHeight = Dimensions.get('window').height;
+      const fitsBelow = prev.pillBottom + height <= windowHeight;
+      const top = fitsBelow ? prev.pillBottom : Math.max(0, prev.pillTop - height);
+      if (prev.ready && Math.abs(top - prev.top) < 0.5) return prev;
+      return { ...prev, top, ready: true };
+    });
+  };
   const canEditCart = getRolePermission('parts.cart.edit');
   // Reactive read: the card can outlive the permissions landing (rehydrate +
   // post-login fetch both resolve after first paint), and a getState() read
@@ -106,8 +141,10 @@ const PartsCatalogCard = ({
   const handleImagePress = () => {
     // partslogo is either a { uri } object (downloaded company logo) or a
     // bundled require() asset — resolveAssetSource normalizes both to a uri
-    // the viewer's <Image source={{ uri }}> can load.
-    const fallbackSource = product?.image_url ? { uri: product.image_url } : partslogo;
+    // the viewer's <Image source={{ uri }}> can load. The viewer can't render
+    // SVG, so don't open it onto a blank screen.
+    if (partImage.isSvg) return;
+    const fallbackSource = partImage.showRemote ? { uri: partImage.url } : partslogo;
     const uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
     if (!uri) return;
 
@@ -150,6 +187,59 @@ const PartsCatalogCard = ({
         handleMessageModal={() => { closeModal(); stockModal.onProceed?.(); }}
         closeModal={closeModal}
       />
+      <Modal
+        animationType="none"
+        transparent={true}
+        visible={statusModalVisible}
+        onRequestClose={() => setStatusModalVisible(false)}
+      >
+        <Pressable
+          style={styles.statusModalBackdrop}
+          onPress={() => setStatusModalVisible(false)}
+        >
+          {statusAnchor && (
+            <View
+              onLayout={onStatusDropdownLayout}
+              style={[
+                styles.statusDropdownList,
+                {
+                  position: 'absolute',
+                  top: statusAnchor.top,
+                  left: statusAnchor.x,
+                  minWidth: statusAnchor.width,
+                  opacity: statusAnchor.ready ? 1 : 0,
+                },
+              ]}
+            >
+              {STATUS_OPTIONS.map((option) => (
+                <Pressable
+                  key={option}
+                  testID={parts_test_ids.parts_catalog_card_status_item(itemType, option)}
+                  accessible={true}
+                  accessibilityLabel={parts_test_ids.parts_catalog_card_status_item(itemType, option)}
+                  style={styles.statusDropdownItem}
+                  onPress={() => {
+                    onStatusChange?.(option);
+                    setStatusModalVisible(false);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.statusDropdownItemText,
+                      option === status && styles.statusDropdownItemTextSelected,
+                    ]}
+                  >
+                    {option}
+                  </Text>
+                  {option === status && (
+                    <Icon name="checkmark" size={theme.iconSize.xs} color={Colors.blue7} />
+                  )}
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </Pressable>
+      </Modal>
     <Pressable
     testID={parts_test_ids.parts_catalog_card}
     accessible={true}
@@ -162,24 +252,31 @@ const PartsCatalogCard = ({
    
  
         {/*  CAMERA ICON TOP RIGHT */}
-        {!readOnly && (
+        {(!readOnly || screenName === 'Invoice') && (
           <View style={styles.cameraIconWrapper}>
-            <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
-              {canViewPartsDetails && (
-                <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
-                  <Icon name="information-circle-outline" size={theme.iconSize.px29} color={"#222"} />
-                </Pressable>
-              )}
-              {product?.cost_method === "4" &&
-                <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
-                  <BarCodeIcon
-                    width={theme.iconSize.base}
-                    height={theme.iconSize.base}
-                    style={{ marginTop:3}}
-                  />
-                </Pressable>
-              }
-            </View>
+            {!readOnly && (
+              <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4,justifyContent:'flex-end' }}>
+                {canViewPartsDetails && (
+                  <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })}>
+                    <Icon name="information-circle-outline" size={theme.iconSize.px29} color={"#222"} />
+                  </Pressable>
+                )}
+                {product?.cost_method === "4" &&
+                  <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
+                    <BarCodeIcon
+                      width={theme.iconSize.base}
+                      height={theme.iconSize.base}
+                      style={{ marginTop:3}}
+                    />
+                  </Pressable>
+                }
+              </View>
+            )}
+            {(screenName === 'Registry' || screenName === 'Invoice') && product?.LineStatus && (
+              <View style={styles.lineStatusBadge}>
+                <Text style={styles.lineStatusText}>{product.LineStatus}</Text>
+              </View>
+            )}
           </View>
         )}
  
@@ -192,10 +289,10 @@ const PartsCatalogCard = ({
             onPress={handleImagePress}
             style={styles.imageContainer}
           >
-            <Image
-              source={product?.image_url ? { uri: product.image_url } : partslogo}
+            <PartImage
+              image={partImage}
+              fallbackSource={partslogo}
               style={{ height: 64, width: 64 }}
-              resizeMode="contain"
             />
           </Pressable>
  
@@ -251,6 +348,25 @@ const PartsCatalogCard = ({
               <Text style={styles.stock}>
                 {stock} in Stock
               </Text>
+              {screenName !== 'Registry' && screenName !== 'Invoice' && !isCostMethod && (
+                <Pressable
+                  ref={statusPillRef}
+                  testID={parts_test_ids.parts_catalog_card_status(itemType)}
+                  accessible={true}
+                  accessibilityLabel={parts_test_ids.parts_catalog_card_status(itemType)}
+                  style={[styles.statusPill, statusModalVisible && styles.statusPillActive]}
+                  onPress={openStatusDropdown}
+                >
+                  <Text style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]}>
+                    {status ?? 'Status'}
+                  </Text>
+                  <Icon
+                    name={statusModalVisible ? 'chevron-up' : 'chevron-down'}
+                    size={theme.iconSize.xs}
+                    color={statusModalVisible ? Colors.white : Colors.blue7}
+                  />
+                </Pressable>
+              )}
             </View>
             {readOnly ? (
               <View style={[styles.floatingContainer, styles.readOnlyQtyDeleteRow]}>
@@ -416,9 +532,69 @@ const styles = StyleSheet.create({
     right: 5,
   },
   stockContainer: {
-  justifyContent: 'center',  
+  justifyContent: 'center',
   height: '100%',
 },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    alignSelf: 'flex-start',
+    minWidth: 110,
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    marginTop: 2,
+    gap: 4,
+    backgroundColor: Colors.white,
+  },
+  statusPillActive: {
+    backgroundColor: Colors.blue7,
+  },
+  statusPillText: {
+    color: Colors.blue7,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),
+  },
+  statusPillTextActive: {
+    color: Colors.white,
+  },
+  statusModalBackdrop: {
+    flex: 1,
+    backgroundColor: Colors.modalbgColor,
+  },
+  statusDropdownList: {
+    marginTop: 2,
+    minWidth: 110,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 6,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  statusDropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    gap: 6,
+  },
+  statusDropdownItemText: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),
+    color: Colors.black,
+  },
+  statusDropdownItemTextSelected: {
+    color: Colors.blue7,
+    fontFamily: theme.fontFamily.bold,
+  },
   valueText: {
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
@@ -477,5 +653,19 @@ const styles = StyleSheet.create({
     padding: 6,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  lineStatusBadge: {
+    alignSelf: 'flex-end',
+    marginTop: 4,
+    marginRight: 4,
+    backgroundColor: Colors.blue7,
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  lineStatusText: {
+    color: Colors.white,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: isTablet() ? responsiveFont(7) : responsiveFont(11),
   },
 });

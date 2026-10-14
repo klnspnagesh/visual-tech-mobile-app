@@ -24,12 +24,18 @@ import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
 
+const STOCK_OPTIONS = [
+  { id: 'in_stock', name: 'In Stock' },
+  { id: 'no_stock', name: 'No Stock' },
+];
+
 const PartsFilterModal = ({ visible, onClose, onApply }) => {
   const [partNumber, setPartNumber] = useState('');
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [selectedWarehouses, setSelectedWarehouses] = useState([]);
   const [warehouseData, setWarehouseData] = useState([]);
   const [warehouseLoading, setWarehouseLoading] = useState(false);
+  const [selectedStock, setSelectedStock] = useState([STOCK_OPTIONS[0]]);
   const [validationVisible, setValidationVisible] = useState(false);
   const warehouseFetchedRef = useRef(false);
 
@@ -75,6 +81,17 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
     }
   };
 
+  const handleStockSelect = (newItems) => {
+    if (newItems.length <= 1) {
+      setSelectedStock(newItems);
+      return;
+    }
+    const newlyAdded = newItems.find(
+      item => !selectedStock.some(s => s.id === item.id)
+    );
+    setSelectedStock(newlyAdded ? [newlyAdded] : [newItems[newItems.length - 1]]);
+  };
+
   const handleApply = () => {
     if (selectedWarehouses.length === 0 && partNumber.trim() === '') {
       setValidationVisible(true);
@@ -83,12 +100,15 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
     const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
     const codes = selectedWarehouses.map(w => w.id).filter(Boolean);
     const warehouseCode = codes.length > 0 ? codes.join(',') : whsCode;
-    onApply && onApply({
+    const inHandCount = selectedStock?.some(s => s.id === 'in_stock') ?? true;
+    const data = {
       partNumber,
       warehouseList: true,
       WarehouseCode: warehouseCode,
       selectedWarehouses,
-    });
+      inHandCount,
+    };
+    onApply && onApply(data);
   };
 
   return (
@@ -165,6 +185,25 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               value={partNumber}
               onChangeText={setPartNumber}
               multiline={false}
+            />
+
+            <View style={{ height: scale(5) }} />
+
+            <Text style={styles.label}>Available Stock:</Text>
+            <MultiSelectDropDown
+              data={STOCK_OPTIONS}
+              dropDownLabel="AvailableStock"
+              dropdownIdLabel="id"
+              dropdownNameLabel="name"
+              value={selectedStock}
+              placeholder="Select Stock"
+              activeDropdownId={activeDropdownId}
+              setActiveDropdownId={setActiveDropdownId}
+              onItemSelect={handleStockSelect}
+              onDropDownActive={label => setActiveDropdownId(label)}
+              dropdownMargin={8}
+              preferancesVisibilty={true}
+              hideActions={true}
             />
 
             <View style={{ height: scale(10) }} />

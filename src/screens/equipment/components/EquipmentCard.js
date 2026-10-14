@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  Image,
   ScrollView,
   StyleSheet,
   Dimensions,
@@ -28,7 +27,6 @@ import {
   notesTagsTypes,
   PDF,
   PDFCOMVIEW,
-  PICK_MEDIA,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -77,7 +75,8 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { getFilePreviewErrorMessage, openFilePreview, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbnail';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
@@ -802,20 +801,8 @@ const handleEquipNav = () => {
     });
   };
 
-  const openWorkflowEquipmentWithGate = useCallback(async () => {
-    if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
-      await gateStepAction({
-        // specificStep: stepData,
-        sono: woId || route?.params?.sono,
-        assignmentId: route?.params?.assignmentId,
-        workflowId: workorderworkflowid,
-        onProceed: () => handleEquipNav(),
-      });
-    } else {
-      handleEquipNav();
-    }
-  }, [handleEquipNav, woId, route, workorderworkflowid]);
-
+  // Opening the equipment is read-only (editable: false), so it is not gated
+  // behind the "Reopen Workflow" prompt; only the delete below is.
   const deleteWfEquipmentWithGate = useCallback(async (item) => {
     if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
       await gateStepAction({
@@ -887,7 +874,6 @@ const renderAttachmentItem = useCallback(
       HandleAttachmentDeleteModal(item, true);
     };
 
-    const imageSource = resolveImageSource(item, fileType);
     return (
       <View style={{paddingVertical:3, paddingHorizontal: 2}}>
         <Pressable
@@ -897,12 +883,13 @@ const renderAttachmentItem = useCallback(
           onPress={handlePress}
           onLongPress={handleLongPress}
           delayLongPress={300}
-          style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
         >
-          <Image
-            source={imageSource}
+          <AttachmentThumbnail
+            item={item}
+            fileType={fileType}
             style={styles.excelandText(iconSize)}
             resizeMode="cover"
+            shadowStyle={styles.imageShadow}
           />
         </Pressable>
       </View>
@@ -933,7 +920,7 @@ const goToEquipLink = async () => {
         accessible={true}
         accessibilityLabel={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
-        onPress={openWorkflowEquipmentWithGate}
+        onPress={handleEquipNav}
         onLongPress={() => {
           if (pageName !== 'Customer') {
             deleteWfEquipmentWithGate(item);

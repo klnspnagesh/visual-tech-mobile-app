@@ -44,6 +44,7 @@ export default {
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',
   COPYRIGHT: '© 2026 9 Pack Software - All Rights Reserved.',
+  APP_UPDATING: 'App is updating...',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
   COMPANYID: 'companyId',
   TECHEMAIL: 'TechEmail',

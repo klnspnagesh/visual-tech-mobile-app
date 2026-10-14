@@ -13,6 +13,7 @@ import {
   Image,
   Pressable,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
@@ -64,8 +65,9 @@ import { equipment_test_ids } from '../../utils/AutomationTestId';
 import ViewToggle from '../../components/molecules/ViewToggle';
 import EquipmentTableView from '../../components/molecules/EquipmentTableView';
 import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
+import Icon from 'react-native-vector-icons/Ionicons';
 
-const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, pageName}) => {
+const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, pageName, refreshCustomerEquipments, isCustEquipRefreshing}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentList = getRolePermission('equipment.list.view');
   const canCreateEquipment = getRolePermission('equipment.list.create');
@@ -537,6 +539,18 @@ const closeSyncErrorModal = () => {
     ],
   );
 
+  const RenderRefreshIcon = () =>
+    (refreshCustomerEquipments && isConnected && erpSearch) ? (
+      <Pressable
+        onPress={refreshCustomerEquipments}
+        disabled={isCustEquipRefreshing}
+        hitSlop={10}
+        style={styles.refreshIconBtn}
+      >
+        <Icon name="sync" size={theme.iconSize.base} />
+      </Pressable>
+    ) : null;
+
   return (
     <View style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
       {!dynamicHeader && (
@@ -646,6 +660,7 @@ const closeSyncErrorModal = () => {
 
             />
           </View>
+          {RenderRefreshIcon()}
           <ViewToggle
             viewMode={viewMode}
             onChangeMode={setViewMode}
@@ -664,7 +679,11 @@ const closeSyncErrorModal = () => {
         />
       )}
       <View style={EquipmentStyles.mainView}>
-        {showSkeleton ? (
+        {isCustEquipRefreshing ? (
+          <View style={styles.refreshLoaderView}>
+            <ActivityIndicator size={32} color={Colors.blue7} />
+          </View>
+        ) : showSkeleton ? (
           <WorkOrderSkeleton />
         ) : !canViewEquipmentList ? null : (
           <View style={EquipmentStyles.mainElseView}>
@@ -883,5 +902,13 @@ const styles = StyleSheet.create({
   viewToggleBtn: {
     width: 40,
     height: 36,
+  },
+  refreshIconBtn: {
+    paddingHorizontal: 8,
+  },
+  refreshLoaderView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

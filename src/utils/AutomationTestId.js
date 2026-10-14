@@ -58,6 +58,7 @@ export const work_order_test_ids = {
   work_order_details_location_icon: 'work_order_details_location_icon',
   work_order_details_info_toggle: 'work_order_details_info_toggle',
   work_order_details_timesheet_icon: 'work_order_details_timesheet_icon',
+  work_order_details_pdf_icon: 'work_order_details_pdf_icon',
   work_order_details_signature_icon: 'work_order_details_signature_icon',
   work_order_details_phone_icon: 'work_order_details_phone_icon',
   work_order_details_chat_icon: 'work_order_details_chat_icon',
@@ -90,6 +91,7 @@ export const work_order_test_ids = {
   work_order_com_type_email: 'work_order_com_type_email',
   work_order_header_update_status: 'work_order_header_update_status',
   work_order_header_share: 'work_order_header_share',
+  work_order_header_summary: 'work_order_header_summary',
   work_order_header_modal_backdrop: 'work_order_header_modal_backdrop',
   tag_item: (id) => `tag_item_${id}`,
   wo_attachment_item: (assignId, id) => `wo_attachment_item_${assignId}_${id}`,
@@ -534,6 +536,8 @@ export const ai_modal_test_ids = {
 export const parts_test_ids = {
   parts_catalog_card: 'parts_catalog_card',
   parts_catalog_card_image: 'parts_catalog_card_image',
+  parts_catalog_card_status: (partNumber) => `parts_catalog_card_status_${partNumber}`,
+  parts_catalog_card_status_item: (partNumber, status) => `parts_catalog_card_status_item_${partNumber}_${status}`,
   parts_delete: 'parts_delete_button',
   parts_info_button: 'parts_info_button',
   parts_barcode_button: 'parts_barcode_button',
@@ -551,6 +555,8 @@ export const parts_test_ids = {
   parts_table_serial_checkbox: (serialNo) => `parts_table_serial_checkbox_${serialNo}`,
   parts_table_cost_input: (serialNo) => `parts_table_cost_input_${serialNo}`,
   parts_table_description_link: (partNumber) => `parts_table_description_link_${partNumber}`,
+  parts_table_status: (partNumber) => `parts_table_status_${partNumber}`,
+  parts_table_status_item: (partNumber, status) => `parts_table_status_item_${partNumber}_${status}`,
   parts_filter_button: 'parts_filter_button',
   parts_serial_card_checkbox: (serialNo) => `parts_serial_card_checkbox_${serialNo}`,
   cart_preview_modal_backdrop: 'cart_preview_modal_backdrop',
@@ -772,6 +778,9 @@ export const global_search_test_ids = {
   global_search_result_download: (key) => `global_search_result_download_${key}`,
   global_search_contact_modal_close: 'global_search_contact_modal_close',
   global_search_contact_modal_close_button: 'global_search_contact_modal_close_button',
+  global_search_assignment_picker_close: 'global_search_assignment_picker_close',
+  global_search_assignment_picker_cancel: 'global_search_assignment_picker_cancel',
+  global_search_assignment_picker_item: (assignmentId) => `global_search_assignment_picker_item_${assignmentId}`,
 };
 
 export const wo_list_image_test_ids = {

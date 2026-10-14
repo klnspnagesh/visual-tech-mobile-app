@@ -17,7 +17,7 @@ import {
   SIGNATURE,
   notesTagsTypes,
 } from '../../utils/constants';
-import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { deleteWoAttachmentsMissingFromServer, getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import GalleryIcon from '../../assets/Images/Gallery.svg';
 import FileIcon from '../../assets/Images/File.svg';
 import { useFontSize } from '../../components/FontSizeContext';
@@ -480,9 +480,20 @@ const overrideItemLayout = useCallback(
         .map(a => ({ ...a, work_order_id: MathTruncStringHandler(woId) }));
       const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
+      // Drop attachments deleted on web before re-inserting, and clear them from
+      // the store too — the store re-sync effect would otherwise merge them back in.
+      await deleteWoAttachmentsMissingFromServer(woId, resultArr)
+        .then(removedIds => {
+          const { removeAttachmentById } = useWorkOrderListStore.getState();
+          removedIds.forEach(id => removeAttachmentById(id));
+        })
+        .catch(error => console.error('[Library] Error removing attachments deleted on server:', error));
+
       const newUpdatedAttachments = await originalWoDownLoadAttachments(attachments, woId);
       await insertAttachmentLinks(links);
       setWorkorderAttachments(newUpdatedAttachments);
+      // Recount the work order card's media count.
+      useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(woId), { attachment: true });
     } catch (error) {
       console.error('onRefreshAttachments error', error);
     } finally {

@@ -30,7 +30,6 @@ import {
   equipement_type,
   manufacture_type,
   notesTagsTypes,
-  PICK_MEDIA,
   PickerTypes,
 } from '../../utils/constants';
 import { requestPickerPermission } from '../../components/Permissions/permissionPickerHelper';
@@ -98,7 +97,7 @@ import useDataplateScanStore from './DataplateScanStore';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
-import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail';
 import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getRolePermission } from '../../utils/rolePermissions';
 
@@ -2912,13 +2911,14 @@ const dropdownErrorModalScroll = (fieldRef) => {
                         accessibilityLabel={equipment_test_ids.equipment_gallery_image(data?.attachment_id ?? data?.ID ?? index)}
                         onPress={() => NavigateToImage(data, index)}
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
-                        style={getFileCategory(data?.file_type) === PICK_MEDIA.IMAGE && styles.imageShadow}
                       >
 
-                        <Image
-                          source={resolveImageSource(data, getFileCategory(data?.file_type))}
+                        <AttachmentThumbnail
+                          item={data}
+                          fileType={getFileCategory(data?.file_type)}
                           style={styles.excelandText(iconSize)}
                           resizeMode="cover"
+                          shadowStyle={styles.imageShadow}
                         />
 
                       </Pressable>
@@ -2949,12 +2949,13 @@ const dropdownErrorModalScroll = (fieldRef) => {
                                 }
                                 onLongPress={() =>
                                   HandleAttachmentDeleteModal(it)
-                                }
-                                style={getFileCategory(it?.file_type) === PICK_MEDIA.IMAGE && styles.imageShadow}>
-                                <Image
-                                  source={resolveImageSource(it, getFileCategory(it?.file_type))}
+                                }>
+                                <AttachmentThumbnail
+                                  item={it}
+                                  fileType={getFileCategory(it?.file_type)}
                                   style={styles.excelandText(iconSize)}
                                   resizeMode="cover"
+                                  shadowStyle={styles.imageShadow}
                                 />
 
                               </Pressable>

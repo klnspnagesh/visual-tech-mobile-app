@@ -17,12 +17,13 @@ import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListIm
 import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { SubNavigation } from '../../navigation/SubNavigation';
-import { PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
+import { PDFCOMVIEW } from '../../utils/constants';
 import { getFileCategory, isAudio, isImage, isInAppPreviewFile, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import Strings from '../../utils/Strings';
 import { showGlobalToast } from '../../utils/GlobalToast';
-import { getFilePreviewErrorMessage, openFilePreview, resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openFilePreview } from '../../components/molecules/AttachmentUtils';
+import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { gateStepAction } from './components/utils/CompletionUtils/wfCompleteEvaluation';
@@ -284,7 +285,6 @@ const WorkFlowAttachments = ({
       <View style={styles.rowFirst}>
     {firstRow?.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
-  const imageSource = resolveImageSource(it, fileType);
   const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (
@@ -295,13 +295,14 @@ const WorkFlowAttachments = ({
       accessibilityLabel={workflows_test_ids.workflow_attachment_item(it?.attachment_id ?? it?.attachment_name ?? index)}
       onPress={() => NavigateToImage(it, index)}
       onLongPress={() => HandleAttachmentDeleteModal(it)}
-      style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
     >
-      <Image
-        source={imageSource}
+      <AttachmentThumbnail
+        item={it}
+        fileType={fileType}
         style={styles.imgStyle(iconSize)}
         resizeMode={isSignature ? 'contain' : 'cover'}
         fadeDuration={0}
+        shadowStyle={styles.imageShadow}
       />
     </Pressable>
   );
@@ -337,7 +338,6 @@ const WorkFlowAttachments = ({
             <View key={rowIndex} style={styles.rowWrap}>
               {rowItems.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
-  const imageSource = resolveImageSource(it, fileType);
   const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (
@@ -350,13 +350,14 @@ const WorkFlowAttachments = ({
         NavigateToImage(it, firstRowCount + start + index)
       }
       onLongPress={() => HandleAttachmentDeleteModal(it)}
-      style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
     >
-      <Image
-        source={imageSource}
+      <AttachmentThumbnail
+        item={it}
+        fileType={fileType}
         style={styles.imgStyle(iconSize)}
         resizeMode={isSignature ? 'contain' : 'cover'}
         fadeDuration={0}
+        shadowStyle={styles.imageShadow}
       />
     </Pressable>
   );

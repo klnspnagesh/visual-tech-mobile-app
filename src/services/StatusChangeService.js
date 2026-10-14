@@ -1,36 +1,20 @@
 import moment from "moment";
 import { MathTruncHandler, MathTruncStringHandler } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
-import Environment from "../config/Environment";
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
-import { getToken, useLoginDetailsStore } from "../store/globalStore";
-import { ACCEPT, ALLOWED_STATUSES, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
+import { useLoginDetailsStore } from "../store/globalStore";
+import { ALLOWED_STATUSES, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
 import Strings from "../utils/Strings";
 import { generateUUID } from "./uuidOperations";
+import { middlewareApi, ninePackApi } from "./ApiClient";
 
 export const statusChangeApi = async inpObj => {
   try {
     const technician_code = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
     const payload = { ...inpObj, technician_code };
-    const response = await fetch(
-      Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(payload),
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error('Failed to update status');
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/PartsAndLabour/Addlabourlines', payload);
+    return response.data;
   } catch (error) {
     console.error('Error in status change API:', error);
     throw error;
@@ -55,24 +39,8 @@ export const clockInOut = async laborstatus => {
 
 export const getTimeSheetService = async (item) => {
   try {
-
-      const response = await fetch(
-        Environment.middleWareUrl + `/PartsAndLabour/GetTimeSheet?workorder_id=${item}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-      const resJson = await response.json();
-      return resJson;
-
+      const response = await middlewareApi.get(`/PartsAndLabour/GetTimeSheet?workorder_id=${item}`);
+      return response.data;
   } catch (error) {
     throw error;
   }
@@ -80,22 +48,8 @@ export const getTimeSheetService = async (item) => {
 
 export const createAssignmentSchedule = async payload => {
   try {
-    const response = await fetch(
-      Environment.ninePackUrl + '/workorder/add/assignment',
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        body: JSON.stringify(payload),
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to create assignment schedule');
-    }
-    return await response.json();
+    const response = await ninePackApi.post('/workorder/add/assignment', payload);
+    return response.data;
   } catch (error) {
     console.error('Error creating assignment schedule:', error);
     throw error;
@@ -107,23 +61,8 @@ export const getLoggedInStatusForClockIn = async (techId) => {
     const request_body = {
       TechnicianCode: techId
     }
-    const response = await fetch(
-      Environment.middleWareUrl + `/PartsAndLabour/Technician/LoginStatus`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        body: JSON.stringify(request_body)
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/PartsAndLabour/Technician/LoginStatus', request_body);
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -154,25 +93,8 @@ export const createActivityLine = async (workOrderId, status, workOrderWorkflowI
       work_order_workflow_id: workOrderWorkflowId,
     };
 
-    const response = await fetch(
-      Environment.middleWareUrl + '/PartsAndLabour/ActivityLine/Create',
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(payload),
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Failed to create activity line for workflow ${workOrderWorkflowId}`);
-    }
-
-    const result = await response.json();
-    return result;
+    const response = await middlewareApi.post('/PartsAndLabour/ActivityLine/Create', payload);
+    return response.data;
   } catch (error) {
     console.error('Error creating activity line:', error);
     throw error;
@@ -192,23 +114,8 @@ export const getActivityLines = async () => {
   }
   try {
 
-    const response = await fetch(
-      Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Get`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        body: JSON.stringify(payload),
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch timeshet');
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/PartsAndLabour/ActivityLine/Get', payload);
+    return response.data;
 
   } catch (error) {
     throw error;
@@ -217,24 +124,9 @@ export const getActivityLines = async () => {
 
 export const ActivityLineUpdate = async (payload) => {
   try {
-      const response = await fetch(
-         Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Update`,
-        {
-          method: APIMETHODS.POST,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-          body: JSON.stringify(payload),
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch timeshet');
-      }
-      const resJson = await response.json();
-      return resJson;
- 
+      const response = await middlewareApi.post('/PartsAndLabour/ActivityLine/Update', payload);
+      return response.data;
+
   } catch (error) {
     throw error;
   }
@@ -482,22 +374,8 @@ export const getTimeSheetAync = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-         Environment.middleWareUrl + `/PartsAndLabour/GetTimeSheet`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch timeshet');
-      }
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get('/PartsAndLabour/GetTimeSheet');
+      return response.data;
     } else {
     }
   } catch (error) {
@@ -509,22 +387,9 @@ export const getTimeSheetAync = async () => {
 export const updateTimeSheetasync = async (inputObj) => {
   const network = await InternetConnectionCheck();
   try {
-
-    const requestUrl = Environment.middleWareUrl + '/Maintenance/update/timesheet';
     if (network) {
-      const headers = {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const response = await fetch(requestUrl, {
-        method: 'POST',
-        headers: headers,
-        body: JSON.stringify(inputObj),
-      });
-
-      const responseData = await response.json();
-      return responseData
+      const response = await middlewareApi.post('/Maintenance/update/timesheet', inputObj);
+      return response.data;
     }
   } catch (error) {
     throw error;
@@ -649,22 +514,8 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
 
 export const getUsersActiveWo = async () => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl + `/Maintenance/User/Clock`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch userwo');
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.get('/Maintenance/User/Clock');
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -674,23 +525,8 @@ export const getUsersActiveWo = async () => {
 export const getTimeSheetServiceBySponser = async (item) => {
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
-
-      const response = await fetch(
-        Environment.middleWareUrl + `/PartsAndLabour/WorkOrder/GetTimeSheet?workorder_id=${item}&sponsor_id=${sponsor_id}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get(`/PartsAndLabour/WorkOrder/GetTimeSheet?workorder_id=${item}&sponsor_id=${sponsor_id}`);
+      return response.data;
 
   } catch (error) {
     throw error;

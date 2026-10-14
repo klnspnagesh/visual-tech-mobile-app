@@ -97,13 +97,17 @@ const WoStatusUpdateModal2 = ({
   // FlatList wrapper has marginLeft and marginRight, so actual available width is reduced.
   const actualFlatListWidth = modalContentWidth - 2 * flatListMarginLeft;
   // numColumns based on device type and orientation
-  // Phone: 2 cols (portrait) / 4 cols (landscape)
+  // Phone: 2 cols (portrait) / 3 cols (landscape)
   // Tablet: 3 cols (portrait) / 5 cols (landscape)
   const isPhone = shortSide < 600;
   const numColumns = isPhone
-    ? (isPortrait ? 2 : 4)
+    ? (isPortrait ? 2 : 3)
     : (isPortrait ? 3 : 5);
-  const itemColumnWidth = actualFlatListWidth / numColumns;
+  // Percentage width (not a pixel value derived from our own orientation/width
+  // estimate) so each row's items always sum to exactly 100% of whatever the
+  // FlatList actually renders at, regardless of any drift between our JS guess
+  // at screen width and the real layout.
+  const itemColumnWidth = `${100 / numColumns}%`;
   const flatListKey = `flatlist-${numColumns}`;
 
   const iconSizeValue = 24;
@@ -252,7 +256,7 @@ const WoStatusUpdateModal2 = ({
       onPress={() => handleStatusChange(item?.status, false)}
       disabled={loading}
     >
-      <View style={{flexDirection: 'row'}}>
+      <View style={{flexDirection: 'row', width: '100%'}}>
         <Icon
           name={selectedStatus === item.status ? 'ellipse' : 'ellipse-outline'}
           size={theme.iconSize.sm}
@@ -518,7 +522,7 @@ const styles = StyleSheet.create({
   stauschangebtn: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    marginHorizontal: 10,
+    paddingHorizontal: 10,
     marginVertical: 5,
   },
   searchInputStyle: {

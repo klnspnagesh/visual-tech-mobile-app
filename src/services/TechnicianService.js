@@ -1,36 +1,15 @@
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-import Environment from '../config/Environment';
 import db from '../sqlDatabase/SqliteMainDb';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
-import {
-  ACCEPT,
-  APIMETHODS,
-  BEARER_VALUE,
-  CONTENT_TYPE,
-} from '../utils/constants';
+import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
+import { middlewareApi, ninePackApi } from './ApiClient';
 
 export const getTechnicianAync = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-        Environment.ninePackUrl + '/Maintenance/user/setup/getTechDetails',
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-
-      const resJson = await response.json();
-      return resJson;
+      const response = await ninePackApi.get('/Maintenance/user/setup/getTechDetails');
+      return response.data;
     } else {
       return new Promise(async (resolve, reject) => {
         try {
@@ -68,21 +47,9 @@ export const getTechnicianAync = async () => {
 export const getTechWoRefreshAync = async () => {
   const network = await InternetConnectionCheck();
   try {
-    if (network) {      const response = await fetch(
-        Environment.middleWareUrl + '/CommonData/TechWorkorders/Refresh',
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch contacts');
-      }
-      const resJson = await response.json();
+    if (network) {
+      const response = await middlewareApi.get('/CommonData/TechWorkorders/Refresh');
+      const resJson = response.data;
 
       return resJson;
     } else {

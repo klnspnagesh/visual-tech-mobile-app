@@ -3,7 +3,6 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment, updateSignatureAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
-import NetInfo from '@react-native-community/netinfo';
 import {notesTagsTypes, PREFERENCES} from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
@@ -129,28 +128,14 @@ const insertAttachmentLinkRecords = async (linkObjects) => {
   }
 };
 
-export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
-  const netState = await NetInfo.fetch();
+// attachment and attachment_link rows arrive with server field names (attachment_id,
+// filename, primary) that differ from the local columns (id, file_name, is_primary), and
+// `primary` is a reserved word in SQL. They must never reach the generic bulk insert,
+// which builds its column list from the raw object keys and fails the whole table.
+const ATTACHMENT_TABLES = ['attachment', 'attachment_link'];
 
-  if (!netState.isConnected) {
-    return false; // or handle offline case as required
-  }
-  if (Array.isArray(data) && data[0].tableName !== 'attachment') {
-    if(data[0].tableName === 'attachment_link'){
-      const linkObjects = data?.[0]?.objects ?? [];
-      if(linkObjects.length > 0) {
-        await insertAttachmentLinkRecords(linkObjects);
-        await saveFlagForSocketRender({ flag: true, data });
-        return true;
-      }
-    }
-    const socketData = await socketInsertBulkObjects(
-      data,
-      saveFlagForSocketRender,
-    );
-    return socketData;
-  } else {
-    let attachments = data[0]?.objects ? data[0]?.objects : [];
+const applyAttachmentEntry = async (entry) => {
+    const attachments = entry?.objects ?? [];
 
     for (let rawAttachment of attachments) {
       const attachment = {
@@ -162,7 +147,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
       const originalUrl = unwrapDoubleEncodedSasUrl(attachment?.attachmentsas ?? attachment?.original_path_url ?? null);
 
       let handledAsSignatureUpdate = false;
-      if(attachment?.file_type === 'Signature' && data[0]?.operation === 'UPDATE'){
+      if(attachment?.file_type === 'Signature' && entry?.operation === 'UPDATE'){
         const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
         const signatureAttachment = items?.find(i => i?.file_type?.includes('Signature'))
         if (signatureAttachment) {
@@ -289,36 +274,55 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         }
     }
     }
-    // A multi-reference upload (e.g. a work-order-step photo that also fans out to the
-    // work order and the customer) arrives as ONE array: [attachment, attachment_link, ...] —
-    // not as two separate socket pushes. Without this, every non-primary link (most
-    // importantly the customer one, which CustLibrary.js has no other way to learn about)
-    // never reaches the local attachment_link table on a device receiving this over the socket.
-    const linkEntries = data.filter(entry => entry?.tableName === 'attachment_link');
-    for (const linkEntry of linkEntries) {
-      const linkObjects = linkEntry?.objects ?? [];
-      if (linkObjects.length > 0) {
-        await insertAttachmentLinkRecords(linkObjects);
-      }
-    }
-    await saveFlagForSocketRender({
-      flag: true,
-      data: data,
-    });
-    return true;
+};
+
+export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
+  // No NetInfo guard: an event that arrived over the socket proves we're
+  // connected. On iOS a socket survives a short outage and flushes the server's
+  // backlog the instant the radio returns — while NetInfo still reports
+  // offline — so a guard here silently dropped exactly those events.
+  const entries = Array.isArray(data) ? data : [data];
+  const attachmentEntries = entries.filter(entry => entry?.tableName === 'attachment');
+  // A multi-reference upload (e.g. a work-order-step photo that also fans out to the
+  // work order and the customer) arrives as ONE array: [attachment, attachment_link, ...] —
+  // not as two separate socket pushes. Without this, every non-primary link (most
+  // importantly the customer one, which CustLibrary.js has no other way to learn about)
+  // never reaches the local attachment_link table on a device receiving this over the socket.
+  const linkEntries = entries.filter(
+    entry => entry?.tableName === 'attachment_link' && entry?.objects?.length > 0,
+  );
+
+  if (attachmentEntries.length === 0 && linkEntries.length === 0) {
+    return socketInsertBulkObjects(data, saveFlagForSocketRender);
   }
+
+  // Attachments can also ride along at any position in a bundle led by another table,
+  // e.g. a work order sync: [work_order, assignment, customer, contact, equipment,
+  // contact, attachment, attachment_link]. Split them out and bulk-insert the rest.
+  let committed = true;
+  const otherEntries = entries.filter(entry => !ATTACHMENT_TABLES.includes(entry?.tableName));
+  if (otherEntries.length > 0) {
+    committed = await socketInsertBulkObjects(otherEntries);
+  }
+
+  for (const attachmentEntry of attachmentEntries) {
+    await applyAttachmentEntry(attachmentEntry);
+  }
+  for (const linkEntry of linkEntries) {
+    await insertAttachmentLinkRecords(linkEntry.objects);
+  }
+
+  await saveFlagForSocketRender({
+    flag: true,
+    data: data,
+  });
+  return committed;
 };
 
 export const SocketDataDeleteFunction = async (
   data,
   saveFlagForSocketRender,
 ) => {
-  const netState = await NetInfo.fetch();
-
-  if (!netState.isConnected) {
-    return false; // Handle this as needed (e.g., throw error, show alert, etc.)
-  }
-
   const {tableName, objects} = data;
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
@@ -380,12 +384,6 @@ export const SocketDataDeleteFunction = async (
 // (attachment.id / attachment_link.attachment_link_id) rather than matching every field,
 // since the delete payload only carries a subset of the row's columns.
 export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) => {
-  const netState = await NetInfo.fetch();
-
-  if (!netState.isConnected) {
-    return false;
-  }
-
   let anyDeleted = false;
 
   for (const entry of data) {

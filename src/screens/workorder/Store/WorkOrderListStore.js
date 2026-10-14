@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { shallow } from 'zustand/shallow';
-import { normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
+import { normalizeImageBase64, normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { normalizeId } from '../../../components/molecules/AttachmentUtils';
@@ -16,6 +16,7 @@ export const useWorkOrderListStore = create(
     workOrdersById: {},
     customersById: {},
     contactsById: {},
+    contactsSyncVersion: 0,
     equipmentsById: {},
     notesById: {},
     techniciansById: {},
@@ -421,6 +422,24 @@ export const useWorkOrderListStore = create(
         } else {
           console.warn(`No assignment found for woId ${work_order_id} when upserting contact.`);
         }
+      }),
+
+    mergeContacts: (contacts) =>
+      set((state) => {
+        (contacts || []).forEach((contact) => {
+          if (!contact || contact.contact_id == null) return;
+          const id = MathTruncStringHandler(contact.contact_id);
+          const existingContact = state.contactsById[id];
+          if (!existingContact) return;
+          const incomingContact = Object.fromEntries(
+            Object.entries(contact).filter(([, v]) => v !== undefined),
+          );
+          if ('picture' in incomingContact) {
+            incomingContact.picture = normalizeImageBase64(incomingContact.picture) || null;
+          }
+          state.contactsById[id] = {...existingContact, ...incomingContact};
+        });
+        state.contactsSyncVersion += 1;
       }),
 
     deleteContactById: (contactId, custId) =>
