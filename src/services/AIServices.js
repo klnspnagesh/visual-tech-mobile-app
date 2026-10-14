@@ -358,3 +358,49 @@ export const createTroubleshootingWorkflow = async ({
     };
   }
 };
+
+// Save an approved checklist as a reusable workflow, so it becomes a choice in
+// the workflow picker rather than being generated again for the same fault.
+//
+// The server always creates it inactive: a workflow that appears in every
+// technician's list the moment an AI writes it is not something anyone asked
+// for, so somebody enables it first.
+export const saveTroubleshootingWorkflowTemplate = async ({
+  name,
+  note,
+  stepIds,
+  workflowFolderId,
+  troubleshootSessionId,
+}) => {
+  try {
+    const response = await middlewareApi.post('/Equipment/ai/workflow/template', {
+      name: name || '',
+      note: note || '',
+      // Order is the checklist the technician approved, not what the AI first
+      // proposed.
+      workflow_step_ids: (stepIds || []).map(Number).filter(Number.isFinite),
+      workflow_folder_id: workflowFolderId ?? null,
+      troubleshoot_session_id: troubleshootSessionId ?? null,
+    });
+
+    if (response?.data?.success) {
+      return { success: true, data: response?.data?.data };
+    }
+    return {
+      success: false,
+      error: response?.data?.message || 'Failed to save this as a workflow',
+    };
+  } catch (err) {
+    console.error(
+      '[AI] saveTroubleshootingWorkflowTemplate error: status=', err?.response?.status,
+      'body=', JSON.stringify(err?.response?.data),
+      'message=', err?.message,
+    );
+    return {
+      success: false,
+      error: err?.response?.data?.message
+        || err?.message
+        || 'An unexpected error occurred while saving the workflow',
+    };
+  }
+};

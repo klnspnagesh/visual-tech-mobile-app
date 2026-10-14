@@ -947,6 +947,7 @@ export const ai_troubleshoot_test_ids = {
   back: 'ai_troubleshoot_back',
   commit: 'ai_troubleshoot_commit',
   reset: 'ai_troubleshoot_reset',
+  save_template: 'ai_troubleshoot_save_template',
   cause: key => `ai_troubleshoot_cause_${key}`,
   step_up: id => `ai_troubleshoot_step_up_${id}`,
   step_down: id => `ai_troubleshoot_step_down_${id}`,

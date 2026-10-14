@@ -31,6 +31,7 @@ import AddIcon from '../../assets/Images/AddIcon.svg';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CloseXIcon from '../../assets/Images/CloseX.svg';
 import CheckRingIcon from '../../assets/Images/CheckRing.svg';
+import SaveWorkflowIcon from '../../assets/Images/WorkFlowWrench.svg';
 import ArrowUpIcon from '../../assets/Images/ArrowUp.svg';
 import ArrowDownIcon from '../../assets/Images/ArrowDown.svg';
 import RefreshIcon from '../../assets/Images/Refresh.svg';
@@ -76,18 +77,23 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
     moveStep,
     commit,
     reset,
+    savedTemplate,
+    saveAsWorkflow,
   } = controller;
 
   const busy =
     stage === AiStages.DIAGNOSING ||
     stage === AiStages.COMPOSING ||
-    stage === AiStages.COMMITTING;
+    stage === AiStages.COMMITTING ||
+    stage === AiStages.SAVING_TEMPLATE;
 
   const busyLabel =
     stage === AiStages.DIAGNOSING
       ? 'Reading the work order…'
       : stage === AiStages.COMPOSING
       ? 'Building a workflow…'
+      : stage === AiStages.SAVING_TEMPLATE
+      ? 'Saving it as a workflow…'
       : 'Adding it to this work order…';
 
   const renderIntro = () => (
@@ -344,6 +350,51 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
           style={styles.primaryBtn}
         />
       </View>
+
+      {/* Saving this as a workflow is a separate decision from putting it on
+          this work order: one fixes this unit, the other changes what every
+          technician sees in the workflow list. */}
+      <DynamicButton
+        testID={ai_troubleshoot_test_ids.save_template}
+        title="Save as a workflow choice"
+        Icon={SaveWorkflowIcon}
+        btnSizeValue={BTN_ICON_SIZE}
+        onPress={() => saveAsWorkflow()}
+        disabled={steps.length === 0}
+        style={styles.secondaryBtnFull}
+        titleStyle={styles.secondaryBtnText}
+      />
+    </View>
+  );
+
+  const renderTemplateSaved = () => (
+    <View>
+      <View style={styles.doneWrap}>
+        <CheckRingIcon width={ICON_SIZE} height={ICON_SIZE} />
+        <Text style={styles.summary}>
+          {savedTemplate?.name} was saved as a workflow with{' '}
+          {savedTemplate?.step_count} step
+          {savedTemplate?.step_count === 1 ? '' : 's'}. It is inactive until
+          someone turns it on, so it will not appear for technicians yet.
+        </Text>
+      </View>
+
+      {savedTemplate?.step_count < savedTemplate?.requested_step_count && (
+        <Text style={styles.warning}>
+          {savedTemplate.requested_step_count - savedTemplate.step_count} step
+          {savedTemplate.requested_step_count - savedTemplate.step_count === 1 ? '' : 's'}{' '}
+          could not be copied and {savedTemplate.requested_step_count - savedTemplate.step_count === 1 ? 'is' : 'are'} not in the saved workflow.
+        </Text>
+      )}
+
+      <DynamicButton
+        testID={ai_troubleshoot_test_ids.back}
+        title="Back to the checklist"
+        Icon={CloseRoundIcon}
+        btnSizeValue={BTN_ICON_SIZE}
+        onPress={backToCauses}
+        style={styles.primaryBtnFull}
+      />
     </View>
   );
 
@@ -380,6 +431,8 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
         return renderCauses();
       case AiStages.PREVIEW:
         return renderPreview();
+      case AiStages.TEMPLATE_SAVED:
+        return renderTemplateSaved();
       case AiStages.DONE:
         return renderDone();
       default:
@@ -719,6 +772,14 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 6,
     marginTop: 14,
+  },
+  secondaryBtnFull: {
+    width: '100%',
+    borderRadius: 6,
+    marginTop: 10,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.eaeaea,
   },
   secondaryBtn: {
     flex: 1,

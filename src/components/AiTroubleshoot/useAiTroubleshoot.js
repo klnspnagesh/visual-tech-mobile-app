@@ -13,6 +13,7 @@ import {
   diagnoseEquipmentProblem,
   composeTroubleshootingWorkflow,
   createTroubleshootingWorkflow,
+  saveTroubleshootingWorkflowTemplate,
 } from '../../services/AIServices';
 import { getStepsByIds } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { insertWorkflowData } from '../../services/WorkFlowService';
@@ -30,7 +31,12 @@ export const AiStages = {
   COMPOSING: 'composing',
   PREVIEW: 'preview',
   COMMITTING: 'committing',
+  // Naming and saving the checklist as a reusable workflow. Separate from
+  // COMMITTING because the two are different outcomes: one puts the steps on
+  // this work order, the other adds a choice to everybody's workflow list.
+  SAVING_TEMPLATE: 'savingTemplate',
   DONE: 'done',
+  TEMPLATE_SAVED: 'templateSaved',
 };
 
 const PHOTO_OPTIONS = {
@@ -77,6 +83,9 @@ const useAiTroubleshoot = ({
   // tech needs to know about before they start working through it.
   const [missingStepIds, setMissingStepIds] = useState([]);
 
+  // The workflow this checklist was saved as, once it has been.
+  const [savedTemplate, setSavedTemplate] = useState(null);
+
   const resetState = useCallback(() => {
     setStage(AiStages.INTRO);
     setError('');
@@ -91,6 +100,7 @@ const useAiTroubleshoot = ({
     setWorkflowLabel('');
     setSteps([]);
     setMissingStepIds([]);
+    setSavedTemplate(null);
   }, [equipmentList]);
 
   const pickPhoto = useCallback(async fromCamera => {
@@ -218,6 +228,47 @@ const useAiTroubleshoot = ({
     setStage(AiStages.CAUSES);
   }, []);
 
+  // Save the approved checklist as a reusable workflow. Deliberately NOT part
+  // of commit: adding steps to this work order and adding a choice to every
+  // technician's workflow list are different decisions, and a technician fixing
+  // one unit should not silently change what the whole company sees.
+  const saveAsWorkflow = useCallback(
+    async ({ name, workflowFolderId } = {}) => {
+      if (steps.length === 0) {
+        setError('There are no steps to save.');
+        return null;
+      }
+
+      const workflowName = (name || workflowLabel || '').trim();
+      if (!workflowName) {
+        setError('Give the workflow a name before saving it.');
+        return null;
+      }
+
+      setError('');
+      setStage(AiStages.SAVING_TEMPLATE);
+
+      const result = await saveTroubleshootingWorkflowTemplate({
+        name: workflowName,
+        note: selectedCause?.title || '',
+        stepIds: steps.map(s => s.workflow_step_id),
+        workflowFolderId,
+        troubleshootSessionId: sessionId,
+      });
+
+      if (!result.success) {
+        setError(result.error);
+        setStage(AiStages.PREVIEW);
+        return null;
+      }
+
+      setSavedTemplate(result.data);
+      setStage(AiStages.TEMPLATE_SAVED);
+      return result.data;
+    },
+    [steps, workflowLabel, selectedCause, sessionId],
+  );
+
   // Commit. The server builds the work order workflow and hands back the same
   // shape the normal add-workflow call returns, so it is persisted through the
   // existing write path instead of a second one that could drift from it.
@@ -301,6 +352,8 @@ const useAiTroubleshoot = ({
     removeStep,
     moveStep,
     commit,
+    savedTemplate,
+    saveAsWorkflow,
   };
 };
 
