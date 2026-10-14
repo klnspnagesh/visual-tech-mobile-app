@@ -5,6 +5,7 @@ const useEquipInfoStore = create((set) => ({
   headerToggleState: true, // true = expand all, false = collapse all
   collapseStates: {
     info: false,
+    aiTroubleshoot: false,
     additionalFields: false,
     workorders: false,
     tags: false,
@@ -33,6 +34,7 @@ const useEquipInfoStore = create((set) => ({
 
   setAllCollapsesState: (isCollapsed) => set({ collapseStates: {
     info: isCollapsed,
+    aiTroubleshoot: isCollapsed,
     additionalFields: isCollapsed,
     workorders: isCollapsed,
     tags: isCollapsed,
@@ -44,6 +46,7 @@ const useEquipInfoStore = create((set) => ({
     headerToggleState: true,
     collapseStates: {
       info: false,
+      aiTroubleshoot: false,
       additionalFields: false,
       workorders: false,
       tags: false,
@@ -59,6 +62,7 @@ const useEquipInfoStore = create((set) => ({
       headerToggleState: newHeaderState,
       collapseStates: {
         info: collapseValue,
+        aiTroubleshoot: collapseValue,
         additionalFields: collapseValue,
         workorders: collapseValue,
         tags: collapseValue,

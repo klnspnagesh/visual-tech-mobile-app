@@ -1,0 +1,307 @@
+// State for the AI troubleshooting flow on the work order and equipment detail
+// screens. Kept out of the modal so the screens can open it from anywhere and
+// the modal stays presentation only.
+//
+// The flow is: read the record -> AI says what is likely wrong -> tech picks a
+// cause -> AI proposes a workflow out of steps that already exist -> tech
+// reviews it -> commit. Nothing is written to the work order until that last
+// step, so backing out at any point leaves the record untouched.
+
+import { useCallback, useState } from 'react';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import {
+  diagnoseEquipmentProblem,
+  composeTroubleshootingWorkflow,
+  createTroubleshootingWorkflow,
+} from '../../services/AIServices';
+import { getStepsByIds } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import { insertWorkflowData } from '../../services/WorkFlowService';
+import { processStepInstructionAttachments } from '../../services/AttachmentServices';
+import { requestPickerPermission } from '../Permissions/permissionPickerHelper';
+import { PickerTypes } from '../../utils/constants';
+
+// Stages, in the order they happen. The modal renders off this rather than off
+// a pile of booleans, which is what keeps "loading" and "has a result" from
+// ever being true at the same time.
+export const AiStages = {
+  INTRO: 'intro',
+  DIAGNOSING: 'diagnosing',
+  CAUSES: 'causes',
+  COMPOSING: 'composing',
+  PREVIEW: 'preview',
+  COMMITTING: 'committing',
+  DONE: 'done',
+};
+
+const PHOTO_OPTIONS = {
+  mediaType: 'photo',
+  includeBase64: true,
+  // The image is sent as base64 in a JSON body, so it is worth keeping small.
+  // 0.8 matches what the dataplate scan uses and survives the resize fine.
+  quality: 0.8,
+  maxWidth: 2048,
+  maxHeight: 2048,
+};
+
+const useAiTroubleshoot = ({
+  workOrder,
+  equipmentList = [],
+  workOrderId,
+  onCommitted,
+}) => {
+  const [stage, setStage] = useState(AiStages.INTRO);
+  const [error, setError] = useState('');
+
+  // Which piece of equipment the diagnosis is about. A work order usually has
+  // one, in which case the tech never sees a choice; with several there is no
+  // safe guess, so the intro asks.
+  const [equipment, setEquipment] = useState(null);
+
+  const [photo, setPhoto] = useState(null); // { uri, base64 }
+  const [technicianNote, setTechnicianNote] = useState('');
+
+  // Returned by the diagnose call and carried through the rest of the flow, so
+  // the workflow and the eventual resolution hang off the exact answer that
+  // produced them.
+  const [sessionId, setSessionId] = useState(null);
+
+  const [summary, setSummary] = useState('');
+  const [fieldNotes, setFieldNotes] = useState([]);
+  const [causes, setCauses] = useState([]);
+  const [selectedCause, setSelectedCause] = useState(null);
+
+  const [workflowLabel, setWorkflowLabel] = useState('');
+  const [steps, setSteps] = useState([]);
+  // Steps the AI asked for that this device has not synced. Surfaced rather
+  // than dropped silently - a gap in a diagnostic sequence is something the
+  // tech needs to know about before they start working through it.
+  const [missingStepIds, setMissingStepIds] = useState([]);
+
+  const resetState = useCallback(() => {
+    setStage(AiStages.INTRO);
+    setError('');
+    setEquipment(equipmentList.length === 1 ? equipmentList[0] : null);
+    setPhoto(null);
+    setTechnicianNote('');
+    setSessionId(null);
+    setSummary('');
+    setFieldNotes([]);
+    setCauses([]);
+    setSelectedCause(null);
+    setWorkflowLabel('');
+    setSteps([]);
+    setMissingStepIds([]);
+  }, [equipmentList]);
+
+  const pickPhoto = useCallback(async fromCamera => {
+    try {
+      const granted = await requestPickerPermission(PickerTypes.PICKERIMAGE);
+      if (!granted) return;
+
+      const result = fromCamera
+        ? await launchCamera(PHOTO_OPTIONS)
+        : await launchImageLibrary(PHOTO_OPTIONS);
+
+      const asset = result?.assets?.[0];
+      if (asset?.base64) {
+        setPhoto({ uri: asset.uri, base64: asset.base64 });
+      }
+    } catch (err) {
+      console.error('[AI] pickPhoto failed:', err);
+      setError('Could not attach that photo.');
+    }
+  }, []);
+
+  const clearPhoto = useCallback(() => setPhoto(null), []);
+
+  // Stage 1. Everything it sends is read off the record already on screen, so
+  // this runs with no input from the tech at all.
+  const runDiagnosis = useCallback(async () => {
+    if (!equipment) {
+      setError('Pick the equipment this problem is on.');
+      return;
+    }
+
+    setError('');
+    setStage(AiStages.DIAGNOSING);
+
+    const result = await diagnoseEquipmentProblem({
+      workOrderId,
+      workOrder,
+      equipment,
+      technicianNote,
+      base64Image: photo?.base64,
+    });
+
+    if (!result.success) {
+      setError(result.error);
+      setStage(AiStages.INTRO);
+      return;
+    }
+
+    setSessionId(result.data?.troubleshoot_session_id ?? null);
+    setSummary(result.data?.summary || '');
+    setFieldNotes(result.data?.field_notes || []);
+    setCauses(result.data?.causes || []);
+    setStage(AiStages.CAUSES);
+  }, [workOrderId, workOrder, equipment, technicianNote, photo]);
+
+  // Stage 2. The proposed steps are resolved against the local library before
+  // anything is shown, so the preview only ever lists steps that will really
+  // render.
+  const chooseCause = useCallback(
+    async cause => {
+      setError('');
+      setSelectedCause(cause);
+      setStage(AiStages.COMPOSING);
+
+      const result = await composeTroubleshootingWorkflow({
+        workOrderId,
+        workOrder,
+        equipment,
+        cause,
+        troubleshootSessionId: sessionId,
+      });
+
+      if (!result.success) {
+        setError(result.error);
+        setStage(AiStages.CAUSES);
+        return;
+      }
+
+      const proposed = result.data?.steps || [];
+      const { steps: localSteps, missingIds } = await getStepsByIds(
+        proposed.map(s => s?.workflow_step_id),
+      );
+
+      // Carry the AI's reason for each step through to the preview - it is the
+      // only thing that tells the tech why a step is in the list.
+      const reasonById = new Map(
+        proposed.map(s => [Number(s?.workflow_step_id), s?.reason || '']),
+      );
+
+      setWorkflowLabel(result.data?.workflow_label || cause?.title || 'AI Troubleshooting');
+      setSteps(
+        localSteps.map(step => ({
+          ...step,
+          ai_reason: reasonById.get(Number(step.workflow_step_id)) || '',
+        })),
+      );
+      setMissingStepIds(missingIds);
+      setStage(AiStages.PREVIEW);
+    },
+    [workOrderId, workOrder, equipment, sessionId],
+  );
+
+  const removeStep = useCallback(stepId => {
+    setSteps(prev => prev.filter(s => Number(s.workflow_step_id) !== Number(stepId)));
+  }, []);
+
+  // Move a step one place up (-1) or down (+1). The section renders inside a
+  // page ScrollView, where a drag-to-reorder list would be a nested
+  // VirtualizedList and would fight the page scroll, so ordering is done with
+  // buttons instead.
+  const moveStep = useCallback((index, delta) => {
+    setSteps(prev => {
+      const target = index + delta;
+      if (index < 0 || index >= prev.length || target < 0 || target >= prev.length) {
+        return prev;
+      }
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }, []);
+
+  const backToCauses = useCallback(() => {
+    setError('');
+    setStage(AiStages.CAUSES);
+  }, []);
+
+  // Commit. The server builds the work order workflow and hands back the same
+  // shape the normal add-workflow call returns, so it is persisted through the
+  // existing write path instead of a second one that could drift from it.
+  const commit = useCallback(async () => {
+    if (steps.length === 0) {
+      setError('Add at least one step before saving.');
+      return;
+    }
+
+    setError('');
+    setStage(AiStages.COMMITTING);
+
+    const result = await createTroubleshootingWorkflow({
+      workOrderId,
+      equipment,
+      cause: selectedCause,
+      workflowLabel,
+      stepIds: steps.map(s => s.workflow_step_id),
+      troubleshootSessionId: sessionId,
+    });
+
+    if (!result.success) {
+      setError(result.error);
+      setStage(AiStages.PREVIEW);
+      return;
+    }
+
+    try {
+      const workflowData = result.data?.workflowData ?? [];
+      await insertWorkflowData(workflowData, workflowData);
+
+      // Step instructions can carry attachments; fetching them now means the
+      // tech is not waiting on a download when they open the first step.
+      const newStepIds = [];
+      for (const wf of workflowData) {
+        for (const step of wf?.Steps ?? []) {
+          if (step?.workflow_step_id) {
+            newStepIds.push({ workflow_step_id: step.workflow_step_id });
+          }
+        }
+      }
+      if (newStepIds.length > 0) {
+        await processStepInstructionAttachments(newStepIds);
+      }
+    } catch (err) {
+      // The workflow exists on the server at this point. Saying it failed
+      // would push the tech to add it again and end up with two copies, so
+      // this reports a sync problem instead.
+      console.error('[AI] persisting AI workflow failed:', err);
+      setError('The workflow was created but could not be saved to this device. Refresh the work order.');
+      setStage(AiStages.PREVIEW);
+      return;
+    }
+
+    setStage(AiStages.DONE);
+    onCommitted?.();
+  }, [steps, workOrderId, equipment, selectedCause, workflowLabel, sessionId, onCommitted]);
+
+  return {
+    stage,
+    error,
+    equipment,
+    equipmentList,
+    setEquipment,
+    photo,
+    technicianNote,
+    summary,
+    fieldNotes,
+    causes,
+    selectedCause,
+    workflowLabel,
+    steps,
+    missingStepIds,
+    reset: resetState,
+    setTechnicianNote,
+    pickPhoto,
+    clearPhoto,
+    runDiagnosis,
+    chooseCause,
+    backToCauses,
+    removeStep,
+    moveStep,
+    commit,
+  };
+};
+
+export default useAiTroubleshoot;

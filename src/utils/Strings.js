@@ -221,6 +221,7 @@ export default {
   WODETAILSNOTES: 'Notes',
   WODETAILSCONTACTS: 'Contacts',
   WODETAILSEQUIPMENTS: 'Equipments',
+  WODETAILSAITROUBLESHOOT: 'AiTroubleshoot',
   WODETAILSADDITIONALFIELDS: 'AdditionalFields',
   WODETAILSCOMMUNICATIONS: 'Communications',
   WODETAILSTECHNICIANS: 'Technicians',

@@ -34,6 +34,9 @@ import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
+import useAiTroubleshoot from '../../../../components/AiTroubleshoot/useAiTroubleshoot';
+import AiTroubleshootSection from '../../../../components/AiTroubleshoot/AiTroubleshootSection';
+import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
   const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
@@ -55,6 +58,18 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onIn
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   const erpSearch = useLoginDetailsStore(state => state.erp_search);
   const isConnected = useIsConnected();
+  const { subscribedPackages } = UseAppContext();
+
+  // AI troubleshooting reads this work order and the equipment on it, so it
+  // only makes sense here on the detail page where both are already loaded.
+  const aiTroubleshoot = useAiTroubleshoot({
+    workOrder: woDetails,
+    equipmentList: equipmentList || [],
+    workOrderId: route?.params?.sono,
+  });
+  // Needs the network for the AI call, and the sponsor has to be on the AI
+  // package - same gate every other AI entry point in the app uses.
+  const canUseAi = isConnected && subscribedPackages?.hasAI && equipmentList?.length > 0;
 
   // const getData = useCallback(() => {
   //   getCustomerEquipmentList()
@@ -325,6 +340,13 @@ useEffect(() => {
           )}
         </CollapseBody>
       </Collapse>
+      {canUseAi && (
+        <AiTroubleshootSection
+          controller={aiTroubleshoot}
+          collapsed={collapseStates[Strings.WODETAILSAITROUBLESHOOT]}
+          onToggle={() => toggleCollapse(Strings.WODETAILSAITROUBLESHOOT)}
+        />
+      )}
     </>
   );
 });

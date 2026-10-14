@@ -64,6 +64,9 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
 import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import useAiTroubleshoot from '../../../components/AiTroubleshoot/useAiTroubleshoot';
+import AiTroubleshootSection from '../../../components/AiTroubleshoot/AiTroubleshootSection';
+import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
@@ -152,6 +155,16 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = 24;
+  const { subscribedPackages } = UseAppContext();
+
+  // Only this one piece of equipment is in scope here, so there is nothing to
+  // choose. The work order fields are read server side from sono - this screen
+  // holds the work order number but not the record itself.
+  const aiTroubleshoot = useAiTroubleshoot({
+    workOrderId: sono,
+    equipmentList: equiObject ? [equiObject] : [],
+  });
+  const canUseAi = isConnected && subscribedPackages?.hasAI && !!equiObject;
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
@@ -778,6 +791,16 @@ const EquipmentInfo = ({route, navigation}) => {
       )}
 
       <View style={EquipmentInfoStyles.buttonSubView2} />
+
+      {canUseAi && (
+        <AiTroubleshootSection
+          controller={aiTroubleshoot}
+          collapsed={collapseStates.aiTroubleshoot}
+          onToggle={() =>
+            setCollapseState('aiTroubleshoot', !collapseStates.aiTroubleshoot)
+          }
+        />
+      )}
     </View>
   );
 };

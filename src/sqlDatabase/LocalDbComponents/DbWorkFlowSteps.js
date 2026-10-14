@@ -1,5 +1,8 @@
 import db from '../SqliteMainDb';
 import { getStepsSummary } from '../../services/WorkFlowService';
+import Strings from '../../utils/Strings';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 
 
@@ -219,4 +222,47 @@ export const getWoWorkFlowsCount = async () => {
       });
     });
   } catch (error) { }
+};
+
+// Resolve the step ids an AI troubleshooting response names into the step rows
+// this device actually holds, keeping the order the AI asked for.
+//
+// The server picks from the full sponsor library, but a device only has what it
+// last synced, so some ids can be missing here. Those are reported rather than
+// silently dropped: a workflow that quietly loses the step telling the tech to
+// isolate power is worse than one that says a step could not be loaded.
+export const getStepsByIds = async stepIds => {
+  const ids = [...new Set((stepIds || []).map(Number).filter(Number.isFinite))];
+  if (ids.length === 0) return { steps: [], missingIds: [] };
+
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const placeholders = ids.map(() => '?').join(', ');
+
+  const rows = await new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM workflow_step
+          WHERE workflow_step_id IN (${placeholders})
+            AND sponsor_id = ?`,
+        [...ids, MathTruncHandler(loggedInSponsor)],
+        (_tx, results) => {
+          const found = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            found.push(results.rows.item(i));
+          }
+          resolve(found);
+        },
+        (_tx, error) => {
+          console.error('[AI] getStepsByIds query failed:', error);
+          resolve([]);
+        },
+      );
+    });
+  });
+
+  const byId = new Map(rows.map(row => [Number(row.workflow_step_id), row]));
+  return {
+    steps: ids.map(id => byId.get(id)).filter(Boolean),
+    missingIds: ids.filter(id => !byId.has(id)),
+  };
 };
