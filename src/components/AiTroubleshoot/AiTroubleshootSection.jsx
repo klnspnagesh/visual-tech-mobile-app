@@ -41,7 +41,7 @@ import DynamicButton from '../DynamicButton';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import { AiStages } from './useAiTroubleshoot';
 
-const ICON_SIZE = 22;
+const ICON_SIZE = 24;
 const BTN_ICON_SIZE = 18;
 
 const confidenceLabel = confidence => {
@@ -279,7 +279,9 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
       ) : (
         steps.map((item, index) => (
           <View key={String(item.workflow_step_id)} style={styles.stepRow}>
-            <Text style={styles.stepIndex}>{index + 1}</Text>
+            <View style={styles.stepIndexWrap}>
+              <Text style={styles.stepIndex}>{index + 1}</Text>
+            </View>
             <View style={styles.stepTextWrap}>
               <Text style={styles.stepName}>{item.step_name}</Text>
               {item.step_type ? (
@@ -454,7 +456,9 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
           onPress={onToggle}
           style={styles.header}
         >
-          <WrenchOutlineIcon width={ICON_SIZE} height={ICON_SIZE} />
+          <View style={styles.headerIconWrap}>
+            <WrenchOutlineIcon width={ICON_SIZE} height={ICON_SIZE} />
+          </View>
           <Text style={styles.headerTitle}>AI Troubleshooting</Text>
         </Pressable>
       </CollapseHeader>
@@ -474,14 +478,21 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
     paddingVertical: 10,
   },
+  // Matches WoDetailsStyles.mainSub, the wrapper every section header icon sits in.
+  headerIconWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 2,
+  },
+  // Matches WoDetailsStyles.headerTextStyle: Roboto Black at lg on Colors.shadow.
   headerTitle: {
     flex: 1,
-    fontSize: theme.fontSize.base,
-    color: Colors.black,
-    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
+    color: Colors.shadow,
+    fontFamily: theme.fontFamily.black,
+    paddingLeft: 5,
   },
   body: {
     paddingBottom: 12,
@@ -501,7 +512,7 @@ const styles = StyleSheet.create({
   },
   noteInput: {
     borderWidth: 1,
-    borderColor: Colors.eaeaea,
+    borderColor: Colors.TXTINPT,
     borderRadius: 6,
     minHeight: 72,
     padding: 10,
@@ -518,7 +529,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderWidth: 1,
-    borderColor: Colors.eaeaea,
+    borderColor: Colors.TXTINPT,
     borderRadius: 8,
     padding: 10,
     marginBottom: 8,
@@ -598,7 +609,7 @@ const styles = StyleSheet.create({
   },
   fieldNote: {
     borderLeftWidth: 2,
-    borderLeftColor: Colors.eaeaea,
+    borderLeftColor: Colors.TXTINPT,
     paddingLeft: 10,
     marginBottom: 10,
   },
@@ -623,7 +634,7 @@ const styles = StyleSheet.create({
   },
   causeCard: {
     borderWidth: 1,
-    borderColor: Colors.eaeaea,
+    borderColor: Colors.TXTINPT,
     borderRadius: 8,
     padding: 12,
     marginBottom: 10,
@@ -681,41 +692,54 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.regular,
     marginBottom: 10,
   },
+  // WorkflowLatestStyles.mainBorderView.
   stepRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 10,
     borderWidth: 1,
-    borderColor: Colors.eaeaea,
+    borderColor: Colors.TXTINPT,
     borderRadius: 8,
-    padding: 10,
+    paddingHorizontal: 5,
+    paddingVertical: 3,
     marginBottom: 8,
     backgroundColor: Colors.white,
   },
+  // The 36px rail every workflow step icon sits in.
+  stepIndexWrap: {
+    width: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+  },
   stepIndex: {
-    fontSize: theme.fontSize.sm,
-    color: Colors.gray3,
+    fontSize: theme.fontSize.base,
+    color: Colors.gray10,
     fontFamily: theme.fontFamily.bold,
-    minWidth: 18,
   },
   stepTextWrap: {
     flex: 1,
+    paddingVertical: 6,
+    paddingHorizontal: 3,
   },
+  // WorkflowLatestStyles.StepName.
   stepName: {
-    fontSize: theme.fontSize.sm,
-    color: Colors.black,
-    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.base,
+    color: Colors.black3,
+    fontFamily: theme.fontFamily.bold,
   },
+  // WorkflowLatestStyles.StepType.
   stepType: {
-    fontSize: theme.fontSize.xs,
-    color: Colors.gray3,
+    fontSize: theme.fontSize.sm,
+    color: Colors.gray10,
+    letterSpacing: 0.5,
     fontFamily: theme.fontFamily.regular,
-    marginTop: 2,
   },
+  // WorkflowLatestStyles.descTxt.
   stepReason: {
-    fontSize: theme.fontSize.xs,
-    lineHeight: 17,
-    color: Colors.gray2,
+    fontSize: theme.fontSize.sm,
+    lineHeight: 19,
+    color: Colors.details,
+    letterSpacing: 0.5,
     fontFamily: theme.fontFamily.regular,
     marginTop: 4,
   },
@@ -779,14 +803,14 @@ const styles = StyleSheet.create({
     marginTop: 10,
     backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: Colors.eaeaea,
+    borderColor: Colors.TXTINPT,
   },
   secondaryBtn: {
     flex: 1,
     borderRadius: 6,
     backgroundColor: Colors.white,
     borderWidth: 1,
-    borderColor: Colors.eaeaea,
+    borderColor: Colors.TXTINPT,
   },
   secondaryBtnText: {
     color: Colors.black,
