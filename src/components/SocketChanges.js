@@ -9,7 +9,8 @@ import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponen
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
-import { cacheAttachmentsLocally, isUploadInFlight } from '../services/AttachmentServices';
+import { cacheAttachmentsLocally, isUploadInFlight, localAttachmentPath, localThumbnailPath } from '../services/AttachmentServices';
+import RNFS from 'react-native-fs';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
@@ -148,17 +149,36 @@ const applyAttachmentEntry = async (entry) => {
 
       let handledAsSignatureUpdate = false;
       if(attachment?.file_type === 'Signature' && entry?.operation === 'UPDATE'){
+        const isWoSignature =
+          Number(attachment?.reference_type) === notesTagsTypes.work_order_pre_signature ||
+          Number(attachment?.reference_type) === notesTagsTypes.work_order_post_signature;
         const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
-        const signatureAttachment = items?.find(i => i?.file_type?.includes('Signature'))
+        const signatureAttachment = isWoSignature
+          ? items?.find(i => Number(i?.id) === Number(attachment?.id))
+          : items?.find(i => i?.file_type?.includes('Signature'))
         if (signatureAttachment) {
-          await updateSignatureAttachment(
+          const updateResult = await updateSignatureAttachment(
             attachment,
             signatureAttachment,
             attachment?.path_url,
             originalUrl,
             thumbnailUrl,
           );
-          handledAsSignatureUpdate = true;
+          if (!isWoSignature || updateResult === 'updated') {
+            handledAsSignatureUpdate = true;
+          }
+          if (isWoSignature && updateResult === 'updated') {
+            const staleFiles = [
+              localAttachmentPath(signatureAttachment.id, signatureAttachment.file_name),
+              localThumbnailPath(signatureAttachment.id, signatureAttachment.file_name),
+            ];
+            await Promise.all(staleFiles.map(path => RNFS.unlink(path).catch(() => {})));
+            cacheAttachmentsLocally([
+              { ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl },
+            ]).catch(err =>
+              console.warn('[AttachmentDownload] signature re-cache failed', err?.message || String(err)),
+            );
+          }
         }
         // else: no local signature row yet (this device missed the original INSERT)
         // — fall through to the general insert path below instead of dropping the

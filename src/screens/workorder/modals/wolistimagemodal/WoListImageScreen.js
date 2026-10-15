@@ -51,7 +51,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
-import { fileTypeMapping, getFilePreviewErrorMessage, openFilePreview } from "../../../../components/molecules/AttachmentUtils";
+import { fileTypeMapping, getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
@@ -629,12 +629,7 @@ export const WoListImageScreen = memo((props) => {
       showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
       return;
     }
-    try {
-      const path = item?.original_file_path || item?.original_path_url;
-      FileViewer.open(path).catch(() => showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
-    } catch (err) {
-      showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
-    }
+    openDocumentAttachment(item, (reason) => showToast(getFilePreviewErrorMessage(reason)));
   }, [showToast, navigation]);
 
   const shouldPagerScroll = !isRotating;

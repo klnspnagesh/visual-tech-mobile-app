@@ -25,7 +25,7 @@ import { setPrefrences, useLoginDetailsStore, getToken } from '../store/globalSt
 import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { generateUuiduuidv4 } from './Uuid';
 import Strings from '../utils/Strings';
-import { getLicense } from '../screens/login/pinStore';
+import { getSharePin } from '../screens/login/pinStore';
 import { ninePackApi, middlewareApi } from './ApiClient';
 
 export const getWorkorderDetailsasync = async (
@@ -79,7 +79,7 @@ export const shareFun = async (item, custId, equipObj = null) => {
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
   const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
-  const secretKeyforPin = getLicense('pdF_SECRET_PIN');
+  const secretKeyforPin = getSharePin();
   if (!secretKeyforPin) {
     console.error('Secret key missing');
     return;

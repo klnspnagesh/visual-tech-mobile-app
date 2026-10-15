@@ -23,7 +23,6 @@ import CommonEquipObj from '../CommonEquipObj';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {
-  APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
   PDFCOMVIEW,
@@ -47,7 +46,6 @@ import {
   getManualCountAsync,
 } from '../../../services/EquipmentServices';
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
-import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -75,7 +73,7 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { getFilePreviewErrorMessage, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbnail';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
@@ -592,15 +590,13 @@ const EquipmentCard = ({
     // Must come before the application/ check — .msg/.rtf's mime types match that too.
     if (isInAppPreviewFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
       openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
-    } else if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
+    } else if (isPdf(it?.file_type)) {
       showPdfFun(it);
       AttachmentCloseModal()
     }
     else if (isViewableDocument(it?.file_type)) {
-          FileViewer.open(it?.local_file_path || it?.original_file_path)
-            .then(() => { })
-            .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
-        }
+      openDocumentAttachment(it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
+    }
     else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
       // Unrecognized file_type (e.g. an extension Android has no mime mapping
       // for, like .bat) — don't route it into the image/video gallery, it isn't one.

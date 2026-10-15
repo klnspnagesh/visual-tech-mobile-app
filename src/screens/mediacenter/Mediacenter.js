@@ -26,9 +26,8 @@ import FileIcon from '../../assets/Images/File.svg';
 import TimeLogSvg from '../../assets/Images/TimeLog.svg';
 import { buildWorkOrderSections, buildActivitySections } from './TimeLogGroupUtils';
 import { TimeLogCards } from '../Labors/DailyTimeLog';
-import { isDoc, isPdf, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isPdf, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
-import FileViewer from 'react-native-file-viewer';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect } from '@react-navigation/native';
 import { getDateRelativeToToday } from '../../services/AuthService';
@@ -40,7 +39,8 @@ import { FlashList } from '@shopify/flash-list';
 import AttachmentSectionHeader from '../../components/molecules/AttachmentSectionHeader';
 import ViewToggle from '../../components/molecules/ViewToggle';
 import { AttachmentListItem, AttachmentGridThumb } from '../../components/molecules/AttachmentListGridView';
-import { openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { showGlobalToast } from '../../utils/GlobalToast';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { getActivityLines } from '../../services/StatusChangeService';
 import { media_center_test_ids } from '../../utils/AutomationTestId';
@@ -377,8 +377,8 @@ const Mediacenter = ({ navigation }) => {
     if (isPdf(it.file_type)) {
       showPdfFun(it);
     }
-    else if (isText(it.file_type) || isDoc(it?.file_type)) {
-      FileViewer.open(it?.original_file_path || it?.original_path_url).catch(() => { });
+    else if (isViewableDocument(it?.file_type)) {
+      openDocumentAttachment(it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     }
     else {
       navigation.navigate("WoListImageScreen", {

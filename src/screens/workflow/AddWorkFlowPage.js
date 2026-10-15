@@ -313,6 +313,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           isAttachContent,
           equipmentResultValue,
           selected_equipment,
+          initialSelectedEquipId: selected_equipment?.equipment_id ?? null,
           response_workflow_id,
         };
       }),
@@ -383,10 +384,20 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
   const handleLineNumberUpdate = async (newdragarray) => {
     if (Array.isArray(newdragarray) && newdragarray.length > 0) {
-      const mappedlineArr = newdragarray.map((it, index) => ({
-        wo_workflow_id: parseInt(it.work_order_workflow_id),
-        line_number: index + 1,
-      }));
+      const mappedlineArr = newdragarray
+        .map((it, index) => ({
+          wo_workflow_id: Number(it.work_order_workflow_id),
+          uuid_id: it.uuid_id,
+          raw_id: it.work_order_workflow_id,
+          line_number: index + 1,
+        }))
+        .filter(row =>
+          Number.isSafeInteger(row.wo_workflow_id) &&
+          row.wo_workflow_id > 0 &&
+          String(row.raw_id) !== String(row.uuid_id),
+        )
+        .map(({ wo_workflow_id, line_number }) => ({ wo_workflow_id, line_number }));
+      if (mappedlineArr.length === 0) return;
 
       const inputObj = {
         wo_workflow_id_and_line_number_array: mappedlineArr,
@@ -430,6 +441,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
   const PostWorkFlows = async (overrideSelectedWorkflows = null) => {
     const workflowsToPost = overrideSelectedWorkflows ?? getSelectedWorkflows();
+    const workflowsSnapshot = useAddWorkflowSelectionStore.getState().combinedWorkflows;
     try {
     let  hasErrors = [];
       await handleScrollStorage(0);
@@ -478,13 +490,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       });
     }
     // 5️⃣ Batch update
-    const latestWorkflows = useAddWorkflowSelectionStore.getState().combinedWorkflows;
-    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: latestWorkflows, removeIds, assignmentId });
+    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: workflowsSnapshot, removeIds, assignmentId });
     if(workflowsToPost?.length > 0){
-      await addEquipmentForNewWorkorderWorkflows(latestWorkflows, workflowResponse, sono, assignmentId);
+      await addEquipmentForNewWorkorderWorkflows(workflowsSnapshot, workflowResponse, sono, assignmentId);
     }
-    await updateEquipmentForExistedWorkorderWorkflows(latestWorkflows, sono, assignmentId, route?.params?.custNo);
-    if (dragOccurredRef.current) handleLineNumberUpdate(latestWorkflows);
+    await updateEquipmentForExistedWorkorderWorkflows(workflowsSnapshot, sono, assignmentId, route?.params?.custNo);
+    if (dragOccurredRef.current) handleLineNumberUpdate(workflowsSnapshot);
   } catch (error) {
     console.error("❌ Error inside PostWorkFlows main block:>>>>>>", error);
   }

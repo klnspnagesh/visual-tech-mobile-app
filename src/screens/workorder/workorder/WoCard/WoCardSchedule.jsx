@@ -11,14 +11,14 @@ import ShareIcon from '../../../../assets/Images/share.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ORIGINALWOMASTERFIELDS } from '../../../../utils/constants';
-import Environment, { mapsNavigation, secretKeys } from '../../../../config/Environment';
+import Environment, { mapsNavigation } from '../../../../config/Environment';
 import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { scale } from '../../../../utils/Responsive';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
-import { getLicense } from '../../../login/pinStore';
+import { getSharePin } from '../../../login/pinStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import Strings from '../../../../utils/Strings';
 import { getRolePermission } from '../../../../utils/rolePermissions';
@@ -111,8 +111,7 @@ const handleOpenMap = () => {
       const enableTrainingValue =
         useLoginDetailsStore.getState()?.enabled_training;
 
-      // const secretKeyforPin = getLicense('pdF_SECRET_PIN');
-        const secretKeyforPin = secretKeys?.secretPin;
+      const secretKeyforPin = getSharePin();
 
       if (!secretKeyforPin) {
         console.error('Secret key missing');

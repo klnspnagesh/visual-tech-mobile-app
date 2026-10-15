@@ -33,7 +33,7 @@ import Environment from '../config/Environment';
 import { ninePackApi, middlewareApi } from './ApiClient';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
+import {generateUniqueUuid32, generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../store/globalStore';
@@ -689,12 +689,12 @@ export const updateWorkorderflowEquipment = async (
 export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, sono, assignmentId, custNo) => {
   // const hasWorkorderWorkflowId = allWorkflows?.some(wf => wf?.work_order_workflow_id)
   // if(!hasWorkorderWorkflowId) return;
-  try {
-    allWorkflows?.map(async (workflow) => {
+  for (const workflow of allWorkflows ?? []) {
+    try {
       if (workflow?.work_order_workflow_id) {
 
         if (workflow?.selected_equipment?.equipment_id && workflow?.equipmentResultValue !== workflow?.selected_equipment?.equipment_id) {
-          const uuidNo = await generateUuiduuidv4();
+          const uuidNo = generateUniqueUuid32();
           const request_body = {
             device_local_db_id: 0,
             device_id: '',
@@ -718,7 +718,7 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
             assignmentId
           );
 
-        } else if (workflow?.equipmentResultValue && !workflow?.selected_equipment?.equipment_id) {
+        } else if (workflow?.equipmentResultValue && workflow?.initialSelectedEquipId && !workflow?.selected_equipment?.equipment_id) {
           await equipmentDelete(
             workflow?.equipmentResultValue,
             sono,
@@ -740,16 +740,16 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
           );
         }
       }
-    })
-  } catch (err) {
+    } catch (err) {
 
+    }
   }
 }
 
 export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflow_response, sono, assignmentId) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-  try {
-    allWorkflows?.map(async (workflow) => {
+  for (const workflow of allWorkflows ?? []) {
+    try {
       if (!workflow?.work_order_workflow_id) {
         if (isConnected) {
           const matchedWorkflow = workflow_response?.workflow?.workflowData.find((item) =>
@@ -776,14 +776,14 @@ export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflo
           }
         }
       }
-    })
-  } catch (err) {
+    } catch (err) {
 
+    }
   }
 }
 
 export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedEquipment, sono, assignmentId) => {
-  const uuidNo = await generateUuiduuidv4();
+  const uuidNo = generateUniqueUuid32();
   const request_body = {
     device_local_db_id: 0,
     device_id: '',

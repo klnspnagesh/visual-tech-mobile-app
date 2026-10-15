@@ -440,6 +440,7 @@ export default {
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
   UNSUPPORTED_FILE_TYPE_MSG: 'This file type is not supported on mobile',
   FILE_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this file right now. Please try again.',
+  FILE_DOWNLOADING_MSG: 'Downloading file, please wait...',
   COMING_SOON_MSG: 'Coming Soon',
   EMAIL_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this email right now. Please try again.',
   SELECTCOMMETHOD: 'Please select your communication method',

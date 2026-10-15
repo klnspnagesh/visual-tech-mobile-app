@@ -19,9 +19,8 @@ import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isInAppPreviewFile, isPdf, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
-import { filterAttachmentsByType, getFilePreviewErrorMessage, normalizeId, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, normalizeId, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import DocFilled from '../../../assets/Images/docImg.png';
@@ -406,7 +405,7 @@ const CustLibrary = ({ route, navigation }) => {
       return;
     }
     if (isViewableDocument(attachment.file_type)) {
-      FileViewer.open(attachment.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+      openDocumentAttachment(attachment, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
       return;
     }
     const isMediaType = t => (

@@ -1561,7 +1561,7 @@ export const updateSignatureAttachment = (
                 file_name = ?, 
                 file_type = ?, 
                 reference_type = ?
-            WHERE reference_id = ? AND file_name = ?
+            WHERE reference_id = ? AND file_name = ? AND id = ?
           `,
           [
             attachment?.work_order_id,
@@ -1574,10 +1574,10 @@ export const updateSignatureAttachment = (
             attachment?.reference_type,
             MathTruncHandler(attachment?.reference_id),
             signatureAttachment?.file_name,
+            signatureAttachment?.id,
           ],
           (_, results) => {
-            const success = results?.rowsAffected > 0;
-            if (success) { resolve('updated'); };
+            resolve(results?.rowsAffected > 0 ? 'updated' : 'not_updated');
           },
           (_, error) => {
             console.error('Update error:', error);

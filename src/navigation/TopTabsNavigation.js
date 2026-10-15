@@ -393,10 +393,17 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // of it specifically, so keep the two reasons distinguishable.
   const isGeneralLockdown = laburStatusHalt || isWoCompleted;
   const isReadOnly = isGeneralLockdown || hasRequiredSignature === false;
+  const [signatureRefreshKey, setSignatureRefreshKey] = useState(0);
+  useEffect(() => {
+    const listener = EventRegister.addEventListener('WO_SIGNATURE_UPDATED', payload => {
+      if (Number(payload?.sono) === Number(params?.sono)) setSignatureRefreshKey(key => key + 1);
+    });
+    return () => EventRegister.removeEventListener(listener);
+  }, [params?.sono]);
   useEffect(() => {
     checkSignatureRequirement();
 
-  }, [params?.sono, woStatus, hasRequiredSignature, signatureApplies, isGeneralLockdown, isReadOnly]);
+  }, [params?.sono, woStatus, hasRequiredSignature, signatureApplies, isGeneralLockdown, isReadOnly, signatureRefreshKey]);
 
   const signatureReferenceType = signatureStage === 'pre'
     ? notesTagsTypes.work_order_pre_signature
@@ -434,13 +441,15 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // The pencil/box on the Pre-work Signature thumbnail always re-opens THAT
   // signature specifically, regardless of what stage the sequence is on.
   const openPreWorkSignatureModal = useCallback(() => {
+    if (isWoCompleted) return;
     beginSignatureFlow('pre');
-  }, [beginSignatureFlow]);
+  }, [beginSignatureFlow, isWoCompleted]);
 
   // Same idea for the Post-work Signature thumbnail.
   const openPostWorkSignatureModal = useCallback(() => {
+    if (isWoCompleted) return;
     beginSignatureFlow('post');
-  }, [beginSignatureFlow]);
+  }, [beginSignatureFlow, isWoCompleted]);
 
   const statusSignatureResolverRef = useRef(null);
   const settleStatusSignatureRequest = useCallback(result => {

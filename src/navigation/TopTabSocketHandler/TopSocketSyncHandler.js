@@ -36,6 +36,18 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       ? socketPayload
       : [socketPayload];
 
+    const hasSignatureForThisWo = payloadArray.some(item =>
+      item?.tableName === 'attachment' &&
+      (item?.objects || []).some(obj =>
+        (Number(obj?.reference_type) === notesTagsTypes.work_order_pre_signature ||
+          Number(obj?.reference_type) === notesTagsTypes.work_order_post_signature) &&
+        Number(obj?.reference_id) === Number(sono)
+      )
+    );
+    if (hasSignatureForThisWo) {
+      EventRegister.emit('WO_SIGNATURE_UPDATED', { sono });
+    }
+
     const needWoRender = payloadArray.some(item => {
       const obj = item?.objects?.[0];
 

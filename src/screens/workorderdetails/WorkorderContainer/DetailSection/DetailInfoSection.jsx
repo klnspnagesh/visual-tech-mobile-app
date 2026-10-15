@@ -912,11 +912,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <Text style={styles.signatureLabel} numberOfLines={1}>
                         Pre-work Signature <Text style={styles.signatureRequired}>*</Text>
                       </Text>
-                      <Pressable onPress={onEditPreWorkSignature} hitSlop={10}>
-                        <EditPencilIcon width={14} height={14} />
-                      </Pressable>
+                      {!isWoCompleted && (
+                        <Pressable onPress={onEditPreWorkSignature} hitSlop={10}>
+                          <EditPencilIcon width={14} height={14} />
+                        </Pressable>
+                      )}
                     </View>
-                    <Pressable onPress={onEditPreWorkSignature} style={styles.signatureThumb}>
+                    <Pressable onPress={onEditPreWorkSignature} disabled={isWoCompleted} style={styles.signatureThumb}>
                       <Image source={{ uri: preWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" />
                     </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>
@@ -931,11 +933,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <Text style={styles.signatureLabel} numberOfLines={1}>
                         Post work Signature <Text style={styles.signatureRequired}>*</Text>
                       </Text>
-                      <Pressable onPress={onEditPostWorkSignature} hitSlop={10}>
-                        <EditPencilIcon width={14} height={14} />
-                      </Pressable>
+                      {!isWoCompleted && (
+                        <Pressable onPress={onEditPostWorkSignature} hitSlop={10}>
+                          <EditPencilIcon width={14} height={14} />
+                        </Pressable>
+                      )}
                     </View>
-                    <Pressable onPress={onEditPostWorkSignature} style={styles.signatureThumb}>
+                    <Pressable onPress={onEditPostWorkSignature} disabled={isWoCompleted} style={styles.signatureThumb}>
                       <Image source={{ uri: postWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" />
                     </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>
