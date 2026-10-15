@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 import usePartsStore from '../../store/PartsStore';
 import PartsCatalogCard from './PartsCatalogCard';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import { deletePartApi } from '../../services/PartsService';
+import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
+import { deletePartAsync } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import BarcodeScanner from './modal/BarcodeScanner';
@@ -19,7 +19,7 @@ import { getRolePermission } from '../../utils/rolePermissions';
 import EmptyListView from '../../components/molecules/EmptyListView';
 
 const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,   loadMore,
-  loadingMore,viewMode }) => {
+  loadingMore,viewMode, isOffline }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
@@ -38,9 +38,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const getLineStatus = (item) => lineStatusByKey[item.part_number + (item?.WhsCode || '')] ?? item?.LineStatus;
     
     const getInitialData = async () => {
-        const partLogo = await getUserFromStorageAsync('companyLogo');
-        
-        setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
+        setPartslogo(await getCompanyLogoSource());
     }
     useEffect(() => {
         getInitialData();
@@ -89,8 +87,16 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             lineStatus: getLineStatus(item),
         };
 
-        const deleteApiObj = await deletePartApi(delObj);
-        if (deleteApiObj) {
+        // Offline-aware wrapper (see CartList/PartsDetails) so a delete made
+        // with no connectivity gets queued and replayed instead of silently
+        // disappearing locally with no retry.
+        let deleteApiObj;
+        try {
+            deleteApiObj = await deletePartAsync(delObj);
+        } catch (error) {
+            return;
+        }
+        if (deleteApiObj?.success !== false) {
                     setPartSerialChecksApiData(prev => {
             const updatedState = { ...prev };
             delete updatedState[item?.part_number];
@@ -542,7 +548,7 @@ if (viewMode === 'grid') {
 
   if (isSearching) return null; // 🔥 important
 
-  return <EmptyListView message={Strings.NO_PARTS_FOUND_CAP} />;
+  return <EmptyListView message={isOffline ? Strings.NO_PARTS_FOUND_OFFLINE : Strings.NO_PARTS_FOUND_CAP} />;
 }}
             />
             {barcodeScannerVisible && (<BarcodeScanner

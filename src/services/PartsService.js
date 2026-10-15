@@ -3,6 +3,15 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import { middlewareApi } from './ApiClient';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
+import NetInfo from '@react-native-community/netinfo';
+import Environment from '../config/Environment';
+import { tableName, transactionType } from '../utils/constants';
+import {
+  insertTransactionFromObject,
+  priorityValc,
+} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { upsertRegistryCartItems } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import { generateUuiduuidv4 } from './Uuid';
 
 
 export const getWarehouseListByTech = async () => {
@@ -82,6 +91,105 @@ export const addPartToCartApi = async inpObj => {
 };
 
 
+// Offline-aware wrapper around addPartToCartApi, mirroring TagService.postTagsAsync:
+// when there's no connectivity (or the request fails), the save is queued in the
+// generic Transactions table and replayed by TransactionUploader once reconnected,
+// instead of being lost.
+export const savePartsToCartAsync = async (payload, uuid) => {
+  let transaction_object;
+  let isConnected;
+  try {
+    isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    transaction_object = {
+      table_name: tableName?.parts_cart,
+      transaction_type: transactionType?.TYPE_ADD,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: Environment.middleWareUrl + '/PartsAndLabour/PartsCreate',
+      transaction_data: JSON.stringify(payload),
+      priority: priorityValc(transactionType?.TYPE_ADD),
+    };
+
+    if (!isConnected) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      await upsertRegistryCartItems(payload?.[0]?.wono, payload, uuid);
+      return { success: true, offline: true };
+    }
+
+    const response = await addPartToCartApi(payload);
+    if (response?.success !== false) {
+      await insertTransactionFromObject(
+        { ...transaction_object, server_sync: true },
+        null,
+        isConnected,
+      );
+    } else {
+      // Server rejected the add — queue it for retry same as the offline
+      // branch above, and stage the local placeholder row too, otherwise the
+      // part silently vanishes from the cart UI until TransactionUploader
+      // eventually replays the queued transaction.
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      await upsertRegistryCartItems(payload?.[0]?.wono, payload, uuid);
+    }
+    return response;
+  } catch (error) {
+    if (transaction_object) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      await upsertRegistryCartItems(payload?.[0]?.wono, payload, uuid);
+    }
+    return { success: true, offline: true };
+  }
+};
+
+// Offline-aware wrapper around addPartToCartApi for editing an EXISTING registry
+// cart line (the quantity/serial-check changes Registry.jsx's increment/decrement
+// + Save button send) — distinct from savePartsToCartAsync above, which is for
+// staging a brand-new catalog item that has no server line_item_id yet. An
+// existing line already has one, so there's no local placeholder row to stage in
+// registry_cart; the edit is only queued for retry. See
+// DbRegistryCart.applyRegistryCartChangesToSnapshot for how the offline UI keeps
+// showing the edited quantity/serials until this replays.
+export const saveRegistryCartChangesAsync = async (payload) => {
+  let transaction_object;
+  let isConnected;
+  try {
+    isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    transaction_object = {
+      table_name: tableName?.parts_cart,
+      transaction_type: transactionType?.TYPE_ADD,
+      server_sync: false,
+      client_id: await generateUuiduuidv4(),
+      request_uri: Environment.middleWareUrl + '/PartsAndLabour/PartsCreate',
+      transaction_data: JSON.stringify(payload),
+      priority: priorityValc(transactionType?.TYPE_ADD),
+    };
+
+    if (!isConnected) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      return { success: true, offline: true };
+    }
+
+    const response = await addPartToCartApi(payload);
+    if (response?.success !== false) {
+      await insertTransactionFromObject(
+        { ...transaction_object, server_sync: true },
+        null,
+        isConnected,
+      );
+      return response;
+    }
+    await insertTransactionFromObject(transaction_object, null, isConnected);
+    return { success: true, offline: true };
+  } catch (error) {
+    if (transaction_object) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+    }
+    return { success: true, offline: true };
+  }
+};
+
 //---------------------------new Ge apicall
 export const getRegistryDataAync = async (interfaceNumber) => {
   const network = await InternetConnectionCheck();
@@ -99,7 +207,7 @@ export const getRegistryDataAync = async (interfaceNumber) => {
 
 
 
-export const deletePartApi = async ({
+const buildDeleteItemWoPath = ({
   wono,
   itemNo,
   reference_id,
@@ -107,24 +215,70 @@ export const deletePartApi = async ({
   line_item_id,
   whsCode,
   lineStatus,
-}) => {
+}) =>
+  `/PartsAndLabour/Item/DeleteItemWo` +
+  `?itemNo=${encodeURIComponent(itemNo)}` +
+  `&wono=${wono}` +
+  `&reference_id=${reference_id}` +
+  `&reference_type=${reference_type}` +
+  `&whsCode=${whsCode}` +
+  `&line_item_id=${line_item_id}` +
+  (lineStatus ? `&lineStatus=${encodeURIComponent(lineStatus)}` : '');
+
+export const deletePartApi = async (delObj) => {
   try {
-
-    const path =
-      `/PartsAndLabour/Item/DeleteItemWo` +
-      `?itemNo=${encodeURIComponent(itemNo)}` +
-      `&wono=${wono}` +
-      `&reference_id=${reference_id}` +
-      `&reference_type=${reference_type}` +
-      `&whsCode=${whsCode}` +
-      `&line_item_id=${line_item_id}` +
-      (lineStatus ? `&lineStatus=${encodeURIComponent(lineStatus)}` : '');
-
-    const response = await middlewareApi.delete(path);
+    const response = await middlewareApi.delete(buildDeleteItemWoPath(delObj));
 
     return response.data;
   } catch (error) {
     return { success: false, error: error.message };
+  }
+};
+
+// Offline-aware wrapper around deletePartApi, mirroring NotesService.deleteNoteAsync:
+// a part that's already synced to the server has no local row to just drop (unlike
+// a still-pending add, see CartList.deleteApiCallHandler), so when there's no
+// connectivity (or the request fails) the delete is queued in the generic
+// Transactions table under its own delete-marker table_name and replayed by
+// TransactionUploader once reconnected, instead of silently failing.
+export const deletePartAsync = async (delObj) => {
+  const requestUrl = Environment.middleWareUrl + buildDeleteItemWoPath(delObj);
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  const uuidNo = await generateUuiduuidv4();
+  const transaction_object = {
+    table_name: tableName?.parts_cart_delete,
+    transaction_type: transactionType?.TYPE_DELETE,
+    server_sync: false,
+    client_id: uuidNo,
+    request_uri: requestUrl,
+    transaction_data: JSON.stringify(delObj),
+    priority: priorityValc(transactionType?.TYPE_DELETE),
+  };
+
+  if (!isConnected) {
+    try {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      return { success: true, offline: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  try {
+    const response = await deletePartApi(delObj);
+    if (response?.success !== false) {
+      await insertTransactionFromObject(
+        { ...transaction_object, server_sync: true },
+        null,
+        isConnected,
+      );
+      return response;
+    }
+    await insertTransactionFromObject(transaction_object, null, isConnected);
+    return { success: true, offline: true };
+  } catch (error) {
+    await insertTransactionFromObject(transaction_object, null, isConnected);
+    return { success: true, offline: true };
   }
 };
 

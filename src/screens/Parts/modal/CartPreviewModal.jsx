@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Pressable,
   FlatList,
-  Image,
   ActivityIndicator,
   KeyboardAvoidingView,
 } from 'react-native';
@@ -19,11 +18,12 @@ import { completedStatus, partsCostMethod } from '../../../utils/constants';
 import usePartsStore from '../../../store/PartsStore';
 import { scale } from '../../../utils/Responsive';
 import Strings from '../../../utils/Strings';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import { getCompanyLogoSource } from '../../../services/LocalDeviceStorage';
 import Search from '../../workorder/search/Search';
 import CartItemCounter from '../../../components/CartItemCounter';
 import SaveIcon from '../../../assets/Images/save.svg';
 import SerialCatalogCard from '../SerialCatalogCard';
+import PartImage, { NO_PART_IMAGE } from '../PartImage';
 import { parts_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
@@ -41,9 +41,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
 
   useEffect(() => {
     if (visible) {
-      getUserFromStorageAsync('companyLogo').then(logo => {
-        setPartslogo(logo ? { uri: `file://${logo}` } : require('../../../assets/Images/nlogo.png'));
-      });
+      getCompanyLogoSource().then(setPartslogo);
     }
   }, [visible]);
 
@@ -159,7 +157,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           {/* Image */}
           <View style={styles.imageWrapper}>
             {partslogo ? (
-              <Image source={partslogo} style={styles.partImage} resizeMode="contain" />
+              <PartImage image={NO_PART_IMAGE} fallbackSource={partslogo} style={styles.partImage} />
             ) : (
               <View style={styles.imagePlaceholder} />
             )}

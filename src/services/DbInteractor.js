@@ -9,6 +9,8 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import {customerContactDetail, insertSingleAssignmentWithDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {useWorkOrderListStore} from '../screens/workorder/Store/WorkOrderListStore';
+import usePartsStore from '../store/PartsStore';
+import { clearRegistryCartByClientId } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import {
   updateEquipmentAfterSync,
   updateEquipmentAfterSyncEdit,
@@ -447,6 +449,16 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await handleStepCompleteSync(transID, data, transactionData);
       break;
 
+    case transactionType.TYPE_ADD_PARTS_CART: {
+      await UpdateTransactionFun(transID, JSON.stringify(data));
+      let sono;
+      try {
+        sono = JSON.parse(transactionData)?.[0]?.wono;
+      } catch (_) {}
+      await clearRegistryCartByClientId(clientId);
+      usePartsStore.getState().notifyPartsChanged(sono);
+      break;
+    }
      case transactionType?.TYPE_ADD_WORKFLOW_COMPLETE:
         await UpdateTransactionFun(
           transID,
@@ -581,6 +593,19 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         JSON.stringify(data),
       );
       break;
+
+    case transactionType.TYPE_DELETE_PARTS_CART: {
+      await UpdateTransactionFunOfflineDelete(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      let sono;
+      try {
+        sono = JSON.parse(transactionData)?.wono;
+      } catch (_) {}
+      usePartsStore.getState().notifyPartsChanged(sono);
+      break;
+    }
 
     case transactionType.TYPE_UPDATE_EQUIPMENT_WORKLFLOW:
       const parsed_data = JSON.parse(transactionData);

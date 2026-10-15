@@ -19,7 +19,8 @@ import { partsCostMethod, PARTS_STATUS_OPTIONS } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import SerialCatalogCard from './SerialCatalogCard';
-import PartImage, { usePartImage } from './PartImage';
+import PartImage, { isSvgUrl, usePartImage } from './PartImage';
+import { getCompanyLogoPath } from '../../services/LocalDeviceStorage';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
@@ -58,6 +59,7 @@ const PartsCatalogCard = ({
   showDeleteWhenReadOnly,
   status,
   onStatusChange,
+  testID,
 }) => {
   const navigation = useNavigation();
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
@@ -138,20 +140,26 @@ const PartsCatalogCard = ({
     handleAddPress(item);
   };
  
-  const handleImagePress = () => {
-    // partslogo is either a { uri } object (downloaded company logo) or a
-    // bundled require() asset — resolveAssetSource normalizes both to a uri
-    // the viewer's <Image source={{ uri }}> can load. The viewer can't render
-    // SVG, so don't open it onto a blank screen.
-    if (partImage.isSvg) return;
+  const handleImagePress = async () => {
+    // partslogo is either a { uri } object (downloaded company logo, a data
+    // URI when it's an SVG) or a bundled require() asset — resolveAssetSource
+    // normalizes both to a uri. The viewer renders SVG itself; it's told so via
+    // file_type because <Image> can't decode it.
     const fallbackSource = partImage.showRemote ? { uri: partImage.url } : partslogo;
-    const uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
+    let uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
     if (!uri) return;
+    const isSvg = isSvgUrl(uri);
+    // Hand the viewer the logo's file rather than an inline data URI, so its
+    // download/share action has a real file to copy.
+    if (isSvg && uri.startsWith('data:') && !partImage.showRemote) {
+      const logoPath = await getCompanyLogoPath();
+      if (logoPath) uri = `file://${logoPath}`;
+    }
 
     const attachment = {
       id: product?.part_number,
       original_file_path: uri,
-      file_type: 'image/jpeg',
+      file_type: isSvg ? 'image/svg+xml' : 'image/jpeg',
       attachment_name: itemType,
     };
     navigation.navigate('WoListImageScreen', {
@@ -241,9 +249,9 @@ const PartsCatalogCard = ({
         </Pressable>
       </Modal>
     <Pressable
-    testID={parts_test_ids.parts_catalog_card}
+    testID={testID ?? parts_test_ids.parts_catalog_card}
     accessible={true}
-    accessibilityLabel={parts_test_ids.parts_catalog_card}
+    accessibilityLabel={testID ?? parts_test_ids.parts_catalog_card}
        onPress={onToggleSerialParts}
        disabled={!isCostMethod || disbleToggleSerialParts}
       activeOpacity={0.9}

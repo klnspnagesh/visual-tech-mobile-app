@@ -1054,6 +1054,8 @@ export const transactionType = {
   TRANSACTION_UNKNOWN: 'Unknown Action',
   TYPE_UPDATE_WORKORDER_WORKFLOW: 'updateWoWfEquipment',
   TYPE_WORKFLOW_ORDER: 'workflow_order',
+  TYPE_ADD_PARTS_CART: 'Add Parts Cart',
+  TYPE_DELETE_PARTS_CART: 'Parts Cart Delete',
   TYPE_ADD: 'Add',
   TYPE_EDIT: 'Edit',
   TYPE_DELETE: 'Delete',
@@ -1113,6 +1115,8 @@ export const tableName = {
   update_workorder_workflow_equipment: 'updateWoWfEquipment',
   update_workorder_primary_contact: 'update_workorder_primary_contact',
   update_customer_primary_contact: 'update_customer_primary_contact',
+  parts_cart: 'parts_cart',
+  parts_cart_delete: 'parts_cart_delete',
 };
 
 export const inputErrors = {

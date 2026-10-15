@@ -24,6 +24,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../atoms/CustomIcon';
 import {useFontSize} from '../FontSizeContext';
 import {settings_modal_test_ids} from '../../utils/AutomationTestId';
+import LogsIcon from '../../assets/Images/logs.svg';
 
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
@@ -82,6 +83,8 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
                   onPress={handleViewTransactionLogs}
                   style={styles.viewLogsBtn}
                   titleStyle={styles.viewLogsBtnText(fontSize)}
+                  Icon={LogsIcon}
+                  btnSizeValue={20}
                 />
               </View>
             </TouchableWithoutFeedback>

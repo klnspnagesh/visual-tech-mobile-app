@@ -5,10 +5,11 @@
 // never affect that flow.
 
 import RNFS from 'react-native-fs';
+import { sniffImageMime } from '../../../../utils/MediaUri';
 import moment from 'moment';
 import { generatePDF } from 'react-native-html-to-pdf';
 import { getAll, getOne, getPdfFolderPath } from '../../../workflow/WorkFlowUtils/viewFormUtils';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { getCompanyLogoPath } from '../../../../services/LocalDeviceStorage';
 import { getRegistryDataAync } from '../../../../services/PartsService';
 import { getWorkOrderTimeSheetAsync } from '../../../../services/StatusChangeService';
 import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -69,7 +70,8 @@ const readLocalAsDataUrl = async rawPath => {
   try {
     const cleanPath = rawPath.split('?')[0].replace('file://', '');
     if (!(await RNFS.exists(cleanPath))) return null;
-    return `data:${mimeFor(cleanPath)};base64,${await RNFS.readFile(cleanPath, 'base64')}`;
+    const base64 = await RNFS.readFile(cleanPath, 'base64');
+    return `data:${sniffImageMime(base64) ?? mimeFor(cleanPath)};base64,${base64}`;
   } catch {
     return null;
   }
@@ -361,7 +363,7 @@ export const generateWorkOrderSummaryPdf = async ({ sono }) => {
     const [lineItems, laborRows, logoPath, signatures, division] = await Promise.all([
       loadLineItems(workOrder?.interface_number),
       loadLaborRows(sono),
-      getUserFromStorageAsync('companyLogo'),
+      getCompanyLogoPath(),
       loadSignatures(sono),
       loadDivision(),
     ]);

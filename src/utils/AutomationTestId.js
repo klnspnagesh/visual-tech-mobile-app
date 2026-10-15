@@ -358,6 +358,8 @@ export const workflows_test_ids = {
   workflow_camera_remove_photo: (index) => `workflow_camera_remove_photo_${index}`,
   workflow_camera_flip: 'workflow_camera_flip_button',
   workflow_camera_done: 'workflow_camera_done_button',
+  workflow_step_added_parts_list: (id) => `workflow_step_added_parts_list_${id}`,
+  workflow_step_added_parts_item: (id, partNumber) => `workflow_step_added_parts_item_${id}_${partNumber}`,
   workflow_video_close: 'workflow_video_close_button',
   workflow_video_switch: 'workflow_video_switch_button',
   workflow_attachment_item: (id) => `workflow_attachment_item_${id}`,
@@ -635,6 +637,7 @@ export const dynamic_screen_header_test_ids = {
   cart_button: 'dynamic_screen_header_cart_button',
   save_button: 'dynamic_screen_header_save_button',
   edit_button: 'dynamic_screen_header_edit_button',
+  data_sync_icon: 'dynamic_screen_header_data_sync_icon',
 };
 
 export const create_warranty_screen_test_ids = {
@@ -799,6 +802,7 @@ export const wo_list_image_test_ids = {
   fullscreen_zoom_close: 'fullscreen_zoom_close',
   fullscreen_zoom_reset: 'fullscreen_zoom_reset',
   wo_image_page_image_press: (id) => `wo_image_page_image_press_${id}`,
+  wo_image_page_svg: (id) => `wo_image_page_svg_${id}`,
   wo_image_page_file_press: (id) => `wo_image_page_file_press_${id}`,
   wo_image_page_pdf_press: (id) => `wo_image_page_pdf_press_${id}`,
 };

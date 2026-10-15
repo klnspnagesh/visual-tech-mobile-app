@@ -4,7 +4,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import { getRegistryDataAync } from '../../../../services/PartsService';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { getCompanyLogoSource } from '../../../../services/LocalDeviceStorage';
 import { getTimeSheetServiceBySponser } from '../../../../services/StatusChangeService';
 import PartsCatalogCard from '../../../Parts/PartsCatalogCard';
 import PartsOutlineIcon from '../../../../assets/Images/parts_Outline.svg';
@@ -37,9 +37,7 @@ const InvoiceCardData = ({
         if (list.length > 0) setExpandedLines(prev => ({ ...prev, parts: true }));
       })
       .catch(err => console.warn('[InvoiceCardData] registry error:', err));
-    getUserFromStorageAsync('companyLogo').then(logo => {
-      if (logo) setPartslogo({ uri: `file://${logo}` });
-    });
+    getCompanyLogoSource().then(setPartslogo);
     getTimeSheetServiceBySponser(sono)
       .then(data => {
         const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];

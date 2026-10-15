@@ -11,7 +11,9 @@ import SaveIcon from '../assets/Images/save.svg';
 import usePartsStore from '../store/PartsStore';
 import useRegistryStore from '../store/RegistryStore';
 import {  Badge } from 'react-native-paper';
-import { addPartToCartApi } from '../services/PartsService';
+import { savePartsToCartAsync, saveRegistryCartChangesAsync } from '../services/PartsService';
+import { applyRegistryCartChangesToSnapshot } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import { generateUuiduuidv4 } from '../services/Uuid';
 import { dynamic_screen_header_test_ids } from '../utils/AutomationTestId';
 import Strings from '../utils/Strings';
 import { notesTagsTypes, partsCostMethod } from '../utils/constants';
@@ -24,6 +26,9 @@ import { useLoginDetailsStore } from '../store/globalStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 import CartPreviewModal from '../screens/Parts/modal/CartPreviewModal';
 import { getRolePermission } from '../utils/rolePermissions';
+import useIsConnected from './atoms/useIsConnected';
+import CommonSyncIcon from '../screens/workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from './organisms/DataSyncModal';
 
 const { width } = Dimensions.get('window');
 
@@ -40,6 +45,8 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
   const [cartModalVisible, setCartModalVisible] = useState(false);
+  const [dataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const IsConnected = useIsConnected();
 
   // Part Details can be opened either from the Parts Catalog (items tracked in
   // usePartsStore) or from the Registry cart (items tracked in useRegistryStore,
@@ -187,6 +194,7 @@ const handleSerialPartdata = (partNumber, item) => {
         itemno: item?.part_number,
         description: item.description,
         whscode: item?.whscode,
+        cost_method: item?.costMethod,
         ...(!partsCostMethod.includes(String(item.costMethod)) && { lineStatus: item?.lineStatus }),
         ...handleSerialPartdata(item.part_number, item),
         ...apiCommonData,
@@ -213,11 +221,26 @@ const handleSerialPartdata = (partNumber, item) => {
 
       const combinedPayload = [...payload, ...registryPayload];
 
-    // ✅ Single API call with array
+    // Catalog adds (no server line_item_id yet) and registry-line edits (a real
+    // line_item_id already exists) are queued through two different offline
+    // mechanisms — see saveRegistryCartChangesAsync in PartsService for why
+    // mixing an existing-line edit into savePartsToCartAsync's registry_cart
+    // staging (meant only for brand-new adds) causes a stale row that can
+    // shadow or get shadowed by the Registry screen's own snapshot cache.
     if (combinedPayload.length > 0) {
       setLoading(true);
-      const response = await addPartToCartApi(combinedPayload);
-      if(response?.success !== false){
+      const [catalogResponse, registryResponse] = await Promise.all([
+        payload.length > 0
+          ? savePartsToCartAsync(payload, await generateUuiduuidv4())
+          : Promise.resolve({ success: true }),
+        registryPayload.length > 0
+          ? saveRegistryCartChangesAsync(registryPayload)
+          : Promise.resolve({ success: true }),
+      ]);
+      if (catalogResponse?.success !== false && registryResponse?.success !== false) {
+        if (registryPayload.length > 0) {
+          await applyRegistryCartChangesToSnapshot(route?.params?.sono, registryPayload);
+        }
         await completeAddPartsStep();
         usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
         if (hasRegistryChange) {
@@ -298,9 +321,18 @@ const handleSerialPartdata = (partNumber, item) => {
   const handleCloseScanner = () => {
     setBarcodeScannerVisible(false);
   };
+
+  const handleOpenDataSyncModal = () => {
+    setDataSyncModalVisible(true);
+  };
+
+  const closeSyncErrorModal = () => {
+    setDataSyncModalVisible(false);
+  };
   return (
     <>
     <View style={styles.header}>
+      <View style={styles.leftsideView}>
       <Pressable
         testID={dynamic_screen_header_test_ids.back_button}
         accessible={true}
@@ -319,9 +351,26 @@ const handleSerialPartdata = (partNumber, item) => {
           height={theme.iconSize.lg}
         />
       </Pressable>
-      <Text style={[styles.headerTitle, { fontSize: titleSize }]}>
-        {headerTitle}
-      </Text>
+        {!IsConnected && (
+          <Pressable
+            testID={dynamic_screen_header_test_ids.data_sync_icon}
+            accessible={true}
+            accessibilityLabel={dynamic_screen_header_test_ids.data_sync_icon}
+            onPress={handleOpenDataSyncModal}
+          >
+            <CommonSyncIcon SyncErrorMsgModal={handleOpenDataSyncModal} />
+          </Pressable>
+        )}
+      </View>
+
+      <View style={styles.centerTitleWrap} pointerEvents="none">
+        <Text
+          style={[styles.headerTitle, { fontSize: titleSize }]}
+          numberOfLines={1}
+        >
+          {headerTitle}
+        </Text>
+      </View>
 
       <View style={styles.rightsideView}>
         {headerTitle === 'Parts Catalog' ? <Pressable
@@ -382,6 +431,12 @@ const handleSerialPartdata = (partNumber, item) => {
           </View>
 
         </View>
+        {dataSyncModalVisible && (
+          <DataSyncModal
+            ModalVisible={closeSyncErrorModal}
+            handleModal={dataSyncModalVisible}
+          />
+        )}
         {messageModalVisible &&
              <PartsCancelDiscardModal
             visible={messageModalVisible}
@@ -417,7 +472,21 @@ const handleSerialPartdata = (partNumber, item) => {
 export default DynamicScreenHeader
 
 const styles = StyleSheet.create({
+  leftsideView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  centerTitleWrap: {
+    position: 'absolute',
+    left: 60,
+    right: 60,
+    top: 0,
+    bottom: 0,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
   header: {
+    position: 'relative',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,

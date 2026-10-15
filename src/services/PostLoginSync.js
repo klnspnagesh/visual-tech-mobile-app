@@ -24,6 +24,8 @@ import { localdbAllCountries } from '../sqlDatabase/LocalDbComponents/DbAllCount
 import { insertWorkFlowFolders } from '../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 import insertOrReplaceBulkObjects, { WritePriority } from '../sqlDatabase/DownloadWoData';
 import { getAllTagMaintanceData, getEquipmentTypesAndPreferences, getMaintenanceData } from '../screens/equipment/components/EquipDropDownAPI';
+import { getPartsDataAync } from './PartsService';
+import { replacePartsData } from '../sqlDatabase/LocalDbComponents/DbParts';
 import { LoginValidation } from '../screens/login/ValidateLogin';
 import { applyFreshSchema } from '../sqlDatabase/LocalDbComponents/DbSchema';
 import { initComPDF } from '../utils/ComPDFService';
@@ -47,6 +49,16 @@ const getNoteTypeListHandler = async () => {
     setNoteTypeList(allNotesTypes?.data);
   } else {
     setNoteTypeList(FALLBACK_TYPE_OPTIONS || []);
+  }
+};
+
+const syncPartsData = async () => {
+  try {
+    const warehouseCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
+    const parts = await getPartsDataAync({ WarehouseCode: warehouseCode,  pageSize: 100 });
+    await replacePartsData(warehouseCode, parts);
+  } catch (error) {
+    console.error('syncPartsData failed:', error);
   }
 };
 
@@ -102,8 +114,10 @@ const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
   equipmentAssignArr(equipTypes?.objects);
   manufactureAssignArr(equipAndManufacture?.data[0]?.objects);
   InteractionManager.runAfterInteractions(() => {
-    // Not needed for the passcode screen; deferred to avoid blocking login.
+    // Neither is needed for the passcode screen; deferred to avoid blocking
+    // login, parts in particular being a potentially large catalog download.
     withStep('Sync technicians', () => localdbAllTechnicians());
+    withStep('Sync parts data', () => syncPartsData());
   });
   await Promise.all([
     withStep('Sync step choices', () => localdbStepChoice(undefined)),

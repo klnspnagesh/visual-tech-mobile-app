@@ -617,6 +617,7 @@ export default {
   NO_CART_ITEMS: 'No Cart Items',
   SEARCH_A_PART_NUMBER: 'Please search a part number.',
   NO_PARTS_FOUND_CAP: 'No Parts Found',
+  NO_PARTS_FOUND_OFFLINE: "You're offline. No locally saved parts match.",
   NO_NOTES_FOUND: 'No Notes Found',
   NO_LABOR_ENTRIES: 'No Labor Entries',
   LABOR_ENTRIES_SUBTITLE: 'Time sheet entries for this work order will appear here.',
