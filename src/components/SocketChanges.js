@@ -14,6 +14,7 @@ import RNFS from 'react-native-fs';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
+import { EventRegister } from 'react-native-event-listeners';
 
 // Session-scoped tombstone of attachment ids this device has seen deleted via
 // socket. A delayed/backlogged UPDATE event for an attachment can arrive AFTER
@@ -134,6 +135,11 @@ const insertAttachmentLinkRecords = async (linkObjects) => {
 // `primary` is a reserved word in SQL. They must never reach the generic bulk insert,
 // which builds its column list from the raw object keys and fails the whole table.
 const ATTACHMENT_TABLES = ['attachment', 'attachment_link'];
+
+const WO_SIGNATURE_REFERENCE_TYPES = [
+  notesTagsTypes.work_order_pre_signature,
+  notesTagsTypes.work_order_post_signature,
+];
 
 const applyAttachmentEntry = async (entry) => {
     const attachments = entry?.objects ?? [];
@@ -293,6 +299,11 @@ const applyAttachmentEntry = async (entry) => {
           useEquipmentAttachmentStore.getState().triggerSync();
         }
     }
+      // Work order signatures aren't in any store — DetailInfoSection reads them from
+      // the DB only on mount or on this event, so tell it to reload now the row is written.
+      if (WO_SIGNATURE_REFERENCE_TYPES.includes(Number(attachment?.reference_type))) {
+        EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: attachment?.reference_id });
+      }
     }
 };
 

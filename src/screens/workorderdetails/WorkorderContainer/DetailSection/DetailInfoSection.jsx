@@ -110,9 +110,11 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
   // A signature saved from the gate flow (TopTabsNavigation) happens outside this
   // component's tree — pick it up without needing to leave and re-enter the screen.
+  // Socket-synced signatures (SocketChanges.js) send the server's numeric
+  // reference_id, so normalize both sides ("6116.0" vs 6116).
   useEffect(() => {
     const listener = EventRegister.addEventListener('WO_SIGNATURE_UPDATED', payload => {
-      if (String(payload?.sono) === String(sono)) loadWoSignatures();
+      if (String(MathTruncStringHandler(payload?.sono)) === String(MathTruncStringHandler(sono))) loadWoSignatures();
     });
     return () => EventRegister.removeEventListener(listener);
   }, [sono, loadWoSignatures]);
