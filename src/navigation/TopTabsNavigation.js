@@ -21,7 +21,7 @@ import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
-import { fetchLabourTimeSheetFromdb } from '../services/StatusChangeService';
+import { fetchLabourTimeSheetFromdb, resolveLabourUiStatus } from '../services/StatusChangeService';
 import useRegistryStore from '../store/RegistryStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 // import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
@@ -233,7 +233,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
      setLunchLabourStatus(BACKEND_TO_UI[dbLabourTimeSheet[0]?.status?.toUpperCase() || params?.woObject?.status?.toUpperCase()] || '');
     } else{
       setLabourStatus({
-      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status?.toUpperCase()] || 'Open',
+      currentLabourStatus: resolveLabourUiStatus(dbLabourTimeSheet[0]),
       isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1
     });
     }

@@ -4,7 +4,7 @@ import { useTabData } from "../CreateTopTabContext/TabDataContext";
 import { processSocketWorkOrderData } from "../../screens/workflow/SocketWorkflows/handleSocketWorkflows";
 import { BACKEND_TO_UI, notesTagsTypes } from "../../utils/constants";
 import { EventRegister } from "react-native-event-listeners";
-import { fetchLabourTimeSheetFromdb } from "../../services/StatusChangeService";
+import { fetchLabourTimeSheetFromdb, resolveLabourUiStatus } from "../../services/StatusChangeService";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
 import useLabourStore from "../../components/TopDetailLabour/LabourStore";
 
@@ -86,6 +86,16 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
             });
           }
         }
+      }
+    }
+
+    // An assignment row can change status on its own (e.g. the ERP sync in
+    // DetailAsyncServices), with no timesheet/activity_line event alongside it.
+    const assignmentEntry = payloadArray.find(item => item?.tableName === 'assignment');
+    if (Number(assignmentEntry?.objects?.[0]?.assignment_id) === Number(assignmentId)) {
+      const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono, assignmentId);
+      if (dbLabourTimeSheet?.length) {
+        setLabourStatus({currentLabourStatus: resolveLabourUiStatus(dbLabourTimeSheet[0]), isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1});
       }
     }
 

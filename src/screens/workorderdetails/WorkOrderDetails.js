@@ -72,6 +72,7 @@ import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { getAssignmentStatus } from '../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 
 const WorkOrderDetails = ({ route, navigation, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing }) => {
   const {
@@ -80,7 +81,8 @@ const WorkOrderDetails = ({ route, navigation, isReadOnly, isWoCompleted, isGene
     customerName,
     selectedNoteId,
     interfacenumber,
-    assignmentId
+    assignmentId,
+    woObject,
   } = route?.params;
 const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
   const { fontSize, iconSize } = useFontSize();
@@ -125,11 +127,14 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
         console.error('Error removing records deleted on server:', error);
       });
       await insertOrReplaceBulkObjects(woRes?.data);
+      // Read the status the sync just wrote; woObject is the stale navigation param,
+      // and fetchDetails stores whatever status it is given as assignStatus.
+      const latestAssignStatus = await getAssignmentStatus(MathTruncHandler(sono), assignmentId);
       const workorder = await fetchDetails(
         MathTruncHandler(sono),
         custNo,
         interfacenumber,
-        '',
+        latestAssignStatus || woObject?.assignStatus,
         assignmentId,
       );
       addAssignmentWithDetails(workorder);

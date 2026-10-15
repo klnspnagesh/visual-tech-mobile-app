@@ -3,7 +3,7 @@ import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDa
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { useFocusEffect } from '@react-navigation/native';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES, ViewType } from '../../../utils/constants';
 import { getAssignIdsViaOnWoId } from '../../../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
@@ -133,6 +133,11 @@ const setSocketUpdate = useCallback(
           const status = obj?.status;
 
           const isDone = String(status).toUpperCase() === 'DONE';
+
+          // Keep the list store's assignment status in step with the assignment table.
+          if (status && assignmentId != null && store.workOrdersById?.[MathTruncStringHandler(assignmentId)]) {
+            store.updateWorkOrderField(assignmentId, 'assignStatus', status);
+          }
 
           if (assignWorkOrderId === 0 && referenceType == notesTagsTypes.unapplied_time && isDone) {
             if (assignmentId != null) {
