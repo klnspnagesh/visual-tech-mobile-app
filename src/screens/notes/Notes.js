@@ -471,7 +471,11 @@ const Notes = ({route, navigation}) => {
             </Pressable>
           )}
           <View style={NotesStyles.headerMainView}>
-            <Text style={NotesStyles.headerText(fontSize)}>
+            <Text
+              style={NotesStyles.headerText(fontSize)}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}>
               Notes ({displayedNotes.length})
             </Text>
           </View>
@@ -490,7 +494,8 @@ const Notes = ({route, navigation}) => {
           )}
         </View>
 
-        <View style={NotesStyles.woView}>
+        {/* The status drops under the customer name at large text. */}
+        <View style={[NotesStyles.woView, styles.wrapRow]}>
           <View style={NotesStyles.direction}>
             {/* {isCustomerNotes === true ? ( */}
               <View>
@@ -515,7 +520,7 @@ const Notes = ({route, navigation}) => {
               </Pressable>
               </View>
           </View>
-          {!isCustomerNotes && (<View>
+          {!isCustomerNotes && (<View style={styles.pushRight}>
             <Text
               style={{
                 alignSelf: alignProps.FLEXEND,
@@ -629,6 +634,8 @@ const Notes = ({route, navigation}) => {
 export default Notes;
 
 const styles = StyleSheet.create({
+  wrapRow: {flexWrap: 'wrap'},
+  pushRight: {marginLeft: 'auto'},
   centeredEmptyView: {
     flex: 1,
     justifyContent: 'center',

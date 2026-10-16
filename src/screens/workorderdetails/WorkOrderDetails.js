@@ -318,7 +318,7 @@ style={{flex:1}}
                             />
                           </View>
                         </Pressable>
-                        <View>
+                        <View style={{ flexShrink: 1 }}>
                           <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                             {Strings.COMMUNICATION}
                           </Text>

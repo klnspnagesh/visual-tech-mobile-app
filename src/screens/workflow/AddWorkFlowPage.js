@@ -1387,7 +1387,7 @@ const HandleWrkflwErrClose = () => {
 
                  
             <View style={styles.addworkflowView}>
-              <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
+              <Text style={styles.addworkflowtext(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
@@ -1745,6 +1745,7 @@ const styles = StyleSheet.create({
   }),
   addworkflowView: {
     marginTop: 1,
+    flexShrink: 1,
 
     justifyContent: 'center',
     alignItems: 'center',

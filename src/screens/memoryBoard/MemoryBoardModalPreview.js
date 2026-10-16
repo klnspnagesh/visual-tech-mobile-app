@@ -339,6 +339,7 @@ useEffect(() => {
            fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
+          flexShrink: 1,
         }}>
         {'Remove from Memory Board'}
       </Text>
@@ -354,6 +355,7 @@ useEffect(() => {
           fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
+          flexShrink: 1,
         }}>
         {'Save'}
       </Text>
@@ -373,6 +375,7 @@ useEffect(() => {
           fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
+          flexShrink: 1,
         }}>
         {'Cancel'}
       </Text>
@@ -562,7 +565,7 @@ useEffect(() => {
                             })}
                             disabled={isRemoveProgress}
                             style={styles.secondbtn}>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', flexShrink: 1}}>
                               <Text style={styles.nameView(fontSize)}>
                                 {'Open Work Order'}
                               </Text>
@@ -755,7 +758,7 @@ useEffect(() => {
                                 screen: WORK_FLOW,
                               },
                             })}>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', flexShrink: 1}}>
                               <Text style={styles.nameView(fontSize)}>
                                 {'Open WorkFlow'}
                               </Text>
@@ -961,7 +964,7 @@ useEffect(() => {
                             handleCancelButton();
                           }}
                           style={styles.secondbtn}>
-                          <View style={{flexDirection: 'row'}}>
+                          <View style={{flexDirection: 'row', flexShrink: 1}}>
                             <Text style={styles.nameView(fontSize)}>
                               {'Open Equipment'}
                             </Text>
@@ -1154,7 +1157,7 @@ useEffect(() => {
                             handleCancelButton();
                           }}
                           style={styles.secondbtn}>
-                          <View style={{flexDirection: 'row'}}>
+                          <View style={{flexDirection: 'row', flexShrink: 1}}>
                             <Text style={styles.nameView(fontSize)}>
                               {'Open Customer'}
                             </Text>
@@ -1228,12 +1231,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    // Button labels wrap inside the button at large text.
+    flexShrink: 1,
   },
   nameView: fontSize => ({
     fontSize: theme.fontSize.px13,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     letterSpacing: 0.5,
+    flexShrink: 1,
   }),
   headertext: fontSize => ({
     fontSize: theme.fontSize.px17,
@@ -1297,7 +1303,7 @@ const styles = StyleSheet.create({
   },
   firstBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '48%',
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -1308,7 +1314,7 @@ const styles = StyleSheet.create({
   },
   secondbtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '48%',
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
@@ -1319,7 +1325,7 @@ const styles = StyleSheet.create({
   },
   secondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '70%',
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -1331,7 +1337,7 @@ const styles = StyleSheet.create({
   },
   newsecondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '50%',
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -1340,10 +1346,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderBottomWidth: 3,
   },
+  // In flow under the input rather than floating over the typed text.
   remainingCount: {
-    position: 'absolute',
-    bottom: 6,
-    right: 10,
+    alignSelf: 'flex-end',
+    marginBottom: 6,
+    marginRight: 10,
     fontSize: theme.fontSize.xs,
     color: Colors.gray3,
     fontFamily: theme.fontFamily.regular,

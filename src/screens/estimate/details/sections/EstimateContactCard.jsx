@@ -3,13 +3,13 @@ import {Linking, Pressable, StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import {moderateScale, scale} from '../../../../utils/Responsive';
-import {scaleIconBox} from '../../../../utils/Values';
-import {useFontSize} from '../../../../components/FontSizeContext';
+import Avatar from '../../../../components/atoms/Avatar';
 import textStyles from '../estimateDetails.styles';
 import PhoneIcon from '../../../../assets/Images/PhoneMain.svg';
 import ChatIcon from '../../../../assets/Images/ChatMain.svg';
 
 const ICON_HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
+const AVATAR_SIZE = 24;
 
 export const getContactName = contact =>
   contact?.name?.trim() ||
@@ -25,17 +25,17 @@ const getInitials = name =>
 
 /** Figma "New Customer Contact Card": initials, name, phone, email, call + text. */
 const EstimateContactCard = ({contact, testID}) => {
-  useFontSize(); // re-render on the icon-size setting so the avatar box tracks it
   const name = getContactName(contact);
-  const avatarSize = scaleIconBox(theme.iconSize.base);
 
   return (
     <View style={styles.card} testID={testID}>
       <View style={styles.details}>
-        <View
-          style={[styles.avatar, {width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2}]}>
-          <Text style={styles.avatarText}>{getInitials(name)}</Text>
-        </View>
+        <Avatar.Text
+          size={AVATAR_SIZE}
+          label={getInitials(name)}
+          style={styles.avatar}
+          labelStyle={styles.avatarText}
+        />
         <View style={styles.titles}>
           <Text style={[textStyles.text, textStyles.boldText]}>{name}</Text>
           {contact?.telephone ? (
@@ -84,14 +84,15 @@ const styles = StyleSheet.create({
     paddingVertical: scale(theme.spacing.xs),
   },
   details: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     flexDirection: 'row',
     gap: scale(theme.spacing.xs),
   },
   avatar: {
     backgroundColor: Colors.FAB_BTNCOLOR,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   avatarText: {
     color: Colors.white,
@@ -100,6 +101,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   titles: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
 });

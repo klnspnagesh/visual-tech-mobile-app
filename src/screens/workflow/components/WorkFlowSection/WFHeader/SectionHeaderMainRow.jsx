@@ -481,11 +481,13 @@ const safePressIn = useCallback((action) => {
     )
   }
             >
-                <View style={WorkFlowStyles.wfnameStyle} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
-                    <View style={{ flexDirection: 'row',width:
-                                        orientation === 'LANDSCAPE'
-                                            ? '80%'
-                                            : '60%',}}>
+                {/* Wraps: the name keeps at least 60% of the row, and when the action
+                    icons (which grow with the device font size) no longer fit
+                    beside it they drop to their own line, right-aligned. */}
+                <View style={[WorkFlowStyles.wfnameStyle, { flexWrap: 'wrap', rowGap: 4 }]} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
+                    {/* Takes whatever the action icons leave, rather than a fixed
+                        share that wrapped the name early at a large text size. */}
+                    <View style={{ flexDirection: 'row', flex: 1, minWidth: '60%', marginRight: 4 }}>
 
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
@@ -502,7 +504,7 @@ const safePressIn = useCallback((action) => {
                                 pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
 
                             >
-                                <View style={WorkFlowStyles.checkmarkView}>
+                                <View style={[WorkFlowStyles.checkmarkView, WorkFlowStyles.checkmarkBox()]}>
                                     {section?.workflow_complete ? (
                                         <Icon
                                             name={IconNames.CHECKMARK}
@@ -523,6 +525,7 @@ const safePressIn = useCallback((action) => {
 
                         {/* MID ► WORKFLOW NAME + COUNTER */}
                         <View
+                           style={{ flexShrink: 1 }}
                            accessible={true}
                            accessibilityLabel={'WorkflowName'}
                             // style={[
@@ -553,7 +556,7 @@ const safePressIn = useCallback((action) => {
 
                     {/* RIGHT ACTIONS: VIEW FORM | EQUIPMENT BUTTON | MEMORY BOARD */}
 
-                    <View>
+                    <View style={{ marginLeft: 'auto' }}>
                         <EquipMemoryHeaderAction
                             section={section}
                             iconSize={iconSize}

@@ -37,6 +37,9 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
                       <CustomText
                         txtStyle={styles.updatetxt(fontSize)}
                         text="Update App"
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.5}
                       />
                     </View>
 
@@ -82,7 +85,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderRadius: 10,
     marginTop: UpdateAppModal.MARGINTOP,
-    height: UpdateAppModal.HEIGHT,
+    minHeight: UpdateAppModal.HEIGHT,
     width: UpdateAppModal.WIDTH,
   },
   iconView: {marginTop: 13, marginRight: 10},
@@ -108,7 +111,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   modalHeight: {
-    height: (WINDOWHEIGHT * 20) / 100,
+    minHeight: (WINDOWHEIGHT * 20) / 100,
   },
   iconNewView: {justifyContent: 'center', alignSelf: 'center', marginTop: 2},
 });

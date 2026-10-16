@@ -27,8 +27,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { VERSION } from '@env';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
 import { scale } from '../../utils/Responsive';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const ForgetPassword = ({ navigation }) => {
+  const { bottom: bottomInset } = useSafeAreaInsets();
 
   const { fontSize } = useFontSize();
   const [username, setUsername] = useState('');
@@ -277,7 +279,8 @@ const ForgetPassword = ({ navigation }) => {
             {Strings.COPYRIGHT}
           </Text>
         </View>
-     <View style={{marginBottom:20}}></View>
+     {/* Clears the home indicator so the footer is fully visible. */}
+     <View style={{marginBottom: 20 + bottomInset}}></View>
       </KeyboardAwareScrollView>
 
       <PasswordResetModal

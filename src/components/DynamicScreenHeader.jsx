@@ -386,6 +386,8 @@ const handleSerialPartdata = (partNumber, item) => {
         <Text
           style={[styles.headerTitle, { fontSize: titleSize }]}
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
         >
           {headerTitle}
         </Text>
@@ -494,13 +496,16 @@ const styles = StyleSheet.create({
   leftsideView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
+    flexShrink: 0,
   },
+  // In the row, not absolute over it: the side icons grow with the icon
+  // scale and a fixed 60px inset let the title run under them.
   centerTitleWrap: {
-    position: 'absolute',
-    left: 60,
-    right: 60,
-    top: 0,
-    bottom: 0,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    marginHorizontal: 4,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
@@ -514,12 +519,14 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.blue7,
   },
   headerTitle: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     letterSpacing: 0.5
   },
   rightsideView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    flexShrink: 0,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   padding8: {

@@ -190,6 +190,8 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
               {!isSerialPart && (
                 <View style={styles.counterRow}>
                   <CartItemCounter
+                    containerStyle={styles.counterInFlow}
+                    floatingStyle={styles.counterInFlow}
                     handleAddPress={handleIncrement}
                     handleDecrement={handleDecrement}
                     handleIncrement={handleIncrement}
@@ -390,6 +392,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
+    flexShrink: 1,
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
@@ -503,13 +506,25 @@ const styles = StyleSheet.create({
 
   stockCounterRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    columnGap: scale(8),
+    rowGap: scale(4),
     marginTop: scale(4),
   },
 
+  // The counter sits in flow beside the stock text (it used to float over it),
+  // and drops onto its own line when a large text size leaves no room.
   counterRow: {
-    height: 40,
+    minHeight: 40,
+    marginLeft: 'auto',
+    justifyContent: 'center',
+  },
+
+  counterInFlow: {
+    flex: 0,
+    position: 'relative',
   },
 
   emptyContainer: {

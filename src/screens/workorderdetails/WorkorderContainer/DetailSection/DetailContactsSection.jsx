@@ -250,7 +250,7 @@ const searchFilterFunction = (text) => {
                     />
                   </Pressable>
 
-                  <View>
+                  <View style={{ flexShrink: 1 }}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {Strings.CONTACTS}
                     </Text>

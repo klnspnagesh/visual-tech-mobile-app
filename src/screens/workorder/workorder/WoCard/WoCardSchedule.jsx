@@ -170,11 +170,13 @@ const handleOpenMap = () => {
   return (
       
             <View testID={work_order_test_ids.work_order_card_schedule} accessible={true} accessibilityLabel={work_order_test_ids.work_order_card_schedule} style={Workorderstyles.statusMainView}>
-              <View style={{flexDirection:'row',alignItems:'center'}}>
+              {/* Shrinks and wraps so the contact icon keeps its place at a
+                  large text size. */}
+              <View style={{flexDirection:'row',alignItems:'center',flexShrink:1}}>
               {(scheduledTime?.trim().length > 0 ||
                 scheduledDate?.trim().length > 0) && (
                 <>
-                  <View style={{flexDirection: 'row'}}>
+                  <View style={{flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1}}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       text={moment(scheduledTime, 'HH:mm:ss')

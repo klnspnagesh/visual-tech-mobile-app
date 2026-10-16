@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
 
   footerView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 36,
+    minHeight: 36,
     width: '100%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     width: 158,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.inptContainerColor,
-    height: 36,
+    minHeight: 36,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
-    height: 36,
+    minHeight: 36,
     width: 326,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,

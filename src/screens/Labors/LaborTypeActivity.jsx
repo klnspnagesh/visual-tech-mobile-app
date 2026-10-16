@@ -100,7 +100,7 @@ function LaborTypeActivity({
                           ].filter((v) => v && !/unknown/i.test(v)).join(" - ")}
                     </Text>
                   </View>
-                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 2, paddingLeft: 18 }}>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 8, justifyContent: "space-between", alignItems: "center", marginTop: 2, paddingLeft: 18 }}>
                     <Text style={styles.totalHrsLabel}>
                       {wo.dates[0]?.date ?? ""}
                     </Text>

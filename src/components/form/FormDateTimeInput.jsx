@@ -73,6 +73,8 @@ const FormDateTimeInput = ({
         <Icon width={theme.iconSize.base} height={theme.iconSize.base} />
         <Text
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
           style={[formStyles.valueText, styles.text, !isValid && formStyles.placeholderText]}>
           {isValid ? parsed.format(config.displayFormat) : placeholder ?? config.placeholder}
         </Text>

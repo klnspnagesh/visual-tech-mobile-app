@@ -24,7 +24,9 @@ const CatalogTypeChips = ({catalogs, selectedType, onSelect, testID}) => (
           accessibilityState={{selected: isSelected}}
           onPress={() => !isSelected && onSelect(catalog.type)}
           style={[styles.chip, isSelected ? styles.chipSelected : styles.chipIdle]}>
-          <Text style={[styles.label, isSelected && styles.labelSelected]}>{catalog.label}</Text>
+          <Text style={[styles.label, isSelected && styles.labelSelected]} numberOfLines={1}>
+            {catalog.label}
+          </Text>
         </Pressable>
       );
     })}

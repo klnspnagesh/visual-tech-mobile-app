@@ -206,15 +206,20 @@ const styles = StyleSheet.create({
   },
   fieldRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 8,
     justifyContent: 'space-between',
   },
+  // A column of at least 160 that widens for large text instead of breaking
+  // words; the value drops below it when both no longer fit on one line.
   label: {
     fontFamily: theme.fontFamily.regular,
     color: Colors.black,
-    width: 160,
+    minWidth: 160,
   },
   value: {
     flex: 1,
+    minWidth: 120,
     color: Colors.black,
     fontFamily: theme.fontFamily.regular
   },
@@ -237,7 +242,7 @@ const styles = StyleSheet.create({
   cancelButton: {
     width: '48%',
     backgroundColor: Colors.white,
-    height: 37,
+    minHeight: 37,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,

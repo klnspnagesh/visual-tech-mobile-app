@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   },
   dropdown: {
     position: "absolute",
-    width: 150,
+    minWidth: 150,
     backgroundColor: "#fff",
     borderRadius: 10,
     elevation: 6,

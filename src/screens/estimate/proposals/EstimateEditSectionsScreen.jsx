@@ -11,6 +11,8 @@ import {theme} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import {scale} from '../../../utils/Responsive';
+import {scaleIconBox} from '../../../utils/Values';
+import {useFontSize} from '../../../components/FontSizeContext';
 import {estimate_edit_sections_test_ids} from '../../../utils/AutomationTestId';
 import useProposalStore from '../store/useProposalStore';
 import useEstimateStore from '../store/useEstimateStore';
@@ -75,6 +77,7 @@ const NOT_WIRED_UP = () => {};
  */
 const EstimateEditSectionsScreen = ({navigation, route}) => {
   const {estimateId, sectionKey, catalogSelection} = route?.params ?? {};
+  const {iconSize} = useFontSize();
   const saved = useMemo(
     () => useProposalStore.getState().proposalsByEstimateId[String(estimateId)],
     [estimateId],
@@ -341,7 +344,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
         actions={
           <ActionMenu
             items={viewMenuItems}
-            triggerStyle={styles.headerMenuTrigger}
+            triggerStyle={styles.headerMenuTrigger(iconSize)}
             openTriggerStyle={menuStyles.openTrigger}
             itemLabelStyle={menuStyles.itemLabel}
             itemStyle={menuStyles.item}
@@ -444,10 +447,10 @@ const styles = StyleSheet.create({
     paddingVertical: scale(theme.spacing.sm),
   },
   // Figma "Estimate Proposals Header / Filter Menu": 20 icon in a 24 round button.
-  headerMenuTrigger: {
-    width: theme.iconSize.base,
-    height: theme.iconSize.base,
+  headerMenuTrigger: iconSize => ({
+    width: scaleIconBox(theme.iconSize.base),
+    height: scaleIconBox(theme.iconSize.base),
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  }),
 });

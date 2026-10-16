@@ -3169,6 +3169,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
+    flexShrink: 1,
   }),
   addImageStyle: iconSize => ({
     width: scaleIconBox(theme.iconSize.px22),
@@ -3188,9 +3189,10 @@ const styles = StyleSheet.create({
     color: 'red',
     marginTop: 3,
   },
+      // A thumbnail, not an icon: it keeps its size (as in EquipmentCard).
       excelandText: iconSize => ({
-    height: scaleIconBox(theme.iconSize.px44),
-    width: scaleIconBox(theme.iconSize.px44),
+    height: theme.iconSize.px44,
+    width: theme.iconSize.px44,
     borderRadius: 2,
   }),
   // White/near-white images are invisible against the white background

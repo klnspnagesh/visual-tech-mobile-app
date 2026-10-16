@@ -32,6 +32,14 @@ const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 50 : 60;
 
+// Header labels and short fixed-format values (warehouse, stock, prices,
+// status) sit in fixed-width columns. At a large text size they shrink to fit
+// their column instead of breaking mid-word.
+const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
+// Column titles: capped alike so they come out one size - shrink-to-fit
+// alone sized each title to its own column, so they all differed.
+const HEADER_CELL = {...FIT_CELL, maxFontSizeMultiplier: 1.2};
+
 const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey, isWoCompleted }) => {
   const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
   return (
@@ -103,7 +111,7 @@ const StatusCell = memo(({ partNumber, status, onStatusChange, disabled }) => {
         style={[styles.statusPill, statusModalVisible && styles.statusPillActive]}
         onPress={openStatusDropdown}
       >
-        <Text style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]} numberOfLines={1}>
+        <Text style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]} {...FIT_CELL}>
           {status ?? 'Status'}
         </Text>
         {!disabled && (
@@ -365,18 +373,18 @@ const PartsTableView = ({
           showsHorizontalScrollIndicator={false}
           style={styles.horizontalScroll}
         >
-          <View style={[styles.scrollableHeader, { height: HEADER_HEIGHT, width: PART_WIDTH + descWidth + WHS_WIDTH + STOCK_WIDTH + NET_PRICE_WIDTH + (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) + STATUS_WIDTH + 20 }]}>
-            <Text style={styles.headerPart}>Part Number</Text>
-            <Text style={[styles.headerDesc, { width: descWidth }]}>Description</Text>
-            <Text style={styles.headerWhs}>Warehouse</Text>
-            <Text style={styles.headerStock}>Stock</Text>
-            <Text style={styles.headerNetPrice}>Net Price</Text>
-            {screenName === 'Registry' && <Text style={styles.headerExtPrice}>Ext. Price</Text>}
-            <Text style={styles.headerStatus}>Status</Text>
+          <View style={[styles.scrollableHeader, { minHeight: HEADER_HEIGHT, width: PART_WIDTH + descWidth + WHS_WIDTH + STOCK_WIDTH + NET_PRICE_WIDTH + (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) + STATUS_WIDTH + 20 }]}>
+            <Text style={styles.headerPart} {...HEADER_CELL}>Part Number</Text>
+            <Text style={[styles.headerDesc, { width: descWidth }]} {...HEADER_CELL}>Description</Text>
+            <Text style={styles.headerWhs} {...HEADER_CELL}>Warehouse</Text>
+            <Text style={styles.headerStock} {...HEADER_CELL}>Stock</Text>
+            <Text style={styles.headerNetPrice} {...HEADER_CELL}>Net Price</Text>
+            {screenName === 'Registry' && <Text style={styles.headerExtPrice} {...HEADER_CELL}>Ext. Price</Text>}
+            <Text style={styles.headerStatus} {...HEADER_CELL}>Status</Text>
           </View>
         </ScrollView>
-        <View style={[styles.cartHeaderCell, { height: HEADER_HEIGHT }]}>
-          <Text style={styles.cartHeaderText}>Cart</Text>
+        <View style={[styles.cartHeaderCell, { minHeight: HEADER_HEIGHT }]}>
+          <Text style={styles.cartHeaderText} {...HEADER_CELL}>Cart</Text>
         </View>
       </View>
 
@@ -442,10 +450,10 @@ const PartsTableView = ({
                           >
                             {item?.description}
                           </Text>
-                          <Text style={styles.whsText}>{item?.WhsCode ?? '-'}</Text>
-                          <Text style={styles.stockText}>{item?.quantity_on_hand ?? '-'}</Text>
-                          <Text style={styles.netPriceText}>${netPrice.toFixed(2)}</Text>
-                          {screenName === 'Registry' && <Text style={styles.extPriceText}>${itemPrice.toFixed(2)}</Text>}
+                          <Text style={styles.whsText} {...FIT_CELL}>{item?.WhsCode ?? '-'}</Text>
+                          <Text style={styles.stockText} {...FIT_CELL}>{item?.quantity_on_hand ?? '-'}</Text>
+                          <Text style={styles.netPriceText} {...FIT_CELL}>${netPrice.toFixed(2)}</Text>
+                          {screenName === 'Registry' && <Text style={styles.extPriceText} {...FIT_CELL}>${itemPrice.toFixed(2)}</Text>}
                           <View style={styles.statusCellWrapper} />
                         </Pressable>
                       ) : (
@@ -460,12 +468,12 @@ const PartsTableView = ({
                           >
                             {item?.description}
                           </Text>
-                          <Text style={styles.whsText}>{item?.WhsCode ?? '-'}</Text>
-                          <Text style={styles.stockText}>{item?.quantity_on_hand ?? '-'}</Text>
-                          <Text style={styles.netPriceText}>${netPrice.toFixed(2)}</Text>
-                          {screenName === 'Registry' && <Text style={styles.extPriceText}>${itemPrice.toFixed(2)}</Text>}
+                          <Text style={styles.whsText} {...FIT_CELL}>{item?.WhsCode ?? '-'}</Text>
+                          <Text style={styles.stockText} {...FIT_CELL}>{item?.quantity_on_hand ?? '-'}</Text>
+                          <Text style={styles.netPriceText} {...FIT_CELL}>${netPrice.toFixed(2)}</Text>
+                          {screenName === 'Registry' && <Text style={styles.extPriceText} {...FIT_CELL}>${itemPrice.toFixed(2)}</Text>}
                           {screenName === 'Registry' ? (
-                            <Text style={styles.statusText}>{item?.LineStatus ?? '-'}</Text>
+                            <Text style={styles.statusText} {...FIT_CELL}>{item?.LineStatus ?? '-'}</Text>
                           ) : (
                             <StatusCell
                               partNumber={item?.part_number}
@@ -720,6 +728,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minWidth: STATUS_WIDTH - 10,
+    maxWidth: STATUS_WIDTH,
     borderWidth: 1,
     borderColor: Colors.blue7,
     borderRadius: 6,
@@ -734,6 +743,7 @@ const styles = StyleSheet.create({
   },
 
   statusPillText: {
+    flexShrink: 1,
     color: Colors.blue7,
     fontFamily: theme.fontFamily.medium,
     fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),

@@ -35,7 +35,7 @@ const EstimateDetailsHeader = ({title, customerName, status, onBack, menuItems, 
         onPress={onBack}>
         <BackIcon width={theme.iconSize.base} height={theme.iconSize.base} />
       </Pressable>
-      <Text style={styles.title} numberOfLines={1}>
+      <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
         {title}
       </Text>
       {addAction ? (
@@ -86,7 +86,10 @@ const styles = StyleSheet.create({
   },
   title: {
     ...formTextStyles.headerBold,
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     textAlign: 'center',
   },
   statusRow: {
@@ -101,7 +104,10 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.TXTINPT,
   },
   customer: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   status: {
     flexDirection: 'row',

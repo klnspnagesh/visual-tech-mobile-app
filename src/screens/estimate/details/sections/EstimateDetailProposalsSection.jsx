@@ -61,6 +61,7 @@ export default React.memo(EstimateDetailProposalsSection);
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: scale(theme.spacing.sm),
     padding: scale(theme.spacing.sm),
@@ -75,7 +76,11 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(theme.radius.base),
     transform: [{scaleX: -1}],
   },
+  // minWidth: at large text the total and pencil wrap below instead of squeezing the name.
   name: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: scale(100),
   },
 });

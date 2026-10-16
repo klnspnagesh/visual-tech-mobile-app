@@ -28,7 +28,7 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import { HandleModeChange } from '../../utils/OrientationChange';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
-import {Avatar} from 'react-native-paper';
+import Avatar from '../../components/atoms/Avatar';
 
 const getInitials = name =>
   name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
@@ -238,7 +238,7 @@ useEffect(() => {
           onPressOut={handlePressOut}
           onPress={handleNotePress}>
           <View style={WoDetailsStyles.IconNoteView}>
-            <View style={WoDetailsStyles.threeiconsView}>
+            <View style={[WoDetailsStyles.threeiconsView, styles.headerRow]}>
               <View style={[WoDetailsStyles.oneView, styles.headerLeft]}>
                 {techAvatar ? (
                   <Avatar.Text
@@ -275,7 +275,7 @@ useEffect(() => {
                 </View>
               </View>
 
-              <View style={WoDetailsStyles.oneView}>
+              <View style={[WoDetailsStyles.oneView, styles.dateBlock]}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
                     {moment(item?.modified_date).format(YEARMONTHDATE.MMDDYYYY)}{' '}
@@ -438,7 +438,9 @@ const styles = StyleSheet.create({
   custContentView: { marginTop: 3 },
   headerLeft: { flexShrink: 1 },
   authorName: { flexShrink: 1 },
+  // The author name gives way, not the "Step" label.
   stepChip: {
+    flexShrink: 0,
     marginLeft: 6,
     marginTop: 3,
     paddingHorizontal: 6,
@@ -453,6 +455,10 @@ const styles = StyleSheet.create({
   },
   itemYou: fontSize => ({ marginLeft: 10 }),
   itemTitle: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
+  // At large text the date/time drops under the author instead of running
+  // off the card.
+  headerRow: { flexWrap: 'wrap', rowGap: 2 },
+  dateBlock: { marginLeft: 'auto' },
 });
 
 export default NotesItem;

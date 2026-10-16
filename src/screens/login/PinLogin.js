@@ -171,8 +171,9 @@ const PinLogin = () => {
 
   return (
     <View style={styles.container} edges={['bottom', 'left', 'right']}>
+      {/* Scrolls in portrait too: at a large device font size the keypad
+          is taller than the screen. */}
       <ScrollView
-        scrollEnabled={Strings.LANDSCAPE === orientation}
         contentContainerStyle={[
           styles.scrollViewContainer,
           Strings.LANDSCAPE === orientation && styles.scrollViewContainerLandscape,
@@ -193,7 +194,8 @@ const PinLogin = () => {
               keyboardType="number-pad"
               editable={false}
               renderCell={({ index, symbol }) => (
-                <Text key={index} style={[styles.renderCell, { color: symbol ? '#000' : 'gray' }]}>
+                // A progress dot drawn with a glyph, not text to read.
+                <Text key={index} allowFontScaling={false} style={[styles.renderCell, { color: symbol ? '#000' : 'gray' }]}>
                   {'●'}
                 </Text>
               )}
@@ -204,15 +206,15 @@ const PinLogin = () => {
 
           <View style={styles.mainSubView}>
             <View style={styles.footerContainer(orientation)}>
-              <View>
+              <View style={styles.actionStart}>
                 {showNewPinMessage && (
-                  <Pressable onPress={handleSetNewPin}>
+                  <Pressable onPress={handleSetNewPin} style={styles.actionTouch}>
                     <Text style={{ color: Colors.black }}>Input new passcode</Text>
                   </Pressable>
                 )}
               </View>
-              <View>
-                <Pressable onPress={handleDelete}>
+              <View style={styles.actionEnd}>
+                <Pressable onPress={handleDelete} style={styles.actionTouch}>
                   <Text style={{ color: Colors.black }}>Delete</Text>
                 </Pressable>
               </View>
@@ -288,10 +290,23 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   mainSubView: { justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER },
+  // The left action wraps onto a second line rather than run into "Delete".
+  actionStart: {
+    flexShrink: 1,
+  },
+  actionEnd: {
+    flexShrink: 0,
+  },
+  actionTouch: {
+    paddingVertical: 8,
+  },
   footerContainer: orientation => ({
     paddingHorizontal: 15,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: 'center',
+    // Keeps "Input new passcode" and "Delete" apart at a large text size.
+    columnGap: 24,
     marginBottom: 100,
     // backgroundColor: 'red',
     width:

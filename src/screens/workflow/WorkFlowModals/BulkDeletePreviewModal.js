@@ -161,6 +161,8 @@ const styles = StyleSheet.create({
   }),
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
+    rowGap: 8,
     justifyContent: 'space-between',
     marginTop: 10,
   },

@@ -160,7 +160,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         >
           <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
         </Pressable>
-        <Text style={styles.headerTitle} numberOfLines={1}>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           {warrantyName ? `${warrantyName} Warranty` : 'Warranty Info'}
         </Text>
         {canEditWarranty ? (
@@ -413,6 +413,7 @@ const styles = StyleSheet.create({
   },
   infoRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'flex-start',
     marginTop: 8,
   },

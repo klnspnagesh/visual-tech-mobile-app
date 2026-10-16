@@ -3,6 +3,8 @@ import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native
 import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import {scale} from '../../utils/Responsive';
+import {scaleIconBox} from '../../utils/Values';
+import {useFontSize} from '../FontSizeContext';
 import {formColors, formTextStyles} from './form.styles';
 import CloseIcon from '../../assets/Images/HeaderClose.svg';
 import SaveIcon from '../../assets/Images/HeaderSave.svg';
@@ -25,48 +27,53 @@ const FormScreenHeader = ({
   actions,
   closeTestID,
   saveTestID,
-}) => (
-  <View>
-    <View style={styles.titleRow}>
-      <Pressable
-        testID={closeTestID}
-        accessible={true}
-        accessibilityLabel={closeTestID}
-        accessibilityRole="button"
-        hitSlop={HIT_SLOP}
-        onPress={onClose}>
-        <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-      </Pressable>
+}) => {
+  // Re-render on the icon-size setting so the save slot stays as wide as the close icon.
+  useFontSize();
 
-      {leadingActions ?? null}
+  return (
+    <View>
+      <View style={styles.titleRow}>
+        <Pressable
+          testID={closeTestID}
+          accessible={true}
+          accessibilityLabel={closeTestID}
+          accessibilityRole="button"
+          hitSlop={HIT_SLOP}
+          onPress={onClose}>
+          <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+        </Pressable>
 
-      <Text style={styles.title} numberOfLines={1}>
-        {title}
-      </Text>
+        {leadingActions ?? null}
 
-      {actions ?? null}
+        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+          {title}
+        </Text>
 
-      <View style={styles.actionSlot}>
-        {isSaving ? (
-          <ActivityIndicator size="small" color={Colors.blue7} />
-        ) : onSave ? (
-          <Pressable
-            testID={saveTestID}
-            accessible={true}
-            accessibilityLabel={saveTestID}
-            accessibilityRole="button"
-            hitSlop={HIT_SLOP}
-            disabled={saveDisabled}
-            style={saveDisabled && styles.disabled}
-            onPress={onSave}>
-            <SaveIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-          </Pressable>
-        ) : null}
+        {actions ?? null}
+
+        <View style={[styles.actionSlot, {minWidth: scaleIconBox(theme.iconSize.base)}]}>
+          {isSaving ? (
+            <ActivityIndicator size="small" color={Colors.blue7} />
+          ) : onSave ? (
+            <Pressable
+              testID={saveTestID}
+              accessible={true}
+              accessibilityLabel={saveTestID}
+              accessibilityRole="button"
+              hitSlop={HIT_SLOP}
+              disabled={saveDisabled}
+              style={saveDisabled && styles.disabled}
+              onPress={onSave}>
+              <SaveIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
+      <View style={styles.divider} />
     </View>
-    <View style={styles.divider} />
-  </View>
-);
+  );
+};
 
 export default React.memo(FormScreenHeader);
 
@@ -79,11 +86,13 @@ const styles = StyleSheet.create({
   },
   title: {
     ...formTextStyles.headerBold,
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     textAlign: 'center',
   },
   actionSlot: {
-    minWidth: theme.iconSize.base,
     alignItems: 'center',
   },
   disabled: {

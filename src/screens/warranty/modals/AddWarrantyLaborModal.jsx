@@ -253,6 +253,7 @@ const styles = StyleSheet.create({
     // paddingHorizontal: 16,
   },
   headerText: {
+    flexShrink: 1,
     color: Colors.black,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,

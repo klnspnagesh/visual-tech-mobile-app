@@ -88,7 +88,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   info: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   active: {
     color: catalogColors.active,
@@ -102,7 +105,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   cost: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   price: {
     flexDirection: 'row',

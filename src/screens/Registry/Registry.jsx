@@ -465,9 +465,13 @@ useEffect(() => {
     <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
          {totalPartsCount > 0 && (
            <View style={styles.header}>
-            <View>
+            <View style={styles.headerLeft}>
   {isConnected && (
-  <Text style={styles.headerTitle}>
+  <Text
+          style={styles.headerTitle}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}>
           $ Incurred Expenses
           </Text>
   )}
@@ -523,7 +527,11 @@ useEffect(() => {
               height={iconSizeValue}
             />
           </View>
-          <Text style={styles.headerTitle}>
+          <Text
+            style={styles.headerTitle}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
             Cart {totalPartsCount > 0 && `(${totalPartsCount})`}
           </Text>
         </Pressable>
@@ -624,11 +632,14 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     gap: 8,
+    // Gives way to the icons on the right at large text.
+    flexShrink: 1,
   },
   headerTitle: {
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
-    fontSize: theme.fontSize.lg
+    fontSize: theme.fontSize.lg,
+    flexShrink: 1,
   },
   addButton: {
     borderRadius: 20,

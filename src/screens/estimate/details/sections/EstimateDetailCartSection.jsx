@@ -8,6 +8,8 @@ import {
 import { estimate_details_test_ids } from '../../../../utils/AutomationTestId';
 import { theme } from '../../../../theme';
 import { scale } from '../../../../utils/Responsive';
+import { scaleIconBox } from '../../../../utils/Values';
+import { selectIconScale, useAppScaleStore } from '../../../../theme/scaleStore';
 import { CATALOG_TYPE, SERVICE_CATALOGS } from '../../../catalogs/catalogTypes';
 import { formatLaborHours } from '../../../catalogs/labor/laborCatalogModel';
 import { formatAmount } from '../../proposals/proposalTotals';
@@ -26,6 +28,7 @@ import MiscIcon from '../../../../assets/Images/miscoutline.svg';
 import FlatRateIcon from '../../../../assets/Images/BoxOpen.svg';
 
 const ICON_SIZE = theme.iconSize.sm;
+const VIEW_TOGGLE_SIZE = 36;
 const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 
 /** Rows: every item as a card. Categories: Parts / Labor / Miscellaneous groups. */
@@ -106,6 +109,8 @@ const EstimateDetailCartSection = ({
   const [cartExpanded, setCartExpanded] = useState(true);
   const [itemsExpanded, setItemsExpanded] = useState(true);
   const ViewIcon = view === CART_VIEW.ROWS ? RowViewIcon : CategoriesViewIcon;
+  useAppScaleStore(selectIconScale); // re-render so the view toggle box tracks the icon size
+  const viewToggleSize = scaleIconBox(scale(VIEW_TOGGLE_SIZE));
 
   const toggleView = useCallback(
     () =>
@@ -227,7 +232,10 @@ const EstimateDetailCartSection = ({
                 <AddCatalogIcon width={ICON_SIZE} height={ICON_SIZE} />
               </Pressable>
               <Pressable
-                style={styles.viewToggle}
+                style={[
+                  styles.viewToggle,
+                  { width: viewToggleSize, height: viewToggleSize },
+                ]}
                 testID={estimate_details_test_ids.cart_view_toggle}
                 accessible={true}
                 accessibilityLabel={estimate_details_test_ids.cart_view_toggle}
@@ -284,8 +292,12 @@ const styles = StyleSheet.create({
     gap: scale(theme.spacing.md),
   },
   catalogSummary: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     paddingRight: scale(theme.spacing.sm),
   },
@@ -297,6 +309,7 @@ const styles = StyleSheet.create({
     paddingRight: scale(theme.spacing.xs),
   },
   catalogIcons: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(theme.spacing.md),
@@ -306,19 +319,20 @@ const styles = StyleSheet.create({
   },
   groupHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: scale(theme.spacing.xs),
     paddingVertical: scale(theme.spacing.xs),
   },
+  // Grows from its content width, so at large text the subtotal wraps below.
   groupTitle: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
   },
   subtotal: {
     color: catalogColors.strongText,
   },
   viewToggle: {
-    width: scale(36),
-    height: scale(36),
     alignItems: 'center',
     justifyContent: 'center',
   },

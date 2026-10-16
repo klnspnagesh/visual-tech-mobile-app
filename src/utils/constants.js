@@ -867,6 +867,14 @@ export const textManagerModalValues = {
   SubIconHeader: 'How large do you want the icons to be?',
   Increase: 'Larger',
   Decrease: 'Smaller',
+  Reset: 'Reset',
+  // Under each stepper: why the size is what it is.
+  DeviceSizeNote: percent =>
+    `Includes your device's text size (${percent}%). Use Smaller to make just this app smaller.`,
+  TextAtMaxNote: 'This is the largest text size the app supports.',
+  IconAtMaxNote: 'This is the largest icon size the app supports.',
+  IncreaseHint: 'Makes it a little larger',
+  DecreaseHint: 'Makes it a little smaller',
 };
 
 export const ViewType = {

@@ -324,7 +324,7 @@ const ChartFullScreen = ({route, navigation}) => {
        
              <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
         </Pressable>
-        <Text style={styles.headerTitle(fontSize)}>{chartTitle}</Text>
+        <Text style={styles.headerTitle(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{chartTitle}</Text>
 
 {historyData.length > 0 && (
           <View style={styles.toggleContainer}>
@@ -501,6 +501,7 @@ const styles = StyleSheet.create({
   },
   subHeaderRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
     gap: 8,
     paddingHorizontal: scale(8),

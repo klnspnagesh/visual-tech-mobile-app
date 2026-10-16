@@ -7,7 +7,7 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../../../components/atoms/Avatar';
 import ClipBoardIcon from '../../../../assets/Images/list.svg';
 import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
 import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
@@ -793,6 +793,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   flexGrow: 1,
                   flexShrink: 1,
                   flexBasis: 0,
+                  // Never squeezed below this by the column on the right;
+                  // that column wraps underneath instead.
+                  minWidth: '60%',
                   // paddingRight: 8,
                 }}>
                 {isWoNameVisible && (
@@ -878,6 +881,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   flexShrink: 0,
                   paddingLeft: 8,
                   alignItems: 'flex-end',
+                  // Stays right-aligned when wrapped onto its own line.
+                  marginLeft: 'auto',
                 }}>
                 {shouldShowWorkOrderType && (
                   <View style={WoDetailsStyles.servicedateView}>
@@ -1114,6 +1119,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         testID={work_order_test_ids.work_order_details_technician_item(item?.technician_code)}
                         accessible={true}
                         accessibilityLabel={work_order_test_ids.work_order_details_technician_item(item?.technician_code)}
+                        style={{ flexShrink: 1 }}
                         onPress={() => handleTechnicianModal(item)}>
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>
@@ -1269,9 +1275,11 @@ const styles = StyleSheet.create({
   signedByValue: {
     fontFamily: theme.fontFamily.regular,
   },
+  // Floors: the avatar grows with the icon size; a fixed 40 box let it
+  // spill over the technician's name.
   avatarMainView: {
-    height: 40,
-    width: 40,
+    minHeight: 40,
+    minWidth: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
@@ -1321,6 +1329,9 @@ const styles = StyleSheet.create({
   technicianHeaderView: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    // "Add Technician" moves under the label instead of running off-screen.
+    flexWrap: 'wrap',
+    rowGap: 4,
   }
 });

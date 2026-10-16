@@ -50,7 +50,7 @@ const RequiredStepsExistModal = ({ ...props }) => {
               <View style={CustomerModalStyles.newView(orientation)}>
                   <View
                     style={styles.headerText}>
-                    <View>
+                    <View style={styles.titleShrink}>
                       <Text style={styles.titleOfModal(fontSize)}>
                         {props?.requiredCountWorkflow > 0
                           ? 'Required Steps Exist'
@@ -145,8 +145,10 @@ export default RequiredStepsExistModal;
  
 const styles = StyleSheet.create({
   confirmNoBlur: {
-    height: 30,
-    width: WINDOWWIDTH * 0.3,
+    minHeight: 30,
+    // A floor rather than a fixed width, so a large label is not squeezed.
+    minWidth: WINDOWWIDTH * 0.3,
+    paddingHorizontal: 10,
     borderWidth: 1,
     borderRadius: 6,
     borderColor: Colors.gray4,
@@ -166,7 +168,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
   }),
   remainStepsSub: {
-    height: 30,
+    minHeight: 30,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
@@ -193,12 +195,14 @@ const styles = StyleSheet.create({
   }),
   stepTable: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 10,
     paddingHorizontal: 10,
     gap: 20
   },
+  titleShrink: { flexShrink: 1 },
   headerText: {
     flexDirection: 'row',
     justifyContent: 'space-between',

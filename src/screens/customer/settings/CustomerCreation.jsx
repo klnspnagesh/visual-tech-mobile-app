@@ -436,12 +436,16 @@ const styles = StyleSheet.create({
   },
   centerWrapper: {
     width: '90%',
+    // with modalCard's flexShrink, lets the ScrollView take over when large
+    // text makes the form taller than the screen
+    maxHeight: '100%',
     // maxWidth: 480,
   },
   centerWrapperLandscape: {
     width: '70%',
   },
   modalCard: {
+    flexShrink: 1,
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: Colors.white,
@@ -465,6 +469,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontFamily: theme.fontFamily.medium,
     fontSize,
+    flexShrink: 1,
   }),
   body: {
     paddingHorizontal: scale(12),
@@ -481,6 +486,8 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 8,
     justifyContent: 'space-between',
     paddingHorizontal: scale(12),
     paddingTop: scale(6),

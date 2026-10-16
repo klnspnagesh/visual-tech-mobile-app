@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   statusBadge: {
-    height: 20,
+    minHeight: 20,
     paddingHorizontal: scale(10),
     justifyContent: 'center',
     alignItems: 'center',

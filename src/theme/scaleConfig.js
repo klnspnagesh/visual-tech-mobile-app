@@ -17,25 +17,66 @@
  * two reference sizes. Changing them changes the setting everywhere, and
  * nothing else needs to move.
  */
-import {Platform} from 'react-native';
 import {isTablet} from '../utils/Responsive';
 
 /** Body-text size the font steps are measured against. */
 export const FONT_BASE_PX = 16;
 
 /**
- * When an Android user has raised the OS Font size above default, text is
- * trimmed by this factor on top of the in-app step so it does not overflow
- * layouts. Text only - icons keep their size. 1 disables it.
+ * Text follows the device's own font size (iOS Text Size / Dynamic Type,
+ * Android Font size) on top of the in-app step. It is applied here, in JS,
+ * rather than through React Native's allowFontScaling, so it can be bounded:
+ *
+ *  - never below 1, so a device set smaller than default does not shrink the
+ *    app - the device setting only ever makes text bigger;
+ *  - never above MAX_OS_FONT_SCALE. Android tops out at 2x; iOS's Larger
+ *    Accessibility Sizes reach 3.6x, past which no screen in the app can hold
+ *    a line of text.
+ *
+ * Icons do not follow it: they have their own in-app setting, and growing a
+ * glyph inside a fixed-size icon box clips it.
  */
-export const ANDROID_TEXT_SCALE = 0.82;
+export const MAX_OS_FONT_SCALE = 2;
+
+/** Text multiplier for the device font scale (PixelRatio.getFontScale()). */
+export const osTextScaleFor = osFontScale => {
+  const n = Number(osFontScale);
+  if (!Number.isFinite(n)) {
+    return 1;
+  }
+  return Math.min(MAX_OS_FONT_SCALE, Math.max(1, n));
+};
 
 /**
- * Extra text multiplier for the given OS font scale (PixelRatio.getFontScale /
- * window.fontScale). 1 on iOS, and on Android at the default Font size.
+ * Icons follow the device font size too, so they keep their proportion to the
+ * text beside them - but only up to MAX_OS_ICON_SCALE. Text may reach 2x; a
+ * row of icons at 2x no longer fits a phone (a card header carries three or
+ * four), so icons stop at 1.5x. Never below 1, like text.
  */
-export const platformTextScaleFor = osFontScale =>
-  Platform.OS === 'android' && osFontScale > 1 ? ANDROID_TEXT_SCALE : 1;
+export const MAX_OS_ICON_SCALE = 1.5;
+
+/** Icon multiplier for the device font scale (PixelRatio.getFontScale()). */
+export const osIconScaleFor = osFontScale =>
+  Math.min(MAX_OS_ICON_SCALE, osTextScaleFor(osFontScale));
+
+/**
+ * Ceilings for the size actually drawn - the in-app step (Adjust Icon/Text)
+ * times the device font size. The device covers the big jumps and the in-app
+ * step fine-tunes on top of it, but together they never pass what the layouts
+ * are built and checked for: the same ceilings the device factor alone has.
+ * At the ceiling the settings modal disables "Larger" rather than let a press
+ * silently do nothing.
+ */
+export const MAX_TEXT_SCALE = MAX_OS_FONT_SCALE;
+export const MAX_ICON_SCALE = MAX_OS_ICON_SCALE;
+
+/** The text multiplier drawn: in-app step x device factor, capped. */
+export const combinedTextScale = (stepScale, osScale) =>
+  Math.min(MAX_TEXT_SCALE, stepScale * osScale);
+
+/** The icon multiplier drawn: in-app step x device factor, capped. */
+export const combinedIconScale = (stepScale, osScale) =>
+  Math.min(MAX_ICON_SCALE, stepScale * osScale);
 
 /** Standard icon size the icon steps are measured against. */
 export const ICON_BASE_PX = 24;

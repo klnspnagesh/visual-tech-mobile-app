@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
-    width: '42%',
+    flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXSTART,
     marginLeft: 2,
@@ -181,6 +181,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
+    flexShrink: 1,
   }),
   claimResultCard: {
     borderWidth: 1,
@@ -227,11 +228,18 @@ const styles = StyleSheet.create({
   },
   claimDetailRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     paddingVertical: 3,
   },
+  // Half width each at 1x; a pair whose label outgrows that at large text
+  // wraps onto its own line instead of squeezing its neighbour.
   claimDetailPair: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 'auto',
+    minWidth: '45%',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
   },
   claimDetailLabel: fontSize => ({
@@ -244,6 +252,7 @@ const styles = StyleSheet.create({
   }),
   claimDetailValue: fontSize => ({
     flex: 1,
+    minWidth: 60,
     fontSize: theme.fontSize.sm,
     textAlign: 'left',
     color: Colors.black2,

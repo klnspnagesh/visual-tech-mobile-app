@@ -72,7 +72,11 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
             </Text>
             {card.status ? (
               <View style={styles.statusPill}>
-                <Text style={styles.statusText} numberOfLines={1}>
+                <Text
+                  style={styles.statusText}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.5}>
                   {card.status}
                 </Text>
               </View>

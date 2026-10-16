@@ -127,7 +127,10 @@ const styles = StyleSheet.create({
     gap: scale(theme.spacing.sm),
   },
   column: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     gap: scale(theme.spacing.xs),
   },
   columnRight: {

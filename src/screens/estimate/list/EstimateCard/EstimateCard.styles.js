@@ -26,7 +26,10 @@ export default StyleSheet.create({
     gap: scale(theme.spacing.sm),
   },
   title: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.bold,
     letterSpacing: theme.letterSpacing.tight,
@@ -46,9 +49,13 @@ export default StyleSheet.create({
     fontFamily: theme.fontFamily.regular,
   },
   flexText: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   iconRow: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(theme.spacing.sm),

@@ -205,7 +205,11 @@ const closeSyncErrorModal = () => {
           SyncErrorMsgModal={handleSyncPress}
         />}   
         <View style={styles.headerView}>
-          <Text style={styles.headerTextView(fontSize)}>
+          <Text
+            style={styles.headerTextView(fontSize)}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
             {Strings.CREATE_WO}
           </Text>
         </View>
@@ -322,7 +326,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   mainView: {
-    height: 30,
+    minHeight: 30,
+    alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: scale(5),              // was: 5
   },
@@ -389,6 +394,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   wocustNameView: {
+    flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: scale(3),                     // was: 3
   },
@@ -402,7 +408,9 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.xs,
     color: Colors.black,
     marginTop: scale(2),                      // was: 2
-    width: isTablet() ? '70%' : '60%',        // tablet gets more room
+    // Takes the rest of the row and ellipsizes, instead of a fixed share
+    // that ran off the card once the label grew with the text size.
+    flexShrink: 1,
     paddingHorizontal: scale(5),              // was: 5
     letterSpacing: theme.letterSpacing.tight,
     fontFamily: theme.fontFamily.medium,

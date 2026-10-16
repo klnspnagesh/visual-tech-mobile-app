@@ -332,7 +332,13 @@ const fetchFormattedPhone = async (contactList) => {
         </Pressable>
 
         <View style={styles.addcust}>
-          <Text style={styles.addcustText(fontSize)}>Contact List</Text>
+          <Text
+            style={styles.addcustText(fontSize)}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
+            Contact List
+          </Text>
         </View>
 
         {primaryContactLoading ?
@@ -426,6 +432,7 @@ const styles = StyleSheet.create({
   },
 
   addcust: {
+    flexShrink: 1,
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

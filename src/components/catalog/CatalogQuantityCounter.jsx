@@ -2,6 +2,8 @@ import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../theme';
 import {moderateScale, scale} from '../../utils/Responsive';
+import {scaleIconBox} from '../../utils/Values';
+import {useFontSize} from '../FontSizeContext';
 import {catalogColors, catalogTextStyles} from './catalog.styles';
 import AddRoundIcon from '../../assets/Images/AddRoundWhite.svg';
 import TrashIcon from '../../assets/Images/CounterTrash.svg';
@@ -30,7 +32,11 @@ const CatalogQuantityCounter = ({
   style,
   testID,
 }) => {
+  // Re-render on the icon-size setting so the "+" circle keeps up with its icon.
+  useFontSize();
+
   if (quantity <= 0) {
+    const addSize = scaleIconBox(scale(ADD_BUTTON_SIZE));
     return (
       <Pressable
         testID={testID}
@@ -39,7 +45,7 @@ const CatalogQuantityCounter = ({
         accessibilityRole="button"
         hitSlop={HIT_SLOP}
         onPress={onAdd}
-        style={styles.addButton}>
+        style={[styles.addButton, {width: addSize, height: addSize, borderRadius: addSize / 2}]}>
         <AddRoundIcon width={theme.iconSize.base} height={theme.iconSize.base} />
       </Pressable>
     );
@@ -72,15 +78,13 @@ export default React.memo(CatalogQuantityCounter);
 
 const styles = StyleSheet.create({
   addButton: {
-    width: scale(ADD_BUTTON_SIZE),
-    height: scale(ADD_BUTTON_SIZE),
-    borderRadius: scale(ADD_BUTTON_SIZE / 2),
     backgroundColor: catalogColors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // minWidth: grows with larger icons / text instead of pushing "+" out.
   counter: {
-    width: scale(COUNTER_WIDTH),
+    minWidth: scale(COUNTER_WIDTH),
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(theme.spacing.xxs),
@@ -92,7 +96,8 @@ const styles = StyleSheet.create({
   },
   quantity: {
     ...catalogTextStyles.sectional,
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     textAlign: 'center',
   },
 });

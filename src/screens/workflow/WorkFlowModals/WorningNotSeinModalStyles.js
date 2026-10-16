@@ -26,7 +26,7 @@ export const WorningNotSelectedModalStyles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: 10,
     shadowColor: Colors.shadow,
-    height: (WINDOWHEIGHT * 16.5) / 100,
+    minHeight: (WINDOWHEIGHT * 16.5) / 100,
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,

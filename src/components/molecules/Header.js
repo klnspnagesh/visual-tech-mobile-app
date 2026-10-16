@@ -38,7 +38,7 @@ import PersonIcon from '../../assets/Images/PersonButton.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { useTechnicianAvatar } from '../../Hooks/useTechnicianAvatar';
-import { Avatar } from 'react-native-paper';
+import Avatar from '../atoms/Avatar';
 import { reusable_component_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useIsFocused } from '@react-navigation/native';
@@ -284,9 +284,14 @@ const closeSyncErrorModal = () => {
            accessible={true}
            accessibilityLabel={molecules_common_test_ids.header_title_toggle}
            onPress={() => (onTitlePress ? onTitlePress() : expandAllWorkOrdersHandle())}     style={styles.touchWrapper}>
+            {/* Chrome, not content: a large device font size shrinks the
+                title to fit one line instead of wrapping the header. */}
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize)}
               text={headerText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
             />
           </Pressable>
         </View>
@@ -314,7 +319,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
     paddingHorizontal:scale(2),
-    height: 30,
+    minHeight: 30,
     gap:scale(6),
   },
   globalSearch: {
@@ -327,18 +332,21 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
   },
+// The side columns are at least a quarter each (the 1x layout) and widen when
+// the icons grow with the device font size; the title takes what is left
+// instead of a fixed half, so the icons never sit on top of it.
 iconStyle:{
   justifyContent: 'center',       
-  width: '25%',
+  minWidth: '25%',
   alignItems: 'flex-end',
-  height: 40,                     
+  minHeight: 40,                   
   marginTop: 2,                    
 },
 backbtnIconStyle: {
   justifyContent: 'center',       
-  width: '25%',
+  minWidth: '25%',
   alignItems: 'flex-start',
-  height: 40,                    
+  minHeight: 40,                  
   marginTop: 2,                    
 },
   headerTextStyle: (textColor, textSize) => ({
@@ -350,9 +358,9 @@ backbtnIconStyle: {
   headerVTStyle: {
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 40,
+    minHeight: 40,
     marginTop: 2,
-     width: '50%',
+    flex: 1,
   },
     avatar: {
       backgroundColor: Colors.tochableColor,// customize color
@@ -363,6 +371,7 @@ backbtnIconStyle: {
   },
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {
+    maxWidth: '100%',
     paddingHorizontal:scale(2),
     borderRadius: moderateScale(8),
     justifyContent: 'center',

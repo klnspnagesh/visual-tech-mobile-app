@@ -2,6 +2,7 @@ import React, {forwardRef, useState} from 'react';
 import {Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
 import {theme} from '../../theme';
 import {scale} from '../../utils/Responsive';
+import InputPlaceholder, {showsPlaceholderOverlay} from '../atoms/InputPlaceholder';
 import formStyles, {formColors, formTextStyles} from './form.styles';
 
 const ICON_HIT_SLOP = {top: 10, bottom: 10, left: 10, right: 10};
@@ -36,11 +37,22 @@ const FormTextInput = forwardRef(
     ref,
   ) => {
     const [hasTyped, setHasTyped] = useState(false);
+    const [typedEmpty, setTypedEmpty] = useState(true);
     const length = value?.length ?? 0;
     const limitReached = hasTyped && !!maxLength && length >= maxLength;
+    // See atoms/InputPlaceholder: Android wraps and clips a long placeholder at large text.
+    const isEmpty = value === undefined || value === null ? typedEmpty : value === '';
+    const showPlaceholderOverlay = showsPlaceholderOverlay({placeholder, isEmpty, multiline});
+    const inputStyle = [
+      formStyles.valueText,
+      formStyles.inputInWrap,
+      styles.input,
+      multiline && styles.multiline,
+    ];
 
     const handleChangeText = text => {
       setHasTyped(true);
+      setTypedEmpty(!text);
       onChangeText?.(text);
     };
 
@@ -52,24 +64,31 @@ const FormTextInput = forwardRef(
             hasError && formStyles.fieldBoxError,
             !editable && formStyles.fieldBoxDisabled,
           ]}>
-          <TextInput
-            ref={ref}
-            value={value}
-            onChangeText={handleChangeText}
-            placeholder={placeholder}
-            placeholderTextColor={formColors.placeholder}
-            editable={editable}
-            multiline={multiline}
-            keyboardType={keyboardType}
-            autoCapitalize={autoCapitalize}
-            maxLength={maxLength}
-            testID={testID}
-            accessible={true}
-            accessibilityLabel={testID}
-            onFocus={onFocus}
-            onBlur={onBlur}
-            style={[formStyles.valueText, styles.input, multiline && styles.multiline]}
-          />
+          <View style={formStyles.inputWrap}>
+            <TextInput
+              ref={ref}
+              value={value}
+              onChangeText={handleChangeText}
+              placeholder={showPlaceholderOverlay ? undefined : placeholder}
+              placeholderTextColor={formColors.placeholder}
+              editable={editable}
+              multiline={multiline}
+              keyboardType={keyboardType}
+              autoCapitalize={autoCapitalize}
+              maxLength={maxLength}
+              testID={testID}
+              accessible={true}
+              accessibilityLabel={testID}
+              onFocus={onFocus}
+              onBlur={onBlur}
+              style={inputStyle}
+            />
+            {showPlaceholderOverlay ? (
+              <View pointerEvents="none" style={formStyles.placeholderFrame}>
+                <InputPlaceholder text={placeholder} style={inputStyle} color={formColors.placeholder} />
+              </View>
+            ) : null}
+          </View>
           {showCounter && maxLength && length > 0 ? (
             <Text style={styles.counter}>{`${length}/${maxLength}`}</Text>
           ) : null}

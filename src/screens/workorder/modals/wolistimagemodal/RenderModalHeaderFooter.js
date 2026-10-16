@@ -31,7 +31,13 @@ export const RenderModalHeaderFooter = React.memo(
 
       {/* CENTER */}
       <View style={styles.center}>
-        <Text style={styles.title} numberOfLines={1}>{fileName}</Text>
+        <Text
+          style={styles.title}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}>
+          {fileName}
+        </Text>
       </View>
 
       {/* RIGHT */}
@@ -201,7 +207,10 @@ return (
       }}>
         <Text style={styles.uploadedText}>Uploaded by :</Text>
         <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
-        <Text> {moment(activeObject?.created_date).format('hh:mmA MM/DD/YYYY')}</Text>
+        {/* Fixed-format value in a 30% column: shrink rather than break mid-date. */}
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+          {' '}{moment(activeObject?.created_date).format('hh:mmA MM/DD/YYYY')}
+        </Text>
       </View>
     </View>
     )
@@ -210,7 +219,7 @@ return (
 
 const styles = StyleSheet.create({
   headerContainer: {
-    height: 40,
+    minHeight: 40,
     borderBottomWidth: 2,
     borderBottomColor: '#1A60A3',
     flexDirection: 'row',

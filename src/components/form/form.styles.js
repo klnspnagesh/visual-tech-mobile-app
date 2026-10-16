@@ -63,4 +63,25 @@ export default StyleSheet.create({
   placeholderText: {
     color: formColors.placeholder,
   },
+  // Holds a field's TextInput and its InputPlaceholder overlay; takes the
+  // row's width like valueText does.
+  inputWrap: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    justifyContent: 'center',
+  },
+  // valueText's flex: 1 is for the row; inside the column inputWrap it would
+  // size the input from a zero basis, so it takes its content height instead.
+  inputInWrap: {
+    flex: 0,
+  },
+  // InputPlaceholder insets its text 4pt for the EditText's native padding,
+  // which these inputs strip; widening its frame by that lines it up again.
+  placeholderFrame: {
+    ...StyleSheet.absoluteFillObject,
+    left: -4,
+    right: -4,
+  },
 });

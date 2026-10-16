@@ -61,7 +61,13 @@ const LaborCatalogFiltersSheet = ({
       <SafeAreaView edges={['bottom']} style={styles.sheet}>
         <View style={styles.grabber} />
         <View style={styles.titleRow}>
-          <Text style={formTextStyles.headerBold}>Catalog filters</Text>
+          <Text
+            style={[formTextStyles.headerBold, styles.title]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
+            Catalog filters
+          </Text>
           <Pressable
             testID={labor_catalog_test_ids.filters_close}
             accessible={true}
@@ -73,28 +79,30 @@ const LaborCatalogFiltersSheet = ({
           </Pressable>
         </View>
 
-        <View style={styles.sortBy}>
-          <Text style={styles.sortByLabel}>Sort by</Text>
-          <CatalogTypeChips
-            catalogs={catalogs}
-            selectedType={catalogType}
-            onSelect={onCatalogSelect}
-            testID={labor_catalog_test_ids.catalog_type}
-          />
-        </View>
+        <ScrollView keyboardShouldPersistTaps="handled">
+          <View style={styles.sortBy}>
+            <Text style={styles.sortByLabel}>Sort by</Text>
+            <CatalogTypeChips
+              catalogs={catalogs}
+              selectedType={catalogType}
+              onSelect={onCatalogSelect}
+              testID={labor_catalog_test_ids.catalog_type}
+            />
+          </View>
 
-        <ScrollView contentContainerStyle={styles.fields} keyboardShouldPersistTaps="handled">
-          {fields.map(field => (
-            <View key={field.key} style={styles.field}>
-              <Text style={styles.fieldLabel}>{field.label}</Text>
-              <FormTextInput
-                value={draft[field.key]}
-                onChangeText={value => setDraft(prev => ({...prev, [field.key]: value}))}
-                placeholder="Input Value"
-                testID={labor_catalog_test_ids.filter_field(field.key)}
-              />
-            </View>
-          ))}
+          <View style={styles.fields}>
+            {fields.map(field => (
+              <View key={field.key} style={styles.field}>
+                <Text style={styles.fieldLabel}>{field.label}</Text>
+                <FormTextInput
+                  value={draft[field.key]}
+                  onChangeText={value => setDraft(prev => ({...prev, [field.key]: value}))}
+                  placeholder="Input Value"
+                  testID={labor_catalog_test_ids.filter_field(field.key)}
+                />
+              </View>
+            ))}
+          </View>
         </ScrollView>
 
         <View style={styles.bottom}>
@@ -141,6 +149,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: scale(theme.spacing.sm),
     paddingBottom: scale(theme.spacing.sm),
+  },
+  title: {
+    flexShrink: 1,
   },
   sortBy: {
     gap: scale(theme.spacing.xs),

@@ -3,6 +3,8 @@ import {Image, Pressable, StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import {moderateScale, scale} from '../../utils/Responsive';
+import {scaleIconBox} from '../../utils/Values';
+import {useFontSize} from '../FontSizeContext';
 import {catalogColors, catalogTextStyles} from './catalog.styles';
 import ShareIcon from '../../assets/Images/share.svg';
 
@@ -31,67 +33,73 @@ const CatalogInventoryCard = ({
   quantity,
   onShare,
   testID,
-}) => (
-  <View style={styles.card} testID={testID}>
-    {imageSource ? (
-      <View style={styles.imageFrame}>
-        <Image source={imageSource} style={styles.image} resizeMode="contain" />
-      </View>
-    ) : null}
+}) => {
+  // Re-render on the icon-size setting so the share box keeps up with its icon.
+  useFontSize();
+  const shareSize = scaleIconBox(scale(theme.iconSize.base));
 
-    <View style={styles.content}>
-      <View style={styles.header}>
-        <Pressable
-          style={styles.title}
-          disabled={!onTitlePress}
-          accessible={true}
-          accessibilityRole="link"
-          accessibilityLabel={testID ? `${testID}_title` : undefined}
-          testID={testID ? `${testID}_title` : undefined}
-          onPress={onTitlePress}>
-          <Text style={catalogTextStyles.link} numberOfLines={1}>
-            {title}
-          </Text>
-        </Pressable>
-        {tag ? (
-          <Text style={[catalogTextStyles.tagBold, {color: tag.color ?? catalogColors.active}]}>
-            {tag.label}
-          </Text>
-        ) : null}
-      </View>
-      {lines.map(line => (
-        <Text key={line} style={styles.line} numberOfLines={1}>
-          {line}
-        </Text>
-      ))}
-
-      <View style={styles.bottom}>
-        <View style={styles.cost}>
-          {footerLine ? <Text style={styles.line}>{footerLine}</Text> : null}
-          <View style={styles.price}>
-            <Text style={styles.currency}>$</Text>
-            <Text style={catalogTextStyles.bodyBold}>{price}</Text>
-          </View>
+  return (
+    <View style={styles.card} testID={testID}>
+      {imageSource ? (
+        <View style={styles.imageFrame}>
+          <Image source={imageSource} style={styles.image} resizeMode="contain" />
         </View>
-        <View style={styles.actions}>
+      ) : null}
+
+      <View style={styles.content}>
+        <View style={styles.header}>
           <Pressable
-            style={styles.shareButton}
-            hitSlop={HIT_SLOP}
+            style={styles.title}
+            disabled={!onTitlePress}
             accessible={true}
-            accessibilityRole="button"
-            accessibilityLabel={testID ? `${testID}_share` : undefined}
-            testID={testID ? `${testID}_share` : undefined}
-            onPress={onShare}>
-            <ShareIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+            accessibilityRole="link"
+            accessibilityLabel={testID ? `${testID}_title` : undefined}
+            testID={testID ? `${testID}_title` : undefined}
+            onPress={onTitlePress}>
+            <Text style={catalogTextStyles.link} numberOfLines={1}>
+              {title}
+            </Text>
           </Pressable>
-          <View style={styles.quantityBox}>
-            <Text style={styles.quantityText}>{quantity}</Text>
+          {tag ? (
+            <Text style={[catalogTextStyles.tagBold, styles.tag, {color: tag.color ?? catalogColors.active}]}>
+              {tag.label}
+            </Text>
+          ) : null}
+        </View>
+        {lines.map(line => (
+          <Text key={line} style={styles.line} numberOfLines={1}>
+            {line}
+          </Text>
+        ))}
+
+        <View style={styles.bottom}>
+          <View style={styles.cost}>
+            {footerLine ? <Text style={styles.line}>{footerLine}</Text> : null}
+            <View style={styles.price}>
+              <Text style={styles.currency}>$</Text>
+              <Text style={catalogTextStyles.bodyBold}>{price}</Text>
+            </View>
+          </View>
+          <View style={styles.actions}>
+            <Pressable
+              style={[styles.shareButton, {width: shareSize, height: shareSize}]}
+              hitSlop={HIT_SLOP}
+              accessible={true}
+              accessibilityRole="button"
+              accessibilityLabel={testID ? `${testID}_share` : undefined}
+              testID={testID ? `${testID}_share` : undefined}
+              onPress={onShare}>
+              <ShareIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+            </Pressable>
+            <View style={styles.quantityBox}>
+              <Text style={styles.quantityText}>{quantity}</Text>
+            </View>
           </View>
         </View>
       </View>
     </View>
-  </View>
-);
+  );
+};
 
 export default React.memo(CatalogInventoryCard);
 
@@ -133,7 +141,13 @@ const styles = StyleSheet.create({
     gap: scale(theme.spacing.xs),
   },
   title: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+  },
+  tag: {
+    flexShrink: 1,
   },
   line: {
     ...catalogTextStyles.body,
@@ -161,8 +175,6 @@ const styles = StyleSheet.create({
     gap: scale(theme.spacing.md),
   },
   shareButton: {
-    width: scale(theme.iconSize.base),
-    height: scale(theme.iconSize.base),
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -22,9 +22,8 @@ export default StyleSheet.create({
   itemDisabled: {
     opacity: 0.5,
   },
+  // Sized in ActionMenuItem: it must track the icon scale.
   iconSlot: {
-    width: theme.iconSize.base,
-    height: theme.iconSize.base,
     alignItems: 'center',
     justifyContent: 'center',
   },

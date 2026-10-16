@@ -50,10 +50,13 @@ const ProposalAcceptBar = ({acceptInFull, onAcceptInFullChange, total, onTotalPr
 export default React.memo(ProposalAcceptBar);
 
 const styles = StyleSheet.create({
+  // Wraps the total under Accept in Full once larger text no longer fits one line.
   bar: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    rowGap: scale(theme.spacing.xs),
     paddingVertical: scale(theme.spacing.md),
     // The tooltip floats over the proposal chips below.
     zIndex: 10,
@@ -67,8 +70,12 @@ const styles = StyleSheet.create({
   },
   total: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    flexShrink: 1,
     alignItems: 'center',
     gap: scale(theme.spacing.xs),
+    // Stays right-aligned when wrapped onto its own line.
+    marginLeft: 'auto',
   },
   underline: {
     textDecorationLine: 'underline',

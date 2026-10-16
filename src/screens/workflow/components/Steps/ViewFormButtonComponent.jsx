@@ -933,8 +933,10 @@ const styles = StyleSheet.create({
   viewFormBtnContainerInnerView: {
     flex: 1,
     flexDirection: 'row',
-    height: 30,
-    width: 120,
+    // Floors rather than a fixed box, so the label grows with the text size.
+    minHeight: 30,
+    minWidth: 120,
+    paddingHorizontal: 7,
     backgroundColor: Colors.bgColor,
     justifyContent: 'center',
     alignItems: 'center',
@@ -959,7 +961,7 @@ const styles = StyleSheet.create({
   }),
   signOffWorkflowInnerContainer: {
     flex: 1,
-    height: 30,
+    minHeight: 30,
     // width: '30%',
     backgroundColor: Colors.bgColor,
     justifyContent: 'center',

@@ -17,7 +17,10 @@ const CommunicationFilters = ({
       <CustomButton
         btnStyle={CommunicationFiltersStyle.ctype_filterView}
         text={Strings.COMMUNICATION_TYPE}
-        textStyle={FilterStyles.commtxtStyle(fontSize)}
+        textStyle={[
+          FilterStyles.commtxtStyle(fontSize),
+          CommunicationFiltersStyle.filterText,
+        ]}
         onClick={handleCTypefilter}
         imageUrl={require('../../../assets/Images/FilterNewIcon.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle}
@@ -25,7 +28,10 @@ const CommunicationFilters = ({
       <CustomButton
         btnStyle={CommunicationFiltersStyle.cdate_filterView}
         text={Strings.DATE}
-        textStyle={FilterStyles.commtxtStyle(fontSize)}
+        textStyle={[
+          FilterStyles.commtxtStyle(fontSize),
+          CommunicationFiltersStyle.filterText,
+        ]}
         onClick={handleCDatefilter}
         imageUrl={require('../../../assets/Images/Calender.png')}
         imageStyle={CommunicationFiltersStyle.iconStyle3}
@@ -33,7 +39,10 @@ const CommunicationFilters = ({
       <CustomButton
         btnStyle={CommunicationFiltersStyle.cstatus_filterView}
         text={Strings.STATUS}
-        textStyle={FilterStyles.commtxtStyle(fontSize)}
+        textStyle={[
+          FilterStyles.commtxtStyle(fontSize),
+          CommunicationFiltersStyle.filterText,
+        ]}
         onClick={handleCStatusFilter}
         imageUrl={require('../../../assets/Images/Status.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle2}

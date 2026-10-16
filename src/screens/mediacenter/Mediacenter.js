@@ -440,7 +440,7 @@ const Mediacenter = ({ navigation }) => {
             style={{ justifyContent: 'flex-end', paddingHorizontal: scale(10), height: Workorderstyles.mediaImageStyle(iconSize).height }}
           >
             {galleryHasMore
-              ? <Text style={styles.ellipsisText}>...</Text>
+              ? <Text style={styles.ellipsisText} allowFontScaling={false}>...</Text>
               : <Icon name={Strings.UPARROW} size={theme.iconSize.sm} color={Colors.black2} style={Workorderstyles.imgLstIcon} />}
           </Pressable>
         )}
@@ -495,7 +495,7 @@ const Mediacenter = ({ navigation }) => {
               style={{ justifyContent: 'center', alignItems: 'center', height: Workorderstyles.mediaImageStyle(iconSize).height, paddingHorizontal: scale(6) }}
             >
               {docsHasMore
-                ? <Text style={styles.ellipsisText}>...</Text>
+                ? <Text style={styles.ellipsisText} allowFontScaling={false}>...</Text>
                 : <Icon name={Strings.UPARROW} size={theme.iconSize.sm} color={Colors.black2} style={Workorderstyles.imgLstIcon} />}
             </Pressable>
           )}

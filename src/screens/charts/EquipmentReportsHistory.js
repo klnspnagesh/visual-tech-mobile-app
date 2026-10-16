@@ -443,10 +443,12 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   sectionHeaderLeft: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },
   sectionTitle: fontSize => ({
+    flexShrink: 1,
     fontFamily: theme.fontFamily.black,
     fontSize: theme.fontSize.lg,
     letterSpacing: 0.18,

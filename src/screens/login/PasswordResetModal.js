@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Image,
   Pressable,
+  ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
@@ -28,6 +29,9 @@ const PasswordResetModal = ({visible, closeModal}) => {
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           <Text style={styles.title}>Password Reset</Text>
+          {/* Scrolls once a large text size makes the message taller than
+              the screen, so the button stays reachable. */}
+          <ScrollView style={styles.body} bounces={false} alwaysBounceVertical={false}>
           <Text style={styles.message}>
             An email has been sent to the account associated with your request.
             If the account is valid, you should receive instructions to reset
@@ -41,6 +45,7 @@ const PasswordResetModal = ({visible, closeModal}) => {
               style={{width: 15, height: 15}}
             />
           </Pressable>
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -67,6 +72,10 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5, // Adds shadow for Android
     alignItems: 'flex-start',
+    maxHeight: '90%',
+  },
+  body: {
+    alignSelf: 'stretch',
   },
   title: {
     fontSize: theme.fontSize.lg,
@@ -82,6 +91,7 @@ const styles = StyleSheet.create({
     lineHeight: 20, // Adds better readability
   },
   button: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
@@ -98,6 +108,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: 3,
   },
   buttonText: {
+    flexShrink: 1,
     color: Colors.black2,
     fontSize: theme.fontSize.sm,
     marginRight: 5,

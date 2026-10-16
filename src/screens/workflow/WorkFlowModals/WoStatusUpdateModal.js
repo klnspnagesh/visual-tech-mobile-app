@@ -551,13 +551,14 @@ const styles = StyleSheet.create({
     justifyContent: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
     alignItems: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
   }),
-  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
+  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY, flexShrink: 1},
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   fixedBottomButtons: {
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     gap: scale(10),

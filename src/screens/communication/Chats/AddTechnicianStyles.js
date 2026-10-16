@@ -16,7 +16,7 @@ export const AddTechnicianStyles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
   }),
   customTextView: {
-    height: 25,
+    minHeight: 25,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },

@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import {
@@ -12,6 +12,9 @@ import {
 } from '../../utils/Values';
 import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
 import { scale } from '../../utils/Responsive';
+
+// The area the login screen lays out in - what the old '%' heights measured.
+const LOGIN_VIEW_HEIGHT = Dimensions.get('window').height;
 
 const Loginstyles = StyleSheet.create({
   mainView: orientation => ({
@@ -28,8 +31,10 @@ const Loginstyles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
+  // minHeight throughout this block, not height: these boxes hold text, which
+  // grows with the device font size and was clipped by a fixed height.
   inputContainer: {
-    height: 100,
+    minHeight: 100,
     justifyContent: JustifyContentProps.CONTENTCENTER,
      marginTop: 5,
     backgroundColor: Colors.searchbgColor,
@@ -45,7 +50,7 @@ const Loginstyles = StyleSheet.create({
   largeView: { marginTop: 10 },
   checkBoxView: { flexDirection: FlexProps.DIRECTIONROW },
   customTIstyle: fontSize => ({
-    height: 40,
+    minHeight: 40,
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -56,7 +61,7 @@ const Loginstyles = StyleSheet.create({
     borderBottomColor: Colors.shadowColor,
   }),
   customTIResetstyle: fontSize => ({
-    height: 40,
+    minHeight: 40,
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
@@ -78,7 +83,7 @@ const Loginstyles = StyleSheet.create({
     borderBottomColor: Colors.shadowColor,
   }),
   customTIPswdstyle: (orientation, fontSize) => ({
-    height: 35,
+    minHeight: 35,
     backgroundColor: Colors.customTxInpt,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -171,7 +176,7 @@ const Loginstyles = StyleSheet.create({
     width: SearchDimensions.WIDTH100,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.blue7,
-    height: 40,
+    minHeight: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
@@ -245,11 +250,14 @@ const Loginstyles = StyleSheet.create({
      height: orientation === Varaitions.LANDSCAPE ? 0 : '33%'
   
   }),
-  welcomeStyles: { height: '8%', justifyContent: 'center', alignItems: 'center'
+  welcomeStyles: { minHeight: LOGIN_VIEW_HEIGHT * 0.08, justifyContent: 'center', alignItems: 'center'
    },
-     forgotStyles: { height: '14%', justifyContent: 'center', alignItems: 'center'
+     forgotStyles: { minHeight: LOGIN_VIEW_HEIGHT * 0.14, justifyContent: 'center', alignItems: 'center'
    },
-  poweredByStyles: { height: '18%', alignItems: 'center', justifyContent: 'center', marginTop: scale(10)},
+  // Floors as numbers, not '%': a percentage minHeight inside the login
+  // ScrollView is left out of its scrollable length, so once the text grew the
+  // last line (the copyright) was cut off below the end of the scroll.
+  poweredByStyles: { minHeight: LOGIN_VIEW_HEIGHT * 0.18, alignItems: 'center', justifyContent: 'center', marginTop: scale(10)},
   imageStyles: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   logoTextView: {
     fontSize: theme.fontSize.display,
@@ -320,6 +328,9 @@ const Loginstyles = StyleSheet.create({
   pinforgot: (orientation) => ({
     marginTop: scale(10),
     flexDirection: FlexProps.DIRECTIONROW,
+    // "Forgot Password?" drops below Training rather than off the edge.
+    flexWrap: 'wrap',
+    rowGap: 8,
     justifyContent:JustifyContentProps.SPACEBETWEEN,
     fontFamily: theme.fontFamily.regular,
     color: Colors.grey12,

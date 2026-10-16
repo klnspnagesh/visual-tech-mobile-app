@@ -14,9 +14,11 @@ const ProposalItemGroup = ({Icon, label, count, subtotal, children}) => (
     <View style={styles.header}>
       <View style={styles.title}>
         {Icon ? <Icon width={theme.iconSize.sm} height={theme.iconSize.sm} /> : null}
-        <Text style={textStyles.sectionalBold}>{`${label} (${count})`}</Text>
+        <Text style={[textStyles.sectionalBold, styles.titleText]}>{`${label} (${count})`}</Text>
       </View>
-      <Text style={textStyles.secondaryText}>{`Subtotal ${formatMoney(subtotal)}`}</Text>
+      <Text style={[textStyles.secondaryText, styles.subtotal]}>
+        {`Subtotal ${formatMoney(subtotal)}`}
+      </Text>
     </View>
     {children}
   </View>
@@ -27,6 +29,7 @@ export default React.memo(ProposalItemGroup);
 const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: scale(theme.spacing.sm),
@@ -35,6 +38,14 @@ const styles = StyleSheet.create({
   title: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
     gap: scale(theme.spacing.xs),
+  },
+  titleText: {
+    flexShrink: 1,
+  },
+  // Wraps under the title at large text, still right-aligned.
+  subtotal: {
+    marginLeft: 'auto',
   },
 });

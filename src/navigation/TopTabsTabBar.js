@@ -80,7 +80,15 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen }) => 
             ]}
           >
             <Icon {...iconProps} />
+            {/* A tab gets a quarter of the bar. The label follows the device
+                font size only so far, so all four stay one size and
+                "Workflows" still fits; shrink-to-fit is the fallback for
+                the largest in-app step. */}
             <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
               style={[
                 styles.label,
                 { color: focused ? '#050709' : '#ccc' },

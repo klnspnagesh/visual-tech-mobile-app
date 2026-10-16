@@ -4,6 +4,7 @@ import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import {moderateScale, scale} from '../../utils/Responsive';
 import formStyles, {formColors} from '../form/form.styles';
+import InputPlaceholder, {showsPlaceholderOverlay} from '../atoms/InputPlaceholder';
 import ActionMenu from '../molecules/ActionMenu';
 import RowViewIcon from '../../assets/Images/RowView.svg';
 import TableViewIcon from '../../assets/Images/TableView.svg';
@@ -38,66 +39,87 @@ const CatalogFilterBar = ({
   onFilterPress,
   filterItems = [],
   testIDs = {},
-}) => (
-  <View style={styles.bar}>
-    <View style={styles.viewSwitch}>
-      {VIEW_MODES.map(({mode, Icon}) => {
-        const isChosen = viewMode === mode;
-        const testID = mode === CATALOG_VIEW_MODE.ROW ? testIDs.rowView : testIDs.tableView;
-        return (
-          <Pressable
-            key={mode}
-            testID={testID}
+}) => {
+  // See atoms/InputPlaceholder: Android wraps and clips a long placeholder at large text.
+  const showPlaceholderOverlay = showsPlaceholderOverlay({
+    placeholder: searchPlaceholder,
+    isEmpty: !searchValue,
+    multiline: false,
+  });
+  const searchInputStyle = [formStyles.valueText, formStyles.inputInWrap, styles.searchInput];
+
+  return (
+    <View style={styles.bar}>
+      <View style={styles.viewSwitch}>
+        {VIEW_MODES.map(({mode, Icon}) => {
+          const isChosen = viewMode === mode;
+          const testID = mode === CATALOG_VIEW_MODE.ROW ? testIDs.rowView : testIDs.tableView;
+          return (
+            <Pressable
+              key={mode}
+              testID={testID}
+              accessible={true}
+              accessibilityLabel={testID}
+              accessibilityRole="button"
+              accessibilityState={{selected: isChosen}}
+              onPress={() => onViewModeChange(mode)}
+              style={[styles.viewOption, isChosen && styles.viewOptionChosen]}>
+              {/* These two .svg files have no fill of their own - it must be passed. */}
+              <Icon
+                width={theme.iconSize.base}
+                height={theme.iconSize.base}
+                fill={isChosen ? Colors.black2 : Colors.gray6}
+              />
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View style={[formStyles.fieldBox, styles.search]}>
+        <View style={formStyles.inputWrap}>
+          <TextInput
+            value={searchValue}
+            onChangeText={onSearchChange}
+            placeholder={showPlaceholderOverlay ? undefined : searchPlaceholder}
+            placeholderTextColor={formColors.placeholder}
+            returnKeyType="search"
+            autoCorrect={false}
+            testID={testIDs.search}
             accessible={true}
-            accessibilityLabel={testID}
-            accessibilityRole="button"
-            accessibilityState={{selected: isChosen}}
-            onPress={() => onViewModeChange(mode)}
-            style={[styles.viewOption, isChosen && styles.viewOptionChosen]}>
-            {/* These two .svg files have no fill of their own - it must be passed. */}
-            <Icon
-              width={theme.iconSize.base}
-              height={theme.iconSize.base}
-              fill={isChosen ? Colors.black2 : Colors.gray6}
-            />
-          </Pressable>
-        );
-      })}
-    </View>
+            accessibilityLabel={testIDs.search}
+            style={searchInputStyle}
+          />
+          {showPlaceholderOverlay ? (
+            <View pointerEvents="none" style={formStyles.placeholderFrame}>
+              <InputPlaceholder
+                text={searchPlaceholder}
+                style={searchInputStyle}
+                color={formColors.placeholder}
+              />
+            </View>
+          ) : null}
+        </View>
+        <SearchIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+      </View>
 
-    <View style={[formStyles.fieldBox, styles.search]}>
-      <TextInput
-        value={searchValue}
-        onChangeText={onSearchChange}
-        placeholder={searchPlaceholder}
-        placeholderTextColor={formColors.placeholder}
-        returnKeyType="search"
-        autoCorrect={false}
-        testID={testIDs.search}
-        accessible={true}
-        accessibilityLabel={testIDs.search}
-        style={[formStyles.valueText, styles.searchInput]}
-      />
-      <SearchIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+      {onFilterPress ? (
+        <Pressable
+          testID={testIDs.filter}
+          accessible={true}
+          accessibilityLabel={testIDs.filter}
+          accessibilityRole="button"
+          onPress={onFilterPress}
+          style={styles.filterButton}>
+          <FilterIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+        </Pressable>
+      ) : (
+        <ActionMenu items={filterItems} triggerStyle={styles.filterButton} triggerTestID={testIDs.filter}>
+          <FilterIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+        </ActionMenu>
+      )}
     </View>
-
-    {onFilterPress ? (
-      <Pressable
-        testID={testIDs.filter}
-        accessible={true}
-        accessibilityLabel={testIDs.filter}
-        accessibilityRole="button"
-        onPress={onFilterPress}
-        style={styles.filterButton}>
-        <FilterIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-      </Pressable>
-    ) : (
-      <ActionMenu items={filterItems} triggerStyle={styles.filterButton} triggerTestID={testIDs.filter}>
-        <FilterIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-      </ActionMenu>
-    )}
-  </View>
-);
+  );
+};
 
 export default React.memo(CatalogFilterBar);
 
@@ -131,7 +153,7 @@ const styles = StyleSheet.create({
   },
   search: {
     flex: 1,
-    height: scale(36),
+    minHeight: scale(36),
     paddingVertical: 0,
   },
   searchInput: {

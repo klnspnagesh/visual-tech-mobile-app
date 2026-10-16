@@ -1,11 +1,26 @@
 import React, {useCallback, useMemo} from 'react';
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {
+  ActivityIndicator,
+  PixelRatio,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import {
   CatalogQuantityCounter,
   catalogColors,
   catalogTextStyles,
 } from '../../../components/catalog';
 import {theme} from '../../../theme';
+import {combinedTextScale} from '../../../theme/scaleConfig';
+import {
+  selectFontScale,
+  selectIconScale,
+  selectOsTextScale,
+  useAppScaleStore,
+} from '../../../theme/scaleStore';
 import Colors from '../../../utils/Colors';
 import {moderateScale, scale} from '../../../utils/Responsive';
 import {labor_catalog_test_ids} from '../../../utils/AutomationTestId';
@@ -16,6 +31,9 @@ const ROW_HEIGHT = 56;
 // Wide enough for the counter (84) - the 48 in Figma clips it.
 const ACTIONS_WIDTH = 100;
 const LOAD_MORE_THRESHOLD = 200;
+const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
+// Column titles capped alike so they come out one size.
+const HEADER_CELL = {...FIT_CELL, maxFontSizeMultiplier: 1.2};
 
 // Figma "Table Assets - Labor and Parts" column widths.
 const COLUMNS = [
@@ -45,15 +63,25 @@ const renderCell = (column, item, onOpenDetails) => {
     case 'status':
       return (
         <View style={[styles.statusPill, !item.isActive && styles.statusPillInactive]}>
-          <Text style={[catalogTextStyles.tag, item.isActive ? styles.active : styles.inactive]}>
+          <Text
+            style={[catalogTextStyles.tag, item.isActive ? styles.active : styles.inactive]}
+            {...FIT_CELL}>
             {item.isActive ? 'Active' : 'Inactive'}
           </Text>
         </View>
       );
     case 'hours':
-      return <Text style={catalogTextStyles.body}>{formatLaborHours(item.hours)}</Text>;
+      return (
+        <Text style={catalogTextStyles.body} {...FIT_CELL}>
+          {formatLaborHours(item.hours)}
+        </Text>
+      );
     case 'price':
-      return <Text style={catalogTextStyles.body}>{`$${formatLaborPrice(item.price)}`}</Text>;
+      return (
+        <Text style={catalogTextStyles.body} {...FIT_CELL}>
+          {`$${formatLaborPrice(item.price)}`}
+        </Text>
+      );
     default:
       return (
         <Text style={catalogTextStyles.body} numberOfLines={2}>
@@ -100,6 +128,20 @@ const LaborCatalogTable = ({
     [onEndReached],
   );
 
+  // The columns and the actions column are separate trees, so their rows share
+  // one height - grown with the text, or with the counter's icons if those are
+  // larger, instead of measured.
+  const fontScale = useAppScaleStore(selectFontScale);
+  const osTextScale = useAppScaleStore(selectOsTextScale);
+  const iconScale = useAppScaleStore(selectIconScale);
+  const textScale = combinedTextScale(fontScale, osTextScale);
+  const headerScale = combinedTextScale(
+    fontScale,
+    Math.min(osTextScale, HEADER_CELL.maxFontSizeMultiplier),
+  );
+  const headerHeight = {height: PixelRatio.roundToNearestPixel(scale(HEADER_HEIGHT) * headerScale)};
+  const rowHeight = {height: PixelRatio.roundToNearestPixel(scale(ROW_HEIGHT) * Math.max(textScale, iconScale))};
+
   if (!items.length) {
     return ListEmptyComponent ?? null;
   }
@@ -113,17 +155,17 @@ const LaborCatalogTable = ({
       <View style={styles.table}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.columns}>
           <View>
-            <View style={styles.headerRow}>
+            <View style={[styles.headerRow, headerHeight]}>
               {columns.map(column => (
                 <View key={column.key} style={[styles.cell, {width: scale(column.width)}]}>
-                  <Text style={catalogTextStyles.bodyBold} numberOfLines={1}>
+                  <Text style={catalogTextStyles.bodyBold} {...HEADER_CELL}>
                     {column.title}
                   </Text>
                 </View>
               ))}
             </View>
             {items.map(item => (
-              <View key={item.id} style={styles.row}>
+              <View key={item.id} style={[styles.row, rowHeight]}>
                 {columns.map(column => (
                   <View
                     key={column.key}
@@ -141,9 +183,9 @@ const LaborCatalogTable = ({
         </ScrollView>
 
         <View style={styles.actions}>
-          <View style={styles.actionsHeader} />
+          <View style={headerHeight} />
           {items.map(item => (
-            <View key={item.id} style={styles.actionCell}>
+            <View key={item.id} style={[styles.actionCell, rowHeight]}>
               <CatalogQuantityCounter
                 quantity={quantityOf(item.id)}
                 onAdd={() => onAdd(item)}
@@ -179,11 +221,9 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
-    height: scale(HEADER_HEIGHT),
   },
   row: {
     flexDirection: 'row',
-    height: scale(ROW_HEIGHT),
     borderTopWidth: 0.5,
     borderTopColor: catalogColors.border,
   },
@@ -211,7 +251,9 @@ const styles = StyleSheet.create({
     color: catalogColors.inactive,
   },
   actions: {
-    width: scale(ACTIONS_WIDTH),
+    // A floor: the counter widens as its icons and quantity grow.
+    minWidth: scale(ACTIONS_WIDTH),
+    flexShrink: 0,
     // Same outer border as the columns so the rows line up exactly.
     borderWidth: 1,
     borderLeftWidth: 0,
@@ -224,11 +266,7 @@ const styles = StyleSheet.create({
     shadowRadius: 2.5,
     elevation: 3,
   },
-  actionsHeader: {
-    height: scale(HEADER_HEIGHT),
-  },
   actionCell: {
-    height: scale(ROW_HEIGHT),
     alignItems: 'center',
     justifyContent: 'center',
     borderTopWidth: 1,

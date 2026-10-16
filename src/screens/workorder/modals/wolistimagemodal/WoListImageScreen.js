@@ -860,14 +860,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  // Centred by centerText; the old fixed translate offsets assumed the 1x
+  // label size and pushed a larger label off-centre.
   tapText: {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: [
-      { translateX: -70 },
-      { translateY: -10 },
-    ],
     color: "#fff",
     fontSize: theme.fontSize.base,
     fontWeight: "600",

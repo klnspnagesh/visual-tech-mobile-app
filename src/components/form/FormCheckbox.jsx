@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...formTextStyles.sub,
+    flexShrink: 1,
     color: formColors.label,
   },
   disabled: {

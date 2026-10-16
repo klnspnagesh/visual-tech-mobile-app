@@ -20,7 +20,7 @@ export const ChatScreenStyle = StyleSheet.create({
   },
   textInputView: {
     width: '70%',
-    height: 40,
+    minHeight: 40,
     backgroundColor: Colors.searchbgColor,
     borderRadius: 4,
   },

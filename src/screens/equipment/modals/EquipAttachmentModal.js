@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: Colors.PickerbgColor,
-    height: 150,
+    minHeight: 150,
     width: '100%',
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,

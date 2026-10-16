@@ -26,7 +26,6 @@ import {
   notesTagsTypes,
   PDF,
   PDFCOMVIEW,
-  Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import { getEquiptagDetails } from '../../../sqlDatabase/LocalDbComponents/DbTags';
@@ -915,7 +914,10 @@ const goToEquipLink = async () => {
         testID={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         accessible={true}
         accessibilityLabel={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
-        style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
+        // Full width, not sized by its content: a long equipment name would
+        // otherwise widen the card past the screen (it is centred, so both
+        // edges were cut).
+        style={{ paddingHorizontal:scale(6), width: '100%' }}
         onPress={handleEquipNav}
         onLongPress={() => {
           if (pageName !== 'Customer') {
@@ -928,9 +930,15 @@ const goToEquipLink = async () => {
           style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
+              // Takes whatever the info / memory board icons leave: a fixed
+              // 80% pushed those icons - grown with the icon size - off the card.
               style={{
                 flexDirection: 'row',
-                width: orientation === Varaitions.LANDSCAPE ? '90%' : '80%',
+                flexGrow: 1,
+                flexShrink: 1,
+                flexBasis: 0,
+                minWidth: 0,
+                marginRight: 4,
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
@@ -1173,9 +1181,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: scale(2),
   },
+      // A thumbnail, not an icon: it keeps its size. Scaled with the icon
+      // setting it outgrew the space the attachment row lays out per tile,
+      // and neighbouring thumbnails overlapped.
       excelandText: iconSize => ({
-      height: scaleIconBox(theme.iconSize.px44),
-      width: scaleIconBox(theme.iconSize.px44),
+      height: theme.iconSize.px44,
+      width: theme.iconSize.px44,
       borderRadius: 2,
     }),
     // White/near-white images are invisible against the card's white background

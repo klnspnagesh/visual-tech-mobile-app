@@ -286,8 +286,9 @@ const EnterPassCode = ({ navigation }) => {
 
   return (
     <View edges={['bottom','left','right']} style={styles.content}>
+      {/* Scrolls in portrait too: at a large device font size the keypad
+          is taller than the screen. */}
       <ScrollView
-        scrollEnabled={orientation === Varaitions.LANDSCAPE}
         contentContainerStyle={styles.scrollViewContainer}
         bounces={false}
       >
@@ -322,6 +323,8 @@ const EnterPassCode = ({ navigation }) => {
                 renderCell={({ index, symbol }) => (
                   <Text
                     key={index}
+                    // A progress dot drawn with a glyph, not text to read.
+                    allowFontScaling={false}
                     style={[styles.renderCellComponent,{ color: symbol ? '#000' : 'gray', }]}
                   >
                     {'●'}
@@ -342,14 +345,15 @@ const EnterPassCode = ({ navigation }) => {
                 orientation === Varaitions.LANDSCAPE ? styles.bottomLandscape : styles.bottomPortrait,
               ]}
             >
-              <View>
+              <View style={styles.actionStart}>
                 {!isChangePasscode ? (
                   <Pressable
                     testID={reusable_component_test_ids.use_password_login_1}
                     accessible={true}
                     accessibilityLabel={reusable_component_test_ids.use_password_login_1}
                     onPress={handleLogout}
-                    zIndex={1}>
+                    zIndex={1}
+                    style={styles.actionTouch}>
                     <Text>Use Password Login</Text>
                   </Pressable>
                 ) : (
@@ -357,18 +361,20 @@ const EnterPassCode = ({ navigation }) => {
                     testID={passcode_test_ids.back_button}
                     accessible={true}
                     accessibilityLabel={passcode_test_ids.back_button}
-                    onPress={verifyPasscode} zIndex={1}>
+                    onPress={verifyPasscode} zIndex={1}
+                    style={styles.actionTouch}>
                     <Text>Back</Text>
                   </Pressable>
                 )}
               </View>
-              <View>
+              <View style={styles.actionEnd}>
                 <Pressable
                   testID={passcode_test_ids.delete_button}
                   accessible={true}
                   accessibilityLabel={passcode_test_ids.delete_button}
-                  onPress={handleDelete}>
-                  <Text>Delete</Text>
+                  onPress={handleDelete}
+                  style={styles.actionTouch}>
+                  <Text style={styles.actionEndText}>Delete</Text>
                 </Pressable>
               </View>
             </View>
@@ -414,6 +420,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
     flexDirection: 'row',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: 'center',
+    // Keeps the two actions apart: at a large text size "Use Password Login"
+    // and "Delete" otherwise met in the middle and read as one phrase.
+    columnGap: 24,
+  },
+  // The left action wraps onto a second line rather than run into "Delete".
+  actionStart: {
+    flexShrink: 1,
+  },
+  actionEnd: {
+    flexShrink: 0,
+  },
+  actionEndText: {
+    textAlign: 'right',
+  },
+  actionTouch: {
+    paddingVertical: 8,
   },
     bottomLandscape: {
     marginBottom: '8%',

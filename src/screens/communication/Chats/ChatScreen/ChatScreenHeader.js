@@ -35,7 +35,8 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
 
   return (
     <View style={ChatScreenHeaderStyle.mainRow}>
-      <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
+      <View
+        style={{flexDirection: 'row', paddingHorizontal: 10, flexShrink: 1}}>
         <Pressable
         testID={communication_test_ids.chat_header_back}
         accessible={true}
@@ -50,7 +51,11 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
           />
         </Pressable>
         <View style={ChatScreenHeaderStyle.middleView}>
-          <Text style={ChatScreenHeaderStyle.headerTxt(fontSize)}>
+          <Text
+            style={ChatScreenHeaderStyle.headerTxt(fontSize)}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
             {Strings.SUPPORT_CHAT}
           </Text>
           <Text style={ChatScreenHeaderStyle.secondaryTxt(fontSize)}>

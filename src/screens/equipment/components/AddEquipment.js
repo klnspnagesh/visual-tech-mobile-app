@@ -812,7 +812,9 @@ const RenderCurrentEquipment = () => {
             flexGrow: 1,
             justifyContent: 'center',
           }}
-          scrollEnabled={currentCount > 2}
+          // Always: at a large text size one or two cards can already be
+          // taller than the capped box. A list that fits does not scroll.
+          scrollEnabled
           ListEmptyComponent={() => <EmptyListView message={Strings.NOCURRENTEQPTAVAILABLE} style={{marginTop:10}} />}
         />
       </View>
@@ -906,7 +908,7 @@ const RenderCustomerEquipment = () => {
         pageName={pageName}
         creation_type={route?.params.creation_type}
       />
-      <View style={{height: 37, marginTop: 10}}>
+      <View style={{minHeight: 37, marginTop: 10}}>
         <Pressable
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={equipment_test_ids.create_new_equipment_button}
@@ -1050,8 +1052,11 @@ color:Colors.black
     fontFamily: theme.fontFamily.medium,
   }),
   currentEqptStyle: (orientation, height, currentCount) => ({
+    // Empty: sized by its content - a fixed 90 (overflow hidden) cut off
+    // "No Current Equipment" once the text was large. With items: capped,
+    // and the list scrolls inside (scrollEnabled below).
     maxHeight: orientation !== Strings.LANDSCAPE
-      ? (currentCount > 0 ? height * 0.30 : 90)
+      ? (currentCount > 0 ? height * 0.30 : undefined)
       : undefined,
     minHeight: currentCount > 0 ? 60 : 50,
     overflow: 'hidden',

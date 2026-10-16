@@ -32,7 +32,9 @@ const CatalogDetailsLayout = ({title, imageSource, sectionTitle, fields, onBack,
           <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
         </Pressable>
         <View style={styles.titleWrap}>
-          <Text style={styles.headerTitle}>{title}</Text>
+          <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+            {title}
+          </Text>
         </View>
       </View>
 
@@ -81,6 +83,9 @@ const styles = StyleSheet.create({
   },
   titleWrap: {
     width: '90%',
+    // Gives way to the back arrow once it grows with the icon size.
+    flexShrink: 1,
+    minWidth: 0,
     justifyContent: 'center',
     alignItems: 'center',
   },

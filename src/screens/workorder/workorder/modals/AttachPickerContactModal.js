@@ -225,10 +225,11 @@ const styles = StyleSheet.create({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
   }),
+  // Floors, so the label under the icon is not clipped once it grows.
   IconView: {
     alignItems: 'center',
-    width: 100,
-    height: 100,
+    minWidth: 100,
+    minHeight: 100,
   },
   loadingStyle: {
     width: '100%',

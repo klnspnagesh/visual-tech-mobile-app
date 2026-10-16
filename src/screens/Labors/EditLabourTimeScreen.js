@@ -78,7 +78,7 @@ export default function EditLabourTimeScreen({ route, navigation }) {
           <Icon name="close" size={theme.iconSize.base} color={Colors.black} />
         </Pressable>
 
-        <Text style={styles.headerTitle}>Edit Time Log</Text>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Edit Time Log</Text>
 
         <Pressable style={styles.headerSide}>
           <MaterialIcon name="save" size={theme.iconSize.px26} color={Colors.black} />
@@ -120,7 +120,7 @@ export default function EditLabourTimeScreen({ route, navigation }) {
               style={styles.timeBox}
               onPress={() => openPicker("start")}
             >
-              <Text style={styles.timeValue}>{formatTime(startTime)}</Text>
+              <Text style={styles.timeValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{formatTime(startTime)}</Text>
               <Pressable
                 testID={labor_test_ids.labor_edit_time_reset_start}
                 accessible={true}
@@ -142,7 +142,7 @@ export default function EditLabourTimeScreen({ route, navigation }) {
               style={styles.timeBox}
               onPress={() => openPicker("end")}
             >
-              <Text style={styles.timeValue}>{formatTime(endTime)}</Text>
+              <Text style={styles.timeValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{formatTime(endTime)}</Text>
               <Pressable
                 testID={labor_test_ids.labor_edit_time_reset_end}
                 accessible={true}
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
 
   header: {
-    height: 48,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 12,
@@ -236,6 +236,7 @@ const styles = StyleSheet.create({
   },
 
   dropdownText: {
+    flexShrink: 1,
     fontSize: theme.fontSize.sm,
     color: "#888",
   },
@@ -269,6 +270,7 @@ const styles = StyleSheet.create({
   },
 
   timeValue: {
+    flexShrink: 1,
     fontSize: theme.fontSize.sm,
     color: "#222",
     fontWeight: "500",

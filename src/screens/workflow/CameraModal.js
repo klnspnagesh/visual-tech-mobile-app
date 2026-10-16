@@ -754,7 +754,7 @@ const styles = StyleSheet.create({
   },
   autoChip: {
     paddingHorizontal: scale(10),
-    height: scaleControl(32),
+    minHeight: scaleControl(32),
     borderRadius: scaleControl(16),
     justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.6)',
@@ -787,7 +787,7 @@ const styles = StyleSheet.create({
   },
   zoomChip: {
     minWidth: scaleControl(36),
-    height: scaleControl(36),
+    minHeight: scaleControl(36),
     borderRadius: scaleControl(18),
     marginHorizontal: scale(5),
     alignItems: 'center',

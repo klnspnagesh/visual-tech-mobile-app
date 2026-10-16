@@ -2528,7 +2528,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
               style={{ alignSelf: 'stretch', alignItems: 'center' }}
             >
               {isAddOrDuplicate ? (
-                <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
+                <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{title}</Text>
               ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%', justifyContent: 'center' }}>
                   <Text style={[CreateWoUiStyles.woText(fontSize), { flexShrink: 1, width: undefined, textAlign: 'right' }]} numberOfLines={1}>{woDisplayName}</Text>

@@ -559,7 +559,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={{flexDirection: 'row',marginTop:4}}>
                   <View
                     style={{
-                      width: '60%',
+                      flex: 1,
                       paddingHorizontal: 5,
                     }}>
                     {visibleFields.shouldShowModelNumber && (
@@ -624,7 +624,7 @@ const EquipmentInfo = ({route, navigation}) => {
            
                   <View
                     style={{
-                       width: '40%',
+                       maxWidth: '40%',
                       paddingRight: 10,
                       alignItems: 'flex-end',
                     }}>
@@ -788,7 +788,7 @@ const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
-    width: '42%',
+    flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXSTART,
     marginLeft: 2,
@@ -799,6 +799,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
+    flexShrink: 1,
   }),
 
   noteTextStyle: fontSize => ({
@@ -829,6 +830,8 @@ const styles = StyleSheet.create({
   }),
   valueText: fontSize => ({
     flex: 1,
+    // with the rows' flexWrap, drops below a label grown by large text
+    minWidth: 80,
     fontSize: theme.fontSize.sm,
     textAlign: 'left',
     color: Colors.black2,
@@ -852,10 +855,14 @@ const styles = StyleSheet.create({
   }),
   modalSerialView: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 6,
     // padding: 5,
   },
   serialView: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 6,
     // padding: 3,
   },
   addFieldsUi:{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },

@@ -89,7 +89,11 @@ const ScrollPicker = ({
             isCalendarGrid && styles.calendarCell,
             selectedValue === item && isCalendarGrid && styles.selectedCell,
           ]}>
+          {/* A day number in a fixed-width grid cell shrinks to fit at a large text size. */}
           <Text
+            numberOfLines={isCalendarGrid ? 1 : undefined}
+            adjustsFontSizeToFit={isCalendarGrid}
+            minimumFontScale={0.5}
             style={[
               styles.scrollItem,
               selectedValue === item && styles.scrollItemSelected,
@@ -373,7 +377,7 @@ const styles = StyleSheet.create({
   },
   calendarCell: {
     width: 40,
-    height: 40,
+    minHeight: 40,
     justifyContent: 'center',
     alignItems: 'center',
     margin: 2,

@@ -51,6 +51,8 @@ const FormDateInput = ({
         ]}>
         <Text
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
           style={[formStyles.valueText, !isValid && formStyles.placeholderText]}>
           {isValid ? parsed.format(DISPLAY_FORMAT) : placeholder}
         </Text>

@@ -15,6 +15,7 @@ import {Varaitions} from '../../../../utils/constants';
 export const CommunicationStatusModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
   statusText: fontSize => ({
+    flexShrink: 1,
     color: Colors.shadow,
     fontSize: theme.fontSize.base,
     fontFamily: theme.fontFamily.medium,
@@ -31,12 +32,13 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
     width: SearchDimensions.WIDTH100,
   },
   modalParent: {
-    height: ChangePswdModal.HEIGHT100,
+    // flexGrow (not height 100%) so the list can push the minHeight box taller at large text.
+    flexGrow: 1,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     width: SearchDimensions.WIDTH100,
   },
   modalView: orientation => ({
-    height:
+    minHeight:
       orientation === Varaitions.LANDSCAPE
         ? ChangePswdModal.HEIGHT120
         : ChangePswdModal.HEIGHT60,
@@ -49,7 +51,7 @@ export const CommunicationStatusModalStyle = StyleSheet.create({
   }),
   mainView: {
     width: SearchDimensions.WIDTH,
-    height: ChangePswdModal.HEIGHT40,
+    minHeight: ChangePswdModal.HEIGHT40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignSelf: alignProps.SELFCENTER,
   },

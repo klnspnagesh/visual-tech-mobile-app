@@ -53,7 +53,7 @@ import { getSponsorCountry } from '../../../../services/LocalStorage';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import {Avatar} from 'react-native-paper';
+import Avatar from '../../../../components/atoms/Avatar';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -1205,6 +1205,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
     color: '#050709',
+    flexShrink: 1,
   }),
 
   avatarContainer: {
@@ -1222,13 +1223,15 @@ const styles = StyleSheet.create({
 
   footerView: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 8,
     justifyContent: 'space-between',
     marginTop: 14,
   },
 
   button: {
     width: '48%',
-    height: 42,
+    minHeight: 42,
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
@@ -1255,8 +1258,8 @@ const styles = StyleSheet.create({
   },
 
   mediaImageView: {
-    height: 100,
-    width: 100,
+    minHeight: 100,
+    minWidth: 100,
     backgroundColor: Colors.gray5,
     justifyContent: 'center',
     alignItems: 'center',

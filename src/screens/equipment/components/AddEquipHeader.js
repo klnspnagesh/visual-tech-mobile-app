@@ -61,7 +61,11 @@ const closeSyncErrorModal = () => {
         </View>
         
         <View style={styles.titleView(pageName)}>
-          <Text style={styles.titleColor(fontSize)}>
+          <Text
+            style={styles.titleColor(fontSize)}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
             {creation_type === 'Duplicate'
               ? 'Create Equipment333'
               : 'Add Equipment'}

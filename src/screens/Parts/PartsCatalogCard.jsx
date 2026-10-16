@@ -351,7 +351,7 @@ const PartsCatalogCard = ({
           )}
  
             {/* </View> */}
-          <View style={{ height: 40,marginTop: 2 }}>
+          <View style={styles.stockRow}>
             <View style={styles.stockContainer}>
               <Text style={styles.stock}>
                 {stock} in Stock
@@ -397,6 +397,9 @@ const PartsCatalogCard = ({
             ) : (
               <View style={styles.floatingContainer}>
                 <CartItemCounter
+                  // In flow beside the stock text, not floating over it.
+                  containerStyle={styles.counterInFlow}
+                  floatingStyle={styles.counterInFlow}
                   handleAddPress={handleAddPressGuarded}
                   handleDecrement={handleDecrement}
                   onDeletePress={onDeletePress}
@@ -534,15 +537,31 @@ const styles = StyleSheet.create({
     // marginTop: 4,
     fontSize:isTablet() ? responsiveFont(7.5) : responsiveFont(16),
   },
+  // Stock on the left, quantity controls on the right, laid out side by side
+  // (they used to float over the stock text). They wrap onto their own line
+  // when a large text size leaves no room for both.
+  stockRow: {
+    minHeight: 40,
+    marginTop: 2,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    columnGap: 8,
+    rowGap: 4,
+  },
   floatingContainer: {
-    position: 'absolute',
-    bottom: 0,
-    right: 5,
+    marginLeft: 'auto',
+    marginRight: 5,
+  },
+  counterInFlow: {
+    flex: 0,
+    position: 'relative',
   },
   stockContainer: {
-  justifyContent: 'center',
-  height: '100%',
-},
+    justifyContent: 'center',
+    flexShrink: 1,
+  },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -174,7 +174,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                           />
                         </View>
                       </Pressable>
-                      <View>
+                      <View style={{ flexShrink: 1 }}>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.NOTES}{' '}
                           {allNotes.length > 0 && `(${allNotes.length})`}

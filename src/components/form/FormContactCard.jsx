@@ -3,8 +3,7 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import {moderateScale, scale} from '../../utils/Responsive';
-import {scaleIconBox} from '../../utils/Values';
-import {useFontSize} from '../FontSizeContext';
+import Avatar from '../atoms/Avatar';
 import formStyles, {formColors, formTextStyles} from './form.styles';
 
 const AVATAR_SIZE = theme.iconSize.base;
@@ -16,10 +15,6 @@ const getInitial = name => (name?.trim()?.[0] ?? '').toUpperCase();
  * (Figma "Contact Cards"). Shows `placeholder` when nothing is selected.
  */
 const FormContactCard = ({name, placeholder, onPress, disabled = false, hasError = false, testID}) => {
-  // Re-render on the icon-size setting so the avatar box tracks it.
-  useFontSize();
-  const avatarSize = scaleIconBox(AVATAR_SIZE);
-
   return (
     <Pressable
       testID={testID}
@@ -35,13 +30,13 @@ const FormContactCard = ({name, placeholder, onPress, disabled = false, hasError
       ]}>
       <View style={styles.details}>
         {name ? (
-          <View
-            style={[
-              styles.avatar,
-              {width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2},
-            ]}>
-            <Text style={styles.avatarText}>{getInitial(name)}</Text>
-          </View>
+          <Avatar.Text
+            size={AVATAR_SIZE}
+            label={getInitial(name)}
+            color={Colors.white}
+            style={styles.avatar}
+            labelStyle={styles.avatarText}
+          />
         ) : null}
         <Text
           numberOfLines={1}
@@ -73,12 +68,11 @@ const styles = StyleSheet.create({
   },
   avatar: {
     backgroundColor: Colors.FAB_BTNCOLOR,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
   },
+  // Figma "Sub" without its lineHeight: Avatar.Text centres the label on the circle.
   avatarText: {
-    ...formTextStyles.sub,
-    color: Colors.white,
+    fontFamily: formTextStyles.sub.fontFamily,
+    fontSize: formTextStyles.sub.fontSize,
+    letterSpacing: formTextStyles.sub.letterSpacing,
   },
 });

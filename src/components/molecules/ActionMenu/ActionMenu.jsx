@@ -1,5 +1,5 @@
 import React, {useCallback, useMemo} from 'react';
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, ScrollView, Text, View} from 'react-native';
 import AnchoredPopover, {useAnchor} from '../AnchoredPopover';
 import ActionMenuItem from './ActionMenuItem';
 import styles from './ActionMenu.styles';
@@ -105,32 +105,35 @@ const ActionMenu = ({
       </Pressable>
 
       <AnchoredPopover anchor={anchor} onClose={close} align={align}>
-        {visibleItems.map(item => {
-          if (item.type === ACTION_MENU_ENTRY.DIVIDER) {
-            return <View key={item.key} style={styles.divider} />;
-          }
-          if (item.type === ACTION_MENU_ENTRY.HEADER) {
+        {/* Scrolls once large text makes the menu taller than the room left. */}
+        <ScrollView alwaysBounceVertical={false} keyboardShouldPersistTaps="handled">
+          {visibleItems.map(item => {
+            if (item.type === ACTION_MENU_ENTRY.DIVIDER) {
+              return <View key={item.key} style={styles.divider} />;
+            }
+            if (item.type === ACTION_MENU_ENTRY.HEADER) {
+              return (
+                <Text key={item.key} style={styles.header}>
+                  {item.label}
+                </Text>
+              );
+            }
             return (
-              <Text key={item.key} style={styles.header}>
-                {item.label}
-              </Text>
+              <ActionMenuItem
+                key={item.key}
+                label={item.label}
+                Icon={item.Icon}
+                reserveIconSpace={item.reserveIconSpace}
+                selected={showsSelection ? Boolean(item.selected) : undefined}
+                labelStyle={itemLabelStyle}
+                style={itemStyle}
+                disabled={item.disabled}
+                testID={item.testID}
+                onPress={() => handleSelect(item)}
+              />
             );
-          }
-          return (
-            <ActionMenuItem
-              key={item.key}
-              label={item.label}
-              Icon={item.Icon}
-              reserveIconSpace={item.reserveIconSpace}
-              selected={showsSelection ? Boolean(item.selected) : undefined}
-              labelStyle={itemLabelStyle}
-              style={itemStyle}
-              disabled={item.disabled}
-              testID={item.testID}
-              onPress={() => handleSelect(item)}
-            />
-          );
-        })}
+          })}
+        </ScrollView>
       </AnchoredPopover>
     </>
   );

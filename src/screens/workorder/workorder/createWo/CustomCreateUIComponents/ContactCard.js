@@ -8,7 +8,7 @@ import {
   Pressable
 } from 'react-native';
 
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../../../../components/atoms/Avatar';
 import PhoneIcon from '../../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../../assets/Images/chat.svg';
 import {theme} from '../../../../../theme';
@@ -210,30 +210,30 @@ const {subscribedPackages} = UseAppContext()
           <View style={styles.detailsContainer}>
 
             {item?.telephone && (
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Telephone :</Text>
+              <Text style={styles.detailRow}>
+                <Text style={styles.label}>Telephone : </Text>
                 <Text style={styles.value}>
                   {item?.formattedPhone || item?.telephone}
                 </Text>
-              </View>
+              </Text>
             )}
 
             {item?.email && (
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Email :</Text>
+              <Text style={styles.detailRow}>
+                <Text style={styles.label}>Email : </Text>
                 <Text style={styles.value}>
                   {item.email}
                 </Text>
-              </View>
+              </Text>
             )}
 
             {item?.note && (
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Description :</Text>
+              <Text style={styles.detailRow}>
+                <Text style={styles.label}>Description : </Text>
                 <Text style={styles.value}>
                   {item.note}
                 </Text>
-              </View>
+              </Text>
             )}
 
           </View>
@@ -309,9 +309,10 @@ const styles = StyleSheet.create({
     // paddingBottom: scale(6),
   },
 
+  // One paragraph per detail - "Email : value" - so the value starts right
+  // after its label and wraps across the whole card at any text size, rather
+  // than sitting in a narrow column beside the label.
   detailRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
     paddingHorizontal: scale(2),
      paddingVertical:scale(1)
   },
@@ -323,9 +324,6 @@ const styles = StyleSheet.create({
   },
 
   value: {
-    flex: 1,
-     marginLeft: scale(2),
-    marginTop: 1,
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.regular,
   },

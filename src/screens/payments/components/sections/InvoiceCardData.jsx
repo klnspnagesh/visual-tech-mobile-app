@@ -189,6 +189,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   woName: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.base,
     color: Colors.black3,

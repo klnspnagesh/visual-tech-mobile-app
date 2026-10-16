@@ -242,7 +242,9 @@ const styles = StyleSheet.create({
   }),
 
   customerNameText: fontSize => ({
-    width: '60%',
+    // Takes what the label leaves instead of a fixed share, so a label that
+    // grows with large text does not push the value off the card.
+    flex: 1,
     fontSize: theme.fontSize.xs,
     fontFamily: theme.fontFamily.regular,
     color: 'black',
@@ -266,6 +268,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
     color: 'black',
     paddingHorizontal: 5,
+    flexShrink: 1,
   }),
 
   modelSerialText: orientation => ({
@@ -280,12 +283,12 @@ const styles = StyleSheet.create({
 
   descriptionText: {
     marginLeft: 5,
-    width: '60%',
+    flex: 1,
   },
 
   noteWide: {
     marginLeft: 5,
-    width: '90%',
+    flex: 1,
   },
 
   customerTitle: fontSize => ({
@@ -302,6 +305,7 @@ const styles = StyleSheet.create({
   },
 
   marginLeft5: {
+    flex: 1,
     marginLeft: 5,
     fontSize: theme.fontSize.px13,
     marginTop: 2,

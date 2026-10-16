@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import AnchoredPopover, {useAnchor} from '../molecules/AnchoredPopover';
+import InputPlaceholder, {showsPlaceholderOverlay} from '../atoms/InputPlaceholder';
 import {FormScrollContext} from './useFormFieldScroll';
 import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
@@ -139,21 +140,42 @@ const FormSelect = ({
     disabled && formStyles.fieldBoxDisabled,
   ];
 
+  // See atoms/InputPlaceholder: Android wraps and clips a long placeholder at large text.
+  const searchPlaceholderText = selected?.label ?? searchPlaceholder;
+  const searchPlaceholderColor = selected ? formColors.value : formColors.placeholder;
+  const showSearchOverlay = showsPlaceholderOverlay({
+    placeholder: searchPlaceholderText,
+    isEmpty: query === '',
+    multiline: false,
+  });
+  const searchInputStyle = [formStyles.valueText, formStyles.inputInWrap, styles.searchInput];
+
   // The field as it looks while the list is open, drawn over the dimmed screen.
   const openField = (
     <View style={[formStyles.fieldBox, styles.openField]}>
       {searchable ? (
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={selected?.label ?? searchPlaceholder}
-          placeholderTextColor={selected ? formColors.value : formColors.placeholder}
-          autoCorrect={false}
-          testID={testID ? `${testID}_search` : undefined}
-          accessible={true}
-          accessibilityLabel={testID ? `${testID}_search` : undefined}
-          style={[formStyles.valueText, styles.searchInput]}
-        />
+        <View style={formStyles.inputWrap}>
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={showSearchOverlay ? undefined : searchPlaceholderText}
+            placeholderTextColor={searchPlaceholderColor}
+            autoCorrect={false}
+            testID={testID ? `${testID}_search` : undefined}
+            accessible={true}
+            accessibilityLabel={testID ? `${testID}_search` : undefined}
+            style={searchInputStyle}
+          />
+          {showSearchOverlay ? (
+            <View pointerEvents="none" style={formStyles.placeholderFrame}>
+              <InputPlaceholder
+                text={searchPlaceholderText}
+                style={searchInputStyle}
+                color={searchPlaceholderColor}
+              />
+            </View>
+          ) : null}
+        </View>
       ) : selected ? (
         <InlineOptionLabel option={selected} style={formStyles.valueText} />
       ) : (

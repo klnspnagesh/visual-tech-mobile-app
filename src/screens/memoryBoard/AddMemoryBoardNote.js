@@ -271,10 +271,12 @@ const AddMemoryBoardNote = ({
                 {/* HEADER */}
  
                 <View style={styles.settingstxtView}>
-                  <CustomText
-                    txtStyle={styles.headertext(fontSize)}
-                    text="Add Memory Board Note"
-                  />
+                  <View style={styles.headerTitle}>
+                    <CustomText
+                      txtStyle={styles.headertext(fontSize)}
+                      text="Add Memory Board Note"
+                    />
+                  </View>
                   <AiEnableDisableHandler
                     isConnected={isConnected}
                     aiLoading={aiLoading}
@@ -391,9 +393,10 @@ const styles = StyleSheet.create({
     flexDirection:'row',
     justifyContent:'space-between',
     alignItems:'center',
-    height:25,
+    minHeight:25,
     overflow:'hidden',
   },
+  headerTitle:{flexShrink:1},
  
   headertext:fontSize=>({
     fontSize:theme.fontSize.sm,
@@ -419,10 +422,11 @@ input: {
   textAlignVertical: 'top', // 👈 important
   color: Colors.black,
 },
+  // In flow under the input rather than floating over the typed text.
   remaining:{
-    position:'absolute',
-    right:5,
-    bottom:5,
+    alignSelf:'flex-end',
+    marginRight:5,
+    marginBottom:5,
     color: Colors.black,
   },
  

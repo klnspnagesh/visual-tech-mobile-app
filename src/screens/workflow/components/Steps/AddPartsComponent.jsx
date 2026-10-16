@@ -386,7 +386,10 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
                 title="Add Part(s)"
                 Icon={PartsIcon}
                 onPress={handleAddParts}
-                style={{ container: styles.addPartsButton }}
+                // DynamicButton applies `style` straight to the button; the
+                // { container } wrapper was ignored, so the 60% never took effect
+                // and "Add Part(s)" wrapped inside the default 45%.
+                style={styles.addPartsButton}
               />
             </View>
 

@@ -17,7 +17,7 @@ const LABEL_WIDTH = 120;
 const TotalRow = ({label, value, isStrong}) => (
   <View style={styles.totalRow}>
     <Text style={[textStyles.text, styles.label, isStrong && textStyles.boldText]}>{label}</Text>
-    <Text style={[textStyles.text, isStrong && textStyles.boldText]}>{value}</Text>
+    <Text style={[textStyles.text, styles.value, isStrong && textStyles.boldText]}>{value}</Text>
   </View>
 );
 
@@ -32,7 +32,13 @@ const ProposalTotalsSheet = ({visible, breakdown, onClose}) => (
     <SafeAreaView edges={['bottom']} style={styles.sheet}>
       <View style={styles.handle} />
       <View style={styles.header}>
-        <Text style={[formTextStyles.headerBold, styles.title]}>Total Breakdown</Text>
+        <Text
+          style={[formTextStyles.headerBold, styles.title]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}>
+          Total Breakdown
+        </Text>
         <Pressable
           testID={estimate_edit_sections_test_ids.totals_close}
           accessible={true}
@@ -120,6 +126,9 @@ const styles = StyleSheet.create({
   },
   label: {
     width: scale(LABEL_WIDTH),
+  },
+  value: {
+    flexShrink: 1,
   },
   discountRow: {
     flexDirection: 'row',

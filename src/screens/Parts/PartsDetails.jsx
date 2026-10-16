@@ -352,6 +352,8 @@ const PartsDetails = ({ navigation, route }) => {
 
             <View style={styles.qtyCounterAnchor}>
               <CartItemCounter
+                containerStyle={styles.counterInFlow}
+                floatingStyle={styles.counterInFlow}
                 handleAddPress={handleAddPress}
                 handleDecrement={handleDecrement}
                 handleIncrement={handleIncrement}
@@ -488,17 +490,22 @@ fieldRow: {
   flexDirection: 'row',
   justifyContent: 'center',   // 👈 center horizontally
   alignItems: 'center',
+  flexWrap: 'wrap',
+  columnGap: 8,
   paddingVertical: 4,
 },
+  // A column of at least 160 that widens for large text instead of breaking
+  // words; the value drops below it when both no longer fit on one line.
   label: {
-    width: 160,
+    minWidth: 160,
     fontFamily: theme.fontFamily.regular,
     color: Colors.black,
     letterSpacing: 0.5,
   },
- 
+
   value: {
     flex: 1,
+    minWidth: 120,
     fontFamily: theme.fontFamily.regular,
     color: Colors.black,
   },
@@ -507,18 +514,30 @@ fieldRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    rowGap: 6,
     paddingVertical: 4,
   },
   qtyCounterAnchor: {
-    width: 90,
-    height: 40,
+    minWidth: 90,
+    minHeight: 40,
     marginLeft: 'auto',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+  },
+  // The counter sits in flow inside its anchor, so a taller counter at a large
+  // text size grows the row rather than floating up over the fields above.
+  counterInFlow: {
+    flex: 0,
+    position: 'relative',
   },
 
   productInfoHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 6,
   },
   registryStatusBadge: {
     backgroundColor: Colors.blue7,

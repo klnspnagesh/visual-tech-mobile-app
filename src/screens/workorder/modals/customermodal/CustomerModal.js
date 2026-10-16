@@ -7,6 +7,8 @@ import {
   Image,
   StyleSheet,
   Pressable,
+  ScrollView,
+  useWindowDimensions,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
@@ -25,7 +27,7 @@ import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import LogOutIcon from '../../../../assets/Images/logout.svg';
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../../../components/atoms/Avatar';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
@@ -40,6 +42,7 @@ const CustomerModal = ({
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const orientation = HandleModeChange();
+  const {height: windowHeight} = useWindowDimensions();
   const {subscribedPackages} = UseAppContext();
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const custItem = customerItem?.id;
@@ -132,11 +135,15 @@ const CustomerModal = ({
 
                 {/* Note */}
                 {primaryContact?.note?.trim()?.length > 0 && (
-                  <View style={styles.noteContainer}>
+                  // Capped and scrollable so a long note at a large text size
+                  // cannot push the action buttons off the screen.
+                  <ScrollView
+                    style={{maxHeight: windowHeight * 0.5}}
+                    contentContainerStyle={styles.noteContainer}>
                     <Text style={styles.noteText}>
                       {primaryContact.note}
                     </Text>
-                  </View>
+                  </ScrollView>
                 )}
 
                 {/* Actions */}
@@ -227,11 +234,12 @@ const styles = StyleSheet.create({
   },
   actionsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     marginTop: 4,
   },
   button: {
-    height: 30,
+    minHeight: 30,
     paddingHorizontal: 10,
     borderWidth: 1,
     borderRadius: 6,

@@ -787,18 +787,22 @@ const styles = StyleSheet.create({
   },
   manualDownloadCard: {
     minWidth: '60%',
+    // At large text the card wraps its lines instead of reaching the screen edges.
+    maxWidth: '90%',
     alignItems: 'center',
     padding: theme.spacing.base,
     borderRadius: theme.radius.base,
     backgroundColor: Colors.white,
   },
   manualDownloadTitle: {
+    textAlign: 'center',
     marginTop: theme.spacing.sm,
     fontSize: theme.fontSize.base,
     fontFamily: theme.fontFamily.bold,
     color: Colors.black,
   },
   manualDownloadProgress: {
+    textAlign: 'center',
     marginTop: theme.spacing.xs,
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.regular,

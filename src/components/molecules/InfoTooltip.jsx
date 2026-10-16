@@ -3,6 +3,8 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import {moderateScale, scale} from '../../utils/Responsive';
+import {scaleIconBox} from '../../utils/Values';
+import {useFontSize} from '../FontSizeContext';
 import InfoIcon from '../../assets/Images/InfoMain.svg';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
@@ -16,6 +18,8 @@ const MAX_WIDTH = 200;
  */
 const InfoTooltip = ({text, iconSize = theme.iconSize.sm, testID}) => {
   const [isVisible, setIsVisible] = useState(false);
+  // Re-render on the icon-size setting: the bubble sits under the scaled icon.
+  useFontSize();
 
   useEffect(() => {
     if (!isVisible) {
@@ -37,7 +41,7 @@ const InfoTooltip = ({text, iconSize = theme.iconSize.sm, testID}) => {
         <InfoIcon width={iconSize} height={iconSize} />
       </Pressable>
       {isVisible ? (
-        <View style={[styles.bubble, {top: iconSize - 2}]} pointerEvents="none">
+        <View style={[styles.bubble, {top: scaleIconBox(iconSize) - 2}]} pointerEvents="none">
           <Text style={styles.text}>{text}</Text>
         </View>
       ) : null}

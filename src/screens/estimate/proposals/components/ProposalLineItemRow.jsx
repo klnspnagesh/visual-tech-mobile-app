@@ -10,6 +10,11 @@ import ActionMenu, {
 } from '../../../../components/molecules/ActionMenu';
 import { theme } from '../../../../theme';
 import { scale } from '../../../../utils/Responsive';
+import { scaleIconBox } from '../../../../utils/Values';
+import { useFontSize } from '../../../../components/FontSizeContext';
+import InputPlaceholder, {
+  showsPlaceholderOverlay,
+} from '../../../../components/atoms/InputPlaceholder';
 import { estimate_edit_sections_test_ids } from '../../../../utils/AutomationTestId';
 import textStyles from '../../details/estimateDetails.styles';
 import { MANUAL_ITEM_TYPES, PROPOSAL_ITEM_TYPE } from '../proposalItemTypes';
@@ -64,6 +69,12 @@ const ProposalLineItemRow = ({
   const isManual = MANUAL_ITEM_TYPES.includes(lineItem.type) && lineItem.catalogId == null;
   const detailsText = showDetails ? toDetailsText(lineItem) : '';
   const testID = estimate_edit_sections_test_ids.line_item(lineItem.key);
+  const { iconSize } = useFontSize();
+  const namePlaceholder = MANUAL_PLACEHOLDER[lineItem.type];
+  const showNameOverlay = showsPlaceholderOverlay({
+    placeholder: namePlaceholder,
+    isEmpty: !lineItem.name,
+  });
   // Typed text kept as-is so "12." survives while the price is being entered.
   const [priceText, setPriceText] = useState(
     lineItem.unitPrice ? String(lineItem.unitPrice) : '',
@@ -107,13 +118,22 @@ const ProposalLineItemRow = ({
         </View>
         <View style={[formStyles.fieldBox, styles.nameField]}>
           {isManual ? (
-            <TextInput
-              value={lineItem.name}
-              onChangeText={name => onChange({ name })}
-              placeholder={MANUAL_PLACEHOLDER[lineItem.type]}
-              placeholderTextColor={formColors.placeholder}
-              style={[formStyles.valueText, styles.input]}
-            />
+            <View style={styles.nameInputWrap}>
+              <TextInput
+                value={lineItem.name}
+                onChangeText={name => onChange({ name })}
+                placeholder={showNameOverlay ? undefined : namePlaceholder}
+                placeholderTextColor={formColors.placeholder}
+                style={[formStyles.valueText, styles.input, styles.nameInput]}
+              />
+              {showNameOverlay && (
+                <InputPlaceholder
+                  text={namePlaceholder}
+                  style={[formStyles.valueText, styles.input, styles.noInset]}
+                  color={formColors.placeholder}
+                />
+              )}
+            </View>
           ) : (
             <Text style={formStyles.valueText} numberOfLines={1}>
               {lineItem.name}
@@ -142,8 +162,10 @@ const ProposalLineItemRow = ({
             />
           ) : (
             <Text
-              style={[textStyles.secondaryText, textStyles.boldText]}
+              style={[textStyles.secondaryText, textStyles.boldText, styles.priceText]}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
             >
               {lineItem.unitPrice}
             </Text>
@@ -166,7 +188,7 @@ const ProposalLineItemRow = ({
 
         <ActionMenu
           items={menuItems}
-          triggerStyle={styles.menu}
+          triggerStyle={styles.menu(iconSize)}
           openTriggerStyle={menuStyles.openTrigger}
           itemLabelStyle={menuStyles.itemLabel}
           itemStyle={menuStyles.item}
@@ -177,7 +199,7 @@ const ProposalLineItemRow = ({
         </ActionMenu>
       </View>
       {detailsText ? (
-        <Text style={[textStyles.secondaryText, styles.details]}>
+        <Text style={[textStyles.secondaryText, styles.details(iconSize)]}>
           {detailsText}
         </Text>
       ) : null}
@@ -200,23 +222,40 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   // Lines up with the name field (after the drag icon).
-  details: {
-    paddingLeft: theme.iconSize.sm,
+  details: iconSize => ({
+    paddingLeft: scaleIconBox(theme.iconSize.sm),
     paddingTop: scale(theme.spacing.xs),
-  },
+  }),
   dragSlot: {
     height: scale(ROW_HEIGHT),
     justifyContent: 'center',
   },
   nameField: {
-    flex: 1,
-    height: scale(ROW_HEIGHT),
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    minHeight: scale(ROW_HEIGHT),
     paddingVertical: 0,
+  },
+  nameInputWrap: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+  },
+  nameInput: {
+    flex: 0,
   },
   input: {
     padding: 0,
     margin: 0,
     includeFontPadding: false,
+  },
+  // The input has no text inset, so drop InputPlaceholder's EditText one.
+  noInset: {
+    paddingLeft: 0,
+    paddingRight: 0,
   },
   price: {
     width: scale(PRICE_WIDTH),
@@ -227,17 +266,22 @@ const styles = StyleSheet.create({
   priceInput: {
     flex: 1,
   },
+  priceText: {
+    flexShrink: 1,
+  },
+  // A floor, so the slot widens when the counter's icons grow.
   counterSlot: {
-    width: scale(COUNTER_SLOT_WIDTH),
+    minWidth: scale(COUNTER_SLOT_WIDTH),
     alignItems: 'flex-end',
   },
+  // A floor, not a width: the counter grows itself with its icons and text.
   counter: {
-    width: scale(COUNTER_WIDTH),
+    minWidth: scale(COUNTER_WIDTH),
   },
-  menu: {
-    width: scale(32),
-    height: scale(32),
+  menu: iconSize => ({
+    width: scaleIconBox(scale(32)),
+    height: scaleIconBox(scale(32)),
     alignItems: 'center',
     justifyContent: 'center',
-  },
+  }),
 });

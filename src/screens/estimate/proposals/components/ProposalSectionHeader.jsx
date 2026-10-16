@@ -2,6 +2,9 @@ import React from 'react';
 import {Pressable, StyleSheet, TextInput, View} from 'react-native';
 import {formColors, formStyles} from '../../../../components/form';
 import ActionMenu from '../../../../components/molecules/ActionMenu';
+import InputPlaceholder, {
+  showsPlaceholderOverlay,
+} from '../../../../components/atoms/InputPlaceholder';
 import {theme} from '../../../../theme';
 import {moderateScale, scale} from '../../../../utils/Responsive';
 import {estimate_edit_sections_test_ids} from '../../../../utils/AutomationTestId';
@@ -14,6 +17,7 @@ import menuStyles from './proposalMenu.styles';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
 const NAME_FIELD_WIDTH = 240;
+const NAME_PLACEHOLDER = 'Section name';
 
 /**
  * Figma "Item Manager / Header": editable proposal name, customer view
@@ -26,61 +30,76 @@ const ProposalSectionHeader = ({
   onToggleCustomerView,
   addItemsMenu,
   onDelete,
-}) => (
-  <View style={styles.header}>
-    <View style={[formStyles.fieldBox, styles.nameField]}>
-      <TextInput
-        value={name}
-        onChangeText={onNameChange}
-        placeholder="Section name"
-        placeholderTextColor={formColors.placeholder}
-        testID={estimate_edit_sections_test_ids.section_name}
-        accessible={true}
-        accessibilityLabel={estimate_edit_sections_test_ids.section_name}
-        style={[formStyles.valueText, styles.nameInput]}
-      />
-      <PencilIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-    </View>
+}) => {
+  const showNameOverlay = showsPlaceholderOverlay({
+    placeholder: NAME_PLACEHOLDER,
+    isEmpty: !name,
+  });
+  return (
+    <View style={styles.header}>
+      <View style={[formStyles.fieldBox, styles.nameField]}>
+        <View style={styles.nameInputWrap}>
+          <TextInput
+            value={name}
+            onChangeText={onNameChange}
+            placeholder={showNameOverlay ? undefined : NAME_PLACEHOLDER}
+            placeholderTextColor={formColors.placeholder}
+            testID={estimate_edit_sections_test_ids.section_name}
+            accessible={true}
+            accessibilityLabel={estimate_edit_sections_test_ids.section_name}
+            style={[formStyles.valueText, styles.nameInput]}
+          />
+          {showNameOverlay && (
+            <InputPlaceholder
+              text={NAME_PLACEHOLDER}
+              style={[formStyles.valueText, styles.nameInput, styles.noInset]}
+              color={formColors.placeholder}
+            />
+          )}
+        </View>
+        <PencilIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+      </View>
 
-    <View style={styles.actions}>
-      {/* Figma "Customer View Toggle" - icon shows the action, like the line menu. */}
-      <Pressable
-        testID={estimate_edit_sections_test_ids.section_customer_view}
-        accessible={true}
-        accessibilityLabel={isCustomerVisible ? 'Hide section from customer' : 'Show section to customer'}
-        accessibilityRole="switch"
-        accessibilityState={{checked: isCustomerVisible}}
-        hitSlop={HIT_SLOP}
-        onPress={onToggleCustomerView}>
-        {isCustomerVisible ? (
-          <EyeClosedIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-        ) : (
-          <EyeIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-        )}
-      </Pressable>
-      <ActionMenu
-        items={addItemsMenu}
-        triggerStyle={styles.addButton}
-        openTriggerStyle={menuStyles.openTrigger}
-        itemLabelStyle={menuStyles.itemLabel}
-        itemStyle={menuStyles.item}
-        triggerTestID={estimate_edit_sections_test_ids.add_items}
-        hitSlop={HIT_SLOP}>
-        <PlusIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-      </ActionMenu>
-      <View style={styles.divider} />
-      <Pressable
-        testID={estimate_edit_sections_test_ids.delete_section}
-        accessible={true}
-        accessibilityLabel={estimate_edit_sections_test_ids.delete_section}
-        accessibilityRole="button"
-        hitSlop={HIT_SLOP}
-        onPress={onDelete}>
-        <TrashIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-      </Pressable>
+      <View style={styles.actions}>
+        {/* Figma "Customer View Toggle" - icon shows the action, like the line menu. */}
+        <Pressable
+          testID={estimate_edit_sections_test_ids.section_customer_view}
+          accessible={true}
+          accessibilityLabel={isCustomerVisible ? 'Hide section from customer' : 'Show section to customer'}
+          accessibilityRole="switch"
+          accessibilityState={{checked: isCustomerVisible}}
+          hitSlop={HIT_SLOP}
+          onPress={onToggleCustomerView}>
+          {isCustomerVisible ? (
+            <EyeClosedIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          ) : (
+            <EyeIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          )}
+        </Pressable>
+        <ActionMenu
+          items={addItemsMenu}
+          triggerStyle={styles.addButton}
+          openTriggerStyle={menuStyles.openTrigger}
+          itemLabelStyle={menuStyles.itemLabel}
+          itemStyle={menuStyles.item}
+          triggerTestID={estimate_edit_sections_test_ids.add_items}
+          hitSlop={HIT_SLOP}>
+          <PlusIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+        </ActionMenu>
+        <View style={styles.divider} />
+        <Pressable
+          testID={estimate_edit_sections_test_ids.delete_section}
+          accessible={true}
+          accessibilityLabel={estimate_edit_sections_test_ids.delete_section}
+          accessibilityRole="button"
+          hitSlop={HIT_SLOP}
+          onPress={onDelete}>
+          <TrashIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+        </Pressable>
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
 export default React.memo(ProposalSectionHeader);
 
@@ -90,16 +109,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: scale(theme.spacing.sm),
   },
+  // Gives way to the actions when their icons grow.
   nameField: {
-    width: scale(NAME_FIELD_WIDTH),
+    flexBasis: scale(NAME_FIELD_WIDTH),
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  nameInputWrap: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   nameInput: {
+    flex: 0,
     padding: 0,
     margin: 0,
     includeFontPadding: false,
   },
+  // The input has no text inset, so drop InputPlaceholder's EditText one.
+  noInset: {
+    paddingLeft: 0,
+    paddingRight: 0,
+  },
   actions: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',

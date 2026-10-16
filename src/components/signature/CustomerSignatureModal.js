@@ -208,6 +208,7 @@ const styles = StyleSheet.create({
     paddingBottom: scale(6),
   },
   headerText: {
+    flexShrink: 1,
     color: Colors.black,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
@@ -248,6 +249,7 @@ const styles = StyleSheet.create({
     marginBottom: scale(8),
   },
   fieldLabel: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     fontSize: theme.fontSize.sm,
@@ -273,6 +275,8 @@ const styles = StyleSheet.create({
   },
   signedByRow: {
     flexDirection: 'row',
+    // A long name drops below "Signed By:" instead of running off the card.
+    flexWrap: 'wrap',
     alignItems: 'center',
     marginTop: scale(12),
   },
