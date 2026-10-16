@@ -44,6 +44,8 @@ import PasscodeKeypad from './PasscodeKeypad';
 import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
+import { applyActivityLineSyncEvents, applyAttachmentSyncEvents, withoutSocketRoutedTables } from '../../services/ModifiedWoSync';
+import { SocketChangesFunction } from '../../components/SocketChanges';
 
 const EnterPassCode = ({ navigation }) => {
   const {
@@ -136,7 +138,11 @@ const EnterPassCode = ({ navigation }) => {
 
   const getbackgroundDBdata=async ()=>{
  const res = await getModifiedWoByDate(0);
-            await insertOrReplaceBulkObjects(res?.data);
+            await insertOrReplaceBulkObjects(withoutSocketRoutedTables(res?.data));
+            await applyAttachmentSyncEvents(res, event => SocketChangesFunction(event, async () => {}))
+              .catch(error => console.warn('[EnterPassCode] attachment sync failed', error?.message));
+            await applyActivityLineSyncEvents(res)
+              .catch(error => console.warn('[EnterPassCode] activity_line sync failed', error?.message));
             await getAllTagMaintanceData();
   }
   

@@ -1,4 +1,4 @@
-import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler, idVariants } from '../../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import {equipement_type} from '../../utils/constants';
 import Strings from '../../utils/Strings';
@@ -189,15 +189,15 @@ export const findByRecordeRcentViewExists = async (
           `SELECT COUNT(*) AS count 
            FROM recent_view 
            WHERE view_type = ? 
-           AND reference_id = ? 
+           AND reference_id IN (?, ?) 
            AND reference_type = ? 
-           AND work_order_id = ? 
+           AND work_order_id IN (?, ?) 
            AND sponsor_id = ?`,
           [
             viewType,
-            MathTruncHandler(referenceId),
+            ...idVariants(referenceId),
             referenceType,
-            MathTruncHandler(workorderId),
+            ...idVariants(workorderId),
             loggedInSponsor,
           ],
           (_, results) => {
@@ -227,10 +227,10 @@ export const findByCustomerRcentViewExists = async (
           `SELECT COUNT(*) AS count 
            FROM recent_view 
            WHERE view_type = ? 
-           AND reference_id = ? 
+           AND reference_id IN (?, ?) 
            AND reference_type = ? 
            AND sponsor_id = ?`,
-          [viewType, MathTruncStringHandler(referenceId), referenceType, loggedInSponsor],
+          [viewType, ...idVariants(referenceId), referenceType, loggedInSponsor],
           (_, results) => {
             resolve(results.rows.item(0).count > 0);
           },
@@ -258,10 +258,10 @@ export const findByEquipmentRcentViewExists = async (
           `SELECT COUNT(*) AS count 
            FROM recent_view 
            WHERE view_type = ? 
-           AND reference_id = ? 
+           AND reference_id IN (?, ?) 
            AND reference_type = ? 
            AND sponsor_id = ?`,
-          [viewType, String(referenceId), referenceType, loggedInSponsor],
+          [viewType, ...idVariants(referenceId), referenceType, loggedInSponsor],
           (_, results) => {
             resolve(results.rows.item(0).count > 0);
           },

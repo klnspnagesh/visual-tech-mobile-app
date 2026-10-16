@@ -28,7 +28,7 @@ import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataCont
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
-import { getImageUri, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
+import { isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
 import { deleteVideoAttachmentById } from '../../../../services/AttachmentServices';
 import { notesTagsTypes } from '../../../../utils/constants';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
@@ -249,7 +249,7 @@ else {
                       alignItems: alignProps.ITEMSCENTER
                      }}>
                       <Image
-                        source={{ uri: getImageUri(attachmentItem) }}
+                        source={{ uri: attachmentItem }}
                         style={ErrorModalStyles.ThumbView}
                       />
                      </View>

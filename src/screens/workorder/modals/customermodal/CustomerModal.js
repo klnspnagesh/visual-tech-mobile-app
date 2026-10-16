@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -20,7 +20,7 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {callPhoneNumber, messagePhoneNumber} from '../../../../utils/phoneLinks';
 import Colors from '../../../../utils/Colors';
-import {getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
+import { useContactAvatar } from '../../../../Hooks/useContactAvatar';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
@@ -29,7 +29,6 @@ import { Avatar } from 'react-native-paper';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
-import { customerContactDetail } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 
@@ -50,21 +49,10 @@ const CustomerModal = ({
   const interfaceNumber = customerItem?.interfacenumber;
   const assignmentId = customerItem?.assignmentId;
   const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]);
-  const upsertContactById = useWorkOrderListStore((state) => state.upsertContactById);
 
   const primaryContactFromItem = customerItem?.primaryContact?.[0];
 
-  useEffect(() => {
-    const contactId = contactData?.contact_id ?? primaryContactFromItem?.contact_id;
-    const hasPicture = contactData?.picture || primaryContactFromItem?.picture;
-    if (!contactId || hasPicture) return;
-    customerContactDetail(contactId)
-      .then(rows => {
-        const contact = rows?.[0];
-        if (contact?.picture) upsertContactById(contact, null);
-      })
-      .catch(() => {});
-  }, [contactData?.contact_id, primaryContactFromItem?.contact_id]);
+  const contactAvatar = useContactAvatar(contactData?.contact_id ?? primaryContactFromItem?.contact_id);
 
   const handleCustomerCloseModal = () => {
     closeCustomerModal();
@@ -105,9 +93,9 @@ const CustomerModal = ({
                   {/* Header */}
                   <View style={CustomerModalStyles.fisrtView(orientation)}>
                     <View>
-                      {contactData?.picture ? (
+                      {contactAvatar?.uri ? (
                         <Image
-                          source={{uri: getImageUri(contactData?.picture)}}
+                          source={{uri: contactAvatar.uri}}
                           style={CustomerModalStyles.contactUserPic(iconSize)}
                         />
                       ) : (

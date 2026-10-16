@@ -37,7 +37,7 @@ import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler, idVariants } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { useAssignmentCustomer, useAssignmentTags, useAssignmentTechnicians } from '../AssignSectionData/useAssignSplitData';
@@ -532,8 +532,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const woRow = await new Promise(resolve => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order WHERE work_order_id = ?',
-          [MathTruncHandler(sono)],
+          'SELECT * FROM work_order WHERE work_order_id IN (?, ?)',
+          idVariants(sono),
           (_, { rows }) => resolve(rows.length > 0 ? rows.item(0) : {}),
           () => resolve({}),
         );
@@ -573,6 +573,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
       browse_type: woRow?.browse_type || '',
       work_comment: woDetails?.work_comment || '',
       bill_comment: woDetails?.bill_comment || '',
+      email_id: woRow?.email_id || woDetails?.email_id || '',
       isDuplicate: 0,
     };
 

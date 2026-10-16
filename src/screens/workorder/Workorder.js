@@ -51,6 +51,8 @@ import CustomerModal from './modals/customermodal/CustomerModal';
 import WoDateFilterSection from './workorder/WoDateFilterSection';
 import { canSyncFromErp, fetchUpdatedDataFromErp } from '../workorderdetails/DetailAsyncServices';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
+import { applyActivityLineSyncEvents, applyAttachmentSyncEvents, withoutSocketRoutedTables } from '../../services/ModifiedWoSync';
+import { SocketChangesFunction } from '../../components/SocketChanges';
 
 const REFRESH_WINDOW_OVERLAP_MS = 2 * 60 * 1000;
 
@@ -314,7 +316,11 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       );
       const refreshStartedAt = Date.now();
       const res = await getModifiedWoByDate(0, TechncianDate);
-      await insertOrReplaceBulkObjects(res?.data);
+      await insertOrReplaceBulkObjects(withoutSocketRoutedTables(res?.data));
+      await applyAttachmentSyncEvents(res, event => SocketChangesFunction(event, saveFlagForSocketRender))
+        .catch(error => console.warn('[Workorder] attachment sync failed', error?.message));
+      await applyActivityLineSyncEvents(res, event => saveFlagForSocketRender({ flag: true, data: event }))
+        .catch(error => console.warn('[Workorder] activity_line sync failed', error?.message));
       if (res?.data) {
         await formattedDateHandler(new Date(refreshStartedAt - REFRESH_WINDOW_OVERLAP_MS));
       }

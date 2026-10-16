@@ -2,7 +2,7 @@ import db from '../SqliteMainDb';
 import {insertWOinAssignmentTable, insertWOinAssignmentTableOffline} from './DbAssignmentTable';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
-import { MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { MathTruncStringHandler, idVariants } from '../../components/MathTruncHandler';
 
 export const createandUpdateWoFn = async (
   woitem,
@@ -307,13 +307,13 @@ export const insertWorkOrderOfflineDb = (
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       db.transaction(async tx => {
         tx.executeSql(
-          'SELECT COUNT(*) AS count FROM work_order WHERE work_order_id = ?',
-          [woitem?.work_order_id],
+          'SELECT COUNT(*) AS count FROM work_order WHERE work_order_id IN (?, ?)',
+          idVariants(woitem?.work_order_id),
           async (_tx, result) => {
             const count = result.rows.item(0).count;
             if (count > 0) {
               tx.executeSql(
-                'UPDATE work_order SET sponsor_id=?, name=?, status=?, description=?, call_type_code=?, customer_id=?, contact_id=?, extra_field_1=?, extra_field_2=?, extra_field_3=?, extra_field_4=?, extra_field_5=?, extra_field_6=?, extra_field_7=?, extra_field_8=?, extra_field_9=?, extra_field_10=?, extra_field_11=?, extra_field_12=?, extra_field_13=?, extra_field_14=?, extra_field_15=?, extra_field_16=?, extra_field_17=?, extra_field_18=?, extra_field_19=?, extra_field_20=?, extra_field_21=?, extra_field_22=?, extra_field_23=?, extra_field_24=?, extra_field_25=?, extra_field_26=?, extra_field_27=?, extra_field_28=?, extra_field_29=?, extra_field_30=?,  reason=?, transaction_id=?, work_order_type=?,work_comment = ?,bill_comment=?,email_id=?,address=?, city=?, country=?, state=?, zip_code=? WHERE work_order_id=?',
+                'UPDATE work_order SET sponsor_id=?, name=?, status=?, description=?, call_type_code=?, customer_id=?, contact_id=?, extra_field_1=?, extra_field_2=?, extra_field_3=?, extra_field_4=?, extra_field_5=?, extra_field_6=?, extra_field_7=?, extra_field_8=?, extra_field_9=?, extra_field_10=?, extra_field_11=?, extra_field_12=?, extra_field_13=?, extra_field_14=?, extra_field_15=?, extra_field_16=?, extra_field_17=?, extra_field_18=?, extra_field_19=?, extra_field_20=?, extra_field_21=?, extra_field_22=?, extra_field_23=?, extra_field_24=?, extra_field_25=?, extra_field_26=?, extra_field_27=?, extra_field_28=?, extra_field_29=?, extra_field_30=?,  reason=?, transaction_id=?, work_order_type=?,work_comment = ?,bill_comment=?,email_id=?,address=?, city=?, country=?, state=?, zip_code=? WHERE work_order_id IN (?, ?)',
                 [
                   loggedInSponsor,
                   woitem.name,
@@ -363,16 +363,17 @@ export const insertWorkOrderOfflineDb = (
                   woitem?.country,
                   woitem?.state,
                   woitem?.zip_code,
-                  woitem.work_order_id,
+                  ...idVariants(woitem.work_order_id),
                 ],
                 async (innertx, results) => {
                   if (results.rowsAffected > 0) {
                     innertx.executeSql(
-                      'SELECT * FROM work_order WHERE work_order_id = ?',
-                      [woitem.work_order_id],
+                      'SELECT * FROM work_order WHERE work_order_id IN (?, ?)',
+                      idVariants(woitem.work_order_id),
                       async (_tx, tes) => {
+                        const storedRow = tes.rows.item(0);
                         const reswo = await insertWOinAssignmentTableOffline(
-                          woitem,
+                          {...woitem, work_order_id: storedRow?.work_order_id ?? woitem.work_order_id},
                           scheduled,
                           scheduled_time,
                           technician_code,
@@ -381,7 +382,7 @@ export const insertWorkOrderOfflineDb = (
                         const dataObj = {
                           data: {
                             workOrderResponse: {
-                              data:{...tes.rows.item(0), assignmentData: reswo}
+                              data:{...storedRow, work_order_id: woitem.work_order_id, assignmentData: reswo}
                             },
                           },
                           success: true,

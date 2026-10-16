@@ -38,6 +38,7 @@ import OpenWoIcon from '../../assets/Images/FilledNoteBook.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
+import { useTechnicianAvatar } from '../../Hooks/useTechnicianAvatar';
 import { Avatar } from 'react-native-paper';
 import { reusable_component_test_ids, work_order_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
@@ -73,6 +74,8 @@ const Header = ({
   const [isFilterLoading, setIsFilterLoading] = useState(false);
   const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing)
   const techAvatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
+  const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
+  const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
   const createWOEnable = useLoginDetailsStore.getState()?.create_work_order
   const canCreateWorkOrder = getRolePermission('workOrders.list.create');
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
@@ -257,7 +260,13 @@ const closeSyncErrorModal = () => {
                accessible={true}
                accessibilityLabel={reusable_component_test_ids.home_technician_icon}
                 onPress={handleOpenSettingsModal}>
-                {techAvatar ? (
+                {techPhoto?.uri ? (
+                    <Avatar.Image
+                      size={30}
+                      source={{ uri: techPhoto.uri }}
+                      style={styles.avatarImage}
+                    />
+                ) : techAvatar ? (
                     <Avatar.Text
                       size={25}
                       label={getNameInitials(techAvatar)}
@@ -374,6 +383,9 @@ backbtnIconStyle: {
       backgroundColor: Colors.tochableColor,// customize color
       height: 30, width: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center',  
     },
+  avatarImage: {
+    backgroundColor: Colors.tochableColor,
+  },
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {
     paddingHorizontal:scale(2),

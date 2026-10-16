@@ -370,7 +370,7 @@ const fetchFormattedPhone = async (contactList) => {
       <FlatList
         data={filteredData?.filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))}
         renderItem={renderItem}
-        keyExtractor={item => item.id}
+        keyExtractor={(item, index) => String(item?.contact_id ?? item?.uuid_id ?? index)}
         pointerEvents={isSearching ? 'none' : 'auto'}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={() => (

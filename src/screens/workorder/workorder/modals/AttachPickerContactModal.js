@@ -18,7 +18,6 @@ import {
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { scale } from '../../../../utils/Responsive';
-import { compressImagefun } from '../../../../components/organisms/CompressFunction';
 import RNFS from 'react-native-fs';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 
@@ -103,20 +102,11 @@ const openDocumentPicker = async type => {
         return;
       }
 
-      const compressed = await compressImagefun(uri);
-      if (!compressed?.base64) {
-        Alert.alert('Error', 'Could not process the selected image. Please try another one.');
-        return;
-      }
-      const base64Uri = `data:${item.type || 'image/jpeg'};base64,${compressed?.base64}`;
-
+      const fileUri = uri.startsWith('file://') ? uri : `file://${uri}`;
       const img = {
-        thumbnail:          base64Uri,
-        'thumbnail-name':   item.name,
-        filename:           item.name,
-        file_path:          uri,
-        original_file_path: uri,
-        file_type:          item.type,
+        filename:  item.name,
+        file_path: fileUri,
+        file_type: item.type,
       };
 
       handleimg(img);

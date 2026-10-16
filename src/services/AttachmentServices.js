@@ -1321,6 +1321,13 @@ const MIME_BY_EXT = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 
+const resolveUploadWorkOrderId = meta =>
+  MathTruncStringHandler(
+    meta.work_order_id === 0 || meta.work_order_id === '0'
+      ? 0
+      : meta.work_order_id || meta.reference_id,
+  );
+
 // Saves a local-only attachment record and queues the upload via the Transactions table.
 // Returns the same shape as uploadMediaToBlob so callers can show the item immediately.
 const _buildPendingRecord = async (localUri, meta) => {
@@ -1366,7 +1373,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     is_video:     isVideo,
     file_type:    mime,
     filename:     fileName,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     uuid_uuid:      uuid,
@@ -1406,7 +1413,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     path_url:          persistedUri,
     original_path_url: persistedUri,
     thumbnail_url:     localThumbPath,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     created_date:   `${new Date()}`,
@@ -1424,7 +1431,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     uuid_uuid:      uuid,
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     sponsor_id:     meta.sponsor_id ?? null,
     created_by:     meta.created_by ?? null,
     created_date:   `${new Date()}`,
@@ -1503,7 +1510,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     // ── 5. Register in backend ─────────────────────────────────────────────
     const regData = {
       file_type: mime, filename,
-      work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+      work_order_id:  resolveUploadWorkOrderId(meta),
       reference_id:   MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid:      uuid,

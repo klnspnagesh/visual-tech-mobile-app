@@ -487,6 +487,46 @@ export const updateReferenceIdWithServerIdInAttachmentLink = async (
   }
 };
 
+export const remapContactAttachmentReference = (clientUuid, serverId) =>
+  new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE attachment SET reference_id = ? WHERE reference_type = ? AND reference_id = ?',
+          [serverId, notesTagsTypes.contact, clientUuid],
+        );
+        tx.executeSql(
+          'UPDATE attachment_link SET reference_id = ? WHERE reference_type = ? AND reference_id = ?',
+          [serverId, notesTagsTypes.contact, clientUuid],
+        );
+      },
+      error => reject(error),
+      () => resolve(true),
+    );
+  });
+
+export const getUnsyncedTransactionDataByClientId = clientId =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT transaction_data FROM Transactions WHERE client_id = ? AND server_sync = 0 LIMIT 1',
+        [clientId],
+        (_, { rows }) => {
+          const raw = rows.length > 0 ? rows.item(0)?.transaction_data : null;
+          try {
+            resolve(raw ? JSON.parse(raw) : null);
+          } catch (e) {
+            resolve(null);
+          }
+        },
+        (_, error) => {
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
+
 export const getAttachmentDetails = async (
   work_order_id,
   work_order_workflow_id,

@@ -102,31 +102,6 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
 
   const CONTACT_SIZE = { avatar: 30 };
 
-  const RenderContactItem = React.memo(({ item }) => {
-    const handleEdit = () => {
-      if (!canEditWoContacts) return;
-      handleContactEdit(item);
-    };
-    const handleDelete = () => {
-      if (!canDeleteWoContacts) return;
-      itemToBeDeleted(item, false);
-    };
-
-    return (
-      <>
-        <ContactCard
-          item={item}
-          size={CONTACT_SIZE} // memoized constant
-          // communicationEnable={communicationEnable}
-          onPressEdit={handleEdit}
-          onLongPressDelete={handleDelete}
-          navigation={navigation}
-          disabled={!canEditWoContacts}
-        />
-      </>
-    );
-  });
-
   const itemToBeDeleted = (item, primaryContact) => {
     setContactDeleteItem({
       item: item,
@@ -346,9 +321,14 @@ const searchFilterFunction = (text) => {
   ContactDisplayFields.some(key => item?.[key]?.trim())
 )
       .map(item => (
-        <RenderContactItem
+        <ContactCard
           key={item.contact_id}
           item={item}
+          size={CONTACT_SIZE}
+          onPressEdit={() => canEditWoContacts && handleContactEdit(item)}
+          onLongPressDelete={() => canDeleteWoContacts && itemToBeDeleted(item, false)}
+          navigation={navigation}
+          disabled={!canEditWoContacts}
         />
       ))
             ) : (

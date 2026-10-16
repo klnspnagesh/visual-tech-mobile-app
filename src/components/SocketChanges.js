@@ -235,7 +235,12 @@ const applyAttachmentEntry = async (entry) => {
         };
         // Only add work-order-related attachments to the work order store
         // Equipment/customer attachments should NOT be in the work order store
-        if (attachment?.reference_type === notesTagsTypes.work_order || attachment?.reference_type === notesTagsTypes.work_order_step) {
+        if (
+          attachment?.reference_type === notesTagsTypes.work_order ||
+          attachment?.reference_type === notesTagsTypes.work_order_step ||
+          attachment?.reference_type === notesTagsTypes.contact ||
+          attachment?.reference_type === notesTagsTypes.technician
+        ) {
           useWorkOrderListStore.getState().upsertAttachment(storeUpdateData);
         }
         cacheAttachmentsLocally(
