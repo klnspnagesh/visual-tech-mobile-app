@@ -16,12 +16,10 @@ import Colors from '../../utils/Colors';
 import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { SubNavigation } from '../../navigation/SubNavigation';
-import { PDFCOMVIEW } from '../../utils/constants';
 import { getFileCategory, isAudio, isImage, isInAppPreviewFile, isPdf, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Strings from '../../utils/Strings';
 import { showGlobalToast } from '../../utils/GlobalToast';
-import { getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview } from '../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
@@ -122,20 +120,10 @@ const WorkFlowAttachments = ({
   /* ===============================
      HELPERS (UNCHANGED)
      =============================== */
+  // Local copy when downloaded, otherwise the signed URL (original_path_url) — an
+  // attachment that just synced over the socket has no local path yet.
   const showPdfFun = async dataObj => {
-    if (dataObj?.file_type?.includes('application/pdf')) {
-      const fileName = dataObj?.attachment_name || dataObj?.filename || '';
-      SubNavigation({
-        to: PDFCOMVIEW,
-        navigation,
-        params: {
-          fileName: fileName,
-          filePath: dataObj?.original_file_path,
-          workorder: sono,
-          action: 'view',
-        },
-      });
-    }
+    openPdfAttachment(navigation, dataObj, sono);
   };
 
   const NavigateToImage = (it, index) => {

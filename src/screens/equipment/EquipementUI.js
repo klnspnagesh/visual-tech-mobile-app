@@ -739,7 +739,10 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           : equipTypesAndManufacturers?.manufacturers?.find(
               item =>
                 item.manufacturer_code === equipObject?.manufacturer_code,
-            ),
+            ) ??
+            (equipObject?.manufacturer_code
+              ? {manufacturer_code: equipObject?.manufacturer_code}
+              : {}),
       );
 
       setEquipType(
@@ -748,7 +751,10 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           : equipTypesAndManufacturers?.equipTypes?.find(
               item =>
                 item?.equipment_code === equipObject?.equipment_type,
-            ),
+            ) ??
+            (equipObject?.equipment_type
+              ? {equipment_code: equipObject?.equipment_type}
+              : {}),
       );
 
       setWarrantyDate(equipObject?.warranty_date);

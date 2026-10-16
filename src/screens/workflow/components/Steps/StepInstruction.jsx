@@ -8,11 +8,9 @@ import { useNavigation } from '@react-navigation/native';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { getFileCategory, isAudio, isImage, isPdf, isVideo, isViewableDocument } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Strings from '../../../../utils/Strings';
-import { getFilePreviewErrorMessage, openDocumentAttachment, resolveImageSource } from '../../../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openPdfAttachment, resolveImageSource } from '../../../../components/molecules/AttachmentUtils';
 import { showGlobalToast } from '../../../../utils/GlobalToast';
 import AttachmentThumbnail from '../../../../components/molecules/AttachmentThumbnail';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { PDFCOMVIEW } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const StepInstruction = ({ item }) => {
@@ -26,19 +24,9 @@ const StepInstruction = ({ item }) => {
 
   if ((!hasText && !hasAttachments) || !showInstructions) return null;
 
+  // Local copy when downloaded, otherwise the signed URL (original_path_url).
   const showPdfFun = (att) => {
-    if (att?.file_type?.includes('application/pdf')) {
-      SubNavigation({
-        to: PDFCOMVIEW,
-        navigation,
-        params: {
-          fileName: att.attachment_name || att.file_name || '',
-          filePath: att.original_file_path,
-          workorder: 0,
-          action: 'view',
-        },
-      });
-    }
+    openPdfAttachment(navigation, att, 0);
   };
 
   const navigateToAttachment = (att, index) => {
