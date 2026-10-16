@@ -48,6 +48,14 @@ import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import { shallow, useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
+import { WORK_ORDER_PARENT } from './WorkflowParent';
+import useWorkflowParentClaim from './useWorkflowParentClaim';
+import { localdbEstimates } from '../../sqlDatabase/LocalDbComponents/DbEstimate';
+import {refreshEstimateChildren} from '../estimate/data/estimateChildren';
+
+// Which work order / estimate the shared workflow store currently holds (kind:id),
+// so returning to a different one reloads instead of showing the other's workflows.
+let loadedWorkflowKey = null;
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -66,10 +74,16 @@ const WorkFlow = ({
   navigation,
   isReadOnly,
   onReadOnlyPress,
+  parent,
 }) => {
  
   const sono = route?.params?.sono;
   const params = route?.params ?? {};
+  // Work order (default) or estimate: decides the tables, reference types and
+  // upload endpoints the shared workflow code uses (WorkflowParent.js).
+  const workflowParent = parent ?? params.parent ?? WORK_ORDER_PARENT;
+  const isEstimate = workflowParent.kind === 'estimate';
+  const workflowKey = `${workflowParent.kind}:${sono}`;
 const woObject = params.woObject ?? {};
 
 const assignmentId =
@@ -80,6 +94,17 @@ const assignmentId =
   '';
 
   const isFocused = useIsFocused();
+
+  // This screen owns the active parent while it is the focused one (WorkflowParent.js)
+  useWorkflowParentClaim(workflowParent);
+  useEffect(
+    () => () => {
+      if (loadedWorkflowKey === workflowKey) {
+        loadedWorkflowKey = null;
+      }
+    },
+    [workflowKey],
+  );
 
 
 const workflows = useWorkflowDataStore(state => state.workflows);
@@ -92,9 +117,10 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
   const getWoResponse = useCallback(async() => {
     try {
+      loadedWorkflowKey = workflowKey;
       let ifExist = await countByServiceOrderId(sono);
       // A freshly downloaded work order gets its workflows in the background; wait for that download
-      const pendingDownload = ifExist > 0 ? null : getPendingWorkflowDownload(params.interfacenumber ?? woObject.interface_number);
+      const pendingDownload = ifExist > 0 || isEstimate ? null : getPendingWorkflowDownload(params.interfacenumber ?? woObject.interface_number);
       if (pendingDownload) {
         await pendingDownload.catch(() => false);
         ifExist = await countByServiceOrderId(sono);
@@ -104,12 +130,16 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
       } else {
         setInitialLoading(false);
       }
+      if (isEstimate) {
+        // the estimate card / details re-read their workflow counts
+        refreshEstimateChildren(sono);
+      }
     } catch (error) {
       // setLoading(false);
        setInitialLoading(false);
       // setworkflows([]);
     }
-  }, [assignmentId, fetchWorkflows, setInitialLoading, sono, params.interfacenumber, woObject.interface_number]);
+  }, [assignmentId, fetchWorkflows, setInitialLoading, sono, params.interfacenumber, woObject.interface_number, workflowKey, isEstimate]);
 
 
 
@@ -121,10 +151,23 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
   useEffect(() => {
     if (!isFocused) return;
+    // The store holds an estimate's workflows and this is a work order, or the other way
+    // round (or another estimate): drop them and reload. Work order to work order is
+    // left exactly as before (the work order list clears the store on focus).
+    const switchedParent =
+      loadedWorkflowKey !== null &&
+      loadedWorkflowKey !== workflowKey &&
+      (isEstimate || loadedWorkflowKey.startsWith('estimate:'));
+    if (switchedParent) {
+      loadedWorkflowKey = null;
+      useWorkflowDataStore.getState().clearZustData();
+      getWoResponse();
+      return;
+    }
         if (workflows?.length === 0) {
       getWoResponse();
     }
-  }, [getWoResponse, workflows?.length, isFocused]);
+  }, [getWoResponse, workflows?.length, isFocused, workflowKey, isEstimate]);
 
 
 
@@ -133,6 +176,18 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
   const onRefresh = async () => {
     setRefreshing(true);
     try {
+      if (isEstimate) {
+        // Estimates: download this estimate's tables again (GetEstimates/TechData), then drop
+        // local workflows the server no longer has, as the work order refresh below does
+        const tables = await localdbEstimates({estimateId: sono});
+        if (tables) {
+          const serverWorkflowIds = (tables.find(t => t.tableName === 'estimate_workflow')?.objects ?? [])
+            .map(wf => wf.work_order_workflow_id);
+          await deleteWorkflowsMissingFromServer(sono, serverWorkflowIds);
+        }
+        await getWoResponse();
+        return;
+      }
       const workFlowRes = await workorderListAsync(route?.params?.interfacenumber ?? route?.params?.woObject?.interface_number ?? '');
       
 
@@ -180,6 +235,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           route={memoizedRoute}
           isReadOnly={isReadOnly}
           onReadOnlyPress={onReadOnlyPress}
+          showStatusFooter={workflowParent.features.status}
         />
       )}
       <WorkflowModalHost
@@ -280,7 +336,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     route,
     navigation,
     isReadOnly,
-    onReadOnlyPress
+    onReadOnlyPress,
+    showStatusFooter = true,
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
     const remainingByWorkflowId = useWorkflowUIStore(state => state.remainingByWorkflowId);
@@ -782,6 +839,10 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
     };
 
     const SectionFooterItems = useCallback(() => {
+      // "Update Work Order Status" is a work order action (WorkflowParent features.status)
+      if (!showStatusFooter) {
+        return null;
+      }
       return (
         <WorkflowFooterSection
           workflows={workflows}
@@ -792,7 +853,7 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
           onReadOnlyPress={onReadOnlyPress}
         />
       );
-    }, [assignmentId, isReadOnly, navigation, onReadOnlyPress, sono, workflows]);
+    }, [assignmentId, isReadOnly, navigation, onReadOnlyPress, sono, workflows, showStatusFooter]);
 
 
 

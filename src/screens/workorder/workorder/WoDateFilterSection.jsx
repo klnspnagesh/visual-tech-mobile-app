@@ -8,6 +8,8 @@ import WoFilterModal from '../modals/wofiltermodal/WoFilterModal';
 import WoAssignmentCard from './WoAssignmentCard';
 import WoListSearchHeader from './WoListSearchHeader';
 import WoMainList from './WoMainList';
+import EstimateCard from '../../estimate/list/EstimateCard';
+import useEstimateStore from '../../estimate/store/useEstimateStore';
 import {getFilteredWoByDatesAsync, getSearchedWoByDatesAsync} from '../../../services/AuthService';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -34,6 +36,8 @@ const WoDateFilterSection = ({
   // Subscribed (not getState) so today's rows track downloads/status changes.
   const allWoAssignAndWoIdsMaster = useWorkOrderListStore(state => state.allWoAssignAndWoIdsMaster);
   const network = useIsConnected();
+  const estimateIds = useEstimateStore(state => state.estimateIds);
+  const estimatesById = useEstimateStore(state => state.estimatesById);
 
   const [search, setSearch] = useState('');
   const [datePickerStatus, setDatePickerStatus] = useState(false);
@@ -208,6 +212,19 @@ const WoDateFilterSection = ({
     if (!isDateFiltered) return null;
     const flattened = [];
 
+    // Estimates dated on a selected day (local estimate_date, the day the card shows),
+    // first as in the unfiltered list. Only for a date filter, not for search results.
+    if (selectedDates.length > 0 && !search.trim()) {
+      const days = new Set(selectedDates);
+      estimateIds.forEach(estimateId => {
+        const date = estimatesById[estimateId]?.estimate_date;
+        const day = date ? moment(date).format('YYYY-MM-DD') : null;
+        if (day && days.has(day)) {
+          flattened.push({estimateId, key: `estimate-${estimateId}`});
+        }
+      });
+    }
+
     // Today's assignments from zustand first, already sorted by schedule.
     if (dateFilterIncludesToday) {
       const today = getTodayDateString();
@@ -237,7 +254,7 @@ const WoDateFilterSection = ({
       });
     }
     return flattened;
-  }, [isDateFiltered, dateFilteredResults, workOrdersById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster]);
+  }, [isDateFiltered, dateFilteredResults, workOrdersById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById]);
 
   return (
     <View style={styles.container}>
@@ -257,13 +274,17 @@ const WoDateFilterSection = ({
           onRefresh={onRefresh}
           keyboardShouldPersistTaps="always"
           contentContainerStyle={styles.contanerContainer}
-          renderItem={({ item }) => (
-            <WoAssignmentCard
-              assignmentId={item.assignmentId}
-              navigation={navigation}
-              openModal={openModal}
-            />
-          )}
+          renderItem={({ item }) =>
+            item.estimateId != null ? (
+              <EstimateCard estimateId={item.estimateId} navigation={navigation} openModal={openModal} />
+            ) : (
+              <WoAssignmentCard
+                assignmentId={item.assignmentId}
+                navigation={navigation}
+                openModal={openModal}
+              />
+            )
+          }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <EmptyListView message={Strings.THEREARENOWOTODISPLAY}  />

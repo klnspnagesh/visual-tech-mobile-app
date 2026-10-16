@@ -8,6 +8,7 @@ import { ALLOWED_STATUSES, BACKEND_TO_UI, getRoundedHHMM, notesTagsTypes, STATUS
 import Strings from "../utils/Strings";
 import { generateUUID } from "./uuidOperations";
 import { middlewareApi, ninePackApi } from "./ApiClient";
+import { workflowFeature } from '../screens/workflow/WorkflowParent';
 
 export const statusChangeApi = async inpObj => {
   try {
@@ -249,6 +250,10 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
 // };
 
 export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId) => {
+  // activity lines (workflow timers) only exist for work orders
+  if (!workflowFeature('timer')) {
+    return false;
+  }
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

@@ -39,16 +39,18 @@ import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncH
 import { DbContactUpdate, updateCustomerContactId, updateWorkOrderContactId } from '../sqlDatabase/LocalDbComponents/DbContactSave';
 import { insertWorkflowData } from './WorkFlowService';
 import { insertNestedWOSteps } from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+// Background sync only ever writes work order workflow rows (see WorkflowParent.js)
+import { WORK_ORDER_PARENT } from '../screens/workflow/WorkflowParent';
 
 const handleStepCompleteSync = async (transID, data, transactionData) => {
   const transactiondata = JSON.parse(transactionData);
   await UpdateTransactionFun(transID, JSON.stringify(data), data?.work_order_workflow_step_id || transactiondata?.wostepId);
-  await updateStepCompleteOffline(data);
+  await updateStepCompleteOffline(data, WORK_ORDER_PARENT);
 
   if (data?.workflow_response?.length > 0) {
     await reconcileOfflineAutomationWfs(data.workflow_response);
     if (data?.updated_workflows?.length > 0) {
-      await bulkUpdateUsers(data.updated_workflows);
+      await bulkUpdateUsers(data.updated_workflows, WORK_ORDER_PARENT);
     }
   }
 
@@ -465,7 +467,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
           JSON.stringify(data),
           data?.work_order_workflow_id
         );
-        await workflowCmpltStatus(data?.work_order_workflow_id, data?.workflow_complete ?? 0);
+        await workflowCmpltStatus(data?.work_order_workflow_id, data?.workflow_complete ?? 0, WORK_ORDER_PARENT);
         break;
     case transactionType.TYPE_WORKFLOW_ORDER:
       await UpdateTransactionForWorkflowOrder(
@@ -479,7 +481,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateTransactionFun(transID, JSON.stringify(data), parsedTransactionData?.woWorkflowId);
       await editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
         parsedTransactionData?.woWorkflowId,
-        parsedTransactionData?.note
+        parsedTransactionData?.note,
+        undefined,
+        WORK_ORDER_PARENT,
       );
       break;
 
@@ -842,7 +846,7 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
 
   // Re-insert all WFs + steps from server response (real IDs, exchangeId = 1)
   if (workflowResponse.length > 0) {
-    await insertWorkflowData(workflowResponse);
+    await insertWorkflowData(workflowResponse, WORK_ORDER_PARENT);
   }
 
   // Patch any pending step complete transactions that still reference old UUID IDs.
@@ -976,7 +980,7 @@ const reconcileOfflineNestedSteps = async (serverSteps, workOrderId) => {
   if (!replacements.length) return;
 
   // Re-insert the server's real nested step rows (same shape the online path already passes here)
-  await insertNestedWOSteps(realSteps);
+  await insertNestedWOSteps(realSteps, WORK_ORDER_PARENT);
 
   // Patch the parent step(s)' stored choice_result.wostepsids from old uuid -> real id
   for (const { oldId, realStepId } of replacements) {

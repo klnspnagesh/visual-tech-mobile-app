@@ -44,6 +44,7 @@ import {PDFCOMVIEW} from '../../utils/constants';
 import {charts_test_ids} from '../../utils/AutomationTestId';
 import EmptyListView from '../../components/molecules/EmptyListView';
 import Strings from '../../utils/Strings';
+import { WORK_ORDER_PARENT } from '../workflow/WorkflowParent';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -88,7 +89,7 @@ const ChartFullScreen = ({route, navigation}) => {
 
   useEffect(() => {
     if (!equipmentId) return;
-    getLabelWorkflowsByEquipmentId(equipmentId)
+    getLabelWorkflowsByEquipmentId(equipmentId, WORK_ORDER_PARENT)
       .then(labelMap => setLabelWorkflowMap(labelMap || {}))
       .catch(() => {});
   }, [equipmentId]);

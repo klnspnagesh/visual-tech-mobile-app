@@ -27,6 +27,7 @@ import { getRolePermission } from '../../../../utils/rolePermissions';
 import { getCustomerIdByWOId, getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { generateAoSmithWarrantyPdf } from '../../../warranty/utils/AoSmithWarrantyPdf';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -251,7 +252,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
       route,
       sono,
       reference_id:     MathTruncHandler(item?.workorder_step_id),
-      reference_type:   notesTagsTypes.work_order_step,
+      reference_type:   workflowReferenceTypes().step,
       handleimgChange:  callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,

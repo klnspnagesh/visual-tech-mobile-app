@@ -19,7 +19,6 @@ import SettingsModal from '../organisms/SettingsModal';
 import {
   TAGSEARCH,
   SMALL,
-  transactionType,
   GLOBALSEARCH,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -30,7 +29,7 @@ import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import useIsConnected from '../atoms/useIsConnected';
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 
-import AddIcon from '../../assets/Images/plus.svg';
+import CreateMenuButton from './CreateMenu';
 
 import AllWoIcon from '../../assets/Images/Notebook.svg';
 import OpenWoIcon from '../../assets/Images/FilledNoteBook.svg';
@@ -40,7 +39,7 @@ import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { useTechnicianAvatar } from '../../Hooks/useTechnicianAvatar';
 import { Avatar } from 'react-native-paper';
-import { reusable_component_test_ids, work_order_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
+import { reusable_component_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
@@ -76,8 +75,6 @@ const Header = ({
   const techAvatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
   const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
   const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
-  const createWOEnable = useLoginDetailsStore.getState()?.create_work_order
-  const canCreateWorkOrder = getRolePermission('workOrders.list.create');
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
 
   useEffect(() => {
@@ -151,21 +148,6 @@ const Header = ({
       );
     }
 
-    const handlePress = () => {
-      if (woListLenth > 0) {
-        SubNavigation({
-          to: Strings.CREATE_WORKORDER,
-          navigation: navigation,
-        });
-      } else {
-        SubNavigation({
-          to: Strings.CREATE_WORKORDER_UI,
-          params: {type: transactionType.TYPE_ADD},
-          navigation: navigation,
-        });
-      }
-    };
-
     return (
       <View style={styles.mainView}>
         {canFilterWorkOrdersList && subscribedPackages?.hasVisualTechLabor && (woListLenth > 0 || isFilterLoading) && (
@@ -189,19 +171,12 @@ const Header = ({
           </View>
         )}
 
-        {createWOEnable && canCreateWorkOrder && (
-          <Pressable
+        <CreateMenuButton
+          navigation={navigation}
+          hasAssignments={woListLenth > 0}
+          iconSize={avatariconSizeValue}
           style={styles.touchWrapper}
-          testID={work_order_test_ids.work_order_creation}
-          accessible={true}
-          accessibilityLabel={work_order_test_ids.work_order_creation}
-          onPress={handlePress}>
-              <AddIcon
-                width={avatariconSizeValue}
-                height={avatariconSizeValue}
-              />
-          </Pressable>
-        )}
+        />
 
         {IsConnected && (
           <Pressable

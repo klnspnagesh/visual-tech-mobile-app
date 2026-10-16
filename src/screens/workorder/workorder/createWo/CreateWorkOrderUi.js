@@ -145,6 +145,7 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { openMapsWithPriority } from '../../../../components/molecules/MapUtil';
 import MapModal from '../../../../components/molecules/MapModal';
+import { WORK_ORDER_PARENT } from '../../../workflow/WorkflowParent';
 
 let previousDate = new Date();
 
@@ -517,7 +518,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
       if (autoWkflwData.length > 0) {
         try {
-          await insertWorkflowData(autoWkflwData);
+          await insertWorkflowData(autoWkflwData, WORK_ORDER_PARENT);
         } catch (wfErr) {
           console.error('Error inserting automation workflows:', wfErr);
         }

@@ -78,6 +78,8 @@ import PinLogin from '../screens/login/PinLogin';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';
 import CreateWorkOrderUi from '../screens/workorder/workorder/createWo/CreateWorkOrderUi';
+import {EstimateDetailsScreen, CreateEstimateScreen, EstimateEditSectionsScreen} from '../screens/estimate';
+import {LaborCatalogScreen, LaborCatalogDetailsScreen} from '../screens/catalogs';
 import AllCustomers from '../screens/customer/settings/AllCustomers';
 import AllTechnicians from '../screens/technicians/AllTechnicians';
 import CustomerContact from '../screens/customer/CustomerContact';
@@ -173,6 +175,16 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={Strings.CREATE_WORKORDER} component={CreateWorkOrderScreen} />
       <ProtectedStack.Screen name={Strings.CURRENT_MEMBER} component={CurrentMembers} />
       <ProtectedStack.Screen name={Strings.CREATE_WORKORDER_UI} component={CreateWorkOrderUi} />
+      <ProtectedStack.Screen name={Strings.CREATE_ESTIMATE_SCREEN} component={CreateEstimateScreen} />
+      <ProtectedStack.Screen name={Strings.ESTIMATE_DETAILS} component={EstimateDetailsScreen} />
+      <ProtectedStack.Screen name={Strings.ESTIMATE_EDIT_SECTIONS} component={EstimateEditSectionsScreen} />
+      <ProtectedStack.Screen name={Strings.LABOR_CATALOG_SCREEN} component={LaborCatalogScreen} />
+      <ProtectedStack.Screen name={Strings.LABOR_CATALOG_DETAILS_SCREEN} component={LaborCatalogDetailsScreen} />
+      {/* Miscellaneous / Flat Rate Catalogs: the labor screens, configured by route name (catalogTypes SERVICE_CATALOGS). */}
+      <ProtectedStack.Screen name={Strings.MISC_CATALOG_SCREEN} component={LaborCatalogScreen} />
+      <ProtectedStack.Screen name={Strings.MISC_CATALOG_DETAILS_SCREEN} component={LaborCatalogDetailsScreen} />
+      <ProtectedStack.Screen name={Strings.FLAT_RATE_CATALOG_SCREEN} component={LaborCatalogScreen} />
+      <ProtectedStack.Screen name={Strings.FLAT_RATE_CATALOG_DETAILS_SCREEN} component={LaborCatalogDetailsScreen} />
       <ProtectedStack.Screen name={Strings.CUSTOMER_CONTACT} component={CustomerContact} />
       <ProtectedStack.Screen name={Strings.ALL_CUSTOMERS} component={AllCustomers} />
       <ProtectedStack.Screen name={Strings.FULLSCREENWITHZOOM} component={FullScreenWithZoom} />

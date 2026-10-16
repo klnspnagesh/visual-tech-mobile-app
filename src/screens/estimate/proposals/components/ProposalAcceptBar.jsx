@@ -1,0 +1,76 @@
+import React from 'react';
+import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {FormSwitch} from '../../../../components/form';
+import InfoTooltip from '../../../../components/molecules/InfoTooltip';
+import {theme} from '../../../../theme';
+import {scale} from '../../../../utils/Responsive';
+import {estimate_edit_sections_test_ids} from '../../../../utils/AutomationTestId';
+import textStyles from '../../details/estimateDetails.styles';
+import {formatMoney} from '../proposalTotals';
+
+const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
+// Figma "Info w/ Tooltip" text.
+const ACCEPT_IN_FULL_HINT = 'Click to enable the estimate to be partially accepted.';
+
+/**
+ * Figma "Top": Accept in Full switch (with its info tooltip) and the
+ * Estimate Total link that opens the totals breakdown.
+ */
+const ProposalAcceptBar = ({acceptInFull, onAcceptInFullChange, total, onTotalPress}) => (
+  <View style={styles.bar}>
+    <View style={styles.acceptInFull}>
+      <Text style={textStyles.secondaryText}>Accept in Full</Text>
+      <FormSwitch
+        value={acceptInFull}
+        onValueChange={onAcceptInFullChange}
+        testID={estimate_edit_sections_test_ids.accept_in_full}
+      />
+      <InfoTooltip
+        text={ACCEPT_IN_FULL_HINT}
+        testID={estimate_edit_sections_test_ids.accept_in_full_info}
+      />
+    </View>
+
+    <Pressable
+      style={styles.total}
+      testID={estimate_edit_sections_test_ids.estimate_total}
+      accessible={true}
+      accessibilityLabel={estimate_edit_sections_test_ids.estimate_total}
+      accessibilityRole="button"
+      hitSlop={HIT_SLOP}
+      onPress={onTotalPress}>
+      <Text style={[textStyles.secondaryText, styles.underline]}>Estimate Total</Text>
+      <Text style={textStyles.secondaryText}>
+        $<Text style={textStyles.boldText}>{formatMoney(total).slice(1)}</Text>
+      </Text>
+    </Pressable>
+  </View>
+);
+
+export default React.memo(ProposalAcceptBar);
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: scale(theme.spacing.md),
+    // The tooltip floats over the proposal chips below.
+    zIndex: 10,
+    elevation: 10,
+  },
+  acceptInFull: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(theme.spacing.xs),
+    zIndex: 10,
+  },
+  total: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(theme.spacing.xs),
+  },
+  underline: {
+    textDecorationLine: 'underline',
+  },
+});

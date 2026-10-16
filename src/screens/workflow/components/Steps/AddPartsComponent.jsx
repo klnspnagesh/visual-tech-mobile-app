@@ -30,6 +30,7 @@ import { getRegistryCartSnapshot, getRegistryCartItems, applyRegistryPayloadToIt
 import { getUnsyncedRegistryCartEdits } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import PartsCatalogCard from '../../../Parts/PartsCatalogCard';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const EMPTY_CHILDREN = Object.freeze([]);
 
@@ -325,7 +326,7 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
       route,
       sono,
       reference_id: MathTruncHandler(item?.workorder_step_id),
-      reference_type: notesTagsTypes.work_order_step,
+      reference_type: workflowReferenceTypes().step,
       handleimgChange: callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,

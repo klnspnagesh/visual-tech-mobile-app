@@ -16,7 +16,13 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import AddEquipmentCard from './AddEquipmentCard';
-import db from '../../../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../../../sqlDatabase/SqliteMainDb';
+import {workflowDb, getActiveWorkflowParent } from '../../workflow/WorkflowParent';
+import useWorkflowParentClaim from '../../workflow/useWorkflowParentClaim';
+
+// Workflow / work order equipment tables follow the active Workflows screen
+// (work order or estimate, see WorkflowParent.js); other tables are unaffected.
+const db = workflowDb(sqliteDb);
 import {generateUuidGlobal, generateUuiduuidv4} from '../../../services/Uuid';
 import {getEquipmentBasedOnWoWfId, getTagsByReferenceId, getWoWfIdsByEquipmentId, insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -48,6 +54,8 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 // const SEARCH_DEBOUNCE_DELAY = 1100;
 
 const AddEquipment = ({route, navigation}) => {
+  // work order (default) or, opened from an estimate workflow, the estimate (WorkflowParent.js)
+  useWorkflowParentClaim(route?.params?.parent);
   const {sono, assignmentId} = route?.params;
   const {fontSize} = useFontSize();
   const [equipList, setEquipList] = useState([]);
@@ -617,6 +625,7 @@ const isLandscape = width > height;
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
         equipment_id: 0,
         sono: route?.params?.sono,
         custNo: route?.params?.custNo,
@@ -658,6 +667,7 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
         sono: route?.params?.sono,
         assignmentId: assignmentId,
         custNo: route?.params?.custNo,

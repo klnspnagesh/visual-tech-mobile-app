@@ -49,6 +49,7 @@ import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoD
 import { setRolePermissions, useLoginDetailsStore } from '../../store/globalStore';
 import CustomerModal from './modals/customermodal/CustomerModal';
 import WoDateFilterSection from './workorder/WoDateFilterSection';
+import { loadEstimatesForList } from '../estimate/data/estimateLocalData';
 import { canSyncFromErp, fetchUpdatedDataFromErp } from '../workorderdetails/DetailAsyncServices';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import { applyActivityLineSyncEvents, applyAttachmentSyncEvents, withoutSocketRoutedTables } from '../../services/ModifiedWoSync';
@@ -112,7 +113,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     // store before it commits is what left this list empty after a login.
     // Background sync is not waited for.
     await waitForCriticalWrites();
-    await fetchOpenWoList();
+    // Estimates load behind the same skeleton so both card types show together.
+    await Promise.all([fetchOpenWoList(), loadEstimatesForList()]);
 
     if (isInitialLogin) {
       res = await initialworkorderListAsync();
@@ -354,7 +356,10 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       // const network = await InternetConnectionCheck();
        const techId = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         useWorkOrderListStore.getState().setAssignmentFilterMode(flag ? 'open' : 'all');
-        flag ? await fetchOpenWoList(techId) : await fetchWoList(techId);
+        await Promise.all([
+          flag ? fetchOpenWoList(techId) : fetchWoList(techId),
+          loadEstimatesForList(),
+        ]);
        setLoading(false);
     } catch(error){
       console.error('Error in getAssaignmentViaOpen:', error);

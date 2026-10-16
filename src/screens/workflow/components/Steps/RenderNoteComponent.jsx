@@ -12,6 +12,7 @@ import { ContentTypes } from '../../../../utils/constants';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { workflowPermission } from '../../WorkflowParent';
 import { emitStepNotesUpdated } from '../../../notes/useWoStepNotes';
 
 
@@ -55,7 +56,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel }) => {
 
   // ── Stable callbacks using refs ──────────────────────────────────────────
   const removeNoteForStep = useCallback(async (noteId, WorkOrderWorkflowId, workOrderStepId) => {
-    if (!getRolePermission('workOrders.details.tabs.workflows.stepNotes.delete')) return;
+    if (!getRolePermission(workflowPermission('stepNotes.delete'))) return;
     const item             = itemRef.current;
     const localdbnotes     = localdbnRef.current;
     const completeStepLevel = completeStepRef.current;

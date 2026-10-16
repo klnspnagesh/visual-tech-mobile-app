@@ -52,6 +52,7 @@ import DynamicButton from '../../components/DynamicButton';
 import { notes_test_ids } from '../../utils/AutomationTestId';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -292,7 +293,7 @@ const AddEditNoteNewModal = React.memo(({
               item?.uuid_id,
               noteId,
               isCustomerNotes === true ? custNo : sono,
-              sono || 0,
+              isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
               isCustomerNotes === true
                 ? notesTagsTypes.customer
                 : notesTagsTypes.work_order,
@@ -503,18 +504,18 @@ const AddEditNoteNewModal = React.memo(({
           item?.uuid_id,
           item?.note_id ? item?.note_id : noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
           requestBody,
-          notesTagsTypes.work_order_step,
+          workflowReferenceTypes().step,
           custNo,
           identifier,
           uuid,
           isConnected,
           item?.note_id ? item?.note_id : noteId,
-          notesTagsTypes.work_order_step, //reftype
+          workflowReferenceTypes().step, //reftype
           selectedWorkflowstepItem?.workorder_step_id, //refID
         );
 
@@ -530,10 +531,10 @@ const AddEditNoteNewModal = React.memo(({
           item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
           requestBody,
           isCustomerNotes,
           custNo,
@@ -541,7 +542,7 @@ const AddEditNoteNewModal = React.memo(({
           uuidNo,
           isConnected,
           noteId,
-          notesTagsTypes.work_order_step, //reftype
+          workflowReferenceTypes().step, //reftype
           selectedWorkflowstepItem?.workorder_step_id
             ? selectedWorkflowstepItem?.workorder_step_id
             : item?.reference_id,
@@ -596,13 +597,13 @@ const AddEditNoteNewModal = React.memo(({
           item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
 
           requestBody,
-          notesTagsTypes.work_order_step,
+          workflowReferenceTypes().step,
           custNo,
           identifier,
           uuid,
@@ -622,10 +623,10 @@ const AddEditNoteNewModal = React.memo(({
           noteId,
           isCustomerNotes === true ? custNo : sono,
 
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
 
           requestBody,
           isCustomerNotes,
@@ -634,7 +635,7 @@ const AddEditNoteNewModal = React.memo(({
           uuidNo,
           isConnected,
           noteId,
-          notesTagsTypes.work_order_step, //reftype
+          workflowReferenceTypes().step, //reftype
           selectedWorkflowstepItem?.workorder_step_id,
           userDetails,
         );

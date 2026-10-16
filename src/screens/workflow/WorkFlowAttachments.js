@@ -24,6 +24,7 @@ import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail'
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { gateStepAction } from './components/utils/CompletionUtils/wfCompleteEvaluation';
+import { workflowPermission } from './WorkflowParent';
 
 const WorkFlowAttachments = ({
   media,
@@ -41,8 +42,8 @@ const WorkFlowAttachments = ({
 }) => {
   const { iconSize } = useFontSize();
   const CustNo = route.params.custNo;
-  const canViewWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.view');
-  const canDeleteWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.delete');
+  const canViewWorkflowAttachments = getRolePermission(workflowPermission('attachments.view'));
+  const canDeleteWorkflowAttachments = getRolePermission(workflowPermission('attachments.delete'));
 
   const [galleryAttachments, setGalleryAttachments] = useState([]);
   const [imageViewExpanded, setImageViewExpanded] = useState(false);

@@ -18,6 +18,8 @@ import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { workflowReferenceTypes } from '../../WorkflowParent';
+import { workflowPermission } from '../../WorkflowParent';
 
 const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const { fontSize } = useFontSize();
@@ -73,7 +75,7 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
       route,
       sono,
       reference_id:     MathTruncHandler(item?.workorder_step_id),
-      reference_type:   notesTagsTypes.work_order_step,
+      reference_type:   workflowReferenceTypes().step,
       handleimgChange:  callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,
@@ -103,7 +105,7 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
 {expanded && <>
       <SignatureAttachmentCard
         attachment={signatureAttachment}
-        onEdit={() => getRolePermission('workOrders.details.tabs.workflows.attachments.edit') && getStepCallbacks()?.openSignatureModal?.()}
+        onEdit={() => getRolePermission(workflowPermission('attachments.edit')) && getStepCallbacks()?.openSignatureModal?.()}
         onDelete={() => getStepCallbacks()?.openSignatureDeleteModal?.()}
       />
 

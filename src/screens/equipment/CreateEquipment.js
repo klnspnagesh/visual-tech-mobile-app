@@ -45,8 +45,11 @@ import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
 import useDataplateScanStore from './DataplateScanStore';
 import { saveConfirmedDataplateResult } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
 import { getRolePermission } from '../../utils/rolePermissions';
+import useWorkflowParentClaim from '../workflow/useWorkflowParentClaim';
 
 const CreateEquipment = ({ route, navigation }) => {
+  // work order (default) or, opened from an estimate workflow, the estimate (WorkflowParent.js)
+  useWorkflowParentClaim(route?.params?.parent);
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);

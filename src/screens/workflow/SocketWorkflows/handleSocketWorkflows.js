@@ -9,6 +9,7 @@ import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore'
 import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
 import { getEquipmentById } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { isEstimateParent } from '../WorkflowParent';
 
 const resolveSocketWorkflowEquipments = async obj => {
   if (obj?.equipment_id == null) return [];
@@ -38,6 +39,11 @@ export async function processSocketWorkOrderData({
   setWorkorderAttachments,
   assignmentId
 }) {
+  // Socket events carry work order workflow rows: while an estimate's workflows
+  // are on screen the store holds estimate rows, so leave it alone.
+  if (isEstimateParent()) {
+    return;
+  }
 const workflows = useWorkflowDataStore.getState().workflows;
 const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflows;
   if (

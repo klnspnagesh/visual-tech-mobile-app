@@ -37,6 +37,7 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import DynamicButton from '../../components/DynamicButton';
 import { isTablet } from '../../utils/Responsive';
 import { workflows_test_ids, memory_board_test_ids } from '../../utils/AutomationTestId';
+import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
  
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -48,7 +49,12 @@ const AddMemoryBoardNote = ({
   EQUIPMENTID,
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
+  // Optional: the record's reference type when it is not the active workflow parent
+  // (e.g. 110 for an estimate card in the list). Estimate rows carry no work order.
+  referenceType,
 }) => {
+  const parentReferenceType = referenceType ?? workflowReferenceTypes().parent;
+  const isEstimateRecord = isEstimateParent() || referenceType === notesTagsTypes.estimate;
   const { fontSize } = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
@@ -124,17 +130,18 @@ const AddMemoryBoardNote = ({
             reference_id: MathTruncHandler(EQUIPMENTID),
             resolve: 1,
             note: description,
-            work_order_id: MathTruncHandler(mBoardProps.sono),
+            work_order_id: isEstimateParent() ? 0 : MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: notesTagsTypes?.work_order_work_flow,
+            reference_type: workflowReferenceTypes().workflow,
             reference_id: MathTruncHandler(mBoardProps.workflowId),
             resolve: 1,
             note: description,
-            work_order_id: MathTruncHandler(mBoardProps.sono),
+            // estimate memory board rows carry no work order (reference_type 112 says what they are on)
+            work_order_id: isEstimateParent() ? 0 : MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (customer) {
@@ -150,11 +157,11 @@ const AddMemoryBoardNote = ({
         } else {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: notesTagsTypes.work_order,
+            reference_type: parentReferenceType,
             reference_id: MathTruncHandler(mBoardProps.sono),
             resolve: 1,
             note: description,
-            work_order_id: MathTruncHandler(mBoardProps.sono),
+            work_order_id: isEstimateRecord ? 0 : MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         }

@@ -26,6 +26,7 @@ import { useLoginDetailsStore } from '../store/globalStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 import CartPreviewModal from '../screens/Parts/modal/CartPreviewModal';
 import { getRolePermission } from '../utils/rolePermissions';
+import { CATALOG_TYPE } from '../screens/catalogs/catalogTypes';
 import useIsConnected from './atoms/useIsConnected';
 import CommonSyncIcon from '../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from './organisms/DataSyncModal';
@@ -124,6 +125,36 @@ const handleSerialPartdata = (partNumber, item) => {
   }
 }
 
+  // Changed cart rows in the shape the registry / warranty / proposals expect.
+  const buildLocalCartItems = () => {
+    const saveBatchId = Date.now();
+    return Object.entries(cartCounter)
+      .filter(([_, item]) => item?.isChange)
+      .map(([compositeKey, item]) => {
+        const section = filteredData?.find(
+          s => s.part_number + (s?.WhsCode || '') === compositeKey
+        );
+        const serialCosts = partSerialChecksApiData?.[item.part_number] || {};
+        const data = (section?.data || []).map(serialItem => {
+          const cost = serialCosts?.[serialItem.serialNo]?.cost;
+          return cost !== undefined ? { ...serialItem, edit_cost: cost } : serialItem;
+        });
+        return {
+          line_item_id: `local-${compositeKey}-${saveBatchId}`,
+          part_number: item.part_number,
+          description: item.description,
+          manufacturer_description: item.manufacturer_description,
+          manufacturer_code: item.manufacturer_code,
+          line_item_count: item.count,
+          net_price: item.net_price ?? 0,
+          quantity_on_hand: item.quantity_on_hand,
+          cost_method: item.costMethod,
+          WhsCode: item.whscode,
+          data,
+        };
+      });
+  };
+
  const handleSave = async () => {
   if(disableSave) return;
    try {
@@ -140,34 +171,22 @@ const handleSerialPartdata = (partNumber, item) => {
 
       const onLocalSave = route?.params?.onLocalSave;
       if (onLocalSave) {
-        const saveBatchId = Date.now();
-        const localItems = Object.entries(cartCounter)
-          .filter(([_, item]) => item?.isChange)
-          .map(([compositeKey, item]) => {
-            const section = filteredData?.find(
-              s => s.part_number + (s?.WhsCode || '') === compositeKey
-            );
-            const serialCosts = partSerialChecksApiData?.[item.part_number] || {};
-            const data = (section?.data || []).map(serialItem => {
-              const cost = serialCosts?.[serialItem.serialNo]?.cost;
-              return cost !== undefined ? { ...serialItem, edit_cost: cost } : serialItem;
-            });
-            return {
-              line_item_id: `local-${compositeKey}-${saveBatchId}`,
-              part_number: item.part_number,
-              description: item.description,
-              manufacturer_description: item.manufacturer_description,
-              manufacturer_code: item.manufacturer_code,
-              line_item_count: item.count,
-              net_price: item.net_price ?? 0,
-              quantity_on_hand: item.quantity_on_hand,
-              cost_method: item.costMethod,
-              WhsCode: item.whscode,
-              data,
-            };
-          });
-        onLocalSave(localItems);
+        onLocalSave(buildLocalCartItems());
         handleCartNavigation();
+        return;
+      }
+
+      // Picking parts for another screen (e.g. an estimate proposal): hand the
+      // cart back to it instead of saving to a work order.
+      const returnTo = route?.params?.returnTo;
+      if (returnTo) {
+        const items = buildLocalCartItems();
+        handleBulkDataCartCounter({ type: 'RESET_CART' });
+        navigation.popTo(
+          returnTo,
+          { catalogSelection: { type: CATALOG_TYPE.PARTS, id: Date.now(), items } },
+          { merge: true },
+        );
         return;
       }
 

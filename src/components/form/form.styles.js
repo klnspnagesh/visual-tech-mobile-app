@@ -1,0 +1,66 @@
+import {StyleSheet} from 'react-native';
+import {theme} from '../../theme';
+import Colors from '../../utils/Colors';
+import {moderateScale, scale} from '../../utils/Responsive';
+
+/**
+ * Shared look for every control in the form kit, taken from the Figma
+ * "Self Text Field" / "Drop Down" / "Contact Cards" components.
+ *
+ * Text, lineHeight and .svg icons follow the user's Adjust Icon/Text setting
+ * through the global wrappers. Layout metrics scale with the device.
+ */
+export const formColors = {
+  label: Colors.black3,
+  value: Colors.black2,
+  placeholder: Colors.PLACEHOLDERGRAY,
+  border: Colors.TXTINPT,
+  error: Colors.red,
+  disabledBackground: Colors.gray6_5,
+  surface: Colors.white,
+};
+
+export const formTextStyles = StyleSheet.create({
+  // Figma "Sub" - 14 / 20, letter spacing 0.1
+  sub: {
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
+    lineHeight: 20,
+    letterSpacing: 0.1,
+  },
+  // Figma "Header Bold" - 18 / 28, letter spacing 0.15
+  headerBold: {
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.lg,
+    lineHeight: 28,
+    letterSpacing: 0.15,
+    color: Colors.black3,
+  },
+});
+
+export default StyleSheet.create({
+  fieldBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(theme.spacing.sm),
+    padding: scale(theme.spacing.sm),
+    borderWidth: 1,
+    borderColor: formColors.border,
+    borderRadius: moderateScale(theme.radius.base),
+    backgroundColor: formColors.surface,
+  },
+  fieldBoxError: {
+    borderColor: formColors.error,
+  },
+  fieldBoxDisabled: {
+    backgroundColor: formColors.disabledBackground,
+  },
+  valueText: {
+    ...formTextStyles.sub,
+    flex: 1,
+    color: formColors.value,
+  },
+  placeholderText: {
+    color: formColors.placeholder,
+  },
+});

@@ -75,8 +75,21 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             ? deleteApiCallHandler(item)
             : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode, lineStatus: getLineStatus(item) });
 
+    // Parts picked for another screen (proposal returnTo): nothing is on a
+    // work order, so removing is local only.
+    const isLocalCart = Boolean(route?.params?.returnTo);
+
     const deleteApiCallHandler = async (item) => {
         if (!getRolePermission('parts.cart.edit') || !getRolePermission('parts.cart.remove')) return;
+        if (isLocalCart) {
+            setPartSerialChecksApiData(prev => {
+                const updatedState = { ...prev };
+                delete updatedState[item?.part_number];
+                return updatedState;
+            });
+            setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item?.WhsCode });
+            return;
+        }
         const delObj = {
             wono: route?.params?.sono,
             itemNo: item?.part_number,

@@ -34,6 +34,7 @@ import CheckRing from '../../../../assets/Images/CheckRing.svg';
 import { useWorkflowContext } from '../../WorkflowContext';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
 }) => {
@@ -954,7 +955,7 @@ const isGeneralTextInput =
       route,
       sono,
       reference_id:     MathTruncHandler(item?.workorder_step_id),
-      reference_type:   notesTagsTypes.work_order_step,
+      reference_type:   workflowReferenceTypes().step,
       handleimgChange:  callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,

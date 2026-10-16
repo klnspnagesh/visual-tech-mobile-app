@@ -1,4 +1,9 @@
-import db from '../../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../../sqlDatabase/SqliteMainDb';
+import {workflowDb, workflowReferenceTypes} from '../../screens/workflow/WorkflowParent';
+
+// Workflow tables follow the active Workflows screen (work order or estimate);
+// functions that background code calls take a parent and use workflowDb(sqliteDb, parent).
+const db = workflowDb(sqliteDb);
 import {getnotesDetails} from './DbNotes';
 import {getAttachmentDetails} from './DbAttachments';
 import {gettagDetails} from './DbTags';
@@ -72,11 +77,11 @@ const excludeNestedWostepRows = async (rows) => {
     : rows;
 };
 
-export const getWoWorkFlow = async sono => {
+export const getWoWorkFlow = async (sono, parent) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
-      db.transaction(function (tx) {
+      workflowDb(sqliteDb, parent).transaction(function (tx) {
         tx.executeSql(
           `SELECT * FROM work_order_workflow
            WHERE work_order_id = ? AND sponsor_id = ?
@@ -111,8 +116,8 @@ export const getWoWorkFlow = async sono => {
   }
 };
 
-export const areAllRequiredWorkflowsComplete = async sono => {
-  const wfEntries = (await getWoWorkFlow(sono)) || [];
+export const areAllRequiredWorkflowsComplete = async (sono, parent) => {
+  const wfEntries = (await getWoWorkFlow(sono, parent)) || [];
   const requiredEntries = wfEntries.filter(wf => {
     const attr = safeParse(wf.attribute, [{}])?.[0] || {};
     return attr.workflow_required === true;
@@ -120,8 +125,8 @@ export const areAllRequiredWorkflowsComplete = async sono => {
   return requiredEntries.length === 0 || requiredEntries.every(wf => wf.workflow_complete);
 };
 
-export const areAllWorkflowsComplete = async sono => {
-  const wfEntries = (await getWoWorkFlow(sono)) || [];
+export const areAllWorkflowsComplete = async (sono, parent) => {
+  const wfEntries = (await getWoWorkFlow(sono, parent)) || [];
   return wfEntries.every(wf => wf.workflow_complete);
 };
 
@@ -1090,7 +1095,7 @@ const woresponse = async sono => {
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
-            notesTagsTypes.work_order_work_flow,
+            workflowReferenceTypes().workflow,
             sono,
           ),
         ]);
@@ -1263,7 +1268,7 @@ export const woFlowResponse = async (sono, workflowId) => {
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
-            notesTagsTypes.work_order_work_flow,
+            workflowReferenceTypes().workflow,
             sono,
           ),
         ]);
@@ -1485,7 +1490,7 @@ export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) 
           const flag = await findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
-            notesTagsTypes.work_order_work_flow,
+            workflowReferenceTypes().workflow,
             MathTruncHandler(sono),
           );
           workorderWorkflowResponse.push({
@@ -1698,7 +1703,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
           const flag = await findByRecordeRcentViewExists(
             10, //viewtype
             woworkflowitem.work_order_workflow_id, //refid
-            notesTagsTypes.work_order_work_flow, //reftype
+            workflowReferenceTypes().workflow, //reftype
             workOrderID,
           );
 
@@ -2381,10 +2386,10 @@ export const getResponseWorkflow = async (workflow_step_choice_id) => {
 // INSERT OR REPLACE the nested sub-step rows returned by the server after a Yes/No choice.
 // Using INSERT OR REPLACE avoids PK conflicts on re-click (row already exists with that ID)
 // and handles first-click (row doesn't exist yet) without needing template rows in the DB.
-export const insertNestedWOSteps = (steps) => {
+export const insertNestedWOSteps = (steps, parent) => {
   if (!Array.isArray(steps) || steps.length === 0) { return Promise.resolve(); }
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
+    workflowDb(sqliteDb, parent).transaction(tx => {
       let done = 0;
       const total = steps.length;
       for (const data of steps) {

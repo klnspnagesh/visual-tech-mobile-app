@@ -28,6 +28,7 @@ import PartsSearch from './PartsSearch';
 import { getOne } from '../workflow/WorkFlowUtils/viewFormUtils';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { switchCatalog } from '../catalogs/catalogTypes';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { getPartsByWarehouse, getAllWarehousesParts, applyPendingReservations } from '../../sqlDatabase/LocalDbComponents/DbParts';
 import { getPendingReservationsByWarehouse } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
@@ -429,6 +430,15 @@ const searchFilterFunction = useCallback((text) => {
           visible={filterModal}
           onClose={() => setfilterModal(false)}
           onApply={handleFilterApply}
+          // Picking for another screen (e.g. a proposal): allow switching catalogs.
+          onCatalogSelect={
+            route?.params?.returnTo
+              ? type => {
+                  setfilterModal(false);
+                  switchCatalog(navigation, type, route?.params);
+                }
+              : undefined
+          }
         />
       )}
     </View>

@@ -27,6 +27,7 @@ import { ModalActions } from '../../../WorkFlowModals/ModalStrings';
 import { getFeatureFlags } from '../../../../login/pinStore';
 import { MathTruncHandler } from '../../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../../utils/rolePermissions';
+import { workflowPermission } from '../../../WorkflowParent';
 
 const SectionHeaderMainRow = ({
     section,
@@ -54,11 +55,11 @@ const SectionHeaderMainRow = ({
     const canViewWorkflowAction = getRolePermission('workOrders.details.workflowActions.view');
     const canStartWorkflowAction = getRolePermission('workOrders.details.workflowActions.start');
     const canCompleteWorkflowAction = getRolePermission('workOrders.details.workflowActions.complete');
-    const canReopenWorkflow = getRolePermission('workOrders.details.tabs.workflows.reopen');
-    const canViewRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.view');
-    const canConfirmRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.confirm');
-    const canViewWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.view');
-    const canCreateWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.create');
+    const canReopenWorkflow = getRolePermission(workflowPermission('reopen'));
+    const canViewRequiredSteps = getRolePermission(workflowPermission('requiredSteps.view'));
+    const canConfirmRequiredSteps = getRolePermission(workflowPermission('requiredSteps.confirm'));
+    const canViewWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.view'));
+    const canCreateWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.create'));
     /* <=== REQUIRED STEPS MODAL SECTION START ===================================>*/
     const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] = useState(false);
     const [requiredCountWorkflow, setRequiredCountWorkflow] = useState(null);

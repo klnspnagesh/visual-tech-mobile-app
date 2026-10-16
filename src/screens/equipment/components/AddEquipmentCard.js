@@ -18,7 +18,12 @@ import {
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
-import db from '../../../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../../../sqlDatabase/SqliteMainDb';
+import {workflowDb} from '../../workflow/WorkflowParent';
+
+// Workflow / work order equipment tables follow the active Workflows screen
+// (work order or estimate, see WorkflowParent.js); other tables are unaffected.
+const db = workflowDb(sqliteDb);
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {equipmentDelete, updateWoWfEquipment} from '../../../services/EquipmentServices';

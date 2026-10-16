@@ -29,6 +29,7 @@ import { replacePartsData } from '../sqlDatabase/LocalDbComponents/DbParts';
 import { LoginValidation } from '../screens/login/ValidateLogin';
 import { applyFreshSchema } from '../sqlDatabase/LocalDbComponents/DbSchema';
 import { initComPDF } from '../utils/ComPDFService';
+import { syncEstimatesFromServer } from '../screens/estimate/data/estimateLocalData';
 
 const FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE = 5;
 
@@ -133,6 +134,9 @@ const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
     withStep('Download master fields', () => downloadMasterFields()),
     withStep('Sync sponsor data', () => localdbSponsor()),
     withStep('Fetch initial browse data', () => initialBrowseData()),
+    // The work order list waits on this (loadEstimatesForList) so estimates
+    // render with the work orders.
+    withStep('Sync estimates', () => syncEstimatesFromServer()),
     withStep('Sync countries/states/cities', () => localdbAllCountries()),
     withStep('Fetch tag maintenance data', () => getAllTagMaintanceData()),
     withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs()),

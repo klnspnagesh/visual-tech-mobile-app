@@ -44,9 +44,14 @@ import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../
 import { insertAttachmentLinks } from '../../services/AttachmentServices';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { WORK_ORDER_PARENT, mediaPermission } from '../workflow/WorkflowParent';
  
 
-const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
+const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloadKey }) => {
+  // Work order (default) or estimate Media tab: which reference types count as this
+  // parent's media (100 + 102, or 110 + 113) and which permission keys apply
+  const libraryParent = parent ?? route?.params?.parent ?? WORK_ORDER_PARENT;
+  const refTypes = libraryParent.referenceTypes;
   const { iconSize } = useFontSize();
   const { workorderAttachments, setWorkorderAttachments } = useTabData();
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
@@ -68,7 +73,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
   // this flips true, picking up whatever the store currently holds.
   const [hasLoaded, setHasLoaded] = useState(false);
   const iconSizeValue = 22;
-  const canDeleteMediaCenterAttachment = getRolePermission('workOrders.details.tabs.mediaCenter.delete');
+  const canDeleteMediaCenterAttachment = getRolePermission(mediaPermission('delete', libraryParent));
  
  
   const { width: screenWidth } = useWindowDimensions();
@@ -122,14 +127,14 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
       // incrementally-built cache (whatever arrived via this session's login-sync or
       // live socket pushes) — merge it on top instead of trusting it alone, otherwise
       // a store that only has 1 recent attachment would hide the other 3 from DB.
-      const workOrderAttachments = await getWorkOrderAttachments(woId);
+      const workOrderAttachments = await getWorkOrderAttachments(woId, refTypes.parent);
       let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
 
       // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
       // to handle any stale store data that might still have wrong reference_type
       storeAttachments = storeAttachments.filter(att =>
-        att.reference_type === notesTagsTypes.work_order ||
-        att.reference_type === notesTagsTypes.work_order_step
+        att.reference_type === refTypes.parent ||
+        att.reference_type === refTypes.step
       );
 
       const merged = mergeAttachmentsById(workOrderAttachments, storeAttachments);
@@ -150,10 +155,12 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
     finally {
       setLoading(false);
     }
-  }, [route?.params?.sono]);
+  }, [route?.params?.sono, refTypes]);
+  // reloadKey: optional; a parent bumps it after adding media (the estimate Media tab).
+  // Work order callers leave it undefined, so this runs exactly as before.
   React.useEffect(() => {
     getPreviousWorkorders();
-  }, [getPreviousWorkorders]);
+  }, [getPreviousWorkorders, reloadKey]);
 
   // Re-sync when WebSocket attachment event updates the shared Zustand store.
   // Recompute fresh from DB + store every time (same pattern as WoListAttachments.js)
@@ -177,14 +184,14 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
 
     (async () => {
       try {
-        const dbAttachments = await getWorkOrderAttachments(woId);
+        const dbAttachments = await getWorkOrderAttachments(woId, refTypes.parent);
         let storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
 
         // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
         // to handle any stale store data that might still have wrong reference_type
         storeAttachments = storeAttachments.filter(att =>
-          att.reference_type === notesTagsTypes.work_order ||
-          att.reference_type === notesTagsTypes.work_order_step
+          att.reference_type === refTypes.parent ||
+          att.reference_type === refTypes.step
         );
 
         const merged = mergeAttachmentsById(dbAttachments, storeAttachments);
@@ -202,7 +209,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
         console.error('[Library] Error re-syncing attachments from store update:', err);
       }
     })();
-  }, [attachmentsById, route?.params?.sono, hasLoaded]);
+  }, [attachmentsById, route?.params?.sono, hasLoaded, refTypes]);
 
   useEffect(() => {
     const listener = EventRegister.addEventListener(
@@ -473,7 +480,7 @@ const overrideItemLayout = useCallback(
     const woId = route?.params?.sono;
     setRefreshing(true);
     try {
-      const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order);
+      const result = await getWoAttachmentsWithLinks(woId, refTypes.parent);
       const resultArr = Array.isArray(result) ? result : [];
       const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
         .map(a => ({ ...a, work_order_id: MathTruncStringHandler(woId) }));
@@ -498,7 +505,7 @@ const overrideItemLayout = useCallback(
     } finally {
       setRefreshing(false);
     }
-  }, [route?.params?.sono]);
+  }, [route?.params?.sono, refTypes]);
  
 
   const renderItem = useCallback(({ item }) => (

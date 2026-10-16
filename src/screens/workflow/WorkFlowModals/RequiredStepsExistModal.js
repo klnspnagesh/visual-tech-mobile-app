@@ -28,13 +28,14 @@ import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import StepIcon from '../../../assets/Images/AllSteps.svg';
 import CheckIcon from '../../../assets/Images/tick_fill.svg';
+import { workflowPermission } from '../WorkflowParent';
 
 const RequiredStepsExistModal = ({ ...props }) => {
 
   const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
   const iconSizeValue = 24;
-  const canConfirmRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.confirm');
+  const canConfirmRequiredSteps = getRolePermission(workflowPermission('requiredSteps.confirm'));
  
  
   return (

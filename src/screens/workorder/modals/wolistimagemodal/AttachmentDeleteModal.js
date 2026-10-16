@@ -176,6 +176,9 @@ if(FromLibrary){
         // performed here never shows up (even on this same device) until the store is
         // repopulated some other way (app restart / full resync).
         useWorkOrderListStore.getState().removeAttachmentById(MathTruncStringHandler(deletedAttachmentId));
+      } else if (referenceType === notesTagsTypes.estimate || referenceType === notesTagsTypes.estimate_workflow_step) {
+        // Estimate Media tab (Library.js) merges the same store: drop the deleted file there too
+        useWorkOrderListStore.getState().removeAttachmentById(MathTruncStringHandler(deletedAttachmentId));
       }
 
       // -------- COMMON CLEANUP --------

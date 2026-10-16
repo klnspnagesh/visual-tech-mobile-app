@@ -59,6 +59,7 @@ import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrd
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { memory_board_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { workflowReferenceTypes } from '../workflow/WorkflowParent';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -76,7 +77,10 @@ const MemoryBoardModalPreview = ({
   custtype,
   pageName,
   onRefresh,
-  assignmentId
+  assignmentId,
+  // Optional: the record's reference type when it is not the active workflow parent
+  // (e.g. 110 for an estimate card in the list)
+  referenceType,
 }) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
@@ -191,18 +195,18 @@ const MemoryBoardModalPreview = ({
 
 useEffect(() => {
     if (preview &&
-       (preview?.reference_type === notesTagsTypes['work_order'] || preview?.type === 'WORKORDER')) {
+       (preview?.reference_type === (referenceType ?? workflowReferenceTypes().parent) || preview?.type === 'WORKORDER')) {
       getMemoryInfoPreview(
         preview?.id ? preview.id : preview.reference_id,
-        notesTagsTypes.work_order,
+        (referenceType ?? workflowReferenceTypes().parent),
       );
     } else if (preview &&
-       (preview?.reference_type === notesTagsTypes['work_order_work_flow'] || preview?.type === 'WORKFLOW')) {
+       (preview?.reference_type === workflowReferenceTypes().workflow || preview?.type === 'WORKFLOW')) {
       getMemoryInfoPreview(
         preview?.work_order_workflow_id
           ? preview?.work_order_workflow_id
           : preview?.reference_id,
-        notesTagsTypes.work_order_work_flow, //50
+        workflowReferenceTypes().workflow, //50
       );
     } else if (preview &&
        (preview?.reference_type === notesTagsTypes['equipment'] || preview?.equipment_id)) {
@@ -213,7 +217,7 @@ useEffect(() => {
     } else {
       return;
     }
-  }, [preview, getMemoryInfoPreview]);
+  }, [preview, getMemoryInfoPreview, referenceType]);
   
 
   const clearDescription = () => {
@@ -407,7 +411,7 @@ useEffect(() => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              {(preview?.reference_type === notesTagsTypes['work_order'] || preview?.type === 'WORKORDER') && (
+              {(preview?.reference_type === (referenceType ?? workflowReferenceTypes().parent) || preview?.type === 'WORKORDER') && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -599,7 +603,7 @@ useEffect(() => {
                 </View>
               )}
 
-              {(preview?.reference_type === notesTagsTypes['work_order_work_flow'] || preview?.type === 'WORKFLOW') && (
+              {(preview?.reference_type === workflowReferenceTypes().workflow || preview?.type === 'WORKFLOW') && (
                 <View
                   style={{
                     backgroundColor: 'white',

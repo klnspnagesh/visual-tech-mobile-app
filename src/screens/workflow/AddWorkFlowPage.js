@@ -126,6 +126,10 @@ import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import DynamicButton from '../../components/DynamicButton';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import EditMainIcon from '../../assets/Images/EditPencil.svg';
+import { WORK_ORDER_PARENT, workflowReferenceTypes, getActiveWorkflowParent } from './WorkflowParent';
+import useWorkflowParentClaim from './useWorkflowParentClaim';
+import { showGlobalToast } from '../../utils/GlobalToast';
+import { ESTIMATE_CHILD_OFFLINE_MESSAGE } from '../../services/EstimateService';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkorderAttachments
@@ -151,6 +155,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {fontSize} = useFontSize();
   
   const {sono} = route?.params;
+  // Work order (default) or estimate (opened from an estimate's Workflows tab): this page
+  // owns the active parent while focused, as WorkFlow.js does (WorkflowParent.js)
+  const workflowParent = useWorkflowParentClaim(route?.params?.parent ?? WORK_ORDER_PARENT);
+  const isEstimate = workflowParent.kind === 'estimate';
   const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
   const [specificWorkFlow, setspecificWorkFlow] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -440,6 +448,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   };
 
   const PostWorkFlows = async (overrideSelectedWorkflows = null) => {
+    // Estimate changes are saved online only (the offline path below queues work order uploads)
+    if (isEstimate && !isConnected) {
+      showGlobalToast(ESTIMATE_CHILD_OFFLINE_MESSAGE);
+      setSpinnerSave(false);
+      return;
+    }
     const workflowsToPost = overrideSelectedWorkflows ?? getSelectedWorkflows();
     const workflowsSnapshot = useAddWorkflowSelectionStore.getState().combinedWorkflows;
     try {
@@ -532,7 +546,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           device_id: 12,
           action: 'post',
           uuid: await generateUuidGlobal(),
-          reference_type: notesTagsTypes.work_order_work_flow,
+          reference_type: workflowReferenceTypes().workflow,
           data: {
             workorder_id: MathTruncHandler(wono),
             workflows: [],
@@ -809,17 +823,17 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         await Promise.all([
           deleteAttachmentsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
-            notesTagsTypes.work_order_step,
+            workflowReferenceTypes().step,
           ),
           deleteNotesBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
-            notesTagsTypes.work_order_step,
+            workflowReferenceTypes().step,
             sono
           ),
           ...(nestedStepIds.length > 0
             ? [
-                deleteAttachmentsBasedOnStepIds(nestedStepIds, notesTagsTypes.work_order_step),
-                deleteNotesBasedOnStepIds(nestedStepIds, notesTagsTypes.work_order_step, sono),
+                deleteAttachmentsBasedOnStepIds(nestedStepIds, workflowReferenceTypes().step),
+                deleteNotesBasedOnStepIds(nestedStepIds, workflowReferenceTypes().step, sono),
               ]
             : []),
         ]).catch(_error => { });
@@ -840,7 +854,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       } catch (error) {
         // Optionally handle/log the error here
       } finally {
-        const attachmentsList = await getWorkOrderAttachments(sono,notesTagsTypes.work_order);
+        const attachmentsList = await getWorkOrderAttachments(sono,workflowReferenceTypes().parent);
         setWorkorderAttachments(attachmentsList);
       }
     },
@@ -1108,6 +1122,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         to: ADDEQUIPMENT,
         navigation: navigation,
         params: {
+          parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
           sono: 0,
           custNo: route?.params?.custNo,
           customerName: route?.params?.customerName,

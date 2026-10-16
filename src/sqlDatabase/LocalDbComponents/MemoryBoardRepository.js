@@ -1,8 +1,9 @@
 import { MathTruncHandler, MathTruncStringHandler, idVariants } from '../../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../../store/globalStore';
-import {equipement_type} from '../../utils/constants';
+import {equipement_type, notesTagsTypes} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
+import {isEstimateParent} from '../../screens/workflow/WorkflowParent';
 
 // ======================================================
 // FETCH MEMORY BOARD DETAILS
@@ -182,22 +183,24 @@ export const findByRecordeRcentViewExists = async (
 ) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    // Estimate memory board rows have no work_order_id (reference_type 110 / 112 says what they are on)
+    const isEstimate = isEstimateParent() || Number(referenceType) === notesTagsTypes.estimate;
 
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT COUNT(*) AS count 
-           FROM recent_view 
-           WHERE view_type = ? 
-           AND reference_id IN (?, ?) 
-           AND reference_type = ? 
-           AND work_order_id IN (?, ?) 
+          `SELECT COUNT(*) AS count
+           FROM recent_view
+           WHERE view_type = ?
+           AND reference_id IN (?, ?)
+           AND reference_type = ?
+           ${isEstimate ? '' : 'AND work_order_id IN (?, ?)'}
            AND sponsor_id = ?`,
           [
             viewType,
             ...idVariants(referenceId),
             referenceType,
-            ...idVariants(workorderId),
+            ...(isEstimate ? [] : idVariants(workorderId)),
             loggedInSponsor,
           ],
           (_, results) => {
