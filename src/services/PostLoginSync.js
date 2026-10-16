@@ -55,7 +55,15 @@ const getNoteTypeListHandler = async () => {
 const syncPartsData = async () => {
   try {
     const warehouseCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
-    const parts = await getPartsDataAync({ WarehouseCode: warehouseCode,  pageSize: 100 });
+    let parts = await getPartsDataAync({ WarehouseCode: warehouseCode, pageSize: 100 });
+
+    // Tech's own warehouse has nothing to sync — pull every warehouse instead,
+    // so the offline parts list (PartsScreen.getPartsList) has a fallback to
+    // show when the tech's own warehouse is empty.
+    if (!parts?.length) {
+      parts = await getPartsDataAync({ warehouseList: true, pageSize: 100 });
+    }
+
     await replacePartsData(warehouseCode, parts);
   } catch (error) {
     console.error('syncPartsData failed:', error);

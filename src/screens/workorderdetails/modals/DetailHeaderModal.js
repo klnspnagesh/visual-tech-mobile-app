@@ -7,7 +7,9 @@ import {
   Alert,
   Pressable,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
+import Colors from '../../../utils/Colors';
 import { DetailModalStyles } from './DetailModalStyles';
 import {
   ModalPositions,
@@ -15,7 +17,6 @@ import {
 import { DocumentPickerTabs, ORIGINALWOMASTERFIELDS, PDFCOMVIEW } from '../../../utils/constants';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { generateWorkOrderSummaryPdf } from '../WorkorderContainer/DetailSection/WorkOrderSummaryPdf';
-import OverlayLoader from '../../../utils/OverlayLoader';
 import MediaAddModal from './MediaAddModal';
 
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
@@ -503,7 +504,6 @@ const DetailHeaderModal = ({
 };
 return (
     <View>
-      <OverlayLoader visible={isGeneratingWorkOrderSummary} />
       <Modal
         animationType={ModalPositions.FADE}
         transparent={true}
@@ -569,7 +569,9 @@ return (
                  onPress={handleGenerateWorkOrderSummary}
                  disabled={isGeneratingWorkOrderSummary}
                     style={DetailModalStyles.headerModal}>
-                    <ViewFormIcon width={iconSizeValue} height={iconSizeValue} />
+                    {isGeneratingWorkOrderSummary
+                      ? <ActivityIndicator size="small" color={Colors.blue7} />
+                      : <ViewFormIcon width={iconSizeValue} height={iconSizeValue} />}
                     <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Summary
                     </Text>

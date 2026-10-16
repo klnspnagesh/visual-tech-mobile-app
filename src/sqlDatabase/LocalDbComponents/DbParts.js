@@ -139,6 +139,36 @@ export const getPartsByWarehouse = whsCode =>
     });
   });
 
+// Fallback for when the technician's own warehouse has no local rows: pull
+// parts across every warehouse synced for this sponsor instead of just one.
+export const getAllWarehousesParts = () =>
+  new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM parts WHERE sponsor_id = ?`,
+        [sponsor()],
+        (_tx, results) => {
+          const parts = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            const row = results.rows.item(i);
+            let data = [];
+            try {
+              data = JSON.parse(row.data || '[]');
+            } catch (e) {
+              data = [];
+            }
+            parts.push({ ...row, data });
+          }
+          resolve(parts);
+        },
+        (_tx, error) => {
+          console.error('getAllWarehousesParts error:', error);
+          resolve([]);
+        },
+      );
+    });
+  });
+
 // Overlays not-yet-synced offline cart adds (see
 // DbRegistryCart.getPendingReservationsByWarehouse) onto a `parts` snapshot so a
 // serial checked/added to cart while offline shows as matched and the stock

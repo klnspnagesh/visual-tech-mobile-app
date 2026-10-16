@@ -11,7 +11,6 @@ import { generatePDF } from 'react-native-html-to-pdf';
 import { getAll, getOne, getPdfFolderPath } from '../../../workflow/WorkFlowUtils/viewFormUtils';
 import { getCompanyLogoPath } from '../../../../services/LocalDeviceStorage';
 import { getRegistryDataAync } from '../../../../services/PartsService';
-import { getWorkOrderTimeSheetAsync } from '../../../../services/StatusChangeService';
 import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { notesTagsTypes } from '../../../../utils/constants';
@@ -141,50 +140,52 @@ const loadLineItems = async interfaceNumber => {
   }
 };
 
-// Raw labor log rows from /Maintenance/TimeSheet (online only) — one row per
-// status change (e.g. STARTED/SUSPENDED), not aggregated per technician.
+// Labor log rows from the local activity_line table — the same data synced by
+// localdbTimeSheet for every work order, one row per status change (e.g.
+// STARTED/SUSPENDED) across all technicians who worked the WO.
 const loadLaborRows = async sono => {
-  let res;
+  const workOrderId = MathTruncStringHandler(sono);
+  if (!workOrderId) return [];
   try {
-    res = await getWorkOrderTimeSheetAsync(MathTruncStringHandler(sono));
+    const rows = await getAll(
+      `SELECT al.technician_code, al.status, al.start_time, al.end_time,
+              t.name AS technician_name,
+              COALESCE(wow.label_workflow, wf.workflow_name) AS workflow_name
+       FROM activity_line al
+       LEFT JOIN technician t ON t.technician_code = al.technician_code
+       LEFT JOIN work_order_workflow wow ON wow.work_order_workflow_id = al.work_order_workflow_id
+       LEFT JOIN work_Flows wf ON wf.workflow_id = wow.workflow_id
+       WHERE al.work_order_id = ?
+       ORDER BY al.start_time ASC`,
+      [workOrderId],
+    );
+
+    return (rows || []).map(r => {
+      const dateMoment = moment(r?.start_time);
+      const startMoment = moment(r?.start_time);
+      const endMoment = r?.end_time ? moment(r.end_time) : null;
+
+      let hours = '';
+      if (r?.start_time && r?.end_time) {
+        let seconds = moment(r.end_time).diff(moment(r.start_time), 'seconds');
+        if (seconds < 0) seconds += 24 * 60 * 60;
+        hours = (seconds / 3600).toFixed(2);
+      }
+
+      return {
+        technician_code: r?.technician_code ?? '',
+        technician_name: r?.technician_name ?? '',
+        status: r?.status ?? '',
+        workflow_name: r?.workflow_name ?? '',
+        date: dateMoment.isValid() ? dateMoment.format('MM/DD/YYYY') : '',
+        start: startMoment.isValid() ? startMoment.format('h:mm A') : '',
+        end: endMoment?.isValid() ? endMoment.format('h:mm A') : '',
+        hours,
+      };
+    });
   } catch {
     return [];
   }
-  const rows = Array.isArray(res) ? res : res?.data ?? [];
-
-  const codes = [...new Set(rows.map(r => r?.technician_code).filter(Boolean).map(String))];
-  const techRows = codes.length
-    ? await getAll(
-        `SELECT technician_code, name FROM technician WHERE technician_code IN (${codes.map(() => '?').join(',')})`,
-        codes,
-      )
-    : [];
-  const nameByCode = new Map((techRows || []).map(t => [String(t.technician_code), t.name]));
-
-  return rows.map(r => {
-    const dateMoment = moment(r?.date ?? r?.start_time);
-    const startMoment = moment(r?.start_time);
-    const endMoment = r?.end_time ? moment(r.end_time) : null;
-
-    let hours = r?.hours ?? r?.total_hours;
-    if (hours == null && r?.start_time && r?.end_time) {
-      let seconds = moment(r.end_time).diff(moment(r.start_time), 'seconds');
-      if (seconds < 0) seconds += 24 * 60 * 60;
-      hours = seconds / 3600;
-    }
-    const n = parseFloat(hours);
-
-    return {
-      technician_code: r?.technician_code ?? r?.tech_code ?? '',
-      technician_name: r?.technician_name ?? nameByCode.get(String(r?.technician_code)) ?? '',
-      status: r?.status ?? r?.activity_status ?? '',
-      workflow_name: r?.workflow_name ?? r?.work_order_workflow_name ?? '',
-      date: dateMoment.isValid() ? dateMoment.format('MM/DD/YYYY') : r?.date ?? '',
-      start: startMoment.isValid() ? startMoment.format('h:mm A') : '',
-      end: endMoment?.isValid() ? endMoment.format('h:mm A') : '',
-      hours: isNaN(n) ? hours ?? '' : n.toFixed(2),
-    };
-  });
 };
 
 const loadSignatureByType = async (sono, referenceType) => {
@@ -271,7 +272,8 @@ const buildHtml = ({ logo, woNo, division, customer, lineItems, materialTotal, l
       </tr>`,
         )
         .join('')}</tbody>
-    </table>`
+    </table>
+    <div class="wos-total">Total Hours: ${esc(laborRows.reduce((sum, row) => sum + (parseFloat(row.hours) || 0), 0).toFixed(2))}</div>`
       : `
     <div class="wos-section-title">Labor:</div>
     <div class="wos-empty">No labor has been added</div>`;

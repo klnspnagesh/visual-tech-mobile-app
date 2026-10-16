@@ -29,7 +29,7 @@ import { getOne } from '../workflow/WorkFlowUtils/viewFormUtils';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import { getPartsByWarehouse, applyPendingReservations } from '../../sqlDatabase/LocalDbComponents/DbParts';
+import { getPartsByWarehouse, getAllWarehousesParts, applyPendingReservations } from '../../sqlDatabase/LocalDbComponents/DbParts';
 import { getPendingReservationsByWarehouse } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
@@ -175,8 +175,16 @@ const PartsScreen = ({ navigation, route }) => {
 
       if (!network) {
         const offlineWhs = WarehouseCode || useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
-        const localRows = await getPartsByWarehouse(offlineWhs);
-        const reservations = await getPendingReservationsByWarehouse(offlineWhs);
+        let localRows = await getPartsByWarehouse(offlineWhs);
+        let reservations = await getPendingReservationsByWarehouse(offlineWhs);
+
+        // Own warehouse is empty locally — fall back to parts synced for every
+        // warehouse rather than showing nothing.
+        if (localRows.length === 0) {
+          localRows = await getAllWarehousesParts();
+          reservations = {};
+        }
+
         const reservedRows = applyPendingReservations(localRows, reservations);
         const mapped = reservedRows.map((row) => ({ ...row, WhsCode: row.whs_code }));
 
