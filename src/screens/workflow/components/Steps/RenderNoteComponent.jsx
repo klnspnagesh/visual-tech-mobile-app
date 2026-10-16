@@ -12,6 +12,7 @@ import { ContentTypes } from '../../../../utils/constants';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { emitStepNotesUpdated } from '../../../notes/useWoStepNotes';
 
 
 const RenderNoteComponent = ({ item, route, sono, completeStepLevel }) => {
@@ -102,6 +103,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel }) => {
       await completeStepLevel(stepUpdate);
     }
     noteDataSetHandler(afterDeleteNote);
+    emitStepNotesUpdated(sonoRef.current);
   }, []);
 
   const addNoteForStepSoftReload = useCallback(async (res) => {
@@ -119,6 +121,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel }) => {
       },
     };
     noteDataSetHandler(stepUpdate?.notes?.workorder_workflow_step_notes);
+    emitStepNotesUpdated(sonoRef.current);
     const checkFlag = await checkStepRules({
       item: stepUpdate,
       autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
@@ -160,6 +163,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel }) => {
       },
     };
     await completeStepLevel(stepUpdate);
+    emitStepNotesUpdated(sonoRef.current);
   }, []);
 
   // ── openNoteModal — reads fresh refs at call time ─────────────────────────

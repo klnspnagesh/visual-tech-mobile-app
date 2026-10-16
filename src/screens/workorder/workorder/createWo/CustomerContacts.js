@@ -61,6 +61,8 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const [filteredData, setFilteredData] = useState([]);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
+  const allContactsRef = useRef([]);
+  allContactsRef.current = customerAllContactsList;
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
   const [primaryContactLoading, setPrimaryContactLoading] = useState(false);
@@ -194,18 +196,23 @@ const fetchFormattedPhone = async (contactList) => {
   }, [getCustomerContactsList, createContactModal]);
 
   const setNewContact = (item) => {
-  setcustomerAllContactsList((contactList) => {
-    const index = contactList.findIndex(
-      (contact) => String(contact.contact_id) === String(item.contact_id)
-    );
-
-    if (index !== -1) {
-      const updatedList = [...contactList];
-      updatedList[index] = item;
-      return updatedList;
-    }
-    return [item, ...contactList];
-  });
+  const latestList = allContactsRef.current;
+  const index = latestList.findIndex(
+    (contact) => String(contact.contact_id) === String(item.contact_id)
+  );
+  const existingContact = index !== -1 ? latestList[index] : {};
+  const savedContact = {
+    ...existingContact,
+    ...item,
+    name: item?.name || `${item?.first_name || ''} ${item?.last_name || ''}`.trim(),
+    picture: item?.picture || existingContact?.picture,
+  };
+  const updatedList = index !== -1
+    ? latestList.map((contact, i) => (i === index ? savedContact : contact))
+    : [savedContact, ...latestList];
+  allContactsRef.current = updatedList;
+  setcustomerAllContactsList(updatedList);
+  fetchFormattedPhone(filterContacts(updatedList, searchQuery));
 
   const primaryContactId = route?.params?.primaryContactId;
   const onPrimaryContactUpdated = route?.params?.onPrimaryContactUpdated;

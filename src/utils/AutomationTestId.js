@@ -25,6 +25,8 @@ export const work_order_test_ids = {
   work_order_tag_add_button: 'work_order_tag_add_button',
   work_order_notes_add_icon: 'work_order_notes_add_icon',
   work_order_notes_card_click: 'work_order_notes_card_click',
+  work_order_step_note_card: (id) => `work_order_step_note_card_${id}`,
+  work_order_step_note_label: (id) => `work_order_step_note_label_${id}`,
   work_order_header_attachment_add_icon: 'work_order_attachment_add_icon',
   work_order_header_customer_name: 'work_order_header_customer_name',
   work_order_name_on_header: 'work_order_name_button_on_header',

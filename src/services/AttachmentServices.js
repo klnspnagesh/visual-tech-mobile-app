@@ -887,6 +887,9 @@ export const queueAttachmentsForDownload = async (attachments) => {
                   } else if (type === 'original') {
                     // Update original path
                     await updateAttachmentLocalPath(attachment.id, localPath);
+                    if ([notesTagsTypes.work_order_pre_signature, notesTagsTypes.work_order_post_signature].includes(Number(attachment?.reference_type))) {
+                      EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: attachment?.reference_id });
+                    }
                   }
                 } catch (dbErr) {
                   console.warn('[AttachmentDownload] DB update after download failed', {

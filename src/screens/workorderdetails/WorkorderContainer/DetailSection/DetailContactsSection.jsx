@@ -1,5 +1,6 @@
-import React, { memo, useLayoutEffect, useEffect, useCallback, useState } from 'react';
+import React, { memo, useLayoutEffect, useEffect, useCallback, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import {
     Collapse,
     CollapseHeader,
@@ -168,6 +169,18 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
         handleAdditionalContactsData();
     }, [contactsById?.contact_id, contactsSyncVersion]);
 
+  const isFirstFocusRef = useRef(true);
+  const loadAdditionalContactsRef = useRef(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocusRef.current) {
+        isFirstFocusRef.current = false;
+        return;
+      }
+      loadAdditionalContactsRef.current?.();
+    }, []),
+  );
+
   useEffect(() => {
     refreshWorkOrderContacts(sono, custNo);
   }, [sono, custNo]);
@@ -191,6 +204,7 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   setAdditionalContacts(sorted);
   setFilteredContacts(sorted);
 };
+  loadAdditionalContactsRef.current = handleAdditionalContactsData;
   
 const searchFilterFunction = (text) => {
   setSearch(text);

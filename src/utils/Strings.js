@@ -619,6 +619,8 @@ export default {
   NO_PARTS_FOUND_CAP: 'No Parts Found',
   NO_PARTS_FOUND_OFFLINE: "You're offline. No locally saved parts match.",
   NO_NOTES_FOUND: 'No Notes Found',
+  STEP_NOTE_WORKFLOW_ONLY: 'This note can only be edited or deleted from the Workflows tab.',
+  STEP_NOTE_CHIP: 'Step Note',
   NO_LABOR_ENTRIES: 'No Labor Entries',
   LABOR_ENTRIES_SUBTITLE: 'Time sheet entries for this work order will appear here.',
   CLAIMS_NOT_FOUND: 'Claims Not Found',

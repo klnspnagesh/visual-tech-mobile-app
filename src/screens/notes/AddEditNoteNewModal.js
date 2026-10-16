@@ -545,6 +545,7 @@ const AddEditNoteNewModal = React.memo(({
           selectedWorkflowstepItem?.workorder_step_id
             ? selectedWorkflowstepItem?.workorder_step_id
             : item?.reference_id,
+          userDetails,
         );
 
         if (res.success) {
@@ -635,6 +636,7 @@ const AddEditNoteNewModal = React.memo(({
           noteId,
           notesTagsTypes.work_order_step, //reftype
           selectedWorkflowstepItem?.workorder_step_id,
+          userDetails,
         );
         if (res?.success) {
           const target = mapNotesOnlineToOffline(res?.data?.notesResponse);

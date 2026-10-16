@@ -13,10 +13,12 @@ import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListS
 import { MathTruncStringHandler } from '../components/MathTruncHandler';
 import { notesTagsTypes } from '../utils/constants';
 import {
+  clearPendingAvatar,
   getAvatarRows,
   isRemote,
   normalizeAvatarKey,
   notifyAvatarChanged,
+  setPendingAvatar,
 } from './AvatarAttachmentService';
 
 const isServerId = id => /^\d+(\.0+)?$/.test(String(id ?? ''));
@@ -58,6 +60,15 @@ export const saveContactAvatar = async (contactId, localUri, { fileType, display
   const key = normalizeAvatarKey(contactId);
   if (!key || !localUri) return null;
 
+  setPendingAvatar(notesTagsTypes.contact, key, localUri);
+  try {
+    return await uploadContactAvatar(key, localUri, { fileType, displayName });
+  } finally {
+    clearPendingAvatar(notesTagsTypes.contact, key);
+  }
+};
+
+const uploadContactAvatar = async (key, localUri, { fileType, displayName }) => {
   const previous = await getContactAvatarRows(key);
   const serverRow = previous.find(r => isServerId(r?.attachment_id));
   const pendingRows = previous.filter(r => !isServerId(r?.attachment_id));
@@ -87,6 +98,15 @@ export const removeContactAvatar = async contactId => {
   const key = normalizeAvatarKey(contactId);
   if (!key) return;
 
+  setPendingAvatar(notesTagsTypes.contact, key, null);
+  try {
+    await deleteContactAvatar(key);
+  } finally {
+    clearPendingAvatar(notesTagsTypes.contact, key);
+  }
+};
+
+const deleteContactAvatar = async key => {
   const rows = await getContactAvatarRows(key);
   const serverIds = rows.filter(r => isServerId(r?.attachment_id)).map(r => MathTruncStringHandler(r.attachment_id));
   const carriedId = await carriedServerIdOf(rows.filter(r => !isServerId(r?.attachment_id)));

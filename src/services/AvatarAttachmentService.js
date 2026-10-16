@@ -17,6 +17,25 @@ const toImageUri = value => {
   return /^(file|content|https?):/i.test(clean) ? clean : `file://${clean}`;
 };
 
+const pendingAvatars = new Map();
+
+const pendingAvatarKey = (referenceType, referenceId) =>
+  `${Number(referenceType)}|${normalizeAvatarKey(referenceId)}`;
+
+export const getPendingAvatar = (referenceType, referenceId) =>
+  pendingAvatars.get(pendingAvatarKey(referenceType, referenceId));
+
+export const setPendingAvatar = (referenceType, referenceId, uri) => {
+  pendingAvatars.set(pendingAvatarKey(referenceType, referenceId), { uri: uri || null });
+  notifyAvatarChanged(referenceType, referenceId);
+};
+
+export const clearPendingAvatar = (referenceType, referenceId) => {
+  if (pendingAvatars.delete(pendingAvatarKey(referenceType, referenceId))) {
+    notifyAvatarChanged(referenceType, referenceId);
+  }
+};
+
 export const notifyAvatarChanged = (referenceType, referenceId) =>
   EventRegister.emit(AVATAR_CHANGED, {
     referenceType: Number(referenceType),

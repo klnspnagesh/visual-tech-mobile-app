@@ -86,13 +86,18 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         )[0];
         // original_file_path holds the full signature; thumbnail_url is a small,
         // separately-generated preview crop — not suitable for showing the whole sign.
-        const rawUri = latest?.original_file_path || latest?.file_path || latest?.local_file_path || latest?.thumbnail_url;
-        // Local paths come back bare (e.g. "/data/user/0/..."); Android's Image
-        // loader needs an explicit scheme or it silently renders nothing.
-        const uri = rawUri && !/^(https?:|file:|content:|data:)/.test(rawUri)
-          ? `file://${rawUri}`
-          : rawUri;
-        setter(uri ? { uri } : null);
+        const candidates = [
+          latest?.original_file_path,
+          latest?.file_path,
+          latest?.local_file_path,
+          latest?.thumbnail_url,
+        ]
+          .filter(Boolean)
+          // Local paths come back bare (e.g. "/data/user/0/..."); Android's Image
+          // loader needs an explicit scheme or it silently renders nothing.
+          .map(rawUri => (/^(https?:|file:|content:|data:)/.test(rawUri) ? rawUri : `file://${rawUri}`))
+          .filter((uri, index, list) => list.indexOf(uri) === index);
+        setter(candidates.length ? { uri: candidates[0], fallbacks: candidates.slice(1) } : null);
       } catch (error) {
         console.error('Error loading work order signature:', error);
       }
@@ -107,6 +112,12 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   useEffect(() => {
     loadWoSignatures();
   }, [loadWoSignatures]);
+
+  const advanceSignatureUri = setter => setter(current =>
+    current?.fallbacks?.length
+      ? { uri: current.fallbacks[0], fallbacks: current.fallbacks.slice(1) }
+      : current
+  );
 
   // A signature saved from the gate flow (TopTabsNavigation) happens outside this
   // component's tree — pick it up without needing to leave and re-enter the screen.
@@ -926,7 +937,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       )}
                     </View>
                     <Pressable onPress={onEditPreWorkSignature} disabled={isWoCompleted} style={styles.signatureThumb}>
-                      <Image source={{ uri: preWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" />
+                      <Image source={{ uri: preWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" onError={() => advanceSignatureUri(setPreWorkSignature)} />
                     </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>
                       Signed By: <Text style={styles.signedByValue}>{customerName || customerData?.name || ''}</Text>
@@ -947,7 +958,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       )}
                     </View>
                     <Pressable onPress={onEditPostWorkSignature} disabled={isWoCompleted} style={styles.signatureThumb}>
-                      <Image source={{ uri: postWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" />
+                      <Image source={{ uri: postWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" onError={() => advanceSignatureUri(setPostWorkSignature)} />
                     </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>
                       Signed By: <Text style={styles.signedByValue}>{customerName || customerData?.name || ''}</Text>

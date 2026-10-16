@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../store/globalStore';
@@ -8,6 +8,7 @@ import {
   avatarUri,
   findStoreAvatar,
   getAvatarRows,
+  getPendingAvatar,
   normalizeAvatarKey,
 } from '../services/AvatarAttachmentService';
 
@@ -27,6 +28,7 @@ export const useAttachmentAvatar = (referenceType, referenceId) => {
   const storeSignature = useWorkOrderListStore(storeSignatureFor(referenceType, referenceKey));
   const [avatar, setAvatar] = useState(() => (cacheKey ? lastAvatarByKey.get(cacheKey) ?? null : null));
   const [version, setVersion] = useState(0);
+  const heldPendingRef = useRef(null);
 
   useEffect(() => {
     if (!referenceKey) return undefined;
@@ -57,6 +59,11 @@ export const useAttachmentAvatar = (referenceType, referenceId) => {
       } else {
         lastAvatarByKey.delete(cacheKey);
       }
+      if (heldPendingRef.current && !getPendingAvatar(referenceType, referenceKey)) {
+        heldPendingRef.current = null;
+        setAvatar(next);
+        return;
+      }
       setAvatar(prev => (prev?.uri === next?.uri ? prev : next));
     });
     return () => {
@@ -64,5 +71,13 @@ export const useAttachmentAvatar = (referenceType, referenceId) => {
     };
   }, [cacheKey, referenceType, referenceKey, storeSignature, version]);
 
+  const pending = referenceKey ? getPendingAvatar(referenceType, referenceKey) : null;
+  if (pending) {
+    heldPendingRef.current = pending;
+  }
+  const shown = pending || heldPendingRef.current;
+  if (shown) {
+    return shown.uri ? { uri: shown.uri } : null;
+  }
   return avatar;
 };
