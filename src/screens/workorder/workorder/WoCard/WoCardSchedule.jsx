@@ -23,7 +23,7 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import Strings from '../../../../utils/Strings';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 
-const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
+const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item, isRemotePreview = false}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
 
   const customerData = useAssignmentCustomer(assignId);
@@ -198,7 +198,8 @@ const handleOpenMap = () => {
 
               <View style={Workorderstyles.iconsView}>
                 {contactPreference?.view &&
-                ((Object.keys(customerData || {})?.length) ? (
+                // A preview has no local customer/contact rows to open yet.
+                ((!isRemotePreview && Object.keys(customerData || {})?.length) ? (
                   <Pressable
                   testID={work_order_test_ids.work_order_card_contact_icon}
                   accessible={true}
@@ -249,7 +250,8 @@ const handleOpenMap = () => {
           </View>
         </Pressable>
 
-                {canShareWorkOrder && (
+                {/* Sharing needs the work_order_id, which a preview gets only once downloaded. */}
+                {canShareWorkOrder && !isRemotePreview && (
                 <Pressable
                  testID={work_order_test_ids.work_order_card_share_icon}
                  accessible={true}

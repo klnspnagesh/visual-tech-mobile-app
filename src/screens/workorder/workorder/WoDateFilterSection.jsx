@@ -5,19 +5,18 @@ import Strings from '../../../utils/Strings';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import WoCalendarModal from '../modals/calendarmodal/WoCalendarModal';
 import WoFilterModal from '../modals/wofiltermodal/WoFilterModal';
-import EquipmentWoCard from '../../equipment/workflows/EquipmentWoCard';
 import WoAssignmentCard from './WoAssignmentCard';
 import WoListSearchHeader from './WoListSearchHeader';
 import WoMainList from './WoMainList';
-import {getFilteredWoByDatesAsync, getSearchedWoByDatesAsync, workorderListAsync} from '../../../services/AuthService';
-import {getLocalAssignmentDetails, getTechDataApi, ProcessTechDataApi, ProcessTechEnrichedDataApi, processWoAttachmentApi} from '../../../services/WorkOrderService';
-import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import {MathTruncStringHandler} from '../../../components/MathTruncHandler';
+import {getFilteredWoByDatesAsync, getSearchedWoByDatesAsync} from '../../../services/AuthService';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-
-const getDownloadKey = (item) => `${item?.interface_number}-${item?.assignment_id ?? 'na'}`;
+import {
+  clearRemotePreviews,
+  findDownloadedAssignmentKey,
+  remotePreviewKey,
+  seedRemotePreviews,
+} from './workOrderUtils/RemoteWorkOrderPreview';
 
 const getTodayDateString = () => moment().format('YYYY-MM-DD');
 
@@ -43,19 +42,25 @@ const WoDateFilterSection = ({
   // Today is never fetched from the API - when it is part of the applied date
   // filter, its rows come from the assignments already in zustand.
   const [dateFilterIncludesToday, setDateFilterIncludesToday] = useState(false);
-  const [downloadingKeys, setDownloadingKeys] = useState(new Set());
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const latestSearchRef = useRef('');
+
+  // Every results change goes through here. Non-empty results were seeded (which replaced the old
+  // previews); when the list stops showing API rows, their previews are dropped.
+  const showResults = useCallback(results => {
+    if (!results?.length) clearRemotePreviews();
+    setDateFilteredResults(results);
+  }, []);
 
   // Exposed so Workorder.js's Open/All toggle (getAssaignmentViaOpen) can clear
   // stale date-filter state that lives here, without owning it.
   useImperativeHandle(listRef, () => ({
     resetDateFilter: () => {
-      setDateFilteredResults(null);
+      showResults(null);
       setDateFilterIncludesToday(false);
       setSelectedDates([]);
     },
-  }), []);
+  }), [showResults]);
 
   const onCalendarPress = useCallback(() => {
     setDatePickerStatus(true);
@@ -68,7 +73,7 @@ const WoDateFilterSection = ({
   const handleDatesApply = useCallback(async (dates) => {
     setSelectedDates(dates);
     if (!dates?.length) {
-      setDateFilteredResults(null);
+      showResults(null);
       setDateFilterIncludesToday(false);
       setDatePickerStatus(false);
       const assignmentFilterMode = useWorkOrderListStore.getState().assignmentFilterMode;
@@ -82,7 +87,7 @@ const WoDateFilterSection = ({
 
     // Only today selected - everything needed is already in zustand.
     if (!otherDates.length) {
-      setDateFilteredResults([]);
+      showResults([]);
       setDatePickerStatus(false);
       return;
     }
@@ -104,16 +109,19 @@ const WoDateFilterSection = ({
       //   }))
       //   .filter((wo) => wo.assignments.length > 0);
 
-      setDateFilteredResults(Array.isArray(res?.data) ? res.data : []);
+      const results = Array.isArray(res?.data) ? res.data : [];
+      // Rows not on the device render through WoCard, so their store entries go in first.
+      await seedRemotePreviews(results);
+      showResults(results);
 
     } catch (error) {
-      console.log('getFilteredWoByDatesAsync - error:', error);
+      console.error('getFilteredWoByDatesAsync - error:', error);
       Alert.alert('Error', 'Failed to fetch work orders for the selected dates.');
-      setDateFilteredResults([]);
+      showResults([]);
     } finally {
       setDatePickerStatus(false);
     }
-  }, []);
+  }, [showResults]);
 
   const onFilterPress = useCallback(() => {
     setFilterModalVisible(true);
@@ -131,7 +139,7 @@ const WoDateFilterSection = ({
     if (!searchText) {
       transformWorkOrders({network, filterFn: () => true});
       setSearch(text);
-      setDateFilteredResults(null);
+      showResults(null);
       setDateFilterIncludesToday(false);
       return;
     }
@@ -177,116 +185,24 @@ const WoDateFilterSection = ({
 
     const isNumericSearch = /^\d+$/.test(searchText);
     if (!isNumericSearch || searchText.length < 3) {
-      setDateFilteredResults(null);
+      showResults(null);
       return;
     }
 
     try {
       const res = await getSearchedWoByDatesAsync(searchText);
       if (latestSearchRef.current !== searchText) return;
-      setDateFilteredResults(Array.isArray(res?.data) ? res.data : []);
+      const results = Array.isArray(res?.data) ? res.data : [];
+      await seedRemotePreviews(results, {isCurrent: () => latestSearchRef.current === searchText});
+      if (latestSearchRef.current !== searchText) return;
+      showResults(results);
     } catch (error) {
-      console.log('getSearchedWoByDatesAsync - error:', error);
+      console.error('getSearchedWoByDatesAsync - error:', error);
       Alert.alert('Error', 'Failed to search work orders.');
     }
-  }, [network]);
-
-  const handleDownloadWorkOrder = useCallback(async (item) => {
-    const woNo = item?.interface_number;
-
-    const downloadKey = getDownloadKey(item);
-    if (!network) {
-      Alert.alert('Error', 'Please connect to the internet to download this work order.');
-      return;
-    }
-    if (!item?.assignment_id) {
-      Alert.alert('', 'No assignment found for this work order.');
-      return;
-    }
-
-    setDownloadingKeys(prev => new Set(prev).add(downloadKey));
-    try {
-      const localAssignment = await getLocalAssignmentDetails(item.assignment_id);
-
-      let workOrderId = localAssignment?.work_order_id;
-      let customerId = localAssignment?.customer_id ?? item?.customer_id;
-      let interfaceNumber = localAssignment?.interface_number ?? woNo;
-      if (!localAssignment) {
-        const enrichedData = await ProcessTechEnrichedDataApi(item);
-        if(!enrichedData?.success){
-          console.warn('not processed yet...')
-        }
-
-        const workFlowRes = await workorderListAsync(woNo ?? '');
-        if (!workFlowRes?.data?.length) {
-          Alert.alert('', 'Something went wrong.');
-          return;
-        }
-
-        await insertOrReplaceBulkObjects(workFlowRes?.data);
-
-        processWoAttachmentApi(item?.interface_number).catch(error => console.error('processWoAttachmentApi error', error));
-
-        const workOrderObjects = workFlowRes.data.find(({tableName}) => tableName === 'work_order')?.objects;
-        if (!workOrderObjects?.[0]) {
-          Alert.alert('', 'No assignment found for this work order.');
-          return;
-        }
-
-        workOrderId = workOrderObjects[0]?.work_order_id;
-        customerId = workOrderObjects[0]?.customer_id;
-        interfaceNumber = workOrderObjects[0]?.interface_number;
-      }
-
-      const navWoData = await fetchDetails(
-        workOrderId,
-        customerId,
-        interfaceNumber,
-        item?.status,
-        item.assignment_id,
-        null,
-      );
-      const assignmentKey = MathTruncStringHandler(
-        navWoData?.assignmentId ?? item.assignment_id,
-      );
-      useWorkOrderListStore.getState().setHasAdHocDownloads(true);
-      const alreadyInStore = !!useWorkOrderListStore.getState().assignments[assignmentKey];
-      if (!alreadyInStore) {
-        await useWorkOrderListStore.getState().addAssignmentWithDetails(navWoData);
-      }
-    } catch (error) {
-      console.error('[WoDateFilterSection] handleDownloadWorkOrder error:', error);
-      Alert.alert('Error', 'Failed to download this work order.');
-    } finally {
-      setDownloadingKeys(prev => {
-        const next = new Set(prev);
-        next.delete(downloadKey);
-        return next;
-      });
-    }
-  }, [network]);
+  }, [network, showResults]);
 
   const isDateFiltered = dateFilteredResults !== null;
-
-  const findWorkOrderAssignmentMatch = (interfaceNumber, assignmentId) =>
-    Object.entries(workOrdersById).find(([storeAssignmentId, wo]) => {
-      const stored = wo?.interfacenumber ?? wo?.interface_number;
-      if (String(stored) !== String(interfaceNumber)) return false;
-      if (assignmentId == null) return true;
-      return (
-        String(storeAssignmentId) === String(assignmentId) ||
-        String(wo?.assignmentId) === String(assignmentId)
-      );
-    });
-
-  const buildAssignmentWorkOrder = (wo, assignment) => ({
-    ...wo,
-    status: assignment?.assign_status ?? wo?.status,
-    scheduled: assignment?.sdate ?? wo?.work_order_date,
-    scheduled_time: assignment?.stime,
-    assignment_id: assignment?.assignment_id,
-    technician_code: assignment?.technician_code,
-  });
 
   const flattenedDateFilteredResults = useMemo(() => {
     if (!isDateFiltered) return null;
@@ -302,7 +218,6 @@ const WoDateFilterSection = ({
         )
         .forEach(item => {
           flattened.push({
-            matched: true,
             assignmentId: item.assignmentId,
             key: `today-${item.assignmentId}`,
           });
@@ -312,21 +227,16 @@ const WoDateFilterSection = ({
     for (const wo of Array.isArray(dateFilteredResults) ? dateFilteredResults : []) {
       const assignments = wo?.assignments?.length ? wo.assignments : [null];
       assignments.forEach((assignment, idx) => {
-        const key = `wo-${wo?.interface_number}-${assignment?.assignment_id ?? idx}`;
-        const match = findWorkOrderAssignmentMatch(wo?.interface_number, assignment?.assignment_id);
-        if (match) {
-          flattened.push({ matched: true, assignmentId: match[0], key });
-          return;
-        }
+        // Downloaded rows use their real assignment; the rest use the preview seedRemotePreviews stored.
+        const downloadedKey = findDownloadedAssignmentKey(workOrdersById, wo?.interface_number, assignment?.assignment_id);
         flattened.push({
-          matched: false,
-          workOrder: buildAssignmentWorkOrder(wo, assignment),
-          key,
+          assignmentId: downloadedKey ?? remotePreviewKey(wo, assignment),
+          // Changes once the row is downloaded, so the card remounts on its real data.
+          key: `wo-${wo?.interface_number}-${assignment?.assignment_id ?? idx}-${downloadedKey ? 'local' : 'remote'}`,
         });
       });
     }
     return flattened;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDateFiltered, dateFilteredResults, workOrdersById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster]);
 
   return (
@@ -347,28 +257,13 @@ const WoDateFilterSection = ({
           onRefresh={onRefresh}
           keyboardShouldPersistTaps="always"
           contentContainerStyle={styles.contanerContainer}
-          renderItem={({ item }) => {
-            if (!item.matched) {
-              const wo = item.workOrder;
-              return (
-                <EquipmentWoCard
-                  item={wo}
-                  fontSize={fontSize}
-                  isFetching={downloadingKeys.has(getDownloadKey(wo))}
-                  isDownloading={downloadingKeys.has(getDownloadKey(wo))}
-                  onPress={handleDownloadWorkOrder}
-                  onDownloadPress={handleDownloadWorkOrder}
-                />
-              );
-            }
-            return (
-              <WoAssignmentCard
-                assignmentId={item.assignmentId}
-                navigation={navigation}
-                openModal={openModal}
-              />
-            );
-          }}
+          renderItem={({ item }) => (
+            <WoAssignmentCard
+              assignmentId={item.assignmentId}
+              navigation={navigation}
+              openModal={openModal}
+            />
+          )}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <EmptyListView message={Strings.THEREARENOWOTODISPLAY}  />

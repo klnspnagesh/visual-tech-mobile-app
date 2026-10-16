@@ -493,8 +493,12 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
   useLayoutEffect(() => {
     measure();
-    getAllTechnicians();
   }, []);
+
+  // Re-runs when a preview's downloaded assignment is swapped in, which can add technicians.
+  useEffect(() => {
+    getAllTechnicians();
+  }, [assignmentId]);
 
   const addTagButton = canCreateWoDetailsTag ? (
     <Pressable

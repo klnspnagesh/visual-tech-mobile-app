@@ -16,7 +16,9 @@ const WoCardStatsRow = ({
   assignId,
   navigateTo,
   navigation,
-  description
+  description,
+  isRemotePreview = false,
+  previewMediaCount = 0,
 }) => {
   
   const [attachments, setAttachments] = useState([]);
@@ -65,8 +67,10 @@ const fetchStatCount = async (id, flags) => {
 
 
 useEffect(() => {
+  // A preview has nothing in SQLite yet; its counts come from the API row.
+  if (isRemotePreview) return;
   fetchStatCount(woId, { attachment: true, workflow: false });
-}, [woId]);
+}, [woId, isRemotePreview]);
 
 useEffect(() => {
   if (!woStatFlags) return;
@@ -81,7 +85,7 @@ useEffect(() => {
       <WoCardStatsIconsRow
         workflowCount={workflowCount}
         equipmentCount={equipmentCount}
-        mediaCount={attachCount}
+        mediaCount={isRemotePreview ? previewMediaCount || 0 : attachCount}
         onWorkflowPress={async () => {
           await navigateTo(WORK_FLOW)();
         }}
@@ -105,15 +109,17 @@ useEffect(() => {
       ) : (
         ''
       )}
-      <View style={{ marginTop: 4 }}>
-        <WoListAttachments
-          assignId={assignId}
-          woId={woId}
-          attachmentList={attachments}
-          navigation={navigation}
-          HandleAttachCount={HandleAttachCount}
-        />
-      </View>
+      {!isRemotePreview && (
+        <View style={{ marginTop: 4 }}>
+          <WoListAttachments
+            assignId={assignId}
+            woId={woId}
+            attachmentList={attachments}
+            navigation={navigation}
+            HandleAttachCount={HandleAttachCount}
+          />
+        </View>
+      )}
     </View>
   );
 };

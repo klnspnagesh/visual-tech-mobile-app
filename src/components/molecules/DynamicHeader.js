@@ -695,6 +695,7 @@ const pruneAssignmentIfTerminal = () => {
   if (assignmentFilterMode === 'all' || hasAdHocDownloads) return;
 
   Object.keys(workOrdersById).forEach(id => {
+    if (workOrdersById[id]?.isRemotePreview) return;
     const assignStatus = workOrdersById[id]?.assignStatus;
     if (assignStatus && TERMINAL_ASSIGNMENT_STATUSES.includes(String(assignStatus).toUpperCase())) {
       removeAssignmentById(id);

@@ -297,6 +297,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
         const interfaceNumbers = [
           ...new Set(
             Object.values(workOrdersById || {})
+              // Previews (date filter / search rows not on the device) aren't synced from the ERP.
+              .filter(wo => !wo?.isRemotePreview)
               .map(wo => wo?.interfacenumber || wo?.interface_number || wo?.id)
               .filter(Boolean)
               .map(String),

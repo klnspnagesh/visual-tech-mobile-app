@@ -26,6 +26,7 @@ import {
   deleteWorkflowsMissingFromServer,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { workorderListAsync } from '../../services/AuthService';
+import { getPendingWorkflowDownload } from '../../services/WorkOrderService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { useWorkflowContext } from './WorkflowContext';
 import SectionHeaderItems from './components/WorkFlowSection/SectionHeaderItems';
@@ -91,7 +92,13 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
   const getWoResponse = useCallback(async() => {
     try {
-      const ifExist = await countByServiceOrderId(sono);
+      let ifExist = await countByServiceOrderId(sono);
+      // A freshly downloaded work order gets its workflows in the background; wait for that download
+      const pendingDownload = ifExist > 0 ? null : getPendingWorkflowDownload(params.interfacenumber ?? woObject.interface_number);
+      if (pendingDownload) {
+        await pendingDownload.catch(() => false);
+        ifExist = await countByServiceOrderId(sono);
+      }
       if (ifExist > 0) {
         await fetchWorkflows(sono, assignmentId);
       } else {
@@ -102,7 +109,7 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
        setInitialLoading(false);
       // setworkflows([]);
     }
-  }, [assignmentId, fetchWorkflows, setInitialLoading, sono]);
+  }, [assignmentId, fetchWorkflows, setInitialLoading, sono, params.interfacenumber, woObject.interface_number]);
 
 
 
