@@ -43,6 +43,10 @@ import { setPdfViewerOpen } from './PdfViewFlag';
 import { initComPDF, isComPDFInitialized } from '../utils/ComPDFService';
 import { pdf_view_test_ids } from '../utils/AutomationTestId';
 
+// Above this size, view mode opens the PDF as-is instead of flattening it
+// with pdf-lib in JS (see preparePdf).
+const MAX_FLATTEN_BYTES = 10 * 1024 * 1024;
+
 const PdfComView = ({route, navigation}) => {
   const {
     workorder,
@@ -124,6 +128,15 @@ const PdfComView = ({route, navigation}) => {
       // (editable) PDF at localPath is never overwritten.
       let viewPath = localPath;
       try {
+        // pdf-lib parses the whole file in JS from a base64 string (~1.33x the
+        // file size, then copied again on save). For big documents — AI manuals
+        // are often 30-40 MB catalogues with no form fields — that takes minutes
+        // or exhausts memory, so view them as-is; ComPDFKit is already readerOnly.
+        const { size } = await RNFS.stat(localPath);
+        if (Number(size) > MAX_FLATTEN_BYTES) {
+          setFiledPath(localPath);
+          return;
+        }
         const base64 = await RNFS.readFile(localPath, 'base64');
         const pdfDoc = await PDFDocument.load(base64);
         const form = pdfDoc.getForm();
