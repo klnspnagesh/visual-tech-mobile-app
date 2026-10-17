@@ -13,7 +13,7 @@ export const BottomButtonsStyles = StyleSheet.create({
   cancelbtnStyle: addMemembers => ({
     backgroundColor: Colors.black3,
     width: addMemembers ? '40%' : '90%',
-    height: 48,
+    minHeight: 48,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,
@@ -27,7 +27,7 @@ export const BottomButtonsStyles = StyleSheet.create({
   beginChatbtnStyle: {
     backgroundColor: Colors.searchbgColor,
     width: '40%',
-    height: 48,
+    minHeight: 48,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 8,

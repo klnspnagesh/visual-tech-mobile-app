@@ -192,6 +192,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   title: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.xl ?? 18,
     color: Colors.black3,

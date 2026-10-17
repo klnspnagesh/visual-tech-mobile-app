@@ -915,7 +915,7 @@ const navigateToCommuncation = useCallback(() => {
 
         {/* Email */}
         {isEmailVisible && name?.trim() && email?.trim() !== '' && (
-          <View style={{ width: '90%' }}>
+          <View>
             <Text style={styles.addressView(fontSize)}>
               {email}
             </Text>
@@ -1326,7 +1326,9 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.md,
     color: Colors.black2,
-    width: '90%',
+    // Full width: the 90% (inside another 90% for the email) wrapped long
+    // emails and addresses early at a large text size, leaving the right of
+    // the section empty.
     paddingVertical: scale(1),
   }),
   headerInfoCustomerStyle: fontSize => ({
@@ -1334,6 +1336,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     color: Colors.shadow,
      paddingHorizontal: scale(2),
+    flexShrink: 1,
   }),
   touchWrapper: {
     paddingVertical:scale(2),
@@ -1369,6 +1372,7 @@ iconBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    flexShrink: 1,
   },
   subHeader: fontSize => ({
     color: '#222',

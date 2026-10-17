@@ -37,18 +37,22 @@ const ListRow = memo(({ log }) => (
     </View>
 ));
 
+// The id and status columns are narrow fixed widths holding short codes: they
+// shrink to stay on one line at a large text size rather than wrapping.
+const FIXED_CELL_TEXT_PROPS = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5 };
+
 const TableRow = memo(({ log }) => (
     <View style={styles.tableRow}>
-        <Text style={[styles.tableCell, styles.colId, styles.tableCellLink]}>{log.id}</Text>
-        <Text style={[styles.tableCell, styles.colStatus, statusStyle(log.status)]}>{log.status}</Text>
+        <Text {...FIXED_CELL_TEXT_PROPS} style={[styles.tableCell, styles.colId, styles.tableCellLink]}>{log.id}</Text>
+        <Text {...FIXED_CELL_TEXT_PROPS} style={[styles.tableCell, styles.colStatus, statusStyle(log.status)]}>{log.status}</Text>
         <Text style={[styles.tableCell, styles.colEndpoint]} numberOfLines={1}>{log.endpoint}</Text>
     </View>
 ));
 
 const TableHeader = () => (
     <View style={styles.tableHeaderRow}>
-        <Text style={[styles.tableHeaderCell, styles.colId]}>ID:</Text>
-        <Text style={[styles.tableHeaderCell, styles.colStatus]}>Status:</Text>
+        <Text {...FIXED_CELL_TEXT_PROPS} style={[styles.tableHeaderCell, styles.colId]}>ID:</Text>
+        <Text {...FIXED_CELL_TEXT_PROPS} style={[styles.tableHeaderCell, styles.colStatus]}>Status:</Text>
         <Text style={[styles.tableHeaderCell, styles.colEndpoint]}>Endpoint:</Text>
     </View>
 );

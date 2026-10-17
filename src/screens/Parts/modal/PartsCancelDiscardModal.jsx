@@ -128,6 +128,7 @@ const styles = StyleSheet.create({
 
     footer: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
         justifyContent: 'center',
         gap: scale(10),
         paddingBottom: scale(4),

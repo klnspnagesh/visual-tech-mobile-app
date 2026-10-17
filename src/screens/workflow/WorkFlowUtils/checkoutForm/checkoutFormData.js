@@ -11,6 +11,7 @@
 // Footer signature on every level: latest work_order_pre_signature (ref 104).
 
 import RNFS from 'react-native-fs';
+import { sniffImageMime } from '../../../../utils/MediaUri';
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
@@ -22,7 +23,7 @@ import {
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getAll, getOne, formatIfDate } from '../viewFormUtils';
 import { EQUIP_ORDER } from './checkoutFormHtml';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { getCompanyLogoPath } from '../../../../services/LocalDeviceStorage';
 import { getRegistryDataAync } from '../../../../services/PartsService';
 import moment from 'moment';
 import { getWorkOrderTimeSheetAsync } from '../../../../services/StatusChangeService';
@@ -84,7 +85,8 @@ const readLocal = async rawPath => {
   try {
     const cleanPath = rawPath.split('?')[0].replace('file://', '');
     if (!(await RNFS.exists(cleanPath))) return null;
-    return `data:${mimeFor(cleanPath)};base64,${await RNFS.readFile(cleanPath, 'base64')}`;
+    const base64 = await RNFS.readFile(cleanPath, 'base64');
+    return `data:${sniffImageMime(base64) ?? mimeFor(cleanPath)};base64,${base64}`;
   } catch {
     return null;
   }
@@ -358,7 +360,7 @@ export const loadMappedFormData = async ({ sono, step, level, formName }) => {
   const materialTotal = lineItems.reduce((sum, li) => sum + (parseFloat(li?.extended_price) || 0), 0);
   // Stored as a local file path (…/files/ninepack/CompanyLogo.jpg). The PDF's
   // WebView can't load app files by path, so embed it as a data URL.
-  const logoPath = await getUserFromStorageAsync('companyLogo');
+  const logoPath = await getCompanyLogoPath();
   const logo = typeof logoPath === 'string' && logoPath.length > 0 ? await readLocal(logoPath) : null;
 
   const fields = {

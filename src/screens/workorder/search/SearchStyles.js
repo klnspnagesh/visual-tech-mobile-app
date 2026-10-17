@@ -5,7 +5,8 @@ import {FlexProps, alignProps} from '../../../utils/Values';
 export const SearchStyles = StyleSheet.create({
   container: (width, height) => ({
     width: width,
-    height: height,
+    // A floor, not a fixed size: the input grows with the text size setting.
+    minHeight: height,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.searchbgColor,

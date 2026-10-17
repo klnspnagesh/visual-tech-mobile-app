@@ -17,6 +17,7 @@ import { getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices'
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from './DbAttachments';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { getSelectedNoteTypeFromDb } from '../../services/NotesService';
+import {workflowDb} from '../../screens/workflow/WorkflowParent';
 
 async function fetchWorkOrders(workorder) {
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -251,7 +252,7 @@ export async function fetchTaskTechnicians(taskId, workorder) {
 export async function fetchEquipmentCount(workorderId) {
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   return new Promise((resolve, reject) => {
-    db.transaction(
+    workflowDb(db).transaction(
       tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS cnt FROM work_order_equipment WHERE work_order_id=? AND sponsor_id=?',
@@ -271,7 +272,7 @@ export async function fetchEquipmentDetails(workorderId) {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
-      db.transaction(
+      workflowDb(db).transaction(
         tx => {
           tx.executeSql(
             `SELECT * FROM work_order_equipment woEquip
@@ -309,7 +310,7 @@ export async function fetchWorkOrderWorkflowDetails(workorderId) {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
-      db.transaction(
+      workflowDb(db).transaction(
         tx => {
           tx.executeSql(
             `SELECT wo_wf.*, wf.*

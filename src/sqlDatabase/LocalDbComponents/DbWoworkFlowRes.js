@@ -1,4 +1,9 @@
-import db from '../../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../../sqlDatabase/SqliteMainDb';
+import {workflowDb, workflowReferenceTypes} from '../../screens/workflow/WorkflowParent';
+
+// Workflow tables follow the active Workflows screen (work order or estimate);
+// functions that background code calls take a parent and use workflowDb(sqliteDb, parent).
+const db = workflowDb(sqliteDb);
 import {getnotesDetails} from './DbNotes';
 import {getAttachmentDetails} from './DbAttachments';
 import {gettagDetails} from './DbTags';
@@ -8,7 +13,7 @@ import Strings from '../../utils/Strings';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import { buildWOStepObject } from '../../screens/workflow/WorkflowStore/Services/workflowDbService';
 import { useLoginDetailsStore } from '../../store/globalStore';
-import { generateUuiduuidv4 } from '../../services/Uuid';
+import { generateUniqueUuid32 } from '../../services/Uuid';
 import useWorkflowDataStore from '../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 
 
@@ -72,11 +77,11 @@ const excludeNestedWostepRows = async (rows) => {
     : rows;
 };
 
-export const getWoWorkFlow = async sono => {
+export const getWoWorkFlow = async (sono, parent) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
-      db.transaction(function (tx) {
+      workflowDb(sqliteDb, parent).transaction(function (tx) {
         tx.executeSql(
           `SELECT * FROM work_order_workflow
            WHERE work_order_id = ? AND sponsor_id = ?
@@ -111,8 +116,8 @@ export const getWoWorkFlow = async sono => {
   }
 };
 
-export const areAllRequiredWorkflowsComplete = async sono => {
-  const wfEntries = (await getWoWorkFlow(sono)) || [];
+export const areAllRequiredWorkflowsComplete = async (sono, parent) => {
+  const wfEntries = (await getWoWorkFlow(sono, parent)) || [];
   const requiredEntries = wfEntries.filter(wf => {
     const attr = safeParse(wf.attribute, [{}])?.[0] || {};
     return attr.workflow_required === true;
@@ -120,8 +125,8 @@ export const areAllRequiredWorkflowsComplete = async sono => {
   return requiredEntries.length === 0 || requiredEntries.every(wf => wf.workflow_complete);
 };
 
-export const areAllWorkflowsComplete = async sono => {
-  const wfEntries = (await getWoWorkFlow(sono)) || [];
+export const areAllWorkflowsComplete = async (sono, parent) => {
+  const wfEntries = (await getWoWorkFlow(sono, parent)) || [];
   return wfEntries.every(wf => wf.workflow_complete);
 };
 
@@ -1090,7 +1095,7 @@ const woresponse = async sono => {
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
-            notesTagsTypes.work_order_work_flow,
+            workflowReferenceTypes().workflow,
             sono,
           ),
         ]);
@@ -1263,7 +1268,7 @@ export const woFlowResponse = async (sono, workflowId) => {
           findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
-            notesTagsTypes.work_order_work_flow,
+            workflowReferenceTypes().workflow,
             sono,
           ),
         ]);
@@ -1485,7 +1490,7 @@ export const woresponseNonComplited = async (sono, stepCompleted, stepRequired) 
           const flag = await findByRecordeRcentViewExists(
             10,
             woworkflowitem.work_order_workflow_id,
-            notesTagsTypes.work_order_work_flow,
+            workflowReferenceTypes().workflow,
             MathTruncHandler(sono),
           );
           workorderWorkflowResponse.push({
@@ -1698,7 +1703,7 @@ export const getIncompleteStepsByWorkOrderAndWorkflow = async (
           const flag = await findByRecordeRcentViewExists(
             10, //viewtype
             woworkflowitem.work_order_workflow_id, //refid
-            notesTagsTypes.work_order_work_flow, //reftype
+            workflowReferenceTypes().workflow, //reftype
             workOrderID,
           );
 
@@ -2381,10 +2386,10 @@ export const getResponseWorkflow = async (workflow_step_choice_id) => {
 // INSERT OR REPLACE the nested sub-step rows returned by the server after a Yes/No choice.
 // Using INSERT OR REPLACE avoids PK conflicts on re-click (row already exists with that ID)
 // and handles first-click (row doesn't exist yet) without needing template rows in the DB.
-export const insertNestedWOSteps = (steps) => {
+export const insertNestedWOSteps = (steps, parent) => {
   if (!Array.isArray(steps) || steps.length === 0) { return Promise.resolve(); }
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
+    workflowDb(sqliteDb, parent).transaction(tx => {
       let done = 0;
       const total = steps.length;
       for (const data of steps) {
@@ -2460,16 +2465,16 @@ export const buildOfflineWosteps = async (sono, templateStepIds) => {
   // reference_ids only names a nested series' "Create Series" step. Its children
   // share its series_number and are not listed, so add them here, the way the
   // server includes them in the parent's wostepsids.
-  const expandedTemplateStepIds = [];
-  for (const templateStepId of templateStepIds) {
-    expandedTemplateStepIds.push(templateStepId);
+  // A Set, so a template id listed twice (or a series child also listed
+  // explicitly) yields one wostep, not a duplicate rendered twice.
+  const uniqueTemplateStepIds = [...new Set(templateStepIds.map(Number))];
+  const expandedTemplateStepIds = new Set(uniqueTemplateStepIds);
+  for (const templateStepId of uniqueTemplateStepIds) {
     const templateRow = (await getworkflowsteps(templateStepId))?.[0];
     if (templateRow?.step_type === 'Create Series' && templateRow.series_number != null) {
       const childIds = await getSeriesChildTemplateStepIds(templateRow.workflow_id, templateRow.series_number);
       for (const childId of childIds) {
-        if (!templateStepIds.some(id => Number(id) === childId)) {
-          expandedTemplateStepIds.push(childId);
-        }
+        expandedTemplateStepIds.add(childId);
       }
     }
   }
@@ -2496,7 +2501,9 @@ export const buildOfflineWosteps = async (sono, templateStepIds) => {
 
     const templateChoices = await getworkflowstepchoice(templateStepId, sponsorId, templateRow.workflow_id);
 
-    const uuid = await generateUuiduuidv4();
+    // Not generateUuiduuidv4: it repeats within a millisecond, so two nested
+    // steps built in this loop could share an id and render as duplicates.
+    const uuid = generateUniqueUuid32();
     newIds.push(uuid);
     steps.push({
       work_order_workflow_step_id: uuid,

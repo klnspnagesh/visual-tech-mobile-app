@@ -28,7 +28,13 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handle
         </Pressable>
       </View>
       <View style={styles.titileView}>
-        <Text style={styles.titleColor(fontSize)}>{title}</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
+          style={styles.titleColor(fontSize)}>
+          {title}
+        </Text>
       </View>
       <View style={styles.saveButton}>
   {!loading ? (

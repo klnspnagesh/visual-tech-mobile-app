@@ -16,7 +16,13 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import AddEquipmentCard from './AddEquipmentCard';
-import db from '../../../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../../../sqlDatabase/SqliteMainDb';
+import {workflowDb, getActiveWorkflowParent } from '../../workflow/WorkflowParent';
+import useWorkflowParentClaim from '../../workflow/useWorkflowParentClaim';
+
+// Workflow / work order equipment tables follow the active Workflows screen
+// (work order or estimate, see WorkflowParent.js); other tables are unaffected.
+const db = workflowDb(sqliteDb);
 import {generateUuidGlobal, generateUuiduuidv4} from '../../../services/Uuid';
 import {getEquipmentBasedOnWoWfId, getTagsByReferenceId, getWoWfIdsByEquipmentId, insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -48,6 +54,8 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 // const SEARCH_DEBOUNCE_DELAY = 1100;
 
 const AddEquipment = ({route, navigation}) => {
+  // work order (default) or, opened from an estimate workflow, the estimate (WorkflowParent.js)
+  useWorkflowParentClaim(route?.params?.parent);
   const {sono, assignmentId} = route?.params;
   const {fontSize} = useFontSize();
   const [equipList, setEquipList] = useState([]);
@@ -617,6 +625,7 @@ const isLandscape = width > height;
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
         equipment_id: 0,
         sono: route?.params?.sono,
         custNo: route?.params?.custNo,
@@ -658,6 +667,7 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
         sono: route?.params?.sono,
         assignmentId: assignmentId,
         custNo: route?.params?.custNo,
@@ -802,7 +812,9 @@ const RenderCurrentEquipment = () => {
             flexGrow: 1,
             justifyContent: 'center',
           }}
-          scrollEnabled={currentCount > 2}
+          // Always: at a large text size one or two cards can already be
+          // taller than the capped box. A list that fits does not scroll.
+          scrollEnabled
           ListEmptyComponent={() => <EmptyListView message={Strings.NOCURRENTEQPTAVAILABLE} style={{marginTop:10}} />}
         />
       </View>
@@ -896,7 +908,7 @@ const RenderCustomerEquipment = () => {
         pageName={pageName}
         creation_type={route?.params.creation_type}
       />
-      <View style={{height: 37, marginTop: 10}}>
+      <View style={{minHeight: 37, marginTop: 10}}>
         <Pressable
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={equipment_test_ids.create_new_equipment_button}
@@ -1040,8 +1052,11 @@ color:Colors.black
     fontFamily: theme.fontFamily.medium,
   }),
   currentEqptStyle: (orientation, height, currentCount) => ({
+    // Empty: sized by its content - a fixed 90 (overflow hidden) cut off
+    // "No Current Equipment" once the text was large. With items: capped,
+    // and the list scrolls inside (scrollEnabled below).
     maxHeight: orientation !== Strings.LANDSCAPE
-      ? (currentCount > 0 ? height * 0.30 : 90)
+      ? (currentCount > 0 ? height * 0.30 : undefined)
       : undefined,
     minHeight: currentCount > 0 ? 60 : 50,
     overflow: 'hidden',

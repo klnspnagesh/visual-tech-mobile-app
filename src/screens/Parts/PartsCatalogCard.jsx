@@ -19,6 +19,8 @@ import { partsCostMethod, PARTS_STATUS_OPTIONS } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import SerialCatalogCard from './SerialCatalogCard';
+import PartImage, { isSvgUrl, usePartImage } from './PartImage';
+import { getCompanyLogoPath } from '../../services/LocalDeviceStorage';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
@@ -57,12 +59,14 @@ const PartsCatalogCard = ({
   showDeleteWhenReadOnly,
   status,
   onStatusChange,
+  testID,
 }) => {
   const navigation = useNavigation();
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
   const [statusModalVisible, setStatusModalVisible] = useState(false);
   const [statusAnchor, setStatusAnchor] = useState(null);
   const statusPillRef = useRef(null);
+  const partImage = usePartImage(product?.image_url);
 
   const openStatusDropdown = () => {
     statusPillRef.current?.measureInWindow((x, y, width, height) => {
@@ -136,18 +140,26 @@ const PartsCatalogCard = ({
     handleAddPress(item);
   };
  
-  const handleImagePress = () => {
-    // partslogo is either a { uri } object (downloaded company logo) or a
-    // bundled require() asset — resolveAssetSource normalizes both to a uri
-    // the viewer's <Image source={{ uri }}> can load.
-    const fallbackSource = product?.image_url ? { uri: product.image_url } : partslogo;
-    const uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
+  const handleImagePress = async () => {
+    // partslogo is either a { uri } object (downloaded company logo, a data
+    // URI when it's an SVG) or a bundled require() asset — resolveAssetSource
+    // normalizes both to a uri. The viewer renders SVG itself; it's told so via
+    // file_type because <Image> can't decode it.
+    const fallbackSource = partImage.showRemote ? { uri: partImage.url } : partslogo;
+    let uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
     if (!uri) return;
+    const isSvg = isSvgUrl(uri);
+    // Hand the viewer the logo's file rather than an inline data URI, so its
+    // download/share action has a real file to copy.
+    if (isSvg && uri.startsWith('data:') && !partImage.showRemote) {
+      const logoPath = await getCompanyLogoPath();
+      if (logoPath) uri = `file://${logoPath}`;
+    }
 
     const attachment = {
       id: product?.part_number,
       original_file_path: uri,
-      file_type: 'image/jpeg',
+      file_type: isSvg ? 'image/svg+xml' : 'image/jpeg',
       attachment_name: itemType,
     };
     navigation.navigate('WoListImageScreen', {
@@ -237,9 +249,9 @@ const PartsCatalogCard = ({
         </Pressable>
       </Modal>
     <Pressable
-    testID={parts_test_ids.parts_catalog_card}
+    testID={testID ?? parts_test_ids.parts_catalog_card}
     accessible={true}
-    accessibilityLabel={parts_test_ids.parts_catalog_card}
+    accessibilityLabel={testID ?? parts_test_ids.parts_catalog_card}
        onPress={onToggleSerialParts}
        disabled={!isCostMethod || disbleToggleSerialParts}
       activeOpacity={0.9}
@@ -285,10 +297,10 @@ const PartsCatalogCard = ({
             onPress={handleImagePress}
             style={styles.imageContainer}
           >
-            <Image
-              source={product?.image_url ? { uri: product.image_url } : partslogo}
+            <PartImage
+              image={partImage}
+              fallbackSource={partslogo}
               style={{ height: 64, width: 64 }}
-              resizeMode="contain"
             />
           </Pressable>
  
@@ -339,7 +351,7 @@ const PartsCatalogCard = ({
           )}
  
             {/* </View> */}
-          <View style={{ height: 40,marginTop: 2 }}>
+          <View style={styles.stockRow}>
             <View style={styles.stockContainer}>
               <Text style={styles.stock}>
                 {stock} in Stock
@@ -385,6 +397,9 @@ const PartsCatalogCard = ({
             ) : (
               <View style={styles.floatingContainer}>
                 <CartItemCounter
+                  // In flow beside the stock text, not floating over it.
+                  containerStyle={styles.counterInFlow}
+                  floatingStyle={styles.counterInFlow}
                   handleAddPress={handleAddPressGuarded}
                   handleDecrement={handleDecrement}
                   onDeletePress={onDeletePress}
@@ -522,15 +537,31 @@ const styles = StyleSheet.create({
     // marginTop: 4,
     fontSize:isTablet() ? responsiveFont(7.5) : responsiveFont(16),
   },
+  // Stock on the left, quantity controls on the right, laid out side by side
+  // (they used to float over the stock text). They wrap onto their own line
+  // when a large text size leaves no room for both.
+  stockRow: {
+    minHeight: 40,
+    marginTop: 2,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    columnGap: 8,
+    rowGap: 4,
+  },
   floatingContainer: {
-    position: 'absolute',
-    bottom: 0,
-    right: 5,
+    marginLeft: 'auto',
+    marginRight: 5,
+  },
+  counterInFlow: {
+    flex: 0,
+    position: 'relative',
   },
   stockContainer: {
-  justifyContent: 'center',
-  height: '100%',
-},
+    justifyContent: 'center',
+    flexShrink: 1,
+  },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',

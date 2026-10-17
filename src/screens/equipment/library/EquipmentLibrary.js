@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Pressable,
   ActivityIndicator,
   Linking,
+  Modal,
   useWindowDimensions,
 } from 'react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
@@ -32,11 +33,10 @@ import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isAudio, isImage, isInAppPreviewFile, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { filterAttachmentsByType, getFilePreviewErrorMessage, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 import { scale } from '../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
@@ -47,6 +47,9 @@ import AttachmentSectionHeader from '../../../components/molecules/AttachmentSec
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
+
+// How long a manual download must run before its progress overlay appears.
+const DOWNLOAD_OVERLAY_DELAY_MS = 400;
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -70,6 +73,31 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [isItLongPress, setisItLongPress] = useState(false);
   const [alternateManufacturer, setAlternateManufacturer] = useState([]);
   const [manualPressed, setManualPressed] = useState(false);
+  // Progress of a direct-link manual download ({ bytesWritten, contentLength })
+  // shown in the overlay; null while the overlay is hidden. AI manuals can be
+  // tens of MB from slow hosts.
+  const [manualDownload, setManualDownload] = useState(null);
+  const cancelManualDownloadRef = useRef(null);
+  // The overlay only appears for a real download that is still running after a
+  // short delay — an already-cached manual opens straight away and a quick
+  // download finishes before it would flash on screen.
+  const overlayTimerRef = useRef(null);
+  const overlayShownRef = useRef(false);
+  const latestProgressRef = useRef(null);
+  const hideManualDownload = () => {
+    clearTimeout(overlayTimerRef.current);
+    overlayTimerRef.current = null;
+    overlayShownRef.current = false;
+    latestProgressRef.current = null;
+    cancelManualDownloadRef.current = null;
+    setManualDownload(null);
+  };
+  // Leaving the screen mid-download cancels it rather than navigating to the
+  // PDF from an unmounted screen minutes later.
+  useEffect(() => () => {
+    clearTimeout(overlayTimerRef.current);
+    cancelManualDownloadRef.current?.();
+  }, []);
   const [aiManualsError, setAiManualsError] = useState(false);
   const [galleryViewMode, setGalleryViewMode] = useState('list');
   const [docsViewMode, setDocsViewMode] = useState('list');
@@ -172,7 +200,21 @@ const EquipmentLibrary = ({ route, navigation }) => {
         const isDirectFileLink = /\.(pdf|docx?|xlsx?|pptx?)(\?.*)?$/i.test(url);
         if (isDirectFileLink) {
           setManualPressed(true);
-          const localFilePath = await downloadAttachmentToCache(url, finalFileName);
+          // onStart/onProgress only fire when the file isn't already cached.
+          const localFilePath = await downloadAttachmentToCache(url, finalFileName, {
+            onStart: job => {
+              cancelManualDownloadRef.current = job.cancel;
+              overlayTimerRef.current = setTimeout(() => {
+                overlayShownRef.current = true;
+                setManualDownload(latestProgressRef.current ?? { bytesWritten: 0, contentLength: 0 });
+              }, DOWNLOAD_OVERLAY_DELAY_MS);
+            },
+            onProgress: progress => {
+              latestProgressRef.current = progress;
+              if (overlayShownRef.current) setManualDownload(progress);
+            },
+          });
+          hideManualDownload();
           SubNavigation({
             to: PDFCOMVIEW,
             navigation: navigation,
@@ -194,9 +236,16 @@ const EquipmentLibrary = ({ route, navigation }) => {
       }
     } catch (error) {
       setManualPressed(false);
+      hideManualDownload();
+      if (error?.cancelled) return;
+      console.error('[EquipmentLibrary] openManuals failed:', error?.message ?? error);
       Alert.alert('Error', 'Failed to fetch manual.');
     }
   };
+
+  const cancelManualDownload = () => cancelManualDownloadRef.current?.();
+
+  const formatMb = bytes => (bytes / (1024 * 1024)).toFixed(1);
 
   const showPdfFun = async data => {
     const path = data?.local_file_path || data?.original_file_path;
@@ -414,7 +463,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     } else if (isInAppPreviewFile(it?.file_type, it?.attachment_name || it?.filename || it?.file_name)) {
       openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     } else if (isViewableDocument(it?.file_type)) {
-      FileViewer.open(it?.local_file_path || it?.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+      openDocumentAttachment(it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     } else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
       // Unrecognized file_type (e.g. an extension Android has no mime mapping
       // for, like .bat) — don't route it into the image/video gallery, it isn't one.
@@ -670,6 +719,39 @@ const EquipmentLibrary = ({ route, navigation }) => {
         <Loader />
       )}
 
+      <Modal
+        transparent
+        animationType="fade"
+        visible={!!manualDownload}
+        onRequestClose={cancelManualDownload}
+      >
+        <View style={styles.manualDownloadBackdrop}>
+          <View
+            style={styles.manualDownloadCard}
+            testID={equipment_test_ids.equipment_library_manual_download_progress}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_library_manual_download_progress}
+          >
+            <ActivityIndicator size="small" color={Colors.blue7} />
+            <Text style={styles.manualDownloadTitle}>Downloading manual...</Text>
+            <Text style={styles.manualDownloadProgress}>
+              {manualDownload?.contentLength > 0
+                ? `${formatMb(manualDownload.bytesWritten)} of ${formatMb(manualDownload.contentLength)} MB`
+                : `${formatMb(manualDownload?.bytesWritten ?? 0)} MB`}
+            </Text>
+            <Pressable
+              testID={equipment_test_ids.equipment_library_manual_download_cancel}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_library_manual_download_cancel}
+              onPress={cancelManualDownload}
+              style={styles.manualDownloadCancel}
+            >
+              <Text style={styles.manualDownloadCancelText}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
       {deleteModal && (
         <AttachmentDeleteModal
           AttachmentCloseModal={AttachmentCloseModal}
@@ -697,6 +779,45 @@ const styles = StyleSheet.create({
     // paddingRight: 4,
   },
   manualsIconWrap: {},
+  manualDownloadBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.modalbgColor,
+  },
+  manualDownloadCard: {
+    minWidth: '60%',
+    // At large text the card wraps its lines instead of reaching the screen edges.
+    maxWidth: '90%',
+    alignItems: 'center',
+    padding: theme.spacing.base,
+    borderRadius: theme.radius.base,
+    backgroundColor: Colors.white,
+  },
+  manualDownloadTitle: {
+    textAlign: 'center',
+    marginTop: theme.spacing.sm,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.black,
+  },
+  manualDownloadProgress: {
+    textAlign: 'center',
+    marginTop: theme.spacing.xs,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
+    color: Colors.gray6,
+  },
+  manualDownloadCancel: {
+    marginTop: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.base,
+  },
+  manualDownloadCancelText: {
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.blue7,
+  },
   aiManualsLoadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',

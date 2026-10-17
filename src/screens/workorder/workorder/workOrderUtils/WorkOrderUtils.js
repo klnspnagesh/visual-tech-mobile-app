@@ -34,6 +34,48 @@ export const convertToBase64 = hexString => {
   }
 };
 
+/**
+ * True only when the value carries actual image data. Sync can send a bare
+ * header such as "data:image/png;base64," for a contact with no photo, which
+ * renders as a blank image instead of falling back to initials.
+ */
+export const hasValidImageData = imageData => {
+  if (!imageData || typeof imageData !== 'string') return false;
+  const value = imageData.trim();
+  if (!value || value === 'null' || value === 'undefined') return false;
+  if (value.startsWith('data:')) {
+    const payload = value.split(',')[1];
+    return Boolean(payload?.trim());
+  }
+  return true;
+};
+
+const DATA_URI_PREFIX = /^data:[^,]*;base64,/;
+// "data:" base64-encoded — marks a payload that is itself an encoded data URI.
+const ENCODED_DATA_URI_START = 'ZGF0YT';
+
+/**
+ * Brings a picture to the raw-base64 form we store for contacts we post
+ * ourselves. Sync can send it wrapped as "data:image/png;base64," + base64 of
+ * another "data:image/png;base64,..." string; that unwraps here. Returns ''
+ * when there is no image data at all.
+ */
+export const normalizeImageBase64 = imageData => {
+  let value = hasValidImageData(imageData) ? imageData.trim() : '';
+  for (let depth = 0; value && depth < 3; depth++) {
+    value = value.replace(DATA_URI_PREFIX, '').trim();
+    if (!value.startsWith(ENCODED_DATA_URI_START)) break;
+    try {
+      const decoded = Buffer.from(value, 'base64').toString('utf8').trim();
+      if (!decoded.startsWith('data:')) break;
+      value = decoded;
+    } catch {
+      break;
+    }
+  }
+  return value;
+};
+
 export const getImageUri = imageData => {
   if (!imageData) return ''; // guard clause
   return imageData.includes('base64')

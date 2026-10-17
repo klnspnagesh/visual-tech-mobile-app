@@ -257,6 +257,19 @@ const buildPayload = async (transaction) => {
         ? transactionType?.TYPE_ADD_TAGS
         : transactionType?.TYPE_EDIT_TAGS;
 
+  } else if (transaction.table_name === tableName?.parts_cart) {
+
+    bodyData = jsonData;
+
+    transType = transactionType?.TYPE_ADD_PARTS_CART;
+
+  } else if (transaction.table_name === tableName?.parts_cart_delete) {
+
+    transType =
+      transaction.transaction_type === transactionType?.TYPE_DELETE
+        ? transactionType?.TYPE_DELETE_PARTS_CART
+        : transactionType?.TRANSACTION_UNKNOWN;
+
   } else if (transaction.table_name === tableName?.work_order_workflow) {
 
     bodyData = jsonData;
@@ -425,7 +438,8 @@ const buildPayload = async (transaction) => {
     transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
     transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
     transType === transactionType?.TYPE_DELETE_ATTACHMENT ||
-    transType === transactionType?.TYPE_DELETE_EQUIPMENT
+    transType === transactionType?.TYPE_DELETE_EQUIPMENT ||
+    transType === transactionType?.TYPE_DELETE_PARTS_CART
   ) {
     apiMethod = APIMETHODS.DELETE;
   } else if (

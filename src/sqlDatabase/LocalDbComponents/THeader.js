@@ -101,7 +101,13 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
             style={styles.dropdown}
             onLayout={measureDropdownButton}
           >
-            <Text numberOfLines={1} style={styles.selectedTextStyle(fontSize)}>
+            {/* A control label: one line, shrunk to fit the button at a large
+                text size (never below its designed size) rather than cut off. */}
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
+              style={styles.selectedTextStyle(fontSize)}>
               {selectedOptionLabel || 'Select an Option'}
             </Text>
             <Icon
@@ -190,7 +196,9 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: 5,
-    height: 40,
+    // Grows with the title and the dropdown instead of clipping them.
+    minHeight: 40,
+    columnGap: 8,
     backgroundColor: Colors.white,
   },
   backButton: {
@@ -209,7 +217,11 @@ const styles = StyleSheet.create({
     color: Colors.black,
   }),
   dropdown: {
-    width: '50%',
+    // At least half the row (the 1x layout); takes any space the title does
+    // not need, so a large label has room before it has to shrink.
+    minWidth: '50%',
+    flexGrow: 1,
+    flexShrink: 1,
     borderRadius: 7,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
@@ -222,7 +234,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: 10,
     paddingVertical: 8,
-    height: 40,
+    minHeight: 40,
   },
   dropdownIcon: {
     marginLeft: 8,
@@ -245,8 +257,11 @@ const styles = StyleSheet.create({
   dropdownPosition: {
     position: 'absolute',
   },
+  // Each option grows with its label - "Transactions Only" wraps at a large
+  // text size instead of being clipped by a fixed 40.
   valueStyle: {
-    height: 40,
+    minHeight: 40,
+    paddingVertical: 6,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 10,

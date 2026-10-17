@@ -7,7 +7,7 @@ import { styles } from './WarrantyStyles';
 import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
 import { createWarrantyClaim, addAndUpdateWarranty, getWarrantyAccounts, getWarrantyTypes } from '../../services/WarrantyService';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
@@ -133,8 +133,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     if (!initializedRef.current) {
       initializedRef.current = true;
       (async () => {
-        const logo = await getUserFromStorageAsync('companyLogo');
-        setPartslogo(logo ? { uri: `file://${logo}` } : require('../../assets/Images/nlogo.png'));
+        setPartslogo(await getCompanyLogoSource());
       })();
 
       if (infoFields.some(field => field.key === 'manufactureCode')) {

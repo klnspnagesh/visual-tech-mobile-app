@@ -443,7 +443,8 @@ const Workorderstyles = StyleSheet.create({
   }),
   headerStyle: {
     width: '98%',
-    height: 45,
+    minHeight: 45,
+    alignItems: 'center',
     flexDirection: FlexProps.DIRECTIONROW,
     alignSelf: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -506,7 +507,9 @@ const Workorderstyles = StyleSheet.create({
     resizeMode: 'cover',
     borderRadius: 5,
   }),
-  namenumView: {flexDirection: FlexProps.DIRECTIONROW, width: '55%'},
+  // Shrinks to what the status badge leaves rather than a fixed 55%, which
+  // clipped the number once the text grew.
+  namenumView: {flexDirection: FlexProps.DIRECTIONROW, flexShrink: 1},
   newView: {
     height: 50,
     justifyContent: JustifyContentProps.FLEXEND,

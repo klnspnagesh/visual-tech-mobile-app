@@ -1,5 +1,5 @@
 import {TextInput, StyleSheet, View, Pressable} from 'react-native';
-import React from 'react';
+import React, {useState} from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SearchStyles} from './SearchStyles';
 import Colors from '../../../utils/Colors';
@@ -12,6 +12,9 @@ import {
 } from '../../../utils/Values';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import FilterIcon from '../../../assets/Images/Filter.svg';
+import InputPlaceholder, {
+  showsPlaceholderOverlay,
+} from '../../../components/atoms/InputPlaceholder';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const Search = ({
@@ -39,6 +42,23 @@ const Search = ({
   onFilterPress,
   isFilterActive,
 }) => {
+  // See atoms/InputPlaceholder: Android otherwise clips a placeholder longer
+  // than the field ("Please input search" at a large text size). Drawn over
+  // the input at the position it reports, so the input itself is untouched.
+  const placeholderColor = placeholderTextColor || Colors.searchColor;
+  const isControlled = value !== undefined && value !== null;
+  const [typedEmpty, setTypedEmpty] = useState(true);
+  const [inputFrame, setInputFrame] = useState(null);
+  const isEmpty = isControlled ? value === '' : typedEmpty;
+  const showPlaceholderOverlay =
+    !!inputFrame &&
+    showsPlaceholderOverlay({placeholder, isEmpty, multiline: false});
+  const handleChangeText = text => {
+    if (!isControlled) {
+      setTypedEmpty(!text);
+    }
+    onChangeText?.(text);
+  };
   return (
     <View
       style={[
@@ -70,9 +90,10 @@ const Search = ({
         accessible={true}
         accessibilityLabel={automationTestId}
         value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={placeholderTextColor || Colors.searchColor}
+        onChangeText={handleChangeText}
+        onLayout={e => setInputFrame(e.nativeEvent.layout)}
+        placeholder={showPlaceholderOverlay ? undefined : placeholder}
+        placeholderTextColor={placeholderColor}
         style={[SearchStyles.searchInput, inputStyle, inputContainerStyle]}
         onBlur={onBlur}
         returnKeyType="search"
@@ -80,6 +101,14 @@ const Search = ({
         onFocus={onFocus}
         autoFocus={false}
       />
+      {showPlaceholderOverlay && (
+        <InputPlaceholder
+          text={placeholder}
+          style={[SearchStyles.searchInput, inputStyle]}
+          color={placeholderColor}
+          frame={inputFrame}
+        />
+      )}
       {onFilterPress ? (
         <Pressable onPress={onFilterPress} style={styles.filterSlot} hitSlop={8}>
           <View style={[styles.filterDivider]} />

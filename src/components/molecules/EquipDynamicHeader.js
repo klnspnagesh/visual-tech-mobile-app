@@ -481,12 +481,12 @@ const handleimgChange = async (
                 alignItems: 'center',
                 flexShrink:1
               }}>
-              <View style={{flexShrink: isValidReference(equipmentReference) ? 2 : 1}}>
+              <View style={{flexShrink: isValidReference(equipmentReference) ? 1 : 1}}>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
                    {route?.params?.equipObj?.note || Strings.EQUIPMENTINFO}
                 </Text>
               </View>
-              <View style={{marginTop: 1, flexShrink: 1}}>
+              <View style={{marginTop: 1, flexShrink: 0}}>
                 {isValidReference(equipmentReference) && (
                   <Text
                     numberOfLines={1}

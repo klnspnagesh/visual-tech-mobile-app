@@ -37,6 +37,9 @@ export const WorkflowLatestStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     flex: 1,
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    rowGap: 4,
   },
   nameTextView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
@@ -55,7 +58,11 @@ export const WorkflowLatestStyles = StyleSheet.create({
     fontWeight: theme.fontWeight.bold,
     color: Colors.black3,
     fontFamily: theme.fontFamily.bold,
-    textAlignVertical: 'center'
+    textAlignVertical: 'center',
+    // Wraps within the space beside the step icon. In the table step header
+    // it sits in a row, where a Text keeps its full width unless it may shrink
+    // - a long name then ran underneath the attachment / note icons.
+    flexShrink: 1,
     // marginTop: 8,
   }),
 

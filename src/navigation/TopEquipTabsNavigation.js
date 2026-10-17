@@ -93,7 +93,13 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
             ]}
           >
             {getIcon(route.key, focused)}
+            {/* Same treatment as TopTabsTabBar: one size across tabs, one
+                line, shrink-to-fit as the fallback. */}
             <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
               style={[
                 styles.detailsText(focused, fontSize),
                 { marginLeft: IS_LARGE_SCREEN ? 6 : 0 },
@@ -232,6 +238,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   detailsText: (focused, fontSize) => ({
+    flexShrink: 1,
     fontFamily:theme.fontFamily.bold,
     fontSize: theme.fontSize.md,
     color: focused ? Colors.black : Colors.grey35,

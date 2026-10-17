@@ -51,11 +51,12 @@ const ShowMessageModal = ({
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={styles.modalView}>
                 <View style={styles.contentView}>
-                            <View style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
+                  {/* Scrolls a long message at a large text size instead of clipping it. */}
+                  <ScrollView style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
                     <Text style={[styles.message(fontSize), centerMessage && styles.messageCentered]}>
                       {showMessage}
                     </Text>
-                  </View>
+                  </ScrollView>
                   {isLoading && (
                     <ActivityIndicator size="large" color={Colors.blue7} style={styles.loadingIndicator} />
                   )}
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
   cancelButton: {
     width: '65%',
     // backgroundColor: Colors.blue7,
-    height: 35,
+    minHeight: 35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,

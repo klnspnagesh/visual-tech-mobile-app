@@ -16,7 +16,13 @@ import {
   insertEquipment,
   updateEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
-import db from '../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../sqlDatabase/SqliteMainDb';
+import {isEstimateParent, workflowDb} from '../screens/workflow/WorkflowParent';
+import {saveEstimateEquipment} from './EstimateWorkflowSync';
+
+// Workflow / work order equipment tables follow the active Workflows screen
+// (work order or estimate, see WorkflowParent.js); other tables are unaffected.
+const db = workflowDb(sqliteDb);
 import {
   UpdateTransactionIdInUUID,
   UpdateTransactionInUUID,
@@ -33,7 +39,7 @@ import Environment from '../config/Environment';
 import { ninePackApi, middlewareApi } from './ApiClient';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
+import {generateUniqueUuid32, generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../store/globalStore';
@@ -70,6 +76,9 @@ export const addEquipmentFun = async (
       activeUuid = await getUUidBasedOnId('equipment', 'equipment_id', inpObj?.equipment_id);
     }
 
+    // Equipment created from an estimate workflow: the server must not link it to a work
+    // order, so it goes up unlinked and is then linked with the estimate equipment save.
+    const linkToEstimate = isEstimateParent();
     let obj = {
       device_local_db_id: 0, //client side transaction id
       device_id: "0",
@@ -77,9 +86,9 @@ export const addEquipmentFun = async (
       uuid: activeUuid,
       reference_type: referenceType?.EQUIPMENT,
       data: updatedRest,
-      work_order_id: MathTruncStringHandler(
+      work_order_id: linkToEstimate ? 0 : MathTruncStringHandler(
       workorder ??  0),
-      work_order_workflow_id: MathTruncStringHandler(workOrderWorkflowid ?? 0),
+      work_order_workflow_id: linkToEstimate ? 0 : MathTruncStringHandler(workOrderWorkflowid ?? 0),
     };
 
     const requestPath = `/CommonIntegrations/Equipment`;
@@ -114,6 +123,13 @@ export const addEquipmentFun = async (
             },
             resJson?.uuidResponse
           )
+          if (linkToEstimate && workorder && resJson?.data?.equipment_id) {
+            await saveEstimateEquipment({
+              estimateId: workorder,
+              equipmentId: resJson.data.equipment_id,
+              workflowId: Number(workOrderWorkflowid) > 0 ? workOrderWorkflowid : undefined,
+            });
+          }
         } else if (isSuccess === false) {
           transactionResultId = await insertTransactionFromObject(transaction_object, null)
         } else {
@@ -226,6 +242,9 @@ export const addEquipmentFun = async (
 
 
 export const equipmentDelete = async (eqid, woid, wowfid) => {
+  if (isEstimateParent()) {
+    return saveEstimateEquipment({estimateId: woid, equipmentId: eqid, workflowId: wowfid, remove: true});
+  }
     const isConnected = await InternetConnectionCheck();
   const uuidNo = await generateUuidGlobal();
   const requestPath = `/equipment/delete/${MathTruncHandler(eqid)}/${uuidNo}?workorder_id=${MathTruncHandler(woid)}&workorderworkflow_id=${wowfid}`;
@@ -268,6 +287,13 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
 
 
 export const updateWoWfEquipment = async inputObj => {
+  if (isEstimateParent()) {
+    return saveEstimateEquipment({
+      estimateId: inputObj?.work_order_id,
+      equipmentId: inputObj?.equipmentid,
+      workflowId: inputObj?.work_order_woworkflowid,
+    });
+  }
   try {
     const uuidNo = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -319,6 +345,16 @@ export const handleBulkEquipmentSaveDelete = async (
   eqipIds,
   interfacenumber,
 ) => {
+  if (isEstimateParent()) {
+    // Estimate equipment: one save per piece of equipment, online only (never queued)
+    const ids = Array.isArray(eqipIds) ? eqipIds : [eqipIds];
+    const results = await Promise.all(
+      ids.filter(id => id != null).map(id =>
+        saveEstimateEquipment({estimateId: woId, equipmentId: id, remove: action !== 'Add'}),
+      ),
+    );
+    return {success: results.every(r => r.success)};
+  }
   try {
     const requestPath = `/equipment/equipmentsinsertanddelete`;
     const requestUrl = `${Environment.ninePackUrl}${requestPath}`;
@@ -391,6 +427,16 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
   eqipIds,
   interfacenumber,
 ) => {
+  if (isEstimateParent()) {
+    // Estimate equipment: one save per piece of equipment, online only (never queued)
+    const ids = Array.isArray(eqipIds) ? eqipIds : [eqipIds];
+    const results = await Promise.all(
+      ids.filter(id => id != null).map(id =>
+        saveEstimateEquipment({estimateId: woId, equipmentId: id, remove: action !== 'Add'}),
+      ),
+    );
+    return {success: results.every(r => r.success)};
+  }
   if (!Array.isArray(eqipIds)) {
     try {
       eqipIds = JSON.parse(eqipIds);
@@ -689,12 +735,12 @@ export const updateWorkorderflowEquipment = async (
 export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, sono, assignmentId, custNo) => {
   // const hasWorkorderWorkflowId = allWorkflows?.some(wf => wf?.work_order_workflow_id)
   // if(!hasWorkorderWorkflowId) return;
-  try {
-    allWorkflows?.map(async (workflow) => {
+  for (const workflow of allWorkflows ?? []) {
+    try {
       if (workflow?.work_order_workflow_id) {
 
         if (workflow?.selected_equipment?.equipment_id && workflow?.equipmentResultValue !== workflow?.selected_equipment?.equipment_id) {
-          const uuidNo = await generateUuiduuidv4();
+          const uuidNo = generateUniqueUuid32();
           const request_body = {
             device_local_db_id: 0,
             device_id: '',
@@ -718,7 +764,7 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
             assignmentId
           );
 
-        } else if (workflow?.equipmentResultValue && !workflow?.selected_equipment?.equipment_id) {
+        } else if (workflow?.equipmentResultValue && workflow?.initialSelectedEquipId && !workflow?.selected_equipment?.equipment_id) {
           await equipmentDelete(
             workflow?.equipmentResultValue,
             sono,
@@ -740,16 +786,16 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
           );
         }
       }
-    })
-  } catch (err) {
+    } catch (err) {
 
+    }
   }
 }
 
 export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflow_response, sono, assignmentId) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-  try {
-    allWorkflows?.map(async (workflow) => {
+  for (const workflow of allWorkflows ?? []) {
+    try {
       if (!workflow?.work_order_workflow_id) {
         if (isConnected) {
           const matchedWorkflow = workflow_response?.workflow?.workflowData.find((item) =>
@@ -776,14 +822,14 @@ export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflo
           }
         }
       }
-    })
-  } catch (err) {
+    } catch (err) {
 
+    }
   }
 }
 
 export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedEquipment, sono, assignmentId) => {
-  const uuidNo = await generateUuiduuidv4();
+  const uuidNo = generateUniqueUuid32();
   const request_body = {
     device_local_db_id: 0,
     device_id: '',

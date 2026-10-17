@@ -190,14 +190,15 @@ export const GlobalSearchStyles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     marginTop: 2,
   },
+  // Name and number share one line: the number keeps its width and the name
+  // takes everything else, ellipsizing only when it has to.
   woTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
     gap: 6,
   },
   woNameWrap: {
-    maxWidth: '60%',
+    flexShrink: 1,
   },
   noHorizontalPadding: {
     paddingHorizontal: 0,
@@ -219,7 +220,7 @@ export const GlobalSearchStyles = StyleSheet.create({
     flex: 1,
   },
   woStatusBadge: {
-    height: 20,
+    minHeight: 20,
     paddingHorizontal: 10,
     justifyContent: 'center',
     alignItems: 'center',

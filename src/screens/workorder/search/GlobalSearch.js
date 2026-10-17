@@ -51,7 +51,7 @@ import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderof
 import {getRolePermission} from '../../../utils/rolePermissions';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import {
-  getTechDataApi,
+  getTechDataFromSync,
   ProcessTechDataApi,
   processWoAttachmentApi,
   getHighestAssignment,
@@ -456,12 +456,13 @@ const GlobalSearch = ({navigation}) => {
       const downloadKey = getDownloadKey(item);
       if (!startDownload(downloadKey)) return;
       try {
-        const enrichedData = await ProcessTechEnrichedDataApi(item);
+        const enrichedData = await ProcessTechEnrichedDataApi(item, { includeData: true });
         if(!enrichedData?.success){
           console.warn('not processed yet...')
         }
 
-        const listAsyncdata = await getTechDataApi(
+        const listAsyncdata = await getTechDataFromSync(
+          enrichedData,
           item.interface_number,
           selectedAssignment.technician_code,
           selectedAssignment.sdate,

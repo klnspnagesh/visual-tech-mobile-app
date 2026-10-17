@@ -1,12 +1,15 @@
-import React from 'react';
+import React, {useCallback, useMemo} from 'react';
 import {FlatList, StyleSheet, View} from 'react-native';
 import Strings from '../../../utils/Strings';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import WoAssignmentCard from './WoAssignmentCard';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import {useFontSize} from '../../../components/FontSizeContext';
+import EstimateCard from '../../estimate/list/EstimateCard';
+import useEstimateStore from '../../estimate/store/useEstimateStore';
+import useEstimateListLoader from '../../estimate/list/useEstimateListLoader';
 
-
+const ESTIMATE_ITEM = 'estimate';
 
 const WoMainList = ({
   navigation,
@@ -16,25 +19,48 @@ const WoMainList = ({
 }) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
+  const estimateIds = useEstimateStore(state => state.estimateIds);
+  const reloadEstimates = useEstimateListLoader();
 
+  // Estimates first, then the work order assignments.
+  const listData = useMemo(
+    () => [
+      ...estimateIds.map(estimateId => ({type: ESTIMATE_ITEM, estimateId})),
+      ...(allWoAssignAndWoIds ?? []),
+    ],
+    [estimateIds, allWoAssignAndWoIds],
+  );
+
+  const handleRefresh = useCallback(() => {
+    reloadEstimates();
+    onRefresh?.();
+  }, [reloadEstimates, onRefresh]);
 
   return (
     <View style={styles.container}>
       <FlatList
-        data={allWoAssignAndWoIds}
-        keyExtractor={(item) => item?.assignmentId?.toString()}
+        data={listData}
+        keyExtractor={(item) =>
+          item?.type === ESTIMATE_ITEM
+            ? `estimate-${item.estimateId}`
+            : item?.assignmentId?.toString()
+        }
         initialNumToRender={5}
         refreshing={isRefreshing}
-        onRefresh={onRefresh}
+        onRefresh={handleRefresh}
         keyboardShouldPersistTaps="always"
         contentContainerStyle={styles.contanerContainer}
-        renderItem={({item}) => (
-          <WoAssignmentCard
-            assignmentId={item?.assignmentId}
-            navigation={navigation}
-            openModal={openModal}
-          />
-        )}
+        renderItem={({item}) =>
+          item?.type === ESTIMATE_ITEM ? (
+            <EstimateCard estimateId={item.estimateId} navigation={navigation} openModal={openModal} />
+          ) : (
+            <WoAssignmentCard
+              assignmentId={item?.assignmentId}
+              navigation={navigation}
+              openModal={openModal}
+            />
+          )
+        }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <EmptyListView message={Strings.THEREARENOWOTODISPLAY} fontSize={fontSize} />

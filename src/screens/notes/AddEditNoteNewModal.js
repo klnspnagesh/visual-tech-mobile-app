@@ -52,6 +52,7 @@ import DynamicButton from '../../components/DynamicButton';
 import { notes_test_ids } from '../../utils/AutomationTestId';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -292,7 +293,7 @@ const AddEditNoteNewModal = React.memo(({
               item?.uuid_id,
               noteId,
               isCustomerNotes === true ? custNo : sono,
-              sono || 0,
+              isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
               isCustomerNotes === true
                 ? notesTagsTypes.customer
                 : notesTagsTypes.work_order,
@@ -503,18 +504,18 @@ const AddEditNoteNewModal = React.memo(({
           item?.uuid_id,
           item?.note_id ? item?.note_id : noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
           requestBody,
-          notesTagsTypes.work_order_step,
+          workflowReferenceTypes().step,
           custNo,
           identifier,
           uuid,
           isConnected,
           item?.note_id ? item?.note_id : noteId,
-          notesTagsTypes.work_order_step, //reftype
+          workflowReferenceTypes().step, //reftype
           selectedWorkflowstepItem?.workorder_step_id, //refID
         );
 
@@ -530,10 +531,10 @@ const AddEditNoteNewModal = React.memo(({
           item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
           requestBody,
           isCustomerNotes,
           custNo,
@@ -541,10 +542,11 @@ const AddEditNoteNewModal = React.memo(({
           uuidNo,
           isConnected,
           noteId,
-          notesTagsTypes.work_order_step, //reftype
+          workflowReferenceTypes().step, //reftype
           selectedWorkflowstepItem?.workorder_step_id
             ? selectedWorkflowstepItem?.workorder_step_id
             : item?.reference_id,
+          userDetails,
         );
 
         if (res.success) {
@@ -595,13 +597,13 @@ const AddEditNoteNewModal = React.memo(({
           item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
 
           requestBody,
-          notesTagsTypes.work_order_step,
+          workflowReferenceTypes().step,
           custNo,
           identifier,
           uuid,
@@ -621,10 +623,10 @@ const AddEditNoteNewModal = React.memo(({
           noteId,
           isCustomerNotes === true ? custNo : sono,
 
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
 
           requestBody,
           isCustomerNotes,
@@ -633,8 +635,9 @@ const AddEditNoteNewModal = React.memo(({
           uuidNo,
           isConnected,
           noteId,
-          notesTagsTypes.work_order_step, //reftype
+          workflowReferenceTypes().step, //reftype
           selectedWorkflowstepItem?.workorder_step_id,
+          userDetails,
         );
         if (res?.success) {
           const target = mapNotesOnlineToOffline(res?.data?.notesResponse);
@@ -772,10 +775,12 @@ const AddEditNoteNewModal = React.memo(({
                     style={styles.dropdownTrigger}
                     disabled={isEdited && (Boolean(item?.type) || Boolean(existedNoteType))}
                     onPress={() => setDropdownOpen(prev => !prev)}>
-                    <CustomText
-                      txtStyle={styles.dropdownTriggerText(fontSize)}
-                      text={selectedTypeValue || 'Please select type'}
-                    />
+                    <View style={styles.dropdownTriggerLabel}>
+                      <CustomText
+                        txtStyle={styles.dropdownTriggerText(fontSize)}
+                        text={selectedTypeValue || 'Please select type'}
+                      />
+                    </View>
                     <CustomText
                       txtStyle={styles.dropdownTriggerText(fontSize)}
                       text={dropdownOpen ? '▲' : '▼'}
@@ -988,7 +993,11 @@ const styles = StyleSheet.create({
     return {
       backgroundColor: Colors.white,
       shadowColor: Colors.shadow,
-      height: dynamicHeight,
+      // A floor rather than a fixed height, so the buttons are not clipped
+      // when large text makes the header/type/stamp rows taller than
+      // BASE_MODAL_PADDING allows. Unchanged while the keyboard is up.
+      minHeight: dynamicHeight,
+      maxHeight: keyboardVisible ? dynamicHeight : Math.max(dynamicHeight, MAX_MODAL_HEIGHT),
       width: modalWidth,
       paddingHorizontal: 10,
       paddingVertical: 10,
@@ -1047,7 +1056,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   dropdownTrigger: {
-    height: 35,
+    minHeight: 35,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
@@ -1057,6 +1066,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: Colors.white,
   },
+  dropdownTriggerLabel: {flexShrink: 1},
   dropdownTriggerText: fontSize => ({
     fontSize: theme.fontSize.sm,
     color: Colors.black3,

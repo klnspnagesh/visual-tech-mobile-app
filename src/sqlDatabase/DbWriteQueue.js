@@ -88,6 +88,7 @@ const enqueue = (run, priority) =>
 
 const MERGE_KEY_BY_TABLE = {
   contact: 'contact_id',
+  note: 'note_id',
 };
 
 // SQLite has no object/array param type — the driver silently falls

@@ -23,6 +23,7 @@ export const MessageBoxStyle = StyleSheet.create({
     height: scaleIconBox(theme.iconSize.sm),
   }),
   messageBoxView: (userId, item) => ({
+    flexShrink: 1,
     alignItems: item.author === userId ? 'flex-start' : 'flex-end',
     width: '90%',
     alignSelf: item.author === userId ? 'flex-start' : 'flex-end',
@@ -41,10 +42,12 @@ export const MessageBoxStyle = StyleSheet.create({
   }),
   userNameandDate: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     marginBottom: 10,
   },
   userAvatar: (userId, item, fontSize) => ({
+    flexShrink: 1,
     color: item.author === userId ? Colors.black2 : Colors.white,
     marginRight: 8,
     fontSize: theme.fontSize.xs,

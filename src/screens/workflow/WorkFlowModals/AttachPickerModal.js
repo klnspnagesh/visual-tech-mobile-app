@@ -421,6 +421,7 @@ case PickerTypes.PICKERAUDIO: {
                 <View style={styles.mainView}>
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_camera}
+                    style={styles.tile}
                     accessible={true}
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_camera}
                     onPress={() => {
@@ -434,13 +435,14 @@ case PickerTypes.PICKERAUDIO: {
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles(fontSize)}>
+                      <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.CAMERA}
                       </Text>
                     </View>
                   </Pressable>
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_video}
+                    style={styles.tile}
                     accessible={true}
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_video}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
@@ -452,13 +454,14 @@ case PickerTypes.PICKERAUDIO: {
                           size={theme.iconSize.px22}
                         />
                       </View>
-                      <Text style={styles.txtStyles(fontSize)}>
+                      <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.VIDEO}
                       </Text>
                     </View>
                   </Pressable>
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_gallery}
+                    style={styles.tile}
                     accessible={true}
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_gallery}
                     onPress={() => openDocumentPicker(PickerTypes.DOCUMENT,'gallery')}>
@@ -470,13 +473,14 @@ case PickerTypes.PICKERAUDIO: {
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles(fontSize)}>
+                      <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.GALLERY}
                       </Text>
                     </View>
                   </Pressable>
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_files}
+                    style={styles.tile}
                     accessible={true}
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_files}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO,'files')}>
@@ -488,7 +492,7 @@ case PickerTypes.PICKERAUDIO: {
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles(fontSize)}>
+                      <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.FILES}
                       </Text>
                     </View>
@@ -511,7 +515,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: Colors.PickerbgColor,
-    height: 150,
+    minHeight: 150,
     width: '100%',
     paddingHorizontal: 20,
     borderTopLeftRadius: 50,
@@ -535,11 +539,22 @@ const styles = StyleSheet.create({
   txtStyles: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
+    // The tile's width, so a label grown with the text size shrinks to fit
+    // it (numberOfLines + adjustsFontSizeToFit) instead of spilling past it.
+    width: '100%',
   }),
+  // The four options share the row equally. A fixed 100 each (400 in all)
+  // was wider than many phones even before the text grew, and the outer
+  // labels ran off the screen.
+  tile: {
+    flex: 1,
+    minWidth: 0,
+  },
   IconView: {
     alignItems: 'center',
-    width: 100,
-    height: 100,
+    width: '100%',
+    minHeight: 100,
+    paddingHorizontal: 4,
   },
   loadingStyle: {
     width: '100%',

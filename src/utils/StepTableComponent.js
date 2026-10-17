@@ -30,6 +30,7 @@ const StepTableComponent = ({ tableData, fontSize = 14 }) => {
               ]}>
               <Text
                 style={{
+                  flexShrink: 1,
                   fontSize,
                   fontFamily: theme.fontFamily.regular,
                   color: Colors.black,

@@ -11,13 +11,13 @@ export const CallConfirmationModalStyle = StyleSheet.create({
   },
   modalView: {
     width: '90%',
-    height: 150,
+    minHeight: 150,
     backgroundColor: Colors.white,
     borderRadius: 8,
     justifyContent: 'space-evenly',
   },
   confirmTextView: {
-    height: '40%',
+    minHeight: 60,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
@@ -28,7 +28,7 @@ export const CallConfirmationModalStyle = StyleSheet.create({
     fontSize: theme.fontSize.xl,
   }),
   callButtonsView: {
-    height: '40%',
+    minHeight: 60,
     width: '90%',
     alignSelf: 'center',
     alignItems: 'center',
@@ -37,7 +37,7 @@ export const CallConfirmationModalStyle = StyleSheet.create({
   },
   callButtons: {
     width: '45%',
-    height: 40,
+    minHeight: 40,
     alignItems: 'center',
     justifyContent: 'space-evenly',
     backgroundColor: Colors.blue7,
@@ -46,6 +46,7 @@ export const CallConfirmationModalStyle = StyleSheet.create({
     paddingHorizontal: 20,
   },
   callButtonText: fontSize => ({
+    flexShrink: 1,
     color: Colors.white,
   }),
   callIcon: {

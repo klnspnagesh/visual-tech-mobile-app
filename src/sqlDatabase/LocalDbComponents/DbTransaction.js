@@ -331,9 +331,12 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.md,
     height: SearchDimensions.HEIGHT,
   },
+  // Floors, not a fixed box: "Sort" and its icon grow with the text and icon
+  // sizes and spilled out of a fixed 90-wide button onto the search box.
   sortBtn: {
-    height: SearchDimensions.HEIGHT,
-    width: 90,
+    minHeight: SearchDimensions.HEIGHT,
+    minWidth: 90,
+    paddingHorizontal: 10,
     marginLeft: 10,
     backgroundColor: '#f2f2f2',
     justifyContent: JustifyContentProps.CONTENTCENTER,

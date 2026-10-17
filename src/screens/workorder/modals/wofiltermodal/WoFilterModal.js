@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     marginBottom: scale(4),
   },
   dropdown: {
-    height: scale(42),
+    minHeight: scale(42),
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 8,
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   applyBtn: {
     marginTop: scale(12),
     marginBottom: scale(8),
-    height: scale(48),
+    minHeight: scale(48),
     borderRadius: 24,
     borderWidth: 1,
     borderColor: Colors.gray4,

@@ -70,6 +70,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     paddingTop: 10,
     paddingHorizontal: 10,
     textAlign: 'center',
+    flexShrink: 1,
   }),
   pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
@@ -93,7 +94,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
   },
   DelWfmodalView: {
     backgroundColor: Colors.white,
-    height: 140,
+    minHeight: 140,
     width: (WINDOWWIDTH * 95) / 100,
     borderRadius: 10,
   },
@@ -143,7 +144,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     marginTop: 10,
     width: '30%',
     alignSelf: alignProps.SELFCENTER,
-    height: 35,
+    minHeight: 35,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
@@ -153,7 +154,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     borderBottomWidth: 3,
   },
    customButtonCommunication: {
-    height: 35,
+    minHeight: 35,
      width: '30%',
       marginTop: 10,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -170,7 +171,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     width: '34%',
     alignSelf: alignProps.SELFCENTER,
-    height: 35,
+    minHeight: 35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
@@ -186,7 +187,7 @@ export const WorkFlowModalStyles = StyleSheet.create({
         ? (WINDOWWIDTH * 43) / 100
         : (WINDOWWIDTH * 43) / 100,
     alignSelf: alignProps.SELFCENTER,
-    height: 35,
+    minHeight: 35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,

@@ -10,7 +10,7 @@ import {
 export const TopTabsStyles = StyleSheet.create({
   container: {
     width: '100%',
-    height: 30,
+    minHeight: 30,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     alignItems: alignProps.FLEXEND,
@@ -20,7 +20,7 @@ export const TopTabsStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: addMemembers ? Colors.black3 : Colors.details,
     width: '45%',
-    height: 25,
+    minHeight: 25,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 16,
@@ -38,7 +38,7 @@ export const TopTabsStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: recentcalls ? Colors.black3 : Colors.details,
     width: '45%',
-    height: 25,
+    minHeight: 25,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 16,

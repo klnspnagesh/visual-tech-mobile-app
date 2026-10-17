@@ -2,7 +2,7 @@ import {PDFDocument, StandardFonts, rgb, degrees} from 'pdf-lib';
 import RNFS from 'react-native-fs';
 import {Platform} from 'react-native';
 import {SERIES_COLORS} from '../../utils/Colors';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import {getCompanyLogoPath} from '../../services/LocalDeviceStorage';
 
 // ─── Colours ──────────────────────────────────────────────────────────────────
 // Convert app hex strings → pdf-lib rgb (0–1 scale) so PDF matches the charts.
@@ -309,10 +309,8 @@ function drawVendorLogo(page, logoImage) {
 
 async function loadVendorLogo(pdfDoc) {
   try {
-    const logoPath = await getUserFromStorageAsync('companyLogo');
+    const logoPath = await getCompanyLogoPath();
     if (!logoPath) return null;
-    const exists = await RNFS.exists(logoPath);
-    if (!exists) return null;
     const b64 = await RNFS.readFile(logoPath, 'base64');
     const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     const lower = logoPath.toLowerCase();

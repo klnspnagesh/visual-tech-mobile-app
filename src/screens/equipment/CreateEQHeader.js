@@ -7,7 +7,6 @@ import {
   JustifyContentProps,
   scaleIconBox,
 } from '../../utils/Values';
-import { WINDOWWIDTH} from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
 import WorkflowSaveLoader from '../workflow/WorkFlowModals/WorkflowSaveLoader';
@@ -93,7 +92,11 @@ const closeSyncErrorModal = () => {
           </View>
 
           <View style={styles.titleView}>
-            <Text style={styles.titleColor(fontSize)}>
+            <Text
+              style={styles.titleColor(fontSize)}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}>
               <Text style={styles.titleColor(fontSize)}>
                 {title ? (
                   title
@@ -167,22 +170,28 @@ const closeSyncErrorModal = () => {
 export default CreateEQHeader;
 
 const styles = StyleSheet.create({
+  // minWidth, not width: the icons grow with the icon scale and a fixed
+  // box let the camera and save icons overlap.
   rightSideButton: {
-     width: 35,
+    minWidth: 35,
+    flexShrink: 0,
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   rightSideIconButton: {
-     width: 35,
+    minWidth: 35,
+    flexShrink: 0,
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
   },
   leftSideView: {
     // width: 35,
-    flexDirection:'row'
+    flexDirection:'row',
+    flexShrink: 0,
+    alignItems: 'center',
   },
   rightSideViewStyle: { marginRight: 0 },
   bottomLine: orientation => ({
@@ -197,12 +206,17 @@ const styles = StyleSheet.create({
   },
   titleView: {
     flexDirection: 'row',
-    width: 30 - WINDOWWIDTH - 70,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    marginHorizontal: 4,
     alignItems: 'center',
     alignSelf: 'center',
     justifyContent: 'center',
   },
   eqinfoDetailsText: fontSize => ({
+    flexShrink: 1,
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
     color: Colors.INBLACK,
@@ -227,7 +241,7 @@ const styles = StyleSheet.create({
     paddingHorizontal:5,
     // width: '100%',
     // alignSelf: 'center',
-    // alignItems: 'center',
+    alignItems: 'center',
   }),
   saveLoader: {
     flex: 1,
@@ -235,7 +249,8 @@ const styles = StyleSheet.create({
   },
   rightSideView: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
-     width: 70,
+    flexShrink: 0,
+    gap: 8,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems:'center'
   }),

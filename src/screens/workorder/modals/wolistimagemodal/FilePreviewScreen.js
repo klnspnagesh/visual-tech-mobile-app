@@ -157,7 +157,11 @@ const FilePreviewScreen = ({ route, navigation }) => {
         <Pressable onPress={() => navigation.goBack()} hitSlop={12}>
           <Image source={BACK_ICON} style={styles.backIcon(iconSize)} />
         </Pressable>
-        <Text style={styles.headerTitle(fontSize)} numberOfLines={1}>
+        <Text
+          style={styles.headerTitle(fontSize)}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}>
           {fileName || (isMail ? 'Email' : 'Document')}
         </Text>
         <View style={styles.backIcon(iconSize)} />
@@ -174,12 +178,14 @@ const FilePreviewScreen = ({ route, navigation }) => {
       ) : (
         <>
           {isMail && (
-            <View style={styles.metaBlock}>
+            // Capped so a long recipient list at a large text size leaves room
+            // for the body below.
+            <ScrollView style={styles.metaScroll} contentContainerStyle={styles.metaBlock}>
               {!!content?.subject && <Text style={styles.subject(fontSize)}>{content.subject}</Text>}
               {!!content?.from && <Text style={styles.metaLine(fontSize)}>From: {content.from}</Text>}
               {!!content?.to && <Text style={styles.metaLine(fontSize)}>To: {content.to}</Text>}
               {!!content?.date && <Text style={styles.metaLine(fontSize)}>Date: {content.date}</Text>}
-            </View>
+            </ScrollView>
           )}
           <View style={styles.bodyContainer}>
             {content?.html ? (
@@ -223,10 +229,14 @@ const styles = StyleSheet.create({
   }),
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
   errorText: { color: Colors.red, fontSize: theme.fontSize.md, textAlign: 'center' },
-  metaBlock: {
-    padding: 12,
+  metaScroll: {
+    flexGrow: 0,
+    maxHeight: '40%',
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
+  },
+  metaBlock: {
+    padding: 12,
   },
   subject: fontSize => ({
     fontSize: theme.fontSize.px19,

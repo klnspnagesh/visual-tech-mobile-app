@@ -887,6 +887,9 @@ export const queueAttachmentsForDownload = async (attachments) => {
                   } else if (type === 'original') {
                     // Update original path
                     await updateAttachmentLocalPath(attachment.id, localPath);
+                    if ([notesTagsTypes.work_order_pre_signature, notesTagsTypes.work_order_post_signature].includes(Number(attachment?.reference_type))) {
+                      EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: attachment?.reference_id });
+                    }
                   }
                 } catch (dbErr) {
                   console.warn('[AttachmentDownload] DB update after download failed', {
@@ -1321,6 +1324,29 @@ const MIME_BY_EXT = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 
+// Estimate / proposal media belongs to no work order: without this the
+// reference_id (estimate_id / proposal_id) would be stored as a work_order_id.
+// (incl. estimate workflow 112 / step 113 media from the shared Workflows screen).
+const ESTIMATE_REFERENCE_TYPES = [
+  notesTagsTypes.estimate,
+  notesTagsTypes.proposal,
+  notesTagsTypes.estimate_workflow,
+  notesTagsTypes.estimate_workflow_step,
+];
+const isEstimateMeta = meta => ESTIMATE_REFERENCE_TYPES.includes(Number(meta?.reference_type));
+// Estimate workflow / step media (112 / 113) never carries a work order id, whatever the
+// caller passed; estimate / proposal media (110 / 111) keeps its earlier behaviour.
+const ESTIMATE_WORKFLOW_TYPES = [notesTagsTypes.estimate_workflow, notesTagsTypes.estimate_workflow_step];
+const isEstimateWorkflowMeta = meta => ESTIMATE_WORKFLOW_TYPES.includes(Number(meta?.reference_type));
+const attachmentWorkOrderId = meta => {
+  if (isEstimateMeta(meta)) return 0;
+  return meta.work_order_id === 0 || meta.work_order_id === '0'
+    ? 0
+    : meta.work_order_id || meta.reference_id;
+};
+const resolveUploadWorkOrderId = meta =>
+  MathTruncStringHandler(attachmentWorkOrderId(meta));
+
 // Saves a local-only attachment record and queues the upload via the Transactions table.
 // Returns the same shape as uploadMediaToBlob so callers can show the item immediately.
 const _buildPendingRecord = async (localUri, meta) => {
@@ -1366,7 +1392,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     is_video:     isVideo,
     file_type:    mime,
     filename:     fileName,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     uuid_uuid:      uuid,
@@ -1406,7 +1432,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     path_url:          persistedUri,
     original_path_url: persistedUri,
     thumbnail_url:     localThumbPath,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     created_date:   `${new Date()}`,
@@ -1424,7 +1450,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     uuid_uuid:      uuid,
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     sponsor_id:     meta.sponsor_id ?? null,
     created_by:     meta.created_by ?? null,
     created_date:   `${new Date()}`,
@@ -1503,7 +1529,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     // ── 5. Register in backend ─────────────────────────────────────────────
     const regData = {
       file_type: mime, filename,
-      work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+      work_order_id:  resolveUploadWorkOrderId(meta),
       reference_id:   MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid:      uuid,
@@ -1686,7 +1712,7 @@ const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile'
       is_video: isVideo,
       file_type: mime,
       filename: fileName,
-      work_order_id: MathTruncStringHandler(meta.work_order_id ?? meta.reference_id),
+      work_order_id: MathTruncStringHandler(isEstimateWorkflowMeta(meta) ? 0 : meta.work_order_id ?? attachmentWorkOrderId(meta)),
       reference_id: MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
@@ -1752,7 +1778,7 @@ try {
     const regData = {
       file_type: mime,
       filename,
-      work_order_id: MathTruncStringHandler(meta.work_order_id ?? meta.reference_id),
+      work_order_id: MathTruncStringHandler(isEstimateWorkflowMeta(meta) ? 0 : meta.work_order_id ?? attachmentWorkOrderId(meta)),
       reference_id: MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid: uuid,

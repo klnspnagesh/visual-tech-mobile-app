@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingHorizontal: 19,
+    flexShrink: 1,
   }),
   tagFullName: fontSize => ({
     fontSize: theme.fontSize.base,

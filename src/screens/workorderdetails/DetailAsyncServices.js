@@ -12,13 +12,16 @@ export const canSyncFromErp = async () => {
 };
 
 
-// Feeds the work_order row of the response through the socket pipeline, as if
-// it had arrived over the socket: SQLite write, then WoResetHost.setSocketUpdate.
+const ERP_SYNC_TABLES = ['work_order', 'assignment'];
+
+// Feeds the work_order and assignment rows of the response through the socket
+// pipeline, as if they had arrived over the socket: SQLite write, then
+// WoResetHost.setSocketUpdate.
 const applyErpSyncResponse = async (res, saveFlagForSocketRender) => {
   if (!res?.success || !Array.isArray(res?.data)) return;
-  for (const entry of res.data.filter(item => item?.tableName === 'work_order')) {
+  for (const entry of res.data.filter(item => ERP_SYNC_TABLES.includes(item?.tableName))) {
     await SocketChangesFunction(
-      [{tableName: 'work_order', objects: [entry.data], operation: entry.action, work_order_id: entry.data?.work_order_id}],
+      [{tableName: entry.tableName, objects: [entry.data], operation: entry.action, work_order_id: entry.data?.work_order_id}],
       saveFlagForSocketRender,
     );
   }

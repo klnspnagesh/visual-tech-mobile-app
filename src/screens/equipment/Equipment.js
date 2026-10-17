@@ -578,8 +578,12 @@ const closeSyncErrorModal = () => {
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}>
-                <View>
-                  <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
+                <View style={{ flexShrink: 1 }}>
+                  <Text
+                    style={styles.titleColor(fontSize)}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}>
                     Equipments
                   </Text>
                 </View>
@@ -608,6 +612,7 @@ const closeSyncErrorModal = () => {
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_header_customer_name}
               disabled={!canViewCustomerDetails}
+              style={{ flexShrink: 1 }}
               onPress={() => {
                 const params = route?.route?.params || route?.params;
                 navigation.navigate('TOP_CUST_TABS_NAVIGATION', {

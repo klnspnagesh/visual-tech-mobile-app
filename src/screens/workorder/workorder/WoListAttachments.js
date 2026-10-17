@@ -11,7 +11,6 @@ import {
   ActivityIndicator,
   AppState,
 } from 'react-native';
-import FileViewer from 'react-native-file-viewer';
 import {theme} from '../../../theme';
 import { scaleIconBox } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
@@ -33,7 +32,7 @@ import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbnail';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
@@ -451,20 +450,7 @@ const showPdfFun = async (attachObj, realIndex) => {
       return;
     }
 
-    const fileToOpen = currentItem?.original_file_path || currentItem?.path_url;
-    if (fileToOpen?.startsWith('http')) {
-      SubNavigation({
-        to: PDFCOMVIEW,
-        navigation,
-        params: {
-          fileName: currentItem?.attachment_name || currentItem?.filename || '',
-          filePath: fileToOpen,
-          action: 'view',
-        },
-      });
-      return;
-    }
-    await FileViewer.open(fileToOpen).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+    await openDocumentAttachment(currentItem, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
   } catch (err) {
     console.error('showPdfFun error:', err);
   }
@@ -698,7 +684,8 @@ const numRows = Math.ceil(
               { width: baseIconWidth, height: baseIconWidth, marginLeft: dynamicGap },
             ]}
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
-            <Text style={styles.ellipsisText}>...</Text>
+            {/* A "more" glyph sized to the thumbnail tile, not body text. */}
+            <Text style={styles.ellipsisText} allowFontScaling={false}>...</Text>
           </Pressable>
         )}
       </View>
@@ -790,9 +777,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 3,
   },
+  // A thumbnail, not an icon: it stays the size of its tile (imageIconWidth),
+  // which the row layout above is computed from. Scaling it with the icon
+  // setting pushed it - and its PDF badge - out of the tile.
   excelandText: iconSize => ({
-    height: scaleIconBox(theme.iconSize.px44),
-    width: scaleIconBox(theme.iconSize.px44),
+    height: theme.iconSize.px44,
+    width: theme.iconSize.px44,
     borderRadius: 2,
     padding:2
   }),

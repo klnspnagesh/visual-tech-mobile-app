@@ -247,6 +247,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   woName: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.base,
     color: Colors.black3,

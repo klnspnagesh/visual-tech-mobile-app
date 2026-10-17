@@ -240,6 +240,29 @@ export const generateUuiduuidv4 = async () => {
   return combined;
 };
 
+// Same 32-char shape as generateUuiduuidv4 (15-digit timestamp prefix), but the
+// tail is random instead of the device id. generateUuiduuidv4 returns the SAME
+// id for every call within one millisecond (iOS has no random part at all), so
+// rows created in a loop or Promise.all collide. Use this for those.
+// The tail always starts with a letter so hasAlphabets() still flags it as a
+// locally-created id, and the numeric prefix keeps CAST(... AS INTEGER) > 0 for
+// the response_workflow_id filter in getWoWorkFlow.
+export const generateUniqueUuid32 = () => {
+  const now = new Date();
+  const timestamp = [
+    now.getMilliseconds().toString().padStart(3, '0'),
+    now.getSeconds().toString().padStart(2, '0'),
+    now.getDate().toString().padStart(2, '0'),
+    (now.getMonth() + 1).toString().padStart(2, '0'),
+    now.getFullYear().toString().slice(-2),
+    now.getHours().toString().padStart(2, '0'),
+    now.getMinutes().toString().padStart(2, '0'),
+  ].join('');
+  const letter = 'abcdef'[Math.floor(Math.random() * 6)];
+  const randomHex = uuidv4().replace(/-/g, '');
+  return (timestamp + letter + randomHex).slice(0, 32);
+};
+
 export const generateUuidV32 = async () => {
   let id = await DeviceInfo.getUniqueId();
   if (Platform.OS === 'ios') {

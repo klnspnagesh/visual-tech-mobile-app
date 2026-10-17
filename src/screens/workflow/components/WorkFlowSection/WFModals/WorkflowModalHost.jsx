@@ -41,6 +41,7 @@ import { shallow } from "zustand/shallow";
 import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderListStore";
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { ModalActions } from "../../../WorkFlowModals/ModalStrings";
+import { workflowFeature } from '../../../WorkflowParent';
 
 
 
@@ -535,12 +536,14 @@ const handleLunchStatusPush = async (status) => {
 
 
   // ------------- Memoized Render -------------
+  // Work order completion / status / lunch modals: not on estimates (WorkflowParent features)
+  const showWorkOrderModals = workflowFeature('status');
   const renderedModals = useMemo(() => {
     return (
       <>
         {radioModalIsOpen && <YesOrNoModal />}
 
-        {RequiredStepExistAllModalVisible && (
+        {showWorkOrderModals && RequiredStepExistAllModalVisible && (
           <RequiredStepsExistAllModal
             onClose={closeRequiredStepsExistAllModal}
             isOpen={RequiredStepExistAllModalVisible}
@@ -557,7 +560,7 @@ const handleLunchStatusPush = async (status) => {
           />
         )}
 
-        {statusUpdateVisible && <WoStatusUpdateModal
+        {showWorkOrderModals && statusUpdateVisible && <WoStatusUpdateModal
           modalVisible={statusUpdateVisible}
           handleModal={handleCloseStatusUpdateModal}
           navigation={navigation}
@@ -566,7 +569,7 @@ const handleLunchStatusPush = async (status) => {
           assignmentId={assignmentId}
           handleNewStatusPush={handleNewStatusPush}
         />}
-        {lunchUpdate && (
+        {showWorkOrderModals && lunchUpdate && (
           <LunchUpdateModal
             modalVisible={lunchUpdate}
             handleModal={closeLunchUpdateModal}
@@ -627,6 +630,7 @@ const handleLunchStatusPush = async (status) => {
     stepInCompletedWfModalVisible,
     stepInCompletedWfData,
     handleStepInCompletedWfConfirm,
+    showWorkOrderModals,
   ]);
 
   return renderedModals;

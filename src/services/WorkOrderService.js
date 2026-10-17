@@ -25,8 +25,9 @@ import { setPrefrences, useLoginDetailsStore, getToken } from '../store/globalSt
 import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { generateUuiduuidv4 } from './Uuid';
 import Strings from '../utils/Strings';
-import { getLicense } from '../screens/login/pinStore';
+import { getSharePin } from '../screens/login/pinStore';
 import { ninePackApi, middlewareApi } from './ApiClient';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -79,7 +80,7 @@ export const shareFun = async (item, custId, equipObj = null) => {
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
   const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
-  const secretKeyforPin = getLicense('pdF_SECRET_PIN');
+  const secretKeyforPin = getSharePin();
   if (!secretKeyforPin) {
     console.error('Secret key missing');
     return;
@@ -449,11 +450,18 @@ export const ProcessTechDataApi = async (data) => {
   }
 }
 
-export const ProcessTechEnrichedDataApi = async (data) => {
+// Workflows and their steps are the bulk of a work order download; they load after the details screen
+// opens (downloadMissingWorkflows) instead of holding it up.
+export const WORKFLOW_TABLES = ['work_order_workflow', 'work_order_workflow_step'];
+
+// includeData: the response also carries the saved work order in `data` (GetTechData shape, without
+// WORKFLOW_TABLES), so callers don't need a follow-up GetTechData call.
+export const ProcessTechEnrichedDataApi = async (data, { includeData = false } = {}) => {
+  const query = includeData ? `?includeData=true&exclude=${WORKFLOW_TABLES.join(',')}` : '';
 
   try {
     const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/ProcessTechDataSync`,
+      Environment.middleWareUrl + `/CommonData/ProcessTechDataSync${query}`,
       {
         method: APIMETHODS.POST,
         headers: {
@@ -516,6 +524,69 @@ export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
   } catch (error) {
     throw error; // Propagate the error
   }
+};
+
+
+// Same result as getTechDataApi, but reuses the data a ProcessTechEnrichedDataApi(item, { includeData: true })
+// call already returned; only goes back to GetTechData when that response carried no data.
+export const getTechDataFromSync = async (enrichedData, workOrderNum, Tech_Id, techDate) => {
+  if (!enrichedData?.data?.length) {
+    return getTechDataApi(workOrderNum, Tech_Id, techDate);
+  }
+  await insertOrReplaceBulkObjects(enrichedData.data, {
+    priority: WritePriority.HIGH,
+  });
+  downloadMissingWorkflows(enrichedData.data, workOrderNum);
+  return enrichedData;
+};
+
+// In-flight workflow downloads by interface number, so the background download and the
+// Workflows screen share one request.
+const workflowDownloads = new Map();
+
+// Downloads the work order's workflows + steps into SQLite and refreshes the card's workflow count.
+export const downloadWorkOrderWorkflows = (interfaceNumber, workOrderId) => {
+  const key = String(interfaceNumber ?? '');
+  if (!key) return Promise.resolve(false);
+  if (workflowDownloads.has(key)) return workflowDownloads.get(key);
+
+  const download = (async () => {
+    const response = await middlewareApi.post(
+      `/CommonData/GetTechData?tables=${WORKFLOW_TABLES.join(',')}`,
+      {
+        TechCode: useLoginDetailsStore.getState()?.[Strings.TECH_ID],
+        TechDate: new Date().toISOString().split('T')[0],
+        CallingType: 'TechCall',
+        SponsorId: useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+        WoNo: interfaceNumber,
+      },
+    );
+    const tables = response?.data?.data;
+    if (!tables?.length) return false;
+
+    await insertOrReplaceBulkObjects(tables);
+    if (workOrderId) {
+      useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(workOrderId), { workflow: true });
+    }
+    return true;
+  })().finally(() => workflowDownloads.delete(key));
+
+  workflowDownloads.set(key, download);
+  return download;
+};
+
+// The in-flight workflow download for this work order, if any (null when none is running).
+export const getPendingWorkflowDownload = interfaceNumber =>
+  workflowDownloads.get(String(interfaceNumber ?? '')) ?? null;
+
+// Starts the background workflow download when a slim (ProcessTechDataSync includeData) payload
+// was saved; a full GetTechData payload already carries the workflows.
+export const downloadMissingWorkflows = (tables, interfaceNumber) => {
+  if (tables?.some(table => WORKFLOW_TABLES.includes(table?.tableName))) return;
+  const workOrderId = tables?.find(table => table?.tableName === 'work_order')?.objects?.[0]?.work_order_id;
+  downloadWorkOrderWorkflows(interfaceNumber, workOrderId).catch(error =>
+    console.error('[downloadMissingWorkflows] error:', error),
+  );
 };
 
 

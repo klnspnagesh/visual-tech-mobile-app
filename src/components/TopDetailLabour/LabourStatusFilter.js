@@ -43,6 +43,7 @@ import CheckRing from '../../assets/Images/CheckRing.svg';
 import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import CreateAssignmentScheduleModal from "./CreateAssignmentScheduleModal";
 import { completeWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
+import { WORK_ORDER_PARENT } from '../../screens/workflow/WorkflowParent';
 
 const EMPTY = [];
 
@@ -216,7 +217,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       // Started → show an acknowledge modal, then navigate to workflow once the user confirms
       if (uiStatus === 'Started') {
-        const wfEntries = await getWoWorkFlow(sono);
+        const wfEntries = await getWoWorkFlow(sono, WORK_ORDER_PARENT);
         // const msg = (wfEntries?.length || 0) > 0
         //   ? Strings.TO_START_WKFL
         //   : Strings.TO_START_WKFL_NONE;
@@ -251,7 +252,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
 
-        const areAllWfComplete = await areAllWorkflowsComplete(sono);
+        const areAllWfComplete = await areAllWorkflowsComplete(sono, WORK_ORDER_PARENT);
 
         const isManual = getIsManualWorkflow();
          if (!areAllWfComplete) {
@@ -265,7 +266,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
 
       if (uiStatus === 'Departure') {
-        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
+        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono, WORK_ORDER_PARENT);
         onGoToWorkflow?.();
         useWorkflowUIStore.getState().setPendingStatusTrigger(
           areAllWfComplete ? 'DEPARTED_ALL_COMPLETE' : apiStatus,

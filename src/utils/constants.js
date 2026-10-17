@@ -867,6 +867,14 @@ export const textManagerModalValues = {
   SubIconHeader: 'How large do you want the icons to be?',
   Increase: 'Larger',
   Decrease: 'Smaller',
+  Reset: 'Reset',
+  // Under each stepper: why the size is what it is.
+  DeviceSizeNote: percent =>
+    `Includes your device's text size (${percent}%). Use Smaller to make just this app smaller.`,
+  TextAtMaxNote: 'This is the largest text size the app supports.',
+  IconAtMaxNote: 'This is the largest icon size the app supports.',
+  IncreaseHint: 'Makes it a little larger',
+  DecreaseHint: 'Makes it a little smaller',
 };
 
 export const ViewType = {
@@ -900,6 +908,10 @@ export const notesTagsTypes = {
   work_order_work_flow: 101,
   work_order_step: 102,
   work_order_workflow_step: 102,
+  estimate: 110,
+  proposal: 111,
+  estimate_workflow: 112,
+  estimate_workflow_step: 113,
   unapplied_time: 120,
   work_order_pre_signature: 104,
   work_order_post_signature: 105,
@@ -1054,6 +1066,8 @@ export const transactionType = {
   TRANSACTION_UNKNOWN: 'Unknown Action',
   TYPE_UPDATE_WORKORDER_WORKFLOW: 'updateWoWfEquipment',
   TYPE_WORKFLOW_ORDER: 'workflow_order',
+  TYPE_ADD_PARTS_CART: 'Add Parts Cart',
+  TYPE_DELETE_PARTS_CART: 'Parts Cart Delete',
   TYPE_ADD: 'Add',
   TYPE_EDIT: 'Edit',
   TYPE_DELETE: 'Delete',
@@ -1113,6 +1127,8 @@ export const tableName = {
   update_workorder_workflow_equipment: 'updateWoWfEquipment',
   update_workorder_primary_contact: 'update_workorder_primary_contact',
   update_customer_primary_contact: 'update_customer_primary_contact',
+  parts_cart: 'parts_cart',
+  parts_cart_delete: 'parts_cart_delete',
 };
 
 export const inputErrors = {

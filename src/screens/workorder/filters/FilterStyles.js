@@ -14,7 +14,7 @@ import {Varaitions} from '../../../utils/constants';
 export const FilterStyles = StyleSheet.create({
   container: {
     width: SearchDimensions.WIDTH95,
-    height: 50,
+    minHeight: 50,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignSelf: alignProps.SELFCENTER,
@@ -54,7 +54,7 @@ export const FilterStyles = StyleSheet.create({
   filterViewStatus: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 36,
+    minHeight: 36,
     width:
       orientation === Varaitions.LANDSCAPE
         ? SearchDimensions.WIDTHORIENTATION
@@ -69,7 +69,7 @@ export const FilterStyles = StyleSheet.create({
   filterViewDate: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 36,
+    minHeight: 36,
     width: '32%',
     alignSelf: alignProps.SELFCENTER,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -81,7 +81,7 @@ export const FilterStyles = StyleSheet.create({
   filterViewWono: orientation => ({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 36,
+    minHeight: 36,
     width:
       orientation === Varaitions.LANDSCAPE
         ? SearchDimensions.WIDTHORIENTATION
