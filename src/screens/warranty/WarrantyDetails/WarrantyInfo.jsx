@@ -151,7 +151,7 @@ const WarrantyInfo = ({ route, navigation }) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => navigation.pop(2)}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
           testID={dynamic_screen_header_test_ids.back_button}

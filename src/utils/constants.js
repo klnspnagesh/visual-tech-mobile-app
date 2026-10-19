@@ -362,6 +362,7 @@ export const LOGIN = 'Login';
 export const FORGET_PASSWORD = 'ForgetPassword';
 export const RESET_PASSWORD = 'ResetPassword';
 export const BOTTOM_TAB_NAVIGATION = 'BottomtabsNavigation';
+export const DRAWER_NAVIGATOR_ID = 'DrawerNavigator';
 export const TOP_TABS_NAVIGATION = 'TopTabsNavigation';
 export const TOP_CUST_TABS_NAVIGATION = 'TOP_CUST_TABS_NAVIGATION';
 export const INFO_CUSTOMER = 'INFO_CUSTOMER';

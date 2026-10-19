@@ -105,13 +105,15 @@ const styles = StyleSheet.create({
         rowGap: 4,
         paddingVertical: 3,
     },
-    // flexBasis 0 + minWidth 0 spelled out: the plain `flex: 1` shorthand let
-    // a long single-word name hold its full width here.
+    // flexBasis 0 spelled out: the plain `flex: 1` shorthand let a long
+    // single-word name hold its full width here. The floor is fixed, not a %:
+    // icons stay on the name's row at default size, and only drop below it
+    // once they have grown enough to squeeze the name past it.
     stepName: {
         flexGrow: 1,
         flexShrink: 1,
         flexBasis: 0,
-        minWidth: '55%',
+        minWidth: 100,
         justifyContent: 'center',
     },
     stepIcon: {

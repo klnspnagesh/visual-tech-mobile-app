@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Login from '../screens/login/Login';
-import BottomtabsNavigation from './BottomtabsNavigation';
+import DrawerNavigation from './DrawerNavigation';
 import ForgetPassword from '../screens/login/ForgetPassword';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -133,7 +133,7 @@ const AuthStackLayout = () => {
 const ProtectedStackLayout = () => {
   return (
     <ProtectedStack.Navigator screenOptions={{ headerShown: false }}>
-      <ProtectedStack.Screen name={BOTTOM_TAB_NAVIGATION} component={BottomtabsNavigation} options={{ gestureEnabled: false, }} />
+      <ProtectedStack.Screen name={BOTTOM_TAB_NAVIGATION} component={DrawerNavigation} options={{ gestureEnabled: false, }} />
       
       {/* Accessible via navigation.navigate('ChangePassword') from Home/Profile */}
       <ProtectedStack.Screen name={RESET_PASSWORD} component={ResetPassword} />
@@ -207,7 +207,434 @@ const ProtectedStackLayout = () => {
       
     </ProtectedStack.Navigator>
   );
-}
+};
+
+const HomepageStack = () => (
+  <Stack.Navigator initialRouteName={BOTTOM_TAB_NAVIGATION}  >
+    <Stack.Screen
+      name={NOTES}
+      component={Notes}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={RESET_PASSWORD}
+      component={ResetPassword}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={ADDEDITNOTE}
+      component={AddEditNote}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={WORKFLOW}
+      component={WorkFlow}
+      options={{
+        headerShown: true,
+      }}
+    />
+        <Stack.Screen
+      name={LABORTIMESHEET}
+      component={LaborTimeSheet}
+      options={{
+         headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={EDITLABORTIMESHEET}
+      component={EditLabourTimeScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={LIBRARY}
+      component={Library}
+      options={{
+        headerShown: true,
+      }}
+    />
+    <Stack.Screen
+      name={TAGSEARCH}
+      component={TagSearch}
+      options={{
+        headerShown: false,
+      }}
+    />
+        <Stack.Screen
+      name={GLOBALSEARCH}
+      component={GlobalSearch}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={SUPPORT_CHATS}
+      component={SupportChats}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={EQUIPMENT}
+      component={Equipment}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={ADD_WORKFLOW_PAGE}
+      component={AddWorkFlowPage}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={BOTTOM_TAB_NAVIGATION}
+      component={DrawerNavigation}
+      options={{
+        headerShown: false,
+        gestureEnabled: false,
+      }}
+    />
+    <Stack.Screen
+      name={TOP_TABS_NAVIGATION}
+      component={TopTabsNavigation}
+      options={{
+        headerShown: false,
+      }}
+    />
+    {/* <Stack.Screen
+      name={DYNAMIC_HEADER}
+      component={DynamicHeader}
+      options={{
+        headerShown: false,
+      }}
+    /> */}
+    <Stack.Screen
+      name={INFO_CUSTOMER}
+      component={CustInfo}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={LIBRARY_CUSTOMER}
+      component={CustLibrary}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={SETTINGS_CUSTOMER}
+      component={CustSettings}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={CUSTOMERCONTACTS}
+      component={CustomerContacts}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={'CUST_EQUIPMENTS'}
+      component={CustEquipments}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={ADDTECHNICIAN}
+      component={AddTechnician}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={VIDEOROOM}
+      component={Videoroom}
+      options={{
+        headerShown: true,
+      }}
+    />
+    <Stack.Screen
+      name={'CustomerEditScreen'}
+      component={CustomerEditScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={ADDEQUIPMENT}
+      component={AddEquipment}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={DBTRANSACTION}
+      component={DbTransaction}
+      options={{
+        headerShown: false
+      }}
+    />
+
+        <Stack.Screen
+      name={Strings.REPORTABUG}
+      component={ReportBug}
+      options={{
+        headerShown: false
+      }}
+    />
+
+    <Stack.Screen
+      name={DYNAMICTABLEINFO}
+      component={DynamicTableInfo}
+      options={{
+        headerShown: false
+      }}
+    />
+    <Stack.Screen
+      name={PARTSDETAILS}
+      component={PartsDetails}
+      options={{
+        headerShown: false
+      }}
+    />
+    <Stack.Screen
+      name={LABORDETAILS}
+      component={LaborDetails}
+      options={{
+        headerShown: false
+      }}
+    />
+     <Stack.Screen
+      name={PARTSSCREEN}
+      component={PartsScreen}
+      options={{
+        headerShown: false
+      }}
+    />
+    <Stack.Screen
+      name={LABORSCREEN}
+      component={LaborScreen}
+      options={{
+        headerShown: false
+      }}
+    />
+    <Stack.Screen
+      name={APPLY_COLLECT_PAYMENTS}
+      component={ApplyAndCollectPayments}
+      options={{
+        headerShown: false
+      }}
+    />
+    <Stack.Screen
+      name={EDIT_PAYMENT}
+      component={EditPaymentScreen}
+      options={{
+        headerShown: false
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.EQUIPMENT_INFO}
+      component={EquipmentInfo}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={Strings.CHART_FULLSCREEN}
+      component={ChartFullScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={Strings.WOLISTIMAGESCREEN}
+      component={WoListImageScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={Strings.EQUIPMENT_LIBRARY}
+      component={EquipmentLibrary}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={Strings.EQUIPMENT_NOTES}
+      component={EquipmentNotes}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={Strings.CREATE_WORKORDER}
+      component={CreateWorkOrderScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.CURRENT_MEMBER}
+      component={CurrentMembers}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.CUSTOMER_EDIT}
+      component={CustomerEditScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.CREATE_WORKORDER_UI}
+      component={CreateWorkOrderUi}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.CUSTOMER_CONTACT}
+      component={CustomerContact}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.ALL_CUSTOMERS}
+      component={AllCustomers}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.FULLSCREENWITHZOOM}
+      component={FullScreenWithZoom}
+      options={{
+        headerShown: false,
+      }}
+    />
+    
+    <Stack.Screen
+      name={Strings.ALL_Techs}
+      component={AllTechnicians}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={Strings.EQUIPMENT_WORKFLOWS}
+      component={EquipmentWorkFlows}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={Strings.TOP_EQUIP_TABS_NAVIGATION}
+      component={TopEquipTabsNavigation}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={TOP_CUST_TABS_NAVIGATION}
+      component={TopCustTabsNavigation}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={ADDEMAIL}
+      component={AddEmail}
+      options={{
+        headerShown: true,
+      }}
+    />
+    <Stack.Screen
+      name={CHATSCREEN}
+      component={ChatScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+
+    <Stack.Screen
+      name={PDFCOMVIEW}
+      component={PdfComView}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={CREATEEQUIPMENT}
+      component={CreateEquipment}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={CREATEWARRANTY}
+      component={CreateWarrantyScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={WARRANTYINFO}
+      component={WarrantyInfo}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={ENTERPASSCODE}
+      component={EnterPassCode}
+      options={{
+        headerShown: false,
+      }}
+    />
+    {/* 
+    <Stack.Screen
+      name={LOGIN}
+      component={Login}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name="PinLogin"
+      component={PinLogin}
+      options={{
+        headerShown: false,
+      }}
+    /> */}
+  </Stack.Navigator>
+);
 
 /**
  * 3. Global Controller

@@ -884,6 +884,7 @@ export const settings_modal_test_ids = {
   settings_modal_lunch_icon: 'settings_modal_lunch_icon',
   settings_modal_change_password: 'settings_modal_change_password',
   settings_modal_time_log: 'settings_modal_time_log',
+  settings_modal_time_log_icon: 'settings_modal_time_log_icon',
   settings_modal_transaction_log: 'settings_modal_transaction_log',
   settings_modal_report_bug: 'settings_modal_report_bug',
   settings_modal_text_icon_setting: 'settings_modal_text_icon_setting',

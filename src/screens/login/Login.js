@@ -149,6 +149,9 @@ const Login = ({ navigation }) => {
   }, []);
 
 
+  // -----------------------------
+  // 3️⃣ createTable
+  // -----------------------------
   const createTable = useCallback(async (userId, sponsorId) => {
     try {
       await applyFreshSchema();

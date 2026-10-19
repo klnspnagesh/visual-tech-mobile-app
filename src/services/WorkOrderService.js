@@ -59,8 +59,7 @@ export const getWorkorderAttachments = async (
 ) => {
   try {
 
-    const path =
-      `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
+    const path = `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
 
     const res = await ninePackApi.get(path)
       .then(resp => resp.data)

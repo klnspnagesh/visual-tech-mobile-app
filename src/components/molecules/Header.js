@@ -15,7 +15,8 @@ import {
   FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import SettingsModal from '../organisms/SettingsModal';
+// import SettingsModal from '../organisms/SettingsModal';
+import {DrawerActions} from '@react-navigation/native';
 import {
   TAGSEARCH,
   SMALL,
@@ -61,7 +62,7 @@ const Header = ({
   onTitlePress,
 }) => {
   const isFocused = useIsFocused();
-  const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
+  // const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [woListLenth, setWoListLenth] = useState(0);
@@ -111,6 +112,10 @@ const Header = ({
   const closeSettingsModal = () => {
     setSettingsModalVisible(false);
   };
+
+  // const closeSettingsModal = () => {
+  //   setSettingsModalVisible(false);
+  // };
 
   const avatariconSizeValue = 26;
 
@@ -217,7 +222,8 @@ const closeSyncErrorModal = () => {
 }
 
   const handleOpenSettingsModal = () => {
-  setSettingsModalVisible(true);
+  // setSettingsModalVisible(true);
+  navigation.dispatch(DrawerActions.openDrawer());
   };
 
   const handleOpenDataSyncModal = () => {
@@ -299,11 +305,11 @@ const closeSyncErrorModal = () => {
       </View>
       <View style={styles.borderLine} />
 
-      {SettingsModalVisible && <SettingsModal
-        handleModal={closeSettingsModal} 
+      {/* {SettingsModalVisible && <SettingsModal
+        handleModal={closeSettingsModal}
         ModalVisible={SettingsModalVisible}
         navigation={navigation}
-      />}
+      />} */}
       {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}

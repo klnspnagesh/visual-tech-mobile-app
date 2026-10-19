@@ -63,6 +63,8 @@ const EquipDynamicHeader = ({
   const {fontSize} = useFontSize();
   const iconSizeValue = theme.iconSize.px26;
   const [cameraLoading, setcameraLoading] = React.useState(false);
+  const [titleBoxWidth, setTitleBoxWidth] = React.useState(0);
+  const [titleContentWidth, setTitleContentWidth] = React.useState(0);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
@@ -448,8 +450,15 @@ const handleimgChange = async (
   };
   const equipmentReference = getEquipmentReference(headerEquipObj);
 
-  const backButtonWidth = iconSizeValue + 8; // iconBg padding (4 each side)
+  const backButtonWidth = scaleIconBox(iconSizeValue) + 8; // iconBg padding (4 each side)
   const rightIconZoneWidth = scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10;
+  // Recentre the title on the screen, but only by the room it has: a long
+  // (truncated) title shifted the full amount ran under the right icons.
+  const titleCenterOffset = (rightIconZoneWidth - backButtonWidth) / 2;
+  const titleShift = Math.max(
+    0,
+    Math.min(titleCenterOffset, (titleBoxWidth - 16 - titleContentWidth) / 2),
+  );
 
   return (
     <View style={{width: '100%'}}>
@@ -483,8 +492,12 @@ const handleimgChange = async (
                 // 2 icons vs 1) so the leftover title space isn't screen-centered on its
                 // own; shift the rendered text by the difference to visually recenter it
                 // without shrinking the box the ellipsis truncation measures against.
-                transform: [{translateX: (rightIconZoneWidth - backButtonWidth) / 2}],
-              }}>
+                transform: [{translateX: titleShift}],
+              }}
+              onLayout={e => setTitleBoxWidth(e.nativeEvent.layout.width)}>
+              <View
+                style={{flexDirection: 'row', flexShrink: 1, alignItems: 'center'}}
+                onLayout={e => setTitleContentWidth(e.nativeEvent.layout.width)}>
               <View style={{flexShrink: isValidReference(equipmentReference) ? 1 : 1}}>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
                    {route?.params?.equipObj?.note || Strings.EQUIPMENTINFO}
@@ -498,6 +511,7 @@ const handleimgChange = async (
                     {' '} #{String(MathTruncStringHandler(equipmentReference))}
                   </Text>
                 )}
+              </View>
               </View>
             </View>
           </Pressable>
