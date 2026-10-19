@@ -25,6 +25,7 @@ export const TOKEN = 'Token';
 export const MIDDLEWARETOKEN = 'MiddlewareToken';
 export const ADD_WORKFLOW_PAGE = 'AddWorkFlowPage';
 export const CREATE_WARRANTY = 'CreateWarranty';
+export const LINKED_EQUIPMENT = 'LinkedEquipment';
 export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
   'Would you like to proceed with..';
@@ -1068,6 +1069,9 @@ export const transactionType = {
   TYPE_WORKFLOW_ORDER: 'workflow_order',
   TYPE_ADD_PARTS_CART: 'Add Parts Cart',
   TYPE_DELETE_PARTS_CART: 'Parts Cart Delete',
+  TYPE_ADD_LINK_RELATION: 'Add link_relation',
+  TYPE_DELETE_LINK_RELATION: 'link_relation Delete',
+  TYPE_UPDATE_LINK_RELATION: 'link_relation Update',
   TYPE_ADD: 'Add',
   TYPE_EDIT: 'Edit',
   TYPE_DELETE: 'Delete',
@@ -1123,6 +1127,7 @@ export const tableName = {
   TYPE_DELETE_ATTACHMENT:'Attachment Delete',
   TYPE_DELETE_EQUIPMENT:'Equipment Delete',
   work_order_equipment: 'work_order_equipment',
+  link_relation: 'link_relation',
   update_workorder_status: 'update_workorder_status',
   update_workorder_workflow_equipment: 'updateWoWfEquipment',
   update_workorder_primary_contact: 'update_workorder_primary_contact',
