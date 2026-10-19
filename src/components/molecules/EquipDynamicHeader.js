@@ -60,7 +60,7 @@ const EquipDynamicHeader = ({
   const canEditEquipment = getRolePermission('equipment.details.edit');
   const statusData = useLabourStore(state => state.statusData);
 
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const iconSizeValue = theme.iconSize.px26;
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
@@ -433,10 +433,6 @@ const handleimgChange = async (
     EventRegister.emit('EXPANDED_ALL_EQUIPMENT_DETAILS', true);
   }, []);
 
-  const isAddPage = route?.pageName === 'equipmentList' || route?.pageName === 'equipment';
-  const showEditShareIcons = !isAddPage && statusData?.complete_status != 1 && scrName;
-  const hasRightIcons = isAddPage || showEditShareIcons || libraryProp;
-
   const isValidReference = value =>
     value !== null && value !== undefined && String(value) !== '0' && String(value).trim() !== '';
   const headerEquipObj = route?.params?.equipObj;
@@ -451,6 +447,9 @@ const handleimgChange = async (
     return equipObj?.equipment_id;
   };
   const equipmentReference = getEquipmentReference(headerEquipObj);
+
+  const backButtonWidth = iconSizeValue + 8; // iconBg padding (4 each side)
+  const rightIconZoneWidth = scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10;
 
   return (
     <View style={{width: '100%'}}>
@@ -470,7 +469,7 @@ const handleimgChange = async (
             testID={equipment_test_ids.equipment_header_title_toggle}
             accessible={true}
             accessibilityLabel={equipment_test_ids.equipment_header_title_toggle}
-            style={hasRightIcons ? styles.titleView : styles.titleViewFull}
+            style={styles.titleViewFull}
             onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}>
             <View
               style={{
@@ -479,7 +478,12 @@ const handleimgChange = async (
                 paddingHorizontal: 8,
                 justifyContent: 'center',
                 alignItems: 'center',
-                flexShrink:1
+                flexShrink:1,
+                // The right icon slot is reserved wider than the back button (room for
+                // 2 icons vs 1) so the leftover title space isn't screen-centered on its
+                // own; shift the rendered text by the difference to visually recenter it
+                // without shrinking the box the ellipsis truncation measures against.
+                transform: [{translateX: (rightIconZoneWidth - backButtonWidth) / 2}],
               }}>
               <View style={{flexShrink: isValidReference(equipmentReference) ? 1 : 1}}>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
@@ -497,7 +501,7 @@ const handleimgChange = async (
               </View>
             </View>
           </Pressable>
-          <View style={hasRightIcons ? styles.cameraIcon(iconSize, orientation) : styles.cameraIconHidden}>
+          <View style={styles.cameraIcon(rightIconZoneWidth)}>
             <View>
               {route?.pageName === 'equipmentList' ||
               route?.pageName === 'equipment' ? (
@@ -726,25 +730,16 @@ const styles = StyleSheet.create({
     // marginTop: 5,
     justifyContent: 'space-between',
   },
-  titleView: {
-    width: '80%',
-    alignItems: 'center',
-    // backgroundColor: 'red',
-  },
   titleViewFull: {
     flex: 1,
     alignItems: 'center',
   },
-  cameraIconHidden: {
-    width: 0,
-  },
-  cameraIcon: (iconSize, orientation) => ({
+  // fixed width (icon + background padding) so the title doesn't shift when tabs show a different number of icons
+  cameraIcon: width => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'flex-end',
     alignItems: 'center',
-    // fixed width (icon + background padding) so the title doesn't shift when tabs show a different number of icons
-    width: scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10,
-    paddingRight: orientation?.includes?.('LANDSCAPE') ? 0 : 24,
+    width,
   }),
   eqinfoDetailsText: fontSize => ({
     fontFamily: theme.fontFamily.regular,
