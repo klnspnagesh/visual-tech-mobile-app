@@ -738,6 +738,22 @@ const EquipmentInfo = ({route, navigation}) => {
               iconSizeValue={iconSizeValue}
               fontSize={fontSize}
             />
+            {/* Inside the scroll, after Warranty, so it scrolls and spaces like
+                the other Equipment Info sections. */}
+            {canUseAi && (
+              <AiTroubleshootSection
+                variant="equipment"
+                controller={aiTroubleshoot}
+                navigation={navigation}
+                workOrderId={sono}
+                customerNumber={route?.params?.custNo}
+                workOrderName={route?.params?.woName}
+                collapsed={collapseStates.aiTroubleshoot}
+                onToggle={() =>
+                  setCollapseState('aiTroubleshoot', !collapseStates.aiTroubleshoot)
+                }
+              />
+            )}
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>
@@ -791,16 +807,6 @@ const EquipmentInfo = ({route, navigation}) => {
       )}
 
       <View style={EquipmentInfoStyles.buttonSubView2} />
-
-      {canUseAi && (
-        <AiTroubleshootSection
-          controller={aiTroubleshoot}
-          collapsed={collapseStates.aiTroubleshoot}
-          onToggle={() =>
-            setCollapseState('aiTroubleshoot', !collapseStates.aiTroubleshoot)
-          }
-        />
-      )}
     </View>
   );
 };

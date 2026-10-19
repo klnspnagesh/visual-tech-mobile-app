@@ -211,10 +211,11 @@ export const diagnoseEquipmentProblem = async ({
   workOrderId,
   workOrder,
   equipment,
-  base64Image,
+  base64Images = [],
   technicianNote,
 }) => {
   try {
+    const images = (base64Images || []).filter(Boolean);
     const response = await middlewareApi.post(
       '/Equipment/ai/troubleshoot/diagnose',
       {
@@ -226,7 +227,9 @@ export const diagnoseEquipmentProblem = async ({
         technician_note: technicianNote || '',
         // Omitted rather than sent empty: an absent key is unambiguous on the
         // server, where "" would have to be special-cased as "no image".
-        ...(base64Image ? { image: base64Image } : {}),
+        // `images` carries every photo; `image` repeats the first for a server
+        // that only reads one.
+        ...(images.length ? { images, image: images[0] } : {}),
       },
       // Vision calls are slow; the shared default timeout cuts them off.
       { timeout: 120000 },
@@ -319,6 +322,7 @@ export const createTroubleshootingWorkflow = async ({
   cause,
   workflowLabel,
   stepIds,
+  stepReasons = [],
   troubleshootSessionId,
 }) => {
   try {
@@ -334,6 +338,9 @@ export const createTroubleshootingWorkflow = async ({
         // Order matters - these are diagnostic steps, and the tech approved
         // this sequence.
         workflow_step_ids: (stepIds || []).map(Number).filter(Number.isFinite),
+        // The AI's reason per step, parallel to workflow_step_ids. Stored with
+        // the reusable workflow in pack_ai so a later tech sees the why.
+        step_reasons: (stepIds || []).map((_, i) => stepReasons[i] || null),
       },
     );
 

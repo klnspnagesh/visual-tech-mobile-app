@@ -8,7 +8,8 @@
 // step, so backing out at any point leaves the record untouched.
 
 import { useCallback, useState } from 'react';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import RNFS from 'react-native-fs';
+import ImageResizer from 'react-native-image-resizer';
 import {
   diagnoseEquipmentProblem,
   composeTroubleshootingWorkflow,
@@ -18,8 +19,6 @@ import {
 import { getStepsByIds } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { insertWorkflowData } from '../../services/WorkFlowService';
 import { processStepInstructionAttachments } from '../../services/AttachmentServices';
-import { requestPickerPermission } from '../Permissions/permissionPickerHelper';
-import { PickerTypes } from '../../utils/constants';
 
 // Stages, in the order they happen. The modal renders off this rather than off
 // a pile of booleans, which is what keeps "loading" and "has a result" from
@@ -39,14 +38,33 @@ export const AiStages = {
   TEMPLATE_SAVED: 'templateSaved',
 };
 
-const PHOTO_OPTIONS = {
-  mediaType: 'photo',
-  includeBase64: true,
-  // The image is sent as base64 in a JSON body, so it is worth keeping small.
-  // 0.8 matches what the dataplate scan uses and survives the resize fine.
-  quality: 0.8,
-  maxWidth: 2048,
-  maxHeight: 2048,
+// Photos go to the AI as base64 in a JSON body, so each is shrunk first. 2048 /
+// 80% matches what the dataplate scan sends and keeps detail a tech would point
+// at. Capped at a handful: past that the request grows without the AI seeing
+// anything new.
+const AI_IMAGE_MAX_SIDE = 2048;
+const AI_IMAGE_QUALITY = 80;
+const AI_IMAGE_LIMIT = 4;
+
+const isImage = att =>
+  String(att?.file_type || att?.attachment_type || '').toLowerCase().startsWith('image');
+
+const attachmentKey = att =>
+  String(att?.attachment_name ?? att?.file_name ?? att?.filename ?? att?.id ?? '');
+
+const toBase64ForAi = async att => {
+  const source = att?.local_path || att?.original_file_path;
+  if (!source) return null;
+  try {
+    const resized = await ImageResizer.createResizedImage(
+      source, AI_IMAGE_MAX_SIDE, AI_IMAGE_MAX_SIDE, 'JPEG', AI_IMAGE_QUALITY,
+    );
+    const path = (resized?.path || resized?.uri || '').replace('file://', '');
+    return await RNFS.readFile(path, 'base64');
+  } catch (err) {
+    console.error('[AI] could not read attachment for diagnosis:', err);
+    return null;
+  }
 };
 
 const useAiTroubleshoot = ({
@@ -58,12 +76,19 @@ const useAiTroubleshoot = ({
   const [stage, setStage] = useState(AiStages.INTRO);
   const [error, setError] = useState('');
 
-  // Which piece of equipment the diagnosis is about. A work order usually has
-  // one, in which case the tech never sees a choice; with several there is no
-  // safe guess, so the intro asks.
-  const [equipment, setEquipment] = useState(null);
+  // Which piece of equipment the diagnosis is about. With only one in scope (a
+  // work order with one unit, or the equipment screen itself) it is that one and
+  // the tech never sees a choice; with several there is no safe guess, so the
+  // intro asks. Derived rather than seeded in state: the list arrives after the
+  // first render, so a one-time initial value would stay null.
+  const [pickedEquipment, setEquipment] = useState(null);
+  const equipment =
+    pickedEquipment ?? (equipmentList.length === 1 ? equipmentList[0] : null);
 
-  const [photo, setPhoto] = useState(null); // { uri, base64 }
+  // Work order attachments added from this section, in the order they were
+  // added. They are real attachments on the work order (and its customer); the
+  // section only remembers which ones to show here and send to the AI.
+  const [attachments, setAttachments] = useState([]);
   const [technicianNote, setTechnicianNote] = useState('');
 
   // Returned by the diagnose call and carried through the rest of the flow, so
@@ -89,8 +114,8 @@ const useAiTroubleshoot = ({
   const resetState = useCallback(() => {
     setStage(AiStages.INTRO);
     setError('');
-    setEquipment(equipmentList.length === 1 ? equipmentList[0] : null);
-    setPhoto(null);
+    setEquipment(null);
+    setAttachments([]);
     setTechnicianNote('');
     setSessionId(null);
     setSummary('');
@@ -101,28 +126,30 @@ const useAiTroubleshoot = ({
     setSteps([]);
     setMissingStepIds([]);
     setSavedTemplate(null);
-  }, [equipmentList]);
-
-  const pickPhoto = useCallback(async fromCamera => {
-    try {
-      const granted = await requestPickerPermission(PickerTypes.PICKERIMAGE);
-      if (!granted) return;
-
-      const result = fromCamera
-        ? await launchCamera(PHOTO_OPTIONS)
-        : await launchImageLibrary(PHOTO_OPTIONS);
-
-      const asset = result?.assets?.[0];
-      if (asset?.base64) {
-        setPhoto({ uri: asset.uri, base64: asset.base64 });
-      }
-    } catch (err) {
-      console.error('[AI] pickPhoto failed:', err);
-      setError('Could not attach that photo.');
-    }
   }, []);
 
-  const clearPhoto = useCallback(() => setPhoto(null), []);
+  // From WorkOrderAttachmentPicker, once per uploaded file. Shaped like the
+  // records the attachment strip and the library already use.
+  const addAttachment = useCallback(({ attachmentRecord, localPath, sasUrl }) => {
+    if (!attachmentRecord) return;
+    setAttachments(prev => [
+      ...prev,
+      {
+        ...attachmentRecord,
+        file_path: attachmentRecord?.path_url,
+        original_file_path: localPath || sasUrl,
+        local_path: localPath,
+        id: attachmentRecord?.attachment_id,
+      },
+    ]);
+  }, []);
+
+  // From the strip's delete flow, after the attachment itself was deleted.
+  const removeAttachment = useCallback(attachName => {
+    const key = String(attachName ?? '');
+    if (!key) return;
+    setAttachments(prev => prev.filter(att => attachmentKey(att) !== key));
+  }, []);
 
   // Stage 1. Everything it sends is read off the record already on screen, so
   // this runs with no input from the tech at all.
@@ -135,12 +162,16 @@ const useAiTroubleshoot = ({
     setError('');
     setStage(AiStages.DIAGNOSING);
 
+    const images = (
+      await Promise.all(attachments.filter(isImage).slice(0, AI_IMAGE_LIMIT).map(toBase64ForAi))
+    ).filter(Boolean);
+
     const result = await diagnoseEquipmentProblem({
       workOrderId,
       workOrder,
       equipment,
       technicianNote,
-      base64Image: photo?.base64,
+      base64Images: images,
     });
 
     if (!result.success) {
@@ -154,7 +185,7 @@ const useAiTroubleshoot = ({
     setFieldNotes(result.data?.field_notes || []);
     setCauses(result.data?.causes || []);
     setStage(AiStages.CAUSES);
-  }, [workOrderId, workOrder, equipment, technicianNote, photo]);
+  }, [workOrderId, workOrder, equipment, technicianNote, attachments]);
 
   // Stage 2. The proposed steps are resolved against the local library before
   // anything is shown, so the preview only ever lists steps that will really
@@ -287,6 +318,7 @@ const useAiTroubleshoot = ({
       cause: selectedCause,
       workflowLabel,
       stepIds: steps.map(s => s.workflow_step_id),
+      stepReasons: steps.map(s => s.ai_reason || null),
       troubleshootSessionId: sessionId,
     });
 
@@ -333,7 +365,7 @@ const useAiTroubleshoot = ({
     equipment,
     equipmentList,
     setEquipment,
-    photo,
+    attachments,
     technicianNote,
     summary,
     fieldNotes,
@@ -344,8 +376,8 @@ const useAiTroubleshoot = ({
     missingStepIds,
     reset: resetState,
     setTechnicianNote,
-    pickPhoto,
-    clearPhoto,
+    addAttachment,
+    removeAttachment,
     runDiagnosis,
     chooseCause,
     backToCauses,

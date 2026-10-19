@@ -15,7 +15,6 @@ import {
   Pressable,
   ActivityIndicator,
   TextInput,
-  Image,
   StyleSheet,
 } from 'react-native';
 import {
@@ -25,8 +24,8 @@ import {
 } from 'accordion-collapse-react-native';
 import WrenchOutlineIcon from '../../assets/Images/WrenchOutline.svg';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
-import AttachContentIcon from '../../assets/Images/AttachContent.svg';
-import CameraIcon from '../../assets/Images/Camera.svg';
+import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
+import GalleryIcon from '../../assets/Images/ImageGallery.svg';
 import AddIcon from '../../assets/Images/AddIcon.svg';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CloseXIcon from '../../assets/Images/CloseX.svg';
@@ -37,7 +36,10 @@ import ArrowDownIcon from '../../assets/Images/ArrowDown.svg';
 import RefreshIcon from '../../assets/Images/Refresh.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
-import DynamicButton from '../DynamicButton';
+import WorkOrderAttachmentPicker from '../molecules/WorkOrderAttachmentPicker';
+import WorkFlowAttachments from '../../screens/workflow/WorkFlowAttachments';
+import { WorkFlowStyles } from '../../screens/workflow/WorkFlowStyles';
+import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import { AiStages } from './useAiTroubleshoot';
 
@@ -51,14 +53,56 @@ const confidenceLabel = confidence => {
   return 'Low';
 };
 
-const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
+// The workflow step button (ViewFormButtonComponent's "View Form"): a light
+// grey pill with the label and a trailing icon. Used for every action here so
+// the section reads like the steps it produces.
+const StepButton = ({ testID, title, Icon: BtnIcon, onPress, disabled }) => (
+  <Pressable
+    testID={testID}
+    accessible={true}
+    accessibilityLabel={testID}
+    onPress={onPress}
+    disabled={disabled}
+    style={styles.stepBtnWrap}
+  >
+    <View style={[styles.stepBtn, disabled && styles.stepBtnOff]}>
+      <Text style={styles.stepBtnText}>{title}</Text>
+      {BtnIcon ? (
+        <BtnIcon
+          width={theme.iconSize.sm}
+          height={theme.iconSize.sm}
+          style={styles.stepBtnIcon}
+        />
+      ) : null}
+    </View>
+  </Pressable>
+);
+
+const AiTroubleshootSection = ({
+  controller,
+  collapsed,
+  onToggle,
+  // 'workOrder' matches the Work Order Details section headers; 'equipment'
+  // matches Equipment Info's sections (Warranty, Additional Fields).
+  variant = 'workOrder',
+  // Where photos added here are saved: a normal work order attachment, linked to
+  // the work order and its customer, exactly as from the work order header.
+  navigation,
+  workOrderId,
+  customerNumber,
+  workOrderName,
+}) => {
+  const [attachPickerOpen, setAttachPickerOpen] = React.useState(false);
+  // The step attachment strip's own preview modal state.
+  const [showAttachmentModal, setShowAttachmentModal] = React.useState(false);
+  const onEquipmentScreen = variant === 'equipment';
   const {
     stage,
     error,
     equipment,
     equipmentList,
     setEquipment,
-    photo,
+    attachments,
     technicianNote,
     summary,
     fieldNotes,
@@ -68,8 +112,8 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
     steps,
     missingStepIds,
     setTechnicianNote,
-    pickPhoto,
-    clearPhoto,
+    addAttachment,
+    removeAttachment,
     runDiagnosis,
     chooseCause,
     backToCauses,
@@ -135,7 +179,25 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
         </View>
       )}
 
-      <Text style={styles.sectionLabel}>Anything to add? (optional)</Text>
+      <View style={styles.noteLabelRow}>
+        <Text style={[styles.sectionLabel, styles.noteLabel]}>
+          Anything to add? (optional)
+        </Text>
+        {/* The same attach icon a workflow step shows: filled once something is on. */}
+        <Pressable
+          testID={ai_troubleshoot_test_ids.attach_photo}
+          accessible={true}
+          accessibilityLabel={ai_troubleshoot_test_ids.attach_photo}
+          onPress={() => setAttachPickerOpen(true)}
+          hitSlop={10}
+        >
+          {attachments.length > 0 ? (
+            <GalleryIcon width={ICON_SIZE} height={ICON_SIZE} />
+          ) : (
+            <GalleryAddIcon width={ICON_SIZE} height={ICON_SIZE} />
+          )}
+        </Pressable>
+      </View>
       <TextInput
         style={styles.noteInput}
         value={technicianNote}
@@ -145,51 +207,42 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
         multiline
       />
 
-      {photo ? (
-        <View style={styles.photoRow}>
-          <Image source={{ uri: photo.uri }} style={styles.photoThumb} />
-          <Pressable
-            testID={ai_troubleshoot_test_ids.remove_photo}
-            accessible={true}
-            accessibilityLabel={ai_troubleshoot_test_ids.remove_photo}
-            onPress={clearPhoto}
-            hitSlop={10}
-            style={styles.photoRemove}
-          >
-            <CloseXIcon width={BTN_ICON_SIZE} height={BTN_ICON_SIZE} />
-            <Text style={styles.photoRemoveText}>Remove photo</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <View style={styles.buttonRow}>
-          <DynamicButton
-            testID={ai_troubleshoot_test_ids.take_photo}
-            title="Take photo"
-            Icon={CameraIcon}
-            btnSizeValue={BTN_ICON_SIZE}
-            onPress={() => pickPhoto(true)}
-            style={styles.secondaryBtn}
-            titleStyle={styles.secondaryBtnText}
-          />
-          <DynamicButton
-            testID={ai_troubleshoot_test_ids.attach_photo}
-            title="Attach"
-            Icon={AttachContentIcon}
-            btnSizeValue={BTN_ICON_SIZE}
-            onPress={() => pickPhoto(false)}
-            style={styles.secondaryBtn}
-            titleStyle={styles.secondaryBtnText}
+      {/* The workflow step attachment strip: same thumbnails, preview and
+          delete. Deleting removes the attachment from the work order. */}
+      {attachments.length > 0 && (
+        <View style={[WorkFlowStyles.attachmentView, styles.attachmentStrip]}>
+          <WorkFlowAttachments
+            media={attachments}
+            route={{ params: { custNo: customerNumber, sono: workOrderId } }}
+            showwoListModal={showAttachmentModal}
+            showWoListFun={flag => setShowAttachmentModal(!!flag)}
+            setShowWoListModal={setShowAttachmentModal}
+            deleteAttachment={attachName => removeAttachment(attachName)}
+            activeAttachment={null}
+            navigation={navigation}
+            sono={workOrderId}
+            specificStep={null}
           />
         </View>
       )}
 
-      <DynamicButton
-        testID={ai_troubleshoot_test_ids.diagnose}
-        title="Diagnose problem"
-        Icon={MoleculeIcon}
-        btnSizeValue={BTN_ICON_SIZE}
-        onPress={runDiagnosis}
-        style={styles.primaryBtnFull}
+      <View style={styles.actionRow}>
+        <StepButton
+          testID={ai_troubleshoot_test_ids.diagnose}
+          title="Diagnose problem"
+          Icon={MoleculeIcon}
+          onPress={runDiagnosis}
+        />
+      </View>
+
+      <WorkOrderAttachmentPicker
+        visible={attachPickerOpen}
+        onClose={() => setAttachPickerOpen(false)}
+        navigation={navigation}
+        workOrderId={workOrderId}
+        customerNumber={customerNumber}
+        displayName={workOrderName}
+        onUploaded={addAttachment}
       />
     </View>
   );
@@ -232,7 +285,11 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
               <Text style={styles.causeTitle}>{cause.title}</Text>
               {confidenceLabel(cause.confidence) ? (
                 <Text style={styles.causeConfidence}>
-                  {confidenceLabel(cause.confidence)}
+                  {/* A guess from how this kind of equipment usually fails,
+                      not something the work order or photos showed. */}
+                  {cause.basis === 'equipment_knowledge'
+                    ? `${confidenceLabel(cause.confidence)} · Typical for this equipment`
+                    : confidenceLabel(cause.confidence)}
                 </Text>
               ) : null}
             </View>
@@ -332,40 +389,34 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
         ))
       )}
 
-      <View style={styles.buttonRow}>
-        <DynamicButton
+      <View style={styles.actionRow}>
+        <StepButton
           testID={ai_troubleshoot_test_ids.back}
           title="Back"
           Icon={CloseRoundIcon}
-          btnSizeValue={BTN_ICON_SIZE}
           onPress={backToCauses}
-          style={styles.secondaryBtn}
-          titleStyle={styles.secondaryBtnText}
         />
-        <DynamicButton
+        <StepButton
           testID={ai_troubleshoot_test_ids.commit}
           title="Add to work order"
           Icon={AddIcon}
-          btnSizeValue={BTN_ICON_SIZE}
           onPress={commit}
           disabled={steps.length === 0}
-          style={styles.primaryBtn}
         />
       </View>
 
       {/* Saving this as a workflow is a separate decision from putting it on
           this work order: one fixes this unit, the other changes what every
           technician sees in the workflow list. */}
-      <DynamicButton
-        testID={ai_troubleshoot_test_ids.save_template}
-        title="Save as a workflow choice"
-        Icon={SaveWorkflowIcon}
-        btnSizeValue={BTN_ICON_SIZE}
-        onPress={() => saveAsWorkflow()}
-        disabled={steps.length === 0}
-        style={styles.secondaryBtnFull}
-        titleStyle={styles.secondaryBtnText}
-      />
+      <View style={styles.actionRow}>
+        <StepButton
+          testID={ai_troubleshoot_test_ids.save_template}
+          title="Save as a workflow choice"
+          Icon={SaveWorkflowIcon}
+          onPress={() => saveAsWorkflow()}
+          disabled={steps.length === 0}
+        />
+      </View>
     </View>
   );
 
@@ -389,14 +440,14 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
         </Text>
       )}
 
-      <DynamicButton
-        testID={ai_troubleshoot_test_ids.back}
-        title="Back to the checklist"
-        Icon={CloseRoundIcon}
-        btnSizeValue={BTN_ICON_SIZE}
-        onPress={backToCauses}
-        style={styles.primaryBtnFull}
-      />
+      <View style={styles.actionRow}>
+        <StepButton
+          testID={ai_troubleshoot_test_ids.back}
+          title="Back to the checklist"
+          Icon={CloseRoundIcon}
+          onPress={backToCauses}
+        />
+      </View>
     </View>
   );
 
@@ -408,14 +459,14 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
           {workflowLabel} was added to this work order.
         </Text>
       </View>
-      <DynamicButton
-        testID={ai_troubleshoot_test_ids.reset}
-        title="Diagnose another problem"
-        Icon={RefreshIcon}
-        btnSizeValue={BTN_ICON_SIZE}
-        onPress={reset}
-        style={styles.primaryBtnFull}
-      />
+      <View style={styles.actionRow}>
+        <StepButton
+          testID={ai_troubleshoot_test_ids.reset}
+          title="Diagnose another problem"
+          Icon={RefreshIcon}
+          onPress={reset}
+        />
+      </View>
     </View>
   );
 
@@ -443,59 +494,127 @@ const AiTroubleshootSection = ({ controller, collapsed, onToggle }) => {
   };
 
   return (
+    <View style={onEquipmentScreen ? styles.equipSection : undefined}>
     <Collapse
       key={`ai-troubleshoot-${collapsed}`}
       isExpanded={!collapsed}
       onToggle={onToggle}
     >
       <CollapseHeader>
+        {/* Built from the host screen's own header styles so the row height and
+            spacing match its neighbours exactly. */}
         <Pressable
           testID={ai_troubleshoot_test_ids.section_toggle}
           accessible={true}
           accessibilityLabel={ai_troubleshoot_test_ids.section_toggle}
           onPress={onToggle}
-          style={styles.header}
+          style={onEquipmentScreen ? undefined : WoDetailsStyles.collapseHeaderView}
         >
-          <View style={styles.headerIconWrap}>
-            <WrenchOutlineIcon width={ICON_SIZE} height={ICON_SIZE} />
-          </View>
-          <Text style={styles.headerTitle}>AI Troubleshooting</Text>
+          {onEquipmentScreen ? (
+            <View style={styles.equipHeaderRow}>
+              <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
+              <Text style={styles.equipHeaderTitle}>AI Troubleshooting</Text>
+            </View>
+          ) : (
+            <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+              <View style={WoDetailsStyles.iconTxtView}>
+                {/* The molecule is the app's AI mark (AIModal, the AI toggles);
+                    the wrench is the workflow icon. */}
+                <View style={WoDetailsStyles.mainSub}>
+                  <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
+                </View>
+                <Text style={WoDetailsStyles.headerTextStyle()}>AI Troubleshooting</Text>
+              </View>
+            </View>
+          )}
         </Pressable>
       </CollapseHeader>
       <CollapseBody>
-        <View style={styles.body}>
+        <View style={[styles.body, onEquipmentScreen && styles.equipBody]}>
           {error ? <Text style={styles.error}>{error}</Text> : null}
           {renderStage()}
         </View>
       </CollapseBody>
     </Collapse>
+    </View>
   );
 };
 
 export default React.memo(AiTroubleshootSection);
 
 const styles = StyleSheet.create({
-  header: {
+  // Equipment Info's section frame (EquipmentWarrantyClaims): 8 above the
+  // section, 8 above its header row, the title 4 off the icon, body inset 5.
+  equipSection: {
+    marginTop: 8,
+  },
+  equipHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
+    marginTop: 8,
+    marginLeft: 2,
   },
-  // Matches WoDetailsStyles.mainSub, the wrapper every section header icon sits in.
-  headerIconWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 2,
-  },
-  // Matches WoDetailsStyles.headerTextStyle: Roboto Black at lg on Colors.shadow.
-  headerTitle: {
-    flex: 1,
-    fontSize: theme.fontSize.lg,
-    color: Colors.shadow,
+  equipHeaderTitle: {
     fontFamily: theme.fontFamily.black,
-    paddingLeft: 5,
+    fontSize: theme.fontSize.lg,
+    letterSpacing: 0.18,
+    color: Colors.black,
+    marginLeft: 4,
+  },
+  equipBody: {
+    paddingHorizontal: 5,
   },
   body: {
+    paddingTop: 6,
     paddingBottom: 12,
+  },
+  attachmentStrip: {
+    marginTop: 10,
+  },
+  noteLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  noteLabel: {
+    flex: 1,
+    marginBottom: 0,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 14,
+  },
+  // ViewFormButtonComponent viewFormBtnContainerInnerView / viewFormTxt / eyeIcon.
+  stepBtnWrap: {
+    marginBottom: 4,
+  },
+  stepBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 30,
+    minWidth: 120,
+    paddingHorizontal: 12,
+    backgroundColor: Colors.bgColor,
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    borderWidth: 1,
+  },
+  stepBtnOff: {
+    opacity: 0.5,
+  },
+  stepBtnText: {
+    color: Colors.black,
+    letterSpacing: 0.5,
+    fontSize: theme.fontSize.sm,
+  },
+  stepBtnIcon: {
+    marginLeft: 5,
+    alignSelf: 'center',
   },
   lead: {
     fontSize: theme.fontSize.sm,
@@ -568,33 +687,6 @@ const styles = StyleSheet.create({
     color: Colors.gray3,
     fontFamily: theme.fontFamily.regular,
     marginTop: 2,
-  },
-  buttonRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 14,
-  },
-  photoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginTop: 14,
-  },
-  photoThumb: {
-    width: 64,
-    height: 64,
-    borderRadius: 6,
-    backgroundColor: Colors.eaeaea,
-  },
-  photoRemove: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  photoRemoveText: {
-    fontSize: theme.fontSize.sm,
-    color: Colors.black,
-    fontFamily: theme.fontFamily.regular,
   },
   summary: {
     flex: 1,
@@ -782,37 +874,12 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.regular,
     marginBottom: 8,
   },
+  // Same size, leading and gap as the lead text it sits above.
   error: {
     fontSize: theme.fontSize.sm,
+    lineHeight: 20,
     color: Colors.inred,
     fontFamily: theme.fontFamily.regular,
-    paddingBottom: 8,
-  },
-  primaryBtn: {
-    flex: 1,
-    borderRadius: 6,
-  },
-  primaryBtnFull: {
-    width: '100%',
-    borderRadius: 6,
-    marginTop: 14,
-  },
-  secondaryBtnFull: {
-    width: '100%',
-    borderRadius: 6,
-    marginTop: 10,
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.TXTINPT,
-  },
-  secondaryBtn: {
-    flex: 1,
-    borderRadius: 6,
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.TXTINPT,
-  },
-  secondaryBtnText: {
-    color: Colors.black,
+    marginBottom: 12,
   },
 });

@@ -1059,9 +1059,7 @@ export const pdf_view_test_ids = {
 
 export const ai_troubleshoot_test_ids = {
   section_toggle: 'ai_troubleshoot_section_toggle',
-  take_photo: 'ai_troubleshoot_take_photo',
   attach_photo: 'ai_troubleshoot_attach_photo',
-  remove_photo: 'ai_troubleshoot_remove_photo',
   diagnose: 'ai_troubleshoot_diagnose',
   back: 'ai_troubleshoot_back',
   commit: 'ai_troubleshoot_commit',

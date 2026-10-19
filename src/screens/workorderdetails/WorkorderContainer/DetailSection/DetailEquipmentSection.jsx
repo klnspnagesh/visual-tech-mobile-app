@@ -343,6 +343,10 @@ useEffect(() => {
       {canUseAi && (
         <AiTroubleshootSection
           controller={aiTroubleshoot}
+          navigation={navigation}
+          workOrderId={route?.params?.sono}
+          customerNumber={route?.params?.custNo}
+          workOrderName={route?.params?.woName}
           collapsed={collapseStates[Strings.WODETAILSAITROUBLESHOOT]}
           onToggle={() => toggleCollapse(Strings.WODETAILSAITROUBLESHOOT)}
         />
