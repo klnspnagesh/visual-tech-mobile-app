@@ -42,6 +42,7 @@ import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderList
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { ModalActions } from "../../../WorkFlowModals/ModalStrings";
 import { workflowFeature } from '../../../WorkflowParent';
+import StatusUpdateFailedModal from "../../../WorkFlowModals/StatusUpdateFailedModal";
 
 
 
@@ -67,6 +68,7 @@ export default function WorkflowModalHost({
   const [lunchUpdate, setLunchUpdate] = useState(false);
   const [stepInCompletedWfModalVisible, setStepInCompletedWfModalVisible] = useState(false);
   const [stepInCompletedWfData, setStepInCompletedWfData] = useState(null);
+  const [statusRejection, setStatusRejection] = useState(null);
 
 
   const radioModalIsOpen = useWorkflowUIStore(state => state.radioModal.isOpen);
@@ -240,6 +242,10 @@ export default function WorkflowModalHost({
     try {
       if (isConnected) {
         res = await wostatusasync(work_order_id, status);
+        if (res?.rejected) {
+          setStatusRejection(res);
+          return;
+        }
          updateOfflineStatus(work_order_id, status);
       } else {
          updateOfflineStatus(work_order_id, status);
@@ -297,6 +303,9 @@ export default function WorkflowModalHost({
         is_manual:  isManual,
       };
       const changeFun = await statusChangeApi(apiObj);
+      // Moving to the next assignment unmounts this host, so it waits for the
+      // WO status answer - a refused change keeps the user here to see why.
+      let navigateToNextAssignment = null;
       if(changeFun) {
       await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
       setLabourStatus({ currentLabourStatus: 'Departure' });
@@ -322,7 +331,7 @@ export default function WorkflowModalHost({
         );
         const assignmentInStore = useWorkOrderListStore.getState().assignments?.[navWoData?.assignmentId];
         if (assignmentInStore) {
-          InteractionManager.runAfterInteractions(() => {
+          navigateToNextAssignment = () => InteractionManager.runAfterInteractions(() => {
             useWorkflowDataStore.getState().clearZustData();
             replaceNavigation({
               to: TOP_TABS_NAVIGATION,
@@ -350,7 +359,11 @@ export default function WorkflowModalHost({
 
       let res;
       if (isConnected) {
-        res = await wostatusasync(sono, newstatus);
+        res = await wostatusasync(sono, newstatus).catch(error => {
+          navigateToNextAssignment?.();
+          throw error;
+        });
+        if (res?.rejected) return res;
         updateOfflineStatus(sono, newstatus, assignmentId);
       } else {
         updateOfflineStatus(sono, newstatus, assignmentId);
@@ -360,6 +373,7 @@ export default function WorkflowModalHost({
           reason: '',
         };
       }
+      navigateToNextAssignment?.();
       if (res?.success) {
         EventRegister.emit(
           'Wo status change',
@@ -609,6 +623,11 @@ const handleLunchStatusPush = async (status) => {
           />
         )}
 
+        <StatusUpdateFailedModal
+          rejection={statusRejection}
+          onClose={() => setStatusRejection(null)}
+        />
+
          <CameraVideoModalHost
   navigation={navigation}
 />
@@ -631,6 +650,7 @@ const handleLunchStatusPush = async (status) => {
     stepInCompletedWfData,
     handleStepInCompletedWfConfirm,
     showWorkOrderModals,
+    statusRejection,
   ]);
 
   return renderedModals;

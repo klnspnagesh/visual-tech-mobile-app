@@ -48,6 +48,7 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -75,6 +76,7 @@ const WoStatusUpdateModal = ({
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [statusRejection, setStatusRejection] = useState(null);
 
   useEffect(() => {
     const showSub = Keyboard.addListener('keyboardWillShow', e => setKeyboardHeight(e.endCoordinates.height));
@@ -138,7 +140,8 @@ const WoStatusUpdateModal = ({
       if (!canProceed) return;
       setLoading(true);
       try {
-        await handleNewStatusPush(newstatus, assignmentId);
+        const res = await handleNewStatusPush(newstatus, assignmentId);
+        if (res?.rejected) setStatusRejection(res);
       } finally {
         setLoading(false);
       }
@@ -158,6 +161,11 @@ const WoStatusUpdateModal = ({
           }
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
+            if (onlineResp?.rejected) {
+              setStatusRejection(onlineResp);
+              setLoading(false);
+              return;
+            }
             const offlineResp = await updateOfflineStatus(sono, newstatus);
             res = !internetConnection ? offlineResp : onlineResp;
           if (res?.success) {
@@ -201,6 +209,11 @@ const WoStatusUpdateModal = ({
         }
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
+          if (onlineResp?.rejected) {
+            setStatusRejection(onlineResp);
+            setLoading(false);
+            return;
+          }
           const offlineResp = await updateOfflineStatus(sono, newstatus);
           res = !internetConnection ? offlineResp : onlineResp;
         if (res?.success) {
@@ -508,6 +521,10 @@ useEffect(() => {
             </TouchableWithoutFeedback>
           </View>
         </Pressable>
+        <StatusUpdateFailedModal
+          rejection={statusRejection}
+          onClose={() => setStatusRejection(null)}
+        />
       </Modal>
     </>
   );

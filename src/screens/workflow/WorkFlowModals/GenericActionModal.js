@@ -10,6 +10,7 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import TimeLogIcon from '../../../assets/Images/TimeLog.svg';
 import DiscardIcon from '../../../assets/Images/Refresh.svg';
+import CheckRingIcon from '../../../assets/Images/CheckRing.svg';
 import {theme} from '../../../theme';
 import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
@@ -42,6 +43,7 @@ const GenericActionModal = ({
       [ModalActions.CANCEL.key]: CloseRoundIcon,
       [ModalActions.CALCULATE.key]: TimeLogIcon,
       [ModalActions.REOPEN.key]: DiscardIcon,
+      [ModalActions.OK.key]: CheckRingIcon,
     };
 
     return defaultIconMap[action.key] || null;
