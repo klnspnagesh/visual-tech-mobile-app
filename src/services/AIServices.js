@@ -337,10 +337,19 @@ export const createTroubleshootingWorkflow = async ({
         troubleshoot_session_id: troubleshootSessionId ?? null,
         // Order matters - these are diagnostic steps, and the tech approved
         // this sequence.
-        workflow_step_ids: (stepIds || []).map(Number).filter(Number.isFinite),
-        // The AI's reason per step, parallel to workflow_step_ids. Stored with
-        // the reusable workflow in pack_ai so a later tech sees the why.
-        step_reasons: (stepIds || []).map((_, i) => stepReasons[i] || null),
+        ...(() => {
+          // Filter ids and reasons as pairs: dropping an id alone would shift
+          // every later reason onto the wrong step.
+          const pairs = (stepIds || [])
+            .map((id, i) => [Number(id), stepReasons[i] || null])
+            .filter(([id]) => Number.isFinite(id));
+          return {
+            workflow_step_ids: pairs.map(([id]) => id),
+            // The AI's reason per step, parallel to workflow_step_ids. Stored
+            // with the reusable workflow in pack_ai so a later tech sees why.
+            step_reasons: pairs.map(([, reason]) => reason),
+          };
+        })(),
       },
     );
 

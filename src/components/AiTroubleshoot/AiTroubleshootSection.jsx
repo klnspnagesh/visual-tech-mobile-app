@@ -183,7 +183,9 @@ const AiTroubleshootSection = ({
         <Text style={[styles.sectionLabel, styles.noteLabel]}>
           Anything to add? (optional)
         </Text>
-        {/* The same attach icon a workflow step shows: filled once something is on. */}
+        {/* The same attach icon a workflow step shows: filled once something is on.
+            Hidden without a work order - the photos are saved to it. */}
+        {workOrderId ? (
         <Pressable
           testID={ai_troubleshoot_test_ids.attach_photo}
           accessible={true}
@@ -197,6 +199,7 @@ const AiTroubleshootSection = ({
             <GalleryAddIcon width={ICON_SIZE} height={ICON_SIZE} />
           )}
         </Pressable>
+        ) : null}
       </View>
       <TextInput
         style={styles.noteInput}
@@ -218,7 +221,7 @@ const AiTroubleshootSection = ({
             showWoListFun={flag => setShowAttachmentModal(!!flag)}
             setShowWoListModal={setShowAttachmentModal}
             deleteAttachment={attachName => removeAttachment(attachName)}
-            activeAttachment={null}
+            activeAttachment={undefined}
             navigation={navigation}
             sono={workOrderId}
             specificStep={null}
@@ -235,6 +238,7 @@ const AiTroubleshootSection = ({
         />
       </View>
 
+      {workOrderId ? (
       <WorkOrderAttachmentPicker
         visible={attachPickerOpen}
         onClose={() => setAttachPickerOpen(false)}
@@ -244,6 +248,7 @@ const AiTroubleshootSection = ({
         displayName={workOrderName}
         onUploaded={addAttachment}
       />
+      ) : null}
     </View>
   );
 

@@ -58,7 +58,7 @@ const WorkOrderAttachmentPicker = ({
     setCompressionProgress(0);
   };
 
-  const afterUpload = result => {
+  const afterUpload = (result, localId) => {
     if (!result?.attachmentRecord) return;
     const {attachmentRecord, sasUrl, localPath} = result;
     EventRegister.emit('EventListener for Library add', {
@@ -66,6 +66,7 @@ const WorkOrderAttachmentPicker = ({
       file_path: attachmentRecord?.path_url,
       original_file_path: localPath || sasUrl,
       id: attachmentRecord?.attachment_id,
+      ...(localId ? {local_id: localId} : {}),
     });
     useWorkOrderListStore
       .getState()
@@ -218,7 +219,7 @@ const WorkOrderAttachmentPicker = ({
         },
         p => setUploadProgress(batchBase + batchShare * p),
       );
-      afterUpload(result);
+      afterUpload(result, localId);
     } catch (error) {
       Alert.alert('Upload failed', error.message || 'Please try again.');
     } finally {

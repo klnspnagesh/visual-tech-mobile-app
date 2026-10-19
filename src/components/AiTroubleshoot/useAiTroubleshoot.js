@@ -60,7 +60,11 @@ const toBase64ForAi = async att => {
       source, AI_IMAGE_MAX_SIDE, AI_IMAGE_MAX_SIDE, 'JPEG', AI_IMAGE_QUALITY,
     );
     const path = (resized?.path || resized?.uri || '').replace('file://', '');
-    return await RNFS.readFile(path, 'base64');
+    try {
+      return await RNFS.readFile(path, 'base64');
+    } finally {
+      RNFS.unlink(path).catch(() => {});
+    }
   } catch (err) {
     console.error('[AI] could not read attachment for diagnosis:', err);
     return null;
