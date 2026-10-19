@@ -106,6 +106,11 @@ const EquipmentCard = ({
   canDeleteTag = true,
   canDeleteEquipment = true,
   hideActionIcons,
+  // Set when the card is rendered inside Equipment Info itself (linked equipment):
+  // navigate() would only swap params on the already-open details route, so push a new one.
+  pushOnNavigate = false,
+  // When given, long-press calls this (e.g. unlink) instead of the remove-equipment flow.
+  onLongPress,
 }) => {
   // Applies to every caller of this shared card (unlike the list-scoped props above) -
   // navigating into equipment details is gated the same way regardless of entry point.
@@ -724,7 +729,8 @@ const handleEquipNav = () => {
     if (!canViewEquipmentDetails) return;
     setEqptinfoModalVisible(false);
     clearAttachments();
-           SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,             
+           SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,
+            push: pushOnNavigate,
             params: {
               equipmentName: item?.equipment_type,
               equipmentId: item?.equipment_id,
@@ -920,6 +926,10 @@ const goToEquipLink = async () => {
         style={{ paddingHorizontal:scale(6), width: '100%' }}
         onPress={handleEquipNav}
         onLongPress={() => {
+          if (onLongPress) {
+            onLongPress(item);
+            return;
+          }
           if (pageName !== 'Customer') {
             deleteWfEquipmentWithGate(item);
           }

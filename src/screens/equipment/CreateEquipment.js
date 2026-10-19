@@ -10,6 +10,7 @@ import {
   CREATE_EQUIPMENT_HEADER,
   CREATE_WARRANTY,
   CreateEquipPage_values,
+  LINKED_EQUIPMENT,
   PREFERENCES,
   equipRequiredFields,
   equipement_type,
@@ -289,13 +290,16 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           }
 
           // --- Create Equipment Workflow ---
-          await createWorkflowEquipFun(
-            work_order_workflow_id,
-            item,
-            sono,
-            assignmentId,
-            route?.params?.workorder_step_id ?? null
-          );
+          // Skipped for linked equipment: it is tied to the source equipment, not a work order.
+          if (route?.params?.pageName !== LINKED_EQUIPMENT) {
+            await createWorkflowEquipFun(
+              work_order_workflow_id,
+              item,
+              sono,
+              assignmentId,
+              route?.params?.workorder_step_id ?? null
+            );
+          }
 
           // --- Handle Duplicate Equipment Tags ---
           if (route?.params?.screen === 'Duplicate_Equipment') {
@@ -380,6 +384,15 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           }
           enableBackButton(navigation); // Uncomment if you re-enable after save
           handleScrollToTop();
+          // Linking: call the link API, then return to the parent equipment's info where the
+          // new item is listed. The equipment is already created, so go back even if linking failed.
+          if (route?.params?.pageName === LINKED_EQUIPMENT) {
+            await route?.params?.handleEquipSelectionInAddWorkflow?.(item);
+            clearAttachments();
+            await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+            navigation.pop(2);
+            return;
+          }
           if (route?.params?.pageName === 'Customer') { EventRegister.emit('REFRESH_CUSTOMER_EQUIPMENTS'); }
           navigation.pop(2);
           // --- Navigate to Equipment Info ---

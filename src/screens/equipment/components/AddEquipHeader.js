@@ -11,7 +11,7 @@ import {
   FlexProps,
   JustifyContentProps,
 } from '../../../utils/Values';
-import {Status} from '../../../utils/constants';
+import {LINKED_EQUIPMENT, Status} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import SaveIcon from '../../../assets/Images/save.svg';
@@ -33,6 +33,8 @@ const AddEquipHeader = ({
 }) => {
   const {fontSize} = useFontSize();
   const iconSizeValue = 24;
+  // Pages whose changes are staged on this screen and applied with the Save icon.
+  const hasSave = ['workorder', 'equipment', LINKED_EQUIPMENT].includes(pageName);
    const isConnected = useIsConnected();
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
    const handleSyncPress = () => {
@@ -44,7 +46,7 @@ const closeSyncErrorModal = () => {
   return (
     <View>
       <View style={[styles.threeViews,{ flexDirection: 'row', alignItems: 'center' }]}>
-        <View style={styles.leftView(pageName)}>
+        <View style={styles.leftView(hasSave)}>
           <Pressable
             testID={equipment_test_ids.equipment_add_header}
             accessible={true}
@@ -60,7 +62,7 @@ const closeSyncErrorModal = () => {
           />}   
         </View>
         
-        <View style={styles.titleView(pageName)}>
+        <View style={styles.titleView(pageName, hasSave)}>
           <Text
             style={styles.titleColor(fontSize)}
             numberOfLines={1}
@@ -71,13 +73,13 @@ const closeSyncErrorModal = () => {
               : 'Add Equipment'}
           </Text>
         </View>
-        {(pageName === 'workorder' || pageName === 'workflows' || pageName === 'equipment') && creation_type !== 'Duplicate' ? (
+        {(hasSave || pageName === 'workflows') && creation_type !== 'Duplicate' ? (
           <View style={pageName === 'workflows' ? {width: 15} : styles.saveView}>
             {bulkSave === true ? (
               <View style={styles.preogressINdicator}>
                 <ActivityIndicator size="small" color={Colors.blue7} />
               </View>
-            ) : ((pageName === 'workorder' || pageName === 'equipment') &&
+            ) : (hasSave &&
             <View style={{flexDirection:'row',gap:scale(10)}}>
 
                {/* <Pressable
@@ -137,15 +139,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     marginTop: 1,
   },
-  leftView: pageName => ({
-    width: (pageName === 'workorder' || pageName === 'equipment') ? '20%' : '5%',
+  leftView: hasSave => ({
+    width: hasSave ? '20%' : '5%',
     alignItems: 'flex-start',
     flexDirection:'row'
   }),
 
-  titleView: pageName => ({
+  titleView: (pageName, hasSave) => ({
     width:
-    (pageName === 'workorder' || pageName === 'equipment')
+    hasSave
       ? '60%'
       : pageName === 'workflows'
       ? '90%'
