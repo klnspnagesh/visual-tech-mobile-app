@@ -532,6 +532,8 @@ export default {
   DESC: 'desc',
   MANUALSERROR:'Internal manuals failed to load. Use the AI manuals icon to auto-generate. Please note: This is not a guaranteed solution.',
   AI_MANUALS_ERROR: 'AI manuals failed to load. Please try again later.',
+  INTERNAL_MANUALS: 'Internal manuals',
+  AI_MANUALS: 'Ai manuals',
 
   //PIN LOGIN
   PINLOGIN: 'Pin Login',

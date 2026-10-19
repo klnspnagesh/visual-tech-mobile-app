@@ -186,6 +186,7 @@ export const equipment_test_ids = {
   equipment_library_ai_manuals_retry: 'equipment_library_ai_manuals_retry',
   equipment_library_manual_item: (id) => `equipment_library_manual_item_${id}`,
   equipment_library_manual_open: (id) => `equipment_library_manual_open_${id}`,
+  equipment_library_ai_manual_open: (id) => `equipment_library_ai_manual_open_${id}`,
   equipment_library_manual_download_progress: 'equipment_library_manual_download_progress',
   equipment_library_manual_download_cancel: 'equipment_library_manual_download_cancel',
   equipment_add_modal_backdrop: 'equipment_add_modal_backdrop',

@@ -54,7 +54,11 @@ const DOWNLOAD_OVERLAY_DELAY_MS = 400;
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const canViewManuals = getRolePermission('manuals.view');
-  const [equipmentManuals, setEquipmentManuals] = useState({});
+  // One list for internal and AI manuals. Internal manuals load first; AI manuals
+  // (tagged source: 'ai') are appended, never replace them. A failed load keeps
+  // the list as it is and only raises its own error flag.
+  const [equipmentManuals, setEquipmentManuals] = useState({ manuals: [] });
+  const [manualsError, setManualsError] = useState(false);
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
 
@@ -338,68 +342,118 @@ const EquipmentLibrary = ({ route, navigation }) => {
     return manufacturer?.alt_mfg;
   };
 
+  const manualKey = manual => manual?.manual_link || manual?.manual_url || manual?.manual_name;
+
+  // Appends `incoming` to `existing`, skipping manuals already in the list.
+  const mergeManuals = (existing = [], incoming = []) => {
+    const seen = new Set(existing.map(manualKey));
+    const added = incoming.filter(manual => {
+      const key = manualKey(manual);
+      if (!key) return true;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return [...existing, ...added];
+  };
+
   const loadMoreManuals = async () => {
     setManualsLoading(true);
-    const pageNo = Math.round(equipmentManuals?.manuals?.length / 10);
+    const internalCount = equipmentManuals?.manuals?.filter(m => m?.source !== 'ai')?.length ?? 0;
+    const pageNo = Math.round(internalCount / 10);
     let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateManufacturer ? alternateManufacturer : manufacturecode, pageNo + 1);
     if (eqptManuals?.success) {
-      setEquipmentManuals({
-        ...equipmentManuals,
-        manuals: [...equipmentManuals?.manuals, ...eqptManuals?.manuals],
+      setEquipmentManuals(prev => {
+        const current = prev?.manuals || [];
+        const internal = mergeManuals(
+          current.filter(m => m?.source !== 'ai'),
+          (eqptManuals?.manuals || []).map(m => ({ ...m, source: 'internal' })),
+        );
+        return {
+          ...prev,
+          manuals: mergeManuals(internal, current.filter(m => m?.source === 'ai')),
+        };
       });
     }
     setManualsLoading(false);
   };
 
   const getManuals = async () => {
+    const equipmentId = route?.params?.equipmentId;
     if (
-      equipmentManuals?.equipment_id &&
-      equipmentManuals?.equipment_id == route?.params?.equipmentId &&
-      equipmentManuals?.manuals?.length > 0
+      equipmentManuals?.internal_loaded &&
+      equipmentManuals?.equipment_id == equipmentId
     ) {
       return;
     }
+    // A different equipment starts from an empty list; the same equipment keeps
+    // whatever is already shown (including AI manuals) if this load fails.
+    if (equipmentManuals?.equipment_id != equipmentId) {
+      setEquipmentManuals({ equipment_id: equipmentId, manuals: [] });
+      setAiManualsError(false);
+    }
+    setManualsError(false);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
-      setEquipmentManuals({ manuals: [] });
+      setManualsError(true);
       return;
     }
-    setEquipmentManuals({});
-    setAiManualsError(false);
     setManualsLoading(true);
-    const alternateMfg = getAlternateManufacturer();
-    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateMfg ? alternateMfg : manufacturecode, 1);
-    if (eqptManuals?.success) {
-      setEquipmentManuals({
-        equipment_id: route?.params?.equipmentId,
-        database_type: eqptManuals?.database || '',
-        manuals: eqptManuals?.manuals,
-        total_count: eqptManuals?.total_count,
-      });
-    } else {
-      setEquipmentManuals({ manuals: [] });
+    try {
+      const alternateMfg = getAlternateManufacturer();
+      let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateMfg ? alternateMfg : manufacturecode, 1);
+      if (eqptManuals?.success) {
+        setEquipmentManuals(prev => {
+          const aiItems = prev?.equipment_id == equipmentId
+            ? (prev?.manuals || []).filter(m => m?.source === 'ai')
+            : [];
+          const internal = mergeManuals(
+            [],
+            (eqptManuals?.manuals || []).map(m => ({ ...m, source: 'internal' })),
+          );
+          return {
+            equipment_id: equipmentId,
+            database_type: eqptManuals?.database || '',
+            manuals: mergeManuals(internal, aiItems),
+            total_count: eqptManuals?.total_count,
+            internal_loaded: true,
+          };
+        });
+      } else {
+        setManualsError(true);
+      }
+    } catch (error) {
+      setManualsError(true);
+    } finally {
+      setManualsLoading(false);
     }
-    setManualsLoading(false);
   };
 
   const loadAiManuals = async () => {
+    const equipmentId = route?.params?.equipmentId;
     try {
       setManualsLoading(true);
       setAiManualsError(false);
       const aiManualsResponse = await getEquipmentManuals(manufacturecode, modalnumber);
       if (aiManualsResponse?.success && aiManualsResponse?.manuals?.length > 0) {
-        setEquipmentManuals({
-          equipment_id: route?.params?.equipmentId,
-          database_type: aiManualsResponse?.database || aiManualsResponse?.source || '',
-          manuals: aiManualsResponse?.manuals,
-          total_count: aiManualsResponse?.total_count,
+        setEquipmentManuals(prev => {
+          // The screen moved to another equipment while this was loading.
+          if (prev?.equipment_id != null && prev.equipment_id != equipmentId) return prev;
+          return {
+            ...prev,
+            equipment_id: equipmentId,
+            manuals: mergeManuals(
+              prev?.manuals || [],
+              aiManualsResponse.manuals.map(m => ({ ...m, source: 'ai' })),
+            ),
+          };
         });
       } else {
         setAiManualsError(true);
       }
-      setManualsLoading(false);
     } catch (error) {
       setAiManualsError(true);
+    } finally {
       setManualsLoading(false);
     }
   };
@@ -595,10 +649,58 @@ const EquipmentLibrary = ({ route, navigation }) => {
   };
 
   const getManualLabel = (type) => {
-    if (type === 'pack_manual') return 'Internal manuals';
-    if (type?.toLowerCase()?.includes('ai')) return 'Ai manuals';
+    if (type === 'pack_manual') return Strings.INTERNAL_MANUALS;
+    if (type?.toLowerCase()?.includes('ai')) return Strings.AI_MANUALS;
     return '';
   };
+
+  const manualOpenTestId = (item, index) =>
+    item?.source === 'ai'
+      ? equipment_test_ids.equipment_library_ai_manual_open(item?.manual_id ?? index)
+      : equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index);
+
+  // One list in state, shown as two groups: internal manuals, then AI manuals below.
+  const internalManualItems = (equipmentManuals?.manuals || []).filter(m => m?.source !== 'ai');
+  const aiManualItems = (equipmentManuals?.manuals || []).filter(m => m?.source === 'ai');
+  const hasManuals = internalManualItems.length > 0 || aiManualItems.length > 0;
+
+  const renderManualGroup = (label, items, labelStyle) => (
+    <>
+      <Text style={[styles.manualTypeText(fontSize), labelStyle]}>{label}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        {items.map((item, index) => (
+          <Pressable
+            key={`${item?.source}_${manualKey(item) ?? index}`}
+            testID={manualOpenTestId(item, index)}
+            accessible={true}
+            accessibilityLabel={manualOpenTestId(item, index)}
+            onPress={() => openManuals(item)}
+            style={({ pressed }) => ({
+              alignItems: 'center',
+              margin: 5,
+              opacity: pressed ? 0.5 : 1,
+            })}
+          >
+            <View style={styles.manualAttachmentView}>
+              <Image
+                source={require('../../../assets/Images/pdfimg.jpg')}
+                style={{ height: 60, width: 60 }}
+              />
+            </View>
+            <Text
+              style={styles.manualName}
+              numberOfLines={4}
+              ellipsizeMode="tail"
+            >
+              {item?.manual_name}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
+  );
+  // Same message as before: an empty internal list points the user at the AI icon.
+  const showManualsError = manualsError || (!hasManuals && !aiManualsError);
 
   const ManualsFooter = useMemo(() => (
     <View>
@@ -625,43 +727,17 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
       {ManualsExpanded && (
         <View style={{ padding: scale(4) }}>
-          {equipmentManuals?.manuals?.length > 0 && (
-            <>
-              <Text style={styles.manualTypeText(fontSize)}>
-                {getManualLabel(equipmentManuals?.database_type)}
-              </Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-                {equipmentManuals?.manuals?.map((item, index) => (
-                  <Pressable
-                    key={index}
-                    testID={equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index)}
-                    accessible={true}
-                    accessibilityLabel={equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index)}
-                    onPress={() => openManuals(item)}
-                    style={({ pressed }) => ({
-                      alignItems: 'center',
-                      margin: 5,
-                      opacity: pressed ? 0.5 : 1,
-                    })}
-                  >
-                    <View style={styles.manualAttachmentView}>
-                      <Image
-                        source={require('../../../assets/Images/pdfimg.jpg')}
-                        style={{ height: 60, width: 60 }}
-                      />
-                    </View>
-                    <Text
-                      style={styles.manualName}
-                      numberOfLines={4}
-                      ellipsizeMode="tail"
-                    >
-                      {item?.manual_name}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </>
-          )}
+          {internalManualItems.length > 0 &&
+            renderManualGroup(
+              getManualLabel(equipmentManuals?.database_type) || Strings.INTERNAL_MANUALS,
+              internalManualItems,
+            )}
+          {aiManualItems.length > 0 &&
+            renderManualGroup(
+              Strings.AI_MANUALS,
+              aiManualItems,
+              internalManualItems.length > 0 && styles.manualGroupSpacing,
+            )}
           {manualsLoading && (
             <View style={styles.aiManualsLoadingContainer}>
               <ActivityIndicator size="small" color={Colors.blue7} />
@@ -670,7 +746,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
               </Text>
             </View>
           )}
-          {!manualsLoading && equipmentManuals?.manuals?.length <= 0 && !aiManualsError && (
+          {!manualsLoading && showManualsError && (
             <View style={styles.retryContainer}>
               <Text style={styles.retryText(fontSize)}>
                 {Strings.MANUALSERROR}
@@ -688,7 +764,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       )}
       <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
-  ), [ManualsExpanded, equipmentManuals, manualsLoading, aiManualsError, fontSize, iconSize, manualPressed]);
+  ), [ManualsExpanded, equipmentManuals, manualsLoading, manualsError, aiManualsError, fontSize, iconSize, manualPressed]);
 
   return (
     <View
@@ -851,6 +927,9 @@ const styles = StyleSheet.create({
     color: Colors.black,
     paddingLeft: 5,
   }),
+  manualGroupSpacing: {
+    marginTop: theme.spacing.md,
+  },
   manualAttachmentView: {
     height: 60,
     width: 60,
