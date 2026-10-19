@@ -16,6 +16,26 @@ import {
 } from 'react-native';
 
 const { ImagePreprocessor, DataplateOcr, DocumentEdgeDetector } = NativeModules;
+
+const SCAN_RESULT_KEYS = [
+  'productName',
+  'model',
+  'capacity',
+  'volts',
+  'serialNumber',
+  'manufacturerName',
+  'manufactureDate',
+  'Serial Number',
+  'Manufacturer',
+  'Type',
+  'Model Number',
+  'Note',
+  'Location',
+  'Warranty Date',
+];
+
+const hasScanResult = resultObject =>
+  SCAN_RESULT_KEYS.some(key => String(resultObject?.[key] ?? '').trim());
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -82,7 +102,6 @@ import { getFileTimestamp } from '../../services/AttachmentServices';
 import EquipScanErrorModal from './EquipScanErrorModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
-import OcrResultModal from './modals/OcrResultModal';
 import CameraModal from '../workflow/CameraModal';
 import ImageResizer from 'react-native-image-resizer';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
@@ -233,8 +252,6 @@ const EquipementUI = ({
   const [isPageApiCalling, setIsPageApiCalling] = useState(false);
   const [scanEquipErrors, setScanEquipErrors] = useState({});
   const [shouldLoadAtEnd, setShouldLoadAtEnd] = useState(true);
-  const [ocrResultModalVisible, setOcrResultModalVisible] = useState(false);
-  const [ocrPendingData, setOcrPendingData] = useState(null);
   const [dataplateCameraVisible, setDataplateCameraVisible] = useState(false);
   const [dataplateCameraFlip, setDataplateCameraFlip] = useState(false);
 
@@ -1019,7 +1036,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   // -> ML Kit 2-pass recognition. Used by BOTH the live camera scan and
   // gallery/uploaded images so OCR quality is identical regardless of source.
   // Returns the recognized text plus the base64 the caller hands to
-  // recognizeText(), and edge-crop debug info.
+  // recognizeText().
   const deleteTempFile = path => {
     if (typeof path !== 'string' || !path) return;
     RNFS.unlink(path.replace('file://', '')).catch(() => {});
@@ -1044,7 +1061,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     }
 
     const base64Image = await RNFS.readFile(lastImage, 'base64');
-    const debugEdgeCropBase64 = base64Image;
 
     const ocrPath = async (p, degrees = 0) => {
       try {
@@ -1128,7 +1144,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     if (edgeOutputPath && edgeOutputPath !== lastImage) {
       deleteTempFile(edgeOutputPath);
     }
-    return { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 };
+    return { ocrText, ocrBase64, lastImage };
   };
 
   const ocrBatchStartedRef = React.useRef(false);
@@ -1197,15 +1213,11 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
               const uploadPath = `${RNFS.CachesDirectoryPath}/upload_${Date.now()}.jpg`;
               await RNFS.writeFile(uploadPath, asset.base64, 'base64');
               try {
-                const { ocrText, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
-                  await runDataplateOcrOnImage(uploadPath);
+                const { ocrText, lastImage } = await runDataplateOcrOnImage(uploadPath);
                 // Extract fields from the pipeline's OCR text, but save/display
                 // the ORIGINAL picked photo (not the grayscale preprocessed
                 // copy) as the equipment attachment.
-                await recognizeText(asset.base64, lastImage, ocrText, {
-                  debugEdgeCropBase64,
-                  edgeDetectorCropped,
-                });
+                await recognizeText(asset.base64, lastImage, ocrText);
               } finally {
                 await RNFS.unlink(uploadPath).catch(() => {});
               }
@@ -1265,15 +1277,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           ocrInputPath = rawScanPath;
         }
       }
-      const { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
+      const { ocrText, ocrBase64, lastImage } =
         await runDataplateOcrOnImage(ocrInputPath, ocrOptions);
       [...new Set([rawScanPath, ocrInputPath])]
         .filter(path => path !== lastImage)
         .forEach(deleteTempFile);
-      await recognizeText(ocrBase64, lastImage, ocrText, {
-        debugEdgeCropBase64,
-        edgeDetectorCropped,
-      });
+      await recognizeText(ocrBase64, lastImage, ocrText);
     } catch (error) {
       Alert.alert('Scanner Error', error.message || 'ERROR.');
     } finally {
@@ -1348,7 +1357,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 
   const withoutPlaceholder = value => (value === UNKNOWN_PLACEHOLDER ? '' : value);
 
-  const recognizeText = async (base64Image, _uri, ocrText = null, edgeDebug = {}) => {
+  const recognizeText = async (base64Image, _uri, ocrText = null) => {
     try {
       if (ocrText !== null) {
         if (IsConnected) {
@@ -1359,7 +1368,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           // The dataplate AI is IMAGE-based (/Equipment/upload/dataplate) — send
           // the image, not OCR text (the text /ocr endpoint doesn't exist -> 404).
           const apiResponse = await uploadDataplate(base64Image, []);
-          eqptScanLoader(false);
           if (apiResponse?.success && apiResponse?.data) {
             const resultObject = apiResponse.data?.text?.result || apiResponse.data;
             // Learn the label the AI keyed off each field (e.g. "S/N" -> serial)
@@ -1369,8 +1377,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             saveDerivedAliases(derivedAliases);
             const deviceIdOnline = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID] || '';
             pushDataplateAliases(derivedAliases, deviceIdOnline);
-            setOcrPendingData({ resultObject, rawOcrText: null, debugRawText: ocrText, debugImageBase64: base64Image, ...edgeDebug, base64Image, _uri });
-            setOcrResultModalVisible(true);
+            await applyOcrResult({ resultObject, base64Image, _uri, ocrText });
             return;
           }
         }
@@ -1399,9 +1406,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 
         await enrichOfflineFields(ocrText, fields, historyMatch);
 
-        eqptScanLoader(false);
-        setOcrPendingData({ resultObject: fields, rawOcrText: null, debugRawText: ocrText, debugImageBase64: base64Image, ...edgeDebug, base64Image, _uri });
-        setOcrResultModalVisible(true);
+        await applyOcrResult({ resultObject: fields, base64Image, _uri, ocrText });
         return;
       }
 
@@ -1425,9 +1430,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
               model: withoutPlaceholder(bestEffortFields.model),
             };
             await enrichOfflineFields(localOcrText, localFields);
-            eqptScanLoader(false);
-            setOcrPendingData({ resultObject: localFields, rawOcrText: null, debugRawText: localOcrText, base64Image, _uri });
-            setOcrResultModalVisible(true);
+            await applyOcrResult({ resultObject: localFields, base64Image, _uri, ocrText: localOcrText });
             return;
           }
         } catch (_) {
@@ -1442,9 +1445,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       }
 
       const resultObject = response.data?.text?.result || response.data;
-      eqptScanLoader(false);
-      setOcrPendingData({ resultObject, rawOcrText: null, base64Image, _uri });
-      setOcrResultModalVisible(true);
+      await applyOcrResult({ resultObject, base64Image, _uri, ocrText: null });
     } catch (error) {
       console.error('Error in recognizeText:', error);
       eqptScanLoader(false);
@@ -1511,19 +1512,16 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     }
   };
 
-  const applyOcrResult = async () => {
-    if (!ocrPendingData) return;
-    const { resultObject, rawOcrText, base64Image, _uri, debugRawText } = ocrPendingData;
-    useDataplateScanStore.getState().setScanOcrText(debugRawText || null);
-    setOcrResultModalVisible(false);
-    setOcrPendingData(null);
+  const applyOcrResult = async ({ resultObject, base64Image, _uri, ocrText }) => {
+    if (!hasScanResult(resultObject)) {
+      deleteTempFile(_uri);
+      eqptScanLoader(false);
+      Alert.alert(Strings.NO_DATAPLATE_DATA_TITLE, Strings.NO_DATAPLATE_DATA_MESSAGE);
+      return;
+    }
+    useDataplateScanStore.getState().setScanOcrText(ocrText || null);
     eqptScanLoader(true);
     try {
-      if (rawOcrText !== null) {
-        await saveOcrAttachment(base64Image, _uri);
-        return;
-      }
-
       // Only fill fields that are shown and editable for the current mode
       // (create in Add mode, edit permission in Edit mode).
       const canFill = key => isFieldVisible(key) && !handleDisabledField(key);
@@ -1539,8 +1537,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       // collapse line breaks/extra spaces and cut it to the note's limit.
       const noteMaxLength = getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTNOTE, 500);
       const setScannedNote = value => {
-        if (!canSetNote) return;
-        setEquipNote(String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, noteMaxLength));
+        const note = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, noteMaxLength);
+        if (!canSetNote || !note) return;
+        setEquipNote(note);
       };
 
       // Support both API result keys and OCR-parsed dataplate keys
@@ -1569,12 +1568,14 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         setHighlightedFields(highlightedFields.filter(it => !keysToRemove.includes(it)));
       }
 
-      if (canSetSerial) {
+      if (canSetSerial && String(serialNumber).trim()) {
         setEquipSeqNo(serialNumber);
         setSerial(serialNumber);
       }
       setScannedNote(noteVal);
-      canSetLocation && setEquipLoc(locationVal);
+      if (canSetLocation && String(locationVal).trim()) {
+        setEquipLoc(locationVal);
+      }
       let aiEquipmentTypeMatched = false;
       let aiManufacturerMatched = false;
 
@@ -3104,21 +3105,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
               autoCapture={true}
             />
           )}
-          <OcrResultModal
-            visible={ocrResultModalVisible}
-            data={ocrPendingData?.resultObject}
-            rawOcrText={ocrPendingData?.rawOcrText ?? null}
-            debugRawText={__DEV__ ? ocrPendingData?.debugRawText ?? null : null}
-            debugImageBase64={__DEV__ ? ocrPendingData?.debugImageBase64 ?? null : null}
-            debugEdgeCropBase64={__DEV__ ? ocrPendingData?.debugEdgeCropBase64 ?? null : null}
-            edgeDetectorCropped={ocrPendingData?.edgeDetectorCropped ?? false}
-            onConfirm={applyOcrResult}
-            onCancel={() => {
-              deleteTempFile(ocrPendingData?._uri);
-              setOcrResultModalVisible(false);
-              setOcrPendingData(null);
-            }}
-          />
           {equipAttachModal && (<EquipAttachmentModal
             visible={equipAttachModal}
             onClose={closeEqAttachModal}

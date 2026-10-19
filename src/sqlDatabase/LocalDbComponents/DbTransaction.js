@@ -39,15 +39,24 @@ const DbTransaction = ({navigation}) => {
   const fetchTableData = useCallback((query, key, processRow) => {
     return new Promise(resolve => {
       db.transaction(tx => {
-        tx.executeSql(query, [], async (_tx, res) => {
-          const items = [];
-          for (let i = 0; i < res.rows.length; ++i) {
-            const item = res.rows.item(i);
-            items.push(processRow ? await processRow(item) : item);
-          }
-          setAllTablesData(prev => ({...prev, [key]: items}));
-          resolve();
-        });
+        tx.executeSql(
+          query,
+          [],
+          async (_tx, res) => {
+            const items = [];
+            for (let i = 0; i < res.rows.length; ++i) {
+              const item = res.rows.item(i);
+              items.push(processRow ? await processRow(item) : item);
+            }
+            setAllTablesData(prev => ({...prev, [key]: items}));
+            resolve();
+          },
+          () => {
+            setAllTablesData(prev => ({...prev, [key]: []}));
+            resolve();
+            return false;
+          },
+        );
       });
     });
   }, []);
@@ -121,6 +130,10 @@ const DbTransaction = ({navigation}) => {
             temp.sort((a, b) => Number(b.transaction_id) - Number(a.transaction_id));
             setTransactionData(temp);
               setLoading(false);
+          },
+          () => {
+            setLoading(false);
+            return false;
           },
         );
       });

@@ -483,6 +483,8 @@ export default {
   ICONAFO: 'arrow-forward-outline',
   AUTHPAGE: 'Authpage',
   DBTRANSACTION: 'DbTransaction',
+  NO_DATAPLATE_DATA_TITLE: 'No Data Found',
+  NO_DATAPLATE_DATA_MESSAGE: 'No data could be extracted from the dataplate. Please rescan.',
   REPORTBUG:'ReportBug',
   FADE: 'fade',
   PROFILE: 'Profile',
