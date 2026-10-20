@@ -64,8 +64,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
 import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
-import useAiTroubleshoot from '../../../components/AiTroubleshoot/useAiTroubleshoot';
-import AiTroubleshootSection from '../../../components/AiTroubleshoot/AiTroubleshootSection';
+import { useRegisterAiContext } from '../../../store/AiAssistantStore';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
@@ -160,11 +159,21 @@ const EquipmentInfo = ({route, navigation}) => {
   // Only this one piece of equipment is in scope here, so there is nothing to
   // choose. The work order fields are read server side from sono - this screen
   // holds the work order number but not the record itself.
-  const aiTroubleshoot = useAiTroubleshoot({
-    workOrderId: sono,
-    equipmentList: equiObject ? [equiObject] : [],
-  });
   const canUseAi = isConnected && subscribedPackages?.hasAI && !!equiObject;
+  // The floating AI assistant reads this equipment while this page is open;
+  // conversations belong to the equipment record.
+  useRegisterAiContext(
+    {
+      key: `equipment_${equiObject?.equipment_id}`,
+      scope: 'equipment',
+      label: equiObject?.equipment_type || equiObject?.name,
+      equipmentList: equiObject ? [equiObject] : [],
+      workOrderId: sono,
+      customerNumber: route?.params?.custNo,
+      workOrderName: route?.params?.woName,
+    },
+    canUseAi,
+  );
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
@@ -738,22 +747,6 @@ const EquipmentInfo = ({route, navigation}) => {
               iconSizeValue={iconSizeValue}
               fontSize={fontSize}
             />
-            {/* Inside the scroll, after Warranty, so it scrolls and spaces like
-                the other Equipment Info sections. */}
-            {canUseAi && (
-              <AiTroubleshootSection
-                variant="equipment"
-                controller={aiTroubleshoot}
-                navigation={navigation}
-                workOrderId={sono}
-                customerNumber={route?.params?.custNo}
-                workOrderName={route?.params?.woName}
-                collapsed={collapseStates.aiTroubleshoot}
-                onToggle={() =>
-                  setCollapseState('aiTroubleshoot', !collapseStates.aiTroubleshoot)
-                }
-              />
-            )}
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>

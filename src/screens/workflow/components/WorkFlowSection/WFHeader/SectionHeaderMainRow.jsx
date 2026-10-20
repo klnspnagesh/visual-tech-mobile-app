@@ -22,6 +22,17 @@ import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncSt
 import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
 import useLabourStore from '../../../../../components/TopDetailLabour/LabourStore';
 import { workflows_test_ids } from '../../../../../utils/AutomationTestId';
+import MoleculeIcon from '../../../../../assets/Images/Molecule.svg';
+
+// The AI mark, sized to the small count text it follows.
+const AI_BADGE_SIZE = 14;
+
+// A workflow the AI assistant generated: its label starts "AI:". It borrows a
+// template, so its own name is the label, shown after the AI mark.
+const aiWorkflowName = section => {
+    const label = String(section?.work_order_label || '');
+    return label.startsWith('AI:') ? label.replace(/^AI:\s*/, '') : null;
+};
 import { handleTimerClickEvent } from '../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 import { ModalActions } from '../../../WorkFlowModals/ModalStrings';
 import { getFeatureFlags } from '../../../../login/pinStore';
@@ -43,6 +54,9 @@ const SectionHeaderMainRow = ({
     isReadOnly,
     onReadOnlyPress,
 }) => {
+    const aiName = aiWorkflowName(section);
+    const isAiWorkflow = aiName != null;
+    const displayWorkflowName = isAiWorkflow ? aiName : section?.workflow_name;
     const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
     const [wfId, setWfId] = useState(null);
@@ -546,10 +560,23 @@ const safePressIn = useCallback((action) => {
                                     { flexShrink: 1, marginRight: 4 },
                                 ]}
                             >
-                                {section?.workflow_name} {section?.workflow_required && <Text style={styles.requiredIconColor}>*</Text>} :
+                                {displayWorkflowName} {section?.workflow_required && <Text style={styles.requiredIconColor}>*</Text>} :
                                 <Text style={{ color: Colors.gray10, fontSize: theme.fontSize.xs }}>
                                     {` (${analyzedData?.completedStepsCount || 0}/${analyzedData?.overallStepsCount || 0})`}
                                 </Text>
+                                {/* AI mark inline after the count, so the title keeps its height. */}
+                                {isAiWorkflow ? (
+                                    <View
+                                        testID={workflows_test_ids.ai_badge(section?.work_order_workflow_id)}
+                                        accessible={true}
+                                        accessibilityLabel={workflows_test_ids.ai_badge(section?.work_order_workflow_id)}
+                                        // An inline view sits on the text baseline; the nudge centres
+                                        // it on the count text instead.
+                                        style={{ paddingLeft: 6, transform: [{ translateY: 2 }] }}
+                                    >
+                                        <MoleculeIcon width={AI_BADGE_SIZE} height={AI_BADGE_SIZE} />
+                                    </View>
+                                ) : null}
                             </Text>
                         </View>
                     </View>

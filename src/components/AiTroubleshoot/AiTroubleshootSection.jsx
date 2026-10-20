@@ -13,8 +13,7 @@ import {
   View,
   Text,
   Pressable,
-  ActivityIndicator,
-  TextInput,
+  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import {
@@ -42,6 +41,7 @@ import { WorkFlowStyles } from '../../screens/workflow/WorkFlowStyles';
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import { AiStages } from './useAiTroubleshoot';
+import AiTroubleshootChatModal, { toPlainText } from './AiTroubleshootChatModal';
 
 const ICON_SIZE = 24;
 const BTN_ICON_SIZE = 18;
@@ -91,8 +91,28 @@ const AiTroubleshootSection = ({
   workOrderId,
   customerNumber,
   workOrderName,
+  // Rendered as the body of the floating assistant's panel instead of as a
+  // collapsing section on a page.
+  asPanel = false,
+  // With asPanel: which part to render. 'body' is the panel content, 'chat'
+  // the conversation modal; the assistant renders them side by side so the
+  // conversation is never a modal inside the panel's modal.
+  part,
+  // Optional caller-owned conversation open state (used with `part`).
+  chatOpen: chatOpenProp,
+  onChatOpenChange,
+  // Conversation header actions, passed through to the chat modal.
+  onNewChat,
+  onShowHistory,
+  onOpenLink,
+  onGenerateWorkflow,
+  onRenameWorkflow,
 }) => {
   const [attachPickerOpen, setAttachPickerOpen] = React.useState(false);
+  const [chatOpenLocal, setChatOpenLocal] = React.useState(false);
+  const chatOpen = chatOpenProp ?? chatOpenLocal;
+  const setChatOpen = onChatOpenChange ?? setChatOpenLocal;
+  const [chatPickerOpen, setChatPickerOpen] = React.useState(false);
   // The step attachment strip's own preview modal state.
   const [showAttachmentModal, setShowAttachmentModal] = React.useState(false);
   const onEquipmentScreen = variant === 'equipment';
@@ -102,21 +122,32 @@ const AiTroubleshootSection = ({
     equipment,
     equipmentList,
     setEquipment,
-    attachments,
-    technicianNote,
-    summary,
+    attachments,
     fieldNotes,
     causes,
     selectedCause,
     workflowLabel,
     steps,
-    missingStepIds,
-    setTechnicianNote,
+    missingStepIds,
     addAttachment,
-    removeAttachment,
+    removeAttachment,
+    chatMessages,
+    chatBusy,
+    chatError,
+    sendChat,
+    sessionCost,
+    pendingPhotos,
+    addChatPhoto,
+    removeChatPhoto,
+    pastSessions,
+    openSession,
+    startConversation,
+    chatLoading,
+    recordLinks,
     runDiagnosis,
     chooseCause,
     backToCauses,
+    backToConversation,
     removeStep,
     moveStep,
     commit,
@@ -139,6 +170,51 @@ const AiTroubleshootSection = ({
       : stage === AiStages.SAVING_TEMPLATE
       ? 'Saving it as a workflow…'
       : 'Adding it to this work order…';
+
+  // The diagnosis lands as the first message of the conversation, so open it.
+  React.useEffect(() => {
+    if (stage === AiStages.CONVERSATION && chatMessages.length > 0) setChatOpen(true);
+    // Only when the stage changes, not on every new message.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage]);
+
+  const lastReply = [...chatMessages].reverse().find(m => m.role === 'model');
+
+  // Inline, the section only shows where the conversation is and what can be
+  // done next; the conversation itself is the full-screen modal.
+  const renderConversation = () => (
+    <View>
+      {lastReply ? (
+        <Text style={styles.summary} numberOfLines={6}>
+          {toPlainText(lastReply.content)}
+        </Text>
+      ) : null}
+      <View style={styles.actionRow}>
+        <StepButton
+          testID={ai_troubleshoot_test_ids.chat_open}
+          title="Open conversation"
+          Icon={MoleculeIcon}
+          onPress={() => setChatOpen(true)}
+        />
+        {causes.length > 0 ? (
+          <StepButton
+            testID={ai_troubleshoot_test_ids.build_workflow}
+            title="Build a workflow"
+            Icon={WrenchOutlineIcon}
+            onPress={backToCauses}
+          />
+        ) : null}
+      </View>
+      <View style={styles.actionRow}>
+        <StepButton
+          testID={ai_troubleshoot_test_ids.reset}
+          title="Diagnose another problem"
+          Icon={RefreshIcon}
+          onPress={reset}
+        />
+      </View>
+    </View>
+  );
 
   const renderIntro = () => (
     <View>
@@ -181,7 +257,7 @@ const AiTroubleshootSection = ({
 
       <View style={styles.noteLabelRow}>
         <Text style={[styles.sectionLabel, styles.noteLabel]}>
-          Anything to add? (optional)
+          Photos (optional)
         </Text>
         {/* The same attach icon a workflow step shows: filled once something is on.
             Hidden without a work order - the photos are saved to it. */}
@@ -201,14 +277,6 @@ const AiTroubleshootSection = ({
         </Pressable>
         ) : null}
       </View>
-      <TextInput
-        style={styles.noteInput}
-        value={technicianNote}
-        onChangeText={setTechnicianNote}
-        placeholder="What you are seeing or hearing on site"
-        placeholderTextColor={Colors.gray3}
-        multiline
-      />
 
       {/* The workflow step attachment strip: same thumbnails, preview and
           delete. Deleting removes the attachment from the work order. */}
@@ -234,9 +302,47 @@ const AiTroubleshootSection = ({
           testID={ai_troubleshoot_test_ids.diagnose}
           title="Diagnose problem"
           Icon={MoleculeIcon}
-          onPress={runDiagnosis}
+          onPress={() => {
+            // The description is typed in the conversation, where the input
+            // stays above the keyboard.
+            if (!equipment) {
+              runDiagnosis();
+              return;
+            }
+            setChatOpen(true);
+          }}
         />
       </View>
+
+      {pastSessions.length > 0 && (
+        <View style={styles.pastSessions}>
+          <Text style={styles.sectionLabel}>Earlier conversations</Text>
+          {pastSessions.slice(0, 5).map(session => (
+            <Pressable
+              key={String(session.troubleshoot_session_id)}
+              testID={ai_troubleshoot_test_ids.past_session(session.troubleshoot_session_id)}
+              accessible={true}
+              accessibilityLabel={ai_troubleshoot_test_ids.past_session(session.troubleshoot_session_id)}
+              onPress={() => {
+                openSession(session);
+                setChatOpen(true);
+              }}
+              style={styles.pastSession}
+            >
+              <Text style={styles.pastSessionMeta}>
+                {new Date(session.created_date).toLocaleDateString()}
+                {session.equipment_type ? ` · ${session.equipment_type}` : ''}
+                {` · ${session.message_count} message${session.message_count === 1 ? '' : 's'}`}
+              </Text>
+              {session.last_reply ? (
+                <Text style={styles.pastSessionText} numberOfLines={2}>
+                  {toPlainText(session.last_reply)}
+                </Text>
+              ) : null}
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       {workOrderId ? (
       <WorkOrderAttachmentPicker
@@ -254,7 +360,7 @@ const AiTroubleshootSection = ({
 
   const renderCauses = () => (
     <View>
-      {summary ? <Text style={styles.summary}>{summary}</Text> : null}
+      <Text style={styles.previewHint}>Pick the cause to build a workflow for.</Text>
 
       {fieldNotes?.length > 0 && (
         <View style={styles.fieldNotes}>
@@ -313,6 +419,14 @@ const AiTroubleshootSection = ({
           </Pressable>
         ))
       )}
+      <View style={styles.actionRow}>
+        <StepButton
+          testID={ai_troubleshoot_test_ids.back}
+          title="Back to the conversation"
+          Icon={CloseRoundIcon}
+          onPress={backToConversation}
+        />
+      </View>
     </View>
   );
 
@@ -485,6 +599,8 @@ const AiTroubleshootSection = ({
       );
     }
     switch (stage) {
+      case AiStages.CONVERSATION:
+        return renderConversation();
       case AiStages.CAUSES:
         return renderCauses();
       case AiStages.PREVIEW:
@@ -497,6 +613,73 @@ const AiTroubleshootSection = ({
         return renderIntro();
     }
   };
+
+  const chatModal = (
+    <AiTroubleshootChatModal
+      visible={chatOpen}
+      onClose={() => setChatOpen(false)}
+      onNewChat={onNewChat}
+      onShowHistory={onShowHistory}
+      onOpenLink={onOpenLink}
+      recordLinks={recordLinks}
+      onRenameWorkflow={onRenameWorkflow}
+      // Only once a conversation exists.
+      onGenerateWorkflow={stage === AiStages.CONVERSATION ? onGenerateWorkflow : undefined}
+      title={equipment?.equipment_type || equipment?.name || 'AI Troubleshooting'}
+      messages={chatMessages}
+      error={chatError}
+      // With equipment picked the first message runs a diagnosis; without
+      // (customer screen, away from any record) it just starts the chat.
+      onSend={stage === AiStages.INTRO ? (equipment ? runDiagnosis : startConversation) : sendChat}
+      startingHint={
+        equipment
+          ? undefined
+          : 'Ask about this customer, their equipment or their work orders, or anything about field service work.'
+      }
+      loading={chatLoading}
+      starting={stage === AiStages.INTRO || stage === AiStages.DIAGNOSING}
+      busy={chatBusy || stage === AiStages.DIAGNOSING || stage === AiStages.COMPOSING || stage === AiStages.COMMITTING}
+      busyLabel={
+        stage === AiStages.DIAGNOSING
+          ? 'Reading the work order…'
+          : stage === AiStages.COMPOSING
+          ? 'Building the workflow…'
+          : stage === AiStages.COMMITTING
+          ? 'Adding it to the work order…'
+          : 'Thinking…'
+      }
+      sessionCost={sessionCost}
+      // Before the diagnosis, photos go with it; after, with the next message.
+      // Either way the picker saves them to the work order (and its customer)
+      // first, so they are in its file room whatever happens to the chat.
+      photos={stage === AiStages.INTRO ? attachments : pendingPhotos}
+      onAddPhoto={workOrderId ? () => setChatPickerOpen(true) : undefined}
+      onRemovePhoto={stage === AiStages.INTRO ? removeAttachment : removeChatPhoto}
+    >
+      {workOrderId ? (
+        <WorkOrderAttachmentPicker
+          visible={chatPickerOpen}
+          onClose={() => setChatPickerOpen(false)}
+          navigation={navigation}
+          workOrderId={workOrderId}
+          customerNumber={customerNumber}
+          displayName={workOrderName}
+          onUploaded={stage === AiStages.INTRO ? addAttachment : addChatPhoto}
+        />
+      ) : null}
+    </AiTroubleshootChatModal>
+  );
+
+  if (asPanel) {
+    if (part === 'chat') return chatModal;
+    return (
+      <View>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {renderStage()}
+        {part === 'body' ? null : chatModal}
+      </View>
+    );
+  }
 
   return (
     <View style={onEquipmentScreen ? styles.equipSection : undefined}>
@@ -540,7 +723,7 @@ const AiTroubleshootSection = ({
           {renderStage()}
         </View>
       </CollapseBody>
-    </Collapse>
+    </Collapse>
     </View>
   );
 };
@@ -572,6 +755,27 @@ const styles = StyleSheet.create({
   body: {
     paddingTop: 6,
     paddingBottom: 12,
+  },
+  pastSessions: {
+    marginTop: 16,
+  },
+  pastSession: {
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 8,
+  },
+  pastSessionMeta: {
+    fontSize: theme.fontSize.xs,
+    color: Colors.gray2,
+    fontFamily: theme.fontFamily.regular,
+  },
+  pastSessionText: {
+    marginTop: 4,
+    fontSize: theme.fontSize.sm,
+    color: Colors.black,
+    fontFamily: theme.fontFamily.regular,
   },
   attachmentStrip: {
     marginTop: 10,

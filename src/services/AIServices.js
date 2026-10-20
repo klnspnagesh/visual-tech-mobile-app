@@ -1,6 +1,7 @@
 import { ninePackApi, middlewareApi } from './ApiClient';
 import Environment from '../config/Environment';
 import { replaceBackendAliases } from '../sqlDatabase/LocalDbComponents/DbAiAlias';
+import { getRolePermission } from '../utils/rolePermissions';
 
 // Canonical field name used by the backend `alias` table <-> mobile parser key.
 const FIELD_BACKEND_TO_MOBILE = {
@@ -171,33 +172,46 @@ export const getEquipmentManuals = async (manufacturer, model) => {
 // workflow_step rows the device already synced, which is why the steps render
 // with the same inputs, checkboxes and dropdowns as any other workflow.
 
+// Text only: some screens hold objects in these keys (e.g. `name`), and the
+// server reads every field as a string - an object there fails the request.
+const asText = (...values) => {
+  const v = values.find(x => typeof x === 'string' || typeof x === 'number');
+  return v == null ? '' : String(v);
+};
+
 const equipmentContextPayload = equipment => ({
   equipment_id: equipment?.equipment_id ?? null,
-  equipment_type: equipment?.equipment_type ?? '',
-  name: equipment?.name ?? '',
-  manufacturer: equipment?.manufacturer_name ?? equipment?.manufacturerName ?? '',
-  model: equipment?.model_number ?? equipment?.model ?? '',
-  serial: equipment?.serial_number ?? equipment?.serialNumber ?? '',
-  location: equipment?.location ?? '',
-  note: equipment?.note ?? '',
+  equipment_type: asText(equipment?.equipment_type),
+  name: asText(equipment?.name),
+  manufacturer: asText(equipment?.manufacturer_name, equipment?.manufacturerName, equipment?.manufacturer_code),
+  model: asText(equipment?.model_number, equipment?.model),
+  serial: asText(equipment?.serial_number, equipment?.serialNumber),
+  location: asText(equipment?.location),
+  note: asText(equipment?.note),
 });
 
 // Every free-text field on the work order that can carry symptom information.
 // Sent whole rather than pre-filtered on the device: which of them is "the
 // necessary one" depends on the equipment, and the AI is the thing that knows
 // that. Empty fields are dropped so they cannot be mistaken for a real answer.
+// The work order fields the AI reads: only those this user may view on the
+// work order (the same field keys the details screen checks), and never the
+// billing comment. The server applies the same rule to whatever arrives.
 const workOrderContextPayload = workOrder => {
   const fields = {
-    description: workOrder?.description ?? '',
-    reason: workOrder?.reason ?? '',
-    work_comment: workOrder?.work_comment ?? '',
-    bill_comment: workOrder?.bill_comment ?? '',
-    call_type_code: workOrder?.call_type_code ?? '',
-    work_order_type: workOrder?.work_order_type ?? '',
-    status: workOrder?.status ?? '',
+    description: asText(workOrder?.description),
+    reason: asText(workOrder?.reason),
+    work_comment: asText(workOrder?.work_comment),
+    call_type_code: asText(workOrder?.call_type_code),
+    work_order_type: asText(workOrder?.work_order_type),
+    status: asText(workOrder?.status),
   };
   return Object.fromEntries(
-    Object.entries(fields).filter(([, value]) => String(value ?? '').trim() !== ''),
+    Object.entries(fields).filter(
+      ([field, value]) =>
+        String(value ?? '').trim() !== '' &&
+        getRolePermission(`workOrders.details.fields.${field}.view`),
+    ),
   );
 };
 
@@ -324,11 +338,19 @@ export const createTroubleshootingWorkflow = async ({
   stepIds,
   stepReasons = [],
   troubleshootSessionId,
+  // The AI's diagnostic tree (answers that open follow-up steps), when the
+  // top-level steps are unchanged from what it proposed.
+  tree,
+  // The conversation's earlier AI workflow this one revises (removed by the
+  // server only if nothing has been recorded on it).
+  replaceWorkOrderWorkflowId,
 }) => {
   try {
     const response = await middlewareApi.post(
       '/Equipment/ai/troubleshoot/workflow/create',
       {
+        ...(Array.isArray(tree) && tree.length > 0 ? { tree } : {}),
+        ...(replaceWorkOrderWorkflowId ? { replace_work_order_workflow_id: Number(replaceWorkOrderWorkflowId) } : {}),
         work_order_id: workOrderId ?? null,
         equipment_id: equipment?.equipment_id ?? null,
         cause_id: cause?.id ?? null,
@@ -418,5 +440,117 @@ export const saveTroubleshootingWorkflowTemplate = async ({
         || err?.message
         || 'An unexpected error occurred while saving the workflow',
     };
+  }
+};
+
+// Follow-up chat on a troubleshoot session. Only the new message is sent; the
+// server keeps the conversation and rebuilds the equipment and diagnosis
+// context itself. Answers are always short unless the message asks for more.
+// Returns { success, data: { reply, message_id, user_message_id, usage,
+// session_cost_usd } }.
+export const sendTroubleshootChat = async ({ troubleshootSessionId, message, base64Images = [] }) => {
+  try {
+    const response = await middlewareApi.post(
+      '/Equipment/ai/troubleshoot/chat',
+      {
+        troubleshoot_session_id: troubleshootSessionId,
+        message,
+        // Photos taken for this message; they are already work order
+        // attachments, this copy is only what the AI looks at.
+        images: base64Images,
+      },
+      { timeout: 120000 },
+    );
+    if (response?.data?.success) {
+      return { success: true, data: response?.data?.data };
+    }
+    return { success: false, error: response?.data?.message || 'The AI could not answer right now.' };
+  } catch (err) {
+    console.error('[AI] sendTroubleshootChat error: status=', err?.response?.status, 'message=', err?.message);
+    return {
+      success: false,
+      error: err?.response?.data?.message || err?.message || 'The AI could not answer right now.',
+    };
+  }
+};
+
+// Earlier conversations on a work order, or on a piece of equipment across all
+// its work orders, newest first.
+export const getTroubleshootSessions = async ({ workOrderId, equipmentId, customerId, limit = 10 }) => {
+  try {
+    const response = await middlewareApi.get('/Equipment/ai/troubleshoot/sessions', {
+      params: {
+        ...(workOrderId ? { work_order_id: workOrderId } : {}),
+        ...(equipmentId ? { equipment_id: equipmentId } : {}),
+        ...(customerId ? { customer_id: customerId } : {}),
+        limit,
+      },
+    });
+    if (response?.data?.success) {
+      return { success: true, data: response?.data?.data };
+    }
+    return { success: false, error: response?.data?.message || 'Could not load earlier conversations.' };
+  } catch (err) {
+    return { success: false, error: err?.message || 'Could not load earlier conversations.' };
+  }
+};
+
+// Tells the server which files a conversation put in the file room: it keeps
+// the transcript's attachment id on the session (so every device updates the
+// same file) and links the transcript and photos to the technician.
+export const recordTroubleshootFiles = async (troubleshootSessionId, { transcriptAttachmentId, attachmentIds = [] }) => {
+  try {
+    const response = await middlewareApi.post(`/Equipment/ai/troubleshoot/chat/${troubleshootSessionId}/files`, {
+      transcript_attachment_id: transcriptAttachmentId ?? null,
+      attachment_ids: attachmentIds.filter(Boolean).map(Number),
+    });
+    return { success: !!response?.data?.success, data: response?.data?.data };
+  } catch (err) {
+    console.error('[AI] recordTroubleshootFiles error:', err?.message);
+    return { success: false };
+  }
+};
+
+// A conversation with no diagnosis behind it (new chat on a customer's screen
+// or away from any record). Returns { success, data: { troubleshoot_session_id } }.
+export const startTroubleshootSession = async ({ workOrderId, equipmentId, customerId }) => {
+  try {
+    const response = await middlewareApi.post('/Equipment/ai/troubleshoot/session', {
+      work_order_id: workOrderId || null,
+      equipment_id: equipmentId || null,
+      customer_id: customerId || null,
+    });
+    if (response?.data?.success) return { success: true, data: response?.data?.data };
+    return { success: false, error: response?.data?.message || 'Could not start a conversation.' };
+  } catch (err) {
+    return { success: false, error: err?.message || 'Could not start a conversation.' };
+  }
+};
+
+// Renames a workflow the AI added to a work order. The server keeps the "AI: "
+// marker. Returns { success, data: { work_order_workflow_id, label_workflow } }.
+export const renameAiWorkflow = async (workOrderWorkflowId, label) => {
+  try {
+    const response = await middlewareApi.post(
+      `/Equipment/ai/troubleshoot/workflow/${workOrderWorkflowId}/label`,
+      { label },
+    );
+    if (response?.data?.success) return { success: true, data: response?.data?.data };
+    return { success: false, error: response?.data?.message || 'Could not rename the workflow.' };
+  } catch (err) {
+    return { success: false, error: err?.message || 'Could not rename the workflow.' };
+  }
+};
+
+// The conversation so far for a session, oldest first.
+export const getTroubleshootChat = async troubleshootSessionId => {
+  try {
+    const response = await middlewareApi.get(`/Equipment/ai/troubleshoot/chat/${troubleshootSessionId}`);
+    if (response?.data?.success) {
+      return { success: true, data: response?.data?.data };
+    }
+    return { success: false, error: response?.data?.message || 'Could not load the conversation.' };
+  } catch (err) {
+    return { success: false, error: err?.message || 'Could not load the conversation.' };
   }
 };

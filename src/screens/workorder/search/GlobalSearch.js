@@ -123,7 +123,7 @@ const findChosenAssignment = (assignmentObjects, chosen) => {
 };
 
 
-const GlobalSearch = ({navigation}) => {
+const GlobalSearch = ({navigation, route}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const {fontSize} = useFontSize();
@@ -855,6 +855,15 @@ const GlobalSearch = ({navigation}) => {
     },
     [performSearch],
   );
+
+  // Opened with a term already chosen (the AI assistant's record links): run
+  // it as if it had been tapped from recent searches.
+  const initialSearch = route?.params?.initialSearch;
+  useEffect(() => {
+    if (initialSearch) handleRecentSearchTap(String(initialSearch));
+    // Once per term the screen is opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSearch]);
 
   const handleToggleRecentSearch = useCallback(() => {
     setIsRecentSearchOpen(prev => !prev);

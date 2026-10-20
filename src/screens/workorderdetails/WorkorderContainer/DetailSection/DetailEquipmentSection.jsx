@@ -34,8 +34,7 @@ import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import useAiTroubleshoot from '../../../../components/AiTroubleshoot/useAiTroubleshoot';
-import AiTroubleshootSection from '../../../../components/AiTroubleshoot/AiTroubleshootSection';
+import { useRegisterAiContext } from '../../../../store/AiAssistantStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
@@ -60,16 +59,26 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onIn
   const isConnected = useIsConnected();
   const { subscribedPackages } = UseAppContext();
 
-  // AI troubleshooting reads this work order and the equipment on it, so it
-  // only makes sense here on the detail page where both are already loaded.
-  const aiTroubleshoot = useAiTroubleshoot({
-    workOrder: woDetails,
-    equipmentList: equipmentList || [],
-    workOrderId: route?.params?.sono,
-  });
   // Needs the network for the AI call, and the sponsor has to be on the AI
   // package - same gate every other AI entry point in the app uses.
-  const canUseAi = isConnected && subscribedPackages?.hasAI && equipmentList?.length > 0;
+  // Equipment is not required: without it the assistant still keeps this work
+  // order's conversations (diagnosing needs a piece of equipment).
+  const canUseAi = isConnected && subscribedPackages?.hasAI && !!route?.params?.sono;
+  // The floating AI assistant reads this work order and the equipment on it
+  // while this page is open; conversations belong to the work order.
+  useRegisterAiContext(
+    {
+      key: `work_order_${route?.params?.sono}`,
+      scope: 'workOrder',
+      label: route?.params?.woName,
+      workOrder: woDetails,
+      equipmentList: equipmentList || [],
+      workOrderId: route?.params?.sono,
+      customerNumber: route?.params?.custNo,
+      workOrderName: route?.params?.woName,
+    },
+    canUseAi,
+  );
 
   // const getData = useCallback(() => {
   //   getCustomerEquipmentList()
@@ -340,17 +349,6 @@ useEffect(() => {
           )}
         </CollapseBody>
       </Collapse>
-      {canUseAi && (
-        <AiTroubleshootSection
-          controller={aiTroubleshoot}
-          navigation={navigation}
-          workOrderId={route?.params?.sono}
-          customerNumber={route?.params?.custNo}
-          workOrderName={route?.params?.woName}
-          collapsed={collapseStates[Strings.WODETAILSAITROUBLESHOOT]}
-          onToggle={() => toggleCollapse(Strings.WODETAILSAITROUBLESHOOT)}
-        />
-      )}
     </>
   );
 });
