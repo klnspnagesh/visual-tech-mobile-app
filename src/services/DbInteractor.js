@@ -26,6 +26,7 @@ import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
 import {editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline, workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {bulkUpdateUsers} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import db from '../sqlDatabase/SqliteMainDb';
+import {deleteLinkRelation, saveLinkRelation, updateLinkRelationEquipmentId} from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 import {notesTagsTypes, tableName, transactionType} from '../utils/constants';
 import {
   InsertUpDateRecentViewAfterAsyn,
@@ -232,6 +233,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.data?.equipment_id,
       );
+
+      // Links made to/from this equipment while it only had its offline uuid.
+      await updateLinkRelationEquipmentId(clientId, data?.data?.equipment_id);
 
       const parsedTransaction = JSON.parse(transactionData);
       const woId = parsedTransaction?.work_order_id;
@@ -628,6 +632,35 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         );
       }
       break;
+
+    case transactionType.TYPE_ADD_LINK_RELATION: {
+      // clientId is the temporary link_relation_id given to the link offline.
+      await UpdateTransactionFun(transID, JSON.stringify(data), data?.link_relation_id);
+      await deleteLinkRelation(clientId);
+      if (data?.link_relation_id != null) {
+        await saveLinkRelation(data);
+      }
+      break;
+    }
+
+    case transactionType.TYPE_UPDATE_LINK_RELATION: {
+      // Replace (action 'U'): the local row already points at the new equipment.
+      let replacePayload = null;
+      try {
+        replacePayload = JSON.parse(transactionData);
+      } catch (_) {}
+      await UpdateTransactionFun(transID, JSON.stringify(data), replacePayload?.link_relation_id);
+      break;
+    }
+
+    case transactionType.TYPE_DELETE_LINK_RELATION: {
+      let unlinkPayload = null;
+      try {
+        unlinkPayload = JSON.parse(transactionData);
+      } catch (_) {}
+      await UpdateTransactionFun(transID, JSON.stringify(data), unlinkPayload?.link_relation_id);
+      break;
+    }
 
     default:
       GconsoleWarning('No Switch Type Matched:', type);
@@ -1961,6 +1994,27 @@ const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
               }
               requestUrl = transData?.request_uri?.replace(clientUuid, String(serverId));
               transaction_data = JSON.stringify({ ...json, reference_id: serverId });
+            } else if (transData?.table_name === tableName.link_relation) {
+              let json;
+              try {
+                json = JSON.parse(transData?.transaction_data || '{}');
+              } catch (err) {
+                continue;
+              }
+              const sourceMatches = String(json?.source_id) === String(clientUuid);
+              const relatedMatches = String(json?.related_id) === String(clientUuid);
+              // Replace (action 'U') onto equipment created offline.
+              const newRelatedMatches = String(json?.new_related_id) === String(clientUuid);
+              if (!sourceMatches && !relatedMatches && !newRelatedMatches) {
+                continue;
+              }
+              requestUrl = transData?.request_uri;
+              transaction_data = JSON.stringify({
+                ...json,
+                ...(sourceMatches && { source_id: serverId }),
+                ...(relatedMatches && { related_id: serverId }),
+                ...(newRelatedMatches && { new_related_id: serverId }),
+              });
             } else {
               continue;
             }
