@@ -1263,11 +1263,29 @@ export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, ori
 
 export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPathUrl, refId, thumbnail_url = null) => {
   return new Promise((resolve, reject) => {
+    const serverIdVariants = attachmentIdMatchVariants(serverId);
     db.transaction(tx => {
-      tx.executeSql(
+      const runUpdate = () => tx.executeSql(
         'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, thumbnail_url = ?, uuid_id = ?, reference_id = ? WHERE id IN (?, ?)',
         [String(serverId), pathUrl, originalPathUrl, thumbnail_url, String(uuid), refId, String(uuid), String(serverId)],
         (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+      tx.executeSql(
+        'SELECT COUNT(*) AS pending FROM attachment WHERE id = ?',
+        [String(uuid)],
+        (_, countResult) => {
+          if (!countResult.rows.item(0)?.pending || serverIdVariants.length === 0) {
+            runUpdate();
+            return;
+          }
+          tx.executeSql(
+            `DELETE FROM attachment WHERE id IN (${attachmentIdPlaceholders(serverIdVariants)})`,
+            serverIdVariants,
+            () => runUpdate(),
+            (__, error) => { reject(error); return true; },
+          );
+        },
         (_, error) => { reject(error); return true; },
       );
     });

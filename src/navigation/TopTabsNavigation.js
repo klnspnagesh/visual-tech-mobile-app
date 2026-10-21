@@ -98,8 +98,8 @@ const IOS_MODAL_HANDOFF_DELAY = 650;
 
 // --------------------------------------------------
 
-const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing, isPreviewPending }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isPreviewPending={isPreviewPending} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} signatureApplies={signatureApplies} signatureMissing={signatureMissing} />
+const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing, canResignPre, canResignPost, isPreviewPending }) => (
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isPreviewPending={isPreviewPending} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} signatureApplies={signatureApplies} signatureMissing={signatureMissing} canResignPre={canResignPre} canResignPost={canResignPost} />
 ));
 
 const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
@@ -403,6 +403,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // Whether the WO's *current status* is one that carries signature_settings at
   // all (e.g. "signatures") — the Details page only shows the pencil icon then.
   const [signatureApplies, setSignatureApplies] = useState(false);
+  const [signatureSettings, setSignatureSettings] = useState(null);
 
   // Tracks which WO we've already auto-opened the pad for, so landing back on
   // the same Details page (e.g. switching tabs and back) doesn't reopen it.
@@ -416,6 +417,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       try {
         const settings = await getStatusSignatureSettings(woStatus);
         setSignatureApplies(!!(settings?.pre_signature_required || settings?.post_signature_required));
+        setSignatureSettings(settings);
 
         // Already read-only for another reason — no need to gate on signature too.
         if (laburStatusHalt || isWoCompleted) return;
@@ -467,6 +469,9 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // narrower — DetailInfoSection carves the pencil + memory-board icons out
   // of it specifically, so keep the two reasons distinguishable.
   const isGeneralLockdown = laburStatusHalt || isWoCompleted;
+  const signatureLocked = !isGeneralLockdown && hasRequiredSignature === false;
+  const canResignPre = !isWoCompleted && !!signatureSettings?.pre_signature_required;
+  const canResignPost = !isWoCompleted && !!signatureSettings?.post_signature_required;
   const isReadOnly = isGeneralLockdown || hasRequiredSignature === false;
   const [signatureRefreshKey, setSignatureRefreshKey] = useState(0);
   useEffect(() => {
@@ -716,16 +721,16 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={hasRequiredSignature == false} isWoCompleted={isWoCompleted} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} onEditPostWorkSignature={openPostWorkSignatureModal} signatureApplies={signatureApplies} signatureMissing={hasRequiredSignature === false} />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={false} isWoCompleted={isWoCompleted} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} onEditPostWorkSignature={openPostWorkSignatureModal} signatureApplies={signatureApplies} signatureMissing={hasRequiredSignature === false} canResignPre={canResignPre} canResignPost={canResignPost} />;
           break;
         case 'workflow':
           content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'media':
-          content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
+          content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'registry':
-          content = <Registry route={{ params }} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
+          content = <Registry route={{ params }} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         default:
           return null;
@@ -738,7 +743,7 @@ const renderScene = useCallback(
       </View>
     );
   },
-  [params, navigation, isPreviewPending, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, openSignatureModal, openPreWorkSignatureModal, openPostWorkSignatureModal, signatureApplies, hasRequiredSignature, isWoCompleted]);
+  [params, navigation, isPreviewPending, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, openSignatureModal, openPreWorkSignatureModal, openPostWorkSignatureModal, signatureApplies, hasRequiredSignature, isWoCompleted, canResignPre, canResignPost]);
 
   // ---------- title sync ----------
   useEffect(() => {
@@ -766,7 +771,8 @@ const renderScene = useCallback(
         navigation={navigation}
         customerNameField={customerNameField}
         onGoToWorkflow={goToWorkflowTab}
-        isReadOnly={isReadOnly || isPreviewPending}
+        isReadOnly={isGeneralLockdown || isPreviewPending}
+        isWorkflowLocked={signatureLocked}
         onReadOnlyPress={isPreviewPending ? undefined : handleReadOnlyHalt}
       />
 
@@ -804,14 +810,16 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View>
-                <View style={styles.statusBox} pointerEvents={isPreviewPending || isWoCompleted || !hasRequiredSignature ? 'none' : 'auto'}>
+                <View style={styles.statusBox} pointerEvents={isPreviewPending || isWoCompleted || hasRequiredSignature == null ? 'none' : 'auto'}>
                   <LabourStatusFilter
                     initialParams={route?.params?.params ?? route?.params}
                     navigation={navigation}
                     onGoToWorkflow={goToWorkflowTab}
+                    signatureMissing={signatureLocked}
+                    onSignatureRequired={handleReadOnlyHalt}
                   />
                 </View>
-                {!isPreviewPending && !isWoCompleted && !hasRequiredSignature && (
+                {!isPreviewPending && !isWoCompleted && hasRequiredSignature == null && (
                   <Pressable onPress={handleReadOnlyHalt} style={StyleSheet.absoluteFillObject} />
                 )}
               </View>
@@ -878,6 +886,7 @@ const renderScene = useCallback(
         fieldLabel={signatureStage === 'pre' ? 'Pre-work Signature' : 'Post work Signature'}
         signedByName={params?.customerName || ''}
         existingSignatureUri={existingSignatureUri}
+        viewOnly={signatureStage === 'pre' ? !canResignPre : !canResignPost}
       />)}
 
       <Toast visible={toastVisible} message={toastMessage} duration={30000} />

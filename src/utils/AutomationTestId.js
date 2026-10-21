@@ -327,6 +327,8 @@ export const reusable_component_test_ids = {
   customer_signature_edit_button: 'customer_signature_edit_button',
   customer_signature_clear_button: 'customer_signature_clear_button',
   customer_signature_save_button: 'customer_signature_save_button',
+  customer_signature_footer_close_button: 'customer_signature_footer_close_button',
+  customer_signature_view_image: 'customer_signature_view_image',
   customer_signature_signed_by_input: 'customer_signature_signed_by_input',
 }
  

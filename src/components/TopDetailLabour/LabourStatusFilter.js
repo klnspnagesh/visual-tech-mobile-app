@@ -4,6 +4,7 @@ import React, {
     useCallback,
     useEffect,
     useState,
+    useRef,
     use
 } from "react";
 import {
@@ -46,6 +47,7 @@ import { completeWoDoneStatus } from "../../services/WorkOrderDoneStatusService"
 import { WORK_ORDER_PARENT } from '../../screens/workflow/WorkflowParent';
 
 const EMPTY = [];
+const STATUSES_ALLOWED_WITHOUT_SIGNATURE = ['Acknowledge', 'Travelling', 'Undo Travel'];
 
 // const getRoundedHHMM = (date) => {
 //     let hours = date.getHours();
@@ -100,7 +102,9 @@ const StatusButton = memo(
         prev.loading === next.loading
 );
 
-function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
+function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signatureMissing, onSignatureRequired }) {
+    const signatureGateRef = useRef({ signatureMissing, onSignatureRequired });
+    signatureGateRef.current = { signatureMissing, onSignatureRequired };
     const labourStatus = useLabourStore(state => state.labourStatus);
     const setLabourStatus = useLabourStore(state => state.setLabourStatus);
     const lunchLabourStatus = useLabourStore(state => state.lunchLabourStatus);
@@ -493,7 +497,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                         label={label}
                         active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
                         loading={loadingStatus === label}
-                        onPress={() => handleStatusChange(label)}
+                        onPress={() => (
+                            signatureGateRef.current.signatureMissing && !STATUSES_ALLOWED_WITHOUT_SIGNATURE.includes(label)
+                                ? signatureGateRef.current.onSignatureRequired?.()
+                                : handleStatusChange(label)
+                        )}
                     />
                 ))}
             </ScrollView>
