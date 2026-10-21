@@ -70,6 +70,7 @@ const SettingsDrawerContent = props => {
   const [progress, setProgress] = useState(0);
   const [currentMode, setCurrentMode] = useState('production');
   const [forceOffline, setForceOfflineState] = useState(isForceOffline());
+  const [thirdPartySyncLoading, setThirdPartySyncLoading] = useState(false);
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
   const userDetails = useLoginDetailsStore.getState()?.userDetails;
@@ -203,14 +204,24 @@ const SettingsDrawerContent = props => {
     setTimeout(async () => {
       await uploadTransactions();
       handleSyncComplete();
+      const remaining = await getTransactions();
+      if (!remaining?.length) {
+        handleModal();
+      }
     }, 0);
   };
 
   const handleSyncToThirdParty = async () => {
+    setThirdPartySyncLoading(true);
     try {
-     const res = await getTechWoRefreshAync();
+      const res = await getTechWoRefreshAync();
+      if (res?.success) {
+        handleModal();
+      }
     } catch (error) {
       console.error('Sync to GE failed:', error);
+    } finally {
+      setThirdPartySyncLoading(false);
     }
   };
 
@@ -595,6 +606,7 @@ const SettingsDrawerContent = props => {
             testID={settings_modal_test_ids.settings_modal_sync_third_party}
             accessible={true}
             accessibilityLabel={settings_modal_test_ids.settings_modal_sync_third_party}
+            disabled={thirdPartySyncLoading}
             style={styles.firstView}
             onPress={handleSyncToThirdParty}
           >
@@ -605,6 +617,9 @@ const SettingsDrawerContent = props => {
                 text="3rd Party Sync"
               />
             </View>
+            {thirdPartySyncLoading && (
+              <ActivityIndicator size="small" color={Colors.blue7} style={styles.syncSpinner} />
+            )}
           </Pressable>
 
           <Pressable
@@ -619,14 +634,14 @@ const SettingsDrawerContent = props => {
             }}
           >
             <View style={styles.menuRowLeft}>
-              <Icon name="sync-outline" size={theme.iconSize.sm} color={Colors.black3} />
+              <Icon name="cloud-upload-outline" size={theme.iconSize.sm} color={Colors.black3} />
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={workOrderState.transactionProcess ? 'Sync in Progression' : 'Offline Sync'}
               />
             </View>
             {workOrderState.transactionProcess && (
-              <ActivityIndicator size="small" style={styles.syncSpinner} />
+              <ActivityIndicator size="small" color={Colors.blue7} style={styles.syncSpinner} />
             )}
           </Pressable>
 
