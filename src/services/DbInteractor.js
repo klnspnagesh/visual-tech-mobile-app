@@ -1,7 +1,7 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
 import {getAssignmentById, updateAssignments, updateAssignmentWorkorderIdOfflineDbInteractor} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import {updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {remapContactAttachmentReference, updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
   updateWorkOrderDb,
@@ -9,6 +9,8 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import {customerContactDetail, fetchDetails, insertSingleAssignmentWithDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {useWorkOrderListStore} from '../screens/workorder/Store/WorkOrderListStore';
+import usePartsStore from '../store/PartsStore';
+import { clearRegistryCartByClientId } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import {
   updateEquipmentAfterSync,
   updateEquipmentAfterSyncEdit,
@@ -24,6 +26,7 @@ import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
 import {editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline, workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {bulkUpdateUsers} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import db from '../sqlDatabase/SqliteMainDb';
+import {deleteLinkRelation, saveLinkRelation, updateLinkRelationEquipmentId} from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 import {notesTagsTypes, tableName, transactionType} from '../utils/constants';
 import {
   InsertUpDateRecentViewAfterAsyn,
@@ -37,6 +40,8 @@ import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncH
 import { DbContactUpdate, updateCustomerContactId, updateWorkOrderContactId } from '../sqlDatabase/LocalDbComponents/DbContactSave';
 import { insertWorkflowData } from './WorkFlowService';
 import { insertNestedWOSteps } from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+// Background sync only ever writes work order workflow rows (see WorkflowParent.js)
+import { WORK_ORDER_PARENT } from '../screens/workflow/WorkflowParent';
 
 const reconcileOfflinePlaceholderAssignment = async (placeholderId, realAssignment) => {
   const placeholder = await getAssignmentById(placeholderId);
@@ -103,12 +108,12 @@ const reconcileOfflinePlaceholderAssignment = async (placeholderId, realAssignme
 const handleStepCompleteSync = async (transID, data, transactionData) => {
   const transactiondata = JSON.parse(transactionData);
   await UpdateTransactionFun(transID, JSON.stringify(data), data?.work_order_workflow_step_id || transactiondata?.wostepId);
-  await updateStepCompleteOffline(data);
+  await updateStepCompleteOffline(data, WORK_ORDER_PARENT);
 
   if (data?.workflow_response?.length > 0) {
     await reconcileOfflineAutomationWfs(data.workflow_response);
     if (data?.updated_workflows?.length > 0) {
-      await bulkUpdateUsers(data.updated_workflows);
+      await bulkUpdateUsers(data.updated_workflows, WORK_ORDER_PARENT);
     }
   }
 
@@ -290,6 +295,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.data?.equipment_id,
       );
+
+      // Links made to/from this equipment while it only had its offline uuid.
+      await updateLinkRelationEquipmentId(clientId, data?.data?.equipment_id);
 
       const parsedTransaction = JSON.parse(transactionData);
       const woId = parsedTransaction?.work_order_id;
@@ -562,13 +570,23 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await handleStepCompleteSync(transID, data, transactionData);
       break;
 
+    case transactionType.TYPE_ADD_PARTS_CART: {
+      await UpdateTransactionFun(transID, JSON.stringify(data));
+      let sono;
+      try {
+        sono = JSON.parse(transactionData)?.[0]?.wono;
+      } catch (_) {}
+      await clearRegistryCartByClientId(clientId);
+      usePartsStore.getState().notifyPartsChanged(sono);
+      break;
+    }
      case transactionType?.TYPE_ADD_WORKFLOW_COMPLETE:
         await UpdateTransactionFun(
           transID,
           JSON.stringify(data),
           data?.work_order_workflow_id
         );
-        await workflowCmpltStatus(data?.work_order_workflow_id, data?.workflow_complete ?? 0);
+        await workflowCmpltStatus(data?.work_order_workflow_id, data?.workflow_complete ?? 0, WORK_ORDER_PARENT);
         break;
     case transactionType.TYPE_WORKFLOW_ORDER:
       await UpdateTransactionForWorkflowOrder(
@@ -582,7 +600,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateTransactionFun(transID, JSON.stringify(data), parsedTransactionData?.woWorkflowId);
       await editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
         parsedTransactionData?.woWorkflowId,
-        parsedTransactionData?.note
+        parsedTransactionData?.note,
+        undefined,
+        WORK_ORDER_PARENT,
       );
       break;
 
@@ -609,6 +629,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
        data,
        clientId
       );
+      if (data?.contact_id != null) {
+        await remapContactAttachmentReference(clientId, data.contact_id).catch(() => {});
+      }
       upsertContactAfterOfflineSync(data, null);
       break;
 
@@ -697,6 +720,19 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
+    case transactionType.TYPE_DELETE_PARTS_CART: {
+      await UpdateTransactionFunOfflineDelete(
+        transID, // zero
+        JSON.stringify(data),
+      );
+      let sono;
+      try {
+        sono = JSON.parse(transactionData)?.wono;
+      } catch (_) {}
+      usePartsStore.getState().notifyPartsChanged(sono);
+      break;
+    }
+
     case transactionType.TYPE_UPDATE_EQUIPMENT_WORKLFLOW:
       const parsed_data = JSON.parse(transactionData);
       await UpdateTransactionFun(
@@ -711,6 +747,35 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         );
       }
       break;
+
+    case transactionType.TYPE_ADD_LINK_RELATION: {
+      // clientId is the temporary link_relation_id given to the link offline.
+      await UpdateTransactionFun(transID, JSON.stringify(data), data?.link_relation_id);
+      await deleteLinkRelation(clientId);
+      if (data?.link_relation_id != null) {
+        await saveLinkRelation(data);
+      }
+      break;
+    }
+
+    case transactionType.TYPE_UPDATE_LINK_RELATION: {
+      // Replace (action 'U'): the local row already points at the new equipment.
+      let replacePayload = null;
+      try {
+        replacePayload = JSON.parse(transactionData);
+      } catch (_) {}
+      await UpdateTransactionFun(transID, JSON.stringify(data), replacePayload?.link_relation_id);
+      break;
+    }
+
+    case transactionType.TYPE_DELETE_LINK_RELATION: {
+      let unlinkPayload = null;
+      try {
+        unlinkPayload = JSON.parse(transactionData);
+      } catch (_) {}
+      await UpdateTransactionFun(transID, JSON.stringify(data), unlinkPayload?.link_relation_id);
+      break;
+    }
 
     default:
       GconsoleWarning('No Switch Type Matched:', type);
@@ -929,7 +994,7 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
 
   // Re-insert all WFs + steps from server response (real IDs, exchangeId = 1)
   if (workflowResponse.length > 0) {
-    await insertWorkflowData(workflowResponse);
+    await insertWorkflowData(workflowResponse, WORK_ORDER_PARENT);
   }
 
   // Patch any pending step complete transactions that still reference old UUID IDs.
@@ -1063,7 +1128,7 @@ const reconcileOfflineNestedSteps = async (serverSteps, workOrderId) => {
   if (!replacements.length) return;
 
   // Re-insert the server's real nested step rows (same shape the online path already passes here)
-  await insertNestedWOSteps(realSteps);
+  await insertNestedWOSteps(realSteps, WORK_ORDER_PARENT);
 
   // Patch the parent step(s)' stored choice_result.wostepsids from old uuid -> real id
   for (const { oldId, realStepId } of replacements) {
@@ -2044,6 +2109,27 @@ const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
               }
               requestUrl = transData?.request_uri?.replace(clientUuid, String(serverId));
               transaction_data = JSON.stringify({ ...json, reference_id: serverId });
+            } else if (transData?.table_name === tableName.link_relation) {
+              let json;
+              try {
+                json = JSON.parse(transData?.transaction_data || '{}');
+              } catch (err) {
+                continue;
+              }
+              const sourceMatches = String(json?.source_id) === String(clientUuid);
+              const relatedMatches = String(json?.related_id) === String(clientUuid);
+              // Replace (action 'U') onto equipment created offline.
+              const newRelatedMatches = String(json?.new_related_id) === String(clientUuid);
+              if (!sourceMatches && !relatedMatches && !newRelatedMatches) {
+                continue;
+              }
+              requestUrl = transData?.request_uri;
+              transaction_data = JSON.stringify({
+                ...json,
+                ...(sourceMatches && { source_id: serverId }),
+                ...(relatedMatches && { related_id: serverId }),
+                ...(newRelatedMatches && { new_related_id: serverId }),
+              });
             } else {
               continue;
             }

@@ -39,6 +39,7 @@ import { scale } from '../../../../utils/Responsive';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { canDownloadRemoteWorkOrder, downloadRemoteWorkOrder } from '../workOrderUtils/RemoteWorkOrderPreview';
 
 
 
@@ -121,23 +122,43 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
   const Customer = useAssignmentCustomer(assignmentId);
 
+  const isRemotePreview = !!item?.isRemotePreview;
+
   const navigateTo = useCallback((screen) => async () => {
+    let targetAssignmentId = assignmentId;
+    // A preview isn't on the device yet. Its download starts now and the details tabs open straight
+    // away on the preview; TopTabsNavigation swaps in the downloaded ids once it lands.
+    if (isRemotePreview) {
+      if (!(await canDownloadRemoteWorkOrder(assignmentId))) return;
+      const download = downloadRemoteWorkOrder(assignmentId);
+      // Equipment isn't a details tab and can't pick the ids up later, so it waits for them.
+      if (screen === EQUIPMENT) {
+        targetAssignmentId = await download;
+        if (!targetAssignmentId) return;
+      }
+    }
+
+    const store = useWorkOrderListStore.getState();
+    const targetItem = isRemotePreview ? store.workOrdersById[targetAssignmentId] ?? item : item;
+    const targetCustomer = isRemotePreview
+      ? store.customersById[store.assignments[targetAssignmentId]?.customerId] ?? Customer
+      : Customer;
     const {
       id,
       interfacenumber,
       name,
       attachments,
-    } = item || {};
+    } = targetItem || {};
 
     const commonParams = {
       sono: id,
       interfacenumber,
-      custNo: Customer?.id,
-      customerName: Customer?.name,
-      customerDesc: Customer?.description || '',
+      custNo: targetCustomer?.id,
+      customerName: targetCustomer?.name,
+      customerDesc: targetCustomer?.description || '',
       woId: id,
-      custId: Customer?.id,
-      assignmentId: MathTruncHandler(assignmentId),
+      custId: targetCustomer?.id,
+      assignmentId: MathTruncHandler(targetAssignmentId),
     };
 
     if (screen === EQUIPMENT) {
@@ -148,10 +169,13 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
       });
     }
     let readOnlyParams = {};
-    try {
-      readOnlyParams = await getReadOnlyParams(subscribedPackages, assignmentId, id);
-    } catch (e) {
-      console.error('getReadOnlyParams failed, navigating without readOnly check:', e);
+    // For a preview this runs in TopTabsNavigation once the real ids are in.
+    if (!isRemotePreview) {
+      try {
+        readOnlyParams = await getReadOnlyParams(subscribedPackages, targetAssignmentId, id);
+      } catch (e) {
+        console.error('getReadOnlyParams failed, navigating without readOnly check:', e);
+      }
     }
 
     SubNavigation({
@@ -160,16 +184,16 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
         ...commonParams,
         cookies: params?.cookies,
         attachment: attachments,
-        woObject: item,
+        woObject: targetItem,
         woName: name || '',
         screen,
-        assignmentId,
+        assignmentId: targetAssignmentId,
         workorderPreferences,
         ...readOnlyParams,
       },
       navigation,
     });
-  }, [item, Customer, assignmentId, params, navigation, workorderPreferences, subscribedPackages]);
+  }, [item, isRemotePreview, Customer, assignmentId, params, navigation, workorderPreferences, subscribedPackages]);
 
   return (
     <View style={styles.listPageMainView}>
@@ -191,6 +215,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
               handleExpandCollapse={handleExpandCollapse}
               navigation={navigation}
               item={item}
+              isRemotePreview={isRemotePreview}
             />
 
             <WoCardAddress
@@ -207,6 +232,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
               status={item?.status}
               interfaceNumber={item?.interfacenumber}
               item={item}
+              isRemotePreview={isRemotePreview}
             />
 
             {woViewExpanded && (
@@ -222,7 +248,15 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
                   onLongPressTag={handlerLongClick}
                   instanceId={assignmentId}
                 />
-                <WoCardStatsRow woId={item?.id} assignId={assignmentId} navigation={navigation} navigateTo={navigateTo} description={item?.description}/>
+                <WoCardStatsRow
+                  woId={item?.id}
+                  assignId={assignmentId}
+                  navigation={navigation}
+                  navigateTo={navigateTo}
+                  description={item?.description}
+                  isRemotePreview={isRemotePreview}
+                  previewMediaCount={item?.media_count}
+                />
               </View>
             )}
           </>

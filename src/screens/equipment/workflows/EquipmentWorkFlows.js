@@ -23,7 +23,7 @@ import {
 import Loader from '../../../utils/Loader';
 import {checkStepRules} from '../../workflow/CheckStepRules';
 import {
-  getTechDataApi,
+  getTechDataFromSync,
   ProcessTechDataApi,
   processWoAttachmentApi,
   wostatusasync,
@@ -285,6 +285,7 @@ const EquipmentWorkFlows = ({
   const findStoreMatch = useCallback(interfaceNumber => {
     const {workOrdersById} = useWorkOrderListStore.getState();
     return Object.entries(workOrdersById).find(([, wo]) => {
+      if (wo?.isRemotePreview) return false;
       const stored = wo?.interfacenumber ?? wo?.interface_number;
       return String(stored) === String(interfaceNumber);
     });
@@ -300,7 +301,7 @@ const EquipmentWorkFlows = ({
     setFetchingKeys(prev => new Set(prev).add(item.interface_number));
     try {
       // 1. GetTechData below depends on this having finished server-side — must await.
-        const enrichedData = await ProcessTechEnrichedDataApi(item);
+        const enrichedData = await ProcessTechEnrichedDataApi(item, { includeData: true });
         if(!enrichedData?.success){
           console.warn('not processed yet...')
         }
@@ -309,7 +310,7 @@ const EquipmentWorkFlows = ({
       await processWoAttachmentApi(item?.interface_number).catch(error => console.error('processWoAttachmentApi error', error));
 
       const firstAssignment = assignments[0];
-      const listAsyncdata = await getTechDataApi(item?.interface_number, firstAssignment?.technician_code, firstAssignment?.sdate)
+      const listAsyncdata = await getTechDataFromSync(enrichedData, item?.interface_number, firstAssignment?.technician_code, firstAssignment?.sdate)
 
       const workOrderObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'work_order')?.objects;
       const assignmentObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'assignment')?.objects;

@@ -167,18 +167,19 @@ export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLa
               </View>
             )}
 
-            {/* Center content */}
+            {/* Center content - sits inside the fixed-size ring, so it
+                ignores the device font size rather than outgrowing it. */}
             <View style={styles.ringCenter}>
               {isPreparing ? (
-                <Text style={styles.preparingDots}>···</Text>
+                <Text allowFontScaling={false} style={styles.preparingDots}>···</Text>
               ) : isDone ? (
-                <Text style={styles.checkMark}>✓</Text>
+                <Text allowFontScaling={false} style={styles.checkMark}>✓</Text>
               ) : (
                 <>
-                  <Text style={styles.percentNum}>
+                  <Text allowFontScaling={false} style={styles.percentNum}>
                     {Math.round(overallProgress)}
                   </Text>
-                  <Text style={styles.percentSign}>%</Text>
+                  <Text allowFontScaling={false} style={styles.percentSign}>%</Text>
                 </>
               )}
             </View>

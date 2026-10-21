@@ -45,6 +45,13 @@ const SERIAL_WIDTH = isTablet() ? 170 : scale(130);
 const TAGS_WIDTH = isTablet() ? 240 : scale(170);
 const ACTIONS_WIDTH = isTablet() ? 100 : scale(80);
 const HEADER_HEIGHT = 40;
+// Fixed-width table chrome: column titles shrink to stay on one line at a
+// large text size instead of wrapping.
+const HEADER_CELL_TEXT_PROPS = {
+  numberOfLines: 1,
+  adjustsFontSizeToFit: true,
+  minimumFontScale: 0.5,
+};
 const ROW_HEIGHT = isTablet() ? 36 : 32;
 const CELL_GAP = 20;
 const getTableWidth = typeWidth =>
@@ -224,19 +231,20 @@ const EquipmentTableView = ({
           ref={headerScrollRef}
           scrollEnabled={false}
           showsHorizontalScrollIndicator={false}>
-          <View style={[styles.headerRowInner, {width: contentWidth, height: HEADER_HEIGHT}]}>
-            <Text style={[styles.headerCell, {width: typeWidth}]}>Type</Text>
-            <Text style={[styles.headerCell, styles.cellSpaced, {width: MODEL_WIDTH}]}>
+          <View style={[styles.headerRowInner, {width: contentWidth, minHeight: HEADER_HEIGHT}]}>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, {width: typeWidth}]}>Type</Text>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.cellSpaced, {width: MODEL_WIDTH}]}>
               Model
             </Text>
-            <Text style={[styles.headerCell, styles.cellSpaced, {width: SERIAL_WIDTH}]}>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.cellSpaced, {width: SERIAL_WIDTH}]}>
               Serial No
             </Text>
             <Text
+              {...HEADER_CELL_TEXT_PROPS}
               style={[styles.headerCell, styles.centerText, styles.cellSpaced, {width: ACTIONS_WIDTH}]}>
               Info
             </Text>
-            <Text style={[styles.headerCell, styles.cellSpaced, {width: tagsWidth}]}>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.cellSpaced, {width: tagsWidth}]}>
               Tags
             </Text>
           </View>

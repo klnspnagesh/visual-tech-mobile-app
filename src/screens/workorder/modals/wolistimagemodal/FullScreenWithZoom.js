@@ -159,7 +159,8 @@ const FullScreenWithZoom = ({ route, navigation }) => {
           style={styles.closeButton}
           onPress={() => navigation.goBack()}
 >
-<Text style={styles.closeText}>✕</Text>
+{/* Glyph drawn inside the fixed 44pt circle. */}
+<Text style={styles.closeText} allowFontScaling={false}>✕</Text>
 </TouchableOpacity>
 
         <Animated.View style={[styles.resetButton, resetButtonStyle]} pointerEvents="box-none">

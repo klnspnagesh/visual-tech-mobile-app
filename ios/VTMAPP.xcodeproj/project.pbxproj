@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		4139F1C52FB1DAB800343203 /* pdf_share.png in Resources */ = {isa = PBXBuildFile; fileRef = 4139F1C42FB1DAB800343203 /* pdf_share.png */; };
+		41C8414C30810699000E134B /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41C8414B30810699000E134B /* SceneDelegate.swift */; };
 		4A0C1D0100000000000000B1 /* DataplateOcrModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A1 /* DataplateOcrModule.swift */; };
 		4A0C1D0100000000000000B2 /* DataplateOcrModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A2 /* DataplateOcrModule.m */; };
 		4A0C1D0100000000000000B3 /* DocumentEdgeDetectorModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A3 /* DocumentEdgeDetectorModule.swift */; };
@@ -40,6 +41,7 @@
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = VTMAPP/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3CB4CB3C819FDA6308D3BAC2 /* Pods-VTMAPP.staging.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.staging.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.staging.xcconfig"; sourceTree = "<group>"; };
 		4139F1C42FB1DAB800343203 /* pdf_share.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = pdf_share.png; sourceTree = "<group>"; };
+		41C8414B30810699000E134B /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A1 /* DataplateOcrModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DataplateOcrModule.swift; path = VTMAPP/DataplateOcrModule.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A2 /* DataplateOcrModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DataplateOcrModule.m; path = VTMAPP/DataplateOcrModule.m; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A3 /* DocumentEdgeDetectorModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DocumentEdgeDetectorModule.swift; path = VTMAPP/DocumentEdgeDetectorModule.swift; sourceTree = "<group>"; };
@@ -97,6 +99,7 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				41C8414B30810699000E134B /* SceneDelegate.swift */,
 			);
 			name = VTMAPP;
 			sourceTree = "<group>";
@@ -262,13 +265,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -320,13 +319,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -351,6 +346,7 @@
 				4A0C1D0100000000000000B6 /* ImagePreprocessorModule.m in Sources */,
 				4A0C1D0100000000000000B8 /* PdfThumbnailModule.swift in Sources */,
 				4A0C1D0100000000000000B9 /* PdfThumbnailModule.m in Sources */,
+				41C8414C30810699000E134B /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -511,7 +507,10 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
-				OTHER_LDFLAGS = "$(inherited)  ";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					" ",
+				);
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -872,7 +871,10 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = "$(inherited)  ";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					" ",
+				);
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -941,7 +943,10 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = "$(inherited)  ";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					" ",
+				);
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

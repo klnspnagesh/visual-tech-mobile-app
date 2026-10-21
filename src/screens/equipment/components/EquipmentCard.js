@@ -23,11 +23,9 @@ import CommonEquipObj from '../CommonEquipObj';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {
-  APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
   PDFCOMVIEW,
-  Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import { getEquiptagDetails } from '../../../sqlDatabase/LocalDbComponents/DbTags';
@@ -47,7 +45,6 @@ import {
   getManualCountAsync,
 } from '../../../services/EquipmentServices';
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
-import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -75,7 +72,7 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { getFilePreviewErrorMessage, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbnail';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
@@ -109,6 +106,11 @@ const EquipmentCard = ({
   canDeleteTag = true,
   canDeleteEquipment = true,
   hideActionIcons,
+  // Set when the card is rendered inside Equipment Info itself (linked equipment):
+  // navigate() would only swap params on the already-open details route, so push a new one.
+  pushOnNavigate = false,
+  // When given, long-press calls this (e.g. unlink) instead of the remove-equipment flow.
+  onLongPress,
 }) => {
   // Applies to every caller of this shared card (unlike the list-scoped props above) -
   // navigating into equipment details is gated the same way regardless of entry point.
@@ -592,15 +594,13 @@ const EquipmentCard = ({
     // Must come before the application/ check — .msg/.rtf's mime types match that too.
     if (isInAppPreviewFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
       openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
-    } else if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
+    } else if (isPdf(it?.file_type)) {
       showPdfFun(it);
       AttachmentCloseModal()
     }
     else if (isViewableDocument(it?.file_type)) {
-          FileViewer.open(it?.local_file_path || it?.original_file_path)
-            .then(() => { })
-            .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
-        }
+      openDocumentAttachment(it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
+    }
     else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
       // Unrecognized file_type (e.g. an extension Android has no mime mapping
       // for, like .bat) — don't route it into the image/video gallery, it isn't one.
@@ -729,7 +729,8 @@ const handleEquipNav = () => {
     if (!canViewEquipmentDetails) return;
     setEqptinfoModalVisible(false);
     clearAttachments();
-           SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,             
+           SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,
+            push: pushOnNavigate,
             params: {
               equipmentName: item?.equipment_type,
               equipmentId: item?.equipment_id,
@@ -919,9 +920,16 @@ const goToEquipLink = async () => {
         testID={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         accessible={true}
         accessibilityLabel={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
-        style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
+        // Full width, not sized by its content: a long equipment name would
+        // otherwise widen the card past the screen (it is centred, so both
+        // edges were cut).
+        style={{ paddingHorizontal:scale(6), width: '100%' }}
         onPress={handleEquipNav}
         onLongPress={() => {
+          if (onLongPress) {
+            onLongPress(item);
+            return;
+          }
           if (pageName !== 'Customer') {
             deleteWfEquipmentWithGate(item);
           }
@@ -932,9 +940,15 @@ const goToEquipLink = async () => {
           style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
+              // Takes whatever the info / memory board icons leave: a fixed
+              // 80% pushed those icons - grown with the icon size - off the card.
               style={{
                 flexDirection: 'row',
-                width: orientation === Varaitions.LANDSCAPE ? '90%' : '80%',
+                flexGrow: 1,
+                flexShrink: 1,
+                flexBasis: 0,
+                minWidth: 0,
+                marginRight: 4,
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
@@ -1177,9 +1191,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: scale(2),
   },
+      // A thumbnail, not an icon: it keeps its size. Scaled with the icon
+      // setting it outgrew the space the attachment row lays out per tile,
+      // and neighbouring thumbnails overlapped.
       excelandText: iconSize => ({
-      height: scaleIconBox(theme.iconSize.px44),
-      width: scaleIconBox(theme.iconSize.px44),
+      height: theme.iconSize.px44,
+      width: theme.iconSize.px44,
       borderRadius: 2,
     }),
     // White/near-white images are invisible against the card's white background

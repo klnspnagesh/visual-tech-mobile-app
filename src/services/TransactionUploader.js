@@ -16,6 +16,7 @@ import Strings from '../utils/Strings';
 import {
   DeleteTransactionTransactionUploader,
   getTransactions,
+  UpdateTransactionFunOfflineDelete,
     updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
 import { uploadPendingBlobAttachment } from './AttachmentServices';
@@ -90,6 +91,15 @@ export const uploadTransactions = async (
               // Server rejected the attachment (e.g. 500 duplicate UUID).
               // Remove it from the queue so it doesn't block other syncs.
               await DeleteTransactionTransactionUploader(transaction.client_id);
+              continue;
+            }
+            if (transaction.table_name === tableName?.link_relation) {
+              // Server refused the link change (BadRequest): it would fail on every retry.
+              // Drop it; the next Equipment Info refresh puts the server's links back.
+              await UpdateTransactionFunOfflineDelete(
+                transaction.transaction_id,
+                transaction.transaction_data,
+              );
               continue;
             }
             throw new Error(
@@ -266,6 +276,31 @@ const buildPayload = async (transaction) => {
         ? transactionType?.TYPE_ADD_TAGS
         : transactionType?.TYPE_EDIT_TAGS;
 
+  } else if (transaction.table_name === tableName?.link_relation) {
+
+    // Same payload as the online call (action 'A', 'U' or 'D'), POSTed as-is.
+    bodyData = jsonData;
+
+    transType =
+      transaction.transaction_type === transactionType?.TYPE_ADD
+        ? transactionType?.TYPE_ADD_LINK_RELATION
+        : transaction.transaction_type === transactionType?.TYPE_EDIT
+        ? transactionType?.TYPE_UPDATE_LINK_RELATION
+        : transactionType?.TYPE_DELETE_LINK_RELATION;
+
+  } else if (transaction.table_name === tableName?.parts_cart) {
+
+    bodyData = jsonData;
+
+    transType = transactionType?.TYPE_ADD_PARTS_CART;
+
+  } else if (transaction.table_name === tableName?.parts_cart_delete) {
+
+    transType =
+      transaction.transaction_type === transactionType?.TYPE_DELETE
+        ? transactionType?.TYPE_DELETE_PARTS_CART
+        : transactionType?.TRANSACTION_UNKNOWN;
+
   } else if (transaction.table_name === tableName?.work_order_workflow) {
 
     bodyData = jsonData;
@@ -440,7 +475,8 @@ const buildPayload = async (transaction) => {
     transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
     transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
     transType === transactionType?.TYPE_DELETE_ATTACHMENT ||
-    transType === transactionType?.TYPE_DELETE_EQUIPMENT
+    transType === transactionType?.TYPE_DELETE_EQUIPMENT ||
+    transType === transactionType?.TYPE_DELETE_PARTS_CART
   ) {
     apiMethod = APIMETHODS.DELETE;
   } else if (

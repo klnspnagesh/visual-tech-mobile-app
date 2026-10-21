@@ -23,6 +23,7 @@ import { workflows_test_ids } from '../../../../../../utils/AutomationTestId';
 import { gateStepAction } from '../../../utils/CompletionUtils/wfCompleteEvaluation';
 import { getRolePermission } from '../../../../../../utils/rolePermissions';
 import useIsConnected from '../../../../../../components/atoms/useIsConnected';
+import { workflowPermission, getActiveWorkflowParent, workflowFeature } from '../../../../WorkflowParent';
 
 
 const EquipMemoryHeaderAction = ({
@@ -45,9 +46,9 @@ const EquipMemoryHeaderAction = ({
     const { subscribedPackages } = UseAppContext();
     const iconSizeValue = 24;
     const assignmentStatus = useLabourStore(state => state.assignmentStatus);
-    const canUseWorkflowTimer = getRolePermission('workOrders.details.tabs.workflows.timer');
-    const canViewWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.view');
-    const canCreateWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.create');
+    const canUseWorkflowTimer = getRolePermission(workflowPermission('timer'));
+    const canViewWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.view'));
+    const canCreateWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.create'));
     const erpSearch = useLoginDetailsStore(state => state.erp_search);
     const isConnected = useIsConnected();
 
@@ -98,6 +99,7 @@ const EquipMemoryHeaderAction = ({
                 to: CREATEEQUIPMENT,
                 navigation: navigation,
                 params: {
+                    parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
                     equipment_id: 0,
                     sono: workflowHeaderRouteParams?.sono,
                     custNo: workflowHeaderRouteParams?.custNo,
@@ -125,6 +127,7 @@ const EquipMemoryHeaderAction = ({
             to: ADDEQUIPMENT,
             navigation: navigation,
             params: {
+                parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
                 sono: workflowHeaderRouteParams?.sono,
                 custNo: workflowHeaderRouteParams?.custNo,
                 customerName: workflowHeaderRouteParams?.customerName,
@@ -142,7 +145,9 @@ const EquipMemoryHeaderAction = ({
 
 
     /* <-------- EQUIP SECTION END -------------------------->*/
+    // The labor timer is a work order feature (WorkflowParent features.timer): not on estimates
     const showTimer =
+        workflowFeature('timer') &&
         canUseWorkflowTimer &&
         subscribedPackages?.hasVisualTechLabor &&
         assignmentStatus !== 'SUSPENDED' &&

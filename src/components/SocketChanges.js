@@ -9,10 +9,12 @@ import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponen
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
-import { cacheAttachmentsLocally, isUploadInFlight } from '../services/AttachmentServices';
+import { cacheAttachmentsLocally, isUploadInFlight, localAttachmentPath, localThumbnailPath } from '../services/AttachmentServices';
+import RNFS from 'react-native-fs';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
+import { EventRegister } from 'react-native-event-listeners';
 
 // Session-scoped tombstone of attachment ids this device has seen deleted via
 // socket. A delayed/backlogged UPDATE event for an attachment can arrive AFTER
@@ -134,6 +136,11 @@ const insertAttachmentLinkRecords = async (linkObjects) => {
 // which builds its column list from the raw object keys and fails the whole table.
 const ATTACHMENT_TABLES = ['attachment', 'attachment_link'];
 
+const WO_SIGNATURE_REFERENCE_TYPES = [
+  notesTagsTypes.work_order_pre_signature,
+  notesTagsTypes.work_order_post_signature,
+];
+
 const applyAttachmentEntry = async (entry) => {
     const attachments = entry?.objects ?? [];
 
@@ -148,17 +155,36 @@ const applyAttachmentEntry = async (entry) => {
 
       let handledAsSignatureUpdate = false;
       if(attachment?.file_type === 'Signature' && entry?.operation === 'UPDATE'){
+        const isWoSignature =
+          Number(attachment?.reference_type) === notesTagsTypes.work_order_pre_signature ||
+          Number(attachment?.reference_type) === notesTagsTypes.work_order_post_signature;
         const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
-        const signatureAttachment = items?.find(i => i?.file_type?.includes('Signature'))
+        const signatureAttachment = isWoSignature
+          ? items?.find(i => Number(i?.id) === Number(attachment?.id))
+          : items?.find(i => i?.file_type?.includes('Signature'))
         if (signatureAttachment) {
-          await updateSignatureAttachment(
+          const updateResult = await updateSignatureAttachment(
             attachment,
             signatureAttachment,
             attachment?.path_url,
             originalUrl,
             thumbnailUrl,
           );
-          handledAsSignatureUpdate = true;
+          if (!isWoSignature || updateResult === 'updated') {
+            handledAsSignatureUpdate = true;
+          }
+          if (isWoSignature && updateResult === 'updated') {
+            const staleFiles = [
+              localAttachmentPath(signatureAttachment.id, signatureAttachment.file_name),
+              localThumbnailPath(signatureAttachment.id, signatureAttachment.file_name),
+            ];
+            await Promise.all(staleFiles.map(path => RNFS.unlink(path).catch(() => {})));
+            cacheAttachmentsLocally([
+              { ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl },
+            ]).catch(err =>
+              console.warn('[AttachmentDownload] signature re-cache failed', err?.message || String(err)),
+            );
+          }
         }
         // else: no local signature row yet (this device missed the original INSERT)
         // — fall through to the general insert path below instead of dropping the
@@ -209,7 +235,12 @@ const applyAttachmentEntry = async (entry) => {
         };
         // Only add work-order-related attachments to the work order store
         // Equipment/customer attachments should NOT be in the work order store
-        if (attachment?.reference_type === notesTagsTypes.work_order || attachment?.reference_type === notesTagsTypes.work_order_step) {
+        if (
+          attachment?.reference_type === notesTagsTypes.work_order ||
+          attachment?.reference_type === notesTagsTypes.work_order_step ||
+          attachment?.reference_type === notesTagsTypes.contact ||
+          attachment?.reference_type === notesTagsTypes.technician
+        ) {
           useWorkOrderListStore.getState().upsertAttachment(storeUpdateData);
         }
         cacheAttachmentsLocally(
@@ -273,6 +304,11 @@ const applyAttachmentEntry = async (entry) => {
           useEquipmentAttachmentStore.getState().triggerSync();
         }
     }
+      // Work order signatures aren't in any store — DetailInfoSection reads them from
+      // the DB only on mount or on this event, so tell it to reload now the row is written.
+      if (WO_SIGNATURE_REFERENCE_TYPES.includes(Number(attachment?.reference_type))) {
+        EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: attachment?.reference_id });
+      }
     }
 };
 

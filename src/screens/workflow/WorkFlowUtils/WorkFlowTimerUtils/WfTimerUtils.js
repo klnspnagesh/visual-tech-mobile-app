@@ -5,8 +5,13 @@ import { getIsManualWorkflow } from "../../../../utils/rolePermissions";
 import { generateUUID } from "../../../../services/uuidOperations";
 import { getRoundedHHMM, notesTagsTypes } from "../../../../utils/constants";
 import useWorkflowDataStore from "../../WorkflowStore/stores/WorkflowDataStore";
+import { workflowFeature } from '../../WorkflowParent';
 
 export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) => {
+  // Workflow timers record work order labour (activity lines): none on estimates
+  if (!workflowFeature('timer')) {
+    return;
+  }
 
   const {workflowsById, updateWorkflow} = useWorkflowDataStore.getState();
   const targetWorkflow = workflowsById[workflowId];

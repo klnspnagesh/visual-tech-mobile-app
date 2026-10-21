@@ -6,12 +6,11 @@ import { scaleIconBox } from '../../../../utils/Values';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import { useNavigation } from '@react-navigation/native';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
-import FileViewer from 'react-native-file-viewer';
-import { getFileCategory, isDoc, isText } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { resolveImageSource } from '../../../../components/molecules/AttachmentUtils';
+import { getFileCategory, isAudio, isImage, isPdf, isVideo, isViewableDocument } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import Strings from '../../../../utils/Strings';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openPdfAttachment, resolveImageSource } from '../../../../components/molecules/AttachmentUtils';
+import { showGlobalToast } from '../../../../utils/GlobalToast';
 import AttachmentThumbnail from '../../../../components/molecules/AttachmentThumbnail';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { PDFCOMVIEW } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const StepInstruction = ({ item }) => {
@@ -25,30 +24,22 @@ const StepInstruction = ({ item }) => {
 
   if ((!hasText && !hasAttachments) || !showInstructions) return null;
 
+  // Local copy when downloaded, otherwise the signed URL (original_path_url).
   const showPdfFun = (att) => {
-    if (att?.file_type?.includes('application/pdf')) {
-      SubNavigation({
-        to: PDFCOMVIEW,
-        navigation,
-        params: {
-          fileName: att.attachment_name || att.file_name || '',
-          filePath: att.original_file_path,
-          workorder: 0,
-          action: 'view',
-        },
-      });
-    }
+    openPdfAttachment(navigation, att, 0);
   };
 
   const navigateToAttachment = (att, index) => {
-    if (att?.file_type?.startsWith('application/')) {
+    if (isPdf(att?.file_type)) {
       showPdfFun(att);
       return;
     }
-    if (isText(att?.file_type) || isDoc(att?.file_type)) {
-      FileViewer.open(att?.file_path || att?.path_url)
-        .then(() => {})
-        .catch(() => {});
+    if (isViewableDocument(att?.file_type)) {
+      openDocumentAttachment(att, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
+      return;
+    }
+    if (!isImage(att?.file_type) && !isVideo(att?.file_type) && !isAudio(att?.file_type)) {
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
       return;
     }
     navigation.navigate('WoListImageScreen', {

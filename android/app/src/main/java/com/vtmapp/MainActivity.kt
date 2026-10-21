@@ -2,7 +2,10 @@ package com.vtmapp
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import com.facebook.react.ReactActivity
@@ -27,8 +30,40 @@ class MainActivity : ReactActivity() {
     override fun createReactActivityDelegate(): ReactActivityDelegate =
         DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
 
+    /**
+     * Renders the app at the default font weight whatever the device's "Bold
+     * text" setting (Android 12+) says. TextView applies that adjustment when it
+     * draws, after React Native has measured the text at its normal weight, so
+     * bold text came out wider than its box and clipped or truncated.
+     *
+     * Font size is deliberately not pinned: the device Font size is honoured,
+     * in JS for React Native text (src/theme/scaleConfig.js, osTextScaleFor)
+     * and natively for date pickers, dialogs and native-stack headers.
+     *
+     * fontWeightAdjustment is not in android:configChanges, so toggling Bold
+     * text recreates the activity and this runs again. Configuration() starts
+     * with every field undefined, so only this one field is overridden;
+     * copying the full configuration would also pin orientation and screen
+     * size, which this activity handles in place on rotation.
+     */
+    override fun attachBaseContext(newBase: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            super.attachBaseContext(newBase)
+            return
+        }
+        val config = Configuration()
+        config.fontWeightAdjustment = 0
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        // null, not savedInstanceState: react-native-screens cannot restore its
+        // fragments, so when Android recreates this activity after a settings
+        // change (Font size, Bold text, Display size, language) passing the
+        // saved state crashed the app with "Screen fragments should never be
+        // restored". React Native rebuilds the screens itself.
+        // https://github.com/software-mansion/react-native-screens/issues/17
+        super.onCreate(null)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         WindowCompat.setDecorFitsSystemWindows(window, false)
 

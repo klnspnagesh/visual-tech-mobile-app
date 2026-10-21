@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Pressable,
   ActivityIndicator,
   Linking,
+  Modal,
   useWindowDimensions,
 } from 'react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
@@ -32,11 +33,10 @@ import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isAudio, isImage, isInAppPreviewFile, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { filterAttachmentsByType, getFilePreviewErrorMessage, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 import { scale } from '../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
@@ -48,10 +48,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 
+// How long a manual download must run before its progress overlay appears.
+const DOWNLOAD_OVERLAY_DELAY_MS = 400;
+
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const canViewManuals = getRolePermission('manuals.view');
-  const [equipmentManuals, setEquipmentManuals] = useState({});
+  // One list for internal and AI manuals. Internal manuals load first; AI manuals
+  // (tagged source: 'ai') are appended, never replace them. A failed load keeps
+  // the list as it is and only raises its own error flag.
+  const [equipmentManuals, setEquipmentManuals] = useState({ manuals: [] });
+  const [manualsError, setManualsError] = useState(false);
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
 
@@ -70,6 +77,31 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [isItLongPress, setisItLongPress] = useState(false);
   const [alternateManufacturer, setAlternateManufacturer] = useState([]);
   const [manualPressed, setManualPressed] = useState(false);
+  // Progress of a direct-link manual download ({ bytesWritten, contentLength })
+  // shown in the overlay; null while the overlay is hidden. AI manuals can be
+  // tens of MB from slow hosts.
+  const [manualDownload, setManualDownload] = useState(null);
+  const cancelManualDownloadRef = useRef(null);
+  // The overlay only appears for a real download that is still running after a
+  // short delay — an already-cached manual opens straight away and a quick
+  // download finishes before it would flash on screen.
+  const overlayTimerRef = useRef(null);
+  const overlayShownRef = useRef(false);
+  const latestProgressRef = useRef(null);
+  const hideManualDownload = () => {
+    clearTimeout(overlayTimerRef.current);
+    overlayTimerRef.current = null;
+    overlayShownRef.current = false;
+    latestProgressRef.current = null;
+    cancelManualDownloadRef.current = null;
+    setManualDownload(null);
+  };
+  // Leaving the screen mid-download cancels it rather than navigating to the
+  // PDF from an unmounted screen minutes later.
+  useEffect(() => () => {
+    clearTimeout(overlayTimerRef.current);
+    cancelManualDownloadRef.current?.();
+  }, []);
   const [aiManualsError, setAiManualsError] = useState(false);
   const [galleryViewMode, setGalleryViewMode] = useState('list');
   const [docsViewMode, setDocsViewMode] = useState('list');
@@ -172,7 +204,21 @@ const EquipmentLibrary = ({ route, navigation }) => {
         const isDirectFileLink = /\.(pdf|docx?|xlsx?|pptx?)(\?.*)?$/i.test(url);
         if (isDirectFileLink) {
           setManualPressed(true);
-          const localFilePath = await downloadAttachmentToCache(url, finalFileName);
+          // onStart/onProgress only fire when the file isn't already cached.
+          const localFilePath = await downloadAttachmentToCache(url, finalFileName, {
+            onStart: job => {
+              cancelManualDownloadRef.current = job.cancel;
+              overlayTimerRef.current = setTimeout(() => {
+                overlayShownRef.current = true;
+                setManualDownload(latestProgressRef.current ?? { bytesWritten: 0, contentLength: 0 });
+              }, DOWNLOAD_OVERLAY_DELAY_MS);
+            },
+            onProgress: progress => {
+              latestProgressRef.current = progress;
+              if (overlayShownRef.current) setManualDownload(progress);
+            },
+          });
+          hideManualDownload();
           SubNavigation({
             to: PDFCOMVIEW,
             navigation: navigation,
@@ -194,9 +240,16 @@ const EquipmentLibrary = ({ route, navigation }) => {
       }
     } catch (error) {
       setManualPressed(false);
+      hideManualDownload();
+      if (error?.cancelled) return;
+      console.error('[EquipmentLibrary] openManuals failed:', error?.message ?? error);
       Alert.alert('Error', 'Failed to fetch manual.');
     }
   };
+
+  const cancelManualDownload = () => cancelManualDownloadRef.current?.();
+
+  const formatMb = bytes => (bytes / (1024 * 1024)).toFixed(1);
 
   const showPdfFun = async data => {
     const path = data?.local_file_path || data?.original_file_path;
@@ -289,68 +342,118 @@ const EquipmentLibrary = ({ route, navigation }) => {
     return manufacturer?.alt_mfg;
   };
 
+  const manualKey = manual => manual?.manual_link || manual?.manual_url || manual?.manual_name;
+
+  // Appends `incoming` to `existing`, skipping manuals already in the list.
+  const mergeManuals = (existing = [], incoming = []) => {
+    const seen = new Set(existing.map(manualKey));
+    const added = incoming.filter(manual => {
+      const key = manualKey(manual);
+      if (!key) return true;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return [...existing, ...added];
+  };
+
   const loadMoreManuals = async () => {
     setManualsLoading(true);
-    const pageNo = Math.round(equipmentManuals?.manuals?.length / 10);
+    const internalCount = equipmentManuals?.manuals?.filter(m => m?.source !== 'ai')?.length ?? 0;
+    const pageNo = Math.round(internalCount / 10);
     let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateManufacturer ? alternateManufacturer : manufacturecode, pageNo + 1);
     if (eqptManuals?.success) {
-      setEquipmentManuals({
-        ...equipmentManuals,
-        manuals: [...equipmentManuals?.manuals, ...eqptManuals?.manuals],
+      setEquipmentManuals(prev => {
+        const current = prev?.manuals || [];
+        const internal = mergeManuals(
+          current.filter(m => m?.source !== 'ai'),
+          (eqptManuals?.manuals || []).map(m => ({ ...m, source: 'internal' })),
+        );
+        return {
+          ...prev,
+          manuals: mergeManuals(internal, current.filter(m => m?.source === 'ai')),
+        };
       });
     }
     setManualsLoading(false);
   };
 
   const getManuals = async () => {
+    const equipmentId = route?.params?.equipmentId;
     if (
-      equipmentManuals?.equipment_id &&
-      equipmentManuals?.equipment_id == route?.params?.equipmentId &&
-      equipmentManuals?.manuals?.length > 0
+      equipmentManuals?.internal_loaded &&
+      equipmentManuals?.equipment_id == equipmentId
     ) {
       return;
     }
+    // A different equipment starts from an empty list; the same equipment keeps
+    // whatever is already shown (including AI manuals) if this load fails.
+    if (equipmentManuals?.equipment_id != equipmentId) {
+      setEquipmentManuals({ equipment_id: equipmentId, manuals: [] });
+      setAiManualsError(false);
+    }
+    setManualsError(false);
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     if (!isConnected) {
-      setEquipmentManuals({ manuals: [] });
+      setManualsError(true);
       return;
     }
-    setEquipmentManuals({});
-    setAiManualsError(false);
     setManualsLoading(true);
-    const alternateMfg = getAlternateManufacturer();
-    let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateMfg ? alternateMfg : manufacturecode, 1);
-    if (eqptManuals?.success) {
-      setEquipmentManuals({
-        equipment_id: route?.params?.equipmentId,
-        database_type: eqptManuals?.database || '',
-        manuals: eqptManuals?.manuals,
-        total_count: eqptManuals?.total_count,
-      });
-    } else {
-      setEquipmentManuals({ manuals: [] });
+    try {
+      const alternateMfg = getAlternateManufacturer();
+      let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateMfg ? alternateMfg : manufacturecode, 1);
+      if (eqptManuals?.success) {
+        setEquipmentManuals(prev => {
+          const aiItems = prev?.equipment_id == equipmentId
+            ? (prev?.manuals || []).filter(m => m?.source === 'ai')
+            : [];
+          const internal = mergeManuals(
+            [],
+            (eqptManuals?.manuals || []).map(m => ({ ...m, source: 'internal' })),
+          );
+          return {
+            equipment_id: equipmentId,
+            database_type: eqptManuals?.database || '',
+            manuals: mergeManuals(internal, aiItems),
+            total_count: eqptManuals?.total_count,
+            internal_loaded: true,
+          };
+        });
+      } else {
+        setManualsError(true);
+      }
+    } catch (error) {
+      setManualsError(true);
+    } finally {
+      setManualsLoading(false);
     }
-    setManualsLoading(false);
   };
 
   const loadAiManuals = async () => {
+    const equipmentId = route?.params?.equipmentId;
     try {
       setManualsLoading(true);
       setAiManualsError(false);
       const aiManualsResponse = await getEquipmentManuals(manufacturecode, modalnumber);
       if (aiManualsResponse?.success && aiManualsResponse?.manuals?.length > 0) {
-        setEquipmentManuals({
-          equipment_id: route?.params?.equipmentId,
-          database_type: aiManualsResponse?.database || aiManualsResponse?.source || '',
-          manuals: aiManualsResponse?.manuals,
-          total_count: aiManualsResponse?.total_count,
+        setEquipmentManuals(prev => {
+          // The screen moved to another equipment while this was loading.
+          if (prev?.equipment_id != null && prev.equipment_id != equipmentId) return prev;
+          return {
+            ...prev,
+            equipment_id: equipmentId,
+            manuals: mergeManuals(
+              prev?.manuals || [],
+              aiManualsResponse.manuals.map(m => ({ ...m, source: 'ai' })),
+            ),
+          };
         });
       } else {
         setAiManualsError(true);
       }
-      setManualsLoading(false);
     } catch (error) {
       setAiManualsError(true);
+    } finally {
       setManualsLoading(false);
     }
   };
@@ -414,7 +517,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     } else if (isInAppPreviewFile(it?.file_type, it?.attachment_name || it?.filename || it?.file_name)) {
       openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     } else if (isViewableDocument(it?.file_type)) {
-      FileViewer.open(it?.local_file_path || it?.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+      openDocumentAttachment(it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     } else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
       // Unrecognized file_type (e.g. an extension Android has no mime mapping
       // for, like .bat) — don't route it into the image/video gallery, it isn't one.
@@ -546,10 +649,58 @@ const EquipmentLibrary = ({ route, navigation }) => {
   };
 
   const getManualLabel = (type) => {
-    if (type === 'pack_manual') return 'Internal manuals';
-    if (type?.toLowerCase()?.includes('ai')) return 'Ai manuals';
+    if (type === 'pack_manual') return Strings.INTERNAL_MANUALS;
+    if (type?.toLowerCase()?.includes('ai')) return Strings.AI_MANUALS;
     return '';
   };
+
+  const manualOpenTestId = (item, index) =>
+    item?.source === 'ai'
+      ? equipment_test_ids.equipment_library_ai_manual_open(item?.manual_id ?? index)
+      : equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index);
+
+  // One list in state, shown as two groups: internal manuals, then AI manuals below.
+  const internalManualItems = (equipmentManuals?.manuals || []).filter(m => m?.source !== 'ai');
+  const aiManualItems = (equipmentManuals?.manuals || []).filter(m => m?.source === 'ai');
+  const hasManuals = internalManualItems.length > 0 || aiManualItems.length > 0;
+
+  const renderManualGroup = (label, items, labelStyle) => (
+    <>
+      <Text style={[styles.manualTypeText(fontSize), labelStyle]}>{label}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        {items.map((item, index) => (
+          <Pressable
+            key={`${item?.source}_${manualKey(item) ?? index}`}
+            testID={manualOpenTestId(item, index)}
+            accessible={true}
+            accessibilityLabel={manualOpenTestId(item, index)}
+            onPress={() => openManuals(item)}
+            style={({ pressed }) => ({
+              alignItems: 'center',
+              margin: 5,
+              opacity: pressed ? 0.5 : 1,
+            })}
+          >
+            <View style={styles.manualAttachmentView}>
+              <Image
+                source={require('../../../assets/Images/pdfimg.jpg')}
+                style={{ height: 60, width: 60 }}
+              />
+            </View>
+            <Text
+              style={styles.manualName}
+              numberOfLines={4}
+              ellipsizeMode="tail"
+            >
+              {item?.manual_name}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
+  );
+  // Same message as before: an empty internal list points the user at the AI icon.
+  const showManualsError = manualsError || (!hasManuals && !aiManualsError);
 
   const ManualsFooter = useMemo(() => (
     <View>
@@ -576,43 +727,17 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
       {ManualsExpanded && (
         <View style={{ padding: scale(4) }}>
-          {equipmentManuals?.manuals?.length > 0 && (
-            <>
-              <Text style={styles.manualTypeText(fontSize)}>
-                {getManualLabel(equipmentManuals?.database_type)}
-              </Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-                {equipmentManuals?.manuals?.map((item, index) => (
-                  <Pressable
-                    key={index}
-                    testID={equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index)}
-                    accessible={true}
-                    accessibilityLabel={equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index)}
-                    onPress={() => openManuals(item)}
-                    style={({ pressed }) => ({
-                      alignItems: 'center',
-                      margin: 5,
-                      opacity: pressed ? 0.5 : 1,
-                    })}
-                  >
-                    <View style={styles.manualAttachmentView}>
-                      <Image
-                        source={require('../../../assets/Images/pdfimg.jpg')}
-                        style={{ height: 60, width: 60 }}
-                      />
-                    </View>
-                    <Text
-                      style={styles.manualName}
-                      numberOfLines={4}
-                      ellipsizeMode="tail"
-                    >
-                      {item?.manual_name}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </>
-          )}
+          {internalManualItems.length > 0 &&
+            renderManualGroup(
+              getManualLabel(equipmentManuals?.database_type) || Strings.INTERNAL_MANUALS,
+              internalManualItems,
+            )}
+          {aiManualItems.length > 0 &&
+            renderManualGroup(
+              Strings.AI_MANUALS,
+              aiManualItems,
+              internalManualItems.length > 0 && styles.manualGroupSpacing,
+            )}
           {manualsLoading && (
             <View style={styles.aiManualsLoadingContainer}>
               <ActivityIndicator size="small" color={Colors.blue7} />
@@ -621,7 +746,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
               </Text>
             </View>
           )}
-          {!manualsLoading && equipmentManuals?.manuals?.length <= 0 && !aiManualsError && (
+          {!manualsLoading && showManualsError && (
             <View style={styles.retryContainer}>
               <Text style={styles.retryText(fontSize)}>
                 {Strings.MANUALSERROR}
@@ -639,7 +764,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       )}
       <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
-  ), [ManualsExpanded, equipmentManuals, manualsLoading, aiManualsError, fontSize, iconSize, manualPressed]);
+  ), [ManualsExpanded, equipmentManuals, manualsLoading, manualsError, aiManualsError, fontSize, iconSize, manualPressed]);
 
   return (
     <View
@@ -670,6 +795,39 @@ const EquipmentLibrary = ({ route, navigation }) => {
         <Loader />
       )}
 
+      <Modal
+        transparent
+        animationType="fade"
+        visible={!!manualDownload}
+        onRequestClose={cancelManualDownload}
+      >
+        <View style={styles.manualDownloadBackdrop}>
+          <View
+            style={styles.manualDownloadCard}
+            testID={equipment_test_ids.equipment_library_manual_download_progress}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_library_manual_download_progress}
+          >
+            <ActivityIndicator size="small" color={Colors.blue7} />
+            <Text style={styles.manualDownloadTitle}>Downloading manual...</Text>
+            <Text style={styles.manualDownloadProgress}>
+              {manualDownload?.contentLength > 0
+                ? `${formatMb(manualDownload.bytesWritten)} of ${formatMb(manualDownload.contentLength)} MB`
+                : `${formatMb(manualDownload?.bytesWritten ?? 0)} MB`}
+            </Text>
+            <Pressable
+              testID={equipment_test_ids.equipment_library_manual_download_cancel}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_library_manual_download_cancel}
+              onPress={cancelManualDownload}
+              style={styles.manualDownloadCancel}
+            >
+              <Text style={styles.manualDownloadCancelText}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
       {deleteModal && (
         <AttachmentDeleteModal
           AttachmentCloseModal={AttachmentCloseModal}
@@ -697,6 +855,45 @@ const styles = StyleSheet.create({
     // paddingRight: 4,
   },
   manualsIconWrap: {},
+  manualDownloadBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.modalbgColor,
+  },
+  manualDownloadCard: {
+    minWidth: '60%',
+    // At large text the card wraps its lines instead of reaching the screen edges.
+    maxWidth: '90%',
+    alignItems: 'center',
+    padding: theme.spacing.base,
+    borderRadius: theme.radius.base,
+    backgroundColor: Colors.white,
+  },
+  manualDownloadTitle: {
+    textAlign: 'center',
+    marginTop: theme.spacing.sm,
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.black,
+  },
+  manualDownloadProgress: {
+    textAlign: 'center',
+    marginTop: theme.spacing.xs,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.regular,
+    color: Colors.gray6,
+  },
+  manualDownloadCancel: {
+    marginTop: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.base,
+  },
+  manualDownloadCancelText: {
+    fontSize: theme.fontSize.base,
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.blue7,
+  },
   aiManualsLoadingContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -730,6 +927,9 @@ const styles = StyleSheet.create({
     color: Colors.black,
     paddingLeft: 5,
   }),
+  manualGroupSpacing: {
+    marginTop: theme.spacing.md,
+  },
   manualAttachmentView: {
     height: 60,
     width: 60,

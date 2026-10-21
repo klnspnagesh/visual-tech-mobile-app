@@ -3,9 +3,10 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useFocusEffect } from '@react-navigation/native';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { getRegistryDataAync } from '../../../../services/PartsService';
+import { getCompanyLogoSource } from '../../../../services/LocalDeviceStorage';
 import usePartsStore from '../../../../store/PartsStore';
 import DynamicButton from '../../../../components/DynamicButton';
-import { ContentTypes, notesTagsTypes, PARTSSCREEN } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes, PARTSSCREEN, PARTSDETAILS, partsCostMethod } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import PartsIcon from '../../../../assets/Images/parts_add.svg';
 import StepInstruction from './StepInstruction';
@@ -24,7 +25,12 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import NestedWorkflowSection from './NestedWorkflowSection';
 import RecursiveStep from '../WorkFlowSection/SectionStepRenderItems';
 import { getRolePermission } from '../../../../utils/rolePermissions';
-import useIsConnected from '../../../../components/atoms/useIsConnected';
+import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
+import { getRegistryCartSnapshot, getRegistryCartItems, applyRegistryPayloadToItems } from '../../../../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import { getUnsyncedRegistryCartEdits } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import PartsCatalogCard from '../../../Parts/PartsCatalogCard';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const EMPTY_CHILDREN = Object.freeze([]);
 
@@ -55,6 +61,20 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
 
   const [visibleWostepIdsSnapshot, setVisibleWostepIdsSnapshot] = useState(null);
   const [visibleWfIdsSnapshot, setVisibleWfIdsSnapshot] = useState(null);
+  const [partsInStep, setPartsInStep] = useState([]);
+  const [partslogo, setPartslogo] = useState('');
+
+  useEffect(() => {
+    getCompanyLogoSource().then(setPartslogo);
+  }, []);
+
+  const navigateToPartsDetails = useCallback((partObj) => {
+    SubNavigation({
+      to: PARTSDETAILS,
+      navigation,
+      params: { ...partObj, partslogo, sono },
+    });
+  }, [navigation, partslogo, sono]);
 
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const loadIncompleteWorkflowSteps = useWorkflowAsyncStore(state => state.loadIncompleteWorkflowSteps);
@@ -63,7 +83,6 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
   const openAttachNoteModal = useWorkflowUIStore(s => s.openAttachNoteModal);
 
   const canAddParts = getRolePermission('parts.list.view');
-  const isConnected = useIsConnected();
 
   const handleAddParts = useCallback(() => {
     SubNavigation({
@@ -118,9 +137,44 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
   const checkPartsAndSyncStep = useCallback(async () => {
     if (!interfaceNumber) return;
     try {
-      const data = await getRegistryDataAync(interfaceNumber);
-      const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
-      const hasParts = list.some(p => Number(p?.line_item_count ?? p?.quantity ?? 0) > 0);
+      let list;
+      const network = await InternetConnectionCheck();
+      if (network) {
+        const data = await getRegistryDataAync(interfaceNumber);
+        const rawList = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
+        // A part added (or edited) just before this ran may still be sitting
+        // in the unsynced queue — see Registry.jsx's handleCartResponse for
+        // why a GET that lands before that queue drains can't be trusted on
+        // its own; reconcile the same way so this step still auto-checks.
+        const pendingEdits = await getUnsyncedRegistryCartEdits(sono);
+        list = pendingEdits.length > 0 ? applyRegistryPayloadToItems(rawList, pendingEdits) : rawList;
+      } else {
+        // Offline: mirror Registry.jsx's getPartsinCartList merge — the last
+        // synced snapshot layered with any parts added locally while offline
+        // that haven't synced yet — so a part added offline checks this step
+        // off immediately instead of waiting for connectivity to return.
+        const [snapshot, pendingItems] = await Promise.all([
+          getRegistryCartSnapshot(sono),
+          getRegistryCartItems(sono),
+        ]);
+        const byKey = new Map(snapshot.map(p => [String(p.line_item_id), p]));
+        pendingItems.forEach(p => {
+          const key = String(p.line_item_id);
+          if (!byKey.has(key)) byKey.set(key, p);
+        });
+        list = Array.from(byKey.values());
+      }
+      const addedParts = list.filter(p => {
+        const isSerialTracked = partsCostMethod.includes(String(p?.cost_method ?? ''));
+        return isSerialTracked || Number(p?.line_item_count ?? p?.quantity ?? 0) > 0;
+      });
+      setPartsInStep(prev => (
+        prev.length === addedParts.length &&
+        prev.every((p, i) => String(p.line_item_id) === String(addedParts[i].line_item_id) && p.line_item_count === addedParts[i].line_item_count)
+          ? prev
+          : addedParts
+      ));
+      const hasParts = addedParts.length > 0;
 
       if (hasParts && item.step_complete != 1) {
         await forciblyCompletes(item);
@@ -130,7 +184,7 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
     } catch (e) {
       console.error('AddPartsComponent parts check error', e);
     }
-  }, [item, interfaceNumber, forciblyCompletes, forciblyIncomplete]);
+  }, [item, interfaceNumber, sono, forciblyCompletes, forciblyIncomplete]);
 
   // Re-runs on focus so it catches parts added/deleted before this step ever
   // loaded (a prior session, or via this step's own "Add Part(s)" button).
@@ -272,7 +326,7 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
       route,
       sono,
       reference_id: MathTruncHandler(item?.workorder_step_id),
-      reference_type: notesTagsTypes.work_order_step,
+      reference_type: workflowReferenceTypes().step,
       handleimgChange: callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,
@@ -326,15 +380,49 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
         )}
 
         {canAddParts && (
-          <View style={styles.addPartsButtonRow}>
-            <DynamicButton
-              title="Add Part(s)"
-              Icon={PartsIcon}
-              onPress={handleAddParts}
-              disabled={!isConnected}
-              style={{ container: styles.addPartsButton }}
-            />
-          </View>
+          <>
+            <View style={styles.addPartsButtonRow}>
+              <DynamicButton
+                title="Add Part(s)"
+                Icon={PartsIcon}
+                onPress={handleAddParts}
+                // DynamicButton applies `style` straight to the button; the
+                // { container } wrapper was ignored, so the 60% never took effect
+                // and "Add Part(s)" wrapped inside the default 45%.
+                style={styles.addPartsButton}
+              />
+            </View>
+
+            {/* {partsInStep.length > 0 && (
+              <View
+                style={styles.partsListContainer}
+                testID={workflows_test_ids.workflow_step_added_parts_list(item.workorder_step_id)}
+              >
+                {partsInStep.map(part => (
+                  <PartsCatalogCard
+                    key={part.line_item_id ?? part.part_number}
+                    testID={workflows_test_ids.workflow_step_added_parts_item(item.workorder_step_id, part.part_number)}
+                    product={part}
+                    value={part.line_item_count}
+                    readOnly
+                    showDeleteWhenReadOnly={false}
+                    screenName="Registry"
+                    partslogo={partslogo}
+                    navigateToPartsDetails={navigateToPartsDetails}
+                    onToggleSerialParts={() => {}}
+                    disbleToggleSerialParts
+                    isSerialOpen={false}
+                    serialData={[]}
+                    handleAddPress={() => {}}
+                    handleIncrement={() => {}}
+                    handleDecrement={() => {}}
+                    handleManualChange={() => {}}
+                    handleBarcodeScan={() => {}}
+                  />
+                ))}
+              </View>
+            )} */}
+          </>
         )}
       </>}
 
@@ -401,5 +489,9 @@ const styles = StyleSheet.create({
   },
   addPartsButton: {
     width: '60%',
+  },
+  partsListContainer: {
+    marginHorizontal: 4,
+    marginBottom: 10,
   },
 });

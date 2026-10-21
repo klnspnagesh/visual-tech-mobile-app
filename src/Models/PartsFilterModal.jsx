@@ -23,13 +23,21 @@ import { getWarehouseListByTech } from '../services/PartsService';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
+import CatalogTypeChips from '../components/catalog/CatalogTypeChips';
+import { CATALOG_TYPE, CATALOG_TYPES } from '../screens/catalogs/catalogTypes';
 
+/**
+ * onCatalogSelect: optional - shows the "Sort by" catalog switch (Parts /
+ * Labors / Miscellaneous) when the catalog was opened to pick for another
+ * screen; called with the chosen catalog type.
+ */
 const STOCK_OPTIONS = [
   { id: 'in_stock', name: 'In Stock' },
   { id: 'no_stock', name: 'No Stock' },
 ];
 
-const PartsFilterModal = ({ visible, onClose, onApply }) => {
+
+const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
   const [partNumber, setPartNumber] = useState('');
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [selectedWarehouses, setSelectedWarehouses] = useState([]);
@@ -137,6 +145,18 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
           <ScrollView
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled">
+
+            {onCatalogSelect ? (
+              <View style={styles.sortBy}>
+                <Text style={styles.label}>Sort by</Text>
+                <CatalogTypeChips
+                  catalogs={CATALOG_TYPES}
+                  selectedType={CATALOG_TYPE.PARTS}
+                  onSelect={onCatalogSelect}
+                  testID={parts_test_ids.parts_filter_catalog_type}
+                />
+              </View>
+            ) : null}
 
             {/* Warehouse section */}
             <View style={styles.sectionHeaderRow}>
@@ -280,6 +300,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     // marginBottom: scale(4),
+  },
+  sortBy: {
+    gap: 4,
+    marginBottom: 8,
   },
   label: {
     fontFamily: theme.fontFamily.regular,

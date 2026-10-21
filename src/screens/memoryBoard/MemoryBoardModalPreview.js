@@ -59,6 +59,7 @@ import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrd
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { memory_board_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { workflowReferenceTypes } from '../workflow/WorkflowParent';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -76,7 +77,10 @@ const MemoryBoardModalPreview = ({
   custtype,
   pageName,
   onRefresh,
-  assignmentId
+  assignmentId,
+  // Optional: the record's reference type when it is not the active workflow parent
+  // (e.g. 110 for an estimate card in the list)
+  referenceType,
 }) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
@@ -191,18 +195,18 @@ const MemoryBoardModalPreview = ({
 
 useEffect(() => {
     if (preview &&
-       (preview?.reference_type === notesTagsTypes['work_order'] || preview?.type === 'WORKORDER')) {
+       (preview?.reference_type === (referenceType ?? workflowReferenceTypes().parent) || preview?.type === 'WORKORDER')) {
       getMemoryInfoPreview(
         preview?.id ? preview.id : preview.reference_id,
-        notesTagsTypes.work_order,
+        (referenceType ?? workflowReferenceTypes().parent),
       );
     } else if (preview &&
-       (preview?.reference_type === notesTagsTypes['work_order_work_flow'] || preview?.type === 'WORKFLOW')) {
+       (preview?.reference_type === workflowReferenceTypes().workflow || preview?.type === 'WORKFLOW')) {
       getMemoryInfoPreview(
         preview?.work_order_workflow_id
           ? preview?.work_order_workflow_id
           : preview?.reference_id,
-        notesTagsTypes.work_order_work_flow, //50
+        workflowReferenceTypes().workflow, //50
       );
     } else if (preview &&
        (preview?.reference_type === notesTagsTypes['equipment'] || preview?.equipment_id)) {
@@ -213,7 +217,7 @@ useEffect(() => {
     } else {
       return;
     }
-  }, [preview, getMemoryInfoPreview]);
+  }, [preview, getMemoryInfoPreview, referenceType]);
   
 
   const clearDescription = () => {
@@ -335,6 +339,7 @@ useEffect(() => {
            fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
+          flexShrink: 1,
         }}>
         {'Remove from Memory Board'}
       </Text>
@@ -350,6 +355,7 @@ useEffect(() => {
           fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
+          flexShrink: 1,
         }}>
         {'Save'}
       </Text>
@@ -369,6 +375,7 @@ useEffect(() => {
           fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
+          flexShrink: 1,
         }}>
         {'Cancel'}
       </Text>
@@ -407,7 +414,7 @@ useEffect(() => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              {(preview?.reference_type === notesTagsTypes['work_order'] || preview?.type === 'WORKORDER') && (
+              {(preview?.reference_type === (referenceType ?? workflowReferenceTypes().parent) || preview?.type === 'WORKORDER') && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -558,7 +565,7 @@ useEffect(() => {
                             })}
                             disabled={isRemoveProgress}
                             style={styles.secondbtn}>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', flexShrink: 1}}>
                               <Text style={styles.nameView(fontSize)}>
                                 {'Open Work Order'}
                               </Text>
@@ -599,7 +606,7 @@ useEffect(() => {
                 </View>
               )}
 
-              {(preview?.reference_type === notesTagsTypes['work_order_work_flow'] || preview?.type === 'WORKFLOW') && (
+              {(preview?.reference_type === workflowReferenceTypes().workflow || preview?.type === 'WORKFLOW') && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -751,7 +758,7 @@ useEffect(() => {
                                 screen: WORK_FLOW,
                               },
                             })}>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', flexShrink: 1}}>
                               <Text style={styles.nameView(fontSize)}>
                                 {'Open WorkFlow'}
                               </Text>
@@ -957,7 +964,7 @@ useEffect(() => {
                             handleCancelButton();
                           }}
                           style={styles.secondbtn}>
-                          <View style={{flexDirection: 'row'}}>
+                          <View style={{flexDirection: 'row', flexShrink: 1}}>
                             <Text style={styles.nameView(fontSize)}>
                               {'Open Equipment'}
                             </Text>
@@ -1150,7 +1157,7 @@ useEffect(() => {
                             handleCancelButton();
                           }}
                           style={styles.secondbtn}>
-                          <View style={{flexDirection: 'row'}}>
+                          <View style={{flexDirection: 'row', flexShrink: 1}}>
                             <Text style={styles.nameView(fontSize)}>
                               {'Open Customer'}
                             </Text>
@@ -1224,12 +1231,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    // Button labels wrap inside the button at large text.
+    flexShrink: 1,
   },
   nameView: fontSize => ({
     fontSize: theme.fontSize.px13,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     letterSpacing: 0.5,
+    flexShrink: 1,
   }),
   headertext: fontSize => ({
     fontSize: theme.fontSize.px17,
@@ -1293,7 +1303,7 @@ const styles = StyleSheet.create({
   },
   firstBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '48%',
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -1304,7 +1314,7 @@ const styles = StyleSheet.create({
   },
   secondbtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '48%',
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
@@ -1315,7 +1325,7 @@ const styles = StyleSheet.create({
   },
   secondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '70%',
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -1327,7 +1337,7 @@ const styles = StyleSheet.create({
   },
   newsecondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '50%',
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -1336,10 +1346,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderBottomWidth: 3,
   },
+  // In flow under the input rather than floating over the typed text.
   remainingCount: {
-    position: 'absolute',
-    bottom: 6,
-    right: 10,
+    alignSelf: 'flex-end',
+    marginBottom: 6,
+    marginRight: 10,
     fontSize: theme.fontSize.xs,
     color: Colors.gray3,
     fontFamily: theme.fontFamily.regular,

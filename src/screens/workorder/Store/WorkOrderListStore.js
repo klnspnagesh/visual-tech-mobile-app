@@ -7,6 +7,14 @@ import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { normalizeId } from '../../../components/molecules/AttachmentUtils';
 
 
+// A date-filter / search preview lives under its own key in each of these maps.
+const dropRemotePreview = (state, key) => {
+  delete state.workOrdersById[key];
+  delete state.assignments[key];
+  delete state.customersById[key];
+  delete state.techniciansById[key];
+};
+
 export const useWorkOrderListStore = create(
   immer((set) => ({
     // normalized state
@@ -131,6 +139,49 @@ export const useWorkOrderListStore = create(
         Technician.forEach((t) => (state.techniciansById[t.assignment_id] = t));
 
         state.woStatRenderFlagsById[woId] = { workflow: false, attachment: false };
+      }),
+
+    /**
+     * Not-yet-downloaded work orders from the date filter / search API (built by
+     * RemoteWorkOrderPreview.seedRemotePreviews), so WoCard can render them. Each is keyed by
+     * its preview key in every map and never enters allWoAssignAndWoIds(Master).
+     * Replaces the previous previews in the same update, except keepKeys.
+     */
+    replaceRemotePreviews: (previews, keepKeys = []) =>
+      set((state) => {
+        const keep = new Set([...previews.map(({ key }) => key), ...keepKeys].map(String));
+        Object.keys(state.workOrdersById).forEach((key) => {
+          if (state.workOrdersById[key]?.isRemotePreview && !keep.has(key)) dropRemotePreview(state, key);
+        });
+        previews.forEach(({ key, workOrder, customer, technician }) => {
+          state.workOrdersById[key] = workOrder;
+          state.customersById[key] = customer;
+          if (technician) state.techniciansById[key] = technician;
+          state.assignments[key] = {
+            woId: null,
+            customerId: key,
+            contactId: null,
+            equipmentIds: [],
+            noteIds: [],
+            attachmentIds: [],
+            technicianIds: technician ? [key] : [],
+            tagIds: [],
+          };
+        });
+      }),
+
+    // Drops every preview not in keepKeys (pass [] to drop them all).
+    retainRemotePreviews: (keepKeys = []) =>
+      set((state) => {
+        const keep = new Set(keepKeys.map(String));
+        Object.keys(state.workOrdersById).forEach((key) => {
+          if (state.workOrdersById[key]?.isRemotePreview && !keep.has(key)) dropRemotePreview(state, key);
+        });
+      }),
+
+    removeRemotePreview: (key) =>
+      set((state) => {
+        if (state.workOrdersById[key]?.isRemotePreview) dropRemotePreview(state, key);
       }),
 
     transformWorkOrders: ({ network, filterFn, sortFn } = {}) =>

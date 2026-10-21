@@ -10,7 +10,7 @@ export const ChatScreenHeaderStyle = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 40,
+    minHeight: 40,
   },
   backImg: {
     width: '10%',
@@ -24,6 +24,7 @@ export const ChatScreenHeaderStyle = StyleSheet.create({
     resizeMode: 'contain',
   }),
   middleView: {
+    flexShrink: 1,
     height: '100%',
     paddingHorizontal: 10,
     justifyContent: 'space-evenly',

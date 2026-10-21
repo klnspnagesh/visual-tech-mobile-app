@@ -27,7 +27,7 @@ import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrder
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import {
   // checkRecordExists,
-  getTechDataApi,
+  getTechDataFromSync,
   ProcessTechDataApi,
   processWoAttachmentApi,
   searchWorkordersBasedCustomerApi,
@@ -336,13 +336,13 @@ const CustSettings = ({route, navigation}) => {
         setFetchingKeys(prev => new Set(prev).add(item.work_order_id));
 
         // 1. GetTechData below depends on this having finished server-side — must await.
-        await ProcessTechEnrichedDataApi(item);
+        const enrichedData = await ProcessTechEnrichedDataApi(item, { includeData: true });
 
         // 2. Attachments processing result isn't used here — let it run in the background.
         await processWoAttachmentApi(item?.work_order_id).catch(error => console.error('processWoAttachmentApi error', error));
 
         const firstAssignment = assignments[0];
-        const listAsyncdata = await getTechDataApi(item?.work_order_id, firstAssignment?.technician_code, firstAssignment?.sdate)
+        const listAsyncdata = await getTechDataFromSync(enrichedData, item?.work_order_id, firstAssignment?.technician_code, firstAssignment?.sdate)
         // 3. Combine your results
         const workOrderObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'work_order')?.objects;
         const assignmentObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'assignment')?.objects;

@@ -13,6 +13,7 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 import RenderNoteComponent from './RenderNoteComponent'
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const TableComponent = ({ item, navigation, route, sono, completeStepLevel, assignmentId }) => {
     const { fontSize, iconSize } = useFontSize();
@@ -29,7 +30,7 @@ const expanded  = useWorkflowUIStore(state => state.expandedSteps[item.workorder
             route,
             sono,
             reference_id:     MathTruncHandler(item?.workorder_step_id),
-            reference_type:   notesTagsTypes.work_order_step,
+            reference_type:   workflowReferenceTypes().step,
             handleimgChange:  callbacks.handleimgChange,
             handleTakeaPhoto: callbacks.handleTakeaPhoto,
             handleTakeaVideo: callbacks.handleTakeaVideo,

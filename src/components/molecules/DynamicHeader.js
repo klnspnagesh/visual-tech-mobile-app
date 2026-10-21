@@ -112,6 +112,9 @@ const DynamicHeader = ({
   const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
+  // Width of the icons on the right; the centred title is inset by it so it
+  // never runs underneath them - they grow with the device font size.
+  const [rightActionsWidth, setRightActionsWidth] = useState(0);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
   const [custAttachmentsModal, setCustAttachmentsModal] = useState('');
   const [CustomerModalVisible, setCustomerModalVisible] = useState(false);
@@ -695,6 +698,7 @@ const pruneAssignmentIfTerminal = () => {
   if (assignmentFilterMode === 'all' || hasAdHocDownloads) return;
 
   Object.keys(workOrdersById).forEach(id => {
+    if (workOrdersById[id]?.isRemotePreview) return;
     const assignStatus = workOrdersById[id]?.assignStatus;
     if (assignStatus && TERMINAL_ASSIGNMENT_STATUSES.includes(String(assignStatus).toUpperCase())) {
       removeAssignmentById(id);
@@ -768,7 +772,12 @@ const closeSyncErrorModal = () => {
             />}   
         </View>
          
-        <View style={styles.titileView} pointerEvents={isReadOnly ? 'none' : 'auto'}> 
+        <View
+          style={[
+            styles.titileView,
+            { paddingHorizontal: Math.max(BACK_BUTTON_WIDTH, rightActionsWidth) },
+          ]}
+          pointerEvents={isReadOnly ? 'none' : 'auto'}> 
          
    {config && (
   <Pressable
@@ -781,16 +790,20 @@ const closeSyncErrorModal = () => {
     <View
       style={[styles.prefixView, orientation === Strings.LANDSCAPE && { width: '100%', justifyContent: 'center' }]}
     >
+      {/* The title floats (absolute) over the back/action row, so it adds
+          no height to it: past a point a larger device font size would spill
+          onto the customer row below. Both parts are capped alike. */}
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
+        maxFontSizeMultiplier={1.2}
         style={[
           styles.titleColor(fontSize, orientation),
           config.fullWidth
             ? { flexShrink: 1 }
             : orientation === Strings.LANDSCAPE
               ? { flexShrink: 1 }
-              : { flexShrink: 1, maxWidth: !isConnected ? '55%' : '68%' },
+              : { flexShrink: 1, maxWidth: !isConnected ? '55%' : undefined },
         ]}
       >
         {isLunchTask ? Strings.LUNCH : config.labelPrefix}
@@ -799,6 +812,7 @@ const closeSyncErrorModal = () => {
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
+        maxFontSizeMultiplier={1.2}
         style={[
           styles.titleColor(fontSize, orientation),
            { flexShrink: 0, marginRight: scale(15),
@@ -813,7 +827,10 @@ const closeSyncErrorModal = () => {
 
         </View>
         
-        {!isLunchTask && !hideRightIcons && <View style={styles.filterMainTop} pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
+        {!isLunchTask && !hideRightIcons && <View
+          style={styles.filterMainTop}
+          onLayout={e => setRightActionsWidth(Math.ceil(e.nativeEvent.layout.width))}
+          pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
         {RenderTitleAction()}
           <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
@@ -984,6 +1001,8 @@ const closeSyncErrorModal = () => {
 }
 export default React.memo(DynamicHeader);
 
+const BACK_BUTTON_WIDTH = 50;
+
 const styles = StyleSheet.create({
   ellipsStyle: iconSize => ({
     color: Colors.black,
@@ -1043,7 +1062,7 @@ filterMainTop: {
 },
 
   backButtonView: {
-  width: 50,
+  width: BACK_BUTTON_WIDTH,
   paddingLeft: scale(4),
   flexDirection: 'row',
   alignItems: 'center',
@@ -1066,8 +1085,10 @@ titileView: {
     alignItems: 'center',
     maxWidth: '100%',
   },
+  // Bounded by the title row's inset (both sides' widths) rather than a fixed
+  // 70% that let a long title run under the right-hand icons.
   mainNameView: {
-  maxWidth: '70%',
+  maxWidth: '100%',
   alignItems: 'center',
 },
 });

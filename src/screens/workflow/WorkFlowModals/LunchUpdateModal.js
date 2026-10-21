@@ -5,6 +5,7 @@ import {
   Text,
   Pressable,
   StyleSheet,
+  ScrollView,
 } from 'react-native';
 import IonIcon from 'react-native-vector-icons/Ionicons';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
@@ -68,7 +69,8 @@ const LunchUpdateModal = ({
             </Pressable>
           </View>
           {/* ===== Body ===== */}
-          <View style={styles.body}>
+          {/* Scrolls at a large text size so the buttons stay on screen. */}
+          <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.body}>
             <Text style={styles.description}>
               {!isPrevAssignment
                 ? `You currently have an active task in progress.
@@ -83,7 +85,7 @@ To continue with this Work Order - ${isPrevAssignment?.currentWoId},
 
 please complete the assignment that is already in progress.`}
             </Text>
-          </View>
+          </ScrollView>
 
           {/* ===== Footer ===== */}
           <View style={styles.footer}>
@@ -132,6 +134,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 10,
     overflow: 'hidden',
+    maxHeight: '90%',
   },
 
   /* Header */
@@ -149,9 +152,14 @@ const styles = StyleSheet.create({
     // actually applied. Corrected to fontFamily, which is plainly the intent.
     fontFamily: theme.fontFamily.medium,
     fontWeight: '600',
+    flexShrink: 1,
   },
 
   /* Body */
+  bodyScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
   body: {
     padding: 10,
   },
@@ -164,6 +172,7 @@ const styles = StyleSheet.create({
   /* Footer */
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
     padding: 12,
     gap: 10,
@@ -176,7 +185,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderRadius: 6,
-    height: 44,
+    minHeight: 44,
   },
   footerText: {
     fontSize: theme.fontSize.sm,

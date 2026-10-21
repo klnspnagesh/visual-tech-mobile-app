@@ -2,8 +2,10 @@ import React, { useEffect, useRef, useState } from 'react'
 import { SectionList, StyleSheet } from 'react-native';
 import useRegistryStore from '../../store/RegistryStore';
 import PartsCatalogCard from './PartsCatalogCard';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import { deletePartApi } from '../../services/PartsService';
+import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
+import { deletePartAsync } from '../../services/PartsService';
+import { deleteRegistryCartItem, removeItemFromRegistryCartSnapshot } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import { deletePendingTransactionByClientId } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import usePartsStore from '../../store/PartsStore';
@@ -40,9 +42,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const pendingNavItemRef = useRef(null);
     
     const getInitialData = async () => {
-        const partLogo = await getUserFromStorageAsync('companyLogo');
-        
-        setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
+        setPartslogo(await getCompanyLogoSource());
     }
     useEffect(() => {
         getInitialData();
@@ -62,6 +62,26 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
     const deleteApiCallHandler = async (item) => {
         if (!getRolePermission('parts.cart.edit') || !getRolePermission('parts.cart.remove')) return;
+
+        // Pending items are local-only (queued offline add that hasn't synced yet,
+        // see DbRegistryCart.getRegistryCartItems) — there's no server line_item_id
+        // to call DeleteItemWo with, so drop the local row and the queued add instead.
+        if (item?.pending) {
+            await deleteRegistryCartItem(route?.params?.sono, item.part_number, item.WhsCode);
+            await deletePendingTransactionByClientId(item?.client_id, { itemNo: item.part_number, whsCode: item.WhsCode });
+            RegistrySetPartSerialChecksApiData(prev => {
+                const updatedState = { ...prev };
+                delete updatedState[item?.line_item_id];
+                return updatedState;
+            });
+            if (screenName === "Registry") {
+                setFilteredData(prevData => filterCheck(prevData, item));
+            }
+            RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'REMOVE' });
+            usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
+            return;
+        }
+
         const delObj = {
             wono: route?.params?.sono,
             itemNo: item?.part_number,
@@ -71,10 +91,22 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             whsCode: item?.WhsCode,
             lineStatus: item?.LineStatus,
         };
-        
 
-        const deleteApiObj = await deletePartApi(delObj);
-        if (deleteApiObj) {
+        let deleteApiObj;
+        try {
+            deleteApiObj = await deletePartAsync(delObj);
+        } catch (error) {
+            return;
+        }
+        if (deleteApiObj?.success !== false) {
+            // The part is already synced, so there's no local placeholder row to
+            // drop like the pending branch above — drop it from the cached
+            // server cart instead (whether this delete just went through online
+            // or was queued for offline retry) so it doesn't reappear on the
+            // next focus/refresh (see getPartsinCartList's offline branch in
+            // Registry.jsx, which falls back to this cache whenever the device
+            // is offline, not only right after a queued delete).
+            await removeItemFromRegistryCartSnapshot(route?.params?.sono, item?.line_item_id);
                     RegistrySetPartSerialChecksApiData(prev => {
             const updatedState = { ...prev };
             delete updatedState[item?.line_item_id];

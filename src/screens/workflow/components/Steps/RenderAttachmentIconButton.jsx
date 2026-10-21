@@ -9,10 +9,11 @@ import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
 import { workflows_test_ids } from "../../../../utils/AutomationTestId";
 import { getRolePermission } from "../../../../utils/rolePermissions";
+import { workflowPermission } from '../../WorkflowParent';
 
 const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPicker }) => {
-    const canViewWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.view');
-    const canCreateWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.create');
+    const canViewWorkflowAttachments = getRolePermission(workflowPermission('attachments.view'));
+    const canCreateWorkflowAttachments = getRolePermission(workflowPermission('attachments.create'));
 
     // Fallback to old behaviour for step components not yet updated
     const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);

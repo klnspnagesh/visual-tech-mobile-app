@@ -1,7 +1,7 @@
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import moment from 'moment';
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../../../components/atoms/Avatar';
 import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';

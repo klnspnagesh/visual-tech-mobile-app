@@ -1,6 +1,6 @@
 import React from 'react';
 import {View, Text, ScrollView, StyleSheet} from 'react-native';
-import {Avatar} from 'react-native-paper';
+import Avatar from './atoms/Avatar';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import moment from 'moment';
 import Colors from '../utils/Colors';
@@ -142,6 +142,11 @@ const styles = StyleSheet.create({
   },
   detailRow: {
     flexDirection: 'row',
+    // The time/duration badges drop below the date when the card runs out
+    // of width at a large text size.
+    flexWrap: 'wrap',
+    rowGap: 4,
+    columnGap: 6,
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 4,
@@ -155,7 +160,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   badgesRow: {
+    flexShrink: 1,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
   },

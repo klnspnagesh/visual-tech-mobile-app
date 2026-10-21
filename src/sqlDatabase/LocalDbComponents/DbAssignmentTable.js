@@ -5,7 +5,7 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { fetchDetails } from './DbWorkOrderoffline';
-import { MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { MathTruncStringHandler, idVariants } from '../../components/MathTruncHandler';
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -151,18 +151,26 @@ export const insertWOinAssignmentTableOffline = async (
       db.transaction(
         tx => {
           tx.executeSql(
-            'SELECT COUNT(*) AS count FROM assignment WHERE work_order_id = ? AND technician_code = ?',
-            [presentWorkOrder.work_order_id, techCode],
+            'SELECT COUNT(*) AS count FROM assignment WHERE work_order_id IN (?, ?) AND technician_code = ?',
+            [...idVariants(presentWorkOrder.work_order_id), techCode],
             (innertx, result) => {
               const techCount = result.rows.item(0).count;
               if (techCount > 0) {
                 innertx.executeSql(
-                  'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
-                  [presentWorkOrder.work_order_id, techCode],
+                  'SELECT * FROM assignment WHERE work_order_id IN (?, ?) AND technician_code = ?',
+                  [...idVariants(presentWorkOrder.work_order_id), techCode],
                   (updatetx, selectResult) => {
+                    const callerAssignmentBase = idVariants(assignment_id)[0];
                     let techassignmentId = selectResult.rows.item(0).assignment_id;
+                    for (let i = 0; i < selectResult.rows.length; i++) {
+                      const rowAssignmentId = selectResult.rows.item(i).assignment_id;
+                      if (callerAssignmentBase !== null && idVariants(rowAssignmentId)[0] === callerAssignmentBase) {
+                        techassignmentId = rowAssignmentId;
+                        break;
+                      }
+                    }
                     updatetx.executeSql(
-                      'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE work_order_id = ? AND assignment_id = ?',
+                      'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE work_order_id IN (?, ?) AND assignment_id IN (?, ?)',
                       [
                         loggedInSponsor,
                         presentWorkOrder.status,
@@ -172,8 +180,8 @@ export const insertWOinAssignmentTableOffline = async (
                         presentWorkOrder.transaction_id,
                         'test',
                         presentWorkOrder.interface_number,
-                        presentWorkOrder.work_order_id,
-                        assignment_id || techassignmentId,
+                        ...idVariants(presentWorkOrder.work_order_id),
+                        ...idVariants(techassignmentId),
                       ],
                       (updateinnertx, updateResults) => {
                         handlePostUpdate(updateinnertx, updateResults, techCode);
@@ -238,8 +246,8 @@ export const insertWOinAssignmentTableOffline = async (
             if (result.rowsAffected > 0) {
               let assignments = [];
               innertx.executeSql(
-                'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
-                [presentWorkOrder.work_order_id, techCode],
+                'SELECT * FROM assignment WHERE work_order_id IN (?, ?) AND technician_code = ?',
+                [...idVariants(presentWorkOrder.work_order_id), techCode],
                 (_tx, tes) => {
                   for (let i = 0; i < tes.rows.length; i++) {
                     assignments.push(tes.rows.item(i));

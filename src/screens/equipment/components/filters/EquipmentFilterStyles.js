@@ -13,8 +13,10 @@ import {Status, Varaitions} from '../../../../utils/constants';
 export const EquipmentFilterStyles = StyleSheet.create({
   container: orientation => ({
     width: '95%',
-    height: 50,
+    minHeight: 50,
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
+    rowGap: 6,
     justifyContent:
       orientation === Varaitions.LANDSCAPE
         ? JustifyContentProps.CONTENTCENTER
@@ -76,7 +78,7 @@ export const EquipmentFilterStyles = StyleSheet.create({
   filterViewWono: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 36,
+    minHeight: 36,
     width: Status.AUTO,
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,

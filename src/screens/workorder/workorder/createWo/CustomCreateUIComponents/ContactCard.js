@@ -8,7 +8,7 @@ import {
   Pressable
 } from 'react-native';
 
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../../../../components/atoms/Avatar';
 import PhoneIcon from '../../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../../assets/Images/chat.svg';
 import {theme} from '../../../../../theme';
@@ -19,7 +19,7 @@ import { callPhoneNumber, messagePhoneNumber } from '../../../../../utils/phoneL
 import Strings from '../../../../../utils/Strings';
 import { WoDetailsStyles } from '../../../../workorderdetails/WoDetailsStyles';
 import CreateWoUiStyles from '../CreateWoUiStyles';
-import { getImageUri, normalizeImageBase64 } from '../../workOrderUtils/WorkOrderUtils';
+import { useContactAvatar } from '../../../../../Hooks/useContactAvatar';
 import { useFontSize } from '../../../../../components/FontSizeContext';
 import { getSponsorCountry } from '../../../../../services/LocalStorage';
 import { UseAppContext } from '../../../../AppContextLogin/LoginAppContext';
@@ -40,9 +40,8 @@ const ContactCard = ({
   const { fontSize } = useFontSize();  
 const {subscribedPackages} = UseAppContext()
 
-  const normalizedPicture = normalizeImageBase64(item?.picture);
-  const hasPicture = Boolean(normalizedPicture);
-  const processedPicture = hasPicture ? getImageUri(normalizedPicture) : null;
+  const avatar = useContactAvatar(item?.contact_id);
+  const processedPicture = avatar?.uri ?? null;
   const iconSizeValue = 22;
   const avatarSize = size.avatar;
 
@@ -156,7 +155,7 @@ const {subscribedPackages} = UseAppContext()
               accessible={true}
               accessibilityLabel={work_order_test_ids.contact_card_avatar(contactKey)}
               onPress={handleContactEdit}>
-              {hasPicture ? (
+              {processedPicture ? (
                 <Image
                   source={{ uri: processedPicture }}
                   style={[WoDetailsStyles.contactUserPic(avatarSize), { width: avatarSize, height: avatarSize }]}
@@ -211,30 +210,30 @@ const {subscribedPackages} = UseAppContext()
           <View style={styles.detailsContainer}>
 
             {item?.telephone && (
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Telephone :</Text>
+              <Text style={styles.detailRow}>
+                <Text style={styles.label}>Telephone : </Text>
                 <Text style={styles.value}>
                   {item?.formattedPhone || item?.telephone}
                 </Text>
-              </View>
+              </Text>
             )}
 
             {item?.email && (
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Email :</Text>
+              <Text style={styles.detailRow}>
+                <Text style={styles.label}>Email : </Text>
                 <Text style={styles.value}>
                   {item.email}
                 </Text>
-              </View>
+              </Text>
             )}
 
             {item?.note && (
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Description :</Text>
+              <Text style={styles.detailRow}>
+                <Text style={styles.label}>Description : </Text>
                 <Text style={styles.value}>
                   {item.note}
                 </Text>
-              </View>
+              </Text>
             )}
 
           </View>
@@ -310,9 +309,10 @@ const styles = StyleSheet.create({
     // paddingBottom: scale(6),
   },
 
+  // One paragraph per detail - "Email : value" - so the value starts right
+  // after its label and wraps across the whole card at any text size, rather
+  // than sitting in a narrow column beside the label.
   detailRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
     paddingHorizontal: scale(2),
      paddingVertical:scale(1)
   },
@@ -324,9 +324,6 @@ const styles = StyleSheet.create({
   },
 
   value: {
-    flex: 1,
-     marginLeft: scale(2),
-    marginTop: 1,
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.regular,
   },

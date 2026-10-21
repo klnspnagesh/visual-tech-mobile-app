@@ -96,7 +96,11 @@ const TagSearch = ({navigation, route}) => {
               style={TagSearchStyles.img(iconSize)}
             />
           </Pressable>
-          <Text style={TagSearchStyles.text(fontSize)}>
+          <Text
+            style={TagSearchStyles.text(fontSize)}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
             {Strings.TAGSEARCH}
           </Text>
           <View style={TagSearchStyles.imgView2}>

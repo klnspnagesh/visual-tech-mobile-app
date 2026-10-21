@@ -19,6 +19,7 @@ import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
 import { ninePackApi } from '../../services/ApiClient';
+import { WORK_ORDER_PARENT, workflowReferenceTypes } from '../../screens/workflow/WorkflowParent';
 
 // login sync already stores the API's signed SAS url (near-permanent expiry) in
 // original_path_url — reuse it instead of re-fetching a SAS url over the network
@@ -214,7 +215,7 @@ export const insertOrUpdateAttachment = async (
 ) => {
   let step_type = '';
   if (attachment?.reference_type === notesTagsTypes.work_order_workflow_step) {
-    step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id);
+    step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id, WORK_ORDER_PARENT);
     if (
       step_type === ContentTypes.SIGNATURE && attachment?.file_type?.includes('Signature') ||
       step_type === ContentTypes.COMPLETEFORM
@@ -487,11 +488,53 @@ export const updateReferenceIdWithServerIdInAttachmentLink = async (
   }
 };
 
+export const remapContactAttachmentReference = (clientUuid, serverId) =>
+  new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE attachment SET reference_id = ? WHERE reference_type = ? AND reference_id = ?',
+          [serverId, notesTagsTypes.contact, clientUuid],
+        );
+        tx.executeSql(
+          'UPDATE attachment_link SET reference_id = ? WHERE reference_type = ? AND reference_id = ?',
+          [serverId, notesTagsTypes.contact, clientUuid],
+        );
+      },
+      error => reject(error),
+      () => resolve(true),
+    );
+  });
+
+export const getUnsyncedTransactionDataByClientId = clientId =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT transaction_data FROM Transactions WHERE client_id = ? AND server_sync = 0 LIMIT 1',
+        [clientId],
+        (_, { rows }) => {
+          const raw = rows.length > 0 ? rows.item(0)?.transaction_data : null;
+          try {
+            resolve(raw ? JSON.parse(raw) : null);
+          } catch (e) {
+            resolve(null);
+          }
+        },
+        (_, error) => {
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
+
 export const getAttachmentDetails = async (
   work_order_id,
   work_order_workflow_id,
   work_order_step_id,
 ) => {
+  // 102 for work order steps, 113 for estimate steps (the active Workflows screen)
+  const stepType = workflowReferenceTypes().step;
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -503,9 +546,9 @@ export const getAttachmentDetails = async (
           // echoed straight into the SELECT, then the same pair bound twice more for the
           // al.reference_id/type OR a.reference_id/type WHERE fallback.
           [
-            notesTagsTypes.work_order_step, MathTruncStringHandler(work_order_step_id),
-            MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
-            MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
+            stepType, MathTruncStringHandler(work_order_step_id),
+            MathTruncStringHandler(work_order_step_id), stepType,
+            MathTruncStringHandler(work_order_step_id), stepType,
           ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
@@ -812,6 +855,8 @@ export const getAttachmentsByReferenceIdAndType = async (referenceId, referenceT
 };
 
 export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
+  // 100 (work order) unless the caller asks for another parent, e.g. 110 for an estimate
+  const parentType = reference_type ?? notesTagsTypes.work_order;
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   return new Promise((resolve, reject) => {
     try {
@@ -860,9 +905,9 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
         tx.executeSql(
           query,
           [
-            notesTagsTypes.work_order, MathTruncStringHandler(work_order_id),
-            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
-            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+            parentType, MathTruncStringHandler(work_order_id),
+            MathTruncStringHandler(work_order_id), parentType,
+            MathTruncStringHandler(work_order_id), parentType,
           ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
@@ -997,7 +1042,7 @@ export const insertAttachment = async (
 ) => {
   let step_type = '';
   if (attachmentData?.reference_type === notesTagsTypes.work_order_workflow_step) {
-    step_type = await getSteptypeBasedOnReferenceId(attachmentData?.reference_id);
+    step_type = await getSteptypeBasedOnReferenceId(attachmentData?.reference_id, WORK_ORDER_PARENT);
     if (
       step_type === ContentTypes.SIGNATURE && attachmentData?.file_type?.includes('Signature') ||
       step_type === ContentTypes.COMPLETEFORM
@@ -1561,7 +1606,7 @@ export const updateSignatureAttachment = (
                 file_name = ?, 
                 file_type = ?, 
                 reference_type = ?
-            WHERE reference_id = ? AND file_name = ?
+            WHERE reference_id = ? AND file_name = ? AND id = ?
           `,
           [
             attachment?.work_order_id,
@@ -1574,10 +1619,10 @@ export const updateSignatureAttachment = (
             attachment?.reference_type,
             MathTruncHandler(attachment?.reference_id),
             signatureAttachment?.file_name,
+            signatureAttachment?.id,
           ],
           (_, results) => {
-            const success = results?.rowsAffected > 0;
-            if (success) { resolve('updated'); };
+            resolve(results?.rowsAffected > 0 ? 'updated' : 'not_updated');
           },
           (_, error) => {
             console.error('Update error:', error);

@@ -9,6 +9,7 @@ import {
   Clipboard,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
@@ -70,6 +71,7 @@ const SendPaymentRequestModal = ({
             </Pressable>
           </View>
 
+          <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
           {/* Invoice card */}
           <View style={styles.invoiceCard}>
             <View style={styles.invoiceTopRow}>
@@ -151,6 +153,7 @@ const SendPaymentRequestModal = ({
               <Icon name="mail-outline" size={theme.iconSize.px18} color={Colors.black3} />
             </Pressable>
           </View> */}
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -171,6 +174,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderRadius: 10,
     overflow: 'hidden',
+    maxHeight: '90%',
+  },
+  body: {
+    flexGrow: 0,
   },
   // Header
   header: {
@@ -181,6 +188,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   headerTitle: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black,
@@ -197,9 +205,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    rowGap: 4,
+    columnGap: 8,
     marginBottom: 4,
   },
   invoiceIdText: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.md,
     color: Colors.black3,
@@ -286,6 +298,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginHorizontal: 12,
     gap: 10,
+    flexWrap: 'wrap',
     marginBottom: 14,
     justifyContent: 'center',
   },
@@ -302,7 +315,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    height: 40,
+    minHeight: 40,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 8,

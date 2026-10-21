@@ -14,24 +14,24 @@ const TotalChargesTable = React.memo(({
   <View style={styles.totalsSection}>
     <Text style={styles.totalsTitle}>Total Charges</Text>
     <View style={styles.totalsRow}>
-      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Parts</Text>
-      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Labor:</Text>
-      <Text style={[styles.totalsLabel, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Additional Charge:</Text>
+      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Parts</Text>
+      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Labor:</Text>
+      <Text style={[styles.totalsLabel, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Additional Charge:</Text>
     </View>
     <View style={styles.totalsRow}>
-      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>$ {partsSaleAmt || '0.00'}</Text>
-      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{laborAmt}</Text>
-      <Text style={[styles.totalsValue, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>$ {additionalChargeTotal}</Text>
+      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>$ {partsSaleAmt || '0.00'}</Text>
+      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{laborAmt}</Text>
+      <Text style={[styles.totalsValue, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>$ {additionalChargeTotal}</Text>
     </View>
     <View style={[styles.totalsRow, styles.totalsRowTop]}>
-      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Sale Order:</Text>
-      <Text style={styles.totalsLabel}>Tax Amount:</Text>
-      <Text style={[styles.totalsLabel, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Total Amount:</Text>
+      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Sale Order:</Text>
+      <Text style={styles.totalsLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Tax Amount:</Text>
+      <Text style={[styles.totalsLabel, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Total Amount:</Text>
     </View>
     <View style={styles.totalsRow}>
-      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>$ {saleOrderTotal}</Text>
-      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>$ {taxAmt}</Text>
-      <Text style={[styles.totalsValue, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>$ {totalDeposits}</Text>
+      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>$ {saleOrderTotal}</Text>
+      <Text style={styles.totalsValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>$ {taxAmt}</Text>
+      <Text style={[styles.totalsValue, styles.totalsAlignRight]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>$ {totalDeposits}</Text>
     </View>
   
   </View>

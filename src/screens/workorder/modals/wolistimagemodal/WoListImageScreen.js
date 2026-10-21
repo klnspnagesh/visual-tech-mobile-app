@@ -51,11 +51,13 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
-import { fileTypeMapping, getFilePreviewErrorMessage, openFilePreview } from "../../../../components/molecules/AttachmentUtils";
+import { fileTypeMapping, getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
-import { normalizeMediaUri } from "../../../../utils/MediaUri";
+import { normalizeMediaUri, sniffImageMime } from "../../../../utils/MediaUri";
+import { SvgUri } from "react-native-svg";
+import { isSvgUrl } from "../../../Parts/PartImage";
 import { gateStepAction } from "../../../../screens/workflow/components/utils/CompletionUtils/wfCompleteEvaluation";
 
 const ROTATION_DEBOUNCE_MS = 400;
@@ -65,14 +67,49 @@ const ROTATION_DEBOUNCE_MS = 400;
 // them, so the Image silently never loads) and repairs stale iOS container paths.
 const getValidUri = (path) => normalizeMediaUri(path);
 
+// <Image> can't decode SVG. A local SVG (e.g. the company logo, saved as
+// CompanyLogo.jpg) is read off disk and handed to SvgUri as a data URI, since
+// SvgUri's fetch can't reliably read file:// URIs on Android. Returns null when
+// the file isn't an SVG or can't be read.
+const localSvgDataUri = async (fileUri) => {
+  try {
+    const base64 = await RNFS.readFile(decodeURIComponent(fileUri.replace(/^file:\/\//, "")), "base64");
+    return sniffImageMime(base64) === "image/svg+xml" ? `data:image/svg+xml;base64,${base64}` : null;
+  } catch {
+    return null;
+  }
+};
+
 // Defined outside so its type is stable across re-renders of WoListImageScreen
 const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, openFiles, isActive, isCurrentPage }) => {
   const uri = getValidUri(item?.original_file_path || item?.original_path_url);
-  const isImg = isImage(item?.file_type);
+  const declaredSvg = isSvgUrl(uri) || /svg/i.test(item?.file_type ?? "");
+  const isImg = isImage(item?.file_type) || declaredSvg;
   const ispdf = isPdf(item?.file_type);
   const fileType = getFileCategory(item?.file_type);
   const [imageLoadError, setImageLoadError] = React.useState(null);
+  // Source for SvgUri once the page is known to be an SVG — either declared
+  // (file_type / .svg / data:image/svg+xml) or found by sniffing a local file
+  // that <Image> failed to decode.
+  const [svgSource, setSvgSource] = React.useState(null);
   const pageKey = item?.id ?? index;
+
+  useEffect(() => {
+    setSvgSource(null);
+    setImageLoadError(null);
+    if (!uri || !declaredSvg) return undefined;
+    if (!uri.startsWith("file://")) {
+      setSvgSource(uri);
+      return undefined;
+    }
+    let cancelled = false;
+    localSvgDataUri(uri).then(dataUri => {
+      if (cancelled) return;
+      if (dataUri) setSvgSource(dataUri);
+      else setImageLoadError("svg");
+    });
+    return () => { cancelled = true; };
+  }, [uri, declaredSvg]);
 
   // Video/audio go to VideoComponent, which resolves its own source from FOUR
   // fields (original_file_path, file_path, original_path_url, path_url) and owns
@@ -80,6 +117,20 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   // via file_path/path_url alone was blocked here with an "Invalid Image path"
   // message that is both wrong for a video and offers no way to retry.
   const isPlayableMedia = isVideo(item?.file_type) || isAudio(item?.file_type);
+
+  const handleImageError = React.useCallback(async (err) => {
+    const errorStr = err?.nativeEvent?.error?.toString() || '';
+    // A local file <Image> can't decode may be an SVG under another
+    // extension — render it as SVG instead of reporting it as corrupted.
+    if (uri?.startsWith("file://")) {
+      const dataUri = await localSvgDataUri(uri);
+      if (dataUri) {
+        setSvgSource(dataUri);
+        return;
+      }
+    }
+    setImageLoadError(errorStr);
+  }, [uri]);
 
   if (!uri && !isPlayableMedia) {
     const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
@@ -119,10 +170,6 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
     return "Failed to load image.\nPlease try again.";
   };
 
-  const handleImageError = React.useCallback((err) => {
-    const errorStr = err?.nativeEvent?.error?.toString() || '';
-    setImageLoadError(errorStr);
-  }, [item?.id, item?.original_file_path]);
 
   if (imageLoadError && isImg) {
     const isRemoteUrl = item?.original_file_path?.startsWith('https://');
@@ -154,7 +201,18 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
         // fires a network fetch + full-res decode for every attachment at once
         // (e.g. 127 remote images), causing severe lag. Off-window pages render a
         // cheap placeholder and load their image once you swipe near them.
-        isActive ? (
+        isActive && svgSource ? (
+          <View
+            testID={wo_list_image_test_ids.wo_image_page_svg(pageKey)}
+            accessible={true}
+            accessibilityLabel={wo_list_image_test_ids.wo_image_page_svg(pageKey)}
+            style={styles.zoomableContainer}
+          >
+            <SvgUri uri={svgSource} width="100%" height="100%" onError={() => setImageLoadError("svg")} />
+          </View>
+        ) : isActive && declaredSvg ? (
+          <View style={{ flex: 1, backgroundColor: "#000" }} />
+        ) : isActive ? (
           <Pressable
             testID={wo_list_image_test_ids.wo_image_page_image_press(pageKey)}
             accessible={true}
@@ -629,12 +687,7 @@ export const WoListImageScreen = memo((props) => {
       showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
       return;
     }
-    try {
-      const path = item?.original_file_path || item?.original_path_url;
-      FileViewer.open(path).catch(() => showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
-    } catch (err) {
-      showToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
-    }
+    openDocumentAttachment(item, (reason) => showToast(getFilePreviewErrorMessage(reason)));
   }, [showToast, navigation]);
 
   const shouldPagerScroll = !isRotating;
@@ -807,14 +860,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  // Centred by centerText; the old fixed translate offsets assumed the 1x
+  // label size and pushed a larger label off-centre.
   tapText: {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: [
-      { translateX: -70 },
-      { translateY: -10 },
-    ],
     color: "#fff",
     fontSize: theme.fontSize.base,
     fontWeight: "600",

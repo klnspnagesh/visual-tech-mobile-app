@@ -15,6 +15,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const updateStep = useWorkflowDataStore(state => state.updateStep);
@@ -78,7 +79,7 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
       route,
       sono,
       reference_id:     MathTruncHandler(item?.workorder_step_id),
-      reference_type:   notesTagsTypes.work_order_step,
+      reference_type:   workflowReferenceTypes().step,
       handleimgChange:  callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,

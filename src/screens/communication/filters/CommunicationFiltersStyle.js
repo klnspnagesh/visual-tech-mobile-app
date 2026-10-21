@@ -10,7 +10,7 @@ import Colors from '../../../utils/Colors';
 export const CommunicationFiltersStyle = StyleSheet.create({
   container: {
     width: '97%',
-    height: 50,
+    minHeight: 50,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignSelf: alignProps.SELFCENTER,
@@ -34,7 +34,7 @@ export const CommunicationFiltersStyle = StyleSheet.create({
   ctype_filterView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 36,
+    minHeight: 36,
     width: '45%',
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
@@ -46,7 +46,7 @@ export const CommunicationFiltersStyle = StyleSheet.create({
   cstatus_filterView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 36,
+    minHeight: 36,
     width: '33%',
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
@@ -58,7 +58,7 @@ export const CommunicationFiltersStyle = StyleSheet.create({
   cdate_filterView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 36,
+    minHeight: 36,
     width: '20%',
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
@@ -67,4 +67,6 @@ export const CommunicationFiltersStyle = StyleSheet.create({
     paddingHorizontal: 8,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
+  // Lets the label wrap inside its fixed-width chip at large text.
+  filterText: {flexShrink: 1},
 });

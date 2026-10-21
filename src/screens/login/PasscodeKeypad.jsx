@@ -19,7 +19,9 @@ const PasscodeKeypad = ({onDigitPress, getTestID}) => {
                     style={styles.keyContainer}
                     onPress={() => onDigitPress(num)}
                   >
-                    <Text style={styles.keyValue}>{num}</Text>
+                    {/* The key is a fixed 60pt circle: the digit follows the
+                        device font size only so far, or it outgrows the ring. */}
+                    <Text maxFontSizeMultiplier={1.2} style={styles.keyValue}>{num}</Text>
                   </Pressable>
                 );
               })}

@@ -16,6 +16,9 @@ import NumericTypeComponent from './components/Steps/NumericTypeComponent';
 import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import CollectPaymentComponent from './components/Steps/CollectPaymentComponent';
 import AddPartsComponent from './components/Steps/AddPartsComponent';
+import { workflowFeature } from './WorkflowParent';
+import EmptyListView from '../../components/molecules/EmptyListView';
+import Strings from '../../utils/Strings';
 
 const WorkFlowSteps = React.memo(
   ({
@@ -51,6 +54,15 @@ const WorkFlowSteps = React.memo(
       ADDWARRENTY,
       ADDPARTS
     } = ContentTypes;
+
+    // Form, parts, payment and warranty steps need a work order (PDF forms, ERP cart,
+    // invoice, warranty claim): on an estimate they show a note instead (WorkflowParent features)
+    const needsWorkOrder =
+      (step.type === COMPLETEFORM && !workflowFeature('forms')) ||
+      ([COLLECTPAYMENT, ADDWARRENTY, ADDPARTS].includes(step.type) && !workflowFeature('parts'));
+    if (needsWorkOrder) {
+      return <EmptyListView message={Strings.STEP_NOT_ON_ESTIMATE} />;
+    }
 
     switch (step.type) {
       case CONTENT_TYPE:

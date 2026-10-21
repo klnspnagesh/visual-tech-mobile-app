@@ -10,7 +10,8 @@ export const CommunicationsStyles = StyleSheet.create({
   },
   headerStyle: {
     width: '98%',
-    height: 45,
+    minHeight: 45,
+    alignItems: 'center',
     flexDirection: 'row',
     alignSelf: 'center',
     justifyContent: 'space-between',

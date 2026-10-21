@@ -26,7 +26,9 @@ import usePartsStore from '../../store/PartsStore';
 import useRegistryStore from '../../store/RegistryStore';
 import { notesTagsTypes, partsCostMethod, PARTS_STATUS_OPTIONS } from '../../utils/constants';
 import { parts_test_ids } from '../../utils/AutomationTestId';
-import { deletePartApi } from '../../services/PartsService';
+import { deletePartAsync } from '../../services/PartsService';
+import { deleteRegistryCartItem, removeItemFromRegistryCartSnapshot } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import { deletePendingTransactionByClientId } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
 import PartImage, { usePartImage } from './PartImage';
@@ -165,20 +167,48 @@ const PartsDetails = ({ navigation, route }) => {
   const onConfirmDeletePart = async () => {
     try {
       setDeleteLoading(true);
-      const deleteApiObj = await deletePartApi({
-        wono: route?.params?.sono,
-        itemNo: partDetails?.part_number,
-        line_item_id: isRegistryItem ? partDetails.line_item_id : 0,
-        reference_id: route?.params?.sono,
-        reference_type: notesTagsTypes.work_order,
-        whsCode: partDetails?.WhsCode,
-        lineStatus: status,
-      });
-      if (deleteApiObj) {
-        if (isRegistryItem) {
+      if (isRegistryItem && partDetails?.pending) {
+        // Local-only (offline-added, not yet synced — see DbRegistryCart.
+        // getRegistryCartItems and CartList.deleteApiCallHandler): no server
+        // line_item_id exists to call DeleteItemWo with, so just drop the
+        // local row and the queued add instead.
+        await deleteRegistryCartItem(route?.params?.sono, partDetails.part_number, partDetails.WhsCode);
+        await deletePendingTransactionByClientId(partDetails?.client_id, { itemNo: partDetails.part_number, whsCode: partDetails.WhsCode });
+        RegistrySetCartCounter({ lineItemId: partDetails.line_item_id, operation: 'REMOVE' });
+        navigation.goBack();
+      } else if (isRegistryItem) {
+        // Already-synced order line (see isRegistryItem above) — use the
+        // offline-aware wrapper so a delete made with no connectivity gets
+        // queued and replayed instead of silently failing (see CartList's
+        // deleteApiCallHandler for the matching cart-list code path).
+        const deleteApiObj = await deletePartAsync({
+          wono: route?.params?.sono,
+          itemNo: partDetails?.part_number,
+          line_item_id: partDetails.line_item_id,
+          reference_id: route?.params?.sono,
+          reference_type: notesTagsTypes.work_order,
+          whsCode: partDetails?.WhsCode,
+          lineStatus: status,
+        });
+        if (deleteApiObj?.success !== false) {
+          await removeItemFromRegistryCartSnapshot(route?.params?.sono, partDetails.line_item_id);
           RegistrySetCartCounter({ lineItemId: partDetails.line_item_id, operation: 'REMOVE' });
           navigation.goBack();
-        } else {
+        }
+      } else {
+        // Non-registry catalog delete — use the offline-aware wrapper (same as
+        // the isRegistryItem branch above) so a delete made with no connectivity
+        // gets queued and replayed instead of silently failing.
+        const deleteApiObj = await deletePartAsync({
+          wono: route?.params?.sono,
+          itemNo: partDetails?.part_number,
+          line_item_id: 0,
+          reference_id: route?.params?.sono,
+          reference_type: notesTagsTypes.work_order,
+          whsCode: partDetails?.WhsCode,
+          lineStatus: status,
+        });
+        if (deleteApiObj?.success !== false) {
           setCartCounter({ part_number: partDetails?.part_number, operation: 'REMOVE', whscode: partDetails?.WhsCode });
         }
       }
@@ -322,6 +352,8 @@ const PartsDetails = ({ navigation, route }) => {
 
             <View style={styles.qtyCounterAnchor}>
               <CartItemCounter
+                containerStyle={styles.counterInFlow}
+                floatingStyle={styles.counterInFlow}
                 handleAddPress={handleAddPress}
                 handleDecrement={handleDecrement}
                 handleIncrement={handleIncrement}
@@ -458,17 +490,22 @@ fieldRow: {
   flexDirection: 'row',
   justifyContent: 'center',   // 👈 center horizontally
   alignItems: 'center',
+  flexWrap: 'wrap',
+  columnGap: 8,
   paddingVertical: 4,
 },
+  // A column of at least 160 that widens for large text instead of breaking
+  // words; the value drops below it when both no longer fit on one line.
   label: {
-    width: 160,
+    minWidth: 160,
     fontFamily: theme.fontFamily.regular,
     color: Colors.black,
     letterSpacing: 0.5,
   },
- 
+
   value: {
     flex: 1,
+    minWidth: 120,
     fontFamily: theme.fontFamily.regular,
     color: Colors.black,
   },
@@ -477,18 +514,30 @@ fieldRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    rowGap: 6,
     paddingVertical: 4,
   },
   qtyCounterAnchor: {
-    width: 90,
-    height: 40,
+    minWidth: 90,
+    minHeight: 40,
     marginLeft: 'auto',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+  },
+  // The counter sits in flow inside its anchor, so a taller counter at a large
+  // text size grows the row rather than floating up over the fields above.
+  counterInFlow: {
+    flex: 0,
+    position: 'relative',
   },
 
   productInfoHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 6,
   },
   registryStatusBadge: {
     backgroundColor: Colors.blue7,

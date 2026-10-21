@@ -75,6 +75,7 @@ const DynamicTableInfo = ({ route }) => {
       status: `${item?.status} (${MathTruncHandler(item?.status_id)})`,
       user: `${item?.user_name} (${MathTruncHandler(item?.user_id)})`,
         'Recent View': `Recent View Id : (${MathTruncHandler(item?.recent_view_id)})`,
+      'AI Alias': `${item?.field_key} - ${item?.alias_count} aliases`,
     };
     const textValue = mapping[title];
     if (!textValue) return null;

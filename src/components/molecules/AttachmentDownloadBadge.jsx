@@ -30,7 +30,9 @@ const AttachmentDownloadBadge = ({ attachmentId, style }) => {
 
   return (
     <View style={[styles.overlay, style]} pointerEvents="none">
-      <Text style={styles.label} numberOfLines={1}>
+      {/* Drawn over a fixed-size thumbnail, so it ignores the device font
+          size rather than outgrowing it. */}
+      <Text style={styles.label} numberOfLines={1} allowFontScaling={false}>
         {failed ? 'Failed' : hasPercent ? `${percent}%` : '…'}
       </Text>
       <View style={styles.track}>

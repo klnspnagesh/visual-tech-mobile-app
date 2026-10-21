@@ -28,6 +28,7 @@ import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/work
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { deletePendingTransactionsForWorkflows, updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { workflowFeature, workflowReferenceTypes } from '../../WorkflowParent';
 
 // A choice's response_workflow_id array can carry both "add nested wostep" (referencetype 51,
 // reference_ids are template workflow_step_ids) and "add response workflow" (any other
@@ -204,8 +205,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
     const wostepsPromise = allWostepsIdsArr.length > 0
       ? Promise.all([
-          deleteAttachmentsBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step),
-          deleteNotesBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step, sono),
+          deleteAttachmentsBasedOnStepIds(allWostepsIdsArr, workflowReferenceTypes().step),
+          deleteNotesBasedOnStepIds(allWostepsIdsArr, workflowReferenceTypes().step, sono),
           resetWorkOrderStepsByIds(safeToResetIdsArr),
         ]).catch(() => {})
       : Promise.resolve();
@@ -253,10 +254,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     // Batch all database deletions: attachments/notes must complete before steps
     // Collect all deletion promises and execute them in the proper dependency order
     const attachmentPromises = Array.from(allIds).map(id =>
-      deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step)
+      deleteAttachmentsBasedOnWorkOrderWorkflowId(id, workflowReferenceTypes().step)
     );
     const notePromises = Array.from(allIds).map(id =>
-      deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono)
+      deleteNotesBasedOnWorkOrderWorkflowId(id, workflowReferenceTypes().step, sono)
     );
 
     await Promise.all([...attachmentPromises, ...notePromises]).catch(() => {});
@@ -650,6 +651,12 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const handleRadioEventsOnModalConfirmation = async (obj, item, getResponseWorkflowData) => {
     try {
       const uuidNo = await generateUuiduuidv4();
+      // Estimates: the answer is saved, but no response / automation workflows or nested
+      // steps are created from it (a work order feature, WorkflowParent features.automation)
+      if (!workflowFeature('automation')) {
+        await handleOfflineConfirmation(obj, item, [], uuidNo);
+        return;
+      }
       const hasAutomation = item.automation_work_flow_ids?.length > 0;
       const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.some(
         ref => ref?.reference_ids?.length > 0

@@ -21,7 +21,13 @@ export const localdbMultiplePdfs = async () => {
       const pdfMappingFields = JSON.stringify(
         item?.pdf_mapping_fields,
       );
-      const Original_path_url = await downloadAttachmentToCache(sasUrl, pdfName);
+      let Original_path_url;
+      try {
+        Original_path_url = await downloadAttachmentToCache(sasUrl, pdfName);
+      } catch (err) {
+        console.error('Master form download failed:', pdfName, err?.message);
+        return;
+      }
       if (masterFormId) {
         try {
           await upsertMasterForm(

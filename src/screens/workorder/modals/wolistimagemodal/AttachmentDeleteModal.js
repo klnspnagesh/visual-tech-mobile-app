@@ -28,7 +28,7 @@ import {useTabData} from '../../../../navigation/CreateTopTabContext/TabDataCont
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
-import { getImageUri, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
+import { isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
 import { deleteVideoAttachmentById } from '../../../../services/AttachmentServices';
 import { notesTagsTypes } from '../../../../utils/constants';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
@@ -176,6 +176,9 @@ if(FromLibrary){
         // performed here never shows up (even on this same device) until the store is
         // repopulated some other way (app restart / full resync).
         useWorkOrderListStore.getState().removeAttachmentById(MathTruncStringHandler(deletedAttachmentId));
+      } else if (referenceType === notesTagsTypes.estimate || referenceType === notesTagsTypes.estimate_workflow_step) {
+        // Estimate Media tab (Library.js) merges the same store: drop the deleted file there too
+        useWorkOrderListStore.getState().removeAttachmentById(MathTruncStringHandler(deletedAttachmentId));
       }
 
       // -------- COMMON CLEANUP --------
@@ -249,7 +252,7 @@ else {
                       alignItems: alignProps.ITEMSCENTER
                      }}>
                       <Image
-                        source={{ uri: getImageUri(attachmentItem) }}
+                        source={{ uri: attachmentItem }}
                         style={ErrorModalStyles.ThumbView}
                       />
                      </View>

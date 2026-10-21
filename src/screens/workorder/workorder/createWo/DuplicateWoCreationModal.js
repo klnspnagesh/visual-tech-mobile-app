@@ -222,10 +222,13 @@ const DuplicateWoCreationModal = ({
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                   paddingHorizontal:scale(4)}}>
-                  <CustomText
-                    txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
-                    text={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
-                  />
+                  {/* Shrinks so a title wrapped by the text size leaves the close button on screen. */}
+                  <View style={{flexShrink: 1}}>
+                    <CustomText
+                      txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
+                      text={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
+                    />
+                  </View>
              
 
                 <View>
@@ -356,7 +359,7 @@ const DuplicateWoCreationModal = ({
                             }}
                           />
 
-                          <Pressable onPress={() => toggleTech(item)}>
+                          <Pressable style={{flexShrink: 1}} onPress={() => toggleTech(item)}>
                             <Text
                               style={{
                                 marginLeft: 8,
@@ -533,6 +536,8 @@ const styles = StyleSheet.create({
   footerViewMedia: {
     flexDirection: FlexProps.DIRECTIONROW,
     width: '77%',
+    flexWrap: 'wrap',
+    rowGap: 8,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignSelf: 'center',
     alignItems: alignProps.ITEMSCENTER,

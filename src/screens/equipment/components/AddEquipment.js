@@ -10,13 +10,19 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {ADD_WORKFLOW_PAGE, ADDEQUIPMENT, CREATE_WARRANTY, CREATEEQUIPMENT, notesTagsTypes, Varaitions} from '../../../utils/constants';
+import {ADD_WORKFLOW_PAGE, ADDEQUIPMENT, CREATE_WARRANTY, CREATEEQUIPMENT, LINKED_EQUIPMENT, notesTagsTypes, Varaitions} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import AddEquipmentCard from './AddEquipmentCard';
-import db from '../../../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../../../sqlDatabase/SqliteMainDb';
+import {workflowDb, getActiveWorkflowParent } from '../../workflow/WorkflowParent';
+import useWorkflowParentClaim from '../../workflow/useWorkflowParentClaim';
+
+// Workflow / work order equipment tables follow the active Workflows screen
+// (work order or estimate, see WorkflowParent.js); other tables are unaffected.
+const db = workflowDb(sqliteDb);
 import {generateUuidGlobal, generateUuiduuidv4} from '../../../services/Uuid';
 import {getEquipmentBasedOnWoWfId, getTagsByReferenceId, getWoWfIdsByEquipmentId, insertWorkorderEquipment} from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -24,7 +30,9 @@ import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext
 import {
   handleBulkEquipmentSaveDelete,
   handleBulkEquipmentSaveDeleteOfline,
+  linkAndUnlinkEquipment,
 } from '../../../services/EquipmentServices';
+import { getRolePermission } from '../../../utils/rolePermissions';
 // import { getEquipmentsAndCustomersOnSearch } from '../../../services/CustomerService';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Search from '../../workorder/search/Search';
@@ -43,17 +51,24 @@ import { scale } from '../../../utils/Responsive';
 // import { getCustDeatils } from '../../../sqlDatabase/LocalDbComponents/DbCustomer';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getCustOriginalEquip } from '../../../services/AuthService';
+import { getLinkedEquipmentsBySource } from '../../../sqlDatabase/LocalDbComponents/DbLinkRelation';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 
 // const SEARCH_DEBOUNCE_DELAY = 1100;
 
 const AddEquipment = ({route, navigation}) => {
+  // work order (default) or, opened from an estimate workflow, the estimate (WorkflowParent.js)
+  useWorkflowParentClaim(route?.params?.parent);
   const {sono, assignmentId} = route?.params;
   const {fontSize} = useFontSize();
   const [equipList, setEquipList] = useState([]);
   const [filteredEquipments, setFilteredEquipments] = useState([]);
   const [woEquipList, setWoEquipList] = useState([]);
   const [wfEquipment, setWfEquipment] = useState([]);
+  // Linked Equipments page only: the links as loaded (compared on Save) and the
+  // working list the user adds to / removes from.
+  const [initialLinkedEquipList, setInitialLinkedEquipList] = useState([]);
+  const [linkedEquipList, setLinkedEquipList] = useState([]);
   const [pageName, setPageName] = useState('');
   const [removedEquip, setRemovedEquip] = useState([]);
   const [bulkSave, setBulkSave] = useState(false);
@@ -108,6 +123,37 @@ const isLandscape = width > height;
 
     const woid = route?.params?.sono;
     const wowfid = route?.params?.work_order_workflow_id;
+    // Linking: the customer's equipment, minus the parent and anything already linked to it.
+    if (route?.params.pageName === LINKED_EQUIPMENT) {
+      const excludedIds = [
+        route?.params?.sourceEquipmentId,
+        ...(route?.params?.linkedEquipmentIds || []),
+      ]
+        .filter(id => id !== undefined && id !== null && id !== '')
+        .map(id => MathTruncHandler(id));
+      const placeholders = excludedIds.map(() => '?').join(',');
+      return new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `SELECT * FROM equipment WHERE customer_id = ?${
+              excludedIds.length ? ` AND equipment_id NOT IN (${placeholders})` : ''
+            }`,
+            [route?.params?.custNo, ...excludedIds],
+            (_, results) => {
+              const eqptAllData = [];
+              for (let i = 0; i < results.rows.length; i++) {
+                eqptAllData.push(results.rows.item(i));
+              }
+              resolve(eqptAllData);
+            },
+            (_, error) => {
+              resolve(null);
+            },
+          );
+        });
+      });
+    }
+
     const query =
       route?.params.creation_type === 'Duplicate' || route?.params.pageName === CREATE_WARRANTY
         ? `SELECT * FROM equipment WHERE customer_id = ?`
@@ -165,7 +211,7 @@ const isLandscape = width > height;
       });
     });
     },
-    [route?.params?.pageName, route?.params?.custNo, route?.params?.sono, isConnected, erpSearch],
+    [route?.params?.pageName, route?.params?.custNo, route?.params?.sono, route?.params?.sourceEquipmentId, route?.params?.linkedEquipmentIds, isConnected, erpSearch],
   );
 
   const getCustomerEquipmentList = React.useCallback(async () => {
@@ -192,9 +238,12 @@ const isLandscape = width > height;
       // Keep the unsaved current equipments as they are and rebuild only the
       // customer list around them.
       const isWorkflowPage = route?.params?.pageName === 'workflows';
+      const isLinked = route?.params?.pageName === LINKED_EQUIPMENT;
       const [freshCustomerEquipments, savedCurrentEquipments] = await Promise.all([
         queryCustomerEquipments(),
-        isWorkflowPage
+        isLinked
+          ? initialLinkedEquipList
+          : isWorkflowPage
           ? getEquipmentBasedOnWoWfId(route?.params?.work_order_workflow_id, route?.params?.sono)
           : fetchEquipmentDetails(route?.params?.sono),
       ]);
@@ -202,7 +251,7 @@ const isLandscape = width > height;
 
       let updated_customerEquipments = freshCustomerEquipments;
       if (route?.params?.creation_type !== 'Duplicate') {
-        const currentEquipments = isWorkflowPage ? wfEquipment : woEquipList;
+        const currentEquipments = isLinked ? linkedEquipList : isWorkflowPage ? wfEquipment : woEquipList;
         const currentIds = new Set(currentEquipments?.map(it => String(it?.equipment_id)));
         const freshIds = new Set(freshCustomerEquipments.map(it => String(it?.equipment_id)));
         // Saved equipments the user removed locally are excluded by the query, so add them back
@@ -236,12 +285,21 @@ const isLandscape = width > height;
     setWfEquipment(equipment);
   }, [route]);
 
+  const getLinkedEquipmentList = React.useCallback(async () => {
+    const sourceId = route?.params?.sourceEquipmentId;
+    if (route?.params?.pageName !== LINKED_EQUIPMENT || sourceId == null) return;
+    const rows = (await getLinkedEquipmentsBySource(sourceId)) || [];
+    setInitialLinkedEquipList(rows);
+    setLinkedEquipList(rows);
+  }, [route]);
+
   React.useEffect(() => {
     setPageName(route?.params?.pageName || '');
     setIsCustEquipLoading(true);
     getCustomerEquipmentList(route).finally(() => setIsCustEquipLoading(false));
     getWoEquipmentList();
     getWoWfEquipmentList();
+    getLinkedEquipmentList();
   }, [route]);
 
   const updateWorkorderEquipment = async (woId, eqipIds) => {
@@ -398,6 +456,87 @@ const isLandscape = width > height;
     setEquipList(updated_customerEquipments);
     setFilteredEquipments(filterEquipmentsLocally(searchText, updated_customerEquipments));
     pageName === 'workflows' ? setWfEquipment([]) : setWoEquipList(updated_currentEquipments);
+  };
+
+  // Linked Equipments page: move between the two lists only; nothing is saved until Save.
+  const addToLinkedEquipments = item => {
+    const alreadyLinked = linkedEquipList?.some(
+      it => String(it?.equipment_id) === String(item?.equipment_id),
+    );
+    if (alreadyLinked) {
+      Alert.alert(Strings.LINKED_EQP_LINK_DUPLICATE);
+      return;
+    }
+    const updated_customerEquipments = equipList?.filter(
+      it => String(it?.equipment_id) !== String(item?.equipment_id),
+    );
+    setLinkedEquipList([...linkedEquipList, item]);
+    setEquipList(updated_customerEquipments);
+    setFilteredEquipments(filterEquipmentsLocally(searchText, updated_customerEquipments));
+  };
+
+  const removeFromLinkedEquipments = item => {
+    setLinkedEquipList(
+      linkedEquipList?.filter(it => String(it?.equipment_id) !== String(item?.equipment_id)),
+    );
+    const alreadyInCustomerList = equipList?.some(
+      it => String(it?.equipment_id) === String(item?.equipment_id),
+    );
+    const updated_customerEquipments = alreadyInCustomerList ? equipList : [...equipList, item];
+    setEquipList(updated_customerEquipments);
+    setFilteredEquipments(filterEquipmentsLocally(searchText, updated_customerEquipments));
+  };
+
+  // Compares the working list with the one loaded on open: new ones are linked ('A'),
+  // missing ones unlinked ('D'), one call each. Works offline too (the service queues them).
+  // Equipment Info reloads its list from link_relation on focus, so it shows what was saved.
+  const handleLinkedEquipmentSave = async () => {
+    if (!getRolePermission('equipment.details.edit')) return;
+    const sourceId = route?.params?.sourceEquipmentId;
+    const idsOf = list => new Set(list.map(it => String(it?.equipment_id)));
+    const initialIds = idsOf(initialLinkedEquipList);
+    const currentIds = idsOf(linkedEquipList);
+    const added = linkedEquipList.filter(it => !initialIds.has(String(it?.equipment_id)));
+    const removed = initialLinkedEquipList.filter(it => !currentIds.has(String(it?.equipment_id)));
+
+    setBulkSave(true);
+    const failed = [];
+    const changes = [
+      ...removed.map(item => ({item, action: 'D'})),
+      ...added.map(item => ({item, action: 'A'})),
+    ];
+    for (const {item, action} of changes) {
+      try {
+        const res = await linkAndUnlinkEquipment({
+          action,
+          link_type: notesTagsTypes.equipment,
+          source_id: sourceId,
+          related_id: item?.equipment_id,
+          link_relation_id: action === 'D' ? item?.link_relation_id : null,
+          new_related_id: null,
+        });
+        if (action === 'A' ? res?.success === false : !res?.success) {
+          failed.push({item, action});
+        }
+      } catch (err) {
+        console.error('linkAndUnlinkEquipment save error', err);
+        failed.push({item, action});
+      }
+    }
+    setBulkSave(false);
+
+    if (failed.length > 0) {
+      const names = failed
+        .map(({item, action}) =>
+          `${action === 'A' ? Strings.LINKED_EQP_LINK_FAILED_ITEM : Strings.LINKED_EQP_UNLINK_FAILED_ITEM}: ${
+            [item?.equipment_type, item?.manufacturer_code].filter(Boolean).join(' ')
+          }`,
+        )
+        .join('\n');
+      Alert.alert('Error', names, [{text: 'OK', onPress: () => navigation.goBack()}]);
+      return;
+    }
+    navigation.goBack();
   };
 
   const warningBeforeDelete = async () => {
@@ -617,6 +756,7 @@ const isLandscape = width > height;
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
         equipment_id: 0,
         sono: route?.params?.sono,
         custNo: route?.params?.custNo,
@@ -634,13 +774,15 @@ const isLandscape = width > height;
           : '',
         getWoEquipmentList:getWoEquipmentList,
         getCustomerEquipmentList:getCustomerEquipmentList,
-        handleEquipSelectionInAddWorkflow: route?.params?.handleEquipSelectionInAddWorkflow
+        handleEquipSelectionInAddWorkflow: route?.params?.handleEquipSelectionInAddWorkflow,
+        sourceEquipmentId: route?.params?.sourceEquipmentId,
       },
     });
   };
 
+  const isLinkedPage = pageName === LINKED_EQUIPMENT;
     const currentData =
-  pageName === 'workflows' ? wfEquipment : woEquipList;
+  isLinkedPage ? linkedEquipList : pageName === 'workflows' ? wfEquipment : woEquipList;
 
 const currentCount = currentData?.length || 0;
 const customerCount = filteredEquipments?.length || 0;
@@ -658,6 +800,7 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
         sono: route?.params?.sono,
         assignmentId: assignmentId,
         custNo: route?.params?.custNo,
@@ -694,7 +837,7 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
       globalProcessing={globalProcessing}
       setGlobalProcessing={setGlobalProcessing}
       type={'custEpmnt'}
-      addToCurrentEquipments={addToCurrentEquipments}
+      addToCurrentEquipments={isLinkedPage ? addToLinkedEquipments : addToCurrentEquipments}
       creation_type={route?.params.creation_type}
       custNo={route?.params?.custNo}
       getCustomerEquipmentList={getCustomerEquipmentList}
@@ -722,6 +865,26 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
       custNo={route?.params?.custNo}
       getCustomerEquipmentList={getCustomerEquipmentList}
       getWoWfEquipmentList={getWoWfEquipmentList}
+      route={route}
+      setBulkSave={setBulkSave}
+      bulkSave={bulkSave}
+    />
+  );
+
+  // A tap does nothing (already linked); the trash icon moves it back to Customer Equipments.
+  const renderLinkedEquipItem = ({item}) => (
+    <AddEquipmentCard
+      item={item}
+      fontSize={fontSize}
+      handleEqipCard={handleEqipCard}
+      pageName={pageName}
+      navigation={navigation}
+      sono={route?.params?.sono}
+      globalProcessing={globalProcessing}
+      setGlobalProcessing={setGlobalProcessing}
+      type={'linkedEpmnt'}
+      removeFromCurrentEquipments={removeFromLinkedEquipments}
+      custNo={route?.params?.custNo}
       route={route}
       setBulkSave={setBulkSave}
       bulkSave={bulkSave}
@@ -774,16 +937,19 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
   };
 
 const RenderCurrentEquipment = () => {
-  const currentData = pageName === 'workflows' ? wfEquipment : woEquipList;
-
   if (route?.params.creation_type === 'Duplicate') {
     return null;
   }
 
   return <>
       <View>
-        <Text style={styles.equipListHeading(fontSize)}>
-          Current Equipments:
+        <Text
+          style={styles.equipListHeading(fontSize)}
+          {...(isLinkedPage && {
+            testID: equipment_test_ids.add_equipment_linked_equipments_heading,
+            accessibilityLabel: equipment_test_ids.add_equipment_linked_equipments_heading,
+          })}>
+          {isLinkedPage ? Strings.LINKED_EQUIPMENTS_HEADING : 'Current Equipments:'}
         </Text>
       </View>
 
@@ -797,13 +963,20 @@ const RenderCurrentEquipment = () => {
         <FlatList
           data={currentData}
           keyExtractor={item => String(item.equipment_id)}
-          renderItem={renderWoEquipItem}
+          renderItem={isLinkedPage ? renderLinkedEquipItem : renderWoEquipItem}
           contentContainerStyle={{
             flexGrow: 1,
             justifyContent: 'center',
           }}
-          scrollEnabled={currentCount > 2}
-          ListEmptyComponent={() => <EmptyListView message={Strings.NOCURRENTEQPTAVAILABLE} style={{marginTop:10}} />}
+          // Always: at a large text size one or two cards can already be
+          // taller than the capped box. A list that fits does not scroll.
+          scrollEnabled
+          ListEmptyComponent={() => (
+            <EmptyListView
+              message={isLinkedPage ? Strings.NO_EQUIPMENT_LINKED : Strings.NOCURRENTEQPTAVAILABLE}
+              style={{marginTop:10}}
+            />
+          )}
         />
       </View>
     </>;
@@ -891,12 +1064,12 @@ const RenderCustomerEquipment = () => {
       <AddEquipHeader
         uiBackHandler={uiBackHandler}
         route={route}
-        handleAddEquipmentSave={warningBeforeDelete}
+        handleAddEquipmentSave={isLinkedPage ? handleLinkedEquipmentSave : warningBeforeDelete}
         bulkSave={bulkSave}
         pageName={pageName}
         creation_type={route?.params.creation_type}
       />
-      <View style={{height: 37, marginTop: 10}}>
+      <View style={{minHeight: 37, marginTop: 10}}>
         <Pressable
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={equipment_test_ids.create_new_equipment_button}
@@ -928,6 +1101,14 @@ const RenderCustomerEquipment = () => {
         <View>
           <Text style={styles.descTextView(fontSize)}>
             Select a piece of equipment.
+          </Text>
+        </View>
+      )}
+
+      {(pageName === LINKED_EQUIPMENT) && (
+        <View>
+          <Text style={styles.descTextView(fontSize)}>
+            {Strings.LINKED_EQP_SELECT_TO_LINK}
           </Text>
         </View>
       )}
@@ -1040,8 +1221,11 @@ color:Colors.black
     fontFamily: theme.fontFamily.medium,
   }),
   currentEqptStyle: (orientation, height, currentCount) => ({
+    // Empty: sized by its content - a fixed 90 (overflow hidden) cut off
+    // "No Current Equipment" once the text was large. With items: capped,
+    // and the list scrolls inside (scrollEnabled below).
     maxHeight: orientation !== Strings.LANDSCAPE
-      ? (currentCount > 0 ? height * 0.30 : 90)
+      ? (currentCount > 0 ? height * 0.30 : undefined)
       : undefined,
     minHeight: currentCount > 0 ? 60 : 50,
     overflow: 'hidden',

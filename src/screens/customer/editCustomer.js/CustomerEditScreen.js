@@ -1014,7 +1014,7 @@ const fetchFormattedPhone = async (contactList) => {
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
       }}>
-         <View style={CreateWoUiStyles.custEditmainView}>
+         <View style={[CreateWoUiStyles.custEditmainView, styles.headerRowGrow]}>
         <Pressable
           testID={customer_test_ids.customer_edit_back_button}
           accessible={true}
@@ -1033,10 +1033,12 @@ const fetchFormattedPhone = async (contactList) => {
         </Pressable>
 
         <View style={CreateWoUiStyles.woNumViewcust}>
-          <View>
+          <View style={{flexShrink: 1}}>
             <Text
               style={CreateWoUiStyles.woTextcust(fontSize)}
-              numberOfLines={1}>
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}>
               {editCustName}
             </Text>
           </View>
@@ -1483,6 +1485,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 3,
   },
+  // custEditmainView's fixed height (shared style) would clip the title at large text
+  headerRowGrow: {height: undefined, minHeight: 37},
   headerBottomLine: {
     width: '100%',
     height: 2,
@@ -1505,6 +1509,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
+    flexShrink: 1,
   }),
 
   addItemViewStyle: {

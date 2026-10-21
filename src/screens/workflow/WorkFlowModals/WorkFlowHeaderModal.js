@@ -19,13 +19,13 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import GenericActionModal from './GenericActionModal';
 import {EventRegister} from 'react-native-event-listeners';
-import { getLicense } from '../../login/pinStore';
+import { getSharePin } from '../../login/pinStore';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import CryptoJS from 'crypto-js';
-import Environment, { secretKeys } from '../../../config/Environment';
+import Environment from '../../../config/Environment';
 
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
@@ -175,9 +175,11 @@ const WorkFlowHeaderModal = ({
     const company =  useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
-// const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-   const secretKeyforPin = secretKeys?.secretPin;
-    // const secretKeyforPin = pdfSecretPin;
+    const secretKeyforPin = getSharePin();
+    if (!secretKeyforPin) {
+      console.error('Secret key missing');
+      return;
+    }
 
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,

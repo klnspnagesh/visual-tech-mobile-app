@@ -91,7 +91,7 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   custEditmainView: {
     flexDirection: 'row',
-    height: 37,
+    minHeight: 37,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 6,

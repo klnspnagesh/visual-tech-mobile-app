@@ -31,6 +31,7 @@ import { LoginValidation } from './ValidateLogin';
 import { useFontSize } from '../../components/FontSizeContext';
 import { applyLoginResponse, downloadInitialData } from '../../services/PostLoginSync';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {theme} from '../../theme';
 import { alignProps, SearchDimensions } from '../../utils/Values';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
@@ -148,6 +149,9 @@ const Login = ({ navigation }) => {
   }, []);
 
 
+  // -----------------------------
+  // 3️⃣ createTable
+  // -----------------------------
   const createTable = useCallback(async (userId, sponsorId) => {
     try {
       await applyFreshSchema();
@@ -264,8 +268,9 @@ const Login = ({ navigation }) => {
 
   // Memoized styles — recomputed only when fontSize / orientation change,
   // so typing in the inputs doesn't allocate new style objects each keystroke.
+  const { bottom: bottomInset } = useSafeAreaInsets();
   const s = useMemo(() => ({
-    contentContainer: styles.contentContainer(orientation),
+    contentContainer: styles.contentContainer(orientation, bottomInset),
     welcomeText: LoginStyles.welcomeText(fontSize),
     signintocontinue: LoginStyles.signintocontinue(fontSize),
     errorText: LoginStyles.errorText(fontSize),
@@ -276,7 +281,7 @@ const Login = ({ navigation }) => {
     pin: LoginStyles.pin(fontSize),
     fogotpasTxt: LoginStyles.fogotpasTxt(fontSize),
     buttonText: LoginStyles.buttonText(fontSize),
-  }), [fontSize, orientation]);
+  }), [fontSize, orientation, bottomInset]);
 
   // Stable icon elements so the memoized CustomTextInput isn't invalidated each render.
   const userIconEl = useMemo(
@@ -486,9 +491,12 @@ const styles = StyleSheet.create({
   scroll: {
     flex: 1,
   },
-  contentContainer: (orientation) => ({
+  // Clears the home indicator, so the version and copyright footer is fully
+  // visible at the bottom of the scroll - it sat underneath it on iPhone, and
+  // ran to the very edge once the text size was large.
+  contentContainer: (orientation, bottomInset = 0) => ({
     flexGrow: 1,
-    paddingBottom: orientation === 'LANDSCAPE' ? 40 : 0,
+    paddingBottom: (orientation === 'LANDSCAPE' ? 40 : 16) + bottomInset,
   }),
   formWrapper: {
     alignSelf: 'center',

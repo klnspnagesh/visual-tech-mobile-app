@@ -1,5 +1,6 @@
 import {
   action,
+  notesTagsTypes,
   referenceType,
   tableName,
   transactionType,
@@ -18,6 +19,7 @@ import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 import Environment from '../config/Environment';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import { ninePackApi } from './ApiClient';
+import { isEstimateParent } from '../screens/workflow/WorkflowParent';
 
 export const getTagsAsync = async inputObj => {
   try {
@@ -33,7 +35,18 @@ export const getTagsAsync = async inputObj => {
   }
 };
 
-export const postTagsAsync = async (inputObj, uuid) => {
+// Estimate workflow / step tags, and anything tagged while an estimate's workflows are open
+// (e.g. equipment linked to an estimate workflow), belong to no work order. Estimate (110)
+// tags keep their earlier behaviour.
+const ESTIMATE_TAG_TYPES = [
+  notesTagsTypes.estimate_workflow,
+  notesTagsTypes.estimate_workflow_step,
+];
+
+export const postTagsAsync = async (tagInput, uuid) => {
+  const inputObj = ESTIMATE_TAG_TYPES.includes(Number(tagInput?.referenceType)) || isEstimateParent()
+    ? {...tagInput, work_order_id: 0}
+    : tagInput;
   let transaction_object;
   let isConnected;
   try {

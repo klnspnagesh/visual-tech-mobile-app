@@ -4,10 +4,15 @@ import { fetchMobileSchemaAsync } from '../../services/AuthService';
 import { saveUserInLocalStorageAsync, getUserFromStorageAsync } from '../../services/LocalStorage';
 import { ensureAiAliasTable } from './DbAiAlias';
 import { ensureDataplateOcrHistoryTable } from './DbDataplateOcrHistory';
+import { ensurePartsTable } from './DbParts';
+import { ensureRegistryCartTable, ensureRegistryCartSnapshotTable } from './DbRegistryCart';
 
 const DEVICE_OWNED_TABLES = [
   ['ai_alias', ensureAiAliasTable],
   ['dataplate_ocr_history', ensureDataplateOcrHistoryTable],
+  ['parts', ensurePartsTable],
+  ['registry_cart', ensureRegistryCartTable],
+  ['registry_cart_snapshot', ensureRegistryCartSnapshotTable],
 ];
 
 const APP_VERSION_KEY = 'APP_VERSION';

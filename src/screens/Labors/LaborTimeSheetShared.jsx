@@ -8,6 +8,10 @@ import { useFontSize } from "../../components/FontSizeContext";
 import {theme} from '../../theme';
 import { labor_test_ids } from "../../utils/AutomationTestId";
 
+// Times sit in fixed-width (90) cells; at a large text size they shrink to fit
+// rather than wrap "10:30 AM" onto two lines.
+const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
+
 /* ── pure utility ── */
 export const formatTo12Hour = (isoString) => {
   if (!isoString) return "";
@@ -65,7 +69,7 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flaggedStart, flaggedEn
     <View style={styles.timeEntryRow}>
       {/* Status */}
       <View style={{ flex: 1.2, flexDirection: "row", alignItems: "center" }}>
-        <Text style={{ fontSize: theme.fontSize.px13, color: "#333", fontWeight: "700" }}>{displayStatus}</Text>
+        <Text style={{ fontSize: theme.fontSize.px13, color: "#333", fontWeight: "700" }} {...FIT_CELL}>{displayStatus}</Text>
       </View>
 
       {/* Start */}
@@ -77,10 +81,10 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flaggedStart, flaggedEn
             accessibilityLabel={labor_test_ids.labor_time_entry_start(entryId)}
             onPress={() => onEdit(item, "START")} style={[styles.entryTimeBtn, flaggedStart && styles.entryTimeBtnFlagged]} disabled={!canEditStart}>
             {canEditStart && <EditIcon width={theme.iconSize.px10} height={theme.iconSize.px10} style={{ marginRight: 3 }} />}
-            <Text style={styles.entryTime}>{startTime}</Text>
+            <Text style={styles.entryTime} {...FIT_CELL}>{startTime}</Text>
           </Pressable>
         ) : (
-          <Text style={styles.entryTimeDash}>---</Text>
+          <Text style={styles.entryTimeDash} {...FIT_CELL}>---</Text>
         )}
       </View>
 
@@ -93,10 +97,10 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flaggedStart, flaggedEn
             accessibilityLabel={labor_test_ids.labor_time_entry_end(entryId)}
             onPress={() => onEdit(item, "END")} style={[styles.entryTimeBtn, flaggedEnd && styles.entryTimeBtnFlagged]} disabled={!canEditEnd}>
             {canEditEnd && <EditIcon width={theme.iconSize.px10} height={theme.iconSize.px10} style={{ marginRight: 3 }} />}
-            <Text style={styles.entryTime}>{endTime}</Text>
+            <Text style={styles.entryTime} {...FIT_CELL}>{endTime}</Text>
           </Pressable>
         ) : (
-          <Text style={styles.entryTimeDash}>---</Text>
+          <Text style={styles.entryTimeDash} {...FIT_CELL}>---</Text>
         )}
       </View>
     </View>

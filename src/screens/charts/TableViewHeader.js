@@ -30,11 +30,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
     paddingHorizontal: scale(4),
     marginTop: scale(6),
     marginBottom: 8,
   },
   title: {
+    flexShrink: 1,
     fontSize: theme.fontSize.base,
     fontWeight: '700',
     textDecorationLine: 'underline',

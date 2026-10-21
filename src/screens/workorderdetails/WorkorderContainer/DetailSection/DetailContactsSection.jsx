@@ -1,5 +1,6 @@
-import React, { memo, useLayoutEffect, useEffect, useCallback, useState } from 'react';
+import React, { memo, useLayoutEffect, useEffect, useCallback, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import {
     Collapse,
     CollapseHeader,
@@ -102,31 +103,6 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
 
   const CONTACT_SIZE = { avatar: 30 };
 
-  const RenderContactItem = React.memo(({ item }) => {
-    const handleEdit = () => {
-      if (!canEditWoContacts) return;
-      handleContactEdit(item);
-    };
-    const handleDelete = () => {
-      if (!canDeleteWoContacts) return;
-      itemToBeDeleted(item, false);
-    };
-
-    return (
-      <>
-        <ContactCard
-          item={item}
-          size={CONTACT_SIZE} // memoized constant
-          // communicationEnable={communicationEnable}
-          onPressEdit={handleEdit}
-          onLongPressDelete={handleDelete}
-          navigation={navigation}
-          disabled={!canEditWoContacts}
-        />
-      </>
-    );
-  });
-
   const itemToBeDeleted = (item, primaryContact) => {
     setContactDeleteItem({
       item: item,
@@ -193,6 +169,18 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
         handleAdditionalContactsData();
     }, [contactsById?.contact_id, contactsSyncVersion]);
 
+  const isFirstFocusRef = useRef(true);
+  const loadAdditionalContactsRef = useRef(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocusRef.current) {
+        isFirstFocusRef.current = false;
+        return;
+      }
+      loadAdditionalContactsRef.current?.();
+    }, []),
+  );
+
   useEffect(() => {
     refreshWorkOrderContacts(sono, custNo);
   }, [sono, custNo]);
@@ -216,6 +204,7 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   setAdditionalContacts(sorted);
   setFilteredContacts(sorted);
 };
+  loadAdditionalContactsRef.current = handleAdditionalContactsData;
   
 const searchFilterFunction = (text) => {
   setSearch(text);
@@ -261,7 +250,7 @@ const searchFilterFunction = (text) => {
                     />
                   </Pressable>
 
-                  <View>
+                  <View style={{ flexShrink: 1 }}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {Strings.CONTACTS}
                     </Text>
@@ -346,9 +335,14 @@ const searchFilterFunction = (text) => {
   ContactDisplayFields.some(key => item?.[key]?.trim())
 )
       .map(item => (
-        <RenderContactItem
+        <ContactCard
           key={item.contact_id}
           item={item}
+          size={CONTACT_SIZE}
+          onPressEdit={() => canEditWoContacts && handleContactEdit(item)}
+          onLongPressDelete={() => canDeleteWoContacts && itemToBeDeleted(item, false)}
+          navigation={navigation}
+          disabled={!canEditWoContacts}
         />
       ))
             ) : (

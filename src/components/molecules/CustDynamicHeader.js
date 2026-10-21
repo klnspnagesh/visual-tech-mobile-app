@@ -486,16 +486,19 @@ const renderNameView = useCallback(
     return (
       <View style={[styles.nameView, { width: '100%' }]}>
      <View style={styles.nameSubView}>
+  {/* Header title, capped like the work order header's (DynamicHeader):
+      past 1.2x the number alone filled the row and squeezed the name to "..". */}
   <Text
     numberOfLines={1}
     ellipsizeMode="tail"
+    maxFontSizeMultiplier={1.2}
     style={styles.title1(fontSize, orientation)}
   >
     {item?.name}
   </Text>
 
   {item?.interface_number && (
-    <Text style={styles.title2(fontSize)}>
+    <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.title2(fontSize)}>
       {' '}#{item?.interface_number}
     </Text>
   )}
@@ -769,7 +772,7 @@ title2: (fontSize) => ({
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 30,
+    minHeight: 30,
     width: '100%',
     // alignSelf:'center'
   },
@@ -800,20 +803,23 @@ custSettingsView: {
   titleView:{
     // marginRight: 10,
   },
+// The sides hold one or two icons, so they take what those need (at least
+// 15% each, equal so the title stays centred) and the title gets the rest -
+// a fixed quarter each left the name and number half the row.
 leftSection: {
-  flex: 1,
+  minWidth: '15%',
   flexDirection: 'row',
   alignItems: 'center',
 },
 
 centerContainer: {
-  flex: 2,
+  flex: 1,
   alignItems: 'center',
   justifyContent: 'center',
 },
 
 iconsView: {
-  flex: 1,
+  minWidth: '15%',
   alignItems: 'flex-end',
   justifyContent: 'center',
 },

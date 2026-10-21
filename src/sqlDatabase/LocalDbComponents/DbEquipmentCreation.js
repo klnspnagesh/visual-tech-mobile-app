@@ -2,7 +2,14 @@ import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathT
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import Strings from '../../utils/Strings';
-import db from '../SqliteMainDb';
+import sqliteDb from '../SqliteMainDb';
+import {workflowDb, WORK_ORDER_PARENT} from '../../screens/workflow/WorkflowParent';
+
+// Workflow / work order equipment tables follow the active Workflows screen
+// (work order or estimate, see WorkflowParent.js); other tables are unaffected.
+const db = workflowDb(sqliteDb);
+// Called by the transaction uploader (background): always the work order tables
+const workOrderDb = workflowDb(sqliteDb, WORK_ORDER_PARENT);
 
 export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
   const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -47,7 +54,7 @@ export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
 
 export const updateWorkorderEquipment = async (item, transID) => {
   try {
-    db.transaction(tx => {
+    workOrderDb.transaction(tx => {
       tx.executeSql(
         'UPDATE work_order_equipment SET equipment_id=? WHERE transaction_id =?',
         [item?.equipment_id, transID],
@@ -66,7 +73,7 @@ export const updateWorkorderEquipment = async (item, transID) => {
 
 export const updateWorkorderWorkFlowEquipment = async (equipId, clientId) => {
   try {
-    db.transaction(tx => {
+    workOrderDb.transaction(tx => {
       tx.executeSql(
         'UPDATE work_order_workflow SET equipment_id = ? WHERE equipment_id = ?',
         [equipId, clientId],
@@ -485,7 +492,7 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
 
   try {
     return await new Promise((resolve, reject) => {
-      db.transaction(
+      workOrderDb.transaction(
         tx => {
           // 1. Remove the stale local-only row if it was keyed by the old
           //    (pre-sync) equipment_id and the server assigned a different one.
@@ -601,7 +608,7 @@ export const updateEquipmentAfterSyncEdit = async item => {
   const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   try {
     return await new Promise((resolve, reject) => {
-      db.transaction(tx => {
+      workOrderDb.transaction(tx => {
         tx.executeSql(
           'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE equipment_id = ?',
           [
@@ -692,7 +699,7 @@ export const updateWorkorderEquipmentOffline = async (
   try {
     const updatePromises = dataObjArray.map(dataObj => {
       return new Promise((resolve, reject) => {
-        db.transaction(tx => {
+        workOrderDb.transaction(tx => {
           tx.executeSql(
             `UPDATE work_order_equipment 
              SET 

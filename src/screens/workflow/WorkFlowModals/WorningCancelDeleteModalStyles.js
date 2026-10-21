@@ -76,6 +76,7 @@ export const WorningCancelDeleteModalStyles = StyleSheet.create({
     fontSize: theme.fontSize.base,
     marginLeft: 5,
     marginBottom: 3,
+    flexShrink: 1,
   }),
   closeIcon: {
     height: 20,
