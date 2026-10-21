@@ -7,6 +7,7 @@ import Strings from '../../../utils/Strings';
 import {molecules_common_test_ids} from '../../../utils/AutomationTestId';
 import {CREATE_ESTIMATE_MODE} from '../../../screens/estimate/estimateConstants';
 import CreateWorkOrderIcon from '../../../assets/Images/CreateWorkOrder.svg';
+import CreateTaskIcon from '../../../assets/Images/CreateTask.svg';
 import CreateEstimateIcon from '../../../assets/Images/CreateEstimate.svg';
 
 /**
@@ -26,6 +27,8 @@ import CreateEstimateIcon from '../../../assets/Images/CreateEstimate.svg';
 const useCreateMenuItems = ({navigation, hasAssignments}) => {
   const createWOEnable = useLoginDetailsStore(state => state.create_work_order);
   const canCreateWorkOrder = useRolePermission('workOrders.list.create');
+  // TODO: gate on 'tasks.list.create' once that permission key exists server-side.
+  const canCreateTask = true;
   const canCreateEstimate = useRolePermission('estimates.list.create');
 
   return useMemo(
@@ -49,6 +52,18 @@ const useCreateMenuItems = ({navigation, hasAssignments}) => {
         },
       },
       {
+        key: 'create_task',
+        label: Strings.CREATE_TASK,
+        Icon: CreateTaskIcon,
+        visible: !!canCreateTask,
+        testID: molecules_common_test_ids.create_menu_task,
+        onPress: () =>
+          SubNavigation({
+            to: Strings.CREATE_TASK_UI,
+            navigation,
+          }),
+      },
+      {
         key: 'create_estimate',
         label: Strings.CREATE_ESTIMATE,
         Icon: CreateEstimateIcon,
@@ -62,7 +77,14 @@ const useCreateMenuItems = ({navigation, hasAssignments}) => {
           }),
       },
     ],
-    [navigation, hasAssignments, createWOEnable, canCreateWorkOrder, canCreateEstimate],
+    [
+      navigation,
+      hasAssignments,
+      createWOEnable,
+      canCreateWorkOrder,
+      canCreateTask,
+      canCreateEstimate,
+    ],
   );
 };
 

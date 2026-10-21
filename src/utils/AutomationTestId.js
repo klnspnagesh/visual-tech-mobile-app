@@ -1010,6 +1010,7 @@ export const molecules_common_test_ids = {
   header_title_toggle: 'header_title_toggle',
   header_file_room_search: 'header_file_room_search',
   create_menu_work_order: 'create_menu_work_order',
+  create_menu_task: 'create_menu_task',
   create_menu_estimate: 'create_menu_estimate',
   map_modal_type_button: (value) => `map_modal_type_button_${value}`,
   map_modal_search_button: 'map_modal_search_button',

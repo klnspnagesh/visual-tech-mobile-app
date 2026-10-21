@@ -92,7 +92,20 @@ const AllTechnicians = ({route, navigation}) => {
     getTechniciansList();
   }, [getTechniciansList]);
 
+  const singleSelect = route?.params?.singleSelect;
+
   const handleCustomerPress = (item, checked) => {
+    if (singleSelect) {
+      setTechnicianList(prevList =>
+        prevList.map(tech => ({
+          ...tech,
+          checked: tech.technician_code === item.technician_code ? checked : false,
+        })),
+      );
+      setselectedTechs(checked ? [item] : []);
+      return;
+    }
+
     setTechnicianList(prevList =>
       prevList.map(tech =>
         tech.technician_code === item.technician_code ? {...tech,checked} : tech,

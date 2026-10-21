@@ -218,19 +218,19 @@ const closeSyncErrorModal = () => {
         style={styles.borderLine}
       />
 
-      <Pressable
-        testID={work_order_test_ids.duplicate_wo_list_create_new}
-        accessible={true}
-        accessibilityLabel={work_order_test_ids.duplicate_wo_list_create_new}
-        style={{alignItems: 'center', alignSelf: 'flex-start'}}
-        onPress={() => {
-          SubNavigation({
-            to: 'CreateWorkOrderUi',
-            params: {type: 'Add'},
-            navigation: navigation,
-          });
-        }}>
-        <View style={{paddingHorizontal: scale(10)}}>
+      <View style={{paddingHorizontal: scale(10), flexDirection: 'row', alignItems: 'center'}}>
+        <Pressable
+          testID={work_order_test_ids.duplicate_wo_list_create_new}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.duplicate_wo_list_create_new}
+          style={{alignItems: 'center', alignSelf: 'flex-start'}}
+          onPress={() => {
+            SubNavigation({
+              to: 'CreateWorkOrderUi',
+              params: {type: 'Add'},
+              navigation: navigation,
+            });
+          }}>
           <View style={styles.createBtnContainer}>
             <View style={styles.createBtnInner}>
               <Icon
@@ -246,8 +246,34 @@ const closeSyncErrorModal = () => {
               </View>
             </View>
           </View>
-        </View>
-      </Pressable>
+        </Pressable>
+
+        <Pressable
+          style={{alignItems: 'center', alignSelf: 'flex-start'}}
+          onPress={() => {
+            SubNavigation({
+              to: 'CreateTaskUi',
+              params: {type: 'Add'},
+              navigation: navigation,
+            });
+          }}>
+          <View style={styles.createBtnContainer}>
+            <View style={styles.createBtnInner}>
+              <Icon
+                name={'add'}
+                size={theme.iconSize.sm}
+                color={Colors.black}
+              />
+
+              <View>
+                <Text style={styles.wobtn(fontSize)}>
+                  Create Task
+                </Text>
+              </View>
+            </View>
+          </View>
+        </Pressable>
+      </View>
 
       {data?.length > 3 && (
         <View style={{ width: '99%', marginTop: 8 }}>
