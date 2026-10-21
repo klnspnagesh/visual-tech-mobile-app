@@ -1,9 +1,11 @@
-import { View, Text, StyleSheet, Alert } from 'react-native'
+import { View, Text, Pressable, StyleSheet, Alert } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ContentTypes, CREATEWARRANTY, PDFCOMVIEW, notesTagsTypes } from '../../../../utils/constants';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
+import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import WarrantyIcon from '../../../../assets/Images/AddWarranty.svg';
+import AddWarrantyActionIcon from '../../../../assets/Images/Shieldadd.svg';
 import StepInstruction from './StepInstruction';
 import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
@@ -28,6 +30,8 @@ import { getCustomerIdByWOId, getCustDeatils } from '../../../../sqlDatabase/Loc
 import { generateAoSmithWarrantyPdf } from '../../../warranty/utils/AoSmithWarrantyPdf';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { workflowReferenceTypes } from '../../WorkflowParent';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -50,6 +54,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   });
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const isConnected = useIsConnected();
+  const statusData = useLabourStore(state => state.statusData);
 
   // A.O. Smith warranties don't have claims in the ERP — skip the claims fetch/display entirely.
   const isAoSmith = normalizeWarrantyName(item?.warranty) === 'aosmith';
@@ -107,6 +112,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     failureDate: '',
   });
   const [generatingAoSmithPdf, setGeneratingAoSmithPdf] = useState(false);
+  const isWarrantyBusy = claimsLoading || (isAoSmith && generatingAoSmithPdf);
   // Problem/Complaint and Corrective Action come from the work order itself — same fields
   // CreateWarrantyScreen reads as customerDesc / billComment.
   const aoSmithReason = useWorkOrderListStore(state => state.workOrdersById[assignmentId]?.description);
@@ -280,7 +286,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         onOpenAttachPicker={handleOpenAttachPicker}
         onAddWarranty={handleAddWarranty}
         hasWarrantyClaim={hasWarrantyClaim}
-        isWarrantyClaimLoading={claimsLoading || (isAoSmith && generatingAoSmithPdf)}
+        isWarrantyClaimLoading={isWarrantyBusy}
       />
 {expanded && <>
       <SignatureAttachmentCard
@@ -299,6 +305,29 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
           fontSize={fontSize}
           hideHeader
         />
+      )}
+
+      {canViewWarranty && !hasWarrantyClaim && !isWarrantyBusy && (
+        <View style={WorkFlowStyles.reconizeFromCamView}>
+          <Pressable
+            testID={workflows_test_ids.workflow_step_add_warranty(item?.workorder_step_id)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_step_add_warranty(item?.workorder_step_id)}
+            onPress={handleAddWarranty}
+            disabled={statusData?.complete_status == 1}
+            style={styles.mb1}>
+            <View style={WorkFlowStyles.galleryView}>
+              <Text style={styles.warrantyTxt}>
+                Add Warranty
+              </Text>
+              <AddWarrantyActionIcon
+                width={theme.iconSize.sm}
+                height={theme.iconSize.sm}
+                style={styles.ml3}
+              />
+            </View>
+          </Pressable>
+        </View>
       )}
 
       {/* <View>
@@ -391,6 +420,16 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  ml3: { marginLeft: 3 },
+  mb1: { marginBottom: 1 },
+  warrantyTxt: {
+    color: 'black',
+    letterSpacing: 0.5,
+    fontSize: theme.fontSize.sm,
+  },
+});
 
 const warrantyCardStyles = StyleSheet.create({
   card: {

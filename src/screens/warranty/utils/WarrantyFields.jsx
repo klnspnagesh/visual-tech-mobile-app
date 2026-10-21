@@ -1,6 +1,14 @@
 import LocationIcon from '../../../assets/Images/location.svg';
 import {theme} from '../../../theme';
 
+// Stored/submitted date values stay yyyy-mm-dd (API contract); this only formats for display.
+export const formatDateDisplay = value => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || '');
+  if (!match) return value || '';
+  const [, year, month, day] = match;
+  return `${month}/${day}/${year}`;
+};
+
 // Names must match the CPS claim-schema `chargeType` enum exactly — the
 // backend rejects the claim (ajv validation) if these drift from it.
 export const CHARGE_TYPE_OPTIONS = [

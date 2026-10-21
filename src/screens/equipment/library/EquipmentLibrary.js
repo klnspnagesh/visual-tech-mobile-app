@@ -28,6 +28,7 @@ import {
 } from '../../../services/EquipmentServices';
 import { getEquipmentManuals } from '../../../services/AIServices';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
+import AiManualsIcon from '../../../assets/Images/Ai Manuals.svg';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
@@ -64,6 +65,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const [GalleryExpanded, setGalleryExpanded] = useState(true);
   const [ManualsExpanded, setManualsExpanded] = useState(true);
+  const [AiManualsExpanded, setAiManualsExpanded] = useState(true);
   const [dExpanded, setdExpanded] = useState(true);
   const [loading, setLoading] = useState(true);
   const [WoImage, SetWoImage] = useState('');
@@ -74,6 +76,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
   const [manualsLoading, setManualsLoading] = useState(false);
+  const [aiManualsLoading, setAiManualsLoading] = useState(false);
   const [isItLongPress, setisItLongPress] = useState(false);
   const [alternateManufacturer, setAlternateManufacturer] = useState([]);
   const [manualPressed, setManualPressed] = useState(false);
@@ -369,9 +372,11 @@ const EquipmentLibrary = ({ route, navigation }) => {
           current.filter(m => m?.source !== 'ai'),
           (eqptManuals?.manuals || []).map(m => ({ ...m, source: 'internal' })),
         );
+        // AI manuals are kept in their own section regardless of whether they
+        // also appear in the Manuals section above.
         return {
           ...prev,
-          manuals: mergeManuals(internal, current.filter(m => m?.source === 'ai')),
+          manuals: [...internal, ...current.filter(m => m?.source === 'ai')],
         };
       });
     }
@@ -380,12 +385,12 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const getManuals = async () => {
     const equipmentId = route?.params?.equipmentId;
-    if (
-      equipmentManuals?.internal_loaded &&
-      equipmentManuals?.equipment_id == equipmentId
-    ) {
-      return;
-    }
+    // if (
+    //   equipmentManuals?.internal_loaded &&
+    //   equipmentManuals?.equipment_id == equipmentId
+    // ) {
+    //   return;
+    // }
     // A different equipment starts from an empty list; the same equipment keeps
     // whatever is already shown (including AI manuals) if this load fails.
     if (equipmentManuals?.equipment_id != equipmentId) {
@@ -411,10 +416,12 @@ const EquipmentLibrary = ({ route, navigation }) => {
             [],
             (eqptManuals?.manuals || []).map(m => ({ ...m, source: 'internal' })),
           );
+          // AI manuals are kept in their own section regardless of whether they
+          // also appear in the Manuals section above.
           return {
             equipment_id: equipmentId,
             database_type: eqptManuals?.database || '',
-            manuals: mergeManuals(internal, aiItems),
+            manuals: [...internal, ...aiItems],
             total_count: eqptManuals?.total_count,
             internal_loaded: true,
           };
@@ -432,20 +439,24 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const loadAiManuals = async () => {
     const equipmentId = route?.params?.equipmentId;
     try {
-      setManualsLoading(true);
+      setAiManualsLoading(true);
       setAiManualsError(false);
       const aiManualsResponse = await getEquipmentManuals(manufacturecode, modalnumber);
       if (aiManualsResponse?.success && aiManualsResponse?.manuals?.length > 0) {
         setEquipmentManuals(prev => {
           // The screen moved to another equipment while this was loading.
           if (prev?.equipment_id != null && prev.equipment_id != equipmentId) return prev;
+          const current = prev?.manuals || [];
+          const internal = current.filter(m => m?.source !== 'ai');
+          const existingAi = current.filter(m => m?.source === 'ai');
+          // AI manuals are kept in their own section regardless of whether they
+          // also appear in the Manuals section above — only dedupe against AI
+          // manuals already found by a prior search (e.g. a repeat retry).
+          const newAi = aiManualsResponse.manuals.map(m => ({ ...m, source: 'ai' }));
           return {
             ...prev,
             equipment_id: equipmentId,
-            manuals: mergeManuals(
-              prev?.manuals || [],
-              aiManualsResponse.manuals.map(m => ({ ...m, source: 'ai' })),
-            ),
+            manuals: [...internal, ...mergeManuals(existingAi, newAi)],
           };
         });
       } else {
@@ -454,7 +465,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     } catch (error) {
       setAiManualsError(true);
     } finally {
-      setManualsLoading(false);
+      setAiManualsLoading(false);
     }
   };
 
@@ -648,25 +659,18 @@ const EquipmentLibrary = ({ route, navigation }) => {
     return "item";
   };
 
-  const getManualLabel = (type) => {
-    if (type === 'pack_manual') return Strings.INTERNAL_MANUALS;
-    if (type?.toLowerCase()?.includes('ai')) return Strings.AI_MANUALS;
-    return '';
-  };
-
   const manualOpenTestId = (item, index) =>
     item?.source === 'ai'
       ? equipment_test_ids.equipment_library_ai_manual_open(item?.manual_id ?? index)
       : equipment_test_ids.equipment_library_manual_open(item?.manual_id ?? index);
 
-  // One list in state, shown as two groups: internal manuals, then AI manuals below.
+  // One list in state, shown as two separate sections: internal manuals, and AI manuals.
   const internalManualItems = (equipmentManuals?.manuals || []).filter(m => m?.source !== 'ai');
   const aiManualItems = (equipmentManuals?.manuals || []).filter(m => m?.source === 'ai');
-  const hasManuals = internalManualItems.length > 0 || aiManualItems.length > 0;
 
   const renderManualGroup = (label, items, labelStyle) => (
     <>
-      <Text style={[styles.manualTypeText(fontSize), labelStyle]}>{label}</Text>
+      {label ? <Text style={[styles.manualTypeText(fontSize), labelStyle]}>{label}</Text> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {items.map((item, index) => (
           <Pressable
@@ -700,7 +704,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     </>
   );
   // Same message as before: an empty internal list points the user at the AI icon.
-  const showManualsError = manualsError || (!hasManuals && !aiManualsError);
+  const showManualsError = manualsError || (internalManualItems.length === 0 && !manualsLoading);
 
   const ManualsFooter = useMemo(() => (
     <View>
@@ -709,35 +713,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
         onPress={() => setManualsExpanded(prev => !prev)}
         renderIcon={() => <AnchorIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
         title={Strings.MANUALS}
+        count={internalManualItems.length}
         containerStyle={styles.manualsHeaderContainer}
         iconWrapStyle={styles.manualsIconWrap}
-        rightContent={
-          <Pressable
-            testID={equipment_test_ids.equipment_library_ai_manuals_retry}
-            accessible={true}
-            accessibilityLabel={equipment_test_ids.equipment_library_ai_manuals_retry}
-            onPress={loadAiManuals}
-            style={[styles.retryButton, { opacity: manualsLoading ? 0.5 : 1 }]}
-            disabled={manualsLoading || manualPressed}
-          >
-            <MoleculeIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-          </Pressable>
-        }
       />
 
       {ManualsExpanded && (
         <View style={{ padding: scale(4) }}>
-          {internalManualItems.length > 0 &&
-            renderManualGroup(
-              getManualLabel(equipmentManuals?.database_type) || Strings.INTERNAL_MANUALS,
-              internalManualItems,
-            )}
-          {aiManualItems.length > 0 &&
-            renderManualGroup(
-              Strings.AI_MANUALS,
-              aiManualItems,
-              internalManualItems.length > 0 && styles.manualGroupSpacing,
-            )}
+          {internalManualItems.length > 0 && renderManualGroup(null, internalManualItems)}
           {manualsLoading && (
             <View style={styles.aiManualsLoadingContainer}>
               <ActivityIndicator size="small" color={Colors.blue7} />
@@ -753,7 +736,48 @@ const EquipmentLibrary = ({ route, navigation }) => {
               </Text>
             </View>
           )}
-          {!manualsLoading && aiManualsError && (
+        </View>
+      )}
+      <View style={EquipmentLibraryStyles.bottomLineTop} />
+    </View>
+  ), [ManualsExpanded, equipmentManuals, manualsLoading, manualsError, internalManualItems, fontSize, iconSize]);
+
+  const AiManualsFooter = useMemo(() => (
+    <View>
+      <AttachmentSectionHeader
+        testID={equipment_test_ids.equipment_library_ai_manuals_toggle}
+        onPress={() => setAiManualsExpanded(prev => !prev)}
+        renderIcon={() => <AiManualsIcon width={theme.iconSize.px25} height={theme.iconSize.px25} />}
+        title={Strings.AI_MANUALS}
+        count={aiManualItems.length}
+        containerStyle={styles.manualsHeaderContainer}
+        iconWrapStyle={styles.manualsIconWrap}
+        rightContent={
+          <Pressable
+            testID={equipment_test_ids.equipment_library_ai_manuals_retry}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_library_ai_manuals_retry}
+            onPress={loadAiManuals}
+            style={[styles.retryButton, { opacity: aiManualsLoading ? 0.5 : 1 }]}
+            disabled={aiManualsLoading || manualPressed}
+          >
+            <MoleculeIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          </Pressable>
+        }
+      />
+
+      {AiManualsExpanded && (
+        <View style={{ padding: scale(4) }}>
+          {aiManualItems.length > 0 && renderManualGroup(null, aiManualItems)}
+          {aiManualsLoading && (
+            <View style={styles.aiManualsLoadingContainer}>
+              <ActivityIndicator size="small" color={Colors.blue7} />
+              <Text style={styles.aiManualsLoadingText(fontSize)}>
+                Loading manuals...
+              </Text>
+            </View>
+          )}
+          {!aiManualsLoading && aiManualsError && (
             <View style={styles.retryContainer}>
               <Text style={styles.retryText(fontSize)}>
                 {Strings.AI_MANUALS_ERROR}
@@ -764,7 +788,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       )}
       <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
-  ), [ManualsExpanded, equipmentManuals, manualsLoading, manualsError, aiManualsError, fontSize, iconSize, manualPressed]);
+  ), [AiManualsExpanded, aiManualItems, aiManualsLoading, aiManualsError, fontSize, iconSize, manualPressed]);
 
   return (
     <View
@@ -789,7 +813,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
           contentContainerStyle={{ paddingLeft: 2 }}
-          ListFooterComponent={canViewManuals ? ManualsFooter : null}
+          ListFooterComponent={
+            canViewManuals ? (
+              <>
+                {ManualsFooter}
+                {AiManualsFooter}
+              </>
+            ) : null
+          }
         />
       ) : (
         <Loader />

@@ -66,6 +66,7 @@ const Header = ({
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [woListLenth, setWoListLenth] = useState(0);
+  const [avatarImageFailed, setAvatarImageFailed] = useState(false);
   const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
   const filterOpen = assignmentFilterMode === 'open';
   const IsConnected = useIsConnected();
@@ -77,6 +78,10 @@ const Header = ({
   const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
   const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
+
+  useEffect(() => {
+    setAvatarImageFailed(false);
+  }, [techPhoto?.uri]);
 
   useEffect(() => {
     if (isFocused){
@@ -241,11 +246,12 @@ const closeSyncErrorModal = () => {
                accessible={true}
                accessibilityLabel={reusable_component_test_ids.home_technician_icon}
                 onPress={handleOpenSettingsModal}>
-                {techPhoto?.uri ? (
+                {techPhoto?.uri && !avatarImageFailed ? (
                     <Avatar.Image
                       size={30}
                       source={{ uri: techPhoto.uri }}
                       style={styles.avatarImage}
+                      onError={() => setAvatarImageFailed(true)}
                     />
                 ) : techAvatar ? (
                     <Avatar.Text
