@@ -16,7 +16,7 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows, DeleteAttachmentByIdFromDb, DeleteAttachmentLinkFromDb } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows, DeleteAttachmentByIdFromDb, DeleteAttachmentLinkFromDb, deleteAttachmentsMissingFromServer } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
@@ -2184,4 +2184,23 @@ export const processEquipmentAttachments = async (equipmentList) => {
       }
     }),
   );
+};
+
+// Downloads the attachments linked to a customer (reference_type customer) into SQLite.
+export const syncCustomerAttachmentsFromServer = async customerId => {
+  const custId = MathTruncStringHandler(customerId);
+  if (!custId) return [];
+
+  const result = await getWoAttachmentsWithLinks(custId, notesTagsTypes.customer);
+  const resultArr = Array.isArray(result) ? result : [];
+  const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
+    .map(att => ({ ...att, work_order_id: 0 }));
+  const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
+
+  // Drop attachments deleted on web before re-inserting, same as the work order Library refresh.
+  await deleteAttachmentsMissingFromServer(custId, notesTagsTypes.customer, resultArr)
+    .catch(error => console.error('[AttachmentServices] Error removing customer attachments deleted on server:', error));
+
+  await insertAttachmentLinks(links);
+  return originalWoDownLoadAttachments(attachments, custId);
 };

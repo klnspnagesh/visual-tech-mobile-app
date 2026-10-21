@@ -7,6 +7,7 @@ import {
   StyleSheet,
   FlatList,
   Pressable,
+  RefreshControl,
 } from 'react-native';
 import { WoDetailsStyles } from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
@@ -69,7 +70,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
-import { customerContactDelete, customerContactDeleteInLocalDb, syncCustomerContactsFromServer, syncCustomerTagsNotesFromServer } from '../../../services/CustomerService';
+import { customerContactDelete, customerContactDeleteInLocalDb, syncCustomerContactsFromServer, syncCustomerRecordFromServer, syncCustomerTagsNotesFromServer } from '../../../services/CustomerService';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
@@ -81,6 +82,7 @@ import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import useCustInfoStore from './CustInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -193,6 +195,8 @@ const CustInfo = ({ route, navigation }) => {
     React.useState(false);
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [refreshing, setRefreshing] = React.useState(false);
+  const isConnected = useIsConnected();
   const [customerData, setCustomerData] = React.useState([]);
   const [customerNotesData, setCustomerNotesData] = React.useState([]);
   const [customerAdditionalFields, setcustomerAdditionalFields] =
@@ -465,26 +469,37 @@ const fetchFormattedPhone = async (contactList) => {
     });
     setIsInMemoryBoard(false);
   };
+  const checkMemoryBoard = React.useCallback(async () => {
+    const create_contact = useLoginDetailsStore.getState()?.create_contact;;
+    setCreateCnctenable(create_contact);
+
+    const flag = await findByCustomerRcentViewExists(
+      10,
+      route?.params?.custItem,
+      notesTagsTypes.customer,
+    );
+
+    setIsInMemoryBoard(flag);
+  }, [route?.params?.custItem]);
+
   React.useEffect(() => {
-    const checkMemoryBoard = async () => {
-      const create_contact = useLoginDetailsStore.getState()?.create_contact;;
-      setCreateCnctenable(create_contact);
-
-      const flag = await findByCustomerRcentViewExists(
-        10,
-        route?.params?.custItem,
-        notesTagsTypes.customer,
-      );
-
-      setIsInMemoryBoard(flag);
-    };
     checkMemoryBoard();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [checkMemoryBoard]);
 
   const toggleModal = () => {
     setNoteModalVisible(!isNoteModalVisible);
   };
+
+  // Downloads contacts, tags, notes and memory board for this customer into SQLite.
+  // Resolves true when at least one download brought data back.
+  const syncCustomerFromServer = React.useCallback(async () => {
+    const custId = MathTruncHandler(route?.params?.custItem);
+    const results = await Promise.allSettled([
+      syncCustomerContactsFromServer(custId),
+      syncCustomerTagsNotesFromServer(custId, { removeMissing: true }),
+    ]);
+    return results.some(result => result.status === 'fulfilled' && result.value);
+  }, [route?.params?.custItem]);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -494,17 +509,28 @@ const fetchFormattedPhone = async (contactList) => {
         } catch (error) { }
       };
       loadData();
-      const custId = MathTruncHandler(route?.params?.custItem);
-      Promise.allSettled([
-        syncCustomerContactsFromServer(custId),
-        syncCustomerTagsNotesFromServer(custId),
-      ]).then(results => {
-        if (results.some(result => result.status === 'fulfilled' && result.value)) {
-          getCustomerInfo(false);
-        }
-      });
-    }, [getCustomerInfo, route?.params?.custItem]),
+    }, [getCustomerInfo]),
   );
+
+  const handlePullToRefresh = React.useCallback(async () => {
+    if (!isConnected) {
+      return;
+    }
+    setRefreshing(true);
+    try {
+      // The customer record is only re-downloaded on pull to refresh, not on focus.
+      await Promise.allSettled([
+        syncCustomerRecordFromServer(MathTruncHandler(route?.params?.custItem)),
+        syncCustomerFromServer(),
+      ]);
+      await getCustomerInfo(false);
+      await checkMemoryBoard();
+    } catch (error) {
+      console.error('CustInfo pull to refresh error:', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isConnected, route?.params?.custItem, syncCustomerFromServer, getCustomerInfo, checkMemoryBoard]);
 
   React.useEffect(() => {
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
@@ -985,6 +1011,13 @@ const navigateToCommuncation = useCallback(() => {
       // style={WoDetailsStyles.mainView}
       contentContainerStyle={{ paddingBottom: 60 }}
       keyboardShouldPersistTaps="always"
+      testID={customer_test_ids.customer_info_refresh}
+      accessibilityLabel={customer_test_ids.customer_info_refresh}
+      refreshControl={
+        isConnected ? (
+          <RefreshControl refreshing={refreshing} onRefresh={handlePullToRefresh} />
+        ) : undefined
+      }
     >
       <View>
       {loading ? (

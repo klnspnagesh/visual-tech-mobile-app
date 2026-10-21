@@ -187,6 +187,82 @@ export const deleteWoRecordsMissingFromServer = async (workOrderId, serverData) 
 };
 
 /**
+ * Customer-level tables reconciled against a TagsRecentViewNotes response,
+ * with the same pending rules as WO_RECONCILE_TABLES.
+ */
+const CUSTOMER_RECONCILE_TABLES = [
+  {table: 'note', pk: 'note_id', pendingCheck: true},
+  {table: 'tag', pk: 'tag_id'},
+  {table: 'recent_view', pk: 'recent_view_id'},
+];
+
+/**
+ * Removes this customer's notes, tags and recent views (reference_type =
+ * customer) that the server no longer returns. Mirrors
+ * deleteWoRecordsMissingFromServer: only tables present in the response are
+ * touched, offline-created rows (non-numeric ids) and notes still waiting to be
+ * pushed are kept.
+ *
+ * @param customerId    the customer id
+ * @param referenceType notesTagsTypes.customer
+ * @param serverData    [{tableName, objects}]
+ * @returns {Promise<Object<string, Array>>} deleted ids per table
+ */
+export const deleteCustomerRecordsMissingFromServer = async (customerId, referenceType, serverData) => {
+  const custId = Math.trunc(Number(customerId));
+  if (!custId || referenceType == null || !Array.isArray(serverData)) return {};
+
+  const section = name => serverData.find(t => t?.tableName === name)?.objects;
+
+  await waitForCriticalWrites();
+
+  const pendingClause =
+    'AND (transaction_id IS NULL OR transaction_id = 0 OR transaction_id NOT IN (SELECT transaction_id FROM Transactions WHERE server_sync = 0))';
+  // reference_id is stored as 123, '123' or '123.0' depending on the write path.
+  const referenceClause = 'reference_type = ? AND CAST(reference_id AS INTEGER) = ?';
+
+  const localRows = {};
+  await transaction(tx => {
+    CUSTOMER_RECONCILE_TABLES.forEach(({table, pk, pendingCheck}) => {
+      if (!Array.isArray(section(table))) return;
+      runSql(
+        tx,
+        `SELECT ${pk} AS id FROM ${table} WHERE ${referenceClause} ${pendingCheck ? pendingClause : ''}`,
+        [referenceType, custId],
+      )
+        .then(res => {
+          localRows[table] = Array.from({length: res.rows.length}, (_, i) => res.rows.item(i).id);
+        })
+        .catch(err => console.error(`Customer reconcile read ${table} failed:`, err?.message));
+    });
+  });
+
+  const toDelete = {};
+  CUSTOMER_RECONCILE_TABLES.forEach(({table, pk}) => {
+    if (!localRows[table]) return;
+    const serverIds = new Set(section(table).map(o => o?.[pk]).filter(isServerId).map(normaliseId));
+    const ids = localRows[table].filter(isServerId).filter(id => !serverIds.has(normaliseId(id)));
+    if (ids.length) toDelete[table] = ids;
+  });
+
+  if (!Object.keys(toDelete).length) return toDelete;
+
+  await transaction(tx => {
+    CUSTOMER_RECONCILE_TABLES.forEach(({table, pk}) => {
+      chunked(toDelete[table] ?? []).forEach(batch => {
+        runSql(
+          tx,
+          `DELETE FROM ${table} WHERE ${referenceClause} AND ${pk} IN (${batch.map(() => '?').join(',')})`,
+          [referenceType, custId, ...batch],
+        ).catch(err => console.error(`Customer reconcile delete ${table} failed:`, err?.message));
+      });
+    });
+  });
+
+  return toDelete;
+};
+
+/**
  * Keeps only the work orders the server says are in scope, and everything
  * hanging off them.
  *

@@ -224,6 +224,7 @@ export const equipment_test_ids = {
  
 export const customer_test_ids = {
   customer_info_edit: 'customer_info_edit',
+  customer_info_refresh: 'customer_info_refresh',
   customer_header_back_button: 'customer_header_back_arrow',
   customer_edit_back_button: 'customer_edit_back_arrow',
   customer_memory_board_press: 'customer_memory_board_press',
@@ -231,6 +232,7 @@ export const customer_test_ids = {
   customer_blue_memory_board: 'customer_memory_board_button_blue',
   customer_tag_add_button: 'customer_tag_add_button',
   customer_library_add: 'customer_library_add_icon',
+  customer_library_refresh: 'customer_library_refresh',
   customer_equipment_add: 'customer_equipment_add_icon',
   customer_notes_list: 'customer_notes_list',
   customer_notes_add: 'customer_notes_add_icon',
