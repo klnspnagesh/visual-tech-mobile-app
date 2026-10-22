@@ -183,6 +183,7 @@ export const equipment_test_ids = {
   equipment_scan_error_backdrop: 'equipment_scan_error_backdrop',
   equipment_scan_error_ok: 'equipment_scan_error_ok',
   equipment_library_manuals_toggle: 'equipment_library_manuals_toggle',
+  equipment_library_ai_manuals_toggle: 'equipment_library_ai_manuals_toggle',
   equipment_library_ai_manuals_retry: 'equipment_library_ai_manuals_retry',
   equipment_library_manual_item: (id) => `equipment_library_manual_item_${id}`,
   equipment_library_manual_open: (id) => `equipment_library_manual_open_${id}`,
@@ -223,6 +224,7 @@ export const equipment_test_ids = {
  
 export const customer_test_ids = {
   customer_info_edit: 'customer_info_edit',
+  customer_info_refresh: 'customer_info_refresh',
   customer_header_back_button: 'customer_header_back_arrow',
   customer_edit_back_button: 'customer_edit_back_arrow',
   customer_memory_board_press: 'customer_memory_board_press',
@@ -230,6 +232,7 @@ export const customer_test_ids = {
   customer_blue_memory_board: 'customer_memory_board_button_blue',
   customer_tag_add_button: 'customer_tag_add_button',
   customer_library_add: 'customer_library_add_icon',
+  customer_library_refresh: 'customer_library_refresh',
   customer_equipment_add: 'customer_equipment_add_icon',
   customer_notes_list: 'customer_notes_list',
   customer_notes_add: 'customer_notes_add_icon',
@@ -324,6 +327,8 @@ export const reusable_component_test_ids = {
   customer_signature_edit_button: 'customer_signature_edit_button',
   customer_signature_clear_button: 'customer_signature_clear_button',
   customer_signature_save_button: 'customer_signature_save_button',
+  customer_signature_footer_close_button: 'customer_signature_footer_close_button',
+  customer_signature_view_image: 'customer_signature_view_image',
   customer_signature_signed_by_input: 'customer_signature_signed_by_input',
 }
  
@@ -397,6 +402,7 @@ export const workflows_test_ids = {
   workflow_signature_card_delete: (id) => `workflow_signature_card_delete_${id}`,
   workflow_step_instruction_attachment: (stepId, attId) => `workflow_step_instruction_attachment_${stepId}_${attId}`,
   workflow_step_add_equipment: (id) => `workflow_step_add_equipment_${id}`,
+  workflow_step_add_warranty: (id) => `workflow_step_add_warranty_${id}`,
   workflow_numeric_open_start_date: (id) => `workflow_numeric_open_start_date_${id}`,
   workflow_numeric_open_end_date: (id) => `workflow_numeric_open_end_date_${id}`,
   workflow_numeric_open_start_time: (id) => `workflow_numeric_open_start_time_${id}`,

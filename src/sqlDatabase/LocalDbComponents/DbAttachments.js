@@ -1263,11 +1263,29 @@ export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, ori
 
 export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPathUrl, refId, thumbnail_url = null) => {
   return new Promise((resolve, reject) => {
+    const serverIdVariants = attachmentIdMatchVariants(serverId);
     db.transaction(tx => {
-      tx.executeSql(
+      const runUpdate = () => tx.executeSql(
         'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, thumbnail_url = ?, uuid_id = ?, reference_id = ? WHERE id IN (?, ?)',
         [String(serverId), pathUrl, originalPathUrl, thumbnail_url, String(uuid), refId, String(uuid), String(serverId)],
         (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+      tx.executeSql(
+        'SELECT COUNT(*) AS pending FROM attachment WHERE id = ?',
+        [String(uuid)],
+        (_, countResult) => {
+          if (!countResult.rows.item(0)?.pending || serverIdVariants.length === 0) {
+            runUpdate();
+            return;
+          }
+          tx.executeSql(
+            `DELETE FROM attachment WHERE id IN (${attachmentIdPlaceholders(serverIdVariants)})`,
+            serverIdVariants,
+            () => runUpdate(),
+            (__, error) => { reject(error); return true; },
+          );
+        },
         (_, error) => { reject(error); return true; },
       );
     });
@@ -2013,25 +2031,25 @@ const deleteByIdVariants = async (table, column, ids) => {
 };
 
 /**
- * Removes work-order attachments deleted on web, which never reach the device
- * while live sync is off. Compares the local rows with a
- * getWoAttachmentsWithLinks(woId, work_order) response:
- *  - attachment_link rows for this work order missing from the server are deleted;
+ * Removes attachments deleted on web, which never reach the device while live
+ * sync is off. Compares the local rows for one reference (work order, customer,
+ * ...) with a getWoAttachmentsWithLinks(referenceId, referenceType) response:
+ *  - attachment_link rows for this reference missing from the server are deleted;
  *  - an attachment row is deleted only when it is missing from the server, its
- *    own home is this work order, and its work-order link was removed above.
- *    Attachments homed elsewhere (equipment, customer) keep their row — losing
- *    the link already drops them from this work order.
+ *    own home is this reference, and its link here was removed above.
+ *    Attachments homed elsewhere keep their row — losing the link already drops
+ *    them from this reference.
  * Sections absent from the response are left untouched.
  *
- * @returns {Promise<Array>} ids of the attachments no longer on this work order,
+ * @returns {Promise<Array>} ids of the attachments no longer on this reference,
  *   for clearing them from in-memory stores
  */
-export const deleteWoAttachmentsMissingFromServer = async (workOrderId, serverData) => {
-  if (!Array.isArray(serverData)) return [];
+export const deleteAttachmentsMissingFromServer = async (referenceId, referenceType, serverData) => {
+  if (!Array.isArray(serverData) || referenceType == null) return [];
   const serverAttachments = serverData.find(t => t?.tableName === 'attachment')?.objects;
   const serverLinks = serverData.find(t => t?.tableName === 'attachment_link')?.objects;
-  const woVariants = attachmentIdMatchVariants(workOrderId);
-  if (!woVariants.length || !Array.isArray(serverLinks)) return [];
+  const refVariants = attachmentIdMatchVariants(referenceId);
+  if (!refVariants.length || !Array.isArray(serverLinks)) return [];
 
   const serverLinkIds = new Set(
     serverLinks.map(l => l?.attachment_link_id).filter(isServerAttachmentId).map(attachmentIdKey),
@@ -2039,8 +2057,8 @@ export const deleteWoAttachmentsMissingFromServer = async (workOrderId, serverDa
   const localLinks = rowsOf(
     await runAttachmentSql(
       `SELECT attachment_link_id, attachment_id FROM attachment_link
-       WHERE reference_type = ? AND reference_id IN (${attachmentIdPlaceholders(woVariants)})`,
-      [notesTagsTypes.work_order, ...woVariants],
+       WHERE reference_type = ? AND reference_id IN (${attachmentIdPlaceholders(refVariants)})`,
+      [referenceType, ...refVariants],
     ),
   );
   const staleLinks = localLinks.filter(
@@ -2065,9 +2083,9 @@ export const deleteWoAttachmentsMissingFromServer = async (workOrderId, serverDa
   const homedHere = rowsOf(
     await runAttachmentSql(
       `SELECT id FROM attachment
-       WHERE reference_type = ? AND reference_id IN (${attachmentIdPlaceholders(woVariants)})
+       WHERE reference_type = ? AND reference_id IN (${attachmentIdPlaceholders(refVariants)})
          AND id IN (${attachmentIdPlaceholders(idVariants)})`,
-      [notesTagsTypes.work_order, ...woVariants, ...idVariants],
+      [referenceType, ...refVariants, ...idVariants],
     ),
   ).map(r => r.id);
   if (homedHere.length) {
@@ -2075,5 +2093,8 @@ export const deleteWoAttachmentsMissingFromServer = async (workOrderId, serverDa
   }
   return unlinkedIds;
 };
+
+export const deleteWoAttachmentsMissingFromServer = (workOrderId, serverData) =>
+  deleteAttachmentsMissingFromServer(workOrderId, notesTagsTypes.work_order, serverData);
 
 export default insertattachmentlistFn;

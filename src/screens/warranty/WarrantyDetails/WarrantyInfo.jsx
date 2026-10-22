@@ -22,7 +22,7 @@ import EquipmentCard from '../../equipment/components/EquipmentCard';
 import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
-import { getInfoFields } from '../utils/WarrantyFields';
+import { getInfoFields, formatDateDisplay } from '../utils/WarrantyFields';
 
 const getInfoDisplayFields = warrantyName =>
   getInfoFields(warrantyName).map(field => ({
@@ -58,7 +58,7 @@ const InfoRow = ({ label, value, isDate }) => {
       {isDate && (
         <>
           <CalendarIcon width={theme.iconSize.px14} height={theme.iconSize.px14} style={styles.infoDateIcon} />
-          <Text style={styles.infoText}>{value}</Text>
+          <Text style={styles.infoText}>{formatDateDisplay(value)}</Text>
         </>
       )}
     </View>

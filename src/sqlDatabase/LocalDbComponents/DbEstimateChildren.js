@@ -1,4 +1,5 @@
 import db from '../SqliteMainDb';
+import {idVariants} from '../../components/MathTruncHandler';
 import {notesTagsTypes, ViewType} from '../../utils/constants';
 
 // Estimate data outside the shared Workflows screen: the card counts and tags.
@@ -103,9 +104,9 @@ export const fetchEstimatePrimaryContact = async estimateId =>
          LEFT JOIN customer cu ON cu.customer_id = e.customer_id
          JOIN contact c ON CAST(c.contact_id AS INTEGER) = COALESCE(
               NULLIF(CAST(e.contact_id AS INTEGER), 0), CAST(cu.contact_id AS INTEGER))
-        WHERE e.estimate_id = ?
+        WHERE e.estimate_id IN (?, ?)
         LIMIT 1`,
-      [String(estimateId)],
+      idVariants(estimateId),
     )
   )[0] ?? null;
 
@@ -183,7 +184,7 @@ export const deleteEstimateLocal = async estimateId => {
       ),
     ),
   );
-  const estimateUuid = (await run('SELECT uuid_id FROM estimate WHERE estimate_id = ?', [id]))[0]
+  const estimateUuid = (await run('SELECT uuid_id FROM estimate WHERE estimate_id IN (?, ?)', idVariants(id)))[0]
     ?.uuid_id;
   const pendingClientIds = [
     ...new Set([...uuidRows.flat().map(row => String(row.uuid_id)), estimateUuid].filter(Boolean)),
@@ -209,7 +210,7 @@ export const deleteEstimateLocal = async estimateId => {
     ['DELETE FROM estimate_workflow_step WHERE work_order_id = ?', [id]],
     ['DELETE FROM estimate_workflow WHERE work_order_id = ?', [id]],
     ['DELETE FROM estimate_equipment WHERE work_order_id = ?', [id]],
-    ['DELETE FROM estimate WHERE estimate_id = ?', [id]],
+    ['DELETE FROM estimate WHERE estimate_id IN (?, ?)', idVariants(id)],
     pendingClientIds.length && [
       `DELETE FROM Transactions
         WHERE server_sync = 0 AND client_id IN (${placeholders(pendingClientIds)})`,

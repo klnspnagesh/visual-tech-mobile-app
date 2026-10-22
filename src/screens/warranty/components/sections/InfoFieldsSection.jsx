@@ -7,6 +7,7 @@ import CustomTextInputField from '../../../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import SectionHeader from './SectionHeader';
 import { styles } from '../../WarrantyStyles';
+import { formatDateDisplay } from '../../utils/WarrantyFields';
 
 const InfoFieldsSection = React.memo(function InfoFieldsSection({
   infoFields,
@@ -85,7 +86,7 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
               label={field.label}
               required={field.required}
               placeholder={field.placeholder ?? 'Select Date'}
-              value={infoValues[field.key] ?? ''}
+              value={formatDateDisplay(infoValues[field.key])}
               onChangeText={() => {}}
               multiline={false}
               editable={false}

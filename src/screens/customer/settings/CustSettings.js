@@ -22,6 +22,12 @@ import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
 import {useLoginDetailsStore} from '../../../store/globalStore';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import {UseAppContext} from '../../AppContextLogin/LoginAppContext';
+import {
+  buildStoredWorkOrderParams,
+  findStoredAssignmentKey,
+} from '../../workorder/workorder/workOrderUtils/StoredWorkOrderNav';
 import {scale} from '../../../utils/Responsive';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
@@ -81,6 +87,7 @@ const CustSettings = ({route, navigation}) => {
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
+  const {subscribedPackages} = UseAppContext();
 
   const searchOnlineWorkOrders = useCallback(async text => {
     try {
@@ -290,10 +297,33 @@ const CustSettings = ({route, navigation}) => {
       return;
     }
 
-    // Previously checked checkRecordExists(item?.work_order_id) and only called
-    // onlineWorkOrderPress when no local copy existed. Now we always hit the API
-    // so the card data (and its loader) stays consistent.
+    // Already loaded in the work order store: open it as-is instead of re-fetching
+    // from the API and re-writing the store.
+    if (await navigateFromStore(item)) {
+      return;
+    }
+
     await onlineWorkOrderPress(item);
+  };
+
+  // Same params WoCard's navigateTo passes, so the details tabs render straight from the store.
+  const navigateFromStore = async (item) => {
+    const assignmentKey = findStoredAssignmentKey(item);
+    if (!assignmentKey) {
+      return false;
+    }
+    const params = await buildStoredWorkOrderParams(assignmentKey, subscribedPackages);
+    SubNavigation({
+      to: TOP_TABS_NAVIGATION,
+      params: {
+        ...params,
+        screen: Strings.DETAILS,
+        from_screen: route?.params?.from_screen,
+        route: route?.params,
+      },
+      navigation,
+    });
+    return true;
   };
 
   const navigateFromLocalDb = async (item) => {

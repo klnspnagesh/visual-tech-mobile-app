@@ -42,6 +42,9 @@ export const signatureWebStyle = `
     background-color: #b7b6b6ff;
     overflow: hidden;
   }
+  canvas {
+    opacity: 0;
+  }
 </style><script>
 (function () {
   function cropToContent(canvas) {
@@ -79,7 +82,39 @@ export const signatureWebStyle = `
   // last known CSS size to compute that scale factor on each resize.
   var lastClientWidth = 0;
   var lastClientHeight = 0;
- 
+
+  function fitDataURL(dataUrl, options, callback) {
+    var self = this;
+    var img = new Image();
+    self._reset();
+    img.onload = function () {
+      var canvas = self.canvas;
+      var ctx = self._ctx;
+      var ratio = Math.max(window.devicePixelRatio || 1, 1);
+      var cw = canvas.width / ratio;
+      var ch = canvas.height / ratio;
+      var iw = img.width / ratio;
+      var ih = img.height / ratio;
+      var s = Math.min(1, cw / iw, ch / ih);
+      var w = iw * s;
+      var h = ih * s;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      ctx.globalCompositeOperation = self._isDrawing ? 'source-over' : 'destination-out';
+      if (callback) callback();
+    };
+    img.onerror = function (error) {
+      if (callback) callback(error);
+    };
+    img.src = dataUrl;
+    self._isEmpty = false;
+    if (!self._startingSignature) self._startingSignature = dataUrl;
+  }
+
   function scalePointGroups(pointGroups, scaleX, scaleY) {
     var out = [];
     for (var i = 0; i < pointGroups.length; i++) {
@@ -128,14 +163,11 @@ export const signatureWebStyle = `
     ctx.scale(ratio, ratio);
 
     if (startingSignature) {
-      var img = new Image();
-      img.onload = function () {
-        ctx.drawImage(img, 0, 0, newWidth, newHeight);
+      pad.fromDataURL(startingSignature, {}, function () {
         if (hasContent) {
           pad.fromData(scalePointGroups(pointGroups, scaleX, scaleY), true);
         }
-      };
-      img.src = startingSignature;
+      });
     } else if (hasContent) {
       pad.fromData(scalePointGroups(pointGroups, scaleX, scaleY));
     }
@@ -144,11 +176,22 @@ export const signatureWebStyle = `
     lastClientHeight = newHeight;
   }
  
+  function showCanvas() {
+    var canvas = document.querySelector('canvas');
+    if (canvas) canvas.style.opacity = '1';
+  }
+
   var attempts = 0;
   var poll = setInterval(function () {
-    if (++attempts > 150) { clearInterval(poll); return; }
+    if (++attempts > 150) { clearInterval(poll); showCanvas(); return; }
     if (typeof window.readSignature === 'function' && window.signaturePad) {
       clearInterval(poll);
+      window.signaturePad.fromDataURL = fitDataURL;
+      if (window.signaturePad._startingSignature && !window.signaturePad.toData().length) {
+        window.signaturePad.fromDataURL(window.signaturePad._startingSignature, {}, showCanvas);
+      } else {
+        showCanvas();
+      }
       window.readSignature = function () {
         var canvas = document.querySelector('canvas');
         var pad = window.signaturePad;

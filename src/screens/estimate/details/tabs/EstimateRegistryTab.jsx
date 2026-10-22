@@ -12,7 +12,7 @@ import {
   openCatalogItemDetails,
 } from '../../../catalogs/catalogItemDetails';
 import useEstimateStore from '../../store/useEstimateStore';
-import useProposalStore from '../../store/useProposalStore';
+import useProposalStore, {toId as toProposalStoreId} from '../../store/useProposalStore';
 import useEstimateCartStore from '../../store/useEstimateCartStore';
 import {addCatalogSelectionToCart, loadProposals} from '../../data/proposalData';
 import {estimate_details_test_ids} from '../../../../utils/AutomationTestId';
@@ -30,7 +30,7 @@ const EMPTY_LIST = [];
  */
 const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
   const sections = useProposalStore(
-    state => state.proposalsByEstimateId[String(estimateId)]?.sections ?? EMPTY_LIST,
+    state => state.proposalsByEstimateId[toProposalStoreId(estimateId)]?.sections ?? EMPTY_LIST,
   );
   const loadedCart = useEstimateCartStore(state => state.cartByEstimateId[String(estimateId)]);
   const cartEntries = loadedCart ?? EMPTY_LIST;

@@ -3,6 +3,7 @@ import {
   View,
   Image,
   StyleSheet,
+  RefreshControl,
   useWindowDimensions
 } from 'react-native';
 import CustLibraryStyles from './CustLibraryStyles';
@@ -27,6 +28,9 @@ import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { syncCustomerAttachmentsFromServer } from '../../../services/AttachmentServices';
+import useIsConnected from '../../../components/atoms/useIsConnected';
+import { customer_test_ids } from '../../../utils/AutomationTestId';
 
 const CustLibrary = ({ route, navigation }) => {
 
@@ -46,6 +50,8 @@ const CustLibrary = ({ route, navigation }) => {
   const [dExpanded, setdExpanded] = useState(true);
 
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const isConnected = useIsConnected();
   const [, SetWoImage] = useState('');
   const [, setImageindex] = useState(0);
   const [galleryAttachments, setGalleryAttachments] = useState([]);
@@ -330,6 +336,19 @@ const CustLibrary = ({ route, navigation }) => {
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
+  const onRefreshAttachments = useCallback(async () => {
+    if (!isConnected) return;
+    setRefreshing(true);
+    try {
+      await syncCustomerAttachmentsFromServer(route?.params?.custItem);
+      await getCustomerAttachments();
+    } catch (error) {
+      console.error('CustLibrary onRefreshAttachments error', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isConnected, route?.params?.custItem, getCustomerAttachments]);
+
   const handleImageIndex = useCallback((activeIndex) => {
     setImageindex(activeIndex);
     const currentAttachment = galleryAttachments[activeIndex];
@@ -598,6 +617,13 @@ const CustLibrary = ({ route, navigation }) => {
           updateCellsBatchingPeriod={40}
           contentContainerStyle={{ paddingLeft: 0 }}
           extraData={availableWidth}
+          testID={customer_test_ids.customer_library_refresh}
+          accessibilityLabel={customer_test_ids.customer_library_refresh}
+          refreshControl={
+            isConnected ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
+            ) : undefined
+          }
         />
       ) : (
         <Loader />
