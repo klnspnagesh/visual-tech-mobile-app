@@ -21,14 +21,14 @@ export const CLAIM_TYPE_OPTIONS = [
   'Campaign/Re-work',
   'Extended Warranty',
   'Field Test',
+  'Goodwill',
   'Installation',
+  'Other',
   'Preventive Maintenance',
   'Replacement Part',
   'Special Services',
   'Standard Warranty',
   'Start Up',
-  'Goodwill',
-  'Other',
 ].map((name, index) => ({ id: String(index + 1), name }));
 
 export const YES_NO_OPTIONS = [
@@ -67,7 +67,7 @@ const WELBILT_INFO_FIELDS = [
   { key: 'email', label: 'Email', required: true },
   { key: 'invoiceNumber', label: 'Invoice Number', required: true },
   { key: 'storeNumber', label: 'Store Number', required: true },
-  { key: 'serviceCallCompleted', label: 'Option', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+  { key: 'serviceCallCompleted', label: 'Did Your company complete the service call?', required: true, placeholder: 'Select Yes/No', type: 'dropdown', data: YES_NO_OPTIONS },
   { key: 'serviceIncidentSummary', label: 'Service Incident Summary', required: true },
   { key: 'referenceInformation', label: 'Reference Information', required: true },
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },

@@ -103,7 +103,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
             testID={workflow_modal_test_ids.workflow_folder_file_add(wfKey)}
             accessible={true}
             accessibilityLabel={workflow_modal_test_ids.workflow_folder_file_add(wfKey)}>
-            <Icon name="add" size={iconSize(18)} color={Colors.white} 
+            <Icon name="add" size={iconSize(16)} color={Colors.white}
             />
           </Pressable>
         ) : (
@@ -696,12 +696,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addButton: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: scale(26),
+    height: scale(26),
+    borderRadius: scale(13),
     backgroundColor: Colors.blue7,
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
   },
   counterRow: {
     flexDirection: 'row',

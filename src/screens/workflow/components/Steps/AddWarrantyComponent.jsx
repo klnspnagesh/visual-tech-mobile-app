@@ -224,6 +224,15 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     }
   }, []);
 
+  // The equipment already has a warranty claim — nothing left to add, so the
+  // step is auto-checked off instead of waiting on a manual tap.
+  useEffect(() => {
+    if (!hasWarrantyClaim || item.step_complete === 1) return;
+    const specificStep = { ...item, step_complete: 1 };
+    updateStepComplete(item.workorder_step_id, false);
+    completeStepLevel(specificStep);
+  }, [hasWarrantyClaim, item, completeStepLevel]);
+
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
     if (!canViewWarranty) return;
