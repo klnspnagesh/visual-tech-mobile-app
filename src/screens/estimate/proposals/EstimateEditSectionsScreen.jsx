@@ -14,7 +14,7 @@ import {scale} from '../../../utils/Responsive';
 import {scaleIconBox} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {estimate_edit_sections_test_ids} from '../../../utils/AutomationTestId';
-import useProposalStore from '../store/useProposalStore';
+import useProposalStore, {toId as toProposalStoreId} from '../store/useProposalStore';
 import useEstimateStore from '../store/useEstimateStore';
 import {LINE_ITEMS_FROM_CATALOG, lineItemsChanged, needsProposalSave} from '../store/proposalModel';
 import {
@@ -81,7 +81,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
   const {estimateId, sectionKey, catalogSelection} = route?.params ?? {};
   const {iconSize} = useFontSize();
   const saved = useMemo(
-    () => useProposalStore.getState().proposalsByEstimateId[String(estimateId)],
+    () => useProposalStore.getState().proposalsByEstimateId[toProposalStoreId(estimateId)],
     [estimateId],
   );
   const {
