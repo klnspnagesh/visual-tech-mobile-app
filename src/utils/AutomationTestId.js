@@ -953,6 +953,7 @@ export const estimate_edit_sections_test_ids = {
   add_items: 'estimate_edit_sections_add_items',
   delete_section: 'estimate_edit_sections_delete_section',
   section_customer_view: 'estimate_edit_sections_section_customer_view',
+  section_pdf: 'estimate_edit_sections_section_pdf',
   show_as: 'estimate_edit_sections_show_as',
   mark_optional: 'estimate_edit_sections_mark_optional',
   line_item: key => `estimate_edit_sections_line_item_${key}`,
@@ -1067,4 +1068,12 @@ export const cart_counter_test_ids = {
 
 export const pdf_view_test_ids = {
   pdf_view_screen: 'pdf_view_screen',
+};
+
+export const pdf_share_options_modal_test_ids = {
+  backdrop: 'pdf_share_options_modal_backdrop',
+  close: 'pdf_share_options_modal_close_icon',
+  share: 'pdf_share_options_modal_share_option',
+  send_email: 'pdf_share_options_modal_send_email_option',
+  download: 'pdf_share_options_modal_download_option',
 };

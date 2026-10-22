@@ -9,6 +9,7 @@ export const POPOVER_SCREEN_GUTTER = scale(theme.spacing.sm);
 export default StyleSheet.create({
   backdrop: {
     flex: 1,
+    backgroundColor: Colors.modalbgColor,
   },
   // Same dim CreateWorkOrderUi puts behind an open dropdown.
   backdropDimmed: {

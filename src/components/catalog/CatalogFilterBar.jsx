@@ -1,14 +1,13 @@
 import React from 'react';
-import {Pressable, StyleSheet, TextInput, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import {moderateScale, scale} from '../../utils/Responsive';
-import formStyles, {formColors} from '../form/form.styles';
-import InputPlaceholder, {showsPlaceholderOverlay} from '../atoms/InputPlaceholder';
+import {SearchDimensions} from '../../utils/Values';
+import Search from '../../screens/workorder/search/Search';
 import ActionMenu from '../molecules/ActionMenu';
 import RowViewIcon from '../../assets/Images/RowView.svg';
 import TableViewIcon from '../../assets/Images/TableView.svg';
-import SearchIcon from '../../assets/Images/SearchMain.svg';
 import FilterIcon from '../../assets/Images/FilterAlt.svg';
 
 export const CATALOG_VIEW_MODE = {
@@ -40,14 +39,6 @@ const CatalogFilterBar = ({
   filterItems = [],
   testIDs = {},
 }) => {
-  // See atoms/InputPlaceholder: Android wraps and clips a long placeholder at large text.
-  const showPlaceholderOverlay = showsPlaceholderOverlay({
-    placeholder: searchPlaceholder,
-    isEmpty: !searchValue,
-    multiline: false,
-  });
-  const searchInputStyle = [formStyles.valueText, formStyles.inputInWrap, styles.searchInput];
-
   return (
     <View style={styles.bar}>
       <View style={styles.viewSwitch}>
@@ -75,32 +66,22 @@ const CatalogFilterBar = ({
         })}
       </View>
 
-      <View style={[formStyles.fieldBox, styles.search]}>
-        <View style={formStyles.inputWrap}>
-          <TextInput
-            value={searchValue}
-            onChangeText={onSearchChange}
-            placeholder={showPlaceholderOverlay ? undefined : searchPlaceholder}
-            placeholderTextColor={formColors.placeholder}
-            returnKeyType="search"
-            autoCorrect={false}
-            testID={testIDs.search}
-            accessible={true}
-            accessibilityLabel={testIDs.search}
-            style={searchInputStyle}
-          />
-          {showPlaceholderOverlay ? (
-            <View pointerEvents="none" style={formStyles.placeholderFrame}>
-              <InputPlaceholder
-                text={searchPlaceholder}
-                style={searchInputStyle}
-                color={formColors.placeholder}
-              />
-            </View>
-          ) : null}
-        </View>
-        <SearchIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-      </View>
+      <Search
+        value={searchValue}
+        onChangeText={onSearchChange}
+        placeholder={searchPlaceholder}
+        borderWidth={1}
+        borderColor={Colors.gray4}
+        borderBottomWidth={4}
+        borderBottomColor={Colors.shadowColor}
+        elevation={5}
+        height={SearchDimensions.HEIGHT}
+        backgroundColor={Colors.white}
+        isIconVisible={true}
+        containerStyle={styles.search}
+        inputStyle={styles.searchInput}
+        automationTestId={testIDs.search}
+      />
 
       {onFilterPress ? (
         <Pressable
@@ -132,34 +113,35 @@ const styles = StyleSheet.create({
   },
   viewSwitch: {
     flexDirection: 'row',
-    gap: scale(theme.spacing.xs),
-    padding: scale(theme.spacing.xxs),
-    borderWidth: 1,
-    borderColor: formColors.border,
+    gap: scale(2),
+    padding: scale(3),
     borderRadius: moderateScale(theme.radius.base),
-    backgroundColor: formColors.surface,
+    backgroundColor: '#e0e0e0',
   },
   viewOption: {
-    padding: scale(theme.spacing.xs),
-    borderRadius: moderateScale(6.667),
+    width: scale(38),
+    height: scale(36),
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: moderateScale(6),
+    backgroundColor: 'transparent',
   },
   viewOptionChosen: {
-    backgroundColor: formColors.surface,
+    backgroundColor: Colors.white,
     shadowColor: Colors.black,
     shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.3,
-    shadowRadius: 1,
+    shadowOpacity: 0.12,
+    shadowRadius: 2,
     elevation: 2,
   },
   search: {
     flex: 1,
-    minHeight: scale(36),
-    paddingVertical: 0,
+    alignSelf: 'center',
   },
   searchInput: {
-    padding: 0,
-    margin: 0,
-    includeFontPadding: false,
+    fontSize: theme.fontSize.sm,
+    height: 42,
+    marginTop: scale(2),
   },
   filterButton: {
     padding: scale(6),

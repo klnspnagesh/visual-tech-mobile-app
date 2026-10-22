@@ -1,5 +1,5 @@
 ﻿import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
+import {StyleSheet, Text, Alert, View, Platform, BackHandler, PermissionsAndroid} from 'react-native';
 import {ComPDFKit, CPDFAnnotationType, CPDFConfigTool, CPDFReaderView, CPDFThemeMode, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {PDFDocument} from 'pdf-lib';
@@ -42,6 +42,7 @@ import { useFontSize } from '../components/FontSizeContext';
 import { setPdfViewerOpen } from './PdfViewFlag';
 import { initComPDF, isComPDFInitialized } from '../utils/ComPDFService';
 import { pdf_view_test_ids } from '../utils/AutomationTestId';
+import PdfShareOptionsModal from '../components/organisms/PdfShareOptionsModal';
 
 // Above this size, view mode opens the PDF as-is instead of flattening it
 // with pdf-lib in JS (see preparePdf).
@@ -72,6 +73,7 @@ const PdfComView = ({route, navigation}) => {
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
+  const [shareOptionsModalVisible, setShareOptionsModalVisible] = useState(false);
 
   useEffect(() => {
     setPdfViewerOpen(true);
@@ -1394,21 +1396,74 @@ MathTruncHandler(inputitem?.workorder_step_id),
     await readerRef.current?.save();
     saveDocument();
   }
- const handleShare = async () => {
+ const shareFileName = () => {
    const rawFileName = route?.params?.fileName || 'Sample';
-   const shareFileName = rawFileName.toLowerCase().endsWith('.pdf') ? rawFileName : `${rawFileName}.pdf`;
-   const newPath = `${RNFS.CachesDirectoryPath}/${shareFileName}`;
-          const exists = await RNFS.exists(newPath);
-          if (exists) {
-            await RNFS.unlink(newPath);
-          }
-          await RNFS.copyFile(filedPath, newPath);
-          const options = {
-            url: `file://${newPath}`,
-            type: 'application/pdf',
-            failOnCancel: false,
-          };
-          await Share.open(options);
+   return rawFileName.toLowerCase().endsWith('.pdf') ? rawFileName : `${rawFileName}.pdf`;
+ }
+
+ // Copies the viewed PDF into the cache dir under its display name, so
+ // Share / Send Email see a sensible filename instead of the generated one.
+ const copyPdfToCacheForShare = async () => {
+   const newPath = `${RNFS.CachesDirectoryPath}/${shareFileName()}`;
+   if (await RNFS.exists(newPath)) {
+     await RNFS.unlink(newPath);
+   }
+   await RNFS.copyFile(filedPath, newPath);
+   return newPath;
+ }
+
+ const handleShare = async () => {
+   const newPath = await copyPdfToCacheForShare();
+   await Share.open({
+     url: `file://${newPath}`,
+     type: 'application/pdf',
+     failOnCancel: false,
+   });
+ }
+
+ const handleSendEmail = async () => {
+   try {
+     const newPath = await copyPdfToCacheForShare();
+     await Share.shareSingle({
+       social: Share.Social.Email,
+       url: `file://${newPath}`,
+       type: 'application/pdf',
+       filename: shareFileName(),
+       failOnCancel: false,
+     });
+   } catch (error) {
+     Alert.alert('Error', 'No email app is available on this device.');
+   }
+ }
+
+ // API 30+ scoped storage blocks direct writes to the public Downloads
+ // folder, so those builds save to the app's own Documents folder instead
+ // (matches TransactionList.handleExportCSV's Android version split).
+ const handleDownload = async () => {
+   try {
+     if (Platform.OS === 'android' && Platform.Version < 30) {
+       const granted = await PermissionsAndroid.request(
+         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+       );
+       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+         Alert.alert('Permission Denied', 'Storage permission is required to save the file.');
+         return;
+       }
+     }
+     const toDownloads = Platform.OS === 'android' && Platform.Version < 30;
+     const destDir = toDownloads ? RNFS.DownloadDirectoryPath : RNFS.DocumentDirectoryPath;
+     const destPath = `${destDir}/${shareFileName()}`;
+     if (await RNFS.exists(destPath)) {
+       await RNFS.unlink(destPath);
+     }
+     await RNFS.copyFile(filedPath, destPath);
+     Alert.alert(
+       'Downloaded',
+       toDownloads ? `Saved to Downloads:\n${shareFileName()}` : `Saved in app Documents folder:\n${shareFileName()}`,
+     );
+   } catch (error) {
+     Alert.alert('Error', 'Failed to download the document.');
+   }
  }
   const onCustomToolbarItemTapped = async (identifier) => {
     switch (identifier) {
@@ -1449,7 +1504,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
         loading={loading}
         action={route?.params?.action}
         handlePdfSave={handlePdfSave}
-        handleShare={handleShare}
+        onSharePress={() => setShareOptionsModalVisible(true)}
       />
       <CPDFReaderView
         ref={readerRef}
@@ -1478,6 +1533,13 @@ MathTruncHandler(inputitem?.workorder_step_id),
           discardText={'There are unsaved changes within the PDF. Would you like to discard them?'}
         />
       )}
+      <PdfShareOptionsModal
+        visible={shareOptionsModalVisible}
+        onClose={() => setShareOptionsModalVisible(false)}
+        onShare={handleShare}
+        onSendEmail={handleSendEmail}
+        onDownload={handleDownload}
+      />
     </View>
   );
 };
