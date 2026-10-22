@@ -1,6 +1,7 @@
 import {create} from 'zustand';
 
-const toId = id => String(id);
+// iOS stores downloaded ids as '41.0' while the API and navigation use 41; key both as '41'.
+const toId = id => String(id).replace(/\.0+$/, '');
 
 /**
  * Estimates kept in memory for the list / card / details screens.

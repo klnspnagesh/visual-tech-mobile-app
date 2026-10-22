@@ -183,9 +183,9 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
     // that download - neither needs the landing sync.
     if (isPreviewPending || (sono && String(justDownloadedSono) === String(sono))) return;
     // Sync this work order from the ERP on landing - online + ERP search only.
-    canSyncFromErp().then(canSync => {
-      if (canSync) fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
-    });
+    // canSyncFromErp().then(canSync => {
+    //   if (canSync) fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
+    // });
   }, [sono, setAllCollapsesFalse, isPreviewPending, justDownloadedSono]);
 
   useEffect(() => {
