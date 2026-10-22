@@ -2187,20 +2187,28 @@ export const processEquipmentAttachments = async (equipmentList) => {
 };
 
 // Downloads the attachments linked to a customer (reference_type customer) into SQLite.
-export const syncCustomerAttachmentsFromServer = async customerId => {
-  const custId = MathTruncStringHandler(customerId);
-  if (!custId) return [];
+// Downloads the attachments linked to one non-work-order reference (customer,
+// equipment) into SQLite, removing the ones deleted on web first.
+const syncReferenceAttachmentsFromServer = async (referenceId, referenceType) => {
+  const refId = MathTruncStringHandler(referenceId);
+  if (!refId) return [];
 
-  const result = await getWoAttachmentsWithLinks(custId, notesTagsTypes.customer);
+  const result = await getWoAttachmentsWithLinks(refId, referenceType);
   const resultArr = Array.isArray(result) ? result : [];
   const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
     .map(att => ({ ...att, work_order_id: 0 }));
   const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
   // Drop attachments deleted on web before re-inserting, same as the work order Library refresh.
-  await deleteAttachmentsMissingFromServer(custId, notesTagsTypes.customer, resultArr)
-    .catch(error => console.error('[AttachmentServices] Error removing customer attachments deleted on server:', error));
+  await deleteAttachmentsMissingFromServer(refId, referenceType, resultArr)
+    .catch(error => console.error('[AttachmentServices] Error removing attachments deleted on server:', error));
 
   await insertAttachmentLinks(links);
-  return originalWoDownLoadAttachments(attachments, custId);
+  return originalWoDownLoadAttachments(attachments, refId);
 };
+
+export const syncCustomerAttachmentsFromServer = customerId =>
+  syncReferenceAttachmentsFromServer(customerId, notesTagsTypes.customer);
+
+export const syncEquipmentAttachmentsFromServer = equipmentId =>
+  syncReferenceAttachmentsFromServer(equipmentId, notesTagsTypes.equipment);

@@ -132,6 +132,7 @@ export const work_order_test_ids = {
 }
  
 export const equipment_test_ids = {
+  equipment_library_refresh: 'equipment_library_refresh',
   work_order_equipment_plus: 'work_order_add_equipment_icon',
   create_new_equipment_button: 'create_new_equipment_button',
   equipment_location: 'equipment_location_input',

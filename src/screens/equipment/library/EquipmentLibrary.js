@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Linking,
   Modal,
+  RefreshControl,
   useWindowDimensions,
 } from 'react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
@@ -49,6 +50,8 @@ import AttachmentSectionHeader from '../../../components/molecules/AttachmentSec
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import { syncEquipmentAttachmentsFromServer } from '../../../services/AttachmentServices';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 // How long a manual download must run before its progress overlay appears.
 const DOWNLOAD_OVERLAY_DELAY_MS = 400;
@@ -76,6 +79,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [AiManualsExpanded, setAiManualsExpanded] = useState(true);
   const [dExpanded, setdExpanded] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const isNetworkConnected = useIsConnected();
   const [WoImage, SetWoImage] = useState('');
   const [imageindex, setImageindex] = useState(0);
   const galleryAttachments = useEquipmentAttachmentStore(state => state.galleryAttachments);
@@ -344,6 +349,20 @@ const EquipmentLibrary = ({ route, navigation }) => {
   React.useEffect(() => {
     getWoEquipmentAttachments();
   }, [syncTrigger]);
+
+  // Pull to refresh: attachments only, manuals keep their own cache.
+  const onRefreshAttachments = useCallback(async () => {
+    if (!isNetworkConnected) return;
+    setRefreshing(true);
+    try {
+      await syncEquipmentAttachmentsFromServer(route?.params?.equipmentId);
+      await getWoEquipmentAttachments();
+    } catch (error) {
+      console.error('EquipmentLibrary onRefreshAttachments error', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isNetworkConnected, route?.params?.equipmentId, getWoEquipmentAttachments]);
 
   const mediaAttachments = useMemo(() => {
     return filterAttachmentsByType(galleryAttachments, "media");
@@ -814,6 +833,13 @@ const EquipmentLibrary = ({ route, navigation }) => {
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
           contentContainerStyle={{ paddingLeft: 2 }}
+          testID={equipment_test_ids.equipment_library_refresh}
+          accessibilityLabel={equipment_test_ids.equipment_library_refresh}
+          refreshControl={
+            isNetworkConnected ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
+            ) : undefined
+          }
           ListFooterComponent={
             canViewManuals ? (
               <>

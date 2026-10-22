@@ -29,7 +29,7 @@ import Strings from "../../../../utils/Strings";
 import Toast from "../../../../utils/Toast";
 import {theme} from '../../../../theme';
 import { HandleModeChange } from "../../../../utils/OrientationChange";
-import { PDFCOMVIEW, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
+import { PDFCOMVIEW, PICK_MEDIA, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
 
 import {
   getFileCategory,
@@ -51,7 +51,7 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
-import { fileTypeMapping, getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview } from "../../../../components/molecules/AttachmentUtils";
+import { fileTypeMapping, getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview, resolveImageSource } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
@@ -92,6 +92,12 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   // (file_type / .svg / data:image/svg+xml) or found by sniffing a local file
   // that <Image> failed to decode.
   const [svgSource, setSvgSource] = React.useState(null);
+  // A PDF shows the same thumbnail as its attachment tile (the server-rendered
+  // first page), or the static PDF icon when there is none or it fails to load.
+  // Loaded only near the current page, like images, since PagerView mounts every page.
+  const pdfThumbSource = ispdf ? resolveImageSource(item, PICK_MEDIA.PDF) : null;
+  const [pdfThumbFailed, setPdfThumbFailed] = React.useState(false);
+  const showPdfThumb = isActive && !!pdfThumbSource?.uri && !pdfThumbFailed;
   const pageKey = item?.id ?? index;
 
   useEffect(() => {
@@ -248,7 +254,16 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
           accessibilityLabel={wo_list_image_test_ids.wo_image_page_pdf_press(pageKey)}
           onPress={() => openPdf(item)}
           style={styles.zoomableContainer}>
-          <Image source={require('../../../../assets/Images/pdfimg.jpg')} resizeMode="contain" />
+          {showPdfThumb ? (
+            <Image
+              source={pdfThumbSource}
+              style={styles.pdfThumbnail}
+              resizeMode="contain"
+              onError={() => setPdfThumbFailed(true)}
+            />
+          ) : (
+            <Image source={require('../../../../assets/Images/pdfimg.jpg')} resizeMode="contain" />
+          )}
           <View style={styles.centerText}>
             <Text style={styles.tapText}>Tap to open file</Text>
           </View>
@@ -820,6 +835,11 @@ const styles = StyleSheet.create({
   fullImage: {
     width: "100%",
     height: "100%"
+  },
+
+  pdfThumbnail: {
+    width: "80%",
+    height: "80%"
   },
 
   zoomableContainer: {
