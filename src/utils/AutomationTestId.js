@@ -303,6 +303,10 @@ export const reusable_component_test_ids = {
   attachment_view_toggle_list: (logTag, section) => `${logTag}_${section}_view_list`,
   attachment_view_toggle_grid: (logTag, section) => `${logTag}_${section}_view_grid`,
   attachment_item: (logTag, id) => `${logTag}_attachment_item_${id}`,
+  // The thumbnail inside an attachment tile: a reader's preview of the file
+  // (format = txt, csv, eml, ...) or, when there is none, the static file icon.
+  attachment_thumbnail_preview: (format, id) => `attachment_thumbnail_preview_${format}_${id}`,
+  attachment_thumbnail_icon: (id) => `attachment_thumbnail_icon_${id}`,
   contact_delete_modal_backdrop: 'contact_delete_modal_backdrop',
   contact_delete_modal_cancel: 'contact_delete_modal_cancel',
   contact_delete_modal_delete: 'contact_delete_modal_delete',
@@ -853,6 +857,17 @@ export const wo_list_modal_test_ids = {
   sharing_options_copy_icon: 'sharing_options_copy_icon',
   sharing_options_quick_share_button: 'sharing_options_quick_share_button',
   sharing_options_qr_code_button: 'sharing_options_qr_code_button',
+};
+
+// In-app preview of email, text, contact and calendar attachments
+// (FilePreviewScreen).
+export const file_preview_test_ids = {
+  file_preview_back_button: 'file_preview_back_button',
+  file_preview_share_button: 'file_preview_share_button',
+  file_preview_open_with_button: 'file_preview_open_with_button',
+  file_preview_title: 'file_preview_title',
+  file_preview_subject_title: 'file_preview_subject_title',
+  file_preview_body_view: 'file_preview_body_view',
 };
 
 export const media_center_test_ids = {

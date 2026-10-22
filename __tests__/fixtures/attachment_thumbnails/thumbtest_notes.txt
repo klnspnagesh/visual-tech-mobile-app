@@ -1,0 +1,6 @@
+Ice machine service notes
+Unit: AAGS 6f5cvyjv
+
+1. Cleaned condenser coil
+2. Head pressure 245 PSI after cleaning
+3. Harvest cycle normal

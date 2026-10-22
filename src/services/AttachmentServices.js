@@ -26,6 +26,7 @@ import Strings from '../utils/Strings';
 import { fetchEquipmentDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from '../components/molecules/AttachmentUtils';
 import useAttachmentDownloadStore from '../store/AttachmentDownloadStore';
+import { notifyAvatarChanged } from './AvatarAttachmentService';
 let RNBackgroundDownloader = null;
 try {
   const module = require('@kesha-antonov/react-native-background-downloader');
@@ -1311,7 +1312,7 @@ export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => 
  * @param {(percent: number) => void} [onProgress] - Called 0 → 100
  * @returns {{ attachmentRecord, sasUrl, attachmentlinkRecords }}
  */
-const MIME_BY_EXT = {
+export const MIME_BY_EXT = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
   heic: 'image/heic', webp: 'image/webp',
   pdf: 'application/pdf',
@@ -1322,6 +1323,27 @@ const MIME_BY_EXT = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   xls: 'application/vnd.ms-excel',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  // Text documents a technician is sent day to day. Without an entry here a
+  // file is stored as ".bin" with no type, which nothing can open or preview.
+  csv: 'text/csv',
+  tsv: 'text/tab-separated-values',
+  html: 'text/html',
+  htm: 'text/html',
+  xml: 'application/xml',
+  json: 'application/json',
+  eml: 'message/rfc822',
+  ics: 'text/calendar',
+  vcf: 'text/vcard',
+  rtf: 'application/rtf',
+  md: 'text/markdown',
+  yml: 'application/x-yaml',
+  yaml: 'application/x-yaml',
+  log: 'text/plain',
+  ini: 'text/plain',
+  cfg: 'text/plain',
+  conf: 'text/plain',
 };
 
 // Estimate / proposal media belongs to no work order: without this the
@@ -1944,6 +1966,13 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       id:                 result.attachmentRecord?.attachment_id,
       local_id:           uuid,
     });
+
+    if (
+      Number(meta.reference_type) === notesTagsTypes.contact ||
+      Number(meta.reference_type) === notesTagsTypes.technician
+    ) {
+      notifyAvatarChanged(meta.reference_type, result.attachmentRecord?.reference_id ?? meta.reference_id);
+    }
 
     // Clean up the file we copied to DocumentDirectoryPath in _buildPendingRecord.
     try {

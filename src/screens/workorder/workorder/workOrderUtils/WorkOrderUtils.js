@@ -3,6 +3,7 @@ import {Platform} from 'react-native';
 import { AUDIO_TYPES, DOCUMENT_TYPES, EMAIL_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_PREVIEW_TYPES, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { canReadText } from '../../../../components/molecules/ThumbnailReaders/textPreview';
 
 
 export const convertToBase64 = hexString => {
@@ -144,8 +145,13 @@ export const isImage = (ft) =>
   // Single check for every call site that used to test isEmailFile and
   // isTextPreviewFile separately — all four types share one in-app screen
   // (FilePreviewScreen), which figures out how to render each from fileType/fileName.
+  // Contact cards, calendar invites, CSV, HTML, XML, JSON, YAML, Markdown,
+  // logs and config files open here too (the formats the text thumbnail
+  // reader knows): Android has no app for most of them, so FileViewer fails.
   export const isInAppPreviewFile = (ft, fileName) =>
-    isEmailFile(ft, fileName) || isTextPreviewFile(ft, fileName);
+    isEmailFile(ft, fileName) ||
+    isTextPreviewFile(ft, fileName) ||
+    canReadText({ filename: fileName }, ft);
 
 // Single source of truth for "can FileViewer open this" (doc/text/xml) — used
 // before every FileViewer.open() call site so a supported type never has to be

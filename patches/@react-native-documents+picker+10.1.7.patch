@@ -1,0 +1,13 @@
+diff --git a/node_modules/@react-native-documents/picker/android/src/main/java/com/reactnativedocumentpicker/IntentFactory.kt b/node_modules/@react-native-documents/picker/android/src/main/java/com/reactnativedocumentpicker/IntentFactory.kt
+index 62590ab..bc98fd6 100644
+--- a/node_modules/@react-native-documents/picker/android/src/main/java/com/reactnativedocumentpicker/IntentFactory.kt
++++ b/node_modules/@react-native-documents/picker/android/src/main/java/com/reactnativedocumentpicker/IntentFactory.kt
+@@ -24,7 +24,7 @@ object IntentFactory {
+       ) {
+         // only works for ACTION_OPEN_DOCUMENT
+         // TODO must be URI
+-        putExtra(DocumentsContract.EXTRA_INITIAL_URI, options.initialDirectoryUrl)
++        putExtra(DocumentsContract.EXTRA_INITIAL_URI, android.net.Uri.parse(options.initialDirectoryUrl))
+       }
+       if (!options.allowVirtualFiles) {
+         addCategory(Intent.CATEGORY_OPENABLE)

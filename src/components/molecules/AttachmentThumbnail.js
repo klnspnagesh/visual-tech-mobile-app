@@ -6,6 +6,8 @@ import Colors from '../../utils/Colors';
 import { PICK_MEDIA } from '../../utils/constants';
 import { IconNames } from '../../utils/Values';
 import { getStaticFileIcon, resolveImageSource } from './AttachmentUtils';
+import { FileBadge, ThumbnailPreview, iconBadgeFor, useThumbnailPreview } from './ThumbnailReaders';
+import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 
 const AttachmentThumbnail = ({
   item,
@@ -23,17 +25,53 @@ const AttachmentThumbnail = ({
   const sourceUri = source?.uri ?? null;
   const isServerThumb = fileType !== PICK_MEDIA.IMAGE && !!sourceUri;
   const showFallback = isServerThumb && failedUri === sourceUri;
-  const hasPhoto = fileType === PICK_MEDIA.IMAGE || (isServerThumb && !showFallback);
+  const hasServerPhoto = fileType === PICK_MEDIA.IMAGE || (isServerThumb && !showFallback);
 
   const handleError = e => {
     if (isServerThumb) setFailedUri(sourceUri);
     onError?.(e);
   };
 
-  const content = renderContent({
+  // A thumbnail reader's preview (e.g. a text file's first lines) replaces
+  // the static file icon once it has been read; until then, or when there is
+  // no reader for the type, the icon shows as before.
+  const preview = useThumbnailPreview(item, fileType);
+  const attachmentId = item?.attachment_id ?? item?.id;
+  const readerContent =
+    preview && !isServerThumb ? (
+      <ThumbnailPreview preview={preview} style={style} attachmentId={attachmentId} />
+    ) : null;
+  // The static file icon (no photo, no server thumbnail, no reader preview).
+  const showsStaticIcon = !readerContent && fileType !== PICK_MEDIA.IMAGE && (!isServerThumb || showFallback);
+
+  // Word, Excel and PowerPoint files have no text preview; their icon gets
+  // the format badge so they are told apart at a glance.
+  const iconBadge = showsStaticIcon ? iconBadgeFor(item, fileType) : null;
+  const iconTileWidth = (StyleSheet.flatten(style) || {}).width;
+  const badgedIcon = iconBadge ? (
+    <View>
+      <Image
+        {...imageProps}
+        testID={reusable_component_test_ids.attachment_thumbnail_icon(attachmentId ?? 'unknown')}
+        source={showFallback ? getStaticFileIcon(fileType) : source}
+        style={style}
+        onError={handleError}
+      />
+      <FileBadge
+        label={iconBadge.badge}
+        color={iconBadge.color}
+        tileWidth={typeof iconTileWidth === 'number' ? iconTileWidth : 50}
+      />
+    </View>
+  ) : null;
+
+  const content = readerContent ?? badgedIcon ?? renderContent({
     image: (
       <Image
         {...imageProps}
+        {...(showsStaticIcon
+          ? { testID: reusable_component_test_ids.attachment_thumbnail_icon(attachmentId ?? 'unknown') }
+          : {})}
         source={showFallback ? getStaticFileIcon(fileType) : source}
         style={style}
         onError={handleError}
@@ -47,7 +85,7 @@ const AttachmentThumbnail = ({
   if (!containerStyle && !shadowStyle && !children) return content;
 
   return (
-    <View style={[containerStyle, hasPhoto && shadowStyle]}>
+    <View style={[containerStyle, (hasServerPhoto || !!readerContent) && shadowStyle]}>
       {content}
       {children}
     </View>
