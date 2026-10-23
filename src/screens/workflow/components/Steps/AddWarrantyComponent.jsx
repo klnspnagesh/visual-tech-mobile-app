@@ -32,6 +32,8 @@ import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListSto
 import { workflowReferenceTypes } from '../../WorkflowParent';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import ClaimNotAllowedModal from '../../../warranty/modals/ClaimNotAllowedModal';
+import { POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES } from '../../../warranty/utils/WarrantyFields';
 
 const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -52,6 +54,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     visible: false,
     message: [],
   });
+  const [claimNotAllowedVisible, setClaimNotAllowedVisible] = useState(false);
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const isConnected = useIsConnected();
   const statusData = useLabourStore(state => state.statusData);
@@ -236,6 +239,10 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
     if (!canViewWarranty) return;
+    if (POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES.includes(normalizeWarrantyName(item?.warranty))) {
+      setClaimNotAllowedVisible(true);
+      return;
+    }
     if (isAoSmith) {
       handleGenerateAoSmithPdf();
       return;
@@ -391,16 +398,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
            Door was looser than the left oven. All brackets were the same and the adjustment screws were at the same tightness on both ovens. Called factory, spoke to jeff, adjusted per spec. Instructions: MC User Name (You) 10/24/20 - 8:15 AM Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Attach Content
           </Text>
         </View> */}
-    
 
-      {/* <ViewFormButtonComponent
-        interfacenumber={route?.params?.interfacenumber}
-        navigation={navigation}
-        item={item}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        isCompleteFormComponent={false}
-      /> */}
 </>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
@@ -426,6 +424,12 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
           woId={sono}
         />
       )}
+
+      <ClaimNotAllowedModal
+        visible={claimNotAllowedVisible}
+        vendorName={item?.warranty}
+        onClose={() => setClaimNotAllowedVisible(false)}
+      />
     </View>
   );
 };

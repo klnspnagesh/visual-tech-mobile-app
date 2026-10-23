@@ -50,7 +50,18 @@ export const WARRANTY_TYPES = {
   WELBILT: 'welbilt',
   HOSHIZAKI: 'hoshizaki',
   GLOBAL: 'global',
+  HATCO: 'hatco',
+  RATIONAL: 'rational',
+  UNOX: 'unox',
+  PANASONIC: 'panasonic',
 };
+
+// These vendors don't support claim submission (post claims) in the ERP yet.
+export const POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES = [
+  WARRANTY_TYPES.RATIONAL,
+  WARRANTY_TYPES.UNOX,
+  WARRANTY_TYPES.PANASONIC,
+];
 
 const WELBILT_INFO_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number', required: true },
@@ -103,6 +114,15 @@ const GLOBAL_INFO_FIELDS = [
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
 
+const HATCO_INFO_FIELDS = [
+  { key: 'serialNumber', label: 'Serial', required: true },
+  { key: 'modelNumber', label: 'Model', required: true },
+  { key: 'serviceInvoice', label: 'Service Invoice', required: true },
+  { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'serviceDate', label: 'Service Date', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+];
+
 export const getInfoFields = warrantyName => {
   const normalized = String(warrantyName || '').trim().toLowerCase();
   if (normalized.includes(WARRANTY_TYPES.HOSHIZAKI)) {
@@ -110,6 +130,9 @@ export const getInfoFields = warrantyName => {
   }
   if (normalized.includes(WARRANTY_TYPES.GLOBAL)) {
     return GLOBAL_INFO_FIELDS;
+  }
+  if (normalized.includes(WARRANTY_TYPES.HATCO)) {
+    return HATCO_INFO_FIELDS;
   }
   return WELBILT_INFO_FIELDS;
 };

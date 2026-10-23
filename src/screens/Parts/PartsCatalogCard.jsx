@@ -263,7 +263,7 @@ const PartsCatalogCard = ({
    
  
         {/*  CAMERA ICON TOP RIGHT */}
-        {(!readOnly || screenName === 'Invoice') && (
+        {(!readOnly || screenName === 'Invoice' || screenName === 'Registry') && (
           <View style={styles.cameraIconWrapper}>
             {!readOnly && (
               <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4,justifyContent:'flex-end' }}>
