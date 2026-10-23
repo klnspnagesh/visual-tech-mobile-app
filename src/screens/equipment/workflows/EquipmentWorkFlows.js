@@ -154,26 +154,32 @@ const EquipmentWorkFlows = ({
   const getWorkFlows = async () => {
     setLoading(true);
     const equipId = route?.params?.equipmentId;
-    if (isConnected) {
-      const eqptResponse = await getEquipmentDataOnSearch(MathTruncHandler(equipId));
-      const specificEquipment = eqptResponse?.data
-      setSpecificEquipment(specificEquipment)
-      const res = await getWorkordersByEquipment(
-       {value: specificEquipment?.interface_number || MathTruncHandler(equipId), pageNo: 1,}
-      );
-      if (res?.total_count > 0) {
-        setworkflows(res.data);
-        setCustListPageNo(prev => prev + 1);
-        setworkflowsFilter(res.data);
+    try {
+      if (isConnected) {
+        const eqptResponse = await getEquipmentDataOnSearch(MathTruncHandler(equipId));
+        const specificEquipment = eqptResponse?.data
+        setSpecificEquipment(specificEquipment)
+        const res = await getWorkordersByEquipment(
+         {value: specificEquipment?.interface_number || MathTruncHandler(equipId), pageNo: 1,}
+        );
+        if (res?.total_count > 0) {
+          setworkflows(res.data);
+          setCustListPageNo(prev => prev + 1);
+          setworkflowsFilter(res.data);
+        } else {
+          abortApiCall.current = true
+        }
       } else {
-        abortApiCall.current = true
+        const res = await fetchEquipmentDetails(equipId);
+        setworkflows(res);
+        setworkflowsFilter(res);
       }
-    } else {
-      const res = await fetchEquipmentDetails(equipId);
-      setworkflows(res);
-      setworkflowsFilter(res);
+    } catch (error) {
+      console.error('getWorkFlows error', error);
+      abortApiCall.current = true;
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {

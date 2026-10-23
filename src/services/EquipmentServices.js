@@ -866,14 +866,16 @@ export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedE
 
 export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10, searchTerm}) => {
   try {
-
+    // The middleware binds InterfaceNumber as a string and rejects a JSON number with a 400;
+    // on iOS MathTruncHandler turns ids into numbers, so always send it as a string.
+    const interfaceNumber = value === null || value === undefined ? value : String(value);
     const apiObj = searchTerm
       ? {
-          InterfaceNumber: value,
+          InterfaceNumber: interfaceNumber,
           Search: searchTerm,
         }
       : {
-          InterfaceNumber : value,
+          InterfaceNumber: interfaceNumber,
           pageNo: pageNo,
           pageSize: pageSize,
         };
