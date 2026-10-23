@@ -2,6 +2,7 @@ import moment from 'moment';
 import db from '../SqliteMainDb';
 import { getTimeSheetService } from '../../services/StatusChangeService';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { tableName as transactionTables } from '../../utils/constants';
 
 // Matches the "HH:MM:SS" shape the server already fills in for total_time online.
 const formatDurationHHMMSS = (startTime, endTime) => {
@@ -31,6 +32,59 @@ export const localdbTimeSheet = async (woId) => {
   } catch (error) {
     console.error('Error in localdbTimeSheet:', error);
   }
+};
+
+export const resyncActivityLinesForWorkOrder = async (woId) => {
+  const allRecords = await getTimeSheetService(woId);
+  for (const item of allRecords?.activity_line?.objects ?? []) {
+    await upsertTimeSheet({ activity_line: item });
+  }
+  await deleteUnmatchedOfflineActivityLines(woId);
+};
+
+
+const deleteUnmatchedOfflineActivityLines = (woId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM activity_line
+         WHERE work_order_id = ?
+           AND length(CAST(workflow_activity_id AS TEXT)) >= 20
+           AND NOT EXISTS (
+             SELECT 1 FROM Transactions
+             WHERE server_sync = 0 AND table_name IN (?, ?, ?)
+           )`,
+        [
+          MathTruncStringHandler(woId),
+          transactionTables.labor_status_change,
+          transactionTables.workflow_complete,
+          transactionTables.workorder_workflow_Delete,
+        ],
+        (_, result) => resolve(result.rowsAffected),
+        (error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
+
+export const getWorkOrderIdForWorkflowActivity = (workOrderWorkflowId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT work_order_id FROM activity_line WHERE work_order_workflow_id = ? LIMIT 1',
+        [MathTruncStringHandler(workOrderWorkflowId)],
+        (_, results) => resolve(results.rows.length > 0 ? results.rows.item(0).work_order_id : null),
+        (error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
 };
 
 export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 'activity_line') => {
@@ -212,23 +266,83 @@ export const getOpenActivityLineForAssignment = (assignmentId) => {
 };
 
 
-export const closeOpenActivityLineForAssignment = (assignmentId, closeTime) => {
+
+export const closeOpenActivityLinesForTechnician = (technicianCode, closeTime) => {
+  let closedCount = 0;
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `SELECT workflow_activity_id, start_time FROM activity_line
+           WHERE technician_code = ? AND end_time IS NULL`,
+          [String(technicianCode)],
+          (_, results) => {
+            const openRows = results.rows.raw();
+            closedCount = openRows.length;
+            openRows.forEach(row => {
+              tx.executeSql(
+                `UPDATE activity_line SET end_time = ?, total_time = ?, is_started_workflow = 0
+                 WHERE workflow_activity_id = ?`,
+                [closeTime, formatDurationHHMMSS(row.start_time, closeTime), row.workflow_activity_id],
+              );
+            });
+          },
+        );
+      },
+      error => reject(error),
+      () => resolve(closedCount),
+    );
+  });
+};
+
+
+export const closeRunningWorkflowActivityLine = (workOrderWorkflowId, endTime, uuid) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT start_time FROM activity_line WHERE assignment_id = ? AND end_time IS NULL`,
-        [MathTruncStringHandler(assignmentId)],
+        `SELECT * FROM activity_line
+         WHERE work_order_workflow_id = ? AND end_time IS NULL AND is_started_workflow = 1
+         ORDER BY local_seq DESC LIMIT 1`,
+        [MathTruncStringHandler(workOrderWorkflowId)],
         (_, results) => {
           if (results.rows.length === 0) {
-            resolve(0);
+            resolve(false);
             return;
           }
-          const totalTime = formatDurationHHMMSS(results.rows.item(0).start_time, closeTime);
+          const running = results.rows.item(0);
           tx.executeSql(
             `UPDATE activity_line SET end_time = ?, total_time = ?, is_started_workflow = 0
-             WHERE assignment_id = ? AND end_time IS NULL`,
-            [closeTime, totalTime, MathTruncStringHandler(assignmentId)],
-            (_, result) => resolve(result.rowsAffected),
+             WHERE workflow_activity_id = ?`,
+            [endTime, formatDurationHHMMSS(running.start_time, endTime), running.workflow_activity_id],
+          );
+          tx.executeSql(
+            `SELECT MAX(local_seq) as maxSeq FROM activity_line`,
+            [],
+            (__, seqResult) => {
+              const maxSeq = seqResult.rows.item(0)?.maxSeq || 0;
+              tx.executeSql(
+                `INSERT INTO activity_line (
+                  workflow_activity_id, work_order_workflow_id, work_order_id, sponsor_id,
+                  start_time, end_time, status, total_time, assignment_id, work_order_timesheet_id,
+                  is_started_workflow, activity_id, technician_code, is_manual, local_seq
+                ) VALUES (?, 0, ?, ?, ?, NULL, NULL, NULL, ?, NULL, 0, NULL, ?, ?, ?)`,
+                [
+                  uuid,
+                  running.work_order_id,
+                  running.sponsor_id,
+                  endTime,
+                  running.assignment_id,
+                  running.technician_code,
+                  running.is_manual,
+                  Math.max(Date.now(), maxSeq + 1),
+                ],
+                () => resolve(true),
+                (error) => {
+                  reject(error);
+                  return false;
+                }
+              );
+            },
             (error) => {
               reject(error);
               return false;
@@ -240,7 +354,7 @@ export const closeOpenActivityLineForAssignment = (assignmentId, closeTime) => {
           return false;
         }
       );
-    });
+    }, (error) => reject(error));
   });
 };
 

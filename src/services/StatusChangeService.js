@@ -1,5 +1,5 @@
 import moment from "moment";
-import { MathTruncHandler, MathTruncStringHandler } from "../components/MathTruncHandler";
+import { MathTruncHandler, MathTruncStringHandler, numericIdOrRaw } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
@@ -297,7 +297,7 @@ export const updateStatusForWorkOrderAndAssignment = (
           `UPDATE work_order
            SET status = ?
            WHERE work_order_id = ?`,
-          [woStatus, Number(workOrderId)],
+          [woStatus, numericIdOrRaw(workOrderId)],
           () => {
             updateWorkOrderField(assignmentId, 'status', woStatus);
           },
@@ -312,7 +312,7 @@ export const updateStatusForWorkOrderAndAssignment = (
           `UPDATE assignment
            SET status = ?
            WHERE work_order_id = ? AND assignment_id = ?`,
-          [assignStatus, Number(workOrderId), MathTruncStringHandler(assignmentId)],
+          [assignStatus, numericIdOrRaw(workOrderId), MathTruncStringHandler(assignmentId)],
           () => {
             updateWorkOrderField(assignmentId, 'assignStatus', assignStatus);
           },

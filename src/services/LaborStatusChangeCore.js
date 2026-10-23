@@ -2,13 +2,13 @@ import moment from 'moment';
 import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from './StatusChangeService';
 import {
   insertOrUpdateTimeSheetFromStatusChange,
-  closeOpenActivityLineForAssignment,
+  closeOpenActivityLinesForTechnician,
   upsertTimeSheet,
 } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { getAssignmentById, insertAssignments } from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-import { MathTruncStringHandler } from '../components/MathTruncHandler';
+import { MathTruncStringHandler, numericIdOrRaw } from '../components/MathTruncHandler';
 import { generateUuiduuidv4 } from './Uuid';
 import { notesTagsTypes, tableName, transactionType } from '../utils/constants';
 import Environment from '../config/Environment';
@@ -33,17 +33,20 @@ const buildOfflineFollowUpAssignment = async (request, assignmentId, technicianC
     transaction_id: null,
     technician_code: technicianCode,
     interface_number: current?.interface_number ?? null,
-    work_order_id: Number(request.workorder_id),
+    work_order_id: numericIdOrRaw(request.workorder_id),
     reference_id: null,
     reference_type: current?.reference_type ?? notesTagsTypes.work_order,
   };
 };
 
 const synthesizeOfflineLaborStatusResponse = async (request, assignmentId) => {
-  await closeOpenActivityLineForAssignment(assignmentId, request.starttime);
-
   const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const technicianCode = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
+  // Lunch-task Done sends only a stoptime (starttime null); BE uses it as the new row's
+  // start_time. Every other call sends a starttime.
+  const eventTime = request.starttime || request.stoptime;
+  await closeOpenActivityLinesForTechnician(technicianCode, eventTime);
+
   const serverStatus = SERVER_STATUS_FOR[request.laborstatus] ?? request.laborstatus;
 
   const activity_line = {
@@ -51,10 +54,12 @@ const synthesizeOfflineLaborStatusResponse = async (request, assignmentId) => {
     work_order_workflow_id: 0,
     // Lunch-task calls carry the task number as workorder_id (a placeholder offline);
     // locally a lunch task lives under work_order_id 0, like its assignment row.
-    work_order_id: request.reference_type === notesTagsTypes.unapplied_time ? 0 : Number(request.workorder_id),
+    work_order_id: request.reference_type === notesTagsTypes.unapplied_time ? 0 : numericIdOrRaw(request.workorder_id),
     sponsor_id: sponsorId,
-    start_time: request.starttime,
-    end_time: null,
+    start_time: eventTime,
+    // Departed sends both times, and BE closes that row on creation (end_time === start_time);
+    // every other status (lunch Done included) opens a row that the next status closes.
+    end_time: request.starttime && request.stoptime ? request.stoptime : null,
     status: serverStatus,
     total_time: null,
     assignment_id: MathTruncStringHandler(request.assignmentid) || null,
@@ -69,26 +74,30 @@ const synthesizeOfflineLaborStatusResponse = async (request, assignmentId) => {
     ? await buildOfflineFollowUpAssignment(request, assignmentId, technicianCode)
     : null;
 
+  // On Departed, BE sets both the work order and the assignment to the chosen WO status
+  // (DepartStatus, e.g. QUOTEC) rather than a labor status — the labor state is read from
+  // the Departed activity row instead (fetchLabourTimeSheetFromdb).
+  const departStatus = request.laborstatus === 'Departed' ? request.DepartStatus || null : null;
+
   return {
     activity_line,
     assignment,
-    workorderstatus: null,
-    assignment_status: serverStatus,
+    workorderstatus: departStatus,
+    assignment_status: departStatus ?? serverStatus,
   };
 };
 
-const synthesizeOfflineWorkflowLinkResponse = async (request, assignmentId) => {
-  await closeOpenActivityLineForAssignment(assignmentId, request.starttime);
-
+const synthesizeOfflineWorkflowLinkResponse = async (request) => {
   const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const technicianCode = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
+  await closeOpenActivityLinesForTechnician(technicianCode, request.starttime);
 
   const normalizedStatus = request.status ? 'STARTED' : null;
 
   const activity_line = {
     workflow_activity_id: request.uuid,
-    work_order_workflow_id: Number(request.reference_id),
-    work_order_id: Number(request.workorder_id),
+    work_order_workflow_id: numericIdOrRaw(request.reference_id),
+    work_order_id: numericIdOrRaw(request.workorder_id),
     sponsor_id: sponsorId,
     start_time: request.starttime,
     end_time: null,
@@ -167,7 +176,7 @@ const queueLaborStatusChangeTransaction = async (request) => {
     transaction_data: JSON.stringify(fullRequest),
     priority: priorityValc(transactionType.TYPE_ADD),
   };
-  console.log(fullRequest, 'transaction_data>>>>>');
+  // console.log(fullRequest, 'transaction_data>>>>>');
   return insertTransactionFromObject(transaction_object, null, false);
 };
 

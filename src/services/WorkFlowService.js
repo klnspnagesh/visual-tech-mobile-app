@@ -37,6 +37,7 @@ import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { generateUuidV32 } from './Uuid';
+import { closeRunningWorkflowActivityLine } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { updateWorkflowStepOriginalPathUrl } from '../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import { ninePackApi, middlewareApi } from './ApiClient';
 import { downloadAttachmentToCache } from './LocalDeviceStorage';
@@ -263,6 +264,9 @@ export const deleteWorkFlowAsync = async (
           ? { ...transaction_object, server_sync: true }
           : transaction_object
       );
+      // Online, BE closes the deleted workflow's running timer row and opens an idle row
+      // (pushed over the socket); do the same locally.
+      await closeRunningWorkflowActivityLine(work_order_workflow_id, apiObj.end_time, uuid);
       return;
     }
     const response = await middlewareApi.delete(requestPath, { data: apiObj });
@@ -1213,6 +1217,11 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo, parent)
 
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
+      // Online, completing the workflow whose timer is running makes BE close that row and
+      // open an idle row (pushed over the socket); do the same locally.
+      if (updateStepobj.Type === '1') {
+        await closeRunningWorkflowActivityLine(woWorkflowid, updateStepobj.endtime, uuidNo);
+      }
       return { success: false, message: 'No internet connection' };
     }
 
@@ -1239,7 +1248,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo, parent)
         server_sync: false,
         client_id: uuidNo,
         request_uri: Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`,
-        transaction_data: JSON.stringify({ woWorkflowid: MathTruncStringHandler(woWorkflowid), Type: type ? String(type) : '0', endtime: getRoundedHHMM() }),
+        transaction_data: JSON.stringify({ woWorkflowid: MathTruncStringHandler(woWorkflowid), Type: type ? String(type) : '0', endtime: getRoundedHHMM(), uuid: uuidNo }),
         priority: priorityValc(transactionType.TYPE_ADD),
       };
       await insertTransactionFromObject(transaction_object, null);
