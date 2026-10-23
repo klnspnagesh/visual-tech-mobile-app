@@ -42,6 +42,7 @@ import { useFontSize } from '../components/FontSizeContext';
 import { setPdfViewerOpen } from './PdfViewFlag';
 import { initComPDF, isComPDFInitialized } from '../utils/ComPDFService';
 import { pdf_view_test_ids } from '../utils/AutomationTestId';
+import { findStepForField, isFormMarkerField, readFormMarkers } from '../utils/pdfFormMarkers';
 
 // Above this size, view mode opens the PDF as-is instead of flattening it
 // with pdf-lib in JS (see preparePdf).
@@ -279,6 +280,7 @@ const PdfComView = ({route, navigation}) => {
       const multipleCheckedFields = [];
 
       for (const field of form.getFields()) {
+        if (isFormMarkerField(field.getName())) continue;
         let fieldName = field.getName();
         let field_stepType;
 
@@ -499,7 +501,10 @@ const PdfComView = ({route, navigation}) => {
         // Step 3: Create an array to store extracted field information
         const extractedFieldsArray = [];
         // Step 4: Iterate through each field in the form
-        const allFields = form.getFields();
+        // Marker and table fields from the web Form Builder hold no step values,
+        // but a PDF that still carries "__step_<id>" markers ties fields to steps.
+        const markers = readFormMarkers(form);
+        const allFields = form.getFields().filter(field => !isFormMarkerField(field.getName()));
         const allCheckBoxFields = [];
         const allDropdownFields = [];
         const allTextInputFields = [];
@@ -580,10 +585,21 @@ const PdfComView = ({route, navigation}) => {
             fieldName = fieldName;
           }
 
-          const matchedStep = workflowSteps?.find(
-            step =>
-              step?.master_form_field?.trim().toLowerCase() ===
-              fieldName?.trim().toLowerCase(),
+          // Locked text fields (master data, signature and image slots, "__text"
+          // fields) can't hold anything the technician typed; reading them back
+          // would blank the step's content_note and un-complete the step.
+          if (
+            fieldType === 'PDFTextField' &&
+            (field.isReadOnly() || field_stepType === 'Signature')
+          ) {
+            return;
+          }
+
+          const matchedStep = findStepForField(
+            workflowSteps,
+            markers,
+            field.getName(),
+            fieldName ?? '',
           );
 
           const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
