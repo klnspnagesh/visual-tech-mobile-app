@@ -51,7 +51,7 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
             placeholder={
               (field.key === 'AccountNumber' || field.key === 'warrantyType') && loadingManufacturerData
                 ? 'Loading...'
-                : `Select ${field.label}`
+                : field.placeholder ?? `Select ${field.label}`
             }
             dropdownNameLabel="name"
             dropdownIdLabel="id"

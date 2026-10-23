@@ -26,7 +26,7 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 const SaveImg = require('../../assets/Images/save.png');
 import CustomIcon from '../../components/atoms/CustomIcon';
 import {useFontSize} from '../FontSizeContext';
-import {paraphraseFields} from '../../services/AIService';
+import {paraphraseFields} from '../../services/AIServices';
 import {ai_modal_test_ids} from '../../utils/AutomationTestId';
 
 const AIModal = ({

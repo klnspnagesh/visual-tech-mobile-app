@@ -26,6 +26,7 @@ import Strings from '../utils/Strings';
 import { fetchEquipmentDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from '../components/molecules/AttachmentUtils';
 import useAttachmentDownloadStore from '../store/AttachmentDownloadStore';
+import { notifyAvatarChanged } from './AvatarAttachmentService';
 let RNBackgroundDownloader = null;
 try {
   const module = require('@kesha-antonov/react-native-background-downloader');
@@ -1311,7 +1312,7 @@ export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => 
  * @param {(percent: number) => void} [onProgress] - Called 0 → 100
  * @returns {{ attachmentRecord, sasUrl, attachmentlinkRecords }}
  */
-const MIME_BY_EXT = {
+export const MIME_BY_EXT = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
   heic: 'image/heic', webp: 'image/webp',
   pdf: 'application/pdf',
@@ -1322,6 +1323,27 @@ const MIME_BY_EXT = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   xls: 'application/vnd.ms-excel',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  // Text documents a technician is sent day to day. Without an entry here a
+  // file is stored as ".bin" with no type, which nothing can open or preview.
+  csv: 'text/csv',
+  tsv: 'text/tab-separated-values',
+  html: 'text/html',
+  htm: 'text/html',
+  xml: 'application/xml',
+  json: 'application/json',
+  eml: 'message/rfc822',
+  ics: 'text/calendar',
+  vcf: 'text/vcard',
+  rtf: 'application/rtf',
+  md: 'text/markdown',
+  yml: 'application/x-yaml',
+  yaml: 'application/x-yaml',
+  log: 'text/plain',
+  ini: 'text/plain',
+  cfg: 'text/plain',
+  conf: 'text/plain',
 };
 
 // Estimate / proposal media belongs to no work order: without this the
@@ -1945,6 +1967,13 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       local_id:           uuid,
     });
 
+    if (
+      Number(meta.reference_type) === notesTagsTypes.contact ||
+      Number(meta.reference_type) === notesTagsTypes.technician
+    ) {
+      notifyAvatarChanged(meta.reference_type, result.attachmentRecord?.reference_id ?? meta.reference_id);
+    }
+
     // Clean up the file we copied to DocumentDirectoryPath in _buildPendingRecord.
     try {
       const cleanPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
@@ -2187,20 +2216,28 @@ export const processEquipmentAttachments = async (equipmentList) => {
 };
 
 // Downloads the attachments linked to a customer (reference_type customer) into SQLite.
-export const syncCustomerAttachmentsFromServer = async customerId => {
-  const custId = MathTruncStringHandler(customerId);
-  if (!custId) return [];
+// Downloads the attachments linked to one non-work-order reference (customer,
+// equipment) into SQLite, removing the ones deleted on web first.
+const syncReferenceAttachmentsFromServer = async (referenceId, referenceType) => {
+  const refId = MathTruncStringHandler(referenceId);
+  if (!refId) return [];
 
-  const result = await getWoAttachmentsWithLinks(custId, notesTagsTypes.customer);
+  const result = await getWoAttachmentsWithLinks(refId, referenceType);
   const resultArr = Array.isArray(result) ? result : [];
   const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
     .map(att => ({ ...att, work_order_id: 0 }));
   const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
   // Drop attachments deleted on web before re-inserting, same as the work order Library refresh.
-  await deleteAttachmentsMissingFromServer(custId, notesTagsTypes.customer, resultArr)
-    .catch(error => console.error('[AttachmentServices] Error removing customer attachments deleted on server:', error));
+  await deleteAttachmentsMissingFromServer(refId, referenceType, resultArr)
+    .catch(error => console.error('[AttachmentServices] Error removing attachments deleted on server:', error));
 
   await insertAttachmentLinks(links);
-  return originalWoDownLoadAttachments(attachments, custId);
+  return originalWoDownLoadAttachments(attachments, refId);
 };
+
+export const syncCustomerAttachmentsFromServer = customerId =>
+  syncReferenceAttachmentsFromServer(customerId, notesTagsTypes.customer);
+
+export const syncEquipmentAttachmentsFromServer = equipmentId =>
+  syncReferenceAttachmentsFromServer(equipmentId, notesTagsTypes.equipment);

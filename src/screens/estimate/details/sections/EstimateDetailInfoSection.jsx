@@ -85,8 +85,10 @@ const EstimateDetailInfoSection = ({row, details, navigation}) => {
       <View style={styles.columns}>
         <View style={styles.column}>
           <ContactColumn contact={details.site} testPrefix={estimate_details_test_ids.site} />
+          <View style={{flex:1}}>
           {details.callType ? <Text style={textStyles.text}>{details.callType}</Text> : null}
           {details.status ? <Text style={textStyles.text}>{details.status}</Text> : null}
+          </View>
         </View>
         <ContactColumn
           contact={details.billing}

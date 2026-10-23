@@ -104,6 +104,24 @@ export default {
   DEFAULTGREEN:'#00C853',
   STATUS_DEFAULT_COLOR : '#4A90E2',
   orange: '#F6A609',
+  // Attachment thumbnail badges (TXT, CSV, ...), one colour per file format,
+  // close to the colour people know the format by. All carry white text at a
+  // readable contrast.
+  fileBadgeTxt: '#1976D2',
+  fileBadgeWord: '#2B579A',
+  fileBadgeCsv: '#1D6F42',
+  fileBadgeTsv: '#2E7D32',
+  fileBadgePowerPoint: '#B7472A',
+  fileBadgeHtml: '#BF360C',
+  fileBadgeXml: '#00796B',
+  fileBadgeEml: '#6A1B9A',
+  fileBadgeJson: '#8D5A00',
+  fileBadgeYaml: '#AD1457',
+  fileBadgeCfg: '#546E7A',
+  fileBadgeMd: '#37474F',
+  fileBadgeVcf: '#3949AB',
+  fileBadgeIcs: '#C62828',
+  fileBadgeLog: '#5D4037',
 };
 
 export const SERIES_COLORS = [

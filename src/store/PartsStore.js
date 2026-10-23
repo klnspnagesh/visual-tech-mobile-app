@@ -5,6 +5,8 @@ const usePartsStore = create((set) => ({
   partSerialChecksApiData: {},
   partsViewMode: 'list',
   lineStatusByKey: {},
+  isSavingCart: false,
+  setIsSavingCart: (isSavingCart) => set({ isSavingCart }),
 
   setLineStatus: (key, status) => set((state) => ({
     lineStatusByKey: { ...state.lineStatusByKey, [key]: status },

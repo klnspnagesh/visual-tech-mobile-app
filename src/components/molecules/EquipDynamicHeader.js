@@ -450,6 +450,25 @@ const handleimgChange = async (
   };
   const equipmentReference = getEquipmentReference(headerEquipObj);
 
+  const equipmentTitleText = route?.params?.equipObj?.note || Strings.EQUIPMENTINFO;
+  const fullEquipmentTitle = isValidReference(equipmentReference)
+    ? `${equipmentTitleText} #${String(MathTruncStringHandler(equipmentReference))}`
+    : equipmentTitleText;
+
+  const [showTitleTooltip, setShowTitleTooltip] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!showTitleTooltip) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setShowTitleTooltip(false), 4000);
+    return () => clearTimeout(timer);
+  }, [showTitleTooltip]);
+
+  const showFullEquipmentTitle = () => {
+    setShowTitleTooltip(true);
+  };
+
   const backButtonWidth = scaleIconBox(iconSizeValue) + 8; // iconBg padding (4 each side)
   const rightIconZoneWidth = scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10;
   // Recentre the title on the screen, but only by the room it has: a long
@@ -479,7 +498,8 @@ const handleimgChange = async (
             accessible={true}
             accessibilityLabel={equipment_test_ids.equipment_header_title_toggle}
             style={styles.titleViewFull}
-            onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}>
+            onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}
+            onLongPress={showFullEquipmentTitle}>
             <View
               style={{
                 flexDirection: 'row',
@@ -500,7 +520,7 @@ const handleimgChange = async (
                 onLayout={e => setTitleContentWidth(e.nativeEvent.layout.width)}>
               <View style={{flexShrink: isValidReference(equipmentReference) ? 1 : 1}}>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                   {route?.params?.equipObj?.note || Strings.EQUIPMENTINFO}
+                   {equipmentTitleText}
                 </Text>
               </View>
               <View style={{marginTop: 1, flexShrink: 0}}>
@@ -514,6 +534,11 @@ const handleimgChange = async (
               </View>
               </View>
             </View>
+            {showTitleTooltip && (
+              <View style={styles.titleTooltipBubble} pointerEvents="none">
+                <Text style={styles.titleTooltipText}>{fullEquipmentTitle}</Text>
+              </View>
+            )}
           </Pressable>
           <View style={styles.cameraIcon(rightIconZoneWidth)}>
             <View>
@@ -747,6 +772,30 @@ const styles = StyleSheet.create({
   titleViewFull: {
     flex: 1,
     alignItems: 'center',
+    position: 'relative',
+    zIndex: 10,
+  },
+  titleTooltipBubble: {
+    position: 'absolute',
+    top: '100%',
+    marginTop: -8,
+    maxWidth: scale(260),
+    paddingHorizontal: scale(theme.spacing.sm),
+    paddingVertical: scale(theme.spacing.xs),
+    borderRadius: moderateScale(4),
+    backgroundColor: Colors.gray5,
+    alignSelf: 'center',
+    shadowColor: Colors.black,
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.3,
+    shadowRadius: 2,
+    elevation: 4,
+  },
+  titleTooltipText: {
+    color: Colors.black3,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xs,
+    textAlign: 'center',
   },
   // fixed width (icon + background padding) so the title doesn't shift when tabs show a different number of icons
   cameraIcon: width => ({

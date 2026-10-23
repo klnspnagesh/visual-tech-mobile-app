@@ -2,6 +2,7 @@ import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
 import {getAssignmentById, updateAssignments, updateAssignmentWorkorderIdOfflineDbInteractor} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {remapContactAttachmentReference, updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {notifyAvatarChanged} from './AvatarAttachmentService';
 import {
   createandUpdateWoFn,
   updateWorkOrderDb,
@@ -631,6 +632,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       if (data?.contact_id != null) {
         await remapContactAttachmentReference(clientId, data.contact_id).catch(() => {});
+        useWorkOrderListStore.getState().remapContactId(clientId, data.contact_id);
+        notifyAvatarChanged(notesTagsTypes.contact, data.contact_id);
       }
       upsertContactAfterOfflineSync(data, null);
       break;
