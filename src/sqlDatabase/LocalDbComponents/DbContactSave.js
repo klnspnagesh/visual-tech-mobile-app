@@ -55,6 +55,10 @@ export const DbContactUpdate = async (custContact, contact_id) => {
       db.transaction(
         tx => {
           tx.executeSql(
+            'DELETE FROM contact WHERE contact_id = ? AND contact_id != ?',
+            [String(custContact?.contact_id), String(contact_id)],
+          );
+          tx.executeSql(
             `UPDATE contact SET 
               sponsor_id = ?,
               name = ?,

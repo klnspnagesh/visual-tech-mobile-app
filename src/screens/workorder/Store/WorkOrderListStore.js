@@ -493,6 +493,23 @@ export const useWorkOrderListStore = create(
         state.contactsSyncVersion += 1;
       }),
 
+    remapContactId: (oldContactId, newContactId) =>
+      set((state) => {
+        const oldId = MathTruncStringHandler(oldContactId);
+        const newId = MathTruncStringHandler(newContactId);
+        if (!oldId || !newId || oldId === newId) return;
+        const oldContact = state.contactsById[oldId];
+        if (oldContact) {
+          state.contactsById[newId] = {...oldContact, ...(state.contactsById[newId] || {}), contact_id: newId};
+          delete state.contactsById[oldId];
+        }
+        Object.values(state.assignments).forEach((assignment) => {
+          if (String(assignment.contactId) === String(oldId)) {
+            assignment.contactId = newId;
+          }
+        });
+      }),
+
     deleteContactById: (contactId, custId) =>
       set((state) => {
         const id = MathTruncStringHandler(contactId);

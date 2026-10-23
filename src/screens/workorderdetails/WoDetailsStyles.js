@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import {

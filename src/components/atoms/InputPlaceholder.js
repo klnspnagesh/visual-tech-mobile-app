@@ -1,5 +1,5 @@
 import React from 'react';
-import {Platform, StyleSheet, Text} from 'react-native';
+import {Platform, StyleSheet, Text, View} from 'react-native';
 
 /**
  * A single-line input's placeholder, drawn by the app on Android.
@@ -28,14 +28,15 @@ export const showsPlaceholderOverlay = ({placeholder, isEmpty, multiline}) =>
 /**
  * `frame` ({x, y, width, height}, e.g. the input's onLayout) places it over
  * an input it does not wrap; without it, it fills its parent.
+ *
+ * The wrapping View, not the Text, carries pointerEvents="none": Android
+ * ignores it on a Text, which then swallowed taps meant for the input.
  */
 const InputPlaceholder = ({text, style, color, frame}) => (
-  <Text
+  <View
     pointerEvents="none"
-    numberOfLines={1}
     style={[
-      style,
-      styles.overlay,
+      StyleSheet.absoluteFill,
       frame
         ? {
             left: frame.x,
@@ -46,10 +47,13 @@ const InputPlaceholder = ({text, style, color, frame}) => (
             bottom: undefined,
           }
         : null,
-      color ? {color} : null,
     ]}>
-    {text}
-  </Text>
+    <Text
+      numberOfLines={1}
+      style={[style, styles.overlay, color ? {color} : null]}>
+      {text}
+    </Text>
+  </View>
 );
 
 export default InputPlaceholder;

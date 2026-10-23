@@ -144,7 +144,8 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   };
 
   const [title, setTitle] = useState(WORK_ORDER_DETAILS);
-  const [params, setParams] = useState({});
+  // Seeded from the route so the first render's header isn't "Work Order #undefined".
+  const [params, setParams] = useState(() => route?.params?.params ?? route?.params ?? {});
 
   // const isReadOnly = params?.isReadOnly ?? false;
   // const prevAssignment = params?.prevAssignment ?? {};

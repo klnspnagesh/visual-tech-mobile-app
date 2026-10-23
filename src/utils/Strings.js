@@ -441,6 +441,7 @@ export default {
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
   UNSUPPORTED_FILE_TYPE_MSG: 'This file type is not supported on mobile',
   FILE_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this file right now. Please try again.',
+  NO_APP_TO_OPEN_FILE_MSG: 'No app on this device can open this file.',
   FILE_DOWNLOADING_MSG: 'Downloading file, please wait...',
   COMING_SOON_MSG: 'Coming Soon',
   EMAIL_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this email right now. Please try again.',
