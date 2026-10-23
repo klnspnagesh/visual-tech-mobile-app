@@ -249,6 +249,42 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
 
 
 
+// Offline counterpart of getActivityLines (/PartsAndLabour/ActivityLine/Get): today's rows for
+// the technician, with the work order / workflow display fields the API joins in.
+export const getLocalActivityLinesForToday = (technicianCode) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT al.*,
+                al.status AS assignment_status,
+                COALESCE(wo.interface_number, asg.interface_number) AS work_order_interface_number,
+                wo.name AS work_order_name,
+                COALESCE(wow.label_workflow, wf.workflow_name) AS workflow_name
+         FROM activity_line al
+         LEFT JOIN work_order wo ON wo.work_order_id = al.work_order_id
+         LEFT JOIN assignment asg ON asg.assignment_id = al.assignment_id
+         LEFT JOIN work_order_workflow wow ON wow.work_order_workflow_id = al.work_order_workflow_id
+         LEFT JOIN work_Flows wf ON wf.workflow_id = wow.workflow_id
+         WHERE al.technician_code = ?
+         ORDER BY al.start_time ASC, al.local_seq ASC`,
+        [String(technicianCode)],
+        (_, results) => {
+          const rows = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            const row = results.rows.item(i);
+            if (row.start_time && moment(row.start_time).isSame(moment(), 'day')) rows.push(row);
+          }
+          resolve(rows);
+        },
+        (error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
 export const getOpenActivityLineForAssignment = (assignmentId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
