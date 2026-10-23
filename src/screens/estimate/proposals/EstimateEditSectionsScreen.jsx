@@ -40,7 +40,7 @@ import ProposalMediaStrip from './components/ProposalMediaStrip';
 import ProposalMediaPicker from './components/ProposalMediaPicker';
 import useProposalMedia from './useProposalMedia';
 import menuStyles from './components/proposalMenu.styles';
-import AiChipIcon from '../../../assets/Images/AiChip.svg';
+// import AiChipIcon from '../../../assets/Images/AiChip.svg';
 import FilterIcon from '../../../assets/Images/FilterAlt.svg';
 import PlusIcon from '../../../assets/Images/PlusMain.svg';
 import MediaIcon from '../../../assets/Images/BookFilled.svg';
@@ -378,7 +378,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
         saveDisabled={!draft.isDirty || isSaving}
         isSaving={isSaving}
         // Figma "AiChipIcon" - no AI action yet, shown as in the design.
-        leadingActions={<AiChipIcon width={theme.iconSize.base} height={theme.iconSize.base} />}
+        // leadingActions={<AiChipIcon width={theme.iconSize.base} height={theme.iconSize.base} />}
         actions={
           <ActionMenu
             items={viewMenuItems}

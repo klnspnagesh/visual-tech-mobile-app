@@ -416,7 +416,9 @@ export const workflows_test_ids = {
   workflow_numeric_open_end_datetime: (id) => `workflow_numeric_open_end_datetime_${id}`,
   workflow_numeric_open_calendar: (id) => `workflow_numeric_open_calendar_${id}`,
   workflow_form_readonly_overlay: 'workflow_form_readonly_overlay',
-  workflow_step_toggle: (id) => `workflow_step_toggle_${id}`
+  workflow_step_toggle: (id) => `workflow_step_toggle_${id}`,
+  claim_not_allowed_modal_close: 'claim_not_allowed_modal_close_icon',
+  claim_not_allowed_modal_cancel: 'claim_not_allowed_modal_cancel_button',
 };
  
 export const login_test_ids = {
