@@ -239,7 +239,8 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
     if (!canViewWarranty) return;
-    if (POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES.includes(normalizeWarrantyName(item?.warranty))) {
+    const normalizedWarranty = String(item?.warranty || '').trim().toLowerCase();
+    if (POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES.some(v => normalizedWarranty.includes(v))) {
       setClaimNotAllowedVisible(true);
       return;
     }
