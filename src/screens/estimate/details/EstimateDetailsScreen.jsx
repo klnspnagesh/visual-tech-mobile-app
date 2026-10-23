@@ -91,9 +91,9 @@ const EstimateDetailsScreen = ({route, navigation}) => {
   const routes = useMemo(
     () => [
       DETAILS_ROUTE,
-      REGISTRY_ROUTE,
       ...(canViewWorkflows ? [WORKFLOW_ROUTE] : []),
       ...(canViewMedia ? [MEDIA_ROUTE] : []),
+      REGISTRY_ROUTE,
     ],
     [canViewWorkflows, canViewMedia],
   );

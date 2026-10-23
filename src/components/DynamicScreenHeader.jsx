@@ -150,6 +150,7 @@ const handleSerialPartdata = (partNumber, item) => {
           quantity_on_hand: item.quantity_on_hand,
           cost_method: item.costMethod,
           WhsCode: item.whscode,
+          LineStatus: item.lineStatus,
           data,
         };
       });

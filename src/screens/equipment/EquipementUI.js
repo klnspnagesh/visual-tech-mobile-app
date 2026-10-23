@@ -1195,6 +1195,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           setEquiScanModal(true);
         }}
         else if(openGallery){
+          // iOS can't present the picker while the attachment sheet Modal is
+          // still animating out; the presentation silently fails and the
+          // promise never resolves, leaving the scan spinner up forever.
+          if (Platform.OS === 'ios') {
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
           const result = await launchImageLibrary({
             mediaType: 'photo',
             includeBase64: true,
