@@ -43,14 +43,14 @@ const TagItems = ({it, handlerLongClick}) => {
 
 const styles = StyleSheet.create({
   touchableOpacity: {
-    marginTop: 6,
+    // marginTop: 6,
     marginLeft: 5,
   },
   itemView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 5,
-    paddingVertical: 2,
+    // paddingVertical: 2,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     borderRadius: 4,
     flexWrap: 'wrap',

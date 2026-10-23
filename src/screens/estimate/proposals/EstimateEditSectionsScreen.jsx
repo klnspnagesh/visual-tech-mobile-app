@@ -266,6 +266,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
           filePath: result.data.path,
           title: 'Estimate Proposals',
           action: 'view',
+          estimateId,
         },
       });
     } finally {

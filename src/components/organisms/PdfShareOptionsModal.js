@@ -1,5 +1,5 @@
 import React from 'react';
-import {Image, Modal, Platform, Pressable, StyleSheet, Text, TouchableWithoutFeedback, View} from 'react-native';
+import {Modal, Platform, Pressable, StyleSheet, Text, TouchableWithoutFeedback, View} from 'react-native';
 import {isTablet} from 'react-native-device-info';
 import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
@@ -8,7 +8,7 @@ import {useFontSize} from '../FontSizeContext';
 import {pdf_share_options_modal_test_ids} from '../../utils/AutomationTestId';
 import ShareIcon from '../../assets/Images/share.svg';
 import DownloadIcon from '../../assets/Images/download.svg';
-import EmailIcon from '../../assets/Images/EmailIcon.png';
+import EmailIcon from '../../assets/Images/Email.svg';
 
 const ICON_SIZE = 20;
 
@@ -55,9 +55,7 @@ const PdfShareOptionsModal = ({visible, onClose, onShare, onSendEmail, onDownloa
                 accessibilityLabel={pdf_share_options_modal_test_ids.send_email}
                 style={styles.headerModal}
                 onPress={() => select(onSendEmail)}>
-                <View style={styles.emailIconBox}>
-                  <Image source={EmailIcon} style={styles.emailIcon} resizeMode="contain" />
-                </View>
+                <EmailIcon width={ICON_SIZE} height={ICON_SIZE} />
                 <Text style={styles.sharetxt(fontSize)}>Send Email</Text>
               </Pressable>
 
@@ -103,18 +101,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     minHeight: 32,
     alignItems: 'center',
-  },
-  // EmailIcon.png isn't square (42x34) - a fixed-size box with contain
-  // lets the image scale down inside it without being cropped.
-  emailIconBox: {
-    width: ICON_SIZE,
-    height: ICON_SIZE,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emailIcon: {
-    width: ICON_SIZE,
-    height: ICON_SIZE * (34 / 42),
   },
   sharetxt: fontSize => ({
     fontSize: theme.fontSize.base,

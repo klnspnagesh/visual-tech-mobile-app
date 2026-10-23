@@ -28,7 +28,7 @@ import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRep
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler, idVariants } from '../components/MathTruncHandler';
 import Colors from '../utils/Colors';
 import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
@@ -44,6 +44,7 @@ import { initComPDF, isComPDFInitialized } from '../utils/ComPDFService';
 import { pdf_view_test_ids } from '../utils/AutomationTestId';
 import PdfShareOptionsModal from '../components/organisms/PdfShareOptionsModal';
 import { findStepForField, isFormMarkerField, readFormMarkers } from '../utils/pdfFormMarkers';
+import { sendEstimateProposalEmailAsync } from './EstimateService';
 
 // Above this size, view mode opens the PDF as-is instead of flattening it
 // with pdf-lib in JS (see preparePdf).
@@ -56,7 +57,8 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
-    assignmentId
+    assignmentId,
+    estimateId,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
@@ -1437,7 +1439,45 @@ MathTruncHandler(inputitem?.workorder_step_id),
    });
  }
 
+ // Estimate proposal PDFs email a link through /maintenance/estimate/email
+ // instead of attaching the file via the device's own email app. The server
+ // builds the link/subject/body itself from estimate_id + division_id; the
+ // display options here match what the estimate proposal page itself used
+ // to receive via its showAs/showItems/singleLine/acceptInFull link params.
+ const handleSendEstimateEmail = async () => {
+   setLoading(true);
+   try {
+     const estimate = await getOne('SELECT * FROM estimate WHERE estimate_id IN (?, ?)', idVariants(estimateId));
+     const recipient = estimate?.email_id?.trim();
+     if (!recipient) {
+       Alert.alert('No Email on File', 'This estimate does not have an email address on file.');
+       return;
+     }
+     const divisionId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+     const result = await sendEstimateProposalEmailAsync({
+       estimateId,
+       divisionId,
+       showAs: 'mixed',
+       showItems: true,
+       singleLine: false,
+       acceptInFull: true,
+     });
+     if (!result.success) {
+       Alert.alert('Error', result.message);
+       return;
+     }
+     Alert.alert('Sent', `The estimate was emailed to ${recipient}.`);
+   } catch (error) {
+     Alert.alert('Error', 'Failed to send the estimate email.');
+   } finally {
+     setLoading(false);
+   }
+ }
+
  const handleSendEmail = async () => {
+   if (estimateId) {
+     return handleSendEstimateEmail();
+   }
    try {
      const newPath = await copyPdfToCacheForShare();
      await Share.shareSingle({
