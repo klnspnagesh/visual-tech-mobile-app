@@ -231,7 +231,7 @@ export const getDropdownFieldsConfig = ({
       setWorkOrderTypeObj(item);
       setWorkOrderData(prev => ({
         ...prev,
-        work_order_type: item?.work_order_type_code || '',
+        work_order_type: getWoTypeValue(item),
       }));
       setvalidationErrors(prev => ({
         ...prev,
@@ -297,10 +297,23 @@ export const getDropdownFieldsConfig = ({
   },
 ];
 
-export const findWorkOrderTypeObj = (field_setup, resType) =>
-  resType?.find(
-    item => item?.work_order_type_code?.toString().trim() === field_setup?.toString().trim(),
+// The value saved in work_order_type: the type's description, or its code when
+// it has none.
+export const getWoTypeValue = item =>
+  item?.work_order_type_description?.toString().trim() ||
+  item?.work_order_type_code?.toString().trim() ||
+  '';
+
+// Older work orders and preference defaults hold the type code, newer ones the
+// description, so match either.
+export const findWorkOrderTypeObj = (field_setup, resType) => {
+  const value = field_setup?.toString().trim().toLowerCase();
+  if (!value) return undefined;
+  return (
+    resType?.find(item => item?.work_order_type_code?.toString().trim().toLowerCase() === value) ??
+    resType?.find(item => item?.work_order_type_description?.toString().trim().toLowerCase() === value)
   );
+};
 
 export const findStatusTypeObj = (field_setup, resType) =>
   resType?.find(

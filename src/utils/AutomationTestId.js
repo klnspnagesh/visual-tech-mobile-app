@@ -171,6 +171,7 @@ export const equipment_test_ids = {
   equipment_filter_model_sort: 'equipment_filter_model_sort',
   equipment_create_header_camera: 'equipment_create_header_camera',
   equipment_info_section_toggle: 'equipment_info_section_toggle',
+  equipment_info_refresh: 'equipment_info_refresh',
   equipment_additional_fields_toggle: 'equipment_additional_fields_toggle',
   equipment_linked_equipments_toggle: 'equipment_linked_equipments_toggle',
   equipment_linked_equipments_add: 'equipment_linked_equipments_add',
@@ -416,7 +417,9 @@ export const workflows_test_ids = {
   workflow_numeric_open_end_datetime: (id) => `workflow_numeric_open_end_datetime_${id}`,
   workflow_numeric_open_calendar: (id) => `workflow_numeric_open_calendar_${id}`,
   workflow_form_readonly_overlay: 'workflow_form_readonly_overlay',
-  workflow_step_toggle: (id) => `workflow_step_toggle_${id}`
+  workflow_step_toggle: (id) => `workflow_step_toggle_${id}`,
+  claim_not_allowed_modal_close: 'claim_not_allowed_modal_close_icon',
+  claim_not_allowed_modal_cancel: 'claim_not_allowed_modal_cancel_button',
 };
  
 export const login_test_ids = {

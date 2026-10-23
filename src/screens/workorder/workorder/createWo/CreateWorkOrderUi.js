@@ -60,6 +60,7 @@ import {
   resolveSelectedFieldDate,
   getAdditionalFieldDisplayConfig,
   findWorkOrderTypeObj,
+  getWoTypeValue,
   findStatusTypeObj,
   findCallTypeObj,
   findCountryObj,
@@ -260,7 +261,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     description: '',
     created_by: 0,
     technician_code: [],
-    work_order_type: WorkOrderTypeObj?.work_order_type_code || '',
+    work_order_type: getWoTypeValue(WorkOrderTypeObj),
     call_type_code: CallTypeObj?.call_type_code || '',
     customer_id: CustomerId,
     telephone: '',
@@ -441,7 +442,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
         const duplicateRes = await workorderListAsync(newInterfaceNumber);
 
-        await insertOrReplaceBulkObjects(duplicateRes.data);
+        await insertOrReplaceBulkObjects(duplicateRes?.data);
 
         if (responseData?.success) {
           const woTagData = await getTagsByReferenceId(String(route?.params?.sono));
@@ -607,7 +608,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const getWOTypeName = (field_setup, resType) => {
     const typeObj = findWorkOrderTypeObj(field_setup, resType);
     setWorkOrderTypeObj(typeObj ?? {});
-    return typeObj?.work_order_type_code;
+    return typeObj ? getWoTypeValue(typeObj) : undefined;
   };
 
   const getCountryName = (field_setup, resType) => {
@@ -1831,12 +1832,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       const statusValue = getValue(ORIGINALWOMASTERFIELDS.WOSTATUS);
       const callTypeValue = getValue(ORIGINALWOMASTERFIELDS.CALLTYPECODE);
       const reasonTypeValue = getValue("reason");
-      const woTypeObj =
-        getWoType?.find(
-          it =>
-            it?.work_order_type_code?.toString().trim().toLowerCase() ===
-            woTypeValue?.toString().trim().toLowerCase(),
-        ) ?? {};
+      const woTypeObj = findWorkOrderTypeObj(woTypeValue, getWoType) ?? {};
 
       const statusObj =
         statusType?.find(
@@ -1885,7 +1881,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
             resolveScheduledDate(defaultScheduledPref) || scheduledDateFun(),
           scheduled_time:
             resolveScheduledTime(defaultSheduledTimePref) || scheduledTimeFun(),
-          work_order_type: woTypeObj?.work_order_type_code || '',
+          work_order_type: getWoTypeValue(woTypeObj),
           call_type_code: callTypeobj?.call_type_code || '',
           status: statusObj?.status || '',
         }));
