@@ -17,6 +17,7 @@ import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/Workf
 import { downloadFormAttribute } from "../../../services/WorkFlowService";
 import NetInfo from '@react-native-community/netinfo';
 import Environment from "../../../config/Environment";
+import { findStepForField, isFormMarkerField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -159,15 +160,25 @@ const fillSimpleFields = ({
   dataSources,
   masterData,
   caliculation_data,
+  markers,
 }) => {
   for (const field of form.getFields()) {
     const name = field.getName();
-    if (!name || name.includes('.')) continue;
+    if (!name || name.includes('.') || isFormMarkerField(name)) continue;
 
-    const tf = form.getTextField(name);
+    // Unbound checkboxes, radios, etc. from the Form Builder have no dot either;
+    // getTextField throws on them, which used to abort every field after it.
+    let tf;
+    try {
+      tf = form.getTextField(name);
+    } catch {
+      continue;
+    }
     if (!tf) continue;
 
     tf.enableReadOnly();
+    // An image/attachment/barcode slot is not a text value.
+    if (markers?.nonTextFields.has(name)) continue;
     tf.setFontSize(10);
     const key = name.toLowerCase();
 
@@ -202,28 +213,32 @@ const fillStepFields = async ({
   woStepMap,
   choiceMap,
   noteSummary,
+  markers,
 }) => {
   for (const field of form.getFields()) {
     const actual = field.getName();
-    if (!actual || !actual.includes('.')) continue;
-
+    if (!actual || !actual.includes('.') || isFormMarkerField(actual)) continue;
     const dot = actual.lastIndexOf('.');
     const base = actual.substring(0, dot);
     const type = actual.substring(dot + 1);
 
-    const matchedStep = workflowSteps.find(
-      s =>
-        s.master_form_field?.trim().toLowerCase() ===
-        base.trim().toLowerCase(),
-    );
+    const matchedStep = findStepForField(workflowSteps, markers, actual, base);
     if (!matchedStep) continue;
 
     const woStep = woStepMap.get(matchedStep.workflow_step_id);
     if (!woStep) continue;
 
     if (field.constructor.name === 'PDFTextField') {
+      const textField = form.getTextField(actual);
+      // The Form Builder registers signature and image/attachment/barcode slots
+      // as text fields. They take no typed text: the signature is drawn over
+      // the field, so lock them rather than fill them with the step's note.
+      if (type === 'Signature' || markers?.nonTextFields.has(actual)) {
+        textField.enableReadOnly();
+        continue;
+      }
       await HandleUpdateFields(
-        form.getTextField(actual),
+        textField,
         woStep,
         type,
         noteSummary,
@@ -402,6 +417,7 @@ export const getPdfmapping_fields = async (
       );
 
       const form = pdfDoc.getForm();
+      const markers = readFormMarkers(form);
 
       try {
         fillSimpleFields({
@@ -412,6 +428,7 @@ export const getPdfmapping_fields = async (
           dataSources,
           masterData,
           caliculation_data,
+          markers,
         });
       } catch (err) {
       }
@@ -422,9 +439,12 @@ export const getPdfmapping_fields = async (
         woStepMap,
         choiceMap,
         noteSummary,
+        markers,
       });
       } catch (err) {
       }
+
+      removeFormMarkerFields(form);
 
       const bytes = await pdfDoc.save({
         useObjectStreams: false,
@@ -584,7 +604,7 @@ export const getSignFormMappings = async (
   const form = existingPdfDoc.getForm();
   form
     .getFields()
-    .filter(field => field.getName()?.includes('.'))
+    .filter(field => field.getName()?.includes('.') && !isFormMarkerField(field.getName()))
     .forEach(async field => {
 
       let fieldName = field.getName();
@@ -1018,7 +1038,7 @@ export const removeSignatureFromThegeneratedPdf = async (
   
   form
     .getFields()
-    .filter(field => field.getName()?.includes('.'))
+    .filter(field => field.getName()?.includes('.') && !isFormMarkerField(field.getName()))
     .forEach(async field => {
 
       let fieldName = field.getName();
