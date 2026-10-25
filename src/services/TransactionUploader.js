@@ -28,9 +28,35 @@ const isNetworkError = err => {
   return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
 };
 
-export const uploadTransactions = async (
-) => {
-  
+// One upload run at a time. Callers (reconnect, Settings sync, work order
+// create) can fire together, and two loops reading the same queue both send
+// the oldest unsynced row before either marks it synced, so the server gets
+// that change twice. A call made while a run is in flight shares that run;
+// it also asks for one more pass afterwards, so a change queued during the
+// run is not left behind until the next trigger.
+let inFlightUpload = null;
+let uploadRequestedAgain = false;
+
+export const uploadTransactions = () => {
+  if (inFlightUpload) {
+    uploadRequestedAgain = true;
+    return inFlightUpload;
+  }
+  inFlightUpload = (async () => {
+    try {
+      do {
+        uploadRequestedAgain = false;
+        await runUploadTransactions();
+      } while (uploadRequestedAgain);
+    } finally {
+      inFlightUpload = null;
+      uploadRequestedAgain = false;
+    }
+  })();
+  return inFlightUpload;
+};
+
+const runUploadTransactions = async () => {
   try {
     const isConnected = await NetInfo.fetch().then(
       state => state.isConnected,
