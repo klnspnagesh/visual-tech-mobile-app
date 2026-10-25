@@ -280,6 +280,11 @@ const fillStepFields = async ({
   }
 };
 
+// getPdfmapping_fields failure reason when the step has no master form linked
+export const NO_MASTER_FORM_REASON = 'no_master_form';
+export const NO_MASTER_FORM_MESSAGE =
+  'No form is linked to this step. Please contact your administrator or check the workflow in Maintenance.';
+
 const replaceSpacesWithUnderscore = (fileName) => {   return fileName.replace(/ /g, '_'); };
 
 export const getPdfmapping_fields = async (
@@ -396,6 +401,13 @@ export const getPdfmapping_fields = async (
     let masterformArr = stepp?.master_form || [];
     if(typeof masterformArr === 'string'){
       masterformArr = JSON.parse(masterformArr);
+    }
+    if (!Array.isArray(masterformArr) || masterformArr.length === 0) {
+      // No form linked to this step: report it instead of returning an empty success
+      console.warn(
+        `Complete Form step has no master form linked (work order ${workorderId}, workflow step ${step})`,
+      );
+      return { success: false, data: [], reason: NO_MASTER_FORM_REASON };
     }
     let result;
 
