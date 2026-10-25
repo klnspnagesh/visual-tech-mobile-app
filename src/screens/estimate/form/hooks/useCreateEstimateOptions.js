@@ -28,13 +28,21 @@ const toBrowseOption = item => ({value: item.name, label: item.name});
 
 const EMPTY_LIST = [];
 
+// Statuses an estimate can be created with, by `status` name. Temporary: should come from
+// organisation settings once the server has an estimate-status config.
+const ESTIMATE_STATUS_NAMES = new Set(['QUOTE', 'QUOTEC']);
+
+const isEstimateStatus = option => ESTIMATE_STATUS_NAMES.has(option.label.toUpperCase());
+
 /**
  * Everything the estimate form renders from, read locally (offline-safe):
  *   callTypeOptions / statusOptions: [{ value, label, description?, raw }]
  *   additionalFields: field definitions (see config/estimateAdditionalFields)
  *   browseOptions:    { [browseId]: [{ value, label }] }
+ * statusOptions is limited to ESTIMATE_STATUS_NAMES, plus currentStatusId (an edited
+ * estimate's own status) so the form still shows and saves it.
  */
-const useCreateEstimateOptions = mode => {
+const useCreateEstimateOptions = (mode, currentStatusId) => {
   const preferences = useAuthStore(
     state => state.preferences?.[ESTIMATE_ADDITIONAL_FIELDS_PREFERENCE_KEY] ?? EMPTY_LIST,
   );
@@ -57,7 +65,9 @@ const useCreateEstimateOptions = mode => {
         if (isActive) {
           setDropdowns({
             callTypeOptions: (data?.allCallTypes ?? []).map(toCallTypeOption),
-            statusOptions: (data?.allStatus ?? []).map(toStatusOption),
+            statusOptions: (data?.allStatus ?? [])
+              .map(toStatusOption)
+              .filter(option => isEstimateStatus(option) || option.value === currentStatusId),
             isLoading: false,
           });
         }
@@ -71,7 +81,7 @@ const useCreateEstimateOptions = mode => {
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [currentStatusId]);
 
   useEffect(() => {
     const browseIds = [

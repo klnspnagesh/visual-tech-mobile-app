@@ -94,6 +94,7 @@ const DynamicHeader = ({
   assignmentId,
   customerNameField,
   isReadOnly,
+  isWorkflowLocked,
   onReadOnlyPress,
   onGoToWorkflow,
   hideRightIcons,
@@ -596,7 +597,7 @@ const config = getTitleConfig();
 
   const navigateToAddWorkflowScreen = () => {
     if (!canCreateWorkflow) return;
-    if (isReadOnly) { onReadOnlyPress?.(); return; }
+    if (isReadOnly || isWorkflowLocked) { onReadOnlyPress?.(); return; }
     SubNavigation({
       to: ADD_WORKFLOW_PAGE,
       params: route,

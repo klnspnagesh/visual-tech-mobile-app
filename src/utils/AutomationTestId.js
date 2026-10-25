@@ -132,6 +132,7 @@ export const work_order_test_ids = {
 }
  
 export const equipment_test_ids = {
+  equipment_library_refresh: 'equipment_library_refresh',
   work_order_equipment_plus: 'work_order_add_equipment_icon',
   create_new_equipment_button: 'create_new_equipment_button',
   equipment_location: 'equipment_location_input',
@@ -170,6 +171,7 @@ export const equipment_test_ids = {
   equipment_filter_model_sort: 'equipment_filter_model_sort',
   equipment_create_header_camera: 'equipment_create_header_camera',
   equipment_info_section_toggle: 'equipment_info_section_toggle',
+  equipment_info_refresh: 'equipment_info_refresh',
   equipment_additional_fields_toggle: 'equipment_additional_fields_toggle',
   equipment_linked_equipments_toggle: 'equipment_linked_equipments_toggle',
   equipment_linked_equipments_add: 'equipment_linked_equipments_add',
@@ -183,9 +185,11 @@ export const equipment_test_ids = {
   equipment_scan_error_backdrop: 'equipment_scan_error_backdrop',
   equipment_scan_error_ok: 'equipment_scan_error_ok',
   equipment_library_manuals_toggle: 'equipment_library_manuals_toggle',
+  equipment_library_ai_manuals_toggle: 'equipment_library_ai_manuals_toggle',
   equipment_library_ai_manuals_retry: 'equipment_library_ai_manuals_retry',
   equipment_library_manual_item: (id) => `equipment_library_manual_item_${id}`,
   equipment_library_manual_open: (id) => `equipment_library_manual_open_${id}`,
+  equipment_library_ai_manual_open: (id) => `equipment_library_ai_manual_open_${id}`,
   equipment_library_manual_download_progress: 'equipment_library_manual_download_progress',
   equipment_library_manual_download_cancel: 'equipment_library_manual_download_cancel',
   equipment_add_modal_backdrop: 'equipment_add_modal_backdrop',
@@ -222,6 +226,7 @@ export const equipment_test_ids = {
  
 export const customer_test_ids = {
   customer_info_edit: 'customer_info_edit',
+  customer_info_refresh: 'customer_info_refresh',
   customer_header_back_button: 'customer_header_back_arrow',
   customer_edit_back_button: 'customer_edit_back_arrow',
   customer_memory_board_press: 'customer_memory_board_press',
@@ -229,6 +234,7 @@ export const customer_test_ids = {
   customer_blue_memory_board: 'customer_memory_board_button_blue',
   customer_tag_add_button: 'customer_tag_add_button',
   customer_library_add: 'customer_library_add_icon',
+  customer_library_refresh: 'customer_library_refresh',
   customer_equipment_add: 'customer_equipment_add_icon',
   customer_notes_list: 'customer_notes_list',
   customer_notes_add: 'customer_notes_add_icon',
@@ -298,6 +304,10 @@ export const reusable_component_test_ids = {
   attachment_view_toggle_list: (logTag, section) => `${logTag}_${section}_view_list`,
   attachment_view_toggle_grid: (logTag, section) => `${logTag}_${section}_view_grid`,
   attachment_item: (logTag, id) => `${logTag}_attachment_item_${id}`,
+  // The thumbnail inside an attachment tile: a reader's preview of the file
+  // (format = txt, csv, eml, ...) or, when there is none, the static file icon.
+  attachment_thumbnail_preview: (format, id) => `attachment_thumbnail_preview_${format}_${id}`,
+  attachment_thumbnail_icon: (id) => `attachment_thumbnail_icon_${id}`,
   contact_delete_modal_backdrop: 'contact_delete_modal_backdrop',
   contact_delete_modal_cancel: 'contact_delete_modal_cancel',
   contact_delete_modal_delete: 'contact_delete_modal_delete',
@@ -323,6 +333,8 @@ export const reusable_component_test_ids = {
   customer_signature_edit_button: 'customer_signature_edit_button',
   customer_signature_clear_button: 'customer_signature_clear_button',
   customer_signature_save_button: 'customer_signature_save_button',
+  customer_signature_footer_close_button: 'customer_signature_footer_close_button',
+  customer_signature_view_image: 'customer_signature_view_image',
   customer_signature_signed_by_input: 'customer_signature_signed_by_input',
 }
  
@@ -397,6 +409,7 @@ export const workflows_test_ids = {
   workflow_signature_card_delete: (id) => `workflow_signature_card_delete_${id}`,
   workflow_step_instruction_attachment: (stepId, attId) => `workflow_step_instruction_attachment_${stepId}_${attId}`,
   workflow_step_add_equipment: (id) => `workflow_step_add_equipment_${id}`,
+  workflow_step_add_warranty: (id) => `workflow_step_add_warranty_${id}`,
   workflow_numeric_open_start_date: (id) => `workflow_numeric_open_start_date_${id}`,
   workflow_numeric_open_end_date: (id) => `workflow_numeric_open_end_date_${id}`,
   workflow_numeric_open_start_time: (id) => `workflow_numeric_open_start_time_${id}`,
@@ -405,7 +418,9 @@ export const workflows_test_ids = {
   workflow_numeric_open_end_datetime: (id) => `workflow_numeric_open_end_datetime_${id}`,
   workflow_numeric_open_calendar: (id) => `workflow_numeric_open_calendar_${id}`,
   workflow_form_readonly_overlay: 'workflow_form_readonly_overlay',
-  workflow_step_toggle: (id) => `workflow_step_toggle_${id}`
+  workflow_step_toggle: (id) => `workflow_step_toggle_${id}`,
+  claim_not_allowed_modal_close: 'claim_not_allowed_modal_close_icon',
+  claim_not_allowed_modal_cancel: 'claim_not_allowed_modal_cancel_button',
 };
  
 export const login_test_ids = {
@@ -848,6 +863,17 @@ export const wo_list_modal_test_ids = {
   sharing_options_qr_code_button: 'sharing_options_qr_code_button',
 };
 
+// In-app preview of email, text, contact and calendar attachments
+// (FilePreviewScreen).
+export const file_preview_test_ids = {
+  file_preview_back_button: 'file_preview_back_button',
+  file_preview_share_button: 'file_preview_share_button',
+  file_preview_open_with_button: 'file_preview_open_with_button',
+  file_preview_title: 'file_preview_title',
+  file_preview_subject_title: 'file_preview_subject_title',
+  file_preview_body_view: 'file_preview_body_view',
+};
+
 export const media_center_test_ids = {
   media_center_section_toggle: (sectionKey) => `media_center_section_toggle_${sectionKey}`,
   media_center_gallery_item: (id) => `media_center_gallery_item_${id}`,
@@ -884,6 +910,7 @@ export const settings_modal_test_ids = {
   settings_modal_lunch_icon: 'settings_modal_lunch_icon',
   settings_modal_change_password: 'settings_modal_change_password',
   settings_modal_time_log: 'settings_modal_time_log',
+  settings_modal_time_log_icon: 'settings_modal_time_log_icon',
   settings_modal_transaction_log: 'settings_modal_transaction_log',
   settings_modal_report_bug: 'settings_modal_report_bug',
   settings_modal_text_icon_setting: 'settings_modal_text_icon_setting',

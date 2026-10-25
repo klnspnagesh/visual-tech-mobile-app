@@ -1,4 +1,5 @@
-﻿import React, {useEffect, useRef, useState} from 'react';
+﻿import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {useFocusEffect} from '@react-navigation/native';
 import {
   ActivityIndicator,
   Platform,
@@ -26,6 +27,7 @@ import {
   BOTTOM_TAB_NAVIGATION,
   BottomTabValues,
   COMMUNICATION,
+  DRAWER_NAVIGATOR_ID,
   MEDIA_FILE,
   WORK_ORDER,
 } from '../utils/constants';
@@ -131,6 +133,21 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     (isCommunicationTabEnable && canViewCommunication) ||
     canViewFileRoom;
   const logout = useGlobalSessionStore((state)=> state.logout)
+
+  // Drawer swipe is disabled by default (DrawerNavigation) to avoid conflicting
+  // with horizontal gestures elsewhere in the app — enable it only while the
+  // bottom tabs are on screen, regardless of which tab is active, so swiping
+  // from the left edge opens the drawer. This navigator is itself the single
+  // Drawer.Screen (see DrawerNavigation.js), but other app screens are pushed
+  // as siblings of the Drawer in the root stack, so looking up the Drawer by
+  // id (rather than a bare getParent()) stays correct if that nesting changes.
+  useFocusEffect(
+    useCallback(() => {
+      const drawerNavigation = navigation.getParent(DRAWER_NAVIGATOR_ID);
+      drawerNavigation?.setOptions({swipeEnabled: true});
+      return () => drawerNavigation?.setOptions({swipeEnabled: false});
+    }, [navigation]),
+  );
   const {saveFlagForSocketRender} = useWebSocket();
   const dynamicSize = 25;
   const iconSizeValue = {width: dynamicSize, height: dynamicSize}

@@ -10,6 +10,12 @@ export const ModalStrings = {
     description: `All workflows should be completed before you can Complete the work order. Please complete all workflows before finalizing the work order.\n\nOne or more workflows are not yet complete. Are you sure you want to calculate the labour lines and complete the work order?`,
   },
 
+  // Work order status change refused by the API
+  STATUS_UPDATE_FAILED: {
+    title: 'Status Update Failed',
+    description: 'The work order status could not be updated.',
+  },
+
 };
 
 export const ModalActions = {
@@ -19,5 +25,6 @@ export const ModalActions = {
   SUSPEND: { key: 'SUSPEND', label: 'Suspend' },
   DONE: { key: 'DONE', label: 'Done' },
   REOPEN: { key: 'REOPEN', label: 'Reopen' },
+  OK: { key: 'OK', label: 'Ok' },
   // Add more actions as needed
 };

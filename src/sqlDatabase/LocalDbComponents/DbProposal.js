@@ -1,6 +1,7 @@
 import db from '../SqliteMainDb';
 import {insertOrReplaceCrticalData} from '../DownloadWoData';
 import {PROPOSAL_REFERENCE_TYPE} from '../../services/ProposalService';
+import {idVariants} from '../../components/MathTruncHandler';
 
 // `proposal` is created by the login schema (fetchMobileSchemaAsync).
 
@@ -47,9 +48,9 @@ export const fetchProposalsByEstimate = estimateId =>
   select(
     `SELECT * FROM proposal
       WHERE UPPER(TRIM(reference_type)) IN (?, 'ESTIMATE', 'ESTIMATES')
-        AND CAST(reference_id AS TEXT) = ? AND active = 1
+        AND CAST(reference_id AS TEXT) IN (?, ?) AND active = 1
       ORDER BY created_date ASC`,
-    [PROPOSAL_REFERENCE_TYPE, String(estimateId)],
+    [PROPOSAL_REFERENCE_TYPE, ...idVariants(estimateId)],
   );
 
 /** A proposal deleted on the server: hide it locally (active = 0) until the next download. */
@@ -57,8 +58,8 @@ export const deactivateProposal = proposalId =>
   new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'UPDATE proposal SET active = 0 WHERE CAST(proposal_id AS TEXT) = ?',
-        [String(proposalId)],
+        'UPDATE proposal SET active = 0 WHERE CAST(proposal_id AS TEXT) IN (?, ?)',
+        idVariants(proposalId),
         () => resolve(),
         (_tx, error) => {
           reject(error);

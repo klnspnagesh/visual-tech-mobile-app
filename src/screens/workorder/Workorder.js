@@ -93,7 +93,6 @@ const Workorder = ({navigation}) => {
     }
   }, []);
 
-
     const getWorkoOrderPreferences = async () => {
       const setShowHideFields = useWorkOrderDetailsStore.getState().setShowHideFields;
     const response = await getDynamicPreferences(PREFERENCES.WorkOrder);

@@ -15,7 +15,8 @@ import {
   FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import SettingsModal from '../organisms/SettingsModal';
+// import SettingsModal from '../organisms/SettingsModal';
+import {DrawerActions} from '@react-navigation/native';
 import {
   TAGSEARCH,
   SMALL,
@@ -61,10 +62,11 @@ const Header = ({
   onTitlePress,
 }) => {
   const isFocused = useIsFocused();
-  const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
+  // const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [woListLenth, setWoListLenth] = useState(0);
+  const [avatarImageFailed, setAvatarImageFailed] = useState(false);
   const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
   const filterOpen = assignmentFilterMode === 'open';
   const IsConnected = useIsConnected();
@@ -76,6 +78,10 @@ const Header = ({
   const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
   const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
+
+  useEffect(() => {
+    setAvatarImageFailed(false);
+  }, [techPhoto?.uri]);
 
   useEffect(() => {
     if (isFocused){
@@ -111,6 +117,10 @@ const Header = ({
   const closeSettingsModal = () => {
     setSettingsModalVisible(false);
   };
+
+  // const closeSettingsModal = () => {
+  //   setSettingsModalVisible(false);
+  // };
 
   const avatariconSizeValue = 26;
 
@@ -217,7 +227,8 @@ const closeSyncErrorModal = () => {
 }
 
   const handleOpenSettingsModal = () => {
-  setSettingsModalVisible(true);
+  // setSettingsModalVisible(true);
+  navigation.dispatch(DrawerActions.openDrawer());
   };
 
   const handleOpenDataSyncModal = () => {
@@ -235,11 +246,12 @@ const closeSyncErrorModal = () => {
                accessible={true}
                accessibilityLabel={reusable_component_test_ids.home_technician_icon}
                 onPress={handleOpenSettingsModal}>
-                {techPhoto?.uri ? (
+                {techPhoto?.uri && !avatarImageFailed ? (
                     <Avatar.Image
                       size={30}
                       source={{ uri: techPhoto.uri }}
                       style={styles.avatarImage}
+                      onError={() => setAvatarImageFailed(true)}
                     />
                 ) : techAvatar ? (
                     <Avatar.Text
@@ -299,11 +311,11 @@ const closeSyncErrorModal = () => {
       </View>
       <View style={styles.borderLine} />
 
-      {SettingsModalVisible && <SettingsModal
-        handleModal={closeSettingsModal} 
+      {/* {SettingsModalVisible && <SettingsModal
+        handleModal={closeSettingsModal}
         ModalVisible={SettingsModalVisible}
         navigation={navigation}
-      />}
+      />} */}
       {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}

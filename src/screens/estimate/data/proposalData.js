@@ -13,7 +13,7 @@ import {
   saveProposalAsync,
 } from '../../../services/ProposalService';
 import {generateUuidV32} from '../../../services/Uuid';
-import useProposalStore from '../store/useProposalStore';
+import useProposalStore, {toId as toProposalStoreId} from '../store/useProposalStore';
 import useEstimateCartStore from '../store/useEstimateCartStore';
 import {
   lineItemsChanged,
@@ -31,7 +31,7 @@ import {sumLineItems} from '../proposals/proposalTotals';
 /** Put stored rows into the store, keeping what only lives in memory (flags) and the loaded lines. */
 const applyRows = (estimateId, rows) => {
   const {proposalsByEstimateId, lineItemsByProposalId} = useProposalStore.getState();
-  const current = proposalsByEstimateId[String(estimateId)]?.sections ?? [];
+  const current = proposalsByEstimateId[toProposalStoreId(estimateId)]?.sections ?? [];
   const currentByKey = new Map(current.map(section => [section.key, section]));
   useProposalStore
     .getState()
@@ -41,7 +41,7 @@ const applyRows = (estimateId, rows) => {
         toProposalSection(
           row,
           currentByKey.get(proposalSectionKey(row.proposal_id)),
-          lineItemsByProposalId[String(row.proposal_id)],
+          lineItemsByProposalId[toProposalStoreId(row.proposal_id)],
         ),
       ),
     );
@@ -68,15 +68,15 @@ const applyLineItems = (estimateId, result) => {
   // Every known proposal of the estimate gets an entry, so one whose lines
   // were all removed does not keep showing its old ones.
   const byProposalId = {};
-  const sections = useProposalStore.getState().proposalsByEstimateId[String(estimateId)]?.sections ?? [];
+  const sections = useProposalStore.getState().proposalsByEstimateId[toProposalStoreId(estimateId)]?.sections ?? [];
   sections.forEach(section => {
     if (section.proposalId != null) {
-      byProposalId[String(section.proposalId)] = [];
+      byProposalId[toProposalStoreId(section.proposalId)] = [];
     }
   });
   result.data.forEach(row => {
     if (row.proposal_id != null) {
-      const id = String(row.proposal_id);
+      const id = toProposalStoreId(row.proposal_id);
       byProposalId[id] = [...(byProposalId[id] ?? []), toLineItem(row)];
     }
   });

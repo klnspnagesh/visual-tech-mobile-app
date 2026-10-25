@@ -442,6 +442,7 @@ export default {
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
   UNSUPPORTED_FILE_TYPE_MSG: 'This file type is not supported on mobile',
   FILE_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this file right now. Please try again.',
+  NO_APP_TO_OPEN_FILE_MSG: 'No app on this device can open this file.',
   FILE_DOWNLOADING_MSG: 'Downloading file, please wait...',
   COMING_SOON_MSG: 'Coming Soon',
   EMAIL_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this email right now. Please try again.',
@@ -484,6 +485,8 @@ export default {
   ICONAFO: 'arrow-forward-outline',
   AUTHPAGE: 'Authpage',
   DBTRANSACTION: 'DbTransaction',
+  NO_DATAPLATE_DATA_TITLE: 'No Data Found',
+  NO_DATAPLATE_DATA_MESSAGE: 'No data could be extracted from the dataplate. Please rescan.',
   REPORTBUG:'ReportBug',
   FADE: 'fade',
   PROFILE: 'Profile',
@@ -531,6 +534,8 @@ export default {
   DESC: 'desc',
   MANUALSERROR:'Internal manuals failed to load. Use the AI manuals icon to auto-generate. Please note: This is not a guaranteed solution.',
   AI_MANUALS_ERROR: 'AI manuals failed to load. Please try again later.',
+  INTERNAL_MANUALS: 'Internal manuals',
+  AI_MANUALS: 'Ai manuals',
 
   //PIN LOGIN
   PINLOGIN: 'Pin Login',

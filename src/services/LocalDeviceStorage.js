@@ -105,19 +105,11 @@ export const downloadThumbnailAttachmentToCache = async (thumbSasUrl, fileName) 
   return filePath;
 };
 
-// RNFS defaults (5s connect, 15s read) abort large files on slow hosts or
-// patchy mobile data — a 38 MB manual takes minutes and any 15s stall killed
-// it. readTimeout is an idle timeout (no bytes for that long), not a total cap.
-const DOWNLOAD_TIMEOUTS = {
-  connectionTimeout: 30000,
-  readTimeout: 60000,
-  backgroundTimeout: 30 * 60 * 1000,
-};
 const MAX_DOWNLOAD_RESUMES = 3;
 
 // A cached file is reused only if it's non-empty and, for PDFs, ends with the
-// %%EOF trailer — an interrupted Android download used to leave a truncated
-// file at the final path that every later open then reused.
+// %%EOF trailer — an interrupted download or an HTTP error body (e.g. an
+// expired SAS link) saved at the final path would otherwise be reused forever.
 const isUsableCachedFile = async filePath => {
   try {
     const size = Number((await RNFS.stat(filePath)).size);
@@ -136,15 +128,11 @@ const isUsableCachedFile = async filePath => {
  *
  * On iOS, when a download times out or loses the connection and the server
  * supports range requests, RNFS only fires its `resumable` callback and never
- * settles the promise — without a handler the caller waited forever. Resume a
- * few times, then fail. Cancelling via `stopDownload` takes the same iOS path,
- * so a cancelled job rejects instead of resuming.
- *
- * @returns {{ jobId: number, cancel: () => void, promise: Promise<object> }}
+ * settles the promise — without a handler the caller waits forever. Resume a
+ * few times, then fail.
  */
-const startDownload = (fromUrl, toFile, { onProgress } = {}) => {
+const downloadFileSettled = (fromUrl, toFile) => {
   let resumes = 0;
-  let cancelled = false;
   let rejectInterrupted;
   const interrupted = new Promise((_, reject) => {
     rejectInterrupted = reject;
@@ -152,17 +140,8 @@ const startDownload = (fromUrl, toFile, { onProgress } = {}) => {
   const job = RNFS.downloadFile({
     fromUrl,
     toFile,
-    ...DOWNLOAD_TIMEOUTS,
-    progressInterval: 500,
-    // iOS only emits progress once begin has recorded the status code.
-    begin: () => {},
-    progress: onProgress
-      ? ({ bytesWritten, contentLength }) => onProgress({ bytesWritten, contentLength })
-      : undefined,
     resumable: () => {
-      if (cancelled) {
-        rejectInterrupted(new Error('Download cancelled'));
-      } else if (resumes < MAX_DOWNLOAD_RESUMES) {
+      if (resumes < MAX_DOWNLOAD_RESUMES) {
         resumes += 1;
         RNFS.resumeDownload(job.jobId);
       } else {
@@ -170,49 +149,26 @@ const startDownload = (fromUrl, toFile, { onProgress } = {}) => {
       }
     },
   });
-  const promise = Promise.race([job.promise, interrupted]).catch(error => {
-    throw cancelled ? Object.assign(new Error('Download cancelled'), { cancelled: true }) : error;
-  });
-  return {
-    jobId: job.jobId,
-    cancel: () => {
-      cancelled = true;
-      RNFS.stopDownload(job.jobId);
-    },
-    promise,
-  };
+  return Promise.race([job.promise, interrupted]);
 };
 
-/**
- * Downloads a file into the app's ninepack folder (or reuses a valid cached
- * copy) and resolves with its local path. Downloads to a temporary file and
- * only moves it into place after a 2xx response with data, so a failed or
- * partial download never masquerades as the cached file.
- *
- * @param {string} sasUrl
- * @param {string} fileName
- * @param {{ onProgress?: (p: { bytesWritten: number, contentLength: number }) => void,
- *           onStart?: (job: { cancel: () => void }) => void }} [options]
- */
-export const downloadAttachmentToCache = async (sasUrl, fileName, { onProgress, onStart } = {}) => {
-  const baseDir =
-    Platform.OS === 'android'
-      ? RNFS.ExternalDirectoryPath
-      : RNFS.DocumentDirectoryPath;
-  const folderPath = `${baseDir}/ninepack`;
-  await RNFS.mkdir(folderPath);
-  const filePath = `${folderPath}/${fileName}`;
+// Downloads in flight, keyed by destination path. Callers asking for the same
+// file share one download instead of racing on the same temporary file.
+const inFlightDownloads = new Map();
+
+const downloadToPath = async (sasUrl, filePath) => {
   if (await RNFS.exists(filePath)) {
     if (await isUsableCachedFile(filePath)) return filePath;
     await RNFS.unlink(filePath).catch(() => {});
   }
+  // Download to a temporary file and only move it into place after a 2xx
+  // response with data, so a failed or partial download never becomes the
+  // cached file.
   const tempPath = `${filePath}.download`;
   await RNFS.unlink(tempPath).catch(() => {});
   const safeUrl = sasUrl.replace(/ /g, '%20');
-  const job = startDownload(safeUrl, tempPath, { onProgress });
-  onStart?.({ cancel: job.cancel });
   try {
-    const { statusCode } = await job.promise;
+    const { statusCode } = await downloadFileSettled(safeUrl, tempPath);
     if (!(statusCode >= 200 && statusCode < 300)) {
       throw new Error(`Download failed (HTTP ${statusCode})`);
     }
@@ -225,6 +181,23 @@ export const downloadAttachmentToCache = async (sasUrl, fileName, { onProgress, 
     throw error;
   }
   return filePath;
+};
+
+export const downloadAttachmentToCache = async (sasUrl, fileName) => {
+  const baseDir =
+    Platform.OS === 'android'
+      ? RNFS.ExternalDirectoryPath
+      : RNFS.DocumentDirectoryPath;
+  const folderPath = `${baseDir}/ninepack`;
+  await RNFS.mkdir(folderPath);
+  const filePath = `${folderPath}/${fileName}`;
+  if (!inFlightDownloads.has(filePath)) {
+    inFlightDownloads.set(
+      filePath,
+      downloadToPath(sasUrl, filePath).finally(() => inFlightDownloads.delete(filePath)),
+    );
+  }
+  return inFlightDownloads.get(filePath);
 };
 
 export const downloadMasterForms = async (sasUrl, fileName) => {

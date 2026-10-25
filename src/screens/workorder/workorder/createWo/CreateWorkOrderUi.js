@@ -441,7 +441,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
         const duplicateRes = await workorderListAsync(newInterfaceNumber);
 
-        await insertOrReplaceBulkObjects(duplicateRes.data);
+        await insertOrReplaceBulkObjects(duplicateRes?.data);
 
         if (responseData?.success) {
           const woTagData = await getTagsByReferenceId(String(route?.params?.sono));

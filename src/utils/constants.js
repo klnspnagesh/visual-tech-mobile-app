@@ -362,6 +362,7 @@ export const LOGIN = 'Login';
 export const FORGET_PASSWORD = 'ForgetPassword';
 export const RESET_PASSWORD = 'ResetPassword';
 export const BOTTOM_TAB_NAVIGATION = 'BottomtabsNavigation';
+export const DRAWER_NAVIGATOR_ID = 'DrawerNavigator';
 export const TOP_TABS_NAVIGATION = 'TopTabsNavigation';
 export const TOP_CUST_TABS_NAVIGATION = 'TOP_CUST_TABS_NAVIGATION';
 export const INFO_CUSTOMER = 'INFO_CUSTOMER';
@@ -818,7 +819,8 @@ export const TransactionTable_Values = {
   SELECT_Attachment: 'SELECT * from attachment',
   SELECT_Customer: 'SELECT * from customer',
   SELECT_Equipment: 'SELECT * from equipment',
-  SELECT_AI_ALIAS: 'SELECT * from ai_alias',
+  SELECT_AI_ALIAS:
+    "SELECT field_key, source, COUNT(*) AS alias_count, GROUP_CONCAT(alias, ' | ') AS aliases, MAX(created_date) AS created_date from ai_alias GROUP BY field_key, source ORDER BY field_key, source",
   SELECT_Technician: 'SELECT * from technician',
   SELECT_Work_order_workflow: 'SELECT * from work_order_workflow',
   SELECT_Work_order_step: 'SELECT * from work_order_workflow_step',

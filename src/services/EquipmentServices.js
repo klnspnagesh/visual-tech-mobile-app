@@ -60,6 +60,10 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 import { getCustOriginalEquip } from './AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
+import {
+  deleteLinkRelationsMissingFromServer,
+  deleteReferenceRecordsMissingFromServer,
+} from '../sqlDatabase/LocalDbComponents/DbSyncMaintenance';
 
 export const addEquipmentFun = async (
   technician,
@@ -862,14 +866,16 @@ export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedE
 
 export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10, searchTerm}) => {
   try {
-
+    // The middleware binds InterfaceNumber as a string and rejects a JSON number with a 400;
+    // on iOS MathTruncHandler turns ids into numbers, so always send it as a string.
+    const interfaceNumber = value === null || value === undefined ? value : String(value);
     const apiObj = searchTerm
       ? {
-          InterfaceNumber: value,
+          InterfaceNumber: interfaceNumber,
           Search: searchTerm,
         }
       : {
-          InterfaceNumber : value,
+          InterfaceNumber: interfaceNumber,
           pageNo: pageNo,
           pageSize: pageSize,
         };
@@ -1089,46 +1095,134 @@ export const linkAndUnlinkEquipment = async ({
   }
 };
 
-// Brings the local link_relation rows of one equipment in line with the server, so links
-// made on the web or another device show here (the web page reads the same
-// link_relation_equipments from /equipment/details). Linked equipment that isn't on the
-// device yet is downloaded with its customer's equipment list.
-// Skipped offline, for equipment that only exists locally, and while link changes made
-// on this device are still queued (the local table is ahead of the server then).
-// Resolves true when the local rows were refreshed.
-export const syncLinkedEquipmentsFromServer = async (sourceEquipmentId, customerId) => {
-  const sourceId = toLinkId(sourceEquipmentId);
-  if (!isServerLinkId(sourceId) || sourceId == null) return false;
-  if (!(await InternetConnectionCheck())) return false;
-  if (await hasPendingLinkRelationTransactions()) return false;
-  try {
-    const response = await middlewareApi.get(`/equipment/details/${sourceId}`);
-    const relations = response?.data?.data?.link_relation_equipments;
-    if (!Array.isArray(relations)) return false;
-    const rows = relations.filter(
-      rel =>
-        Number(rel?.link_type) === Number(notesTagsTypes.equipment) &&
-        String(rel?.source_id) === String(sourceId) &&
-        String(rel?.related_id) !== String(sourceId),
-    );
-    // A link queued while this request was in flight wins over the server's answer.
-    if (await hasPendingLinkRelationTransactions()) return false;
-    await replaceLinkRelationsForSource(sourceId, notesTagsTypes.equipment, rows);
 
-    const missingIds = await getMissingEquipmentIds(rows.map(rel => rel?.related_id));
-    if (missingIds.length && customerId) {
-      const custEquipments = await getCustOriginalEquip([{Customer: {id: Number(customerId)}}]);
-      if (custEquipments) {
-        await insertOrReplaceBulkObjects(custEquipments);
-      }
-    }
-    return true;
+export const getEquipDetailsOnRefresh = async equipId => {
+  try {
+    const response = await middlewareApi.get(`/Maintenance/Equipment/Details/Mobile?equipment_id=${equipId}`);
+    return response.data;
   } catch (error) {
-    console.error('syncLinkedEquipmentsFromServer error:', error?.message || error);
-    return false;
+    console.error('getEquipDetailsOnRefresh error:', error?.message || error);
+    throw error;
   }
 };
 
+const readEquipmentRows = (sql, params = []) =>
+  new Promise(resolve => {
+    sqliteDb.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_, {rows}) => resolve(rows.raw()),
+        (_, error) => {
+          console.error('readEquipmentRows error:', error);
+          resolve([]);
+          return false;
+        },
+      );
+    });
+  });
+
+// Server rows can carry fields that are not columns of the local table (e.g.
+// interface_sub_number); one unknown column makes SQLite reject the whole insert.
+const pickLocalColumns = async (table, objects) => {
+  const columns = new Set(
+    (await readEquipmentRows(`PRAGMA table_info(${table})`)).map(col => col.name),
+  );
+  if (!columns.size) return [];
+  return objects.map(obj =>
+    Object.fromEntries(Object.entries(obj || {}).filter(([key]) => columns.has(key))),
+  );
+};
+
+// An equipment edit made offline is still waiting to upload: the queued row names the
+// equipment in client_id or inside transaction_data. Errs towards "pending".
+const hasPendingEquipmentTransaction = async equipmentId => {
+  const id = String(MathTruncHandler(equipmentId));
+  const rows = await readEquipmentRows(
+    `SELECT COUNT(*) AS cnt FROM Transactions
+      WHERE server_sync = 0 AND table_name IN ('equipment', 'work_order_equipment')
+        AND (CAST(client_id AS TEXT) IN (?, ?)
+             OR transaction_data LIKE ? OR transaction_data LIKE ?)`,
+    [id, `${id}.0`, `%"equipment_id":${id}%`, `%"equipment_id":"${id}%`],
+  );
+  return Number(rows?.[0]?.cnt) > 0;
+};
+
+// Pull-to-refresh on Equipment Info: downloads the equipment and its linked
+// equipment, links, tags, notes and memory board into SQLite.
+//  - equipment: server values laid over the local row (columns the response leaves out
+//    keep their value); a row with an unsynced offline edit is left as it is.
+//  - link_relation: skipped while link changes are queued; links removed on web are
+//    deleted.
+//  - tag / note / recent_view: rows deleted on web are removed, offline rows kept.
+//  - customer is not written.
+// Resolves true when the response was applied.
+export const syncEquipmentDetailsFromServer = async equipmentId => {
+  const sourceId = toLinkId(equipmentId);
+  if (sourceId == null || !isServerLinkId(sourceId)) return false;
+  if (!(await InternetConnectionCheck())) return false;
+
+  const response = await getEquipDetailsOnRefresh(sourceId);
+  console.log(response,'yveftfwgvdtfvwydh')
+  const serverData = Array.isArray(response?.data) ? response.data : null;
+  if (!response?.success || !serverData) return false;
+
+  const section = name => {
+    const objects = serverData.find(t => t?.tableName === name)?.objects;
+    return Array.isArray(objects) ? objects : null;
+  };
+
+  // equipment
+  const serverEquipments = section('equipment');
+  if (serverEquipments?.length) {
+    const filtered = await pickLocalColumns('equipment', serverEquipments);
+    const rows = [];
+    for (const serverRow of filtered) {
+      if (serverRow?.equipment_id == null) continue;
+      if (await hasPendingEquipmentTransaction(serverRow.equipment_id)) continue;
+      const [localRow] = await readEquipmentRows(
+        'SELECT * FROM equipment WHERE equipment_id = ?',
+        [serverRow.equipment_id],
+      );
+      rows.push({...localRow, ...serverRow});
+    }
+    if (rows.length) {
+      await insertOrReplaceBulkObjects({tableName: 'equipment', objects: rows});
+    }
+  }
+
+  // link_relation
+  const serverLinks = section('link_relation');
+  if (serverLinks && !(await hasPendingLinkRelationTransactions())) {
+    const sourceLinks = serverLinks.filter(
+      rel =>
+        Number(rel?.link_type) === Number(notesTagsTypes.equipment) &&
+        String(toLinkId(rel?.source_id)) === String(sourceId),
+    );
+    await deleteLinkRelationsMissingFromServer(sourceId, notesTagsTypes.equipment, sourceLinks)
+      .catch(error => console.error('Error removing links deleted on server:', error));
+    // A link queued while the cleanup ran wins over the server's answer.
+    if (serverLinks.length && !(await hasPendingLinkRelationTransactions())) {
+      await insertOrReplaceBulkObjects({
+        tableName: tableName.link_relation,
+        objects: await pickLocalColumns(tableName.link_relation, serverLinks),
+      });
+    }
+  }
+
+  // tag / note / recent_view
+  const referenceData = ['tag', 'note', 'recent_view']
+    .map(name => ({tableName: name, objects: section(name)}))
+    .filter(item => item.objects);
+  await deleteReferenceRecordsMissingFromServer(sourceId, notesTagsTypes.equipment, referenceData)
+    .catch(error => console.error('Error removing equipment records deleted on server:', error));
+  const bulkInserts = referenceData.filter(item => item.objects.length);
+  if (bulkInserts.length) {
+    await insertOrReplaceBulkObjects(bulkInserts);
+  }
+
+  return true;
+};
 
 
 

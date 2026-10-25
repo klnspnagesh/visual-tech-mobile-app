@@ -11,6 +11,7 @@ import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListS
 import useEstimateStore from '../screens/estimate/store/useEstimateStore';
 import useProposalStore from '../screens/estimate/store/useProposalStore';
 import useEstimateCartStore from '../screens/estimate/store/useEstimateCartStore';
+import useEquipmentManualsStore from '../screens/equipment/library/EquipmentManualsStore';
 import { clearLicenseCache, removeAllLicenseKeys } from '../screens/login/pinStore';
 import { clockInOut } from '../services/StatusChangeService';
 import { setPendingClockOut } from './TimesheetClockInStore';
@@ -255,6 +256,7 @@ export const useGlobalSessionStore = create(
         useEstimateStore.getState().resetEstimates();
         useProposalStore.getState().resetProposals();
         useEstimateCartStore.getState().resetEstimateCarts();
+        useEquipmentManualsStore.getState().clearManuals();
         clearAllTableData()
         clearAsyncStorageExceptMode()
         removeAllLicenseKeys()

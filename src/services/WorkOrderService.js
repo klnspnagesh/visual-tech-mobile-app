@@ -59,8 +59,7 @@ export const getWorkorderAttachments = async (
 ) => {
   try {
 
-    const path =
-      `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
+    const path = `/attachment/${imageId}?workorder_step=${wos_id}&workorder_workflow=${wowf_id}&customer=${custNum}&workorder=${woId}&equipment=${eqptId}&technician=${user}`;
 
     const res = await ninePackApi.get(path)
       .then(resp => resp.data)
@@ -146,6 +145,14 @@ export const wostatusasync = async (sono, status) => {
       const res = await ninePackApi.put(requestPath)
         .then(resp => resp.data)
         .then(async resJson => {
+          // The API answers a refused change ("Open schedule record exists...",
+          // "Status X is not a valid service order status.") with success: true
+          // but no updated record in data. Report it as rejected and queue
+          // nothing - retrying a refused change can't succeed, and callers must
+          // not apply it locally.
+          if (resJson?.success && !resJson?.data?.status) {
+            return {...resJson, success: false, rejected: true};
+          }
           if (resJson.success) {
             await insertTransactionFromObject({
               ...transaction_object,

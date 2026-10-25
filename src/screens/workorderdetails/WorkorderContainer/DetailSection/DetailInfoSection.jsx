@@ -7,6 +7,7 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
+import RNFS from 'react-native-fs';
 import Avatar from '../../../../components/atoms/Avatar';
 import ClipBoardIcon from '../../../../assets/Images/list.svg';
 import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
@@ -58,7 +59,7 @@ import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/Loca
 import { EventRegister } from 'react-native-event-listeners';
 import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
 
-const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, signatureApplies, signatureMissing }) => {
+const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, signatureApplies, signatureMissing, canResignPre, canResignPost }) => {
   
   if(!assignmentId)return null;
   
@@ -97,7 +98,12 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
           // loader needs an explicit scheme or it silently renders nothing.
           .map(rawUri => (/^(https?:|file:|content:|data:)/.test(rawUri) ? rawUri : `file://${rawUri}`))
           .filter((uri, index, list) => list.indexOf(uri) === index);
-        setter(candidates.length ? { uri: candidates[0], fallbacks: candidates.slice(1) } : null);
+        const versioned = await Promise.all(candidates.map(async uri => {
+          if (!uri.startsWith('file://')) return uri;
+          const stat = await RNFS.stat(uri.slice(7).split('?')[0]).catch(() => null);
+          return stat?.mtime ? `${uri}?v=${new Date(stat.mtime).getTime()}` : uri;
+        }));
+        setter(versioned.length ? { uri: versioned[0], fallbacks: versioned.slice(1) } : null);
       } catch (error) {
         console.error('Error loading work order signature:', error);
       }
@@ -666,7 +672,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         testID={work_order_test_ids.work_order_details_timesheet_icon}
                         accessible={true}
                         accessibilityLabel={work_order_test_ids.work_order_details_timesheet_icon}
-                        onPress={isReadOnly ? onReadOnlyPress : navigateToTimeSheet}
+                        onPress={isReadOnly || signatureMissing ? onReadOnlyPress : navigateToTimeSheet}
                         style={WoDetailsStyles.touchWrapperIcons}
                         // hitSlop={10}
                       >
@@ -935,7 +941,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <Text style={styles.signatureLabel} numberOfLines={1}>
                         Pre-work Signature <Text style={styles.signatureRequired}>*</Text>
                       </Text>
-                      {!isWoCompleted && (
+                      {!isWoCompleted && canResignPre && (
                         <Pressable onPress={onEditPreWorkSignature} hitSlop={10}>
                           <EditPencilIcon width={14} height={14} />
                         </Pressable>
@@ -956,7 +962,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <Text style={styles.signatureLabel} numberOfLines={1}>
                         Post work Signature <Text style={styles.signatureRequired}>*</Text>
                       </Text>
-                      {!isWoCompleted && (
+                      {!isWoCompleted && canResignPost && (
                         <Pressable onPress={onEditPostWorkSignature} hitSlop={10}>
                           <EditPencilIcon width={14} height={14} />
                         </Pressable>

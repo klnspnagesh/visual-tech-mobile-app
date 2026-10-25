@@ -6,7 +6,10 @@ import {toLaborCatalogItem} from '../../catalogs/labor/laborCatalogModel';
 import {PROPOSAL_ITEM_TYPE, PROPOSAL_ITEM_TYPES} from '../proposals/proposalItemTypes';
 import {sectionTotal} from '../proposals/proposalTotals';
 
-export const proposalSectionKey = proposalId => `proposal-${proposalId}`;
+// iOS stores downloaded ids as '65.0' while the line items API sends 65: use the number everywhere.
+const toServerId = id => (id != null && id !== '' && Number.isFinite(Number(id)) ? Number(id) : id);
+
+export const proposalSectionKey = proposalId => `proposal-${toServerId(proposalId)}`;
 export const lineItemKey = lineItemId => `line-${lineItemId}`;
 
 /**
@@ -17,7 +20,7 @@ export const lineItemKey = lineItemId => `line-${lineItemId}`;
  */
 export const toProposalSection = (row, existing, lineItems) => ({
   key: proposalSectionKey(row.proposal_id),
-  proposalId: row.proposal_id,
+  proposalId: toServerId(row.proposal_id),
   name: row.name ?? '',
   grossAmount: Number(row.gross_amount) || 0,
   isOptional: existing?.isOptional ?? false,

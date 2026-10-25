@@ -7,6 +7,7 @@ import {useLoginDetailsStore} from '../../store/globalStore';
 import Strings from '../../utils/Strings';
 import {getEstimateTechDataAsync} from '../../services/EstimateService';
 import {toLocalEstimateTables} from '../../screens/workflow/WorkflowParent';
+import {idVariants} from '../../components/MathTruncHandler';
 
 // `estimate` and its child tables are created by the login schema (fetchMobileSchemaAsync).
 // The child tables (estimate_workflow, estimate_workflow_step, estimate_equipment) use the
@@ -57,7 +58,8 @@ export const fetchEstimates = () =>
   ]);
 
 export const fetchEstimateById = async estimateId =>
-  (await select('SELECT * FROM estimate WHERE estimate_id = ?', [String(estimateId)]))[0] ??
+  // iOS stores the id as '41.0', Android as '41': match either spelling.
+  (await select('SELECT * FROM estimate WHERE estimate_id IN (?, ?) LIMIT 1', idVariants(estimateId)))[0] ??
   null;
 
 /**

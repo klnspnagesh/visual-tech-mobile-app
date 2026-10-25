@@ -187,6 +187,133 @@ export const deleteWoRecordsMissingFromServer = async (workOrderId, serverData) 
 };
 
 /**
+ * Reference-level (customer, equipment) tables reconciled against a server
+ * response, with the same pending rules as WO_RECONCILE_TABLES.
+ */
+const REFERENCE_RECONCILE_TABLES = [
+  {table: 'note', pk: 'note_id', pendingCheck: true},
+  {table: 'tag', pk: 'tag_id'},
+  {table: 'recent_view', pk: 'recent_view_id'},
+];
+
+/**
+ * Removes one reference's notes, tags and recent views (rows with this
+ * reference_type and reference_id) that the server no longer returns. Mirrors
+ * deleteWoRecordsMissingFromServer: only tables present in the response are
+ * touched, offline-created rows (non-numeric ids) and notes still waiting to be
+ * pushed are kept.
+ *
+ * @param referenceId   the customer / equipment id
+ * @param referenceType notesTagsTypes.customer / notesTagsTypes.equipment
+ * @param serverData    [{tableName, objects}]
+ * @returns {Promise<Object<string, Array>>} deleted ids per table
+ */
+export const deleteReferenceRecordsMissingFromServer = async (referenceId, referenceType, serverData) => {
+  const refId = Math.trunc(Number(referenceId));
+  if (!refId || referenceType == null || !Array.isArray(serverData)) return {};
+
+  const section = name => serverData.find(t => t?.tableName === name)?.objects;
+
+  await waitForCriticalWrites();
+
+  const pendingClause =
+    'AND (transaction_id IS NULL OR transaction_id = 0 OR transaction_id NOT IN (SELECT transaction_id FROM Transactions WHERE server_sync = 0))';
+  // reference_id is stored as 123, '123' or '123.0' depending on the write path.
+  const referenceClause = 'reference_type = ? AND CAST(reference_id AS INTEGER) = ?';
+
+  const localRows = {};
+  await transaction(tx => {
+    REFERENCE_RECONCILE_TABLES.forEach(({table, pk, pendingCheck}) => {
+      if (!Array.isArray(section(table))) return;
+      runSql(
+        tx,
+        `SELECT ${pk} AS id FROM ${table} WHERE ${referenceClause} ${pendingCheck ? pendingClause : ''}`,
+        [referenceType, refId],
+      )
+        .then(res => {
+          localRows[table] = Array.from({length: res.rows.length}, (_, i) => res.rows.item(i).id);
+        })
+        .catch(err => console.error(`Reference reconcile read ${table} failed:`, err?.message));
+    });
+  });
+
+  const toDelete = {};
+  REFERENCE_RECONCILE_TABLES.forEach(({table, pk}) => {
+    if (!localRows[table]) return;
+    const serverIds = new Set(section(table).map(o => o?.[pk]).filter(isServerId).map(normaliseId));
+    const ids = localRows[table].filter(isServerId).filter(id => !serverIds.has(normaliseId(id)));
+    if (ids.length) toDelete[table] = ids;
+  });
+
+  if (!Object.keys(toDelete).length) return toDelete;
+
+  await transaction(tx => {
+    REFERENCE_RECONCILE_TABLES.forEach(({table, pk}) => {
+      chunked(toDelete[table] ?? []).forEach(batch => {
+        runSql(
+          tx,
+          `DELETE FROM ${table} WHERE ${referenceClause} AND ${pk} IN (${batch.map(() => '?').join(',')})`,
+          [referenceType, refId, ...batch],
+        ).catch(err => console.error(`Reference reconcile delete ${table} failed:`, err?.message));
+      });
+    });
+  });
+
+  return toDelete;
+};
+
+export const deleteCustomerRecordsMissingFromServer = (customerId, referenceType, serverData) =>
+  deleteReferenceRecordsMissingFromServer(customerId, referenceType, serverData);
+
+/**
+ * Removes this source's link_relation rows that the server no longer returns.
+ * Only server ids (> 0) are compared; offline links carry a negative temporary
+ * id and are kept. Callers skip this while link changes are still queued
+ * (hasPendingLinkRelationTransactions).
+ *
+ * @param sourceId   the source equipment id
+ * @param linkType   notesTagsTypes.equipment
+ * @param serverRows link_relation objects from the server
+ * @returns {Promise<Array>} deleted link_relation ids
+ */
+export const deleteLinkRelationsMissingFromServer = async (sourceId, linkType, serverRows) => {
+  const srcId = Math.trunc(Number(sourceId));
+  if (!srcId || linkType == null || !Array.isArray(serverRows)) return [];
+
+  await waitForCriticalWrites();
+
+  let localIds = [];
+  await transaction(tx => {
+    runSql(
+      tx,
+      'SELECT link_relation_id AS id FROM link_relation WHERE CAST(source_id AS INTEGER) = ? AND link_type = ?',
+      [srcId, linkType],
+    )
+      .then(res => {
+        localIds = Array.from({length: res.rows.length}, (_, i) => res.rows.item(i).id);
+      })
+      .catch(err => console.error('Link reconcile read failed:', err?.message));
+  });
+
+  const isServerLinkId = id => isServerId(id) && Number(id) > 0;
+  const serverIds = new Set(serverRows.map(r => r?.link_relation_id).filter(isServerLinkId).map(normaliseId));
+  const ids = localIds.filter(isServerLinkId).filter(id => !serverIds.has(normaliseId(id)));
+  if (!ids.length) return ids;
+
+  await transaction(tx => {
+    chunked(ids).forEach(batch => {
+      runSql(
+        tx,
+        `DELETE FROM link_relation WHERE CAST(source_id AS INTEGER) = ? AND link_type = ? AND link_relation_id IN (${batch.map(() => '?').join(',')})`,
+        [srcId, linkType, ...batch],
+      ).catch(err => console.error('Link reconcile delete failed:', err?.message));
+    });
+  });
+
+  return ids;
+};
+
+/**
  * Keeps only the work orders the server says are in scope, and everything
  * hanging off them.
  *

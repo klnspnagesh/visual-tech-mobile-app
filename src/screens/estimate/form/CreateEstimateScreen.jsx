@@ -58,7 +58,7 @@ const CreateEstimateScreen = ({route, navigation}) => {
     additionalFields,
     browseOptions,
     isLoading: isOptionsLoading,
-  } = useCreateEstimateOptions(mode);
+  } = useCreateEstimateOptions(mode, route?.params?.initialValues?.statusId);
 
   // Fixed for the life of the screen; additional fields start at their defaults.
   const [initialValues] = useState(

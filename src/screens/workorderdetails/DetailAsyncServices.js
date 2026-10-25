@@ -6,7 +6,7 @@ import { getToken, useLoginDetailsStore } from '../../store/globalStore';
 import { SocketChangesFunction } from '../../components/SocketChanges';
 
 export const canSyncFromErp = async () => {
-  if (!useLoginDetailsStore.getState()?.erp_search) return false;
+  // if (!useLoginDetailsStore.getState()?.erp_search) return false;
   const state = await NetInfo.fetch();
   return !!state.isConnected && !!state.isInternetReachable;
 };

@@ -73,6 +73,28 @@ const buildWelbiltClaimPayload = ({ formValues, customerRaw, registryParts }) =>
   };
 };
 
+const buildHatcoClaimPayload = ({ formValues, customerRaw, registryParts }) => ({
+  submit: formValues.submitToPortal === 'Yes',
+  details: {
+    serialNumber: formValues.serialNumber || '',
+    modelNumber: formValues.modelNumber || '',
+    serviceInvoiceNumber: formValues.serviceInvoice || '',
+    purchaseDate: formValues.purchaseDate || '',
+    serviceDate: formValues.serviceDate || '',
+  },
+  owner: {
+    company: customerRaw.name || formValues.customerName || '',
+    ownerEmail: customerRaw.email || formValues.customerEmail || '',
+    ownerPhone: customerRaw.phone || formValues.customerPhone || '',
+    address1: customerRaw.address1 || '',
+    city: customerRaw.city || '',
+    state: customerRaw.state || '',
+    zip: customerRaw.zip || '',
+    equipmentSameAsOwner: true,
+  },
+  lines: buildClaimLines(registryParts),
+});
+
 // GW's portal stores PartsOnly/LaborOnly as the strings "Yes"/"No" in some
 // responses and real booleans in others — normalize either shape to a bool.
 const toGwBool = value => value === true || value === 'Yes' || value === 'true';
@@ -142,5 +164,6 @@ export const buildWarrantyClaimPayload = ({
   const args = { formValues, customerRaw, registryParts, laborLines, primaryContact, interfacenumber, sono };
   if (normalized.includes(WARRANTY_TYPES.HOSHIZAKI)) return buildHoshizakiClaimPayload(args);
   if (normalized.includes(WARRANTY_TYPES.GLOBAL)) return buildGlobalWarrantyClaimPayload({ ...args, selectedWarrantyType });
+  if (normalized.includes(WARRANTY_TYPES.HATCO)) return buildHatcoClaimPayload(args);
   return buildWelbiltClaimPayload(args);
 };

@@ -98,10 +98,10 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
     // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
     // to handle any stale store data that might still have wrong reference_type
-    storeAttachments = storeAttachments.filter(att =>
+    storeAttachments = filterOutSignatures(storeAttachments.filter(att =>
       att.reference_type === notesTagsTypes.work_order ||
       att.reference_type === notesTagsTypes.work_order_step
-    );
+    ));
 
     // Helper to deduplicate at source (fixes iOS race condition)
     const deduplicateByIdAfter = (data) => {
@@ -188,7 +188,7 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
   const fetchImagesapi = async woId => {
     try {
-      const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order);
+      const attachments = filterOutSignatures(await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order));
       HandleAttachCount(attachments.length);
 
       // Show all attachments from DB (already synced and downloaded after login)
