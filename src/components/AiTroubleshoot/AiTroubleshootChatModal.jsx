@@ -85,8 +85,11 @@ const AiTroubleshootChatModal = ({
   onOpenLink,
   // The work order / equipment / customer this conversation is tied to.
   recordLinks = [],
-  // Generate Workflow (bottom left); hidden when not given.
+  // Generate Workflow (above the input); hidden when not given. Its label says
+  // whether it builds a workflow or updates the one this conversation already
+  // has on the work order.
   onGenerateWorkflow,
+  generateLabel = 'Generate workflow',
   // Rename a workflow from its message: (workOrderWorkflowId, name) => ok.
   onRenameWorkflow,
   // The photo picker, rendered inside this modal so it opens on top of it.
@@ -350,8 +353,8 @@ const AiTroubleshootChatModal = ({
             </Pressable>
           </View>
         ) : null}
-        <View style={styles.inputRow}>
-          {onGenerateWorkflow && !renameTarget ? (
+        {onGenerateWorkflow && !renameTarget ? (
+          <View style={styles.actionBar}>
             <Pressable
               testID={ai_troubleshoot_test_ids.chat_generate_workflow}
               accessible={true}
@@ -359,11 +362,14 @@ const AiTroubleshootChatModal = ({
               onPress={onGenerateWorkflow}
               disabled={busy}
               hitSlop={8}
-              style={[styles.sendBtn, busy && styles.sendOff]}
+              style={[styles.actionBtn, busy && styles.sendOff]}
             >
-              <WrenchIcon width={ICON_SIZE} height={ICON_SIZE} />
+              <WrenchIcon width={18} height={18} />
+              <Text style={styles.linkText}>{generateLabel}</Text>
             </Pressable>
-          ) : null}
+          </View>
+        ) : null}
+        <View style={styles.inputRow}>
           {onAddPhoto ? (
             <Pressable
               testID={ai_troubleshoot_test_ids.chat_attach_photo}
@@ -625,6 +631,30 @@ const styles = StyleSheet.create({
   },
   inputLocked: {
     backgroundColor: Colors.bgColor,
+  },
+  // Conversation actions (generate or update the workflow), above the input.
+  actionBar: {
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: Colors.TXTINPT,
+    backgroundColor: Colors.white,
+  },
+  actionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 14,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
   },
   sendBtn: {
     height: 44,

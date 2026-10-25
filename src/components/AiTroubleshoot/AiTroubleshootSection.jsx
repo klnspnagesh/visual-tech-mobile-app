@@ -13,7 +13,7 @@ import {
   View,
   Text,
   Pressable,
-  ActivityIndicator,
+  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import {
@@ -124,15 +124,15 @@ const AiTroubleshootSection = ({
     equipment,
     equipmentList,
     setEquipment,
-    attachments,
+    attachments,
     fieldNotes,
     causes,
     selectedCause,
     workflowLabel,
     steps,
-    missingStepIds,
+    missingStepIds,
     addAttachment,
-    removeAttachment,
+    removeAttachment,
     chatMessages,
     chatBusy,
     chatError,
@@ -156,6 +156,7 @@ const AiTroubleshootSection = ({
     reset,
     savedTemplate,
     saveAsWorkflow,
+    hasExistingWorkflow,
   } = controller;
 
   const busy =
@@ -168,9 +169,13 @@ const AiTroubleshootSection = ({
     stage === AiStages.DIAGNOSING
       ? 'Reading the work order…'
       : stage === AiStages.COMPOSING
-      ? 'Building a workflow…'
+      ? hasExistingWorkflow
+        ? 'Updating the workflow…'
+        : 'Building a workflow…'
       : stage === AiStages.SAVING_TEMPLATE
       ? 'Saving it as a workflow…'
+      : hasExistingWorkflow
+      ? 'Updating the workflow on this work order…'
       : 'Adding it to this work order…';
 
   // The diagnosis lands as the first message of the conversation, so open it.
@@ -627,6 +632,7 @@ const AiTroubleshootSection = ({
       onRenameWorkflow={onRenameWorkflow}
       // Only once a conversation exists.
       onGenerateWorkflow={stage === AiStages.CONVERSATION ? onGenerateWorkflow : undefined}
+      generateLabel={hasExistingWorkflow ? 'Update existing workflow' : 'Generate workflow'}
       title={equipment?.equipment_type || equipment?.name || 'AI Troubleshooting'}
       messages={chatMessages}
       error={chatError}
@@ -647,9 +653,13 @@ const AiTroubleshootSection = ({
           : stage === AiStages.DIAGNOSING
           ? 'Reading the work order…'
           : stage === AiStages.COMPOSING
-          ? 'Building the workflow…'
+          ? hasExistingWorkflow
+            ? 'Updating the workflow…'
+            : 'Building the workflow…'
           : stage === AiStages.COMMITTING
-          ? 'Adding it to the work order…'
+          ? hasExistingWorkflow
+            ? 'Updating the workflow on the work order…'
+            : 'Adding it to the work order…'
           : 'Thinking…'
       }
       sessionCost={sessionCost}
@@ -727,7 +737,7 @@ const AiTroubleshootSection = ({
           {renderStage()}
         </View>
       </CollapseBody>
-    </Collapse>
+    </Collapse>
     </View>
   );
 };

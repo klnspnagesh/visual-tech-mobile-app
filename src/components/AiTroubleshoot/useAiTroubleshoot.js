@@ -797,6 +797,9 @@ const useAiTroubleshoot = ({
         equipment: result.data?.equipment ?? null,
         // The AI workflow this conversation built (what a revision replaces).
         workOrderWorkflowId: result.data?.work_order_workflow_id ?? null,
+        // Whether that workflow is still on the work order (null: an older
+        // server that does not say; treated as still there).
+        workOrderWorkflowExists: result.data?.work_order_workflow_exists ?? null,
       });
     });
     return () => {
@@ -885,6 +888,12 @@ const useAiTroubleshoot = ({
   };
   const canGenerateWorkflow =
     !!sessionId && !!generateTarget.workOrderId && !!generateTarget.equipment;
+  // The conversation already has its AI workflow on the work order: the
+  // button updates that one in place instead of building a new one.
+  const hasExistingWorkflow =
+    !!sessionId &&
+    !!sessionRecord?.workOrderWorkflowId &&
+    sessionRecord?.workOrderWorkflowExists !== false;
 
   const generateWorkflow = useCallback(async () => {
     if (generating.current) return false;
@@ -1011,6 +1020,7 @@ const useAiTroubleshoot = ({
     recordLinks,
     generateWorkflow,
     canGenerateWorkflow,
+    hasExistingWorkflow,
     renameWorkflow,
     sessionWorkOrderId: generateTarget.workOrderId,
     historySessions,
