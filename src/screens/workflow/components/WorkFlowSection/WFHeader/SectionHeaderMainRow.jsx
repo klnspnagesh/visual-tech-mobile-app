@@ -23,16 +23,15 @@ import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction
 import useLabourStore from '../../../../../components/TopDetailLabour/LabourStore';
 import { workflows_test_ids } from '../../../../../utils/AutomationTestId';
 import MoleculeIcon from '../../../../../assets/Images/Molecule.svg';
+import { aiWorkflowName } from '../../../../../components/AiTroubleshoot/AiWorkflowMark';
 
 // The AI mark, sized to the small count text it follows.
 const AI_BADGE_SIZE = 14;
 
 // A workflow the AI assistant generated: its label starts "AI:". It borrows a
-// template, so its own name is the label, shown after the AI mark.
-const aiWorkflowName = section => {
-    const label = String(section?.work_order_label || '');
-    return label.startsWith('AI:') ? label.replace(/^AI:\s*/, '') : null;
-};
+// template, so its own name is the label, shown after the AI mark. The same
+// rule as Add Workflow's lists (AiWorkflowMark).
+const aiSectionName = section => aiWorkflowName(section?.work_order_label);
 import { handleTimerClickEvent } from '../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 import { ModalActions } from '../../../WorkFlowModals/ModalStrings';
 import { getFeatureFlags } from '../../../../login/pinStore';
@@ -54,7 +53,7 @@ const SectionHeaderMainRow = ({
     isReadOnly,
     onReadOnlyPress,
 }) => {
-    const aiName = aiWorkflowName(section);
+    const aiName = aiSectionName(section);
     const isAiWorkflow = aiName != null;
     const displayWorkflowName = isAiWorkflow ? aiName : section?.workflow_name;
     const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);

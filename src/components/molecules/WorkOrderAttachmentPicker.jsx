@@ -32,6 +32,10 @@ const WorkOrderAttachmentPicker = ({
   // Called once per file that finished uploading, with the saved record and the
   // local copy of the file (if there is one).
   onUploaded,
+  // Photos only, and nothing uploaded: each photo's local file path is handed
+  // here instead (paths[]). For an AI conversation with no work order to save
+  // them to; workOrderId is not needed then.
+  onPicked,
 }) => {
   const [cameraModalVisible, setCameraModalVisible] = useState(false);
   const [cameraLoading, setCameraLoading] = useState(false);
@@ -91,6 +95,11 @@ const WorkOrderAttachmentPicker = ({
     const photoArray = Array.isArray(photos) ? photos : photos ? [photos] : [];
     if (!photoArray.length) return;
     setCameraModalVisible(false);
+    if (onPicked) {
+      const paths = photoArray.map(p => String(p?.path || '').replace('file://', '')).filter(Boolean);
+      if (paths.length) onPicked(paths);
+      return;
+    }
     setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
     setIsUploading(true);
     setUploadProgress(0);
@@ -186,6 +195,22 @@ const WorkOrderAttachmentPicker = ({
     _companyId,
     batchContext = null,
   ) => {
+    if (onPicked) {
+      // Photos only; a gallery pick can still be a video.
+      const ft = inpObj?.file_type || inpObj?.type || '';
+      const source = inpObj?.file_path || inpObj?.uri;
+      if (!ft.startsWith('image/') || !source) return false;
+      // A gallery item can be a content:// URI; the readers need a file.
+      const path = `${RNFS.CachesDirectoryPath}/ai_chat_${Date.now()}_${batchContext?.index ?? 0}.jpg`;
+      try {
+        await RNFS.copyFile(source, path);
+      } catch (copyError) {
+        console.error('[WorkOrderAttachmentPicker] could not copy the photo:', copyError);
+        return false;
+      }
+      onPicked([path]);
+      return true;
+    }
     if (inpObj?.type?.includes('video/')) {
       await handleMediaCaptured(inpObj, 'video', batchContext);
       return true;
@@ -276,6 +301,7 @@ const WorkOrderAttachmentPicker = ({
           route={route}
           selectedStep={''}
           handleimg={handleimgChange}
+          photosOnly={!!onPicked}
           handleNextPageNavigation={handleTakePhoto}
           handleVideoPageNavigation={handleTakeVideo}
           reference_id={refId}

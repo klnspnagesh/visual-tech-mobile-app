@@ -31,7 +31,13 @@ import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderLi
 import { processStepInstructionAttachments } from '../../services/AttachmentServices';
 import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { localdbStepChoice } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
-import useConversationTranscript from './useConversationTranscript';
+import useAiToolLoop from './useAiToolLoop';
+import { readDataplatePhoto } from './tools/readDataplatePhoto';
+import {
+  findConversationWorkOrders,
+  searchServerWorkOrders,
+  prepareWorkOrderCandidate,
+} from './tools/conversationWorkOrders';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { uploadTransactions } from '../../services/TransactionUploader';
@@ -74,11 +80,51 @@ const removeRefinedSteps = (woStepIds = [], stepIds = []) =>
     );
   });
 
+// A new AI workflow's step rows, given the details the Workflows tab draws a
+// step from when the create response left them out: the step's template
+// (attribute) and its choices (choice_attribute). Rows that already have them
+// are left alone.
+const fillMissingStepDetails = (workflowData = [], templateSteps = [], templateChoices = []) => {
+  const templates = new Map((templateSteps || []).map(s => [Number(s?.workflow_step_id), s]));
+  const rows = (workflowData || []).flatMap(wf => wf?.Steps ?? []);
+  if (!rows.length || !templates.size) return Promise.resolve();
+  return new Promise(resolve => {
+    db.transaction(
+      tx => {
+        rows.forEach(row => {
+          const template = templates.get(Number(row?.workflow_step_id));
+          if (!template || !row?.work_order_workflow_step_id) return;
+          const choices = (templateChoices || []).filter(
+            c => Number(c?.workflow_step_id) === Number(row.workflow_step_id),
+          );
+          tx.executeSql(
+            `UPDATE work_order_workflow_step
+                SET attribute = CASE WHEN attribute IS NULL OR attribute IN ('', '[]', 'null') THEN ? ELSE attribute END,
+                    choice_attribute = CASE WHEN choice_attribute IS NULL OR choice_attribute IN ('', '[]', 'null') THEN ? ELSE choice_attribute END
+              WHERE work_order_workflow_step_id = ?`,
+            [JSON.stringify([template]), JSON.stringify(choices), String(Math.trunc(Number(row.work_order_workflow_step_id)))],
+          );
+        });
+      },
+      error => {
+        console.error('[AI] filling step details failed:', error);
+        resolve();
+      },
+      () => resolve(),
+    );
+  });
+};
+
 // Stages, in the order they happen. The modal renders off this rather than off
 // a pile of booleans, which is what keeps "loading" and "has a result" from
 // ever being true at the same time.
 // Sent when the AI adds a workflow to a work order: { workOrderId }.
 export const AI_WORKFLOW_ADDED_EVENT = 'AI_WORKFLOW_ADDED';
+
+// Updating the conversation's existing AI workflow in place ("Update existing
+// workflow") is on hold: while false, Generate always adds a new workflow to
+// the work order and never asks the server to replace or refine one.
+const AI_WORKFLOW_UPDATE_ENABLED = false;
 
 export const AiStages = {
   INTRO: 'intro',
@@ -205,7 +251,6 @@ const useAiTroubleshoot = ({
   // Photos added in the conversation for the next message. Each is already a
   // work order attachment (saved by the picker); this is what goes to the AI.
   const [pendingPhotos, setPendingPhotos] = useState([]);
-  const [transcriptAttachmentId, setTranscriptAttachmentId] = useState(null);
   // Bumped to (re)load the conversation for sessionId, so reopening the one
   // already showing still fetches it.
   const [chatReload, setChatReload] = useState(0);
@@ -225,16 +270,41 @@ const useAiTroubleshoot = ({
   // Set when this device just created the session and already holds its
   // messages, so the load does not replace them mid-send.
   const skipNextLoad = useRef(false);
+  // A conversation tied to no work order: the work orders on this device it
+  // mentions, offered when a workflow is to be built, and the one picked.
+  const [workOrderChoice, setWorkOrderChoice] = useState(null);
+  const [pickedTarget, setPickedTarget] = useState(null);
 
-  // The conversation's copy in the record's file room, saved when it goes quiet.
-  const { saveTranscript } = useConversationTranscript({
+  // The AI's calls to this device (local data lookups, actions the technician
+  // approves). They default to the conversation's own work order and
+  // equipment, else the screen's; read through a ref because a call finishes
+  // after renders that may have moved on.
+  const toolContext = useRef({});
+  toolContext.current = {
     sessionId,
-    messages: chatMessages,
-    equipment,
-    // The transcript goes to the equipment's files when chatting from there.
-    workOrderId: onEquipment ? null : workOrderId,
-    workOrderName: workOrder?.work_order_name || workOrder?.name,
-    transcriptAttachmentId,
+    workOrderId: sessionRecord?.workOrderId ?? workOrderId ?? pickedTarget?.workOrderId,
+    equipment: sessionRecord?.equipment ?? equipment ?? pickedTarget?.equipment,
+    customerId,
+  };
+  const getToolContext = useCallback(() => toolContext.current, []);
+  // Every AI answer, from a message or from tool results.
+  const onAiReply = useCallback(data => {
+    setSessionCost(data?.session_cost_usd ?? null);
+    // The technician agreed and the AI asked the app to build it: the same
+    // as tapping Generate Workflow, for users who may add workflows.
+    if (
+      data?.action === 'build_workflow' &&
+      getRolePermission('workOrders.details.tabs.workflows.create')
+    ) {
+      generateRef.current?.();
+    }
+  }, []);
+  const toolLoop = useAiToolLoop({
+    setChatMessages,
+    setChatBusy,
+    setChatError,
+    getContext: getToolContext,
+    onReply: onAiReply,
   });
 
   // Earlier conversations: this work order's on the work order screen, the
@@ -296,16 +366,14 @@ const useAiTroubleshoot = ({
     setChatError('');
     setSessionCost(null);
     setPendingPhotos([]);
-    setTranscriptAttachmentId(null);
     setRecordLinks([]);
     setSessionRecord(null);
   }, []);
 
-  // Starting over or switching conversations saves the one being left first.
+  // Starting over. The conversation itself is kept on the server (history).
   const startOver = useCallback(() => {
-    saveTranscript();
     resetState();
-  }, [saveTranscript, resetState]);
+  }, [resetState]);
 
   // From WorkOrderAttachmentPicker, once per uploaded file. Shaped like the
   // records the attachment strip and the library already use.
@@ -344,6 +412,33 @@ const useAiTroubleshoot = ({
   );
 
   // Takes it off the next message only; it stays on the work order.
+  // Photos in a conversation tied to no work order (WorkOrderAttachmentPicker's
+  // onPicked, which uploads nothing): kept
+  // on the device, sent to the AI with the next message, and read for a
+  // dataplate whose serial and model the "which work order?" lookup uses.
+  const addLocalChatPhotos = useCallback(async paths => {
+    // The photo is added whether or not a dataplate could be read from it.
+    const readPlate = async path => {
+      try {
+        return await readDataplatePhoto(path);
+      } catch (err) {
+        console.error('[AI] reading the photo failed:', err?.message);
+        return null;
+      }
+    };
+    const photos = await Promise.all(
+      (paths || []).map(async (path, i) => ({
+        attachment_name: `ai_local_${Date.now()}_${i}`,
+        local_path: path,
+        original_file_path: path,
+        file_type: 'image/jpeg',
+        local_only: true,
+        dataplate: await readPlate(path),
+      })),
+    );
+    setPendingPhotos(prev => [...prev, ...photos].slice(0, AI_IMAGE_LIMIT));
+  }, []);
+
   const removeChatPhoto = useCallback(key => {
     setPendingPhotos(prev =>
       prev.filter(p => attachmentKey(p) !== String(key ?? '')),
@@ -446,7 +541,6 @@ const useAiTroubleshoot = ({
     session => {
       const id = session?.troubleshoot_session_id;
       if (!id) return;
-      saveTranscript();
       resetState();
       const match = equipmentList.find(
         e => Number(e?.equipment_id) === Number(session?.equipment_id),
@@ -456,7 +550,7 @@ const useAiTroubleshoot = ({
       setChatReload(n => n + 1);
       setStage(AiStages.CONVERSATION);
     },
-    [resetState, saveTranscript, equipmentList],
+    [resetState, equipmentList],
   );
 
   // Stage 2. The proposed steps are resolved against the local library before
@@ -697,7 +791,23 @@ const useAiTroubleshoot = ({
           );
           if (!downloaded) throw new Error('Could not download the updated workflow.');
         } else {
-          await insertWorkflowData(workflowData, workflowData);
+          // The work order's workflows from the server, as the refine path
+          // does, rather than the create response: its steps come without the
+          // details the Workflows tab draws a step from (attribute,
+          // choice_attribute), and the server's socket push of the same new
+          // rows usually lands first, which a plain insert of them collides
+          // with. The download replaces whatever is there.
+          const createdWoId = built?.target?.workOrderId ?? workOrderId;
+          const downloaded = await downloadWorkOrderWorkflows(
+            await interfaceNumberOf(createdWoId),
+            createdWoId,
+          ).catch(() => false);
+          if (!downloaded) {
+            // Failing that, from the response, with the step details filled
+            // in from the template steps it carried.
+            await insertWorkflowData(workflowData, workflowData);
+            await fillMissingStepDetails(workflowData, templateSteps, templateChoices);
+          }
         }
 
         // A revision replaced the earlier AI workflow on the server; drop this
@@ -740,9 +850,11 @@ const useAiTroubleshoot = ({
         // would push the tech to add it again and end up with two copies, so
         // this reports a sync problem instead.
         console.error('[AI] persisting AI workflow failed:', err);
-        setError(
-          'The workflow was saved but could not be loaded on this device. Refresh the work order.',
-        );
+        const message =
+          'The workflow was saved but could not be loaded on this device. Refresh the work order.';
+        setError(message);
+        // Built from the conversation, this is where the technician is looking.
+        setChatError(message);
         setStage(AiStages.PREVIEW);
         return false;
       }
@@ -750,7 +862,10 @@ const useAiTroubleshoot = ({
       // Show it straight away: the work order card's workflow count, and its
       // Workflows tab if that work order is open (WorkFlow.js listens).
       const committedWoId = built?.target?.workOrderId ?? workOrderId;
-      useWorkOrderListStore.getState().getWoStatsBasedOnId?.(committedWoId, { workflow: true });
+      // Keyed like the card's own id ("84948", never "84948.0").
+      useWorkOrderListStore
+        .getState()
+        .getWoStatsBasedOnId?.(String(Math.trunc(Number(committedWoId))), { workflow: true });
       EventRegister.emit(AI_WORKFLOW_ADDED_EVENT, { workOrderId: committedWoId });
 
       setStage(AiStages.DONE);
@@ -791,7 +906,6 @@ const useAiTroubleshoot = ({
       setChatMessages(result.data?.messages || []);
       setSessionCost(result.data?.session_cost_usd ?? null);
       if (Array.isArray(result.data?.causes)) setCauses(result.data.causes);
-      setTranscriptAttachmentId(result.data?.transcript_attachment_id ?? null);
       setRecordLinks(result.data?.record_links || []);
       setSessionRecord({
         workOrderId: result.data?.work_order_id ?? null,
@@ -837,6 +951,8 @@ const useAiTroubleshoot = ({
         troubleshootSessionId: activeSession,
         message,
         base64Images: images,
+        tools: toolLoop.toolSpecs(),
+        toolResults: toolLoop.expirePending(),
       });
       setChatBusy(false);
       if (!result.success) {
@@ -845,38 +961,25 @@ const useAiTroubleshoot = ({
         setChatError(result.error);
         return false;
       }
-      setChatMessages(prev => [
-        ...prev.map(m =>
+      setChatMessages(prev =>
+        prev.map(m =>
           m.message_id === pendingId
             ? { ...m, message_id: result.data?.user_message_id ?? pendingId }
             : m,
         ),
-        {
-          message_id: result.data?.message_id,
-          role: 'model',
-          content: result.data?.reply,
-          links: result.data?.links || [],
-          estimated_cost_usd: result.data?.usage?.estimated_cost_usd,
-        },
-      ]);
-      setSessionCost(result.data?.session_cost_usd ?? null);
-      if (photos.length > 0) {
-        recordTroubleshootFiles(activeSession, {
-          attachmentIds: photos.map(p => p.attachment_id),
-        });
+      );
+      // Photos kept only on the device (no work order) are not attachments.
+      const attachmentIds = photos.map(p => p.attachment_id).filter(Boolean);
+      if (attachmentIds.length > 0) {
+        recordTroubleshootFiles(activeSession, { attachmentIds });
       }
       loadPastSessions();
-      // The technician agreed and the AI asked the app to build it: the same
-      // as tapping Generate Workflow, for users who may add workflows.
-      if (
-        result.data?.action === 'build_workflow' &&
-        getRolePermission('workOrders.details.tabs.workflows.create')
-      ) {
-        generateRef.current?.();
-      }
+      // Shows the reply and runs any tools it asked for, until the AI has
+      // answered or is waiting on the technician to approve a change.
+      await toolLoop.handleResponse(result.data, activeSession);
       return true;
     },
-    [sessionId, chatBusy, pendingPhotos, loadPastSessions],
+    [sessionId, chatBusy, pendingPhotos, loadPastSessions, toolLoop],
   );
 
   // Generate Workflow: build a workflow from this conversation out of the
@@ -886,45 +989,95 @@ const useAiTroubleshoot = ({
   // approved sequence is kept for the next technician with this fault.
   // The conversation's own work order and equipment win; the screen's are the
   // fallback for a conversation started here a moment ago.
-  const generateTarget = {
-    workOrderId: sessionRecord?.workOrderId ?? workOrderId,
-    equipment: sessionRecord?.equipment ?? equipment,
-  };
+  // A conversation tied to no work order (started away from any record) builds
+  // on the one the technician picked from what it mentioned (pickWorkOrder).
+  const ownWorkOrderId = sessionRecord?.workOrderId ?? workOrderId;
+  const generateTarget = ownWorkOrderId
+    ? {
+        workOrderId: ownWorkOrderId,
+        equipment: sessionRecord?.equipment ?? equipment,
+      }
+    : { workOrderId: pickedTarget?.workOrderId, equipment: pickedTarget?.equipment };
   // A work order is enough: a conversation about the work order alone (no
   // equipment, no picked fault) builds a workflow that is not tied to a unit.
-  const canGenerateWorkflow = !!sessionId && !!generateTarget.workOrderId;
+  // Without one, Generate asks which work order (see generateWorkflow).
+  const canGenerateWorkflow = !!sessionId;
   // The conversation already has its AI workflow on the work order: the
-  // button updates that one in place instead of building a new one.
+  // button updates that one in place instead of building a new one. On hold
+  // (AI_WORKFLOW_UPDATE_ENABLED): every build adds a new workflow.
   const hasExistingWorkflow =
+    AI_WORKFLOW_UPDATE_ENABLED &&
     !!sessionId &&
     !!sessionRecord?.workOrderWorkflowId &&
     sessionRecord?.workOrderWorkflowExists !== false;
 
-  const generateWorkflow = useCallback(async () => {
+  // Global Search for the work order this conversation means, when it is not
+  // on this device (or none of the ones here is it). Offers what it finds in
+  // the same "which work order?" card.
+  const searchServerForWorkOrder = useCallback(async () => {
+    setChatError('');
+    setWorkOrderChoice(prev => ({
+      candidates: prev?.candidates || [],
+      searchedServer: false,
+      status: 'Searching all work orders…',
+    }));
+    const { candidates, equipment: equipmentOnly } = await searchServerWorkOrders(chatMessages);
+    if (candidates.length > 0) {
+      setWorkOrderChoice({ candidates, searchedServer: true, status: '' });
+      return;
+    }
+    setWorkOrderChoice(null);
+    const unit = equipmentOnly[0];
+    setChatError(
+      unit
+        ? `Found ${[unit.equipment_type, unit.serial_number].filter(Boolean).join(' ')}, but no work order for it. ` +
+            'Create a work order for it, or mention the work order number, and try again.'
+        : 'This conversation is not tied to a work order, and no work order matches it on this device or the server. ' +
+            "Open the work order, or mention its number or the equipment's serial number, and try again.",
+    );
+  }, [chatMessages]);
+
+  const generateWorkflow = useCallback(async targetOverride => {
     if (generating.current) return false;
-    if (!generateTarget.workOrderId) {
-      setChatError('This conversation needs a work order to generate a workflow.');
+    const target = targetOverride?.workOrderId ? targetOverride : generateTarget;
+    if (!target.workOrderId) {
+      // Not tied to a work order: offer the ones on this device that the
+      // conversation mentions (equipment serial or model, work order number),
+      // one per work order when the equipment is on several. With none here,
+      // Global Search looks on the server. Asked even for a single match - a
+      // workflow on the wrong work order is worse than one more tap.
+      setChatError('');
+      const candidates = await findConversationWorkOrders(chatMessages);
+      if (candidates.length > 0) {
+        setWorkOrderChoice({ candidates, searchedServer: false, status: '' });
+      } else {
+        await searchServerForWorkOrder();
+      }
       return false;
     }
     setChatError('');
+    setWorkOrderChoice(null);
     generating.current = true;
     try {
       // Built from the conversation as it stands, not the first diagnosis.
       const cause = { id: 'conversation', title: '' };
-      const built = await chooseCause(cause, generateTarget);
+      const built = await chooseCause(cause, target);
       if (built)
-        built.replaceWorkOrderWorkflowId =
-          sessionRecord?.workOrderWorkflowId ?? null;
+        built.replaceWorkOrderWorkflowId = hasExistingWorkflow
+          ? sessionRecord?.workOrderWorkflowId ?? null
+          : null;
       if (!built || built.steps.length === 0) {
         setChatError('No matching steps were found to build a workflow from.');
         setStage(AiStages.CONVERSATION);
         return false;
       }
       const ok = await commit(built);
-      // Either way the conversation carries on; on success it reloads to show
-      // the message the server posted with the workflow's name and steps.
+      // Either way the conversation carries on, reloaded to show the message
+      // the server posted with the workflow's name and steps. Also when this
+      // device could not save it: the workflow can exist on the server all
+      // the same, and the conversation should say so.
       setStage(AiStages.CONVERSATION);
-      if (ok) setChatReload(n => n + 1);
+      setChatReload(n => n + 1);
       return ok;
     } finally {
       generating.current = false;
@@ -935,6 +1088,9 @@ const useAiTroubleshoot = ({
     sessionRecord,
     workOrderId,
     equipment,
+    pickedTarget,
+    chatMessages,
+    searchServerForWorkOrder,
     selectedCause,
     causes,
     workflowLabel,
@@ -942,6 +1098,32 @@ const useAiTroubleshoot = ({
     commit,
   ]);
   generateRef.current = generateWorkflow;
+
+  // The technician's answer to "which work order?": downloaded first when it
+  // is only on the server, then built on, and kept for the rest of this
+  // conversation so the question is not asked again.
+  const pickWorkOrder = useCallback(
+    async candidate => {
+      if (!candidate?.workOrderId) return;
+      setChatError('');
+      if (candidate.source === 'server') {
+        setWorkOrderChoice(prev => prev && { ...prev, status: `Downloading work order ${candidate.interfaceNumber}…` });
+      }
+      let target;
+      try {
+        target = await prepareWorkOrderCandidate(candidate, chatMessages);
+      } catch (e) {
+        setWorkOrderChoice(prev => prev && { ...prev, status: '' });
+        setChatError(e?.message || 'Could not get that work order onto this device.');
+        return;
+      }
+      setPickedTarget(target);
+      setWorkOrderChoice(null);
+      generateRef.current?.(target);
+    },
+    [chatMessages],
+  );
+  const cancelWorkOrderChoice = useCallback(() => setWorkOrderChoice(null), []);
 
   // View the workflow this conversation generated, read-only, straight from
   // the server: it does not have to be on the work order (or this device).
@@ -1007,7 +1189,8 @@ const useAiTroubleshoot = ({
   const startConversation = useCallback(
     async text => {
       const message = String(text || '').trim();
-      if (!message) return false;
+      // A photo alone (a dataplate, say) is enough to start on.
+      if (!message && pendingPhotos.length === 0) return false;
       setChatError('');
       setChatBusy(true);
       const started = await startTroubleshootSession({
@@ -1026,7 +1209,7 @@ const useAiTroubleshoot = ({
       setStage(AiStages.CONVERSATION);
       return sendChat(message, id);
     },
-    [onNoRecord, onCustomer, workOrderId, equipment, scopeCustomerId, sendChat],
+    [onNoRecord, onCustomer, workOrderId, equipment, scopeCustomerId, sendChat, pendingPhotos.length],
   );
 
   return {
@@ -1042,6 +1225,13 @@ const useAiTroubleshoot = ({
     chatBusy,
     chatError,
     sendChat,
+    addLocalChatPhotos,
+    workOrderChoice,
+    pickWorkOrder,
+    searchServerForWorkOrder,
+    cancelWorkOrderChoice,
+    decideAiAction: toolLoop.decideAction,
+    toolStatus: toolLoop.toolStatus,
     sessionCost,
     pendingPhotos,
     addChatPhoto,

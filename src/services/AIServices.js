@@ -228,6 +228,7 @@ export const diagnoseEquipmentProblem = async ({
   base64Images = [],
   technicianNote,
 }) => {
+  const startedAt = Date.now();
   try {
     const images = (base64Images || []).filter(Boolean);
     const response = await middlewareApi.post(
@@ -252,13 +253,20 @@ export const diagnoseEquipmentProblem = async ({
     if (response?.data?.success) {
       return { success: true, data: response?.data?.data };
     }
+    // The server answered but could not diagnose: what it said, and how long
+    // it took (a long wait points at its call to the AI model timing out).
+    console.warn(
+      '[AI] diagnoseEquipmentProblem not successful: status=', response?.status,
+      'ms=', Date.now() - startedAt,
+      'body=', JSON.stringify(response?.data),
+    );
     return {
       success: false,
       error: response?.data?.message || 'Failed to diagnose the equipment problem',
     };
   } catch (err) {
     console.error(
-      '[AI] diagnoseEquipmentProblem error: status=', err?.response?.status,
+      '[AI] diagnoseEquipmentProblem error: ms=', Date.now() - startedAt, 'status=', err?.response?.status,
       'body=', JSON.stringify(err?.response?.data),
       'message=', err?.message,
     );
@@ -448,7 +456,12 @@ export const saveTroubleshootingWorkflowTemplate = async ({
 // context itself. Answers are always short unless the message asks for more.
 // Returns { success, data: { reply, message_id, user_message_id, usage,
 // session_cost_usd } }.
-export const sendTroubleshootChat = async ({ troubleshootSessionId, message, base64Images = [] }) => {
+// `tools` are the device tools this user may use (see AiTroubleshoot/tools):
+// the AI may answer with `tool_calls` instead of, or as well as, a reply, and
+// the app answers those through sendTroubleshootToolResults.
+// `toolResults` answers tool calls still open from the previous turn (actions
+// the technician moved on from), so the server never waits on one.
+export const sendTroubleshootChat = async ({ troubleshootSessionId, message, base64Images = [], tools, toolResults }) => {
   try {
     const response = await middlewareApi.post(
       '/Equipment/ai/troubleshoot/chat',
@@ -458,6 +471,8 @@ export const sendTroubleshootChat = async ({ troubleshootSessionId, message, bas
         // Photos taken for this message; they are already work order
         // attachments, this copy is only what the AI looks at.
         images: base64Images,
+        ...(Array.isArray(tools) && tools.length ? { tools } : {}),
+        ...(Array.isArray(toolResults) && toolResults.length ? { tool_results: toolResults } : {}),
       },
       { timeout: 120000 },
     );
@@ -467,6 +482,34 @@ export const sendTroubleshootChat = async ({ troubleshootSessionId, message, bas
     return { success: false, error: response?.data?.message || 'The AI could not answer right now.' };
   } catch (err) {
     console.error('[AI] sendTroubleshootChat error: status=', err?.response?.status, 'message=', err?.message);
+    return {
+      success: false,
+      error: err?.response?.data?.message || err?.message || 'The AI could not answer right now.',
+    };
+  }
+};
+
+// The answers to the AI's tool calls: rows read from this device, or what
+// happened to an action the technician approved or rejected. The response has
+// the same shape as sendTroubleshootChat's, and may ask for more tools.
+// results: [{ tool_call_id, name, ok, result?, error?, status? }]
+export const sendTroubleshootToolResults = async ({ troubleshootSessionId, results, tools }) => {
+  try {
+    const response = await middlewareApi.post(
+      '/Equipment/ai/troubleshoot/chat/tool_results',
+      {
+        troubleshoot_session_id: troubleshootSessionId,
+        results,
+        ...(Array.isArray(tools) && tools.length ? { tools } : {}),
+      },
+      { timeout: 120000 },
+    );
+    if (response?.data?.success) {
+      return { success: true, data: response?.data?.data };
+    }
+    return { success: false, error: response?.data?.message || 'The AI could not answer right now.' };
+  } catch (err) {
+    console.error('[AI] sendTroubleshootToolResults error: status=', err?.response?.status, 'message=', err?.message);
     return {
       success: false,
       error: err?.response?.data?.message || err?.message || 'The AI could not answer right now.',

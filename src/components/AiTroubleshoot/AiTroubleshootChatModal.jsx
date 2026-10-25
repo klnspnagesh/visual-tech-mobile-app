@@ -19,7 +19,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import CloseXIcon from '../../assets/Images/CloseX.svg';
 import SendIcon from '../../assets/Images/send.svg';
@@ -31,6 +31,7 @@ import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import Strings from '../../utils/Strings';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
+import AiActionCard from './AiActionCard';
 
 const ICON_SIZE = 24;
 
@@ -49,11 +50,48 @@ const photoUri = photo => {
   return path.startsWith('http') || path.startsWith('file://') ? path : `file://${path}`;
 };
 
+// One option in "which work order?": its number, then what tells it apart -
+// the equipment that matched (or its name, or customer), status and date.
+const workOrderChoiceLabel = candidate => {
+  const unit = candidate.equipment
+    ? [candidate.equipment.equipment_type, candidate.equipment.serial_number].filter(Boolean).join(' ')
+    : '';
+  const date = candidate.date ? new Date(candidate.date) : null;
+  return [
+    `Work order ${candidate.interfaceNumber}`,
+    unit || candidate.name,
+    candidate.customerName,
+    candidate.status,
+    date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+};
+
 // A deleted workflow's message keeps its text but loses Open / Rename.
 const visibleLinks = message =>
   (message.links || []).filter(
     link => !(message.workflow_deleted && (link.type === 'workflow' || link.type === 'rename_workflow')),
   );
+
+// Keeps the input above the keyboard. On Android this edge-to-edge modal gets
+// the keyboard's height measured above the navigation bar while the screen
+// height includes it, so the view would stop one navigation bar short (the
+// whole input on a 3-button bar). The bottom inset is that bar: it goes in as
+// the offset. Rendered inside the modal's SafeAreaProvider, which is what
+// knows the modal window's insets.
+const ChatKeyboardAvoidingView = ({ style, children }) => {
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <KeyboardAvoidingView
+      style={style}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
+      keyboardVerticalOffset={Platform.OS === 'android' ? bottom : 0}
+    >
+      {children}
+    </KeyboardAvoidingView>
+  );
+};
 
 const AiTroubleshootChatModal = ({
   visible,
@@ -95,6 +133,15 @@ const AiTroubleshootChatModal = ({
   onViewWorkflow,
   // Rename a workflow from its message: (workOrderWorkflowId, name) => ok.
   onRenameWorkflow,
+  // Approve or reject a change the AI proposed: (action, approve).
+  onDecideAction,
+  // A conversation tied to no work order, building a workflow: the work
+  // orders on this device it mentions, to pick from (candidate) or dismiss.
+  // { candidates, searchedServer, status }; onSearchServer runs Global Search.
+  workOrderChoice,
+  onPickWorkOrder,
+  onSearchServer,
+  onCancelWorkOrderChoice,
   // The photo picker, rendered inside this modal so it opens on top of it.
   children,
 }) => {
@@ -160,10 +207,7 @@ const AiTroubleshootChatModal = ({
           bars, so it measures its own safe area: the app's insets are 0 there. */}
       <SafeAreaProvider>
       <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
-      <KeyboardAvoidingView
-        style={styles.screen}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
-      >
+      <ChatKeyboardAvoidingView style={styles.screen}>
         <View style={styles.header}>
           <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
           <Text style={styles.title} numberOfLines={1}>
@@ -305,6 +349,14 @@ const AiTroubleshootChatModal = ({
                   ))}
                 </View>
               ) : null}
+              {(message.actions || []).map(action => (
+                <AiActionCard
+                  key={String(action.tool_call_id)}
+                  action={action}
+                  onDecide={onDecideAction}
+                  disabled={busy}
+                />
+              ))}
               {__DEV__ && message.role === 'model' && message.estimated_cost_usd != null ? (
                 <Text style={styles.bubbleCost}>${Number(message.estimated_cost_usd).toFixed(5)}</Text>
               ) : null}
@@ -314,6 +366,59 @@ const AiTroubleshootChatModal = ({
             <View style={styles.busy}>
               <ActivityIndicator size="small" color={Colors.blue7} />
               <Text style={styles.busyText}>{busyLabel}</Text>
+            </View>
+          ) : null}
+          {workOrderChoice && onPickWorkOrder ? (
+            <View style={styles.choiceCard}>
+              <Text style={styles.choiceTitle}>
+                {workOrderChoice.candidates?.length
+                  ? 'This conversation is not tied to a work order. Build the workflow on:'
+                  : 'This conversation is not tied to a work order.'}
+              </Text>
+              {(workOrderChoice.candidates || []).map(candidate => (
+                <Pressable
+                  key={candidate.workOrderId}
+                  testID={ai_troubleshoot_test_ids.work_order_choice(candidate.workOrderId)}
+                  accessible={true}
+                  accessibilityLabel={ai_troubleshoot_test_ids.work_order_choice(candidate.workOrderId)}
+                  onPress={() => onPickWorkOrder(candidate)}
+                  disabled={busy || !!workOrderChoice.status}
+                  style={[styles.linkBtn, styles.choiceBtn, workOrderChoice.status && styles.sendOff]}
+                >
+                  <Text style={styles.linkText} numberOfLines={3}>
+                    {workOrderChoiceLabel(candidate)}
+                  </Text>
+                  {candidate.source === 'server' ? (
+                    <Text style={styles.choiceNote}>Not on this device yet: it will be downloaded</Text>
+                  ) : null}
+                </Pressable>
+              ))}
+              {workOrderChoice.status ? (
+                <View style={styles.busy}>
+                  <ActivityIndicator size="small" color={Colors.blue7} />
+                  <Text style={styles.busyText}>{workOrderChoice.status}</Text>
+                </View>
+              ) : !workOrderChoice.searchedServer && onSearchServer ? (
+                <Pressable
+                  testID={ai_troubleshoot_test_ids.work_order_choice_search}
+                  accessible={true}
+                  accessibilityLabel={ai_troubleshoot_test_ids.work_order_choice_search}
+                  onPress={onSearchServer}
+                  disabled={busy}
+                  hitSlop={8}
+                >
+                  <Text style={styles.linkText}>Not listed? Search all work orders</Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                testID={ai_troubleshoot_test_ids.work_order_choice_cancel}
+                accessible={true}
+                accessibilityLabel={ai_troubleshoot_test_ids.work_order_choice_cancel}
+                onPress={onCancelWorkOrderChoice}
+                hitSlop={8}
+              >
+                <Text style={styles.choiceCancel}>Not now</Text>
+              </Pressable>
             </View>
           ) : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -436,7 +541,7 @@ const AiTroubleshootChatModal = ({
             <SendIcon width={ICON_SIZE} height={ICON_SIZE} />
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </ChatKeyboardAvoidingView>
       {children}
       </SafeAreaView>
       </SafeAreaProvider>
@@ -577,6 +682,34 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     color: Colors.gray2,
     fontFamily: theme.fontFamily.regular,
+  },
+  choiceCard: {
+    borderWidth: 1,
+    borderColor: Colors.TXTINPT,
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 8,
+    gap: 8,
+  },
+  choiceTitle: {
+    fontSize: theme.fontSize.sm,
+    color: Colors.black,
+    fontFamily: theme.fontFamily.medium,
+  },
+  choiceBtn: {
+    alignSelf: 'flex-start',
+    paddingVertical: 6,
+  },
+  choiceNote: {
+    marginTop: 2,
+    fontSize: theme.fontSize.xs,
+    color: Colors.gray2,
+    fontFamily: theme.fontFamily.regular,
+  },
+  choiceCancel: {
+    fontSize: theme.fontSize.sm,
+    color: Colors.gray2,
+    fontFamily: theme.fontFamily.medium,
   },
   error: {
     fontSize: theme.fontSize.sm,

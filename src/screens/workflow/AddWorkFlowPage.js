@@ -128,6 +128,7 @@ import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import EditMainIcon from '../../assets/Images/EditPencil.svg';
 import { WORK_ORDER_PARENT, workflowReferenceTypes, getActiveWorkflowParent } from './WorkflowParent';
 import useWorkflowParentClaim from './useWorkflowParentClaim';
+import AiWorkflowMark, { aiWorkflowName } from '../../components/AiTroubleshoot/AiWorkflowMark';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import { ESTIMATE_CHILD_OFFLINE_MESSAGE } from '../../services/EstimateService';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
@@ -1189,7 +1190,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 />
               </Pressable>
                 <Text key={labelText} style={[labelStyle, {flex: 1}]}>
-                  {labelText}
+                  {aiWorkflowName(labelText) ?? labelText}
+                  {/* An AI-generated workflow, marked as on the Workflows tab. */}
+                  {aiWorkflowName(labelText) != null ? (
+                    <AiWorkflowMark inline testID={workflows_test_ids.workflow_row_ai_mark(itemKey)} />
+                  ) : null}
                 </Text>
             </Pressable>
             <View style={styles.inputNoteNoblur}>

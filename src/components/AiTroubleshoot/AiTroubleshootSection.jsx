@@ -138,9 +138,16 @@ const AiTroubleshootSection = ({
     chatBusy,
     chatError,
     sendChat,
+    decideAiAction,
+    workOrderChoice,
+    pickWorkOrder,
+    searchServerForWorkOrder,
+    cancelWorkOrderChoice,
+    toolStatus,
     sessionCost,
     pendingPhotos,
     addChatPhoto,
+    addLocalChatPhotos,
     removeChatPhoto,
     pastSessions,
     openSession,
@@ -632,6 +639,12 @@ const AiTroubleshootSection = ({
       onOpenLink={onOpenLink}
       recordLinks={recordLinks}
       onRenameWorkflow={onRenameWorkflow}
+      onDecideAction={decideAiAction}
+      // Only users who may add workflows get to pick where one goes.
+      workOrderChoice={workOrderChoice}
+      onPickWorkOrder={onGenerateWorkflow ? pickWorkOrder : undefined}
+      onSearchServer={onGenerateWorkflow ? searchServerForWorkOrder : undefined}
+      onCancelWorkOrderChoice={cancelWorkOrderChoice}
       // Only once a conversation exists.
       onGenerateWorkflow={stage === AiStages.CONVERSATION ? onGenerateWorkflow : undefined}
       generateLabel={hasExistingWorkflow ? 'Update existing workflow' : 'Generate workflow'}
@@ -665,27 +678,29 @@ const AiTroubleshootSection = ({
           ? hasExistingWorkflow
             ? 'Updating the workflow on the work order…'
             : 'Adding it to the work order…'
-          : 'Thinking…'
+          : toolStatus || 'Thinking…'
       }
       sessionCost={sessionCost}
       // Before the diagnosis, photos go with it; after, with the next message.
       // Either way the picker saves them to the work order (and its customer)
       // first, so they are in its file room whatever happens to the chat.
-      photos={stage === AiStages.INTRO ? attachments : pendingPhotos}
-      onAddPhoto={workOrderId ? () => setChatPickerOpen(true) : undefined}
-      onRemovePhoto={stage === AiStages.INTRO ? removeAttachment : removeChatPhoto}
+      // Without a work order they stay on the device and go with the next
+      // message (the first one included), read for a dataplate on the way.
+      photos={workOrderId && stage === AiStages.INTRO ? attachments : pendingPhotos}
+      onAddPhoto={() => setChatPickerOpen(true)}
+      onRemovePhoto={workOrderId && stage === AiStages.INTRO ? removeAttachment : removeChatPhoto}
     >
-      {workOrderId ? (
-        <WorkOrderAttachmentPicker
-          visible={chatPickerOpen}
-          onClose={() => setChatPickerOpen(false)}
-          navigation={navigation}
-          workOrderId={workOrderId}
-          customerNumber={customerNumber}
-          displayName={workOrderName}
-          onUploaded={stage === AiStages.INTRO ? addAttachment : addChatPhoto}
-        />
-      ) : null}
+      <WorkOrderAttachmentPicker
+        visible={chatPickerOpen}
+        onClose={() => setChatPickerOpen(false)}
+        navigation={navigation}
+        workOrderId={workOrderId}
+        customerNumber={customerNumber}
+        displayName={workOrderName}
+        onUploaded={stage === AiStages.INTRO ? addAttachment : addChatPhoto}
+        // No work order to save to: photos only, kept on the device.
+        onPicked={workOrderId ? undefined : addLocalChatPhotos}
+      />
       {/* Inside the chat modal so it opens on top of it. */}
       <AiWorkflowViewModal
         visible={!!workflowView?.open}

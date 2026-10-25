@@ -112,6 +112,9 @@ const AttachPickerModal = ({
   uploadMediaLabel = 'video',
   compressionProgress = 0,
   onPrepareVideo,
+  // Camera and Gallery only (no Video, no Files): for photos that are not
+  // saved anywhere, such as an AI conversation with no work order.
+  photosOnly = false,
 }) => {
   const {sono, custNo} = route?.params ? route?.params : route;
  
@@ -504,6 +507,7 @@ case PickerTypes.PICKERAUDIO: {
                       </Text>
                     </View>
                   </Pressable>
+                  {!photosOnly ? (
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_video}
                     style={styles.tile}
@@ -523,6 +527,7 @@ case PickerTypes.PICKERAUDIO: {
                       </Text>
                     </View>
                   </Pressable>
+                  ) : null}
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_gallery}
                     style={styles.tile}
@@ -542,6 +547,7 @@ case PickerTypes.PICKERAUDIO: {
                       </Text>
                     </View>
                   </Pressable>
+                  {!photosOnly ? (
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_files}
                     style={styles.tile}
@@ -561,6 +567,7 @@ case PickerTypes.PICKERAUDIO: {
                       </Text>
                     </View>
                   </Pressable>
+                  ) : null}
                 </View>
               )}
             </View>

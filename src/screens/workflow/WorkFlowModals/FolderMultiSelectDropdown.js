@@ -25,6 +25,7 @@ import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/Auto
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
+import AiWorkflowMark, { aiWorkflowName } from '../../../components/AiTroubleshoot/AiWorkflowMark';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import Strings from '../../../utils/Strings';
 
@@ -86,12 +87,16 @@ const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder }) => (
 // Fix (re-render): memoized sub-component — only re-renders when count or handlers change.
 const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem, setCount}) => {
   const stepCount = item.step_count ?? 0;
+  // An AI-generated workflow: shown as on the Workflows tab, without "AI:"
+  // and with the AI mark.
+  const aiName = aiWorkflowName(item.name);
   return (
     <View style={[styles.fileRow, { paddingLeft: scale(12) + indent }]}>
       <View style={styles.fileLeft}>
         <WfWrenchIcon width={theme.iconSize.base} height={theme.iconSize.base} style={styles.rowIcon} />
         <View style={styles.fileNameRow}>
-          <Text style={styles.fileName}>{item.name}</Text>
+          <Text style={styles.fileName}>{aiName ?? item.name}</Text>
+          {aiName != null ? <AiWorkflowMark testID={workflow_modal_test_ids.workflow_folder_file_ai_mark(wfKey)} /> : null}
           {stepCount > 0 && (
             <Text style={styles.stepLabel}>{`${stepCount} step${stepCount !== 1 ? 's' : ''}`}</Text>
           )}
