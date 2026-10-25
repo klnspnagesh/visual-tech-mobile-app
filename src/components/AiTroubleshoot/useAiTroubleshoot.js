@@ -17,6 +17,7 @@ import {
   createTroubleshootingWorkflow,
   sendTroubleshootChat,
   getTroubleshootChat,
+  getConversationWorkflow,
   recordTroubleshootFiles,
   getTroubleshootSessions,
   startTroubleshootSession,
@@ -800,6 +801,9 @@ const useAiTroubleshoot = ({
         // Whether that workflow is still on the work order (null: an older
         // server that does not say; treated as still there).
         workOrderWorkflowExists: result.data?.work_order_workflow_exists ?? null,
+        // The conversation's AI workflow itself, viewable even when its work
+        // order copy was deleted.
+        aiWorkflowId: result.data?.ai_workflow_id ?? null,
       });
     });
     return () => {
@@ -939,6 +943,38 @@ const useAiTroubleshoot = ({
   ]);
   generateRef.current = generateWorkflow;
 
+  // View the workflow this conversation generated, read-only, straight from
+  // the server: it does not have to be on the work order (or this device).
+  const canViewWorkflow =
+    !!sessionId &&
+    (!!sessionRecord?.aiWorkflowId || !!sessionRecord?.workOrderWorkflowId);
+  const [workflowView, setWorkflowView] = useState({
+    open: false,
+    loading: false,
+    error: '',
+    workflow: null,
+  });
+  const viewWorkflow = useCallback(async () => {
+    if (!sessionId) return;
+    const forSession = sessionId;
+    setWorkflowView({ open: true, loading: true, error: '', workflow: null });
+    const result = await getConversationWorkflow(forSession);
+    setWorkflowView(prev =>
+      prev.open
+        ? {
+            open: true,
+            loading: false,
+            error: result.success ? '' : result.error,
+            workflow: result.success ? result.data : null,
+          }
+        : prev,
+    );
+  }, [sessionId]);
+  const closeWorkflowView = useCallback(
+    () => setWorkflowView({ open: false, loading: false, error: '', workflow: null }),
+    [],
+  );
+
   // Rename a workflow this conversation added: on the server, then on this
   // device's copy so the Workflows tab shows it straight away.
   const renameWorkflow = useCallback(async (workOrderWorkflowId, name) => {
@@ -1020,6 +1056,10 @@ const useAiTroubleshoot = ({
     generateWorkflow,
     canGenerateWorkflow,
     hasExistingWorkflow,
+    canViewWorkflow,
+    workflowView,
+    viewWorkflow,
+    closeWorkflowView,
     renameWorkflow,
     sessionWorkOrderId: generateTarget.workOrderId,
     historySessions,

@@ -90,6 +90,9 @@ const AiTroubleshootChatModal = ({
   // has on the work order.
   onGenerateWorkflow,
   generateLabel = 'Generate workflow',
+  // View the workflow this conversation generated (read-only); hidden when
+  // not given.
+  onViewWorkflow,
   // Rename a workflow from its message: (workOrderWorkflowId, name) => ok.
   onRenameWorkflow,
   // The photo picker, rendered inside this modal so it opens on top of it.
@@ -353,20 +356,35 @@ const AiTroubleshootChatModal = ({
             </Pressable>
           </View>
         ) : null}
-        {onGenerateWorkflow && !renameTarget ? (
+        {(onGenerateWorkflow || onViewWorkflow) && !renameTarget ? (
           <View style={styles.actionBar}>
-            <Pressable
-              testID={ai_troubleshoot_test_ids.chat_generate_workflow}
-              accessible={true}
-              accessibilityLabel={ai_troubleshoot_test_ids.chat_generate_workflow}
-              onPress={onGenerateWorkflow}
-              disabled={busy}
-              hitSlop={8}
-              style={[styles.actionBtn, busy && styles.sendOff]}
-            >
-              <WrenchIcon width={18} height={18} />
-              <Text style={styles.linkText}>{generateLabel}</Text>
-            </Pressable>
+            {onGenerateWorkflow ? (
+              <Pressable
+                testID={ai_troubleshoot_test_ids.chat_generate_workflow}
+                accessible={true}
+                accessibilityLabel={ai_troubleshoot_test_ids.chat_generate_workflow}
+                onPress={onGenerateWorkflow}
+                disabled={busy}
+                hitSlop={8}
+                style={[styles.actionBtn, busy && styles.sendOff]}
+              >
+                <WrenchIcon width={18} height={18} />
+                <Text style={styles.linkText}>{generateLabel}</Text>
+              </Pressable>
+            ) : null}
+            {onViewWorkflow ? (
+              <Pressable
+                testID={ai_troubleshoot_test_ids.chat_view_workflow}
+                accessible={true}
+                accessibilityLabel={ai_troubleshoot_test_ids.chat_view_workflow}
+                onPress={onViewWorkflow}
+                disabled={busy}
+                hitSlop={8}
+                style={[styles.actionBtn, busy && styles.sendOff]}
+              >
+                <Text style={styles.linkText}>View workflow</Text>
+              </Pressable>
+            ) : null}
           </View>
         ) : null}
         <View style={styles.inputRow}>

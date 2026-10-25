@@ -554,3 +554,23 @@ export const getTroubleshootChat = async troubleshootSessionId => {
     return { success: false, error: err?.message || 'Could not load the conversation.' };
   }
 };
+
+// The workflow a conversation generated, read-only: its steps, each step's
+// answers (options), whether it is a form step, and which answer of which
+// step opens it. Readable whether or not it is still on the work order; only
+// the conversation's owner may read it (checked by the server).
+// Returns { success, data: { ai_workflow_id, name, work_order_workflow_id,
+// on_work_order, steps: [...] } }.
+export const getConversationWorkflow = async troubleshootSessionId => {
+  try {
+    const response = await middlewareApi.get(
+      `/Equipment/ai/troubleshoot/chat/${troubleshootSessionId}/workflow`,
+    );
+    if (response?.data?.success) {
+      return { success: true, data: response?.data?.data };
+    }
+    return { success: false, error: response?.data?.message || 'Could not load the workflow.' };
+  } catch (err) {
+    return { success: false, error: err?.response?.data?.message || err?.message || 'Could not load the workflow.' };
+  }
+};

@@ -42,6 +42,7 @@ import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles'
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import { AiStages } from './useAiTroubleshoot';
 import AiTroubleshootChatModal, { toPlainText } from './AiTroubleshootChatModal';
+import AiWorkflowViewModal from './AiWorkflowViewModal';
 
 const ICON_SIZE = 24;
 const BTN_ICON_SIZE = 18;
@@ -157,6 +158,10 @@ const AiTroubleshootSection = ({
     savedTemplate,
     saveAsWorkflow,
     hasExistingWorkflow,
+    canViewWorkflow,
+    workflowView,
+    viewWorkflow,
+    closeWorkflowView,
   } = controller;
 
   const busy =
@@ -630,6 +635,7 @@ const AiTroubleshootSection = ({
       // Only once a conversation exists.
       onGenerateWorkflow={stage === AiStages.CONVERSATION ? onGenerateWorkflow : undefined}
       generateLabel={hasExistingWorkflow ? 'Update existing workflow' : 'Generate workflow'}
+      onViewWorkflow={canViewWorkflow ? viewWorkflow : undefined}
       title={equipment?.equipment_type || equipment?.name || 'AI Troubleshooting'}
       messages={chatMessages}
       error={chatError}
@@ -680,6 +686,14 @@ const AiTroubleshootSection = ({
           onUploaded={stage === AiStages.INTRO ? addAttachment : addChatPhoto}
         />
       ) : null}
+      {/* Inside the chat modal so it opens on top of it. */}
+      <AiWorkflowViewModal
+        visible={!!workflowView?.open}
+        onClose={closeWorkflowView}
+        loading={!!workflowView?.loading}
+        error={workflowView?.error}
+        workflow={workflowView?.workflow}
+      />
     </AiTroubleshootChatModal>
   );
 
