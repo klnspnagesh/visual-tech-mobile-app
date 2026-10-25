@@ -25,16 +25,60 @@ import {
 } from '../../services/AIServices';
 import { getStepsByIds } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { insertWorkflowData } from '../../services/WorkFlowService';
+import { EventRegister } from 'react-native-event-listeners';
+import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { processStepInstructionAttachments } from '../../services/AttachmentServices';
 import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { localdbStepChoice } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import useConversationTranscript from './useConversationTranscript';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { uploadTransactions } from '../../services/TransactionUploader';
+import { getTransactions } from '../../services/DbInteractor';
+import { downloadWorkOrderWorkflows } from '../../services/WorkOrderService';
+import { localdbMultiplePdfs } from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
+
+// The work order's number (what the workflow download asks for).
+const interfaceNumberOf = workOrderId =>
+  new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT interface_number FROM work_order WHERE work_order_id = ? LIMIT 1',
+        [workOrderId],
+        (_tx, res) => resolve(res.rows.length ? res.rows.item(0).interface_number : null),
+        () => {
+          resolve(null);
+          return false;
+        },
+      );
+    });
+  });
+
+// After a refine: the work order steps and workflow steps the server removed.
+// Only steps with nothing recorded are ever removed there.
+const removeRefinedSteps = (woStepIds = [], stepIds = []) =>
+  new Promise(resolve => {
+    db.transaction(
+      tx => {
+        (woStepIds || []).forEach(id =>
+          tx.executeSql('DELETE FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?', [String(id)]),
+        );
+        (stepIds || []).forEach(id => {
+          tx.executeSql('DELETE FROM workflow_step_choice WHERE workflow_step_id = ?', [id]);
+          tx.executeSql('DELETE FROM workflow_step WHERE workflow_step_id = ?', [id]);
+        });
+      },
+      () => resolve(),
+      () => resolve(),
+    );
+  });
 
 // Stages, in the order they happen. The modal renders off this rather than off
 // a pile of booleans, which is what keeps "loading" and "has a result" from
 // ever being true at the same time.
+// Sent when the AI adds a workflow to a work order: { workOrderId }.
+export const AI_WORKFLOW_ADDED_EVENT = 'AI_WORKFLOW_ADDED';
+
 export const AiStages = {
   INTRO: 'intro',
   DIAGNOSING: 'diagnosing',
@@ -591,6 +635,20 @@ const useAiTroubleshoot = ({
       setError('');
       setStage(AiStages.COMMITTING);
 
+      // Refining the conversation's workflow: what the technician recorded on
+      // this device goes up first, so the server knows which steps to keep.
+      if (built?.replaceWorkOrderWorkflowId) {
+        await uploadTransactions();
+        const pending = await getTransactions();
+        if (pending?.length) {
+          setError(
+            'Some results recorded on this device have not uploaded yet. Connect to the internet and try again, so none of them are lost.',
+          );
+          setStage(AiStages.PREVIEW);
+          return false;
+        }
+      }
+
       const result = await createTroubleshootingWorkflow({
         workOrderId: built?.target?.workOrderId ?? workOrderId,
         equipment: built?.target?.equipment ?? equipment,
@@ -619,7 +677,27 @@ const useAiTroubleshoot = ({
           await localdbStepSummary(templateSteps);
         if (Array.isArray(templateChoices) && templateChoices.length > 0)
           await localdbStepChoice(templateChoices);
-        await insertWorkflowData(workflowData, workflowData);
+        // The AI generated a form for its Complete Form step: bring the
+        // sponsor's forms down now, so the step opens it.
+        if (Array.isArray(templateSteps) && templateSteps.some(s => s?.step_type === 'Complete Form'))
+          localdbMultiplePdfs().catch(err => console.error('[AI] form download failed:', err));
+        if (result.data?.refined_work_order_workflow_id) {
+          // Refined in place on the server: drop the steps it took out, then
+          // bring the work order's workflows down again. Every result is
+          // already on the server (uploaded above), so nothing is overwritten.
+          await removeRefinedSteps(
+            result.data?.removed_work_order_workflow_step_ids,
+            result.data?.removed_workflow_step_ids,
+          );
+          const refinedWoId = built?.target?.workOrderId ?? workOrderId;
+          const downloaded = await downloadWorkOrderWorkflows(
+            await interfaceNumberOf(refinedWoId),
+            refinedWoId,
+          );
+          if (!downloaded) throw new Error('Could not download the updated workflow.');
+        } else {
+          await insertWorkflowData(workflowData, workflowData);
+        }
 
         // A revision replaced the earlier AI workflow on the server; drop this
         // device's copy so the Workflows tab does not show both.
@@ -662,11 +740,17 @@ const useAiTroubleshoot = ({
         // this reports a sync problem instead.
         console.error('[AI] persisting AI workflow failed:', err);
         setError(
-          'The workflow was created but could not be saved to this device. Refresh the work order.',
+          'The workflow was saved but could not be loaded on this device. Refresh the work order.',
         );
         setStage(AiStages.PREVIEW);
         return false;
       }
+
+      // Show it straight away: the work order card's workflow count, and its
+      // Workflows tab if that work order is open (WorkFlow.js listens).
+      const committedWoId = built?.target?.workOrderId ?? workOrderId;
+      useWorkOrderListStore.getState().getWoStatsBasedOnId?.(committedWoId, { workflow: true });
+      EventRegister.emit(AI_WORKFLOW_ADDED_EVENT, { workOrderId: committedWoId });
 
       setStage(AiStages.DONE);
       onCommitted?.();

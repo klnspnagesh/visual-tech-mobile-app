@@ -711,20 +711,28 @@ export const queueAttachmentsForDownload = async (attachments) => {
     // was that videos were never available offline at all. Every type is now
     // cached, and the stalled-progress timeout below is what keeps a large video
     // from being mistaken for a hung download.
+    // The native downloader only takes http(s) URLs and throws on its own
+    // thread for anything else - an uncatchable crash. A row whose url is
+    // already a device path (/data/..., file://) is a file saved here before,
+    // not something to download.
+    const isRemoteUrl = url => typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+
     for (const attachment of attachments) {
-      const originalUrl = resolveAttachmentDownloadUrl(attachment);
-      if (!originalUrl && !attachment.thumbnail_url) continue;
+      const resolvedUrl = resolveAttachmentDownloadUrl(attachment);
+      const originalUrl = isRemoteUrl(resolvedUrl) ? resolvedUrl : null;
+      const thumbnailUrl = isRemoteUrl(attachment.thumbnail_url) ? attachment.thumbnail_url : null;
+      if (!originalUrl && !thumbnailUrl) continue;
 
       const filename = attachment.filename || attachment.file_name || `attachment_${attachment.id}`;
 
       // Queue THUMBNAIL download if available (all files - images & videos)
-      if (attachment.thumbnail_url) {
+      if (thumbnailUrl) {
         const thumbnailLocalPath = localThumbnailPath(attachment.id, filename);
         const thumbnailFilename = thumbnailLocalPath.split('/').pop();
 
         const thumbExists = await RNFS.exists(thumbnailLocalPath).catch(() => false);
         if (!thumbExists) {
-          const thumbUrl = attachment.thumbnail_url;
+          const thumbUrl = thumbnailUrl;
           downloadQueue.push({
             attachment,
             initialUrl: thumbUrl,

@@ -105,6 +105,8 @@ const AiTroubleshootSection = ({
   onNewChat,
   onShowHistory,
   onOpenLink,
+  // Finding / downloading a linked record: shown as the chat's busy line.
+  linkStatus = '',
   onGenerateWorkflow,
   onRenameWorkflow,
 }) => {
@@ -638,9 +640,11 @@ const AiTroubleshootSection = ({
       }
       loading={chatLoading}
       starting={stage === AiStages.INTRO || stage === AiStages.DIAGNOSING}
-      busy={chatBusy || stage === AiStages.DIAGNOSING || stage === AiStages.COMPOSING || stage === AiStages.COMMITTING}
+      busy={!!linkStatus || chatBusy || stage === AiStages.DIAGNOSING || stage === AiStages.COMPOSING || stage === AiStages.COMMITTING}
       busyLabel={
-        stage === AiStages.DIAGNOSING
+        linkStatus
+          ? linkStatus
+          : stage === AiStages.DIAGNOSING
           ? 'Reading the work order…'
           : stage === AiStages.COMPOSING
           ? 'Building the workflow…'

@@ -1090,6 +1090,7 @@ export const pdf_view_test_ids = {
 };
 
 export const ai_troubleshoot_test_ids = {
+  chat_workflow_deleted: (messageId) => `ai_troubleshoot_chat_workflow_deleted_${messageId}`,
   section_toggle: 'ai_troubleshoot_section_toggle',
   attach_photo: 'ai_troubleshoot_attach_photo',
   chat_input: 'ai_troubleshoot_chat_input',

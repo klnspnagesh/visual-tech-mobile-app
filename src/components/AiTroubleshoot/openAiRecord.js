@@ -1,8 +1,11 @@
 // Opens a record the AI assistant linked to: a work order (optionally on its
 // Workflows tab), a piece of equipment or a customer. Straight to the record's
 // screen when it is already on this device, with the same params the app's own
-// lists use; otherwise through global search filled in with it, which
-// downloads it and applies the search screen's checks.
+// lists use. A work order that is not on the device yet is downloaded first
+// (services/WorkOrderDownload, the same download Global Search runs) and then
+// opened. Global search, filled in with the record, is only the fallback:
+// offline, or when the work order has several assignments and none is the
+// user's, so they pick one there.
 
 import db from '../../sqlDatabase/SqliteMainDb';
 import Strings from '../../utils/Strings';
@@ -15,6 +18,13 @@ import { getRolePermission } from '../../utils/rolePermissions';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { getReadOnlyParams } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import InternetConnectionCheck from '../molecules/InternetConnectionCheck';
+import {
+  downloadWorkOrder,
+  findWorkOrderOnServer,
+  parseWorkOrderAssignments,
+  pickOwnAssignment,
+} from '../../services/WorkOrderDownload';
 
 const FROM_SCREEN = 'ai_assistant';
 const sameId = (a, b) => a != null && b != null && String(Math.trunc(Number(a))) === String(Math.trunc(Number(b)));
@@ -37,13 +47,13 @@ const openSearch = (link, navigation) => {
   return true;
 };
 
-const openWorkOrder = async (link, navigation, subscribedPackages, onWorkflows) => {
+const openWorkOrder = async (link, navigation, subscribedPackages, onWorkflows, onStatus) => {
   if (!getRolePermission('workOrders.details.view')) return false;
   const store = useWorkOrderListStore.getState();
   const assignmentId = Object.keys(store.assignments || {}).find(aid =>
     sameId(store.assignments[aid]?.woId, link.id),
   );
-  if (!assignmentId) return openSearch(link, navigation);
+  if (!assignmentId) return downloadAndOpenWorkOrder(link, navigation, onWorkflows, onStatus);
 
   const item = store.workOrdersById[assignmentId] || {};
   const customer = store.customersById[store.assignments[assignmentId]?.customerId] || {};
@@ -68,6 +78,31 @@ const openWorkOrder = async (link, navigation, subscribedPackages, onWorkflows) 
     ...readOnlyParams,
   });
   return true;
+};
+
+// Not on this device yet: find it on the server, download it for the user's
+// assignment and open it. Falls back to global search (which can ask which
+// assignment) when that cannot be done here.
+const downloadAndOpenWorkOrder = async (link, navigation, onWorkflows, onStatus) => {
+  try {
+    if (!(await InternetConnectionCheck())) return openSearch(link, navigation);
+    onStatus?.(Strings.AI_FINDING_WORK_ORDER);
+    const item = await findWorkOrderOnServer({ search: link.search, workOrderId: link.id });
+    if (!item) return openSearch(link, navigation);
+    const assignment = pickOwnAssignment(parseWorkOrderAssignments(item));
+    if (!assignment) return openSearch(link, navigation);
+    onStatus?.(Strings.AI_DOWNLOADING_WORK_ORDER);
+    const result = await downloadWorkOrder(item, assignment, FROM_SCREEN);
+    if (!result) return openSearch(link, navigation);
+    navigation.navigate(TOP_TABS_NAVIGATION, {
+      ...result.navParams,
+      ...(onWorkflows ? { screen: Strings.WORKFLOW } : {}),
+    });
+    return true;
+  } catch (error) {
+    console.error('[openAiRecord] download failed:', error);
+    return openSearch(link, navigation);
+  }
 };
 
 const openEquipment = async (link, navigation) => {
@@ -105,13 +140,15 @@ const openCustomer = async (link, navigation) => {
   return true;
 };
 
-const openAiRecord = async (link, navigation, subscribedPackages) => {
+// options.onStatus(text) reports progress while a work order is found and
+// downloaded, so the caller can keep the chat up and say what is happening.
+const openAiRecord = async (link, navigation, subscribedPackages, { onStatus } = {}) => {
   if (!link || !navigation?.navigate) return false;
   switch (link.type) {
     case 'workflow':
-      return openWorkOrder(link, navigation, subscribedPackages, true);
+      return openWorkOrder(link, navigation, subscribedPackages, true, onStatus);
     case 'work_order':
-      return openWorkOrder(link, navigation, subscribedPackages, false);
+      return openWorkOrder(link, navigation, subscribedPackages, false, onStatus);
     case 'equipment':
       return openEquipment(link, navigation);
     case 'customer':

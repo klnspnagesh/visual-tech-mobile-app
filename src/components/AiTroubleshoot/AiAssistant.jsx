@@ -53,6 +53,8 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
   // the assistant (one tap back to the screen). One modal at a time: the
   // keyboard handling does not reach a modal opened inside another.
   const [chatOpen, setChatOpen] = React.useState(false);
+  // While a linked record is being found or downloaded: what the chat says.
+  const [linkStatus, setLinkStatus] = React.useState('');
   const setConversationOpen = React.useCallback(next => {
     setChatOpen(next);
     if (next) setPanelOpen(false);
@@ -102,16 +104,21 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
     }
   };
 
-  // A record the AI linked to. Opened through global search, filled in with
-  // that record, so the search's own checks run: the user's permissions, and
-  // downloading the record to the device when it is not here yet.
+  // A record the AI linked to (openAiRecord): opened straight away when it is
+  // on the device, downloaded and opened when it is a work order that is not,
+  // otherwise through global search. Permissions are checked first.
+  // The chat stays up, saying what is happening, until the record opens.
   const openLink = async link => {
-    if (!link) return;
-    setChatOpen(false);
-    setPanelOpen(false);
-    const opened = await openAiRecord(link, navigation, subscribedPackages);
-    // Not allowed to open it (or nothing to search by): back to the chat.
-    if (!opened) setChatOpen(true);
+    if (!link || linkStatus) return;
+    const opened = await openAiRecord(link, navigation, subscribedPackages, {
+      onStatus: setLinkStatus,
+    });
+    setLinkStatus('');
+    // Not allowed to open it (or nothing to search by): the chat stays.
+    if (opened) {
+      setChatOpen(false);
+      setPanelOpen(false);
+    }
   };
 
   // Generate Workflow: for a conversation about a work order and a piece of
@@ -192,6 +199,7 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
     onNewChat: newChat,
     onShowHistory: showHistoryFromChat,
     onOpenLink: openLink,
+    linkStatus,
     onGenerateWorkflow: canGenerate ? generateWorkflow : undefined,
     onRenameWorkflow: getRolePermission('workOrders.details.tabs.workflows.create')
       ? controller.renameWorkflow

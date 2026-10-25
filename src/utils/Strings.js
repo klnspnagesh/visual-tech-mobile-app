@@ -338,6 +338,9 @@ export default {
   FILTERREQUIRED2: 'REQUIRED',
 
   WODETAIL: 'Details',
+  AI_FINDING_WORK_ORDER: 'Finding the work order...',
+  AI_DOWNLOADING_WORK_ORDER: 'Downloading the work order...',
+  AI_WORKFLOW_DELETED: 'This workflow was deleted from the work order.',
   WOWORKFLOW: 'Workflow',
   WOLIBRARY: 'Library',
 

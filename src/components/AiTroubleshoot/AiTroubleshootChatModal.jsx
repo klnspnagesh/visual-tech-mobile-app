@@ -29,6 +29,7 @@ import HistoryIcon from '../../assets/Images/clock.svg';
 import WrenchIcon from '../../assets/Images/WrenchOutline.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
+import Strings from '../../utils/Strings';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 
 const ICON_SIZE = 24;
@@ -47,6 +48,12 @@ const photoUri = photo => {
   const path = photo?.local_path || photo?.original_file_path || '';
   return path.startsWith('http') || path.startsWith('file://') ? path : `file://${path}`;
 };
+
+// A deleted workflow's message keeps its text but loses Open / Rename.
+const visibleLinks = message =>
+  (message.links || []).filter(
+    link => !(message.workflow_deleted && (link.type === 'workflow' || link.type === 'rename_workflow')),
+  );
 
 const AiTroubleshootChatModal = ({
   visible,
@@ -262,9 +269,21 @@ const AiTroubleshootChatModal = ({
                   {toPlainText(message.content)}
                 </Text>
               ) : null}
-              {onOpenLink && message.links?.length > 0 ? (
+              {message.workflow_deleted ? (
+                // The workflow this message added was deleted from the work
+                // order since: say so instead of offering to open or rename it.
+                <Text
+                  testID={ai_troubleshoot_test_ids.chat_workflow_deleted(message.message_id)}
+                  accessible={true}
+                  accessibilityLabel={ai_troubleshoot_test_ids.chat_workflow_deleted(message.message_id)}
+                  style={styles.deletedText}
+                >
+                  {Strings.AI_WORKFLOW_DELETED}
+                </Text>
+              ) : null}
+              {onOpenLink && visibleLinks(message).length > 0 ? (
                 <View style={styles.linkRow}>
-                  {message.links.map((link, index) => (
+                  {visibleLinks(message).map((link, index) => (
                     <Pressable
                       key={`${link.type}_${index}`}
                       testID={ai_troubleshoot_test_ids.chat_link(message.message_id, index)}
@@ -500,6 +519,11 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 10,
     maxWidth: '100%',
+  },
+  deletedText: {
+    marginTop: 6,
+    fontStyle: 'italic',
+    color: Colors.gray10,
   },
   linkText: {
     fontSize: theme.fontSize.xs,

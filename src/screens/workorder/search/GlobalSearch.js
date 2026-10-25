@@ -48,15 +48,12 @@ import {
 import {insertOneCustomerOnSelect} from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {downloadWorkOrder, parseWorkOrderAssignments} from '../../../services/WorkOrderDownload';
 import {getRolePermission} from '../../../utils/rolePermissions';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import {
-  getTechDataFromSync,
   ProcessTechDataApi,
-  processWoAttachmentApi,
-  getHighestAssignment,
   fetchLocalWorkOrderAndAssignment,
-  ProcessTechEnrichedDataApi,
 } from '../../../services/WorkOrderService';
 import {
   SECTIONS,
@@ -89,39 +86,6 @@ const normalizeWorkOrderItem = (item, recordIndex) => {
 // Same shape as the Recently Viewed _key, so a record downloading from the
 // result list is also shown as locked in Recently Viewed (and vice versa).
 const getDownloadKey = item => `${item._type}:${item[API_ID_FIELD[item._type]]}`;
-
-const parseWorkOrderAssignments = item => {
-  try {
-    const assignments =
-      typeof item.assignments === 'string' ? JSON.parse(item.assignments) : item.assignments;
-    return Array.isArray(assignments) ? assignments : [];
-  } catch (error) {
-    return [];
-  }
-};
-
-const toDatePart = value => String(value ?? '').split('T')[0];
-
-// Finds the assignment the user picked among the freshly downloaded assignment
-// rows: by id first, then by technician + scheduled date in case the search
-// payload didn't carry an id.
-const findChosenAssignment = (assignmentObjects, chosen) => {
-  if (!Array.isArray(assignmentObjects) || !chosen) return null;
-  if (chosen.assignment_id != null) {
-    const chosenId = MathTruncStringHandler(chosen.assignment_id);
-    const byId = assignmentObjects.find(
-      a => a?.assignment_id != null && MathTruncStringHandler(a.assignment_id) === chosenId,
-    );
-    if (byId) return byId;
-  }
-  const chosenDate = toDatePart(chosen.sdate);
-  return (
-    assignmentObjects.find(
-      a => a?.technician_code === chosen.technician_code && toDatePart(a?.scheduled) === chosenDate,
-    ) ?? null
-  );
-};
-
 
 const GlobalSearch = ({navigation, route}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
@@ -456,90 +420,29 @@ const GlobalSearch = ({navigation, route}) => {
       const downloadKey = getDownloadKey(item);
       if (!startDownload(downloadKey)) return;
       try {
-        const enrichedData = await ProcessTechEnrichedDataApi(item, { includeData: true });
-        if(!enrichedData?.success){
-          console.warn('not processed yet...')
-        }
-
-        const listAsyncdata = await getTechDataFromSync(
-          enrichedData,
-          item.interface_number,
-          selectedAssignment.technician_code,
-          selectedAssignment.sdate,
-        );
-        const workOrderObjects = listAsyncdata?.data?.find(
-          ({tableName}) => tableName === 'work_order',
-        )?.objects;
-
-        if (!workOrderObjects.length) {
+        const result = await downloadWorkOrder(item, selectedAssignment, 'GlobalSearch');
+        if (!result) {
           Alert.alert('', 'Something went wrong.');
           return;
         }
-
-        const assignmentObjects = listAsyncdata?.data?.find(
-          ({tableName}) => tableName === 'assignment',
-        )?.objects;
-
-        await processWoAttachmentApi(item.interface_number).catch(error =>
-          console.error('[GlobalSearch] processWoAttachmentApi error:', error),
-        );
-
-        // Fall back to the highest assignment if the chosen one isn't in the
-        // response, so the download still completes.
-        const primaryAssignment =
-          findChosenAssignment(assignmentObjects, selectedAssignment) ??
-          getHighestAssignment(assignmentObjects);
-
-        if (workOrderObjects?.[0] && primaryAssignment) {
-          const workorderPreferences = useAuthStore.getState().preferences.work_order;
-          const navWoData = await fetchDetails(
-            workOrderObjects[0]?.work_order_id,
-            workOrderObjects[0]?.customer_id,
-            workOrderObjects[0]?.interface_number,
-            '',
-            primaryAssignment.assignment_id,
-            null,
-          );
-
-          const assignmentKey = MathTruncStringHandler(navWoData?.assignmentId ?? primaryAssignment.assignment_id);
-          const alreadyInStore = !!useWorkOrderListStore.getState().assignments[assignmentKey];
-          if (!alreadyInStore) {
-            await addAssignmentWithDetails(navWoData);
-          }
-          const navParams = {
-            sono: workOrderObjects[0]?.work_order_id,
-            interfacenumber: workOrderObjects[0]?.interface_number,
-            custNo: navWoData?.Customer?.id || item.customer_id,
-            customerName: navWoData?.Customer?.name || '',
-            // customerDesc: navWoData?.description || item.description || '',
-            woName: navWoData?.name || '',
-            woObject: navWoData,
-            screen: Strings.WODETAIL,
-            assignmentId: MathTruncStringHandler(primaryAssignment.assignment_id),
-            workorderPreferences,
-            from_screen: 'GlobalSearch',
-            isRemoveAssignment:false
-          };
-          const woName = navWoData?.name || item.name;
-          const woNumber = workOrderObjects[0]?.interface_number || item.interface_number;
-          const techName =
-            selectedAssignment.technician_name || selectedAssignment.technician_code;
-          const assignmentDate = selectedAssignment.sdate
-            ? moment(selectedAssignment.sdate).format('MM/DD/YY')
-            : '';
-          const assignmentLabel = [techName, assignmentDate].filter(Boolean).join(', ');
-          enqueueDownloadResult({
-            type: 'workOrders',
-            title: [
-              woName && `"${woName}"`,
-              woNumber && `(#${woNumber})`,
-              assignmentLabel && `— ${assignmentLabel}`,
-            ]
-              .filter(Boolean)
-              .join(' '),
-            navigate: () => navigation.navigate(TOP_TABS_NAVIGATION, navParams),
-          });
-        }
+        const {navParams, woName, woNumber} = result;
+        const techName =
+          selectedAssignment.technician_name || selectedAssignment.technician_code;
+        const assignmentDate = selectedAssignment.sdate
+          ? moment(selectedAssignment.sdate).format('MM/DD/YY')
+          : '';
+        const assignmentLabel = [techName, assignmentDate].filter(Boolean).join(', ');
+        enqueueDownloadResult({
+          type: 'workOrders',
+          title: [
+            woName && `"${woName}"`,
+            woNumber && `(#${woNumber})`,
+            assignmentLabel && `— ${assignmentLabel}`,
+          ]
+            .filter(Boolean)
+            .join(' '),
+          navigate: () => navigation.navigate(TOP_TABS_NAVIGATION, navParams),
+        });
       } catch (error) {
         console.error('[GlobalSearch] onlineWorkOrderPress failed:', error);
       } finally {
@@ -549,7 +452,6 @@ const GlobalSearch = ({navigation, route}) => {
     [
       isConnected,
       loggedInSponsor,
-      addAssignmentWithDetails,
       navigation,
       startDownload,
       finishDownload,
