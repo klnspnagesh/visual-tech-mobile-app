@@ -15,6 +15,7 @@ import { buildWOStepObject } from '../../screens/workflow/WorkflowStore/Services
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { generateUniqueUuid32 } from '../../services/Uuid';
 import useWorkflowDataStore from '../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import { splitUnlinkedCompleteFormSteps } from '../../utils/unlinkedFormSteps';
 
 
 const collectNestedIdsFromChoiceAttribute = (rows) => {
@@ -2386,7 +2387,9 @@ export const getResponseWorkflow = async (workflow_step_choice_id) => {
 // INSERT OR REPLACE the nested sub-step rows returned by the server after a Yes/No choice.
 // Using INSERT OR REPLACE avoids PK conflicts on re-click (row already exists with that ID)
 // and handles first-click (row doesn't exist yet) without needing template rows in the DB.
-export const insertNestedWOSteps = (steps, parent) => {
+export const insertNestedWOSteps = (stepRows, parent) => {
+  // Complete Form steps with no form linked are never stored on the device
+  const { kept: steps } = splitUnlinkedCompleteFormSteps(stepRows, 'insertNestedWOSteps');
   if (!Array.isArray(steps) || steps.length === 0) { return Promise.resolve(); }
   return new Promise((resolve, reject) => {
     workflowDb(sqliteDb, parent).transaction(tx => {
