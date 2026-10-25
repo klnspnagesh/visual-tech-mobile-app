@@ -886,8 +886,9 @@ const useAiTroubleshoot = ({
     workOrderId: sessionRecord?.workOrderId ?? workOrderId,
     equipment: sessionRecord?.equipment ?? equipment,
   };
-  const canGenerateWorkflow =
-    !!sessionId && !!generateTarget.workOrderId && !!generateTarget.equipment;
+  // A work order is enough: a conversation about the work order alone (no
+  // equipment, no picked fault) builds a workflow that is not tied to a unit.
+  const canGenerateWorkflow = !!sessionId && !!generateTarget.workOrderId;
   // The conversation already has its AI workflow on the work order: the
   // button updates that one in place instead of building a new one.
   const hasExistingWorkflow =
@@ -897,10 +898,8 @@ const useAiTroubleshoot = ({
 
   const generateWorkflow = useCallback(async () => {
     if (generating.current) return false;
-    if (!generateTarget.workOrderId || !generateTarget.equipment) {
-      setChatError(
-        'This conversation needs a work order and a piece of equipment to generate a workflow.',
-      );
+    if (!generateTarget.workOrderId) {
+      setChatError('This conversation needs a work order to generate a workflow.');
       return false;
     }
     setChatError('');

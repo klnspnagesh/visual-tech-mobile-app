@@ -121,8 +121,8 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
     }
   };
 
-  // Generate Workflow: for a conversation about a work order and a piece of
-  // equipment (wherever it was opened from), for a user who may add workflows
+  // Generate Workflow: for a conversation about a work order, with or without
+  // a piece of equipment (wherever it was opened from), for a user who may add workflows
   // to a work order. On success, when that work order is the one on screen,
   // the assistant closes and its Workflows tab opens on the new workflow;
   // otherwise the conversation stays open with its "Open work order" link.

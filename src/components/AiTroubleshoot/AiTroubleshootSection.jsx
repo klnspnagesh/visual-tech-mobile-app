@@ -233,7 +233,7 @@ const AiTroubleshootSection = ({
 
       {equipmentList?.length > 1 && (
         <View style={styles.equipPicker}>
-          <Text style={styles.sectionLabel}>Which equipment?</Text>
+          <Text style={styles.sectionLabel}>Which equipment? (optional)</Text>
           {equipmentList.map(option => {
             const selected =
               Number(option?.equipment_id) === Number(equipment?.equipment_id);
@@ -311,11 +311,8 @@ const AiTroubleshootSection = ({
           Icon={MoleculeIcon}
           onPress={() => {
             // The description is typed in the conversation, where the input
-            // stays above the keyboard.
-            if (!equipment) {
-              runDiagnosis();
-              return;
-            }
+            // stays above the keyboard. Without equipment picked it is a
+            // conversation about the work order alone (no diagnosis needed).
             setChatOpen(true);
           }}
         />
@@ -642,6 +639,8 @@ const AiTroubleshootSection = ({
       startingHint={
         equipment
           ? undefined
+          : workOrderId
+          ? 'Describe the problem on this work order. No equipment or fault needs to be picked first.'
           : 'Ask about this customer, their equipment or their work orders, or anything about field service work.'
       }
       loading={chatLoading}
