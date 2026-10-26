@@ -24,6 +24,7 @@ import {
   UpdateTransactionInUUID,
 } from './uuidOperations';
 import Strings from '../utils/Strings';
+import { splitUnlinkedCompleteFormSteps } from '../utils/unlinkedFormSteps';
 import {
   DeleteTransactionTransactionUploader,
   UpdateTransactionTransactionUploader,
@@ -1009,7 +1010,9 @@ export const insertWorkflowDataOffline = (
 
 
 
-export const insertWorkOrderStepData = async (dataArray, wowfId, parent) => {
+export const insertWorkOrderStepData = async (stepRows, wowfId, parent) => {
+  // Complete Form steps with no form linked are never stored on the device
+  const { kept: dataArray } = splitUnlinkedCompleteFormSteps(stepRows, 'insertWorkOrderStepData');
   if (!Array.isArray(dataArray) || dataArray.length === 0) {
     console.warn('No data to insert.');
     return { rowsAffected: 0 };
