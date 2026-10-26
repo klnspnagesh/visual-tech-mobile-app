@@ -130,6 +130,11 @@ export const downloadThumbnailAttachmentToCache = async (thumbSasUrl, fileName, 
   return filePath;
 };
 
+const DOWNLOAD_TIMEOUTS = {
+  connectionTimeout: 30000,
+  readTimeout: 60000,
+  backgroundTimeout: 30 * 60 * 1000,
+};
 const MAX_DOWNLOAD_RESUMES = 3;
 
 // A cached file is reused only if it's non-empty and, for PDFs, ends with the
@@ -156,8 +161,9 @@ const isUsableCachedFile = async filePath => {
  * settles the promise — without a handler the caller waits forever. Resume a
  * few times, then fail.
  */
-const downloadFileSettled = (fromUrl, toFile) => {
+const startDownload = (fromUrl, toFile, { onProgress } = {}) => {
   let resumes = 0;
+  let cancelled = false;
   let rejectInterrupted;
   const interrupted = new Promise((_, reject) => {
     rejectInterrupted = reject;
@@ -165,8 +171,16 @@ const downloadFileSettled = (fromUrl, toFile) => {
   const job = RNFS.downloadFile({
     fromUrl,
     toFile,
+    ...DOWNLOAD_TIMEOUTS,
+    progressInterval: 500,
+    begin: () => {},
+    progress: onProgress
+      ? ({ bytesWritten, contentLength }) => onProgress({ bytesWritten, contentLength })
+      : undefined,
     resumable: () => {
-      if (resumes < MAX_DOWNLOAD_RESUMES) {
+      if (cancelled) {
+        rejectInterrupted(new Error('Download cancelled'));
+      } else if (resumes < MAX_DOWNLOAD_RESUMES) {
         resumes += 1;
         RNFS.resumeDownload(job.jobId);
       } else {
@@ -174,14 +188,24 @@ const downloadFileSettled = (fromUrl, toFile) => {
       }
     },
   });
-  return Promise.race([job.promise, interrupted]);
+  const promise = Promise.race([job.promise, interrupted]).catch(error => {
+    throw cancelled ? Object.assign(new Error('Download cancelled'), { cancelled: true }) : error;
+  });
+  return {
+    jobId: job.jobId,
+    cancel: () => {
+      cancelled = true;
+      RNFS.stopDownload(job.jobId);
+    },
+    promise,
+  };
 };
 
 // Downloads in flight, keyed by destination path. Callers asking for the same
 // file share one download instead of racing on the same temporary file.
 const inFlightDownloads = new Map();
 
-const downloadToPath = async (sasUrl, filePath, forceRefresh = false) => {
+const downloadToPath = async (sasUrl, filePath, forceRefresh = false, { onProgress, onStart } = {}) => {
   if (await RNFS.exists(filePath)) {
     if (!forceRefresh && await isUsableCachedFile(filePath)) return filePath;
     await RNFS.unlink(filePath).catch(() => {});
@@ -192,8 +216,10 @@ const downloadToPath = async (sasUrl, filePath, forceRefresh = false) => {
   const tempPath = `${filePath}.download`;
   await RNFS.unlink(tempPath).catch(() => {});
   const safeUrl = sasUrl.replace(/ /g, '%20');
+  const job = startDownload(safeUrl, tempPath, { onProgress });
+  onStart?.({ cancel: job.cancel });
   try {
-    const { statusCode } = await downloadFileSettled(safeUrl, tempPath);
+    const { statusCode } = await job.promise;
     if (!(statusCode >= 200 && statusCode < 300)) {
       throw new Error(`Download failed (HTTP ${statusCode})`);
     }
@@ -208,7 +234,7 @@ const downloadToPath = async (sasUrl, filePath, forceRefresh = false) => {
   return filePath;
 };
 
-export const downloadAttachmentToCache = async (sasUrl, fileName, attachmentId = null, forceRefresh = false) => {
+export const downloadAttachmentToCache = async (sasUrl, fileName, attachmentId = null, forceRefresh = false, callbacks = {}) => {
   const baseDir =
     Platform.OS === 'android'
       ? RNFS.ExternalDirectoryPath
@@ -219,7 +245,7 @@ export const downloadAttachmentToCache = async (sasUrl, fileName, attachmentId =
   if (!inFlightDownloads.has(filePath)) {
     inFlightDownloads.set(
       filePath,
-      downloadToPath(sasUrl, filePath, forceRefresh).finally(() => inFlightDownloads.delete(filePath)),
+      downloadToPath(sasUrl, filePath, forceRefresh, callbacks).finally(() => inFlightDownloads.delete(filePath)),
     );
   }
   return inFlightDownloads.get(filePath);

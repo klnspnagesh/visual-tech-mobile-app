@@ -221,7 +221,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
         if (isDirectFileLink) {
           setManualPressed(true);
           // onStart/onProgress only fire when the file isn't already cached.
-          const localFilePath = await downloadAttachmentToCache(url, finalFileName, {
+          const localFilePath = await downloadAttachmentToCache(url, finalFileName, null, false, {
             onStart: job => {
               cancelManualDownloadRef.current = job.cancel;
               overlayTimerRef.current = setTimeout(() => {

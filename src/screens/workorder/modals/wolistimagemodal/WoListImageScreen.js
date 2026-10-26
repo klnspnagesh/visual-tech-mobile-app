@@ -177,20 +177,7 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
     setIsLoading(false);
   }, [uri]);
 
-  if (!uri && !isPlayableMedia) {
-    const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
-        <Text style={{ color: "red", textAlign: "center", fontSize: theme.fontSize.base }}>
-          {hasUnauthenticatedUrl
-            ? "File not downloaded.\nTurn on internet to view."
-            : "Invalid Image path"}
-        </Text>
-      </View>
-    );
-  }
-
-  const isUriRemote = uri.startsWith('http');
+  const isUriRemote = !!uri && uri.startsWith('http');
 
   // Read the real mtime for a local file so the cache key is accurate regardless
   // of how this screen got its data. Falls back to editTime/created_date only for
@@ -202,17 +189,14 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   // frozen at its pre-edit value forever. item.editTime changes on every edit
   // even though uri doesn't, so include it here to force a re-stat.
   React.useEffect(() => {
-    if (isUriRemote) { setLocalMtime(null); return; }
+    if (!uri || isUriRemote) { setLocalMtime(null); return; }
     let cancelled = false;
     const cleanPath = toRnfsPath(uri.startsWith('file://') ? uri.slice(7) : uri);
-    console.log('[TEMPDBG-IMGERR] stat start', { uri, cleanPath });
     RNFS.stat(cleanPath).then(stat => {
       if (cancelled) return;
       const mtime = stat?.mtime instanceof Date ? stat.mtime.getTime() : stat?.mtime;
-      console.log('[TEMPDBG-IMGERR] stat success', { cleanPath, mtimeRaw: stat?.mtime, mtime });
       setLocalMtime(mtime ?? null);
-    }).catch((e) => {
-      console.log('[TEMPDBG-IMGERR] stat failed', { cleanPath, error: e?.message });
+    }).catch(() => {
       if (!cancelled) setLocalMtime(null);
     });
     return () => { cancelled = true; };
@@ -228,10 +212,10 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   // to remote URIs — a `?query` on a file:// path makes iOS treat it as part of
   // the filename, so the local "original" rendered blank on iOS.
   const imageUri = buildCacheBustedUri(uri, cacheKey);
-  const isRemote = imageUri.startsWith('http');
+  const isRemote = !!imageUri && imageUri.startsWith('http');
 
   React.useEffect(() => {
-    if (isActive && isImg) {
+    if (isActive && isImg && imageUri) {
       setIsLoading(true);
       // FastImage keeps its own native cache (SDWebImage/Glide) that's much faster
       // to fill and read than the core Image component's, so remote SAS URLs are
@@ -250,6 +234,19 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
       }
     }
   }, [isActive, imageUri, isImg, isRemote]);
+
+  if (!uri && !isPlayableMedia) {
+    const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
+        <Text style={{ color: "red", textAlign: "center", fontSize: theme.fontSize.base }}>
+          {hasUnauthenticatedUrl
+            ? "File not downloaded.\nTurn on internet to view."
+            : "Invalid Image path"}
+        </Text>
+      </View>
+    );
+  }
 
   const getErrorMessage = (error) => {
     const errorStr = error?.toString() || '';

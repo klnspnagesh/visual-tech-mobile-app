@@ -1790,6 +1790,9 @@ const _buildPendingRecord = async (localUri, meta) => {
     device_local_db_id: 2,
     action: APIMETHODS.POST,
     ...(meta.existing_attachment_id ? { existing_attachment_id: meta.existing_attachment_id } : {}),
+    ...(meta.reference_type === notesTagsTypes.equipment && meta?.is_dataplate
+      ? { is_dataplate: meta.is_dataplate }
+      : {}),
   };
 
   const transaction_object = {
@@ -1974,6 +1977,9 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       path_url:       blob_url,
       device_local_db_id: '2',
       action: APIMETHODS.POST,
+      ...(meta.reference_type === notesTagsTypes.equipment && meta?.is_dataplate
+        ? { is_dataplate: meta.is_dataplate }
+        : {}),
     };
     const res = await postMediaAttachForBlob(regData, uuid);
     if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');
@@ -2476,23 +2482,30 @@ export const moveRenamedCacheFiles = async (attachmentId, oldFileName, newFileNa
   const moved = [];
   if (!attachmentId || !oldFileName || !newFileName || oldFileName === newFileName) return moved;
   const ninepackDir = ninepackDirPath();
-  const pairs = [
-    [`${attachmentId}_${oldFileName}`, `${attachmentId}_${newFileName}`],
-    [`${attachmentId}_${sanitizeDisplayName(oldFileName)}`, `${attachmentId}_${sanitizeDisplayName(newFileName)}`],
-    [`${attachmentId}_thumb_${oldFileName}`, `${attachmentId}_thumb_${newFileName}`],
-    [`${attachmentId}_thumb_${sanitizeDisplayName(oldFileName)}`, `${attachmentId}_thumb_${sanitizeDisplayName(newFileName)}`],
+  const documentsDir = RNFS.DocumentDirectoryPath;
+  const documentsName = path => path.slice(documentsDir.length + 1);
+  const candidates = [
+    [ninepackDir, `${attachmentId}_${oldFileName}`, `${attachmentId}_${newFileName}`],
+    [ninepackDir, `${attachmentId}_${sanitizeDisplayName(oldFileName)}`, `${attachmentId}_${sanitizeDisplayName(newFileName)}`],
+    [ninepackDir, `${attachmentId}_thumb_${oldFileName}`, `${attachmentId}_thumb_${newFileName}`],
+    [ninepackDir, `${attachmentId}_thumb_${sanitizeDisplayName(oldFileName)}`, `${attachmentId}_thumb_${sanitizeDisplayName(newFileName)}`],
+    [documentsDir, documentsName(localAttachmentPath(attachmentId, oldFileName)), documentsName(localAttachmentPath(attachmentId, newFileName))],
+    [documentsDir, documentsName(localThumbnailPath(attachmentId, oldFileName)), documentsName(localThumbnailPath(attachmentId, newFileName))],
+    [documentsDir, documentsName(legacyThumbnailPath(attachmentId, oldFileName)), documentsName(localThumbnailPath(attachmentId, newFileName))],
   ];
   const seen = new Set();
-  for (const [fromName, toName] of pairs) {
-    if (fromName === toName || seen.has(fromName)) continue;
-    seen.add(fromName);
-    const fromPath = `${ninepackDir}/${fromName}`;
-    const toPath = `${ninepackDir}/${toName}`;
+  const movedTargets = new Set();
+  for (const [dir, fromName, toName] of candidates) {
+    const fromPath = `${dir}/${fromName}`;
+    const toPath = `${dir}/${toName}`;
+    if (fromName === toName || seen.has(fromPath) || movedTargets.has(toPath)) continue;
+    seen.add(fromPath);
     try {
       if (!(await RNFS.exists(fromPath))) continue;
       await RNFS.unlink(toPath).catch(() => {});
       await RNFS.moveFile(fromPath, toPath);
-      moved.push({ fromName, toName });
+      movedTargets.add(toPath);
+      moved.push({ dir, inNinepack: dir === ninepackDir, fromName, toName });
     } catch (e) {
       console.warn('[renameAttachment] cache move failed:', e?.message || String(e));
     }
@@ -2501,16 +2514,20 @@ export const moveRenamedCacheFiles = async (attachmentId, oldFileName, newFileNa
 };
 
 const restoreRenamedCacheFiles = async moved => {
-  const ninepackDir = ninepackDirPath();
-  for (const { fromName, toName } of moved) {
-    await RNFS.moveFile(`${ninepackDir}/${toName}`, `${ninepackDir}/${fromName}`).catch(() => {});
+  for (const { dir, fromName, toName } of moved) {
+    await RNFS.moveFile(`${dir}/${toName}`, `${dir}/${fromName}`).catch(() => {});
   }
 };
+
+const isMovedCacheFile = (value, m) =>
+  m.inNinepack
+    ? value.endsWith(`/ninepack/${m.fromName}`)
+    : value.endsWith(`/${m.fromName}`) && !value.endsWith(`/ninepack/${m.fromName}`);
 
 const renamedPathValue = (field, value, moved, server) => {
   if (!value) return value;
   if (!isRemoteAttachmentUrl(value)) {
-    const match = moved.find(m => value.endsWith(`/ninepack/${m.fromName}`));
+    const match = moved.find(m => isMovedCacheFile(value, m));
     return match ? `${value.slice(0, -match.fromName.length)}${match.toName}` : value;
   }
   if (field === 'path_url' || field === 'file_path') return server.pathUrl || value;
@@ -2526,10 +2543,11 @@ const applyRenameLocally = async (attachmentId, row, oldFileName, newFileName, s
   };
   const moved = await moveRenamedCacheFiles(attachmentId, oldFileName, newFileName);
   const pathUrl = server.pathUrl || row?.path_url || null;
-  const movedOriginal = moved.find(m => !m.fromName.startsWith(`${attachmentId}_thumb_`));
+  const movedOriginals = moved.filter(m => !m.fromName.startsWith(`${attachmentId}_thumb_`));
+  const movedOriginal = movedOriginals.find(m => m.inNinepack) ?? movedOriginals[0];
   let originalPathUrl = renamedPathValue('original_path_url', row?.original_path_url, moved, server) || null;
   if (movedOriginal && (!originalPathUrl || isRemoteAttachmentUrl(originalPathUrl))) {
-    originalPathUrl = `${ninepackDirPath()}/${movedOriginal.toName}`;
+    originalPathUrl = `${movedOriginal.dir}/${movedOriginal.toName}`;
   }
   const thumbnailUrl = renamedPathValue('thumbnail_url', row?.thumbnail_url, moved, server) || null;
   try {
@@ -3099,6 +3117,7 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       file_name: jsonData?.filename,
       file_type: jsonData?.file_type ?? null,
       existing_attachment_id: jsonData?.existing_attachment_id ?? null,
+      is_dataplate: jsonData?.is_dataplate,
     };
 
     const result = await _uploadToBlobDirect(localUri, meta, null, uuid);
@@ -3386,11 +3405,16 @@ const syncReferenceAttachmentsFromServer = async (referenceId, referenceType) =>
   const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
   // Drop attachments deleted on web before re-inserting, same as the work order Library refresh.
-  await deleteAttachmentsMissingFromServer(refId, referenceType, resultArr)
-    .catch(error => console.error('[AttachmentServices] Error removing attachments deleted on server:', error));
+  const removedIds = await deleteAttachmentsMissingFromServer(refId, referenceType, resultArr)
+    .catch(error => {
+      console.error('[AttachmentServices] Error removing attachments deleted on server:', error);
+      return [];
+    });
+  const { removeAttachmentById } = useWorkOrderListStore.getState();
+  (removedIds ?? []).forEach(id => removeAttachmentById(id));
 
   await insertAttachmentLinks(links);
-  return originalWoDownLoadAttachments(attachments, refId);
+  return originalWoDownLoadAttachments(attachments, refId, undefined, { forceRefresh: true });
 };
 
 export const syncCustomerAttachmentsFromServer = customerId =>
