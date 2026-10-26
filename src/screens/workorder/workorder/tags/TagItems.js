@@ -43,7 +43,7 @@ const TagItems = ({it, handlerLongClick}) => {
 
 const styles = StyleSheet.create({
   touchableOpacity: {
-    marginTop: 3,
+    // marginTop: 6,
     marginLeft: 5,
   },
   itemView: {

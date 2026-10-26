@@ -75,6 +75,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: scale(theme.spacing.sm),
+    width: '98%',
+    alignSelf: 'center',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: moderateScale(theme.radius.base),

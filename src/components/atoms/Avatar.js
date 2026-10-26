@@ -1,7 +1,7 @@
 import React from 'react';
 import {PixelRatio, StyleSheet} from 'react-native';
 import {Avatar as PaperAvatar} from 'react-native-paper';
-import {selectIconScale, useAppScaleStore} from '../../theme/scaleStore';
+import {useLimitedIconScale} from '../../theme/ScaleLimit';
 
 /**
  * react-native-paper's Avatar.Text, sized like an icon.
@@ -50,7 +50,7 @@ const AvatarText = ({
   labelStyle,
   ...rest
 }) => {
-  const iconScale = useAppScaleStore(selectIconScale);
+  const iconScale = useLimitedIconScale();
   const scaledSize = round(size * iconScale);
   const scaledBox = scaleBox(style, iconScale);
 
@@ -68,7 +68,7 @@ const AvatarText = ({
 AvatarText.displayName = 'Avatar.Text';
 
 const AvatarImage = ({size = PAPER_DEFAULT_SIZE, style, ...rest}) => {
-  const iconScale = useAppScaleStore(selectIconScale);
+  const iconScale = useLimitedIconScale();
   return (
     <PaperAvatar.Image
       size={round(size * iconScale)}

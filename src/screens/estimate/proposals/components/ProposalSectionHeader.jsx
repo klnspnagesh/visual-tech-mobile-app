@@ -13,6 +13,7 @@ import PlusIcon from '../../../../assets/Images/PlusMain.svg';
 import TrashIcon from '../../../../assets/Images/CounterTrash.svg';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import EyeClosedIcon from '../../../../assets/Images/EyeClosed.svg';
+import PdfIcon from '../../../../assets/Images/File.svg';
 import menuStyles from './proposalMenu.styles';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
@@ -30,6 +31,8 @@ const ProposalSectionHeader = ({
   onToggleCustomerView,
   addItemsMenu,
   onDelete,
+  onGeneratePdf,
+  showPdfAction = true,
 }) => {
   const showNameOverlay = showsPlaceholderOverlay({
     placeholder: NAME_PLACEHOLDER,
@@ -86,6 +89,18 @@ const ProposalSectionHeader = ({
           hitSlop={HIT_SLOP}>
           <PlusIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
         </ActionMenu>
+        {/* Figma "PDF" action - generates the full estimate proposals PDF; hidden with nothing to put in it. */}
+        {showPdfAction && (
+          <Pressable
+            testID={estimate_edit_sections_test_ids.section_pdf}
+            accessible={true}
+            accessibilityLabel={estimate_edit_sections_test_ids.section_pdf}
+            accessibilityRole="button"
+            hitSlop={HIT_SLOP}
+            onPress={onGeneratePdf}>
+            <PdfIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          </Pressable>
+        )}
         <View style={styles.divider} />
         <Pressable
           testID={estimate_edit_sections_test_ids.delete_section}

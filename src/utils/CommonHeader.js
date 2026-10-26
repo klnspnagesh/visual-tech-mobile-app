@@ -8,10 +8,11 @@ import {WINDOWWIDTH} from './constants';
 import {useFontSize} from '../components/FontSizeContext';
 import Colors from './Colors';
 import SaveIcon from '../../src/assets/Images/save.svg';
+import KebabIcon from '../../src/assets/Images/HeaderKebab.svg';
 import Shareicon from '../../src/assets/Images/share.svg';
 import {utils_shared_test_ids} from './AutomationTestId';
 
-const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handleShare}) => {
+const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave, onSharePress, handleShare, showShareOptionsMenu}) => {
   const {fontSize, iconSize} = useFontSize();
   const BACK_ICON = require('../assets/Images/Backimg.png');
   const iconSizeValue = 24;
@@ -42,9 +43,13 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handle
       testID={utils_shared_test_ids.common_header_action}
       accessible={true}
       accessibilityLabel={utils_shared_test_ids.common_header_action}
-      onPress={isViewMode ? handleShare : handlePdfSave}>
+      onPress={isViewMode ? (showShareOptionsMenu ? onSharePress : handleShare) : handlePdfSave}>
       {isViewMode ? (
-        <Shareicon width={iconSizeValue} height={iconSizeValue} />
+        showShareOptionsMenu ? (
+          <KebabIcon width={iconSizeValue} height={iconSizeValue} />
+        ) : (
+          <Shareicon width={iconSizeValue} height={iconSizeValue} />
+        )
       ) : (
         <SaveIcon width={iconSizeValue} height={iconSizeValue} />
       )}
