@@ -11,8 +11,7 @@
 // and saves the one being left.
 
 import React from 'react';
-import { Modal, View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import CloseXIcon from '../../assets/Images/CloseX.svg';
 import HistoryIcon from '../../assets/Images/clock.svg';
@@ -213,6 +212,58 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
       : undefined,
   };
 
+  // The panel: the record's intro (equipment, photos, Diagnose problem) or the
+  // history. Shown inside the conversation's own window rather than as a
+  // second modal, so moving between them swaps the content in place instead
+  // of one screen sliding away while the other slides in.
+  const panelView = (
+    <>
+      <View style={styles.header}>
+        <MoleculeIcon width={24} height={24} />
+        <Text style={styles.title} numberOfLines={1}>
+          AI Assistant
+        </Text>
+        <Pressable
+          testID={ai_troubleshoot_test_ids.new_chat}
+          accessible={true}
+          accessibilityLabel={ai_troubleshoot_test_ids.new_chat}
+          onPress={newChat}
+          hitSlop={10}
+          style={styles.headerBtn}
+        >
+          <PlusIcon width={24} height={24} />
+        </Pressable>
+        {hasRecord ? (
+          <Pressable
+            testID={ai_troubleshoot_test_ids.history}
+            accessible={true}
+            accessibilityLabel={ai_troubleshoot_test_ids.history}
+            onPress={() => setShowHistory(v => !v)}
+            hitSlop={10}
+            style={[styles.headerBtn, showHistory && styles.headerBtnOn]}
+          >
+            <HistoryIcon width={24} height={24} />
+          </Pressable>
+        ) : null}
+        <Pressable
+          testID={ai_troubleshoot_test_ids.panel_close}
+          accessible={true}
+          accessibilityLabel={ai_troubleshoot_test_ids.panel_close}
+          onPress={() => setPanelOpen(false)}
+          hitSlop={10}
+        >
+          <CloseXIcon width={24} height={24} />
+        </Pressable>
+      </View>
+      {context.label && !historyVisible ? (
+        <Text style={styles.subtitle}>{context.label}</Text>
+      ) : null}
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        {historyVisible ? renderHistory() : <AiTroubleshootSection {...sectionProps} part="body" />}
+      </ScrollView>
+    </>
+  );
+
   return (
     <>
       <Pressable
@@ -226,64 +277,13 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
         <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
       </Pressable>
 
-      <Modal
-        visible={panelOpen}
-        animationType="slide"
-        statusBarTranslucent
-        navigationBarTranslucent
-        supportedOrientations={['portrait', 'landscape']}
-        onRequestClose={() => setPanelOpen(false)}
-      >
-        <SafeAreaProvider>
-          <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
-            <View style={styles.header}>
-              <MoleculeIcon width={24} height={24} />
-              <Text style={styles.title} numberOfLines={1}>
-                AI Assistant
-              </Text>
-              <Pressable
-                testID={ai_troubleshoot_test_ids.new_chat}
-                accessible={true}
-                accessibilityLabel={ai_troubleshoot_test_ids.new_chat}
-                onPress={newChat}
-                hitSlop={10}
-                style={styles.headerBtn}
-              >
-                <PlusIcon width={24} height={24} />
-              </Pressable>
-              {hasRecord ? (
-                <Pressable
-                  testID={ai_troubleshoot_test_ids.history}
-                  accessible={true}
-                  accessibilityLabel={ai_troubleshoot_test_ids.history}
-                  onPress={() => setShowHistory(v => !v)}
-                  hitSlop={10}
-                  style={[styles.headerBtn, showHistory && styles.headerBtnOn]}
-                >
-                  <HistoryIcon width={24} height={24} />
-                </Pressable>
-              ) : null}
-              <Pressable
-                testID={ai_troubleshoot_test_ids.panel_close}
-                accessible={true}
-                accessibilityLabel={ai_troubleshoot_test_ids.panel_close}
-                onPress={() => setPanelOpen(false)}
-                hitSlop={10}
-              >
-                <CloseXIcon width={24} height={24} />
-              </Pressable>
-            </View>
-            {context.label && !historyVisible ? (
-              <Text style={styles.subtitle}>{context.label}</Text>
-            ) : null}
-            <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-              {historyVisible ? renderHistory() : <AiTroubleshootSection {...sectionProps} part="body" />}
-            </ScrollView>
-          </SafeAreaView>
-        </SafeAreaProvider>
-      </Modal>
-
-      <AiTroubleshootSection {...sectionProps} part="chat" />
+      <AiTroubleshootSection
+        {...sectionProps}
+        part="chat"
+        panelOpen={panelOpen}
+        panelView={panelView}
+        onPanelClose={() => setPanelOpen(false)}
+      />
     </>
   );
 };
@@ -328,10 +328,6 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
     zIndex: 10,
-  },
-  screen: {
-    flex: 1,
-    backgroundColor: Colors.white,
   },
   header: {
     flexDirection: 'row',

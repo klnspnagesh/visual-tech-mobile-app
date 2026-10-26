@@ -135,6 +135,11 @@ const AiTroubleshootChatModal = ({
   onRenameWorkflow,
   // Approve or reject a change the AI proposed: (action, approve).
   onDecideAction,
+  // The assistant's panel, rendered in this modal's window instead of the
+  // conversation while panelOpen and the conversation is closed.
+  panelOpen = false,
+  panelView = null,
+  onPanelClose,
   // A conversation tied to no work order, building a workflow: the work
   // orders on this device it mentions, to pick from (candidate) or dismiss.
   // { candidates, searchedServer, status }; onSearchServer runs Global Search.
@@ -192,21 +197,29 @@ const AiTroubleshootChatModal = ({
     if (!(await onSend(text))) setDraft(text);
   };
 
+  // The assistant's panel (intro / history) in this same window when it is
+  // open and the conversation is not: one modal for both, so moving between
+  // them swaps the content instead of one screen sliding out and another in.
+  const showPanel = !visible && panelOpen && !!panelView;
+
   return (
     <Modal
-      visible={visible}
+      visible={visible || showPanel}
       animationType="slide"
       // keyboard-controller only tracks the keyboard in an Android modal
       // window that draws edge to edge; without these the input stays under it.
       statusBarTranslucent
       navigationBarTranslucent
       supportedOrientations={['portrait', 'landscape']}
-      onRequestClose={onClose}
+      onRequestClose={showPanel ? onPanelClose : onClose}
     >
       {/* The modal is its own window drawn under the status and navigation
           bars, so it measures its own safe area: the app's insets are 0 there. */}
       <SafeAreaProvider>
       <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
+      {showPanel ? (
+        <View style={styles.screen}>{panelView}</View>
+      ) : (
       <ChatKeyboardAvoidingView style={styles.screen}>
         <View style={styles.header}>
           <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
@@ -542,6 +555,7 @@ const AiTroubleshootChatModal = ({
           </Pressable>
         </View>
       </ChatKeyboardAvoidingView>
+      )}
       {children}
       </SafeAreaView>
       </SafeAreaProvider>

@@ -105,6 +105,12 @@ const AiTroubleshootSection = ({
   // Conversation header actions, passed through to the chat modal.
   onNewChat,
   onShowHistory,
+  // The assistant's panel (intro / history), shown in the chat modal's window
+  // while panelOpen and the conversation is not, so switching between the two
+  // swaps content instead of closing one modal and opening another.
+  panelOpen = false,
+  panelView = null,
+  onPanelClose,
   onOpenLink,
   // Finding / downloading a linked record: shown as the chat's busy line.
   linkStatus = '',
@@ -636,6 +642,9 @@ const AiTroubleshootSection = ({
       onClose={() => setChatOpen(false)}
       onNewChat={onNewChat}
       onShowHistory={onShowHistory}
+      panelOpen={panelOpen}
+      panelView={panelView}
+      onPanelClose={onPanelClose}
       onOpenLink={onOpenLink}
       recordLinks={recordLinks}
       onRenameWorkflow={onRenameWorkflow}
