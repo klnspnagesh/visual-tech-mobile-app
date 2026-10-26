@@ -55,6 +55,7 @@ export const styles = StyleSheet.create({
   sectionHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
   },
   sectionHeaderRight: {
     flexDirection: 'row',
@@ -62,6 +63,7 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   sectionTitle: {
+    flexShrink: 1,
     fontSize: theme.fontSize.px17,
     fontFamily: theme.fontFamily.bold,
     color: Colors.black,

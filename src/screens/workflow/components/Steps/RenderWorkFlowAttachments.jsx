@@ -25,6 +25,9 @@ import AttachmentDeleteModal from '../../../workorder/modals/wolistimagemodal/At
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import { normalizeAttachmentId } from '../../../../utils/attachmentIdentity';
+import { isPdf, isVideo } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isEstimateParent, workflowReferenceTypes } from '../../WorkflowParent';
+import { workflowPermission } from '../../WorkflowParent';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -90,7 +93,7 @@ const RenderWorkFlowAttachments = ({route,
       try {
         const dbAttachments = await getAttachmentsByReferenceIdAndType(
           item.workorder_step_id,
-          notesTagsTypes.work_order_step
+          workflowReferenceTypes().step
         );
 
         if (dbAttachments && dbAttachments.length > 0) {
@@ -233,9 +236,9 @@ const RenderWorkFlowAttachments = ({route,
       const localUri = mergedObj.file_path || mergedObj.original_file_path;
       if (localUri) {
         const meta = {
-          work_order_id:  sonoRef.current,
+          work_order_id:  isEstimateParent() ? null : sonoRef.current,
           reference_id:   MathTruncHandler(item?.workorder_step_id),
-          reference_type: notesTagsTypes.work_order_step,
+          reference_type: workflowReferenceTypes().step,
           uuid_uuid:      mergedObj.uuid_uuid || mergedObj.id,
           display_name:   item.name,
         };
@@ -273,9 +276,9 @@ const RenderWorkFlowAttachments = ({route,
       const localUri = inpObj.file_path || inpObj.uri;
       if (localUri) {
         const meta = {
-          work_order_id:  sonoRef.current,
+          work_order_id:  isEstimateParent() ? null : sonoRef.current,
           reference_id:   MathTruncHandler(item?.workorder_step_id),
-          reference_type: notesTagsTypes.work_order_step,
+          reference_type: workflowReferenceTypes().step,
           uuid_uuid:      inpObj.uuid_uuid || inpObj.id,
           display_name:   item?.name,
           starting_suffix: batchContext ? batchContext.index + 1 : 1,
@@ -329,7 +332,7 @@ const RenderWorkFlowAttachments = ({route,
               id:                 attachmentRecord?.attachment_id,
               file_path:          attachmentRecord?.path_url,
               original_file_path: localPath || sasUrl,
-              thumbnail_url:      null,
+              thumbnail_url:      isVideo(attachmentRecord?.file_type) || isPdf(attachmentRecord?.file_type) ? attachmentRecord?.thumbnail_url ?? null : null,
               local_file_path:    localPath || localUri,
               attachment_name:    attachmentRecord?.file_name,
             });
@@ -346,7 +349,7 @@ const RenderWorkFlowAttachments = ({route,
                 att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
                   ? {
                       ...serverObj,
-                      reference_type: notesTagsTypes?.work_order,
+                      reference_type: workflowReferenceTypes().parent,
                       reference_id:   sonoRef.current,
                     }
                   : att
@@ -446,9 +449,9 @@ const PostAttachmentMedia = async (data, _type, startingSuffix = 1) => {
       file_type:       'image/jpeg',
       file_path:       resolvedUri,
       thumbnail_url: resolvedUri,
-      work_order_id:   sono,
+      work_order_id:   isEstimateParent() ? null : sono,
       reference_id:    MathTruncHandler(item?.workorder_step_id),
-      reference_type:  notesTagsTypes.work_order_step,
+      reference_type:  workflowReferenceTypes().step,
       isConnected,
       created_date:    `${new Date()}`,
     };
@@ -456,9 +459,9 @@ const PostAttachmentMedia = async (data, _type, startingSuffix = 1) => {
     handlenoteImageFun(tempImg, item);
 
     const meta = {
-      work_order_id:  sono,
+      work_order_id:  isEstimateParent() ? null : sono,
       reference_id:   MathTruncHandler(item?.workorder_step_id),
-      reference_type: notesTagsTypes.work_order_step,
+      reference_type: workflowReferenceTypes().step,
       uuid_uuid:      uuid,
       display_name:   item?.name,
       starting_suffix: startingSuffix,
@@ -519,13 +522,13 @@ const PostAttachmentMedia = async (data, _type, startingSuffix = 1) => {
         setWorkorderAttachments(prev =>
           prev.map(att =>
             att?.id === uuid || att?.attachment_name === tempImg.attachment_name
-              ? { ...serverObj, reference_type: notesTagsTypes?.work_order }
+              ? { ...serverObj, reference_type: workflowReferenceTypes().parent }
               : att
           )
         );
         EventRegister.emit('EventListener for Library add', {
           ...serverObj,
-          reference_type: notesTagsTypes?.work_order,
+          reference_type: workflowReferenceTypes().parent,
           reference_id:   sono,
         });
         useWorkOrderListStore.getState().getWoStatsBasedOnId(
@@ -647,8 +650,8 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       originalUri,
       {
         reference_id:   MathTruncHandler(itemRef.current?.workorder_step_id),
-        reference_type: notesTagsTypes.work_order_step,
-        work_order_id:  sonoRef.current,
+        reference_type: workflowReferenceTypes().step,
+        work_order_id:  isEstimateParent() ? null : sonoRef.current,
         display_name:   itemRef.current?.name,
       },
       {
@@ -660,8 +663,8 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
     const { attachmentRecord, sasUrl, localPath } = result;
 
     if (
-      attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
-      attachmentRecord?.reference_type === notesTagsTypes.work_order
+      attachmentRecord?.reference_type === workflowReferenceTypes().step ||
+      attachmentRecord?.reference_type === workflowReferenceTypes().parent
     ) {
       useWorkOrderListStore.getState().getWoStatsBasedOnId(
         MathTruncStringHandler(attachmentRecord?.work_order_id),
@@ -673,7 +676,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       Object.assign({}, attachmentRecord, {
         file_path:          attachmentRecord?.path_url,
         original_file_path: localPath || sasUrl,
-        thumbnail_url: null,
+        thumbnail_url: attachmentRecord?.thumbnail_url ?? null,
         attachment_name:    attachmentRecord?.file_name,
       }),
       itemRef.current,
@@ -695,7 +698,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
 
   const deleteAttachment = useCallback(
     async (attachName, attachmentItem) => {
-      if (!getRolePermission('workOrders.details.tabs.workflows.attachments.delete')) return;
+      if (!getRolePermission(workflowPermission('attachments.delete'))) return;
       if (!attachName) return;
       const step = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
       if (!step) return;

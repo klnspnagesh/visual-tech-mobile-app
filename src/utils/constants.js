@@ -25,6 +25,7 @@ export const TOKEN = 'Token';
 export const MIDDLEWARETOKEN = 'MiddlewareToken';
 export const ADD_WORKFLOW_PAGE = 'AddWorkFlowPage';
 export const CREATE_WARRANTY = 'CreateWarranty';
+export const LINKED_EQUIPMENT = 'LinkedEquipment';
 export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
   'Would you like to proceed with..';
@@ -38,6 +39,7 @@ export const VC_ROOM_CONNECTING = 'connecting';
 export const WINDOWWIDTH = Dimensions.get('window').width;
 export const WINDOWHEIGHT = Dimensions.get('screen').height;
 export const CHANNEL_ID = 'VISUAL_TECH';
+export const PARTS_STATUS_OPTIONS = ['OSHV', 'BIN', 'RWHS', 'OTRK', 'INST'];
 export const CHANNEL_NAME = 'NINE_PACK';
 export const CHANNEL_DES = 'A channel to categorise your notifications';
 export const CHANNEL_SOUND = 'default';
@@ -317,7 +319,8 @@ export const ContentTypes = {
   CHECKBOX: 'Check Box',
   SIGNATURE:"Signature",
   COLLECTPAYMENT:'Collect Payment',
-  ADDWARRENTY:'Add Warranty'
+  ADDWARRENTY:'Add Warranty',
+  ADDPARTS:'Add Part(s)'
 };
 
 export const DocumentPickerTabs = {
@@ -359,6 +362,7 @@ export const LOGIN = 'Login';
 export const FORGET_PASSWORD = 'ForgetPassword';
 export const RESET_PASSWORD = 'ResetPassword';
 export const BOTTOM_TAB_NAVIGATION = 'BottomtabsNavigation';
+export const DRAWER_NAVIGATOR_ID = 'DrawerNavigator';
 export const TOP_TABS_NAVIGATION = 'TopTabsNavigation';
 export const TOP_CUST_TABS_NAVIGATION = 'TOP_CUST_TABS_NAVIGATION';
 export const INFO_CUSTOMER = 'INFO_CUSTOMER';
@@ -815,7 +819,8 @@ export const TransactionTable_Values = {
   SELECT_Attachment: 'SELECT * from attachment',
   SELECT_Customer: 'SELECT * from customer',
   SELECT_Equipment: 'SELECT * from equipment',
-  SELECT_AI_ALIAS: 'SELECT * from ai_alias',
+  SELECT_AI_ALIAS:
+    "SELECT field_key, source, COUNT(*) AS alias_count, GROUP_CONCAT(alias, ' | ') AS aliases, MAX(created_date) AS created_date from ai_alias GROUP BY field_key, source ORDER BY field_key, source",
   SELECT_Technician: 'SELECT * from technician',
   SELECT_Work_order_workflow: 'SELECT * from work_order_workflow',
   SELECT_Work_order_step: 'SELECT * from work_order_workflow_step',
@@ -865,6 +870,14 @@ export const textManagerModalValues = {
   SubIconHeader: 'How large do you want the icons to be?',
   Increase: 'Larger',
   Decrease: 'Smaller',
+  Reset: 'Reset',
+  // Under each stepper: why the size is what it is.
+  DeviceSizeNote: percent =>
+    `Includes your device's text size (${percent}%). Use Smaller to make just this app smaller.`,
+  TextAtMaxNote: 'This is the largest text size the app supports.',
+  IconAtMaxNote: 'This is the largest icon size the app supports.',
+  IncreaseHint: 'Makes it a little larger',
+  DecreaseHint: 'Makes it a little smaller',
 };
 
 export const ViewType = {
@@ -898,6 +911,10 @@ export const notesTagsTypes = {
   work_order_work_flow: 101,
   work_order_step: 102,
   work_order_workflow_step: 102,
+  estimate: 110,
+  proposal: 111,
+  estimate_workflow: 112,
+  estimate_workflow_step: 113,
   unapplied_time: 120,
   work_order_pre_signature: 104,
   work_order_post_signature: 105,
@@ -1052,6 +1069,11 @@ export const transactionType = {
   TRANSACTION_UNKNOWN: 'Unknown Action',
   TYPE_UPDATE_WORKORDER_WORKFLOW: 'updateWoWfEquipment',
   TYPE_WORKFLOW_ORDER: 'workflow_order',
+  TYPE_ADD_PARTS_CART: 'Add Parts Cart',
+  TYPE_DELETE_PARTS_CART: 'Parts Cart Delete',
+  TYPE_ADD_LINK_RELATION: 'Add link_relation',
+  TYPE_DELETE_LINK_RELATION: 'link_relation Delete',
+  TYPE_UPDATE_LINK_RELATION: 'link_relation Update',
   TYPE_ADD: 'Add',
   TYPE_EDIT: 'Edit',
   TYPE_DELETE: 'Delete',
@@ -1107,10 +1129,13 @@ export const tableName = {
   TYPE_DELETE_ATTACHMENT:'Attachment Delete',
   TYPE_DELETE_EQUIPMENT:'Equipment Delete',
   work_order_equipment: 'work_order_equipment',
+  link_relation: 'link_relation',
   update_workorder_status: 'update_workorder_status',
   update_workorder_workflow_equipment: 'updateWoWfEquipment',
   update_workorder_primary_contact: 'update_workorder_primary_contact',
   update_customer_primary_contact: 'update_customer_primary_contact',
+  parts_cart: 'parts_cart',
+  parts_cart_delete: 'parts_cart_delete',
 };
 
 export const inputErrors = {

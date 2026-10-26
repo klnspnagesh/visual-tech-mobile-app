@@ -18,6 +18,7 @@ import {
 } from "../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { findByRecordeRcentViewExists } from "../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository";
 import { notesTagsTypes } from "../../../../utils/constants";
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const safeParse = (str, fallback) => {
   try {
@@ -239,7 +240,7 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
           findByRecordeRcentViewExists(
             10,
             wfId,
-            notesTagsTypes.work_order_work_flow,
+            workflowReferenceTypes().workflow,
             sono
           ),
           assignmentId
@@ -587,7 +588,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
       findByRecordeRcentViewExists(
         10,
         wfId,
-        notesTagsTypes.work_order_work_flow,
+        workflowReferenceTypes().workflow,
         sono
       ),
       assignmentId
@@ -697,7 +698,7 @@ export const fetchIncompleteNormalizedWorkflows = async (
         const [woEquipment, workflowtagdetails, flag, isStartedWorkflow] = await Promise.all([
           fetchWOEquipmentDetails(wfId),
           gettagDetails(wfId),
-          findByRecordeRcentViewExists(10, wfId, notesTagsTypes.work_order_work_flow, workOrderID),
+          findByRecordeRcentViewExists(10, wfId, workflowReferenceTypes().workflow, workOrderID),
           assignmentId
             ? getIsStartedWfByWoWfId(workOrderID, wfId, assignmentId)
             : Promise.resolve(false),
@@ -967,7 +968,7 @@ export const fetchNonCompletedNormalizedWorkflows = async (
           findByRecordeRcentViewExists(
             10,
             wfId,
-            notesTagsTypes.work_order_work_flow,
+            workflowReferenceTypes().workflow,
             workOrderID
           ),
           assignmentId

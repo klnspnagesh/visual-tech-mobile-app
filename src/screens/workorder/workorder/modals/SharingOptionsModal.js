@@ -285,8 +285,9 @@ const styles = StyleSheet.create({
     padding: moderateScale(5),
     fontSize:theme.fontSize.px17,
   }),
+  // Takes what the copy icon leaves, so a larger copy icon is not pushed out.
   textclipStyle: {
-    width: '92%',
+    flex: 1,
   },
   copyContainer: {
     flexDirection: 'row',
@@ -300,6 +301,7 @@ const styles = StyleSheet.create({
   buttonsView: {
     flexDirection: 'row',
     justifyContent: 'center',
+    flexWrap: 'wrap',
     gap: moderateScale(20),
     padding: moderateScale(10),
 

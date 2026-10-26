@@ -1,8 +1,8 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   View,
   Text,
-  ScrollView,
+  FlatList,
   StyleSheet,
   Pressable,
 } from 'react-native';
@@ -15,7 +15,6 @@ import {
   alignProps,
 } from '../../../../utils/Values';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
-import {workorderListAsync} from '../../../../services/AuthService';
 import Strings from '../../../../utils/Strings';
 import CustomText from '../../../../components/atoms/CustomText';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
@@ -36,6 +35,61 @@ import { moderateScale, isTablet, scale } from '../../../../utils/Responsive';
 import Search from '../../search/Search';
 import { notesTagsTypes } from '../../../../utils/constants';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+
+const getDisplayId = item => {
+  const interfaceNo = Number(item?.interface_number);
+  return interfaceNo > 0 ? interfaceNo : item?.work_order_id;
+};
+
+// Rows from fetchWoListBasedOnTech have no `id`; assignment_id is unique per row.
+const keyExtractor = (item, index) =>
+  String(item?.assignment_id ?? item?.uuid_id ?? item?.work_order_id ?? index);
+
+const DuplicateWoRow = React.memo(({item, fontSize, orientation, onPress}) => {
+  const testId = work_order_test_ids.duplicate_wo_list_item(item?.work_order_id);
+  return (
+    <Pressable
+      testID={testId}
+      accessible={true}
+      accessibilityLabel={testId}
+      style={styles.centeredView}
+      onPress={() => onPress(item)}>
+      <View style={styles.woViewcreate(orientation)}>
+        <View>
+          <CustomText
+            txtStyle={styles.woNameText(fontSize)}
+            text={`${item?.name || ''} #${MathTruncHandler(getDisplayId(item))}`}
+          />
+        </View>
+
+        <View style={styles.woCustNameandstatusView}>
+          <View style={styles.wocustNameView}>
+            <Text numberOfLines={1} style={styles.customerTextHeading(fontSize)}>
+              Customer Name:
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={styles.customerText(fontSize, orientation)}>
+              {item?.customer_name}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.woCustNameandstatusView}>
+          <View style={styles.wocustNameView}>
+            <Text style={styles.customerTextHeading(fontSize)}>
+              Description:
+              <Text style={styles.customerText(fontSize)} numberOfLines={2}>
+                {' '}
+                {item?.description}
+              </Text>
+            </Text>
+          </View>
+        </View>
+      </View>
+    </Pressable>
+  );
+});
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -80,13 +134,28 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
     fetchData();
   }, []);
 
-  const DuplicateWo = item => {
-    handleDuplicateModal();
-    setselectedObj(item);
-    setCID(item?.work_order_id);
-    setCustID(item?.customer_id);
-    setinterfaceNo(item?.interface_number);
-  };
+  const DuplicateWo = useCallback(
+    item => {
+      handleDuplicateModal();
+      setselectedObj(item);
+      setCID(item?.work_order_id);
+      setCustID(item?.customer_id);
+      setinterfaceNo(item?.interface_number);
+    },
+    [handleDuplicateModal],
+  );
+
+  const renderItem = useCallback(
+    ({item}) => (
+      <DuplicateWoRow
+        item={item}
+        fontSize={fontSize}
+        orientation={orientation}
+        onPress={DuplicateWo}
+      />
+    ),
+    [fontSize, orientation, DuplicateWo],
+  );
  const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
@@ -109,12 +178,6 @@ const closeSyncErrorModal = () => {
     setSearchText(text);
   }
 
-  const getDisplayId = (item) => {
-  const interfaceNo = Number(item?.interface_number);
-  return interfaceNo > 0
-    ? interfaceNo
-    : item?.work_order_id;
-};
   return (
     <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
@@ -142,7 +205,11 @@ const closeSyncErrorModal = () => {
           SyncErrorMsgModal={handleSyncPress}
         />}   
         <View style={styles.headerView}>
-          <Text style={styles.headerTextView(fontSize)}>
+          <Text
+            style={styles.headerTextView(fontSize)}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
             {Strings.CREATE_WO}
           </Text>
         </View>
@@ -211,58 +278,23 @@ const closeSyncErrorModal = () => {
         <Text style={styles.descTextView(fontSize)}>{Strings.DUPLICATEWODESC}</Text>
       </View>
 
-      <ScrollView
-        contentContainerStyle={{paddingBottom: scale(20)}}    showsVerticalScrollIndicator={true}>
-  {loading ? (
-    <WorkOrderSkeleton />
-  ) : (
-    filteredWorkorders?.map((item, index) => (
-      <Pressable
-        key={item.id}
-        testID={work_order_test_ids.duplicate_wo_list_item(item.id)}
-        accessible={true}
-        accessibilityLabel={work_order_test_ids.duplicate_wo_list_item(item.id)}
-        style={styles.centeredView}
-        onPress={() => DuplicateWo(item)}>
-        <View style={styles.woViewcreate(orientation)}>
-          <View>
-            <CustomText
-              txtStyle={styles.woNameText(fontSize)}
-            text={`${item?.name || ''} #${MathTruncHandler(getDisplayId(item))}`}
-            />
-          </View>
-
-          <View style={styles.woCustNameandstatusView}>
-            <View style={styles.wocustNameView}>
-              <Text
-                numberOfLines={1}
-                style={styles.customerTextHeading(fontSize)}>
-                Customer Name:
-              </Text>
-              <Text
-                numberOfLines={1}
-                style={styles.customerText(fontSize, orientation)}>
-                {item?.customer_name}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.woCustNameandstatusView}><View style={styles.wocustNameView}>
-              <Text style={styles.customerTextHeading(fontSize)}>
-                Description: 
-                <Text
-                  style={styles.customerText(fontSize)}
-                  numberOfLines={2}>
-                  {' '}{item?.description}
-                </Text>
-              </Text>
-            </View>
-          </View>
-        </View>
-      </Pressable>
-    ))
-  )}
-</ScrollView>
+      {loading ? (
+        <WorkOrderSkeleton />
+      ) : (
+        <FlatList
+          style={styles.list}
+          data={filteredWorkorders}
+          keyExtractor={keyExtractor}
+          renderItem={renderItem}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={true}
+          keyboardShouldPersistTaps="handled"
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          windowSize={7}
+          removeClippedSubviews={true}
+        />
+      )}
 
       {duplicateModalStatus && (
         <DuplicateWoCreationModal
@@ -294,7 +326,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   mainView: {
-    height: 30,
+    minHeight: 30,
+    alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: scale(5),              // was: 5
   },
@@ -361,6 +394,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   wocustNameView: {
+    flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     marginLeft: scale(3),                     // was: 3
   },
@@ -374,11 +408,19 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.xs,
     color: Colors.black,
     marginTop: scale(2),                      // was: 2
-    width: isTablet() ? '70%' : '60%',        // tablet gets more room
+    // Takes the rest of the row and ellipsizes, instead of a fixed share
+    // that ran off the card once the label grew with the text size.
+    flexShrink: 1,
     paddingHorizontal: scale(5),              // was: 5
     letterSpacing: theme.letterSpacing.tight,
     fontFamily: theme.fontFamily.medium,
   }),
+  list: {
+    flex: 1,
+  },
+  listContent: {
+    paddingBottom: scale(20),
+  },
   centeredView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

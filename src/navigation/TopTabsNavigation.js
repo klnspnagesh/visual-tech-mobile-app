@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Toast from '../utils/Toast';
-import { PanResponder, View, StyleSheet, useWindowDimensions, Pressable, Platform } from 'react-native';
+import { PanResponder, View, StyleSheet, useWindowDimensions, Pressable, Platform, ActivityIndicator } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { TabView } from 'react-native-tab-view';
 
@@ -21,7 +21,7 @@ import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
-import { fetchLabourTimeSheetFromdb } from '../services/StatusChangeService';
+import { fetchLabourTimeSheetFromdb, resolveLabourUiStatus } from '../services/StatusChangeService';
 import useRegistryStore from '../store/RegistryStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 // import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
@@ -32,6 +32,8 @@ import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
 import { isTablet } from '../utils/Responsive';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../utils/rolePermissions';
+import { getRemoteDownload, getRemoteDownloadResult, holdRemotePreview, isRemotePreviewKey, releaseRemotePreview } from '../screens/workorder/workorder/workOrderUtils/RemoteWorkOrderPreview';
+import { getReadOnlyParams } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { MathTruncStringHandler } from '../components/MathTruncHandler';
 import { generateUuidGlobal } from '../services/Uuid';
 import { storeLocalDeviceAttachments } from '../services/LocalDeviceStorage';
@@ -96,8 +98,8 @@ const IOS_MODAL_HANDOFF_DELAY = 650;
 
 // --------------------------------------------------
 
-const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} signatureApplies={signatureApplies} signatureMissing={signatureMissing} />
+const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing, canResignPre, canResignPost, isPreviewPending }) => (
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isPreviewPending={isPreviewPending} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} signatureApplies={signatureApplies} signatureMissing={signatureMissing} canResignPre={canResignPre} canResignPost={canResignPost} />
 ));
 
 const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
@@ -142,7 +144,8 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   };
 
   const [title, setTitle] = useState(WORK_ORDER_DETAILS);
-  const [params, setParams] = useState({});
+  // Seeded from the route so the first render's header isn't "Work Order #undefined".
+  const [params, setParams] = useState(() => route?.params?.params ?? route?.params ?? {});
 
   // const isReadOnly = params?.isReadOnly ?? false;
   // const prevAssignment = params?.prevAssignment ?? {};
@@ -215,6 +218,63 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     }));
   }, [forwardedAssignmentId]);
 
+  // Opened on a date-filter / search preview (not on the device yet): its download is already
+  // running. When it lands, the real ids go into the route params once; the tabs stay mounted
+  // (see tabViewKey) and the store-backed sections pick up the real assignment in place.
+  // If the download fails, go back to the list.
+  useEffect(() => {
+    if (!isRemotePreviewKey(initialAssignmentId)) return;
+    let active = true;
+    // Keeps the preview in the store until the real ids are in, so Info never blanks mid-swap.
+    holdRemotePreview(initialAssignmentId);
+
+    const applyDownloaded = async assignmentKey => {
+      if (!active) return;
+      if (!assignmentKey) {
+        navigation.goBack();
+        return;
+      }
+      const { workOrdersById, assignments, customersById } = useWorkOrderListStore.getState();
+      const woObject = workOrdersById[assignmentKey];
+      const customer = customersById[assignments[assignmentKey]?.customerId];
+      let readOnlyParams = {};
+      try {
+        readOnlyParams = await getReadOnlyParams(subscribedPackages, assignmentKey, woObject?.id);
+      } catch (e) {
+        console.error('getReadOnlyParams failed, continuing without readOnly check:', e);
+      }
+      if (!active) return;
+      navigation.setParams({
+        sono: woObject?.id,
+        woId: woObject?.id,
+        interfacenumber: woObject?.interfacenumber,
+        assignmentId: assignmentKey,
+        woObject,
+        woName: woObject?.name || '',
+        attachment: woObject?.attachments,
+        custNo: customer?.id,
+        custId: customer?.id,
+        customerName: customer?.name,
+        customerDesc: customer?.description || '',
+        // ProcessTechDataSync just synced this work order from the ERP; the details screen skips its
+        // landing sync for it. Tied to the id so it can't leak to another work order.
+        justDownloadedSono: woObject?.id,
+        ...readOnlyParams,
+      });
+    };
+
+    const downloadedKey = getRemoteDownloadResult(initialAssignmentId);
+    const pendingDownload = getRemoteDownload(initialAssignmentId);
+    if (downloadedKey) applyDownloaded(downloadedKey);
+    else if (pendingDownload) pendingDownload.then(applyDownloaded);
+    else applyDownloaded(null);
+
+    return () => {
+      active = false;
+      releaseRemotePreview(initialAssignmentId);
+    };
+  }, [initialAssignmentId, navigation, subscribedPackages]);
+
   // ---------- params sync ----------
   useEffect(() => {
       setParams(route?.params?.params ?? route?.params);
@@ -233,7 +293,9 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
      setLunchLabourStatus(BACKEND_TO_UI[dbLabourTimeSheet[0]?.status?.toUpperCase() || params?.woObject?.status?.toUpperCase()] || '');
     } else{
       setLabourStatus({
-      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status?.toUpperCase()] || 'Open',
+      currentLabourStatus: resolveLabourUiStatus(
+        dbLabourTimeSheet[0] ?? { assignment_status: params?.woObject?.assignStatus },
+      ),
       isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1
     });
     }
@@ -313,6 +375,18 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const laburStatusHalt = useIsLabourHalted();
 
   const currentAssignmentId = params?.assignmentId || params?.woObject?.assignmentId;
+  // Still on a preview while its download finishes: Details shows its Info from the preview, read-only;
+  // everything else waits for the real ids.
+  const isPreviewPending = isRemotePreviewKey(currentAssignmentId);
+  // The preview this screen opened on. The tabs keep its key once the downloaded ids are swapped in,
+  // so the swap fills the open Details screen instead of remounting (and reloading) it.
+  const [openedOnPreview] = useState(() => (isRemotePreviewKey(initialAssignmentId) ? initialAssignmentId : null));
+  const tabViewKey =
+    openedOnPreview &&
+    (currentAssignmentId === openedOnPreview ||
+      String(currentAssignmentId) === String(getRemoteDownloadResult(openedOnPreview)))
+      ? openedOnPreview
+      : currentAssignmentId;
   const woStatus = useWorkOrderListStore(state => state.workOrdersById[currentAssignmentId]?.status);
   const isWoCompleted = completedStatus.includes(woStatus);
 
@@ -330,6 +404,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // Whether the WO's *current status* is one that carries signature_settings at
   // all (e.g. "signatures") — the Details page only shows the pencil icon then.
   const [signatureApplies, setSignatureApplies] = useState(false);
+  const [signatureSettings, setSignatureSettings] = useState(null);
 
   // Tracks which WO we've already auto-opened the pad for, so landing back on
   // the same Details page (e.g. switching tabs and back) doesn't reopen it.
@@ -338,9 +413,12 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   useEffect(() => () => clearTimeout(autoPromptTimerRef.current), [params?.sono]);
 
       const checkSignatureRequirement = async () => {
+      // A preview has no work_order_id yet; this runs again once the downloaded ids are in.
+      if (isRemotePreviewKey(params?.assignmentId)) return;
       try {
         const settings = await getStatusSignatureSettings(woStatus);
         setSignatureApplies(!!(settings?.pre_signature_required || settings?.post_signature_required));
+        setSignatureSettings(settings);
 
         // Already read-only for another reason — no need to gate on signature too.
         if (laburStatusHalt || isWoCompleted) return;
@@ -392,11 +470,21 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // narrower — DetailInfoSection carves the pencil + memory-board icons out
   // of it specifically, so keep the two reasons distinguishable.
   const isGeneralLockdown = laburStatusHalt || isWoCompleted;
+  const signatureLocked = !isGeneralLockdown && hasRequiredSignature === false;
+  const canResignPre = !isWoCompleted && !!signatureSettings?.pre_signature_required;
+  const canResignPost = !isWoCompleted && !!signatureSettings?.post_signature_required;
   const isReadOnly = isGeneralLockdown || hasRequiredSignature === false;
+  const [signatureRefreshKey, setSignatureRefreshKey] = useState(0);
+  useEffect(() => {
+    const listener = EventRegister.addEventListener('WO_SIGNATURE_UPDATED', payload => {
+      if (Number(payload?.sono) === Number(params?.sono)) setSignatureRefreshKey(key => key + 1);
+    });
+    return () => EventRegister.removeEventListener(listener);
+  }, [params?.sono]);
   useEffect(() => {
     checkSignatureRequirement();
 
-  }, [params?.sono, woStatus, hasRequiredSignature, signatureApplies, isGeneralLockdown, isReadOnly]);
+  }, [params?.sono, woStatus, hasRequiredSignature, signatureApplies, isGeneralLockdown, isReadOnly, signatureRefreshKey]);
 
   const signatureReferenceType = signatureStage === 'pre'
     ? notesTagsTypes.work_order_pre_signature
@@ -434,13 +522,15 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // The pencil/box on the Pre-work Signature thumbnail always re-opens THAT
   // signature specifically, regardless of what stage the sequence is on.
   const openPreWorkSignatureModal = useCallback(() => {
+    if (isWoCompleted) return;
     beginSignatureFlow('pre');
-  }, [beginSignatureFlow]);
+  }, [beginSignatureFlow, isWoCompleted]);
 
   // Same idea for the Post-work Signature thumbnail.
   const openPostWorkSignatureModal = useCallback(() => {
+    if (isWoCompleted) return;
     beginSignatureFlow('post');
-  }, [beginSignatureFlow]);
+  }, [beginSignatureFlow, isWoCompleted]);
 
   const statusSignatureResolverRef = useRef(null);
   const settleStatusSignatureRequest = useCallback(result => {
@@ -619,21 +709,29 @@ const renderScene = useCallback(
     }
 
     let content;
-    if (route.key === 'details' && isLunchTask) {
+    if (isPreviewPending && route.key !== 'details') {
+      content = (
+        <View style={styles.previewLoader}>
+          <ActivityIndicator size="large" color={Colors.blue7} />
+        </View>
+      );
+    } else if (route.key === 'details' && isPreviewPending) {
+      content = <WorkdetailsComponent params={params} navigation={navigation} isPreviewPending isReadOnly isWoCompleted={false} isGeneralLockdown onReadOnlyPress={undefined} />;
+    } else if (route.key === 'details' && isLunchTask) {
       content = <LunchWoDetails route={{params}} navigation={navigation} />;
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={hasRequiredSignature == false} isWoCompleted={isWoCompleted} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} onEditPostWorkSignature={openPostWorkSignatureModal} signatureApplies={signatureApplies} signatureMissing={hasRequiredSignature === false} />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={false} isWoCompleted={isWoCompleted} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} onSignaturePress={openSignatureModal} onEditPreWorkSignature={openPreWorkSignatureModal} onEditPostWorkSignature={openPostWorkSignatureModal} signatureApplies={signatureApplies} signatureMissing={hasRequiredSignature === false} canResignPre={canResignPre} canResignPost={canResignPost} />;
           break;
         case 'workflow':
           content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'media':
-          content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
+          content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'registry':
-          content = <Registry route={{ params }} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
+          content = <Registry route={{ params }} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         default:
           return null;
@@ -646,7 +744,7 @@ const renderScene = useCallback(
       </View>
     );
   },
-  [params, navigation, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, openSignatureModal, openPreWorkSignatureModal, openPostWorkSignatureModal, signatureApplies, hasRequiredSignature, isWoCompleted]);
+  [params, navigation, isPreviewPending, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, openSignatureModal, openPreWorkSignatureModal, openPostWorkSignatureModal, signatureApplies, hasRequiredSignature, isWoCompleted, canResignPre, canResignPost]);
 
   // ---------- title sync ----------
   useEffect(() => {
@@ -674,12 +772,13 @@ const renderScene = useCallback(
         navigation={navigation}
         customerNameField={customerNameField}
         onGoToWorkflow={goToWorkflowTab}
-        isReadOnly={isReadOnly}
-        onReadOnlyPress={handleReadOnlyHalt}
+        isReadOnly={isGeneralLockdown || isPreviewPending}
+        isWorkflowLocked={signatureLocked}
+        onReadOnlyPress={isPreviewPending ? undefined : handleReadOnlyHalt}
       />
 
       <TabView
-        key={params?.assignmentId || params?.woObject?.assignmentId}
+        key={tabViewKey}
         navigationState={{ index, routes }}
         renderScene={renderScene}
         onIndexChange={handleIndexChange}
@@ -712,14 +811,16 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View>
-                <View style={styles.statusBox} pointerEvents={isWoCompleted || !hasRequiredSignature ? 'none' : 'auto'}>
+                <View style={styles.statusBox} pointerEvents={isPreviewPending || isWoCompleted || hasRequiredSignature == null ? 'none' : 'auto'}>
                   <LabourStatusFilter
                     initialParams={route?.params?.params ?? route?.params}
                     navigation={navigation}
                     onGoToWorkflow={goToWorkflowTab}
+                    signatureMissing={signatureLocked}
+                    onSignatureRequired={handleReadOnlyHalt}
                   />
                 </View>
-                {isWoCompleted || !hasRequiredSignature && (
+                {!isPreviewPending && !isWoCompleted && hasRequiredSignature == null && (
                   <Pressable onPress={handleReadOnlyHalt} style={StyleSheet.absoluteFillObject} />
                 )}
               </View>
@@ -730,7 +831,7 @@ const renderScene = useCallback(
         style={{ backgroundColor: Colors.white }}
       />
 
-      {params && (
+      {params && !isPreviewPending && (
         <TopSocketSyncHandler
           sono={params?.sono}
           customerId={params?.custNo}
@@ -786,6 +887,7 @@ const renderScene = useCallback(
         fieldLabel={signatureStage === 'pre' ? 'Pre-work Signature' : 'Post work Signature'}
         signedByName={params?.customerName || ''}
         existingSignatureUri={existingSignatureUri}
+        viewOnly={signatureStage === 'pre' ? !canResignPre : !canResignPost}
       />)}
 
       <Toast visible={toastVisible} message={toastMessage} duration={30000} />
@@ -798,6 +900,12 @@ export default TopTabsNavigation;
 // --------------------------------------------------
 
 const styles = StyleSheet.create({
+  previewLoader: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Colors.white,
+  },
   MainView: {
     flex: 1,
     backgroundColor: Colors.white,

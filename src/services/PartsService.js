@@ -1,15 +1,17 @@
 
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-import Environment from '../config/Environment';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
-import {
-    ACCEPT,
-    APIMETHODS,
-    BEARER_VALUE,
-    CONTENT_TYPE
-} from '../utils/constants';
+import { middlewareApi } from './ApiClient';
+import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
-import ReactNativeBlobUtil from 'react-native-blob-util';
+import NetInfo from '@react-native-community/netinfo';
+import Environment from '../config/Environment';
+import { tableName, transactionType } from '../utils/constants';
+import {
+  insertTransactionFromObject,
+  priorityValc,
+} from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { upsertRegistryCartItems } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import { generateUuiduuidv4 } from './Uuid';
 
 
 export const getWarehouseListByTech = async () => {
@@ -18,19 +20,8 @@ export const getWarehouseListByTech = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-        Environment.middleWareUrl + `/Maintenance/GetWhsCodeByTech?techCode=${techCode}&sponsorid=${sponsorId}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) throw new Error('Failed to fetch warehouse list');
-      return await response.json();
+      const response = await middlewareApi.get(`/Maintenance/GetWhsCodeByTech?techCode=${techCode}&sponsorid=${sponsorId}`);
+      return response.data;
     }
   } catch (error) {
     throw error;
@@ -46,6 +37,7 @@ export const getPartsDataAync = async (PartsObj) => {
     pageNo = 1,
     customer_interface_number,
     pageSize = 500,
+    inHandCount = true,
   } = PartsObj;
 
 
@@ -53,27 +45,10 @@ export const getPartsDataAync = async (PartsObj) => {
 
   try {
     if (network) {
-        const url = Environment.middleWareUrl + `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&custNo=${customer_interface_number}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
+        const path = `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&custNo=${customer_interface_number}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}&isInhandCount=${inHandCount}`;
 
-      const response = await fetch(
-        url,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        }
-      );
-
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch parts');
-      }
-
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get(path);
+      return response?.data;
     }
   } catch (error) {
     throw error;
@@ -82,42 +57,11 @@ export const getPartsDataAync = async (PartsObj) => {
 
 export const addPartToCartApi = async inpObj => {
   try {
-    const response = await fetch(
-      Environment.middleWareUrl + '/PartsAndLabour/PartsCreate',
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(inpObj),
-      },
-    );
+    const response = await middlewareApi.post('/PartsAndLabour/PartsCreate', inpObj);
 
-    const rawText = await response?.text();
-
-    if (!rawText || !rawText.trim()) {
-      // HTTP 2xx with empty body is a valid success (e.g. decrement/update operations)
-      if (response.ok) {
-        return { success: true };
-      }
-      return {
-        success: false,
-        message: 'Empty response from server',
-      };
-    }
-
-
-    let parsed;
-    try {
-      parsed = JSON.parse(rawText);
-    } catch (e) {
-      console.error('Invalid JSON:', rawText);
-      return {
-        success: false,
-        message: 'Invalid server response',
-      };
+    // HTTP 2xx with empty body is a valid success (e.g. decrement/update operations)
+    if (response.data === '' || response.data === undefined || response.data === null) {
+      return { success: true };
     }
 
     // // Handle vt_response inside array
@@ -136,10 +80,9 @@ export const addPartToCartApi = async inpObj => {
     //     }
     //   });
     // }
-    return parsed;
+    return response.data;
 
   } catch (error) {
-    console.error('addPartToCartApi crashed:', error);
     return {
       success: false,
       message: 'Network or unexpected error',
@@ -148,27 +91,112 @@ export const addPartToCartApi = async inpObj => {
 };
 
 
+// Offline-aware wrapper around addPartToCartApi, mirroring TagService.postTagsAsync:
+// when there's no connectivity (or the request fails), the save is queued in the
+// generic Transactions table and replayed by TransactionUploader once reconnected,
+// instead of being lost.
+export const savePartsToCartAsync = async (payload, uuid) => {
+  let transaction_object;
+  let isConnected;
+  try {
+    isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    transaction_object = {
+      table_name: tableName?.parts_cart,
+      transaction_type: transactionType?.TYPE_ADD,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: Environment.middleWareUrl + '/PartsAndLabour/PartsCreate',
+      transaction_data: JSON.stringify(payload),
+      priority: priorityValc(transactionType?.TYPE_ADD),
+    };
+
+    if (!isConnected) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      await upsertRegistryCartItems(payload?.[0]?.wono, payload, uuid);
+      return { success: true, offline: true };
+    }
+
+    const response = await addPartToCartApi(payload);
+    if (response?.success !== false) {
+      await insertTransactionFromObject(
+        { ...transaction_object, server_sync: true },
+        null,
+        isConnected,
+      );
+    } else {
+      // Server rejected the add — queue it for retry same as the offline
+      // branch above, and stage the local placeholder row too, otherwise the
+      // part silently vanishes from the cart UI until TransactionUploader
+      // eventually replays the queued transaction.
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      await upsertRegistryCartItems(payload?.[0]?.wono, payload, uuid);
+    }
+    return response;
+  } catch (error) {
+    if (transaction_object) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      await upsertRegistryCartItems(payload?.[0]?.wono, payload, uuid);
+    }
+    return { success: true, offline: true };
+  }
+};
+
+// Offline-aware wrapper around addPartToCartApi for editing an EXISTING registry
+// cart line (the quantity/serial-check changes Registry.jsx's increment/decrement
+// + Save button send) — distinct from savePartsToCartAsync above, which is for
+// staging a brand-new catalog item that has no server line_item_id yet. An
+// existing line already has one, so there's no local placeholder row to stage in
+// registry_cart; the edit is only queued for retry. See
+// DbRegistryCart.applyRegistryCartChangesToSnapshot for how the offline UI keeps
+// showing the edited quantity/serials until this replays.
+export const saveRegistryCartChangesAsync = async (payload) => {
+  let transaction_object;
+  let isConnected;
+  try {
+    isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+    transaction_object = {
+      table_name: tableName?.parts_cart,
+      transaction_type: transactionType?.TYPE_ADD,
+      server_sync: false,
+      client_id: await generateUuiduuidv4(),
+      request_uri: Environment.middleWareUrl + '/PartsAndLabour/PartsCreate',
+      transaction_data: JSON.stringify(payload),
+      priority: priorityValc(transactionType?.TYPE_ADD),
+    };
+
+    if (!isConnected) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      return { success: true, offline: true };
+    }
+
+    const response = await addPartToCartApi(payload);
+    if (response?.success !== false) {
+      await insertTransactionFromObject(
+        { ...transaction_object, server_sync: true },
+        null,
+        isConnected,
+      );
+      return response;
+    }
+    await insertTransactionFromObject(transaction_object, null, isConnected);
+    return { success: true, offline: true };
+  } catch (error) {
+    if (transaction_object) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+    }
+    return { success: true, offline: true };
+  }
+};
+
 //---------------------------new Ge apicall
 export const getRegistryDataAync = async (interfaceNumber) => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const response = await fetch(
-           Environment.middleWareUrl + `/PartsAndLabour/PartList/ServiceOrder?interface_number=${interfaceNumber}`,
-        {
-          method: APIMETHODS.GET,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-        },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch registry');
-      }
-      const resJson = await response.json();
-      return resJson;
+      const response = await middlewareApi.get(`/PartsAndLabour/PartList/ServiceOrder?interface_number=${interfaceNumber}`);
+      return response.data;
     } else {
 
     }
@@ -179,39 +207,78 @@ export const getRegistryDataAync = async (interfaceNumber) => {
 
 
 
-export const deletePartApi = async ({
+const buildDeleteItemWoPath = ({
   wono,
   itemNo,
   reference_id,
   reference_type,
   line_item_id,
-  whsCode
-}) => {
+  whsCode,
+  lineStatus,
+}) =>
+  `/PartsAndLabour/Item/DeleteItemWo` +
+  `?itemNo=${encodeURIComponent(itemNo)}` +
+  `&wono=${wono}` +
+  `&reference_id=${reference_id}` +
+  `&reference_type=${reference_type}` +
+  `&whsCode=${whsCode}` +
+  `&line_item_id=${line_item_id}` +
+  (lineStatus ? `&lineStatus=${encodeURIComponent(lineStatus)}` : '');
+
+export const deletePartApi = async (delObj) => {
   try {
- 
-    const url =
-      `${Environment.middleWareUrl}/PartsAndLabour/Item/DeleteItemWo` +
-      `?itemNo=${encodeURIComponent(itemNo)}` +
-      `&wono=${wono}` +
-      `&reference_id=${reference_id}` +
-      `&reference_type=${reference_type}` +
-      `&whsCode=${whsCode}` +
-      `&line_item_id=${line_item_id}`;
- 
-    const response = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.DELETE,
-      url,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      }
-    );
- 
-    const resJson = await response.json();
-    return resJson; // 🔴 FIXED (you were returning undefined "json")
+    const response = await middlewareApi.delete(buildDeleteItemWoPath(delObj));
+
+    return response.data;
   } catch (error) {
     return { success: false, error: error.message };
+  }
+};
+
+// Offline-aware wrapper around deletePartApi, mirroring NotesService.deleteNoteAsync:
+// a part that's already synced to the server has no local row to just drop (unlike
+// a still-pending add, see CartList.deleteApiCallHandler), so when there's no
+// connectivity (or the request fails) the delete is queued in the generic
+// Transactions table under its own delete-marker table_name and replayed by
+// TransactionUploader once reconnected, instead of silently failing.
+export const deletePartAsync = async (delObj) => {
+  const requestUrl = Environment.middleWareUrl + buildDeleteItemWoPath(delObj);
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  const uuidNo = await generateUuiduuidv4();
+  const transaction_object = {
+    table_name: tableName?.parts_cart_delete,
+    transaction_type: transactionType?.TYPE_DELETE,
+    server_sync: false,
+    client_id: uuidNo,
+    request_uri: requestUrl,
+    transaction_data: JSON.stringify(delObj),
+    priority: priorityValc(transactionType?.TYPE_DELETE),
+  };
+
+  if (!isConnected) {
+    try {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
+      return { success: true, offline: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  }
+
+  try {
+    const response = await deletePartApi(delObj);
+    if (response?.success !== false) {
+      await insertTransactionFromObject(
+        { ...transaction_object, server_sync: true },
+        null,
+        isConnected,
+      );
+      return response;
+    }
+    await insertTransactionFromObject(transaction_object, null, isConnected);
+    return { success: true, offline: true };
+  } catch (error) {
+    await insertTransactionFromObject(transaction_object, null, isConnected);
+    return { success: true, offline: true };
   }
 };
 

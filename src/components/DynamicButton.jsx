@@ -83,12 +83,17 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     borderBottomWidth: 3,
   },
+  // The label wraps inside the button's fixed share of the row rather than
+  // spilling past its edges at a large text size.
   innerView: {
+    flexShrink: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   buttonText: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     letterSpacing: theme.letterSpacing.wider,

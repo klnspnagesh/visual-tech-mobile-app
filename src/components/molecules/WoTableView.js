@@ -24,6 +24,13 @@ const DATE_WIDTH = isTablet() ? 110 : scale(100);
 const ACTIVE_TECH_WIDTH = isTablet() ? 180 : scale(140);
 const INACTIVE_TECH_WIDTH = isTablet() ? 180 : scale(140);
 const HEADER_HEIGHT = 40;
+// Fixed-width table chrome: column titles shrink to stay on one line at a
+// large text size instead of wrapping.
+const HEADER_CELL_TEXT_PROPS = {
+  numberOfLines: 1,
+  adjustsFontSizeToFit: true,
+  minimumFontScale: 0.5,
+};
 const ROW_HEIGHT = isTablet() ? 56 : 60;
 const CELL_GAP = 12;
 const TABLE_WIDTH =
@@ -107,28 +114,28 @@ const WoTableView = ({
           ref={headerScrollRef}
           scrollEnabled={false}
           showsHorizontalScrollIndicator={false}>
-          <View style={[styles.headerRowInner, {width: TABLE_WIDTH, height: HEADER_HEIGHT}]}>
-            <Text style={[styles.headerCell, styles.centerText, {width: NUMBER_WIDTH}]}>
+          <View style={[styles.headerRowInner, {width: TABLE_WIDTH, minHeight: HEADER_HEIGHT}]}>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.centerText, {width: NUMBER_WIDTH}]}>
               Work Order 
             </Text>
-            <Text style={[styles.headerCell, {width: NAME_WIDTH}]}>Name</Text>
-            <Text style={[styles.headerCell, styles.cellSpaced, {width: CUSTOMER_WIDTH}]}>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, {width: NAME_WIDTH}]}>Name</Text>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.cellSpaced, {width: CUSTOMER_WIDTH}]}>
               Customer
             </Text>
-            <Text style={[styles.headerCell, styles.cellSpaced, {width: ADDRESS_WIDTH}]}>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.cellSpaced, {width: ADDRESS_WIDTH}]}>
               Address
             </Text>
       
-            <Text style={[styles.headerCell, styles.centerText, {width: STATUS_WIDTH}]}>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.centerText, {width: STATUS_WIDTH}]}>
               Status
             </Text>
-            <Text style={[styles.headerCell, styles.centerText, {width: DATE_WIDTH}]}>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.centerText, {width: DATE_WIDTH}]}>
               Date
             </Text>
-            <Text style={[styles.headerCell, styles.cellSpaced, {width: ACTIVE_TECH_WIDTH}]}>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, styles.cellSpaced, {width: ACTIVE_TECH_WIDTH}]}>
               Active
             </Text>
-            <Text style={[styles.headerCell, {width: INACTIVE_TECH_WIDTH}]}>Inactive</Text>
+            <Text {...HEADER_CELL_TEXT_PROPS} style={[styles.headerCell, {width: INACTIVE_TECH_WIDTH}]}>Inactive</Text>
           </View>
         </ScrollView>
       </View>
@@ -171,6 +178,8 @@ const WoTableView = ({
                     style={[styles.row, isLast && styles.lastRow]}>
                        <Text
                       numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.5}
                       style={[styles.cell, styles.centerText, {width: NUMBER_WIDTH}]}>
                       #{item.interface_number || item.work_order_id}
                     </Text>
@@ -188,6 +197,8 @@ const WoTableView = ({
                         <View style={styles.statusBadge}>
                           <Text
                             numberOfLines={1}
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.5}
                             style={styles.statusBadgeText(fontSize)}>
                             {item.status}
                           </Text>
@@ -198,6 +209,8 @@ const WoTableView = ({
                     </View>
                     <Text
                       numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.5}
                       style={[styles.cell, styles.centerText, {width: DATE_WIDTH}]}>
                       {item.work_order_date || item.created_date
                         ? moment(item.work_order_date || item.created_date).format('MM/DD/YY')
@@ -315,7 +328,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   statusBadge: {
-    height: 20,
+    minHeight: 20,
+    maxWidth: '100%',
     paddingHorizontal: scale(10),
     justifyContent: 'center',
     alignItems: 'center',

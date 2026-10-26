@@ -15,11 +15,11 @@ import {
   FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import SettingsModal from '../organisms/SettingsModal';
+// import SettingsModal from '../organisms/SettingsModal';
+import {DrawerActions} from '@react-navigation/native';
 import {
   TAGSEARCH,
   SMALL,
-  transactionType,
   GLOBALSEARCH,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -30,7 +30,7 @@ import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import useIsConnected from '../atoms/useIsConnected';
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 
-import AddIcon from '../../assets/Images/plus.svg';
+import CreateMenuButton from './CreateMenu';
 
 import AllWoIcon from '../../assets/Images/Notebook.svg';
 import OpenWoIcon from '../../assets/Images/FilledNoteBook.svg';
@@ -38,8 +38,9 @@ import OpenWoIcon from '../../assets/Images/FilledNoteBook.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
-import { Avatar } from 'react-native-paper';
-import { reusable_component_test_ids, work_order_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
+import { useTechnicianAvatar } from '../../Hooks/useTechnicianAvatar';
+import Avatar from '../atoms/Avatar';
+import { reusable_component_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
@@ -61,10 +62,11 @@ const Header = ({
   onTitlePress,
 }) => {
   const isFocused = useIsFocused();
-  const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
+  // const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
   const [woListLenth, setWoListLenth] = useState(0);
+  const [avatarImageFailed, setAvatarImageFailed] = useState(false);
   const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
   const filterOpen = assignmentFilterMode === 'open';
   const IsConnected = useIsConnected();
@@ -73,9 +75,13 @@ const Header = ({
   const [isFilterLoading, setIsFilterLoading] = useState(false);
   const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing)
   const techAvatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
-  const createWOEnable = useLoginDetailsStore.getState()?.create_work_order
-  const canCreateWorkOrder = getRolePermission('workOrders.list.create');
+  const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
+  const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
+
+  useEffect(() => {
+    setAvatarImageFailed(false);
+  }, [techPhoto?.uri]);
 
   useEffect(() => {
     if (isFocused){
@@ -111,6 +117,10 @@ const Header = ({
   const closeSettingsModal = () => {
     setSettingsModalVisible(false);
   };
+
+  // const closeSettingsModal = () => {
+  //   setSettingsModalVisible(false);
+  // };
 
   const avatariconSizeValue = 26;
 
@@ -148,21 +158,6 @@ const Header = ({
       );
     }
 
-    const handlePress = () => {
-      if (woListLenth > 0) {
-        SubNavigation({
-          to: Strings.CREATE_WORKORDER,
-          navigation: navigation,
-        });
-      } else {
-        SubNavigation({
-          to: Strings.CREATE_WORKORDER_UI,
-          params: {type: transactionType.TYPE_ADD},
-          navigation: navigation,
-        });
-      }
-    };
-
     return (
       <View style={styles.mainView}>
         {canFilterWorkOrdersList && subscribedPackages?.hasVisualTechLabor && (woListLenth > 0 || isFilterLoading) && (
@@ -186,19 +181,12 @@ const Header = ({
           </View>
         )}
 
-        {createWOEnable && canCreateWorkOrder && (
-          <Pressable
+        <CreateMenuButton
+          navigation={navigation}
+          hasAssignments={woListLenth > 0}
+          iconSize={avatariconSizeValue}
           style={styles.touchWrapper}
-          testID={work_order_test_ids.work_order_creation}
-          accessible={true}
-          accessibilityLabel={work_order_test_ids.work_order_creation}
-          onPress={handlePress}>
-              <AddIcon
-                width={avatariconSizeValue}
-                height={avatariconSizeValue}
-              />
-          </Pressable>
-        )}
+        />
 
         {IsConnected && (
           <Pressable
@@ -239,7 +227,8 @@ const closeSyncErrorModal = () => {
 }
 
   const handleOpenSettingsModal = () => {
-  setSettingsModalVisible(true);
+  // setSettingsModalVisible(true);
+  navigation.dispatch(DrawerActions.openDrawer());
   };
 
   const handleOpenDataSyncModal = () => {
@@ -257,7 +246,14 @@ const closeSyncErrorModal = () => {
                accessible={true}
                accessibilityLabel={reusable_component_test_ids.home_technician_icon}
                 onPress={handleOpenSettingsModal}>
-                {techAvatar ? (
+                {techPhoto?.uri && !avatarImageFailed ? (
+                    <Avatar.Image
+                      size={30}
+                      source={{ uri: techPhoto.uri }}
+                      style={styles.avatarImage}
+                      onError={() => setAvatarImageFailed(true)}
+                    />
+                ) : techAvatar ? (
                     <Avatar.Text
                       size={25}
                       label={getNameInitials(techAvatar)}
@@ -300,9 +296,14 @@ const closeSyncErrorModal = () => {
            accessible={true}
            accessibilityLabel={molecules_common_test_ids.header_title_toggle}
            onPress={() => (onTitlePress ? onTitlePress() : expandAllWorkOrdersHandle())}     style={styles.touchWrapper}>
+            {/* Chrome, not content: a large device font size shrinks the
+                title to fit one line instead of wrapping the header. */}
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize)}
               text={headerText}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
             />
           </Pressable>
         </View>
@@ -310,11 +311,11 @@ const closeSyncErrorModal = () => {
       </View>
       <View style={styles.borderLine} />
 
-      {SettingsModalVisible && <SettingsModal
-        handleModal={closeSettingsModal} 
+      {/* {SettingsModalVisible && <SettingsModal
+        handleModal={closeSettingsModal}
         ModalVisible={SettingsModalVisible}
         navigation={navigation}
-      />}
+      />} */}
       {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
@@ -330,7 +331,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
     paddingHorizontal:scale(2),
-    height: 30,
+    minHeight: 30,
     gap:scale(6),
   },
   globalSearch: {
@@ -343,18 +344,21 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
   },
+// The side columns are at least a quarter each (the 1x layout) and widen when
+// the icons grow with the device font size; the title takes what is left
+// instead of a fixed half, so the icons never sit on top of it.
 iconStyle:{
   justifyContent: 'center',       
-  width: '25%',
+  minWidth: '25%',
   alignItems: 'flex-end',
-  height: 40,                     
+  minHeight: 40,                   
   marginTop: 2,                    
 },
 backbtnIconStyle: {
   justifyContent: 'center',       
-  width: '25%',
+  minWidth: '25%',
   alignItems: 'flex-start',
-  height: 40,                    
+  minHeight: 40,                  
   marginTop: 2,                    
 },
   headerTextStyle: (textColor, textSize) => ({
@@ -366,16 +370,20 @@ backbtnIconStyle: {
   headerVTStyle: {
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 40,
+    minHeight: 40,
     marginTop: 2,
-     width: '50%',
+    flex: 1,
   },
     avatar: {
       backgroundColor: Colors.tochableColor,// customize color
       height: 30, width: 30, borderRadius: 15, justifyContent: 'center', alignItems: 'center',  
     },
+  avatarImage: {
+    backgroundColor: Colors.tochableColor,
+  },
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {
+    maxWidth: '100%',
     paddingHorizontal:scale(2),
     borderRadius: moderateScale(8),
     justifyContent: 'center',

@@ -1,8 +1,10 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
+  Alert,
   Dimensions,
   FlatList,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,11 +12,15 @@ import {
 } from 'react-native';
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {
+  ADDEQUIPMENT,
+  LINKED_EQUIPMENT,
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
   WINDOWWIDTH,
   notesTagsTypes,
 } from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import EmptyListView from '../../../components/molecules/EmptyListView';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {theme} from '../../../theme';
 import {
@@ -43,13 +49,14 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import ListIcon from '../../../assets/Images/list.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import EquipIcon from '../../../assets/Images/equipment.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getEquipmentClaimsBySerialNumber, getWorkordersByEquipment } from '../../../services/EquipmentServices';
+import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getEquipmentClaimsBySerialNumber, getWorkordersByEquipment, linkAndUnlinkEquipment, syncEquipmentDetailsFromServer } from '../../../services/EquipmentServices';
 import { getEquipmentManuals } from '../../../services/AIServices';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { generateUuidGlobal } from '../../../services/Uuid';
@@ -68,6 +75,10 @@ import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EquipmentWarrantyClaims from '../components/EquipmentWarrantyClaims';
+import EquipmentCard from '../components/EquipmentCard';
+import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import { getLinkedEquipmentsBySource } from '../../../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
 const EquipmentInfo = ({route, navigation}) => {
   const canViewNoteField = getRolePermission('equipment.details.fields.note.view');
@@ -79,6 +90,11 @@ const EquipmentInfo = ({route, navigation}) => {
   const canViewEquipmentTypeField = getRolePermission('equipment.details.fields.equipment_type.view');
   const canViewManufacturerCodeField = getRolePermission('equipment.details.fields.manufacturer_code.view');
   const canViewReportsTab = getRolePermission('equipment.details.tabs.reports');
+  // Linked Equipments section: shown with the same key the web uses for its Linked
+  // Equipment section; link / unlink change the equipment, so they need edit.
+  // OLD (keys never registered): equipment.details.sections.linked_equipments.{view,add}
+  const canViewLinkedEquipments = getRolePermission('equipment.details.tabs.linkedEquipment');
+  const canEditLinkedEquipments = getRolePermission('equipment.details.edit');
   // Maps master_field name -> role permission, so the visibleFields memo below can
   // AND the role check onto each field without repeating getRolePermission per-field.
   const fieldViewPermissionsByMasterField = {
@@ -120,11 +136,19 @@ const EquipmentInfo = ({route, navigation}) => {
   const [claimsData, setClaimsData] = useState(null);
   const [claimsNotFound, setClaimsNotFound] = useState(false);
   const [claimsLoading, setClaimsLoading] = useState(false);
+  // Equipment linked to this one, loaded from the local link_relation table.
+  const [linkedEquipments, setLinkedEquipments] = useState([]);
+  // Linked card waiting for unlink confirmation (drives ShowMessageModal).
+  const [unlinkTarget, setUnlinkTarget] = useState(null);
+  const [unlinkInProgress, setUnlinkInProgress] = useState(false);
   const {fontSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
   const {sono} = route?.params;
     const isConnected = useIsConnected();
+  const [refreshing, setRefreshing] = useState(false);
+  // Bumped after a pull to refresh so the local-DB readers below run again.
+  const [refreshKey, setRefreshKey] = useState(0);
   const [data, setData] = useState(
     route?.params?.params
       ? route?.params?.params?.equipObj
@@ -181,7 +205,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     }, 100);
     gettagDetails();
-  }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
+  }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible, refreshKey]);
 
   useEffect(() => {
     setAllCollapsesFalse();
@@ -230,7 +254,7 @@ const EquipmentInfo = ({route, navigation}) => {
   } catch (err) {
     console.error(err);
   }
-}, [data?.equipment_type, equipmentPreferences]);
+}, [data, equipmentPreferences]);
 
   const getManufacturerName = async () => {
     const manfItem = await getManufacturerItem(data?.manufacturer_code);
@@ -261,21 +285,58 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   }, []);
 
+  // data only changes after a pull to refresh re-reads the equipment row.
   useEffect(() => {
     getAdditionalFieldsFun();
     getManufacturerName();
-  }, []);
+  }, [data]);
 
   useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
+
+  // Linked equipment comes from the local DB only; pull to refresh downloads it.
+  useEffect(() => {
+    if (!isFocused || !canViewLinkedEquipments) return;
+    const sourceId = data?.equipment_id ?? route?.params?.equipmentId;
+    
+    if (!sourceId) return;
+    let cancelled = false;
+    getLinkedEquipmentsBySource(sourceId).then(rows => {
+      if (!cancelled) setLinkedEquipments(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isFocused, canViewLinkedEquipments, data?.equipment_id, route?.params?.equipmentId, refreshKey]);
+
+  const handlePullToRefresh = useCallback(async () => {
+    if (!isConnected) return;
+    const equipmentId = data?.equipment_id ?? route?.params?.equipmentId;
+    setRefreshing(true);
+    try {
+      const applied = await syncEquipmentDetailsFromServer(equipmentId);
+      if (applied) {
+        const freshRow = await getEquipInterfaceNumber(MathTruncHandler(equipmentId));
+        if (freshRow?.equipment_id != null) {
+          setData(prev => ({...prev, ...freshRow}));
+        }
+      }
+      getMemoryInfo();
+      setRefreshKey(key => key + 1);
+    } catch (error) {
+      console.error('EquipmentInfo pull to refresh error:', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isConnected, data?.equipment_id, route?.params?.equipmentId, getMemoryInfo]);
 
   const getWorkorders = async () => {
     const equipId = route?.params?.equipmentId;
     if (!isConnected) return;
     try {
       const specificEquipment = await getEquipInterfaceNumber(equipId);
-      const res = await getWorkordersByEquipment(specificEquipment?.interface_number);
+      const res = await getWorkordersByEquipment({value: specificEquipment?.interface_number});
       setWorkordersData(res);
     } catch (err) {
       console.error('getWorkorders error', err);
@@ -409,7 +470,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
     checkMemoryBoard();
     // getWorkorders();
-  }, [route?.params?.equipmentId, sono]);
+  }, [route?.params?.equipmentId, sono, refreshKey]);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -472,6 +533,149 @@ const EquipmentInfo = ({route, navigation}) => {
     return Array.isArray(claimsData) ? claimsData : [claimsData];
   }, [claimsData]);
 
+  const parentEquipmentId = data?.equipment_id ?? route?.params?.equipmentId;
+
+  // Called from Create Equipment (Create New / Duplicate) with the newly created equipment.
+  // Picking existing equipment is staged on Add Equipment and linked there on Save.
+  // Resolves true when linked, so the caller only navigates back on success.
+  // Same checks as the web.
+  const getLinkValidationError = useCallback(equipment => {
+    const id = equipment?.equipment_id;
+    if (id == null || id === '') return Strings.LINKED_EQP_LINK_FAILED;
+    if (String(id) === String(parentEquipmentId)) return Strings.LINKED_EQP_LINK_SELF;
+    const alreadyLinked = linkedEquipments.some(it => String(it?.equipment_id) === String(id));
+    return alreadyLinked ? Strings.LINKED_EQP_LINK_DUPLICATE : null;
+  }, [parentEquipmentId, linkedEquipments]);
+
+  const handleLinkedEquipmentSelection = useCallback(async selectedEquipment => {
+    const relatedId = selectedEquipment?.equipment_id;
+    if (!parentEquipmentId || !canEditLinkedEquipments) return false;
+    // OLD: only the self-link check, with its own message.
+    const validationError = getLinkValidationError(selectedEquipment);
+    if (validationError) {
+      Alert.alert(validationError);
+      return false;
+    }
+    // Works offline too: the service queues the link and saves it locally.
+    try {
+      const res = await linkAndUnlinkEquipment({
+        action: 'A',
+        link_type: notesTagsTypes.equipment,
+        source_id: parentEquipmentId,
+        related_id: relatedId,
+        link_relation_id: null,
+        new_related_id: null,
+      });
+      if (res?.success === false) {
+        Alert.alert(res?.reason || res?.message || Strings.LINKED_EQP_LINK_FAILED);
+        return false;
+      }
+      // The response row is already saved to link_relation; show it right away too.
+      setLinkedEquipments(prev =>
+        prev.some(it => String(it?.equipment_id) === String(relatedId))
+          ? prev
+          : [...prev, {...selectedEquipment, link_relation_id: res?.data?.link_relation_id}],
+      );
+      return true;
+    } catch (err) {
+      console.error('linkAndUnlinkEquipment error', err);
+      Alert.alert('Error', err?.message || Strings.LINKED_EQP_LINK_FAILED);
+      return false;
+    }
+  }, [parentEquipmentId, canEditLinkedEquipments, getLinkValidationError]);
+
+  // Returns null on success, or {title, message} describing why the unlink failed.
+  const unlinkEquipment = useCallback(async linkedItem => {
+    // Works offline too: the service queues the unlink (or cancels a still-queued link).
+    try {
+      const res = await linkAndUnlinkEquipment({
+        action: 'D',
+        link_type: notesTagsTypes.equipment,
+        source_id: parentEquipmentId,
+        related_id: linkedItem?.equipment_id,
+        link_relation_id: linkedItem?.link_relation_id,
+        new_related_id: null,
+      });
+      if (!res?.success) {
+        return {title: 'Error', message: res?.reason || res?.message || Strings.LINKED_EQP_UNLINK_FAILED};
+      }
+      // The service has already removed the link_relation row.
+      setLinkedEquipments(prev =>
+        prev.filter(it => String(it?.link_relation_id) !== String(linkedItem?.link_relation_id)),
+      );
+      return null;
+    } catch (err) {
+      console.error('linkAndUnlinkEquipment unlink error', err);
+      return {title: 'Error', message: err?.message || Strings.LINKED_EQP_UNLINK_FAILED};
+    }
+  }, [parentEquipmentId]);
+
+  // Long-press on a linked card: confirm in ShowMessageModal, then unlink
+  // (never removes the equipment itself).
+  const handleUnlinkLongPress = useCallback(linkedItem => {
+    if (statusData?.complete_status == 1 || !canEditLinkedEquipments) return;
+    if (linkedItem?.link_relation_id == null) {
+      Alert.alert('Unable to unlink', 'This link has not been saved yet. Please reopen the screen and try again.');
+      return;
+    }
+    setUnlinkTarget(linkedItem);
+  }, [statusData?.complete_status, canEditLinkedEquipments]);
+
+  const closeUnlinkModal = () => {
+    if (unlinkInProgress) return;
+    setUnlinkTarget(null);
+  };
+
+  const confirmUnlink = async () => {
+    if (!unlinkTarget || unlinkInProgress) return;
+    setUnlinkInProgress(true);
+    const error = await unlinkEquipment(unlinkTarget);
+    setUnlinkInProgress(false);
+    setUnlinkTarget(null);
+    if (error) {
+      Alert.alert(error.title, error.message);
+    }
+  };
+
+  const unlinkTargetName = [unlinkTarget?.equipment_type, unlinkTarget?.manufacturer_code]
+    .filter(Boolean)
+    .join(' ');
+
+  const linkedEquipmentCardRoute = useMemo(() => ({
+    ...route,
+    params: {
+      ...route?.params,
+      custNo: route?.params?.custNo ?? data?.customer_id,
+      sono,
+    },
+  }), [route, data?.customer_id, sono]);
+
+  // Linked equipment belongs to the source equipment only, never to the work order, so
+  // work order / workflow / assignment are 0 for Add Equipment and Create Equipment.
+  const handleAddLinkedEquipment = () => {
+    SubNavigation({
+      to: ADDEQUIPMENT,
+      navigation: navigation,
+      params: {
+        sono: 0,
+        custNo: route?.params?.custNo ?? data?.customer_id,
+        customerName: route?.params?.custName ?? route?.params?.customerName,
+        interfacenumber: route?.params?.interfacenumber,
+        customerDesc: route?.params?.customerDesc,
+        work_order_workflow_id: 0,
+        workorder_step_id: 0,
+        pageName: LINKED_EQUIPMENT,
+        type: 'Add',
+        assignmentId: 0,
+        sourceEquipmentId: parentEquipmentId,
+        linkedEquipmentIds: linkedEquipments.map(it => it?.equipment_id),
+        handleEquipSelectionInAddWorkflow: handleLinkedEquipmentSelection,
+      },
+    });
+  };
+
+  const canChangeLinks = canEditLinkedEquipments && statusData?.complete_status != 1;
+
   const addTagButton = (
     <Pressable
       testID={equipment_test_ids.equipment_info_tag_add}
@@ -498,7 +702,14 @@ const EquipmentInfo = ({route, navigation}) => {
   return (
     <View style={EquipmentInfoStyles.topMainView}>
       <View style={EquipmentInfoStyles.container}>
-        <ScrollView>
+        <ScrollView
+          testID={equipment_test_ids.equipment_info_refresh}
+          accessibilityLabel={equipment_test_ids.equipment_info_refresh}
+          refreshControl={
+            isConnected ? (
+              <RefreshControl refreshing={refreshing} onRefresh={handlePullToRefresh} />
+            ) : undefined
+          }>
           <View>
             <Pressable
               testID={equipment_test_ids.equipment_info_section_toggle}
@@ -559,7 +770,7 @@ const EquipmentInfo = ({route, navigation}) => {
                 <View style={{flexDirection: 'row',marginTop:4}}>
                   <View
                     style={{
-                      width: '60%',
+                      flex: 1,
                       paddingHorizontal: 5,
                     }}>
                     {visibleFields.shouldShowModelNumber && (
@@ -624,7 +835,7 @@ const EquipmentInfo = ({route, navigation}) => {
            
                   <View
                     style={{
-                       width: '40%',
+                       maxWidth: '40%',
                       paddingRight: 10,
                       alignItems: 'flex-end',
                     }}>
@@ -711,6 +922,73 @@ const EquipmentInfo = ({route, navigation}) => {
               renderItem={renderItemFun}
               contentContainerStyle={{marginTop:5}}
             />
+       
+              {canViewLinkedEquipments && (
+              <View>
+                <View style={styles.linkedHeaderRow}>
+                  <Pressable
+                    testID={equipment_test_ids.equipment_linked_equipments_toggle}
+                    accessible={true}
+                    accessibilityLabel={equipment_test_ids.equipment_linked_equipments_toggle}
+                    onPress={() => {
+                      setCollapseState('linkedEquipments', !collapseStates.linkedEquipments);
+                    }}
+                    style={styles.linkedHeaderTitle}>
+                    <EquipIcon width={iconSizeValue} height={iconSizeValue} />
+                    <Text style={styles.addTextStyles(fontSize)}>
+                      {Strings.LINKED_EQUIPMENTS_TITLE}
+                    </Text>
+                  </Pressable>
+
+                  {canChangeLinks && (
+                    <Pressable
+                      testID={equipment_test_ids.equipment_linked_equipments_add}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_linked_equipments_add}
+                      hitSlop={10}
+                      onPress={handleAddLinkedEquipment}
+                      style={styles.linkedAddButton}>
+                      <Icon
+                        name={Strings.ADDPLUS}
+                        size={iconSizeValue}
+                        color={Colors.black}
+                      />
+                    </Pressable>
+                  )}
+                </View>
+                {!collapseStates.linkedEquipments && (
+                  linkedEquipments.length > 0 ? (
+                    linkedEquipments.map(item => (
+                      <View
+                        key={String(item?.link_relation_id ?? item?.equipment_id)}
+                        testID={equipment_test_ids.equipment_linked_equipment_item(item?.equipment_id)}
+                        accessibilityLabel={equipment_test_ids.equipment_linked_equipment_item(item?.equipment_id)}>
+                        {/* Same card as everywhere else, except long-press asks to unlink
+                            instead of removing the equipment from the work order. */}
+                        <EquipmentCard
+                          item={item}
+                          navigation={navigation}
+                          woId={sono}
+                          uId={item?.id}
+                          route={linkedEquipmentCardRoute}
+                          mBoardProps={{sono}}
+                          pageName={route?.params?.pageName}
+                          equipmentUpdate={() => {}}
+                          taglistupdate={() => {}}
+                          deleteProp={''}
+                          canDeleteEquipment={false}
+                          pushOnNavigate
+                          onLongPress={handleUnlinkLongPress}
+                        />
+                      </View>
+                    ))
+                  ) : (
+                    <EmptyListView message={Strings.NO_EQUIPMENT_LINKED} style={{marginTop: 5}} />
+                  )
+                )}
+              </View>
+              )}
+          
             {canViewReportsTab && (
               <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}
               equiObject={equiObject}
@@ -762,6 +1040,23 @@ const EquipmentInfo = ({route, navigation}) => {
         tagupdate={value => tagUpdated(value)}
       />
 
+      {!!unlinkTarget && (
+        <ShowMessageModal
+          messageModalVisible={!!unlinkTarget}
+          // OLD: `Are you sure you want to unlink ${name}?` - now the web's wording, which
+          // says that neither equipment record is deleted.
+          showMessage={`${unlinkTargetName ? `${unlinkTargetName}\n\n` : ''}${Strings.LINKED_EQP_UNLINK_BODY}`}
+          handleMessageModal={confirmUnlink}
+          closeModal={closeUnlinkModal}
+          multipleActions={true}
+          primaryResponseButton={Strings.LINKED_EQP_UNLINK}
+          secondaryResponseButton={Strings.CANCEL}
+          secondaryButtonIcon={CloseRoundIcon}
+          isLoading={unlinkInProgress}
+          centerMessage
+        />
+      )}
+
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview
           ModalVisible={() => setMemoryBoardPreview(false)}
@@ -788,7 +1083,7 @@ const styles = StyleSheet.create({
   addViewStyle: {
     flexDirection: FlexProps.DIRECTIONROW,
     marginTop: 8,
-    width: '42%',
+    flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXSTART,
     marginLeft: 2,
@@ -799,6 +1094,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
+    flexShrink: 1,
   }),
 
   noteTextStyle: fontSize => ({
@@ -829,6 +1125,8 @@ const styles = StyleSheet.create({
   }),
   valueText: fontSize => ({
     flex: 1,
+    // with the rows' flexWrap, drops below a label grown by large text
+    minWidth: 80,
     fontSize: theme.fontSize.sm,
     textAlign: 'left',
     color: Colors.black2,
@@ -852,13 +1150,31 @@ const styles = StyleSheet.create({
   }),
   modalSerialView: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 6,
     // padding: 5,
   },
   serialView: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 6,
     // padding: 3,
   },
   addFieldsUi:{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  linkedHeaderRow: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 8,
+  },
+  linkedHeaderTitle: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    marginLeft: 2,
+  },
+  linkedAddButton: {
+    marginRight: 10,
+  },
   viewFlexEnd:{justifyContent:'flex-end',alignItems:'flex-end'},
     addTagView: {
       flexDirection: 'row',

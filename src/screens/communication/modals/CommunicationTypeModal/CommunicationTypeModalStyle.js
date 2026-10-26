@@ -15,6 +15,7 @@ import {Varaitions} from '../../../../utils/constants';
 export const CommunicationTypeModalStyle = StyleSheet.create({
   statusIcon: {paddingVertical: 5, paddingRight: 5},
   statusText: fontSize => ({
+    flexShrink: 1,
     color: Colors.shadow,
     fontSize: theme.fontSize.base,
     fontFamily: theme.fontFamily.medium,
@@ -24,7 +25,7 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
   statusView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 36,
+    minHeight: 36,
     width: SearchDimensions.WIDTH100,
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,
@@ -65,6 +66,7 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
     marginRight: 5,
   }),
   comTypeStyle: fontSize => ({
+    flexShrink: 1,
     color: Colors.shadow,
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
@@ -74,7 +76,7 @@ export const CommunicationTypeModalStyle = StyleSheet.create({
   comstatusView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
-    height: 36,
+    minHeight: 36,
     width: SearchDimensions.WIDTH100,
     alignSelf: alignProps.SELFCENTER,
     borderWidth: 1,

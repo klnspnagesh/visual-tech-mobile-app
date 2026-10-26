@@ -12,12 +12,15 @@
 		17485404249B51AC7C44688C /* PhotoEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123F01E153572DE43038983F /* PhotoEditorViewController.swift */; };
 		4139F1C52FB1DAB800343203 /* pdf_share.png in Resources */ = {isa = PBXBuildFile; fileRef = 4139F1C42FB1DAB800343203 /* pdf_share.png */; };
 		6355A14C3E747E30C11F7EE2 /* PhotoEditorModule.m in Sources */ = {isa = PBXBuildFile; fileRef = E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */; };
+		41C8414C30810699000E134B /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41C8414B30810699000E134B /* SceneDelegate.swift */; };
 		4A0C1D0100000000000000B1 /* DataplateOcrModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A1 /* DataplateOcrModule.swift */; };
 		4A0C1D0100000000000000B2 /* DataplateOcrModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A2 /* DataplateOcrModule.m */; };
 		4A0C1D0100000000000000B3 /* DocumentEdgeDetectorModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A3 /* DocumentEdgeDetectorModule.swift */; };
 		4A0C1D0100000000000000B4 /* DocumentEdgeDetectorModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A4 /* DocumentEdgeDetectorModule.m */; };
 		4A0C1D0100000000000000B5 /* ImagePreprocessorModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A5 /* ImagePreprocessorModule.swift */; };
 		4A0C1D0100000000000000B6 /* ImagePreprocessorModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A6 /* ImagePreprocessorModule.m */; };
+		4A0C1D0100000000000000B8 /* PdfThumbnailModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A8 /* PdfThumbnailModule.swift */; };
+		4A0C1D0100000000000000B9 /* PdfThumbnailModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A9 /* PdfThumbnailModule.m */; };
 		74005B3D52DFFE2949A51023 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -42,13 +45,16 @@
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = VTMAPP/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3CB4CB3C819FDA6308D3BAC2 /* Pods-VTMAPP.staging.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.staging.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.staging.xcconfig"; sourceTree = "<group>"; };
 		4139F1C42FB1DAB800343203 /* pdf_share.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = pdf_share.png; sourceTree = "<group>"; };
+		41C8414B30810699000E134B /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A1 /* DataplateOcrModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DataplateOcrModule.swift; path = VTMAPP/DataplateOcrModule.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A2 /* DataplateOcrModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DataplateOcrModule.m; path = VTMAPP/DataplateOcrModule.m; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A3 /* DocumentEdgeDetectorModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DocumentEdgeDetectorModule.swift; path = VTMAPP/DocumentEdgeDetectorModule.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A4 /* DocumentEdgeDetectorModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = DocumentEdgeDetectorModule.m; path = VTMAPP/DocumentEdgeDetectorModule.m; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A5 /* ImagePreprocessorModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ImagePreprocessorModule.swift; path = VTMAPP/ImagePreprocessorModule.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A6 /* ImagePreprocessorModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ImagePreprocessorModule.m; path = VTMAPP/ImagePreprocessorModule.m; sourceTree = "<group>"; };
-		4A0C1D0100000000000000A7 /* VTMAPP-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = "VTMAPP-Bridging-Header.h"; path = "VTMAPP-Bridging-Header.h"; sourceTree = "<group>"; };
+		4A0C1D0100000000000000A7 /* VTMAPP-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "VTMAPP-Bridging-Header.h"; sourceTree = "<group>"; };
+		4A0C1D0100000000000000A8 /* PdfThumbnailModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PdfThumbnailModule.swift; path = VTMAPP/PdfThumbnailModule.swift; sourceTree = "<group>"; };
+		4A0C1D0100000000000000A9 /* PdfThumbnailModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = PdfThumbnailModule.m; path = VTMAPP/PdfThumbnailModule.m; sourceTree = "<group>"; };
 		4A488B9569D946FD2AB9ACF9 /* Pods-VTMAPP.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.debug.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.debug.xcconfig"; sourceTree = "<group>"; };
 		6B2B3590DF78CBFAC59B3C23 /* Pods-VTMAPP.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.release.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.release.xcconfig"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = VTMAPP/AppDelegate.swift; sourceTree = "<group>"; };
@@ -94,12 +100,15 @@
 				4A0C1D0100000000000000A4 /* DocumentEdgeDetectorModule.m */,
 				4A0C1D0100000000000000A5 /* ImagePreprocessorModule.swift */,
 				4A0C1D0100000000000000A6 /* ImagePreprocessorModule.m */,
+				4A0C1D0100000000000000A8 /* PdfThumbnailModule.swift */,
+				4A0C1D0100000000000000A9 /* PdfThumbnailModule.m */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				84A2595DBDF38A103DFCE30E /* PhotoEditorModule.swift */,
 				E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */,
 				123F01E153572DE43038983F /* PhotoEditorViewController.swift */,
+				41C8414B30810699000E134B /* SceneDelegate.swift */,
 			);
 			name = VTMAPP;
 			sourceTree = "<group>";
@@ -347,6 +356,9 @@
 				4A0C1D0100000000000000B4 /* DocumentEdgeDetectorModule.m in Sources */,
 				4A0C1D0100000000000000B5 /* ImagePreprocessorModule.swift in Sources */,
 				4A0C1D0100000000000000B6 /* ImagePreprocessorModule.m in Sources */,
+				4A0C1D0100000000000000B8 /* PdfThumbnailModule.swift in Sources */,
+				4A0C1D0100000000000000B9 /* PdfThumbnailModule.m in Sources */,
+				41C8414C30810699000E134B /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

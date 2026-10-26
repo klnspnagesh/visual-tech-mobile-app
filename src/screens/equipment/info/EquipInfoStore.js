@@ -6,6 +6,7 @@ const useEquipInfoStore = create((set) => ({
   collapseStates: {
     info: false,
     additionalFields: false,
+    linkedEquipments: false,
     workorders: false,
     tags: false,
     notes: false,
@@ -34,6 +35,7 @@ const useEquipInfoStore = create((set) => ({
   setAllCollapsesState: (isCollapsed) => set({ collapseStates: {
     info: isCollapsed,
     additionalFields: isCollapsed,
+    linkedEquipments: isCollapsed,
     workorders: isCollapsed,
     tags: isCollapsed,
     notes: isCollapsed,
@@ -45,6 +47,7 @@ const useEquipInfoStore = create((set) => ({
     collapseStates: {
       info: false,
       additionalFields: false,
+      linkedEquipments: false,
       workorders: false,
       tags: false,
       notes: false,
@@ -60,6 +63,7 @@ const useEquipInfoStore = create((set) => ({
       collapseStates: {
         info: collapseValue,
         additionalFields: collapseValue,
+        linkedEquipments: collapseValue,
         workorders: collapseValue,
         tags: collapseValue,
         notes: collapseValue,

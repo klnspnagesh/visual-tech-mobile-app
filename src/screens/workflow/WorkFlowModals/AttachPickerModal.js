@@ -9,6 +9,64 @@ import {
   Platform,
 } from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
+
+// What the Files option lets a technician pick: media, PDFs, Office files and
+// the text documents they are sent (CSV, HTML, XML, email, calendar invites,
+// contact cards, RTF, JSON, YAML, Markdown, logs and config files). Android
+// filters by MIME type and iOS by uniform type identifier; Android labels
+// many of these (.yml, .ini, .log, often .eml) as octet-stream, so that is
+// allowed too - the upload names them by extension.
+const FILE_PICKER_TYPES = [
+  types.images,
+  types.audio,
+  types.video,
+  types.pdf,
+  types.plainText,
+  types.csv,
+  types.json,
+  types.doc,
+  types.docx,
+  types.xls,
+  types.xlsx,
+  types.ppt,
+  types.pptx,
+  ...Platform.select({
+    ios: [
+      'public.html',
+      'public.xml',
+      'com.apple.mail.email',
+      'public.calendar-event',
+      'public.vcard',
+      'public.rtf',
+      'net.daringfireball.markdown',
+      'public.tab-separated-values-text',
+      'public.yaml',
+      'public.log',
+      'public.text',
+    ],
+    default: [
+      'text/html',
+      'text/xml',
+      'application/xml',
+      'message/rfc822',
+      'text/calendar',
+      'text/vcard',
+      'text/x-vcard',
+      'application/rtf',
+      'text/rtf',
+      'text/markdown',
+      'text/tab-separated-values',
+      'application/x-yaml',
+      'application/yaml',
+      'text/yaml',
+      'text/x-yaml',
+      'text/*',
+      'application/octet-stream',
+    ],
+  }),
+].flat();
+const ANDROID_DOWNLOADS_DIRECTORY_URI =
+  'content://com.android.externalstorage.documents/document/primary%3ADownload';
 import {theme} from '../../../theme';
 import {
   FlexProps,
@@ -32,6 +90,7 @@ import { requestPickerPermission } from '../../../components/Permissions/permiss
 import { launchImageLibrary } from 'react-native-image-picker';
 import { VideoUploadProgressModal } from '../../../components/molecules/VideoUploadProgressModal';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import { MIME_BY_EXT } from '../../../services/AttachmentServices';
 
 const AttachPickerModal = ({
   handleAttachPickerModal,
@@ -237,9 +296,10 @@ case PickerTypes.PICKERAUDIO: {
   }
 
   res = await pick({
-    type: [types.images, types.audio, types.video, types.pdf, types.plainText],
+    type: FILE_PICKER_TYPES,
     allowMultiSelection: true,
     mode: 'import',
+    ...(Platform.OS === 'android' ? { initialDirectoryUrl: ANDROID_DOWNLOADS_DIRECTORY_URI } : {}),
   });
 
   if (!res || res.length === 0) break;
@@ -257,19 +317,23 @@ case PickerTypes.PICKERAUDIO: {
     res = res.slice(0, 10);
   }
 
-  const allowedTypes = ['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
-  const allowedExtensions = ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
+  const allowedTypes = ['image/', 'audio/', 'video/', ...new Set(Object.values(MIME_BY_EXT))];
+  const allowedExtensions = Object.keys(MIME_BY_EXT);
 
   // Pre-filter so we know the valid batch size upfront for batchContext.
   const validFiles = [];
   const failedLabels = [];
   for (const file of res) {
-    const mimeType = file.type || file.nativeType || '';
+    const pickedType = file.type || file.nativeType || '';
     const ext = file.name?.split('.').pop()?.toLowerCase();
+    const mimeType =
+      (!pickedType || pickedType === 'application/octet-stream') && ext && MIME_BY_EXT[ext]
+        ? MIME_BY_EXT[ext]
+        : pickedType;
     const isValid =
       allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
       (ext && allowedExtensions.includes(ext));
-    if (isValid) validFiles.push(file);
+    if (isValid) validFiles.push({ ...file, type: mimeType });
     else failedLabels.push(`${file.name} (unsupported type)`);
   }
 
@@ -421,6 +485,7 @@ case PickerTypes.PICKERAUDIO: {
                 <View style={styles.mainView}>
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_camera}
+                    style={styles.tile}
                     accessible={true}
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_camera}
                     onPress={() => {
@@ -434,13 +499,14 @@ case PickerTypes.PICKERAUDIO: {
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles(fontSize)}>
+                      <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.CAMERA}
                       </Text>
                     </View>
                   </Pressable>
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_video}
+                    style={styles.tile}
                     accessible={true}
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_video}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
@@ -452,13 +518,14 @@ case PickerTypes.PICKERAUDIO: {
                           size={theme.iconSize.px22}
                         />
                       </View>
-                      <Text style={styles.txtStyles(fontSize)}>
+                      <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.VIDEO}
                       </Text>
                     </View>
                   </Pressable>
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_gallery}
+                    style={styles.tile}
                     accessible={true}
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_gallery}
                     onPress={() => openDocumentPicker(PickerTypes.DOCUMENT,'gallery')}>
@@ -470,13 +537,14 @@ case PickerTypes.PICKERAUDIO: {
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles(fontSize)}>
+                      <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.GALLERY}
                       </Text>
                     </View>
                   </Pressable>
                   <Pressable
                     testID={workflow_modal_test_ids.workflow_attach_picker_files}
+                    style={styles.tile}
                     accessible={true}
                     accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_files}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO,'files')}>
@@ -488,7 +556,7 @@ case PickerTypes.PICKERAUDIO: {
                           style={{color: Colors.white}}
                         />
                       </View>
-                      <Text style={styles.txtStyles(fontSize)}>
+                      <Text style={styles.txtStyles(fontSize)} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.5}>
                         {Strings.FILES}
                       </Text>
                     </View>
@@ -511,7 +579,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: Colors.PickerbgColor,
-    height: 150,
+    minHeight: 150,
     width: '100%',
     paddingHorizontal: 20,
     borderTopLeftRadius: 50,
@@ -535,11 +603,22 @@ const styles = StyleSheet.create({
   txtStyles: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
+    // The tile's width, so a label grown with the text size shrinks to fit
+    // it (numberOfLines + adjustsFontSizeToFit) instead of spilling past it.
+    width: '100%',
   }),
+  // The four options share the row equally. A fixed 100 each (400 in all)
+  // was wider than many phones even before the text grew, and the outer
+  // labels ran off the screen.
+  tile: {
+    flex: 1,
+    minWidth: 0,
+  },
   IconView: {
     alignItems: 'center',
-    width: 100,
-    height: 100,
+    width: '100%',
+    minHeight: 100,
+    paddingHorizontal: 4,
   },
   loadingStyle: {
     width: '100%',

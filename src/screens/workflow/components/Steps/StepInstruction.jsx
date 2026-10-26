@@ -1,16 +1,16 @@
 import React from 'react';
-import { View, Text, ScrollView, Image, Pressable } from 'react-native';
+import { View, Text, ScrollView, Pressable } from 'react-native';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import {theme} from '../../../../theme';
 import { scaleIconBox } from '../../../../utils/Values';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import { useNavigation } from '@react-navigation/native';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
-import FileViewer from 'react-native-file-viewer';
-import { getFileCategory, isDoc, isText } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { resolveImageSource, AttachmentImage } from '../../../../components/molecules/AttachmentUtils';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { PDFCOMVIEW, PICK_MEDIA } from '../../../../utils/constants';
+import { getFileCategory, isAudio, isImage, isPdf, isVideo, isViewableDocument } from '../../../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import Strings from '../../../../utils/Strings';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openPdfAttachment, resolveImageSource } from '../../../../components/molecules/AttachmentUtils';
+import { showGlobalToast } from '../../../../utils/GlobalToast';
+import AttachmentThumbnail from '../../../../components/molecules/AttachmentThumbnail';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const StepInstruction = ({ item }) => {
@@ -24,30 +24,22 @@ const StepInstruction = ({ item }) => {
 
   if ((!hasText && !hasAttachments) || !showInstructions) return null;
 
+  // Local copy when downloaded, otherwise the signed URL (original_path_url).
   const showPdfFun = (att) => {
-    if (att?.file_type?.includes('application/pdf')) {
-      SubNavigation({
-        to: PDFCOMVIEW,
-        navigation,
-        params: {
-          fileName: att.attachment_name || att.file_name || '',
-          filePath: att.original_file_path,
-          workorder: 0,
-          action: 'view',
-        },
-      });
-    }
+    openPdfAttachment(navigation, att, 0);
   };
 
   const navigateToAttachment = (att, index) => {
-    if (att?.file_type?.startsWith('application/')) {
+    if (isPdf(att?.file_type)) {
       showPdfFun(att);
       return;
     }
-    if (isText(att?.file_type) || isDoc(att?.file_type)) {
-      FileViewer.open(att?.file_path || att?.path_url)
-        .then(() => {})
-        .catch(() => {});
+    if (isViewableDocument(att?.file_type)) {
+      openDocumentAttachment(att, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
+      return;
+    }
+    if (!isImage(att?.file_type) && !isVideo(att?.file_type) && !isAudio(att?.file_type)) {
+      showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG);
       return;
     }
     navigation.navigate('WoListImageScreen', {
@@ -80,26 +72,17 @@ const StepInstruction = ({ item }) => {
           style={{ marginTop: 6 }}>
           {instructionAttachments.map((att, index) => {
             const fileType = getFileCategory(att?.file_type);
-            const source = resolveImageSource(att, fileType);
-            if (!source) return null;
+            if (!resolveImageSource(att, fileType)) return null;
             return (
               <Pressable
                 key={att.attachment_id ?? index}
                 testID={workflows_test_ids.workflow_step_instruction_attachment(item?.workorder_step_id, att.attachment_id ?? index)}
                 accessible={true}
                 accessibilityLabel={workflows_test_ids.workflow_step_instruction_attachment(item?.workorder_step_id, att.attachment_id ?? index)}
-                onPress={() => navigateToAttachment(att, index)}
-                style={fileType === PICK_MEDIA.IMAGE && {
-                  backgroundColor: '#fff',
-                  borderRadius: 3,
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 1 },
-                  shadowOpacity: 0.35,
-                  shadowRadius: 2,
-                  elevation: 4,
-                }}>
-                <AttachmentImage
-                  source={source}
+                onPress={() => navigateToAttachment(att, index)}>
+                <AttachmentThumbnail
+                  item={att}
+                  fileType={fileType}
                   style={{
                     height: scaleIconBox(theme.iconSize.px44),
                     width: scaleIconBox(theme.iconSize.px44),
@@ -107,6 +90,15 @@ const StepInstruction = ({ item }) => {
                     borderRadius: 3,
                   }}
                   resizeMode="cover"
+                  shadowStyle={{
+                    backgroundColor: '#fff',
+                    borderRadius: 3,
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 1 },
+                    shadowOpacity: 0.35,
+                    shadowRadius: 2,
+                    elevation: 4,
+                  }}
                 />
               </Pressable>
             );

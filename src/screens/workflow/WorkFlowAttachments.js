@@ -16,16 +16,15 @@ import Colors from '../../utils/Colors';
 import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { SubNavigation } from '../../navigation/SubNavigation';
-import { PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
-import { getFileCategory, isAudio, isImage, isInAppPreviewFile, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import FileViewer from 'react-native-file-viewer';
-import { resolveImageSource, buildEditedImageSource, AttachmentImage, getFilePreviewErrorMessage, openFilePreview } from '../../components/molecules/AttachmentUtils';
+import { getFileCategory, isAudio, isImage, isInAppPreviewFile, isPdf, isVideo, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Strings from '../../utils/Strings';
 import { showGlobalToast } from '../../utils/GlobalToast';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { gateStepAction } from './components/utils/CompletionUtils/wfCompleteEvaluation';
+import { workflowPermission } from './WorkflowParent';
 
 const WorkFlowAttachments = ({
   media,
@@ -43,8 +42,8 @@ const WorkFlowAttachments = ({
 }) => {
   const { iconSize } = useFontSize();
   const CustNo = route.params.custNo;
-  const canViewWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.view');
-  const canDeleteWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.delete');
+  const canViewWorkflowAttachments = getRolePermission(workflowPermission('attachments.view'));
+  const canDeleteWorkflowAttachments = getRolePermission(workflowPermission('attachments.delete'));
 
   const [galleryAttachments, setGalleryAttachments] = useState([]);
   const [imageViewExpanded, setImageViewExpanded] = useState(false);
@@ -122,20 +121,10 @@ const WorkFlowAttachments = ({
   /* ===============================
      HELPERS (UNCHANGED)
      =============================== */
+  // Local copy when downloaded, otherwise the signed URL (original_path_url) — an
+  // attachment that just synced over the socket has no local path yet.
   const showPdfFun = async dataObj => {
-    if (dataObj?.file_type?.includes('application/pdf')) {
-      const fileName = dataObj?.attachment_name || dataObj?.filename || '';
-      SubNavigation({
-        to: PDFCOMVIEW,
-        navigation,
-        params: {
-          fileName: fileName,
-          filePath: dataObj?.original_file_path,
-          workorder: sono,
-          action: 'view',
-        },
-      });
-    }
+    openPdfAttachment(navigation, dataObj, sono);
   };
 
   const NavigateToImage = (it, index) => {
@@ -144,15 +133,13 @@ const WorkFlowAttachments = ({
     if (isInAppPreviewFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
       openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     }
-    else if (it?.file_type?.startsWith('application/')) {
+    else if (isPdf(it?.file_type)) {
       closeModal();
       showPdfFun(it);
       return;
     }
         else if (isViewableDocument(it?.file_type)) {
-          FileViewer.open(it?.path_url || it?.file_path)
-            .then(() => { })
-            .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+          openDocumentAttachment(it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
         }
         else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
           // Unrecognized file_type (e.g. an extension Android has no mime mapping
@@ -285,11 +272,6 @@ const WorkFlowAttachments = ({
       <View style={styles.rowFirst}>
     {firstRow?.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
-  // buildEditedImageSource cache-busts an in-place-edited ninepack file (same
-  // path/filename before and after — see feedback_ninepack_filename_stability) so
-  // Android's native image cache doesn't keep serving the pre-edit bitmap. Without
-  // this wrap, resolveImageSource alone never picks up an edit here.
-  const imageSource = buildEditedImageSource(resolveImageSource(it, fileType), it?.editTime);
   const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (
@@ -300,13 +282,14 @@ const WorkFlowAttachments = ({
       accessibilityLabel={workflows_test_ids.workflow_attachment_item(it?.attachment_id ?? it?.attachment_name ?? index)}
       onPress={() => NavigateToImage(it, index)}
       onLongPress={() => HandleAttachmentDeleteModal(it)}
-      style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
     >
-      <AttachmentImage
-        source={imageSource}
+      <AttachmentThumbnail
+        item={it}
+        fileType={fileType}
         style={styles.imgStyle(iconSize)}
         resizeMode={isSignature ? 'contain' : 'cover'}
         fadeDuration={0}
+        shadowStyle={styles.imageShadow}
       />
     </Pressable>
   );
@@ -342,7 +325,6 @@ const WorkFlowAttachments = ({
             <View key={rowIndex} style={styles.rowWrap}>
               {rowItems.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
-  const imageSource = buildEditedImageSource(resolveImageSource(it, fileType), it?.editTime);
   const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (
@@ -355,13 +337,14 @@ const WorkFlowAttachments = ({
         NavigateToImage(it, firstRowCount + start + index)
       }
       onLongPress={() => HandleAttachmentDeleteModal(it)}
-      style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
     >
-      <AttachmentImage
-        source={imageSource}
+      <AttachmentThumbnail
+        item={it}
+        fileType={fileType}
         style={styles.imgStyle(iconSize)}
         resizeMode={isSignature ? 'contain' : 'cover'}
         fadeDuration={0}
+        shadowStyle={styles.imageShadow}
       />
     </Pressable>
   );

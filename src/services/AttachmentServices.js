@@ -1,9 +1,9 @@
 
-import { AppState } from 'react-native';
+import { AppState, NativeModules } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
-import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, Req_Failed_Status, tableName, transactionType } from "../utils/constants";
-import { Video } from 'react-native-compressor';
+import { APIMETHODS, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, tableName, transactionType } from "../utils/constants";
+import { Video, createVideoThumbnail } from 'react-native-compressor';
 import ImageResizer from 'react-native-image-resizer';
 import { Image, Platform } from 'react-native';
 import { generateUuidGlobal } from './Uuid';
@@ -16,9 +16,9 @@ import NetInfo from '@react-native-community/netinfo';
 import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, updateAttachmentUrlsById, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows, DeleteAttachmentByIdFromDb, DeleteAttachmentLinkFromDb } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, updateAttachmentUrlsById, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows, DeleteAttachmentByIdFromDb, DeleteAttachmentLinkFromDb, deleteAttachmentsMissingFromServer } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
@@ -28,6 +28,7 @@ import Strings from '../utils/Strings';
 import { fetchEquipmentDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from '../components/molecules/AttachmentUtils';
 import useAttachmentDownloadStore from '../store/AttachmentDownloadStore';
+import { notifyAvatarChanged } from './AvatarAttachmentService';
 let RNBackgroundDownloader = null;
 try {
   const module = require('@kesha-antonov/react-native-background-downloader');
@@ -41,11 +42,6 @@ try {
         maxConcurrentDownloads: 5,
         allowedInMetered: true,
         allowedInRoaming: true,
-        // Zero download notifications is a hard product requirement. These three
-        // keys are what 4.6.2 actually reads (the pre-4.6 `showNotification` /
-        // `notificationTitle` keys are ignored), and the native patch in
-        // patches/@kesha-antonov+react-native-background-downloader+4.6.2.patch
-        // keys its remaining guards off them. Do not flip these on.
         showNotificationsEnabled: false,
         showCompletionNotification: false,
         showCancelAction: false,
@@ -55,26 +51,13 @@ try {
     }
   }
 
-  // Note: completeHandler(taskId) marks a task as complete - it expects a task ID string
-  // We'll call it after checking getExistingDownloadTasks
+
 } catch (e) {
   // RNBackgroundDownloader load failed
 }
+import { ninePackApi, middlewareApi } from './ApiClient';
 
-/**
- * References (reference_type:reference_id) with an upload in flight from THIS device.
- *
- * The server echoes an attachment INSERT back to the uploading device, and it can beat
- * the upload's own HTTP response (measured on an iPad at 446 ms and 523 ms ahead). The
- * socket handler cannot recognise that echo: the optimistic placeholder holds a client
- * uuid and no attachment_id, and the payload's uuid_id is null, so the two share no key.
- * It appended, and the upload's callback then turned the placeholder into a second copy
- * of the same row. The uploader flags itself instead, and the socket defers to it.
- *
- * Same tombstone shape as recentlyDeletedAttachmentIds in SocketChanges.js. The TTL is
- * what keeps a lost callback (backgrounding mid-upload is a known way to lose one) from
- * suppressing socket updates for that reference forever.
- */
+
 const uploadsInFlight = new Map();
 const UPLOAD_IN_FLIGHT_TTL_MS = 5 * 60 * 1000;
 
@@ -171,24 +154,7 @@ export const sanitizeDisplayName = name => {
     .slice(0, 60);
 };
 
-/**
- * Point attachment rows at files that are already on this device.
- *
- * The background downloader finishes natively, but the JS `.done()` callback that
- * records the local path is not guaranteed to run — a task that outlives the JS
- * context (which in practice means a video, because it is big enough to still be
- * running when the app is backgrounded) completes with the file written to disk
- * and the DB still holding the remote SAS url. Observed exactly: attachment 46682,
- * 12,159,543 bytes on disk at 18:41, row still pointing at Azure.
- *
- * So instead of trusting the callback, this reconciles ground truth: for every row
- * whose path is not already local, look for the canonical file and record it if it
- * is there. Cheap (a stat per candidate), idempotent, and it repairs the whole
- * historical backlog on first run.
- */
-// Per-session retry budget, keyed by normalized attachment id. Session-scoped on
-// purpose: a fresh launch is allowed to try again, since the cause may have been
-// no connectivity rather than a bad blob.
+
 const downloadRetryAttempts = new Map();
 const MAX_DOWNLOAD_RETRIES = 3;
 
@@ -224,25 +190,39 @@ export const reconcileCachedAttachments = async () => {
         await updateAttachmentLocalPath(row.id, candidate);
         originalsRecorded++;
       } else if (typeof row.original_path_url === 'string' && row.original_path_url.startsWith('http')) {
-        // Remote, and nothing on disk: this attachment's download either failed
-        // or never ran. Nothing retries a failed download — the queue only fires
-        // on login, a socket push, or an upload — so without this a single
-        // transient failure left the attachment stranded on its SAS url forever.
+
         stillMissing.push(row);
       }
     }
 
     if (!isLocal(row.thumbnail_url) && row.thumbnail_url) {
       const candidate = localThumbnailPath(row.id, row.file_name);
-      if (await RNFS.exists(candidate).catch(() => false)) {
+      const legacy = legacyThumbnailPath(row.id, row.file_name);
+      let hasCandidate = await RNFS.exists(candidate).catch(() => false);
+      if (!hasCandidate && legacy !== candidate && await RNFS.exists(legacy).catch(() => false)) {
+        try {
+          await RNFS.moveFile(legacy, candidate);
+          hasCandidate = true;
+        } catch (e) {}
+      }
+      if (hasCandidate) {
         await updateAttachmentThumbnailPath(row.id, candidate);
         thumbnailsRecorded++;
+      }
+    } else if (isLocal(row.thumbnail_url)) {
+      const legacy = legacyThumbnailPath(row.id, row.file_name);
+      const expected = localThumbnailPath(row.id, row.file_name);
+      if (legacy !== expected && row.thumbnail_url.replace(/^file:\/\//, '') === legacy) {
+        try {
+          if (!(await RNFS.exists(expected))) await RNFS.moveFile(legacy, expected);
+          await updateAttachmentThumbnailPath(row.id, expected);
+          thumbnailsRecorded++;
+        } catch (e) {}
       }
     }
   }
 
-  // Re-queue what is still missing, capped per session so a permanently broken
-  // item (deleted blob, 404) cannot spin forever on every foreground.
+
   const retryable = stillMissing.filter(row => {
     const key = normalizeId(row.id);
     const attempts = downloadRetryAttempts.get(key) ?? 0;
@@ -293,20 +273,7 @@ export const startAttachmentCacheReconciler = () => {
   setTimeout(() => run('startup'), 5000);
 };
 
-/**
- * THE single entry point for getting attachments onto local storage.
- *
- * All three moments an attachment can reach this device go through here, so there
- * is one mechanism to reason about and one place to instrument:
- *
- *   1. login sync   — syncAllAttachmentsAfterLogin
- *   2. live sync in — SocketChanges (work order, step, equipment, customer)
- *   3. upload out   — _uploadAttachmentToBlob / _uploadToBlobDirect
- *
- * It performs the same enrichment the login sync always did — `attachmentsas` is
- * the SAS-signed original the API returns, and it is what the downloader must be
- * given — then hands off to the background downloader.
- */
+
 export const cacheAttachmentsLocally = async attachments => {
   const list = Array.isArray(attachments) ? attachments : [attachments];
   if (list.length === 0) return;
@@ -321,15 +288,6 @@ export const cacheAttachmentsLocally = async attachments => {
   return queueAttachmentsForDownload(enriched);
 };
 
-/**
- * Guarantee a just-uploaded attachment ends up cached locally.
- *
- * First choice is copying the bytes we already have on device (free, instant).
- * If that is impossible — a gallery pick can be an asset URI with no path the
- * filesystem APIs can copy, even though the upload streamed it fine — fall back
- * to pulling it back down from `attachmentsas` through the normal background
- * queue, so "uploaded" and "synced" both end in the same place.
- */
 const ensureUploadedAttachmentCached = async ({
   attachmentRecord,
   sasUrl,
@@ -347,15 +305,7 @@ const ensureUploadedAttachmentCached = async ({
     return null;
   }
 
-  // A complete-form/signature step's local `attachment` row keeps ONE stable id
-  // across every re-upload (see insertAttachment's COMPLETEFORM/SIGNATURE branch
-  // in DbAttachments.js) — the server still mints a fresh `attachment_id` each
-  // time, but that id is never written to the row. Caching under the fresh id
-  // would write the edited bytes to a path the row doesn't reference, while the
-  // original upload's file keeps sitting at the stable id's path for
-  // reconcileCachedAttachments to re-adopt as "local" — silently reverting every
-  // edit. `cacheId` (the caller-resolved stable id) is what must be used to key
-  // the cache file and the DB path update.
+
   const idForCache = cacheId ?? attachmentId;
 
   const localPath = await cacheUploadedAttachmentLocally({
@@ -431,10 +381,68 @@ export const localAttachmentPath = (attachmentId, fileName) => {
  * reconcileCachedAttachments so the download queue and the reconciler can never
  * disagree about where a thumbnail lives.
  */
-export const localThumbnailPath = (attachmentId, fileName) =>
+export const localThumbnailPath = (attachmentId, fileName) => {
+  const raw = fileName || `attachment_${attachmentId}`;
+  return `${RNFS.DocumentDirectoryPath}/${attachmentId}_thumb_${thumbnailFileName(
+    sanitizeDisplayName(raw),
+    raw,
+  )}`;
+};
+
+const legacyThumbnailPath = (attachmentId, fileName) =>
   `${RNFS.DocumentDirectoryPath}/${attachmentId}_thumb_${sanitizeDisplayName(
     fileName || `attachment_${attachmentId}`,
   )}`;
+
+const IMAGE_FILE_EXT_RE = /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i;
+
+export const thumbnailFileName = (name, originalName = name) =>
+  IMAGE_FILE_EXT_RE.test(String(originalName)) ? name : `${name}.jpg`;
+
+const createLocalVideoThumbnail = async (videoPath, attachmentId, fileName) => {
+  try {
+    const source = videoPath.startsWith('file://') ? videoPath : `file://${videoPath}`;
+    const { path } = await createVideoThumbnail(source, { quality: 0.6 });
+    if (!path) return null;
+    const destination = localThumbnailPath(attachmentId, fileName);
+    if (await RNFS.exists(destination)) await RNFS.unlink(destination);
+    await RNFS.moveFile(path.replace(/^file:\/\//, ''), destination);
+    return destination;
+  } catch (e) {
+    return null;
+  }
+};
+
+// iOS picker/keepLocalCopy URIs are percent-encoded (`My%20File.pdf`); once the
+// file:// scheme is stripped, PDFKit reads `%20` literally and can't open the file.
+const toFileSystemPath = async uri => {
+  const raw = uri.replace(/^file:\/\//, '');
+  if (await RNFS.exists(raw)) return raw;
+  try {
+    return decodeURIComponent(raw);
+  } catch (e) {
+    return raw;
+  }
+};
+
+const createLocalPdfThumbnail = async (pdfPath, attachmentId, fileName) => {
+  if (!NativeModules.PdfThumbnail?.generate) {
+    console.warn('[AttachmentServices] PdfThumbnail native module missing — rebuild the native app');
+    return null;
+  }
+  try {
+    const destination = localThumbnailPath(attachmentId, fileName);
+    if (await RNFS.exists(destination)) await RNFS.unlink(destination);
+    return await NativeModules.PdfThumbnail.generate(
+      await toFileSystemPath(pdfPath),
+      destination,
+      512,
+    );
+  } catch (e) {
+    console.warn('[AttachmentServices] PDF thumbnail failed:', pdfPath, e?.message);
+    return null;
+  }
+};
 
 /**
  * The URL to fetch an attachment's original from.
@@ -623,15 +631,11 @@ export const insertAttachmentLinks = async (links) => {
  */
 export const getWoAttachmentsWithLinks = async (referenceId, referenceType, sponsorId) => {
   try {
-    let url = `${Environment.middleWareUrl}/Maintenance/download/attachmentlinks/attachments?referenceId=${referenceId}`;
+    let url = `/Maintenance/download/attachmentlinks/attachments?referenceId=${referenceId}`;
     if (referenceType != null) url += `&referenceType=${referenceType}`;
     if (sponsorId != null) url += `&sponsorId=${sponsorId}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
-    });
-    if (!response.ok) throw new Error(Req_Failed_Status + response.status);
-    return await response.json();
+    const response = await middlewareApi.get(url);
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -649,7 +653,6 @@ export const getAllAttachmentsByTechId = async (sponsorId) => {
 
     const today = getFormattedDate();
 
-    let url = `${Environment.middleWareUrl}/Maintenance/GetAttachmentsByTechnician`;
     const requestBody = {
       TechnicianCode: String(technicianCode),
       TechDate: today,
@@ -657,17 +660,11 @@ export const getAllAttachmentsByTechId = async (sponsorId) => {
       Page: 0,
       PageSize: 0,
     };
-    const response = await fetch(url, {
-      method: APIMETHODS.POST,
-      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
-      body: JSON.stringify(requestBody),
-    });
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const data = await response.json();
-    return data;
+    const response = await middlewareApi.post(
+      '/Maintenance/GetAttachmentsByTechnician',
+      requestBody,
+    );
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -1063,6 +1060,9 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
                   } else if (type === 'original') {
                     // Update original path
                     await updateAttachmentLocalPath(attachment.id, localPath);
+                    if ([notesTagsTypes.work_order_pre_signature, notesTagsTypes.work_order_post_signature].includes(Number(attachment?.reference_type))) {
+                      EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: attachment?.reference_id });
+                    }
                   }
                   notifyLocalAttachmentCached(attachment, attachment.id);
                 } catch (dbErr) {
@@ -1400,7 +1400,9 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
       const normalized = { ...attachment, attachment_id: attachmentId };
 
       if (!attachment?.path_url) {
-        await insertAttachment(normalized, null, null).catch(() => {});
+        await insertAttachment(normalized, null, null).catch(error => {
+          console.error('[AttachmentServices] originalWoDownLoadAttachments insertAttachment failed:', error);
+        });
         const result = normalized;
         onItemReady?.(result);
         return result;
@@ -1410,7 +1412,9 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
 
       if (!sasUrl) {
         // SAS unavailable — insert with blob URL so DB-backed screens can show it
-        await insertAttachment(normalized, attachment.path_url, null).catch(() => {});
+        await insertAttachment(normalized, attachment.path_url, null).catch(error => {
+          console.error('[AttachmentServices] originalWoDownLoadAttachments insertAttachment (no SAS) failed:', error);
+        });
         const result = normalized;
         onItemReady?.(result);
         return result;
@@ -1469,27 +1473,18 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
     if (!blobUrl || !truncatedId || truncatedId <= 0) return '';
 
     const url =
-      `${Environment.middleWareUrl}/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}&attachment_id=${encodeURIComponent(truncatedId)}`;
+      `/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}&attachment_id=${encodeURIComponent(truncatedId)}`;
 
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: {
-        Accept: "text/plain",
-        Authorization: `Bearer ${getToken()}`,
-      },
+    const response = await middlewareApi.get(url, {
+      headers: { Accept: "text/plain" },
     });
 
-    if (!response.ok) {
-      return '';
-    }
-
-    const sasUrl = unwrapDoubleEncodedSasUrl(await response.text());
     // iOS <Image>/NSURLSession re-percent-encodes any URL containing a literal space,
     // which double-encodes existing %XX sequences (e.g. %2C → %252C) and breaks the
     // Azure SAS signature (403 AuthenticationFailed). Pre-encoding literal spaces to
     // %20 leaves the URL fully-encoded so iOS passes it through untouched.
     // (Same guard as uploadFileToAzureBlob.)
-    return sasUrl.replace(/ /g, '%20');
+    return (unwrapDoubleEncodedSasUrl(response.data) || '').replace(/ /g, '%20');
   } catch (error) {
     return '';
   }
@@ -1549,30 +1544,28 @@ export const uploadFileToAzureBlob = async (filePath, uploadUrl, onProgress) => 
  */
 export const postMediaAttachByUrl = async (fileName, idempotencyKey, referenceType, referenceId, attachmentId) => {
   try {
-    const sasResponse = await fetch(
-      Environment.middleWareUrl + `/Attachment/Upload/Url`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-          ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
-        },
-        body: JSON.stringify({
+    const config = idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined;
+    let responseData;
+    try {
+      const sasResponse = await middlewareApi.post(
+        '/Attachment/Upload/Url',
+        {
           file_name: fileName,
           reference_type: referenceType ?? 0,
           reference_id: referenceId ?? 0,
           attachment_id: attachmentId ?? 0,
-        }),
-      }
-    );
-
-    let responseData = await sasResponse.json();
+        },
+        config,
+      );
+      responseData = sasResponse.data;
+    } catch (requestError) {
+      if (!requestError?.response) throw requestError;
+      responseData = requestError.response.data;
+    }
     if (typeof responseData === 'string') {
       try { responseData = JSON.parse(responseData); } catch (_) {}
     }
-    if (!sasResponse.ok || !responseData?.upload_url) {
+    if (!responseData?.upload_url) {
       const err = new Error(responseData?.reason || 'Failed to get upload URL');
       if (String(responseData?.reason ?? '').toLowerCase().includes('already exists')) {
         err.code = 'FILENAME_EXISTS';
@@ -1590,36 +1583,32 @@ export const postMediaAttachByUrl = async (fileName, idempotencyKey, referenceTy
  * The idempotency key prevents a duplicate record if the request is retried.
  */
 export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => {
-  const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
   try {
-    const response = await fetch(requestUrl, {
-      method: APIMETHODS.POST,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
-      },
-      body: JSON.stringify(attachmentData),
-    });
-    // response.json() throws a raw "Unexpected end of input" SyntaxError when the
-    // server returns an empty body (e.g. a gateway/timeout hiccup) — read as text
-    // first so that case surfaces a clear, catchable error instead of a parser
-    // exception bubbling straight up to the UI as "Rename failed: JSON Parse error...".
-    const rawText = await response.text();
-    if (!response.ok) {
-      throw new Error(`AddAttachmentMobile failed [${response.status}]: ${rawText}`);
-    }
-    if (!rawText) {
+    const config = idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined;
+    const response = await middlewareApi.post('/Attachment/AddAttachmentMobile', attachmentData, config);
+    // An empty body (e.g. a gateway/timeout hiccup) must surface as a clear,
+    // catchable error instead of reaching the UI as "Rename failed: JSON Parse error...".
+    let data = response.data;
+    if (data == null || data === '') {
       throw new Error(`Server returned an empty response (status ${response.status})`);
     }
-    try {
-      return JSON.parse(rawText);
-    } catch (parseErr) {
-      throw new Error(`Server returned an invalid response (status ${response.status})`);
+    if (typeof data === 'string') {
+      try {
+        data = JSON.parse(data);
+      } catch (parseErr) {
+        throw new Error(`Server returned an invalid response (status ${response.status})`);
+      }
     }
-  } catch (fetchError) {
-    throw fetchError;
+    return data;
+  } catch (err) {
+    console.error(
+      'Error during ReactNativeBlobUtil fetch:',
+      err.message || err,
+    );
+    if (err.response) {
+      throw new Error(`AddAttachmentMobile failed [${err.response?.status}]: ${JSON.stringify(err.response?.data ?? '')}`);
+    }
+    throw err;
   }
 };
 
@@ -1632,7 +1621,7 @@ export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => 
  * @param {(percent: number) => void} [onProgress] - Called 0 → 100
  * @returns {{ attachmentRecord, sasUrl, attachmentlinkRecords }}
  */
-const MIME_BY_EXT = {
+export const MIME_BY_EXT = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
   heic: 'image/heic', webp: 'image/webp',
   pdf: 'application/pdf',
@@ -1643,6 +1632,27 @@ const MIME_BY_EXT = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   xls: 'application/vnd.ms-excel',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  // Text documents a technician is sent day to day. Without an entry here a
+  // file is stored as ".bin" with no type, which nothing can open or preview.
+  csv: 'text/csv',
+  tsv: 'text/tab-separated-values',
+  html: 'text/html',
+  htm: 'text/html',
+  xml: 'application/xml',
+  json: 'application/json',
+  eml: 'message/rfc822',
+  ics: 'text/calendar',
+  vcf: 'text/vcard',
+  rtf: 'application/rtf',
+  md: 'text/markdown',
+  yml: 'application/x-yaml',
+  yaml: 'application/x-yaml',
+  log: 'text/plain',
+  ini: 'text/plain',
+  cfg: 'text/plain',
+  conf: 'text/plain',
 };
 
 const limitImageDimensions = async (imageUri) => {
@@ -1702,6 +1712,28 @@ const limitImageDimensions = async (imageUri) => {
     return imageUri;
   }
 };
+// Estimate / proposal media belongs to no work order: without this the
+// reference_id (estimate_id / proposal_id) would be stored as a work_order_id.
+// (incl. estimate workflow 112 / step 113 media from the shared Workflows screen).
+const ESTIMATE_REFERENCE_TYPES = [
+  notesTagsTypes.estimate,
+  notesTagsTypes.proposal,
+  notesTagsTypes.estimate_workflow,
+  notesTagsTypes.estimate_workflow_step,
+];
+const isEstimateMeta = meta => ESTIMATE_REFERENCE_TYPES.includes(Number(meta?.reference_type));
+// Estimate workflow / step media (112 / 113) never carries a work order id, whatever the
+// caller passed; estimate / proposal media (110 / 111) keeps its earlier behaviour.
+const ESTIMATE_WORKFLOW_TYPES = [notesTagsTypes.estimate_workflow, notesTagsTypes.estimate_workflow_step];
+const isEstimateWorkflowMeta = meta => ESTIMATE_WORKFLOW_TYPES.includes(Number(meta?.reference_type));
+const attachmentWorkOrderId = meta => {
+  if (isEstimateMeta(meta)) return 0;
+  return meta.work_order_id === 0 || meta.work_order_id === '0'
+    ? 0
+    : meta.work_order_id || meta.reference_id;
+};
+const resolveUploadWorkOrderId = meta =>
+  MathTruncStringHandler(attachmentWorkOrderId(meta));
 
 // Saves a local-only attachment record and queues the upload via the Transactions table.
 // Returns the same shape as uploadMediaToBlob so callers can show the item immediately.
@@ -1734,6 +1766,12 @@ const _buildPendingRecord = async (localUri, meta) => {
     // Could not copy to persistent storage, using original path
   }
 
+  const localThumbPath = mime.startsWith('video/')
+    ? await createLocalVideoThumbnail(persistedUri, uuid, fileName)
+    : mime === MIME_BY_EXT.pdf
+      ? await createLocalPdfThumbnail(persistedUri, uuid, fileName)
+      : null;
+
   const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
   // Store local_uri so TransactionUploader can execute the full SAS blob upload on retry.
@@ -1745,7 +1783,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     is_video:     isVideo,
     file_type:    mime,
     filename:     fileName,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     uuid_uuid:      uuid,
@@ -1784,36 +1822,34 @@ const _buildPendingRecord = async (localUri, meta) => {
     file_type:         mime,
     path_url:          persistedUri,
     original_path_url: persistedUri,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    thumbnail_url:     localThumbPath,
+    work_order_id:  resolveUploadWorkOrderId(meta),
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     created_date:   `${new Date()}`,
   };
 
   if (meta.existing_attachment_id) {
-    // This save is replacing a signature/complete-form that's already synced.
-    // Drop its row now instead of leaving it alongside this new uuid-keyed
-    // pending one — otherwise, once the retry syncs and the server hands back
-    // the SAME attachment_id (an in-place update, not a new record), the
-    // reconciliation UPDATE below would try to give two local rows that same
-    // id and silently fail, leaving the pending row stuck under its temp uuid
-    // forever. Its cached file is cleaned up separately by the caller.
     await DeleteAttachmentByIdFromDb(meta.existing_attachment_id).catch(() => {});
     await DeleteAttachmentLinkFromDb(meta.existing_attachment_id).catch(() => {});
   }
 
-  await insertAttachment(pendingRecord, persistedUri, persistedUri).catch(() => {});
+  await insertAttachment(pendingRecord, persistedUri, persistedUri, localThumbPath).catch(error => {
+    console.error('[AttachmentServices] _buildPendingRecord insertAttachment failed:', error);
+  });
     await insertAttachmentLinksfirsttime({
     uuid_uuid:      uuid,
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     sponsor_id:     meta.sponsor_id ?? null,
     created_by:     meta.created_by ?? null,
     created_date:   `${new Date()}`,
     signature_exists: meta?.signature_exists,
     pdf_exists: meta?.pdf_exists,
-  }).catch(() => {});
+  }).catch(error => {
+    console.error('[AttachmentServices] _buildPendingRecord insertAttachmentLinksfirsttime failed:', error);
+  });
   if (pendingRecord?.reference_type === notesTagsTypes.work_order_step || pendingRecord?.reference_type === notesTagsTypes.work_order) {
     const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
     getWoStatsBasedOnId(MathTruncStringHandler(pendingRecord?.work_order_id), { attachment: true });
@@ -1822,9 +1858,7 @@ const _buildPendingRecord = async (localUri, meta) => {
   return { attachmentRecord: pendingRecord, sasUrl: persistedUri, isPending: true };
 };
 
-// Core upload — no connectivity check. Handles both images and videos.
-// Used by the online path (uploadMediaToBlob) and the offline retry path
-// (uploadPendingBlobAttachment via TransactionUploader).
+
 const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = null) => {
   const isVideo = meta.is_video === true;
   let compressedUri;
@@ -1929,7 +1963,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     // ── 5. Register in backend ─────────────────────────────────────────────
     const regData = {
       file_type: mime, filename,
-      work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+      work_order_id:  resolveUploadWorkOrderId(meta),
       reference_id:   MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid:      uuid,
@@ -1974,6 +2008,24 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
 
     let cacheId = null;
     if (pendingUuid) {
+      const pendingThumbPath = localThumbnailPath(pendingUuid, fileName);
+      let cachedThumbPath = null;
+      if (
+        attachmentRecord?.attachment_id != null &&
+        await RNFS.exists(pendingThumbPath).catch(() => false)
+      ) {
+        const serverThumbPath = localThumbnailPath(
+          attachmentRecord.attachment_id,
+          recordToSave?.file_name || recordToSave?.filename || fileName,
+        );
+        try {
+          if (await RNFS.exists(serverThumbPath)) {
+            await RNFS.unlink(serverThumbPath);
+          }
+          await RNFS.moveFile(pendingThumbPath, serverThumbPath);
+          cachedThumbPath = serverThumbPath;
+        } catch (e) {}
+      }
       // Retry path: UPDATE the existing offline record in-place — no duplicate row.
       await updateAttachmentByUuid(
         pendingUuid,
@@ -1981,7 +2033,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         recordToSave?.path_url,
         sasUrl,
         recordToSave?.reference_id,
-        thumbnailUrl,
+        cachedThumbPath ?? thumbnailUrl,
       ).catch(e => {});
       // Swing the pending attachment_link row to the real server ID.
       await updateAttachmentLinkByAttachmentId(pendingUuid, attachmentRecord?.attachment_id)
@@ -2000,20 +2052,14 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         );
       }
     } else {
-      // Direct online path: insert fresh record. A complete-form/signature
-      // re-upload updates its one stable row in place and hands back that
-      // row's unchanging local id — the cache must be keyed off it, not the
-      // fresh server attachment_id (see insertAttachment's COMPLETEFORM branch).
+  
       const insertResult = await insertAttachment(recordToSave, recordToSave?.path_url, sasUrl, thumbnailUrl)
         .catch(e => null);
       const localId = normalizeId(insertResult?.localId);
       cacheId = localId && localId !== normalizeId(attachmentRecord?.attachment_id) ? localId : null;
     }
 
-    // Same local cache as the online path — an attachment captured offline must
-    // stay viewable offline after its queued upload finally goes through
-    // (updateAttachmentByUuid above just overwrote original_path_url with the SAS
-    // URL, so this restores the local path).
+
     await ensureUploadedAttachmentCached({
       attachmentRecord,
       sasUrl,
@@ -2025,8 +2071,6 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     });
 
 
-    // If the server returned no attachment_link records, build a minimal one so the
-    // getAttachmentByWoId JOIN query can find this record after reload.
     const linksToSave =
       Array.isArray(attachmentlinkRecords) && attachmentlinkRecords.length > 0
         ? attachmentlinkRecords
@@ -2053,7 +2097,9 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
   } finally {
     clearUploadInFlightSoon(inFlightKey);
     if (compressedUri && compressedUri !== localUri) {
-      await RNFS.unlink(compressedUri).catch(() => {});
+      await RNFS.unlink(compressedUri).catch(error => {
+        console.error('[AttachmentServices] _uploadToBlobDirect compressed file cleanup failed:', error);
+      });
     }
   }
 };
@@ -2123,7 +2169,7 @@ const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile'
       is_video: isVideo,
       file_type: mime,
       filename: fileName,
-      work_order_id: MathTruncStringHandler(meta.work_order_id ?? meta.reference_id),
+      work_order_id: MathTruncStringHandler(isEstimateWorkflowMeta(meta) ? 0 : meta.work_order_id ?? attachmentWorkOrderId(meta)),
       reference_id: MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
@@ -2194,7 +2240,7 @@ try {
       // register throw a backend NullReference on iOS while Android (strings)
       // succeeded. MathTruncStringHandler returns a number on iOS (needed for
       // local SQLite), so String()-wrap only for this server payload.
-      work_order_id: String(MathTruncStringHandler(meta.work_order_id ?? meta.reference_id)),
+      work_order_id: String(MathTruncStringHandler(isEstimateWorkflowMeta(meta) ? 0 : meta.work_order_id ?? attachmentWorkOrderId(meta))),
       reference_id: String(MathTruncStringHandler(meta.reference_id)),
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
@@ -2348,7 +2394,9 @@ try {
     clearUploadInFlightSoon(inFlightKey);
     if (compressedUri && compressedUri !== localUri) {
       const p = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
-      await RNFS.unlink(p).catch(() => {});
+      await RNFS.unlink(p).catch(error => {
+        console.error('[AttachmentServices] _uploadAttachmentToBlob compressed file cleanup failed:', error);
+      });
     }
   }
 };
@@ -3076,13 +3124,24 @@ export const uploadPendingBlobAttachment = async (transaction) => {
     });
     useWorkOrderListStore.getState().removeAttachmentById(uuid);
 
+    if (
+      Number(meta.reference_type) === notesTagsTypes.contact ||
+      Number(meta.reference_type) === notesTagsTypes.technician
+    ) {
+      notifyAvatarChanged(meta.reference_type, result.attachmentRecord?.reference_id ?? meta.reference_id);
+    }
+
     // Clean up the file we copied to DocumentDirectoryPath in _buildPendingRecord.
     try {
       const cleanPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
       if (cleanPath.startsWith(RNFS.DocumentDirectoryPath)) {
-        await RNFS.unlink(cleanPath).catch(() => {});
+        await RNFS.unlink(cleanPath).catch(error => {
+          console.error('[AttachmentServices] uploadPendingBlobAttachment persisted file cleanup failed:', error);
+        });
       }
-    } catch (_) {}
+    } catch (_) {
+      console.error('[AttachmentServices] uploadPendingBlobAttachment cleanup failed:', _);
+    }
 
   } catch (e) {
     throw e;
@@ -3094,33 +3153,20 @@ export const uploadPendingBlobAttachment = async (transaction) => {
 
 export const deleteVideoAttachmentById = async (attachmentId) => {
 
-    const url = `${Environment.middleWareUrl}/Attachment/attachment/delete?attachment_id=${MathTruncStringHandler(attachmentId)}`;
+    const url = `/Attachment/attachment/delete?attachment_id=${MathTruncStringHandler(attachmentId)}`;
 
   try {
-    const response = await fetch(url, {
-      method: APIMETHODS.DELETE,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      },
-    });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    const responseData = await response.json();
-    return responseData.success;
+    const response = await middlewareApi.delete(url);
+    return response.data.success;
   } catch (error) {
     return false;
   }
 }
 
 
-export const formattedDateHandler = async () => {
+export const formattedDateHandler = async (date) => {
 
-    const formattedLoginDate = moment()
+    const formattedLoginDate = moment(date)
       .local()
       .format('YYYY-MM-DD HH:mm:ssZ');
     await saveLoginTimeStampAsync(
@@ -3325,3 +3371,30 @@ export const processEquipmentAttachments = async (equipmentList) => {
     }),
   );
 };
+
+// Downloads the attachments linked to a customer (reference_type customer) into SQLite.
+// Downloads the attachments linked to one non-work-order reference (customer,
+// equipment) into SQLite, removing the ones deleted on web first.
+const syncReferenceAttachmentsFromServer = async (referenceId, referenceType) => {
+  const refId = MathTruncStringHandler(referenceId);
+  if (!refId) return [];
+
+  const result = await getWoAttachmentsWithLinks(refId, referenceType);
+  const resultArr = Array.isArray(result) ? result : [];
+  const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
+    .map(att => ({ ...att, work_order_id: 0 }));
+  const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
+
+  // Drop attachments deleted on web before re-inserting, same as the work order Library refresh.
+  await deleteAttachmentsMissingFromServer(refId, referenceType, resultArr)
+    .catch(error => console.error('[AttachmentServices] Error removing attachments deleted on server:', error));
+
+  await insertAttachmentLinks(links);
+  return originalWoDownLoadAttachments(attachments, refId);
+};
+
+export const syncCustomerAttachmentsFromServer = customerId =>
+  syncReferenceAttachmentsFromServer(customerId, notesTagsTypes.customer);
+
+export const syncEquipmentAttachmentsFromServer = equipmentId =>
+  syncReferenceAttachmentsFromServer(equipmentId, notesTagsTypes.equipment);

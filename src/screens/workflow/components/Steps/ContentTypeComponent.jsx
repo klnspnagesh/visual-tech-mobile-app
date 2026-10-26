@@ -14,6 +14,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const ContentTypeComponent = ({ item, sono, route, navigation, assignmentId }) => {
 
@@ -67,7 +68,7 @@ const ContentTypeComponent = ({ item, sono, route, navigation, assignmentId }) =
             route,
             sono,
             reference_id:     MathTruncHandler(item?.workorder_step_id),
-            reference_type:   notesTagsTypes.work_order_step,
+            reference_type:   workflowReferenceTypes().step,
             handleimgChange:  callbacks.handleimgChange,
             handleTakeaPhoto: callbacks.handleTakeaPhoto,
             handleTakeaVideo: callbacks.handleTakeaVideo,

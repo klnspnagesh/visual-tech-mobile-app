@@ -7,12 +7,16 @@ import {
   Alert,
   Pressable,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
+import Colors from '../../../utils/Colors';
 import { DetailModalStyles } from './DetailModalStyles';
 import {
   ModalPositions,
 } from '../../../utils/Values';
-import { DocumentPickerTabs, ORIGINALWOMASTERFIELDS } from '../../../utils/constants';
+import { DocumentPickerTabs, ORIGINALWOMASTERFIELDS, PDFCOMVIEW } from '../../../utils/constants';
+import { SubNavigation } from '../../../navigation/SubNavigation';
+import { generateWorkOrderSummaryPdf } from '../WorkorderContainer/DetailSection/WorkOrderSummaryPdf';
 import MediaAddModal from './MediaAddModal';
 
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
@@ -34,12 +38,14 @@ import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptions
 
 
 
-import Environment, { secretKeys } from '../../../config/Environment';
+import Environment from '../../../config/Environment';
+import { getSharePin } from '../../login/pinStore';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 import StatusIcon from '../../../assets/Images/Status.svg';
 import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
+import ViewFormIcon from '../../../assets/Images/View_Form_Icon.svg';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
@@ -83,6 +89,7 @@ const DetailHeaderModal = ({
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const [sharingModal, setSharingModal] = React.useState(false);
+  const [isGeneratingWorkOrderSummary, setIsGeneratingWorkOrderSummary] = React.useState(false);
   const statusPreference =
         showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   const canChangeWorkOrderStatus = getRolePermission('workOrders.details.statusChange');
@@ -435,15 +442,43 @@ const DetailHeaderModal = ({
   handleWorkFlowHeaderModal();
 };
 
+  const handleGenerateWorkOrderSummary = async () => {
+    if (isGeneratingWorkOrderSummary) return;
+    setIsGeneratingWorkOrderSummary(true);
+    try {
+      const result = await generateWorkOrderSummaryPdf({ sono: route.sono });
+      if (!result?.success) {
+        Alert.alert('Error', result?.reason || 'Failed to generate the work order summary PDF.');
+        return;
+      }
+      handleWorkFlowHeaderModal();
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation,
+        params: {
+          fileName: result.data.name,
+          filePath: result.data.path,
+          workorder: route.sono,
+          title: 'Work Order Summary',
+          action: 'view',
+        },
+      });
+    } finally {
+      setIsGeneratingWorkOrderSummary(false);
+    }
+  };
+
   const shareOptionModalFun = async item => {
     const User = useLoginDetailsStore.getState()?.[Strings.EMPID]
     const Password = useLoginDetailsStore.getState()?.[Strings.PSWD]
     const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
-  //  const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-      const secretKeyforPin = secretKeys?.secretPin;
-    // const secretKeyforPin = pdfSecretPin;
+    const secretKeyforPin = getSharePin();
+    if (!secretKeyforPin) {
+      console.error('Secret key missing');
+      return;
+    }
    const encryptedPin = CryptoJS.AES.encrypt(
     Password,
     secretKeyforPin
@@ -524,6 +559,21 @@ return (
                     <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Share
+                    </Text>
+                  </Pressable>
+
+                <Pressable
+                 testID={work_order_test_ids.work_order_header_summary}
+                 accessible={true}
+                 accessibilityLabel={work_order_test_ids.work_order_header_summary}
+                 onPress={handleGenerateWorkOrderSummary}
+                 disabled={isGeneratingWorkOrderSummary}
+                    style={DetailModalStyles.headerModal}>
+                    {isGeneratingWorkOrderSummary
+                      ? <ActivityIndicator size="small" color={Colors.blue7} />
+                      : <ViewFormIcon width={iconSizeValue} height={iconSizeValue} />}
+                    <Text style={DetailModalStyles.sharetxt(fontSize)}>
+                      Summary
                     </Text>
                   </Pressable>
                 {/* <Pressable

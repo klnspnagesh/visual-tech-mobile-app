@@ -1,9 +1,6 @@
 ﻿import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {
-  ACCEPT,
-  APIMETHODS,
-  CONTENT_TYPE,
   ContentTypes,
   DELETE_REQUEST_TIMEOUT_MS,
   notesTagsTypes,
@@ -21,8 +18,8 @@ import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from 
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { getToken } from '../../store/globalStore';
+import { ninePackApi } from '../../services/ApiClient';
+import { WORK_ORDER_PARENT, workflowReferenceTypes } from '../../screens/workflow/WorkflowParent';
 
 // login sync already stores the API's signed SAS url (near-permanent expiry) in
 // original_path_url — reuse it instead of re-fetching a SAS url over the network
@@ -218,7 +215,7 @@ export const insertOrUpdateAttachment = async (
 ) => {
   let step_type = '';
   if (attachment?.reference_type === notesTagsTypes.work_order_workflow_step) {
-    step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id);
+    step_type = await getSteptypeBasedOnReferenceId(attachment?.reference_id, WORK_ORDER_PARENT);
     if (
       step_type === ContentTypes.SIGNATURE && attachment?.file_type?.includes('Signature') ||
       step_type === ContentTypes.COMPLETEFORM
@@ -491,11 +488,53 @@ export const updateReferenceIdWithServerIdInAttachmentLink = async (
   }
 };
 
+export const remapContactAttachmentReference = (clientUuid, serverId) =>
+  new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE attachment SET reference_id = ? WHERE reference_type = ? AND reference_id = ?',
+          [serverId, notesTagsTypes.contact, clientUuid],
+        );
+        tx.executeSql(
+          'UPDATE attachment_link SET reference_id = ? WHERE reference_type = ? AND reference_id = ?',
+          [serverId, notesTagsTypes.contact, clientUuid],
+        );
+      },
+      error => reject(error),
+      () => resolve(true),
+    );
+  });
+
+export const getUnsyncedTransactionDataByClientId = clientId =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT transaction_data FROM Transactions WHERE client_id = ? AND server_sync = 0 LIMIT 1',
+        [clientId],
+        (_, { rows }) => {
+          const raw = rows.length > 0 ? rows.item(0)?.transaction_data : null;
+          try {
+            resolve(raw ? JSON.parse(raw) : null);
+          } catch (e) {
+            resolve(null);
+          }
+        },
+        (_, error) => {
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
+
 export const getAttachmentDetails = async (
   work_order_id,
   work_order_workflow_id,
   work_order_step_id,
 ) => {
+  // 102 for work order steps, 113 for estimate steps (the active Workflows screen)
+  const stepType = workflowReferenceTypes().step;
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -507,9 +546,9 @@ export const getAttachmentDetails = async (
           // echoed straight into the SELECT, then the same pair bound twice more for the
           // al.reference_id/type OR a.reference_id/type WHERE fallback.
           [
-            notesTagsTypes.work_order_step, MathTruncStringHandler(work_order_step_id),
-            MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
-            MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step,
+            stepType, MathTruncStringHandler(work_order_step_id),
+            MathTruncStringHandler(work_order_step_id), stepType,
+            MathTruncStringHandler(work_order_step_id), stepType,
           ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
@@ -816,6 +855,8 @@ export const getAttachmentsByReferenceIdAndType = async (referenceId, referenceT
 };
 
 export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
+  // 100 (work order) unless the caller asks for another parent, e.g. 110 for an estimate
+  const parentType = reference_type ?? notesTagsTypes.work_order;
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   return new Promise((resolve, reject) => {
     try {
@@ -864,9 +905,9 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
         tx.executeSql(
           query,
           [
-            notesTagsTypes.work_order, MathTruncStringHandler(work_order_id),
-            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
-            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+            parentType, MathTruncStringHandler(work_order_id),
+            MathTruncStringHandler(work_order_id), parentType,
+            MathTruncStringHandler(work_order_id), parentType,
           ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
@@ -1001,7 +1042,7 @@ export const insertAttachment = async (
 ) => {
   let step_type = '';
   if (attachmentData?.reference_type === notesTagsTypes.work_order_workflow_step) {
-    step_type = await getSteptypeBasedOnReferenceId(attachmentData?.reference_id);
+    step_type = await getSteptypeBasedOnReferenceId(attachmentData?.reference_id, WORK_ORDER_PARENT);
     if (
       step_type === ContentTypes.SIGNATURE && attachmentData?.file_type?.includes('Signature') ||
       step_type === ContentTypes.COMPLETEFORM
@@ -1227,11 +1268,29 @@ export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, ori
 
 export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPathUrl, refId, thumbnail_url = null) => {
   return new Promise((resolve, reject) => {
+    const serverIdVariants = attachmentIdMatchVariants(serverId);
     db.transaction(tx => {
-      tx.executeSql(
+      const runUpdate = () => tx.executeSql(
         'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, thumbnail_url = ?, uuid_id = ?, reference_id = ? WHERE id IN (?, ?)',
         [String(serverId), pathUrl, originalPathUrl, thumbnail_url, String(uuid), refId, String(uuid), String(serverId)],
         (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+      tx.executeSql(
+        'SELECT COUNT(*) AS pending FROM attachment WHERE id = ?',
+        [String(uuid)],
+        (_, countResult) => {
+          if (!countResult.rows.item(0)?.pending || serverIdVariants.length === 0) {
+            runUpdate();
+            return;
+          }
+          tx.executeSql(
+            `DELETE FROM attachment WHERE id IN (${attachmentIdPlaceholders(serverIdVariants)})`,
+            serverIdVariants,
+            () => runUpdate(),
+            (__, error) => { reject(error); return true; },
+          );
+        },
         (_, error) => { reject(error); return true; },
       );
     });
@@ -1359,8 +1418,8 @@ export const insertAttachmentLink = async attachmentLinkData => {
 };
 export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
-    const requestUrl =
-      Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
+    const requestPath = `/attachment/attachment/${attachId}/delete/${uuidNo}`;
+    const requestUrl = Environment.ninePackUrl + requestPath;
     const actionType = transactionType.TYPE_DELETE
     const transactionData = {Attachment: `Delete${attachId}`}
     const transaction_object = {
@@ -1373,13 +1432,8 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       priority: priorityValc(actionType),
     }
     if (isConnected) {
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const res = await ReactNativeBlobUtil.config({timeout: DELETE_REQUEST_TIMEOUT_MS}).fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
+      const res = await ninePackApi.delete(requestPath, { timeout: DELETE_REQUEST_TIMEOUT_MS })
+        .then(resp => resp.data)
         .then(async resJson => {
           if (resJson.success) {
             await insertTransactionFromObject({
@@ -1393,8 +1447,13 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
           }
           return resJson;
         })
-        .catch(_err => {
+        .catch(async _err => {
           console.error('[DeleteAttachmnetById] API fetch error:', _err);
+          // A non-2xx response now rejects here too (axios throws on non-2xx,
+          // unlike the old fetch-based call) - it must still queue the
+          // transaction for retry, same as the falsy-success branch above,
+          // or the delete is silently lost instead of retried.
+          await insertTransactionFromObject(transaction_object, null, isConnected);
           throw new Error('Failed to delete Attachment online');
         });
 
@@ -1570,7 +1629,7 @@ export const updateSignatureAttachment = (
                 file_name = ?, 
                 file_type = ?, 
                 reference_type = ?
-            WHERE reference_id = ? AND file_name = ?
+            WHERE reference_id = ? AND file_name = ? AND id = ?
           `,
           [
             attachment?.work_order_id,
@@ -1583,10 +1642,10 @@ export const updateSignatureAttachment = (
             attachment?.reference_type,
             MathTruncHandler(attachment?.reference_id),
             signatureAttachment?.file_name,
+            signatureAttachment?.id,
           ],
           (_, results) => {
-            const success = results?.rowsAffected > 0;
-            if (success) { resolve('updated'); };
+            resolve(results?.rowsAffected > 0 ? 'updated' : 'not_updated');
           },
           (_, error) => {
             console.error('Update error:', error);
@@ -1938,5 +1997,109 @@ export const batchInsertAttachments = async (attachments) => {
     });
   });
 };
+
+// Server-issued ids only — an attachment/link created offline carries a uuid
+// until it is uploaded, and must never be pruned for being "missing".
+const isServerAttachmentId = id => /^\d+(\.\d+)?$/.test(String(id ?? ''));
+
+const attachmentIdKey = id => String(Math.trunc(Number(id)));
+
+const runAttachmentSql = (sql, params) =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_, result) => resolve(result),
+        (_, error) => {
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
+
+const rowsOf = result =>
+  Array.from({length: result?.rows?.length ?? 0}, (_, i) => result.rows.item(i));
+
+// Deletes rows whose `column` matches any stored form of the given ids,
+// chunked to stay under SQLite's 999 bind-parameter cap.
+const deleteByIdVariants = async (table, column, ids) => {
+  const variants = ids.flatMap(attachmentIdMatchVariants);
+  for (let i = 0; i < variants.length; i += 900) {
+    const batch = variants.slice(i, i + 900);
+    await runAttachmentSql(
+      `DELETE FROM ${table} WHERE ${column} IN (${attachmentIdPlaceholders(batch)})`,
+      batch,
+    );
+  }
+};
+
+/**
+ * Removes attachments deleted on web, which never reach the device while live
+ * sync is off. Compares the local rows for one reference (work order, customer,
+ * ...) with a getWoAttachmentsWithLinks(referenceId, referenceType) response:
+ *  - attachment_link rows for this reference missing from the server are deleted;
+ *  - an attachment row is deleted only when it is missing from the server, its
+ *    own home is this reference, and its link here was removed above.
+ *    Attachments homed elsewhere keep their row — losing the link already drops
+ *    them from this reference.
+ * Sections absent from the response are left untouched.
+ *
+ * @returns {Promise<Array>} ids of the attachments no longer on this reference,
+ *   for clearing them from in-memory stores
+ */
+export const deleteAttachmentsMissingFromServer = async (referenceId, referenceType, serverData) => {
+  if (!Array.isArray(serverData) || referenceType == null) return [];
+  const serverAttachments = serverData.find(t => t?.tableName === 'attachment')?.objects;
+  const serverLinks = serverData.find(t => t?.tableName === 'attachment_link')?.objects;
+  const refVariants = attachmentIdMatchVariants(referenceId);
+  if (!refVariants.length || !Array.isArray(serverLinks)) return [];
+
+  const serverLinkIds = new Set(
+    serverLinks.map(l => l?.attachment_link_id).filter(isServerAttachmentId).map(attachmentIdKey),
+  );
+  const localLinks = rowsOf(
+    await runAttachmentSql(
+      `SELECT attachment_link_id, attachment_id FROM attachment_link
+       WHERE reference_type = ? AND reference_id IN (${attachmentIdPlaceholders(refVariants)})`,
+      [referenceType, ...refVariants],
+    ),
+  );
+  const staleLinks = localLinks.filter(
+    l => isServerAttachmentId(l.attachment_link_id) && !serverLinkIds.has(attachmentIdKey(l.attachment_link_id)),
+  );
+  if (!staleLinks.length) return [];
+
+  await deleteByIdVariants('attachment_link', 'attachment_link_id', staleLinks.map(l => l.attachment_link_id));
+
+  if (!Array.isArray(serverAttachments)) return [];
+
+  const serverAttachmentIds = new Set(
+    serverAttachments.map(a => a?.attachment_id ?? a?.id).filter(isServerAttachmentId).map(attachmentIdKey),
+  );
+  const unlinkedIds = staleLinks
+    .map(l => l.attachment_id)
+    .filter(isServerAttachmentId)
+    .filter(id => !serverAttachmentIds.has(attachmentIdKey(id)));
+  if (!unlinkedIds.length) return [];
+
+  const idVariants = unlinkedIds.flatMap(attachmentIdMatchVariants);
+  const homedHere = rowsOf(
+    await runAttachmentSql(
+      `SELECT id FROM attachment
+       WHERE reference_type = ? AND reference_id IN (${attachmentIdPlaceholders(refVariants)})
+         AND id IN (${attachmentIdPlaceholders(idVariants)})`,
+      [referenceType, ...refVariants, ...idVariants],
+    ),
+  ).map(r => r.id);
+  if (homedHere.length) {
+    await deleteByIdVariants('attachment', 'id', homedHere);
+  }
+  return unlinkedIds;
+};
+
+export const deleteWoAttachmentsMissingFromServer = (workOrderId, serverData) =>
+  deleteAttachmentsMissingFromServer(workOrderId, notesTagsTypes.work_order, serverData);
 
 export default insertattachmentlistFn;

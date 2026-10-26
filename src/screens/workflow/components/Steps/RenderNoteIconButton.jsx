@@ -10,10 +10,11 @@ import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
 import { workflows_test_ids } from "../../../../utils/AutomationTestId";
 import { getRolePermission } from "../../../../utils/rolePermissions";
+import { workflowPermission } from '../../WorkflowParent';
 
 const RenderNoteIconButton = ({ item, sono, assignmentId }) => {
   const { iconSize } = useFontSize();
-  const canCreateStepNote = getRolePermission('workOrders.details.tabs.workflows.stepNotes.create');
+  const canCreateStepNote = getRolePermission(workflowPermission('stepNotes.create'));
   const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
    const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   // ✅ Memoize derived values so they only recompute when `item` changes

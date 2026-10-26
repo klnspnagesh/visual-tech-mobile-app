@@ -1,43 +1,31 @@
 import {
-  ACCEPT,
   APIMETHODS,
-  BEARER_VALUE,
-  CONTENT_TYPE,
   notesTagsTypes,
   tableName,
   transactionType,
 } from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import NetInfo from '@react-native-community/netinfo';
 import {updateCustomerInLocal} from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import Strings from '../utils/Strings';
 import {generateUuiduuidv4} from './Uuid';
 import {insertStepsCommon} from './WorkFlowServicesDemo';
 import Environment from '../config/Environment';
+import { ninePackApi, middlewareApi } from './ApiClient';
 import { Alert } from 'react-native';
-import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { useLoginDetailsStore } from '../store/globalStore';
 import { MathTruncStringHandler } from '../components/MathTruncHandler';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { insertOneCustomerOnSelect } from '../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import { deleteCustomerRecordsMissingFromServer } from '../sqlDatabase/LocalDbComponents/DbSyncMaintenance';
 
 
 export const getCustomersOnlineAsync = async () => {
   try {
-    const response = await fetch(Environment.ninePackUrl + '/customer', {
-      method: APIMETHODS.GET,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`,
-      },
-    });
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-
-    return resJson;
+    const response = await ninePackApi.get('/customer');
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -56,28 +44,8 @@ export const getAllCustomersSearch = async (
       pageSize: pageSize,     
        search : value,  
     };
-    const response = await fetch(
-      `${Environment.middleWareUrl}/VTSCustomer/searchcustomer`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        body: JSON.stringify(apiObj),
-      },
-    );
- 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch customers: ${response.status} ${errorText}`,
-      );
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/VTSCustomer/searchcustomer', apiObj);
+    return response.data;
   } catch (error) {
     console.error('getAllCustomersSearch error:', error);
     throw error;
@@ -92,30 +60,189 @@ export const getCustomerContactsOnlineAsync = async custId => {
       throw new Error('Customer ID is required');
     }
 
-    const response = await fetch(
-      `${Environment.middleWareUrl}/VTSCustomer/GetCustomerContactList?customer_id=${custId}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch contacts: ${response.status} ${errorText}`,
-      );
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.get(`/VTSCustomer/GetCustomerContactList?customer_id=${custId}`);
+    return response.data;
   } catch (error) {
     console.error('getCustomerContactsOnlineAsync error:', error);
     throw error;
+  }
+};
+
+const CONTACT_COLUMNS = [
+  'sponsor_id',
+  'contact_id',
+  'name',
+  'created_date',
+  'modified_date',
+  'created_by',
+  'modified_by',
+  'telephone',
+  'email',
+  'note',
+  'telephone_2',
+  'active',
+  'picture',
+  'customer_id',
+  'first_name',
+  'last_name',
+  'primary_contact',
+  'uuid_id',
+];
+
+const pickContactColumns = contact =>
+  Object.fromEntries(
+    Object.entries(contact).filter(
+      ([key, value]) => CONTACT_COLUMNS.includes(key) && !(key === 'uuid_id' && value == null),
+    ),
+  );
+
+const readRows = (sql, params) =>
+  new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_, {rows}) => resolve(rows.raw()),
+        () => {
+          resolve([]);
+          return false;
+        },
+      );
+    });
+  });
+
+export const syncCustomerContactsFromServer = async customerId => {
+  try {
+    const custId = Number(customerId);
+    if (!custId) {
+      return null;
+    }
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      return null;
+    }
+    const response = await getCustomerContactsOnlineAsync(custId);
+    const contacts = (Array.isArray(response?.data) ? response.data : [])
+      .filter(contact => contact?.contact_id != null)
+      .map(pickContactColumns);
+    if (contacts.length > 0) {
+      await insertOrReplaceBulkObjects({tableName: 'contact', objects: contacts});
+    }
+    return contacts;
+  } catch (error) {
+    console.error('syncCustomerContactsFromServer error:', error);
+    return null;
+  }
+};
+
+export const refreshWorkOrderContacts = async (workOrderId, customerId) => {
+  const contacts = await syncCustomerContactsFromServer(customerId);
+  if (!contacts) {
+    return;
+  }
+  const store = useWorkOrderListStore.getState();
+  store.mergeContacts(contacts);
+  const woId = MathTruncStringHandler(workOrderId);
+  if (!woId) {
+    return;
+  }
+  const [workOrder] = await readRows(
+    'SELECT contact_id FROM work_order WHERE work_order_id = ?',
+    [woId],
+  );
+  const primary = contacts.find(
+    contact => String(contact.contact_id) === String(workOrder?.contact_id),
+  );
+  if (primary) {
+    store.upsertContactById(primary, woId);
+  }
+};
+
+export const refreshWorkOrderContactsIfMissing = async (workOrderId, customerId, contactId) => {
+  if (contactId == null || !customerId) {
+    return;
+  }
+  const rows = await readRows('SELECT contact_id FROM contact WHERE contact_id = ?', [
+    String(MathTruncStringHandler(contactId)),
+  ]);
+  if (rows.length > 0) {
+    return;
+  }
+  await refreshWorkOrderContacts(workOrderId, customerId);
+};
+
+// removeMissing: also delete this customer's local tags/notes/recent views that the
+// server no longer returns (deleted elsewhere). Used by the Customer Info refresh only.
+export const syncCustomerTagsNotesFromServer = async (customerId, { removeMissing = false } = {}) => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  if (!isConnected) {
+    return null;
+  }
+  const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(customerId);
+  const serverData = [
+    { tableName: 'tag', objects: tagNoteMemoryData?.tags },
+    { tableName: 'note', objects: tagNoteMemoryData?.notes },
+    { tableName: 'recent_view', objects: tagNoteMemoryData?.recent_views },
+  ];
+  if (removeMissing) {
+    await deleteCustomerRecordsMissingFromServer(customerId, notesTagsTypes.customer, serverData)
+      .catch(error => console.error('Error removing customer records deleted on server:', error));
+  }
+  const bulkInserts = serverData.filter(item => item.objects?.length);
+  if (bulkInserts.length > 0) {
+    await insertOrReplaceBulkObjects(bulkInserts);
+  }
+  return tagNoteMemoryData;
+};
+
+export const getCustomerOnlineAsync = async customerId => {
+  try {
+    if (!customerId) {
+      throw new Error('Customer ID is required');
+    }
+    const response = await middlewareApi.get(`/VTSCustomer/GetCustomer?customer_id=${customerId}`);
+    return response.data;
+  } catch (error) {
+    console.error('getCustomerOnlineAsync error:', error);
+    throw error;
+  }
+};
+
+// Downloads the customer record and upserts it into the local customer table.
+// The server row is laid over the existing local row so columns the API does not
+// return keep their local values instead of being blanked by the upsert.
+export const syncCustomerRecordFromServer = async customerId => {
+  try {
+    const custId = Number(customerId);
+    if (!custId) {
+      return null;
+    }
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      return null;
+    }
+    const response = await getCustomerOnlineAsync(custId);
+    const payload = response?.data ?? response;
+    const serverCustomer = Array.isArray(payload) ? payload[0] : payload;
+    if (!serverCustomer || Number(serverCustomer.customer_id) !== custId) {
+      return null;
+    }
+    const definedFields = Object.fromEntries(
+      Object.entries(serverCustomer).filter(([, value]) => value !== undefined && value !== null),
+    );
+    const [localCustomer] = await readRows('SELECT * FROM customer WHERE customer_id = ?', [custId]);
+    const merged = {
+      ...localCustomer,
+      ...definedFields,
+      name: definedFields.name ?? definedFields.customer_name ?? localCustomer?.name,
+      customer_id: custId,
+      sponsor_id: localCustomer?.sponsor_id || useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+    };
+    await insertOneCustomerOnSelect(merged);
+    return merged;
+  } catch (error) {
+    console.error('syncCustomerRecordFromServer error:', error);
+    return null;
   }
 };
 
@@ -126,27 +253,8 @@ export const getTagsNotesRecentViewsByReferenceId = async referenceId => {
     }
 
 
-    const response = await fetch(
-      `${Environment.middleWareUrl}/VTSCustomer/TagsRecentViewNotes/{reference_id}?reference_id=${referenceId}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch Data: ${response.status} ${errorText}`,
-      );
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.get(`/VTSCustomer/TagsRecentViewNotes/{reference_id}?reference_id=${referenceId}`);
+    return response.data;
   } catch (error) {
     console.error('getTagsNotesRecentViewsByReferenceId error:', error);
     throw error;
@@ -170,23 +278,8 @@ export const getCustomerPrimaryContactbyId = async Id => {
               resolve(customersContactArray);
             } else {
               if (isConnected) {
-                const response = await fetch(
-                  Environment.ninePackUrl + `/customer/${Id}`,
-                  {
-                    method: APIMETHODS.GET,
-                    headers: {
-                      'Content-Type': CONTENT_TYPE,
-                      Accept: ACCEPT,
-                      Authorization: `${BEARER_VALUE} ${getToken()}`,
-                    },
-                  },
-                );
-                if (!response.ok) {
-                  throw new Error('Failed to fetch contacts');
-                }
-
-                const resJson = await response.json();
-                resolve(resJson);
+                const response = await ninePackApi.get(`/customer/${Id}`);
+                resolve(response.data);
               }
             }
           },
@@ -203,24 +296,8 @@ export const getCustomerPrimaryContactbyId = async Id => {
 
 export const CustomerContactAsyn = async data => {
   try {
-    const headers = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-    };
-    const url = Environment.middleWareUrl + '/CommonIntegrations/Contact';
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: headers,
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      throw new Error('error create contact');
-    }
-    const responseData = await response.json();
-
-    return responseData;
+    const response = await middlewareApi.post('/CommonIntegrations/Contact', data);
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -229,19 +306,8 @@ export const CustomerContactAsyn = async data => {
 
 export const CreateWoDuplicate = async data => {
   try {
-    const headers = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-    };
-    const url = Environment.ninePackUrl + '/workorder/workorder/update/equipment/workflows';
-    const response = await fetch(url, {
-      method: APIMETHODS.PUT,
-      headers: headers,
-      body: JSON.stringify(data),
-    });
-    const responseData = await response.json();
-    return responseData;
+    const response = await ninePackApi.put('/workorder/workorder/update/equipment/workflows', data);
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -250,15 +316,12 @@ export const CreateWoDuplicate = async data => {
 
 
 export const updateWoPrimaryContact= async (woId, contactId, isConnected) => {
+  let transaction_object;
   try {
-    const headers = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-    };
     const uuidNo = await generateUuiduuidv4();
-    const url = Environment.ninePackUrl + `/workorder/primarycontactupdate/${MathTruncStringHandler(woId)}/${MathTruncStringHandler(contactId)}`;
-    const transaction_object = {
+    const requestPath = `/workorder/primarycontactupdate/${MathTruncStringHandler(woId)}/${MathTruncStringHandler(contactId)}`;
+    const url = Environment.ninePackUrl + requestPath;
+    transaction_object = {
       table_name: tableName?.update_workorder_primary_contact,
       transaction_type: transactionType.TYPE_PUT,
       server_sync: false,
@@ -268,11 +331,8 @@ export const updateWoPrimaryContact= async (woId, contactId, isConnected) => {
       priority: priorityValc(transactionType.TYPE_PUT),
     }
     if (isConnected) {
-      const response = await fetch(url, {
-        method: 'PUT',
-        headers: headers,
-      });
-      const responseData = await response.json();
+      const response = await ninePackApi.put(requestPath);
+      const responseData = response.data;
       if (responseData?.success) {
         await insertTransactionFromObject(
           {
@@ -291,21 +351,21 @@ export const updateWoPrimaryContact= async (woId, contactId, isConnected) => {
       return {};
     }
   } catch (error) {
+    if (transaction_object) {
+      await insertTransactionFromObject(transaction_object, null);
+    }
     throw error;
   }
 };
 
 export const updateCustomerPrimaryContact= async (data, isConnected) => {
+  let transaction_object;
   try {
 
-    const headers = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-    };
-    const url = Environment.ninePackUrl + `/customer/primaryContactUpdate`;
+    const requestPath = `/customer/primaryContactUpdate`;
+    const url = Environment.ninePackUrl + requestPath;
     const uuidNo = await generateUuiduuidv4();
-    const transaction_object = {
+    transaction_object = {
       table_name: tableName?.update_customer_primary_contact,
       transaction_type: transactionType.TYPE_ADD,
       server_sync: false,
@@ -315,14 +375,8 @@ export const updateCustomerPrimaryContact= async (data, isConnected) => {
       priority: priorityValc(transactionType.TYPE_ADD),
     }
     if (isConnected) {
-      const response = await fetch(url,
-        {
-          method: APIMETHODS.POST,
-          headers: headers,
-          body: JSON.stringify(data),
-        }
-      );
-      const responseData = await response.json();
+      const response = await ninePackApi.post(requestPath, data);
+      const responseData = response.data;
       if(responseData?.success){
         await insertTransactionFromObject(
           {
@@ -341,6 +395,9 @@ export const updateCustomerPrimaryContact= async (data, isConnected) => {
       return {}
     }
   } catch (error) {
+    if (transaction_object) {
+      await insertTransactionFromObject(transaction_object, null);
+    }
     throw error;
   }
 };
@@ -637,17 +694,8 @@ try {
 
 
 
-    const resJson = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        Environment.middleWareUrl + '/CommonIntegrations/Customer',
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(inpObj)
-      )
-      .then(resp => resp.json())
+    const resJson = await middlewareApi.post('/CommonIntegrations/Customer', inpObj)
+      .then(resp => resp.data)
       .catch(err => {
         console.error('API error:', err);
         return { success: false, reason: 'Network error' };
@@ -683,28 +731,8 @@ export const customerCommonDataDownload = async (item) => {
       customer_id: String(item?.customer_id),
       interface_number: String(item?.interface_number),
     };
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonData/Download/ContactsAndEquipments`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        body: JSON.stringify(payload),
-      },
-    );
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch contacts: ${response.status} ${errorText}`,
-      );
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/CommonData/Download/ContactsAndEquipments', payload);
+    return response.data;
   } catch (error) {
     console.error('getCustomerContactsOnlineAsync error:', error);
     throw error;
@@ -716,27 +744,8 @@ export const customerInsertInLocalServer = async (item) => {
     if (!item) {
       throw new Error('Customer ID is required');
     }
-    const response = await fetch(
-      `${Environment.middleWareUrl}/VTSCustomer/add/update/customer`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-        body: JSON.stringify(item),
-      },
-    );
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch contacts: ${response.status} ${errorText}`,
-      );
-    }
-
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/VTSCustomer/add/update/customer', item);
+    return response.data;
   } catch (error) {
     throw error;
   }
@@ -744,20 +753,8 @@ export const customerInsertInLocalServer = async (item) => {
 
 export const customerContactDelete = async (custId,contactId) => {
   try {
-    const headers = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-    };
-    const url =
-      Environment.ninePackUrl + `/customer/delete/customer/${custId}/contact/${contactId}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.DELETE,
-      headers: headers,
-    });
-
-    const responseData = await response.json();
-    return responseData;
+    const response = await ninePackApi.delete(`/customer/delete/customer/${custId}/contact/${contactId}`);
+    return response.data;
   } catch (error) {
     throw error;
   }

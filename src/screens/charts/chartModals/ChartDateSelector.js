@@ -133,8 +133,8 @@ const ChartDateSelector = ({
             </Pressable>
           </View>
 
-          {/* Body */}
-          <View style={styles.body}>
+          {/* Body: scrolls when large text makes it taller than the screen */}
+          <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             {/* From / To inputs */}
             <View style={styles.dateRow}>
               <View style={styles.dateCol}>
@@ -145,7 +145,7 @@ const ChartDateSelector = ({
                   accessibilityLabel={charts_test_ids.chart_date_selector_from}
                   style={styles.dateInput}
                   onPress={() => setActivePicker('from')}>
-                  <Text style={styles.dateValue(fontSize, !localFrom)}>
+                  <Text style={styles.dateValue(fontSize, !localFrom)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
                     {formatDisplay(localFrom)}
                   </Text>
                   <MaterialIcons name="calendar-today" size={theme.iconSize.xs} />
@@ -160,7 +160,7 @@ const ChartDateSelector = ({
                   accessibilityLabel={charts_test_ids.chart_date_selector_to}
                   style={styles.dateInput}
                   onPress={() => setActivePicker('to')}>
-                  <Text style={styles.dateValue(fontSize, !localTo)}>
+                  <Text style={styles.dateValue(fontSize, !localTo)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
                     {formatDisplay(localTo)}
                   </Text>
                   <MaterialIcons name="calendar-today" size={theme.iconSize.xs} />
@@ -211,7 +211,7 @@ const ChartDateSelector = ({
                 </Pressable>
               </View>
             </View>
-          </View>
+          </ScrollView>
 
           {/* Footer */}
           <View style={styles.footer}>
@@ -277,6 +277,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     width: '88%',
     maxWidth: 420,
+    maxHeight: '90%',
     overflow: 'hidden',
     elevation: 8,
     shadowColor: '#000',
@@ -298,6 +299,9 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     color: Colors.black,
   }),
+  bodyScroll: {
+    flexGrow: 0,
+  },
   body: {
     paddingHorizontal: 16,
     paddingTop: 16,
@@ -382,6 +386,8 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 8,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -402,6 +408,7 @@ const styles = StyleSheet.create({
   }),
   footerRight: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },

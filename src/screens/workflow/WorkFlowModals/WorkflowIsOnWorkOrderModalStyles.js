@@ -76,6 +76,7 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     fontSize: theme.fontSize.base,
     paddingHorizontal: 4,
     letterSpacing: 0.5,
+    flexShrink: 1,
   }),
   closeIcon: {
     height: 20,
@@ -153,7 +154,7 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
     letterSpacing: theme.letterSpacing.tight,
   },
-  iconTop: {marginTop: 15,flexDirection:'row',justifyContent:'space-evenly'},
+  iconTop: {marginTop: 15,flexDirection:'row',flexWrap:'wrap',rowGap:8,justifyContent:'space-evenly'},
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,

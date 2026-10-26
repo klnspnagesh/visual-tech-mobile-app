@@ -16,74 +16,43 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync} from '../../services/AuthService';
-import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
-import { syncDataplateAliases } from '../../services/AIServices';
-import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
-import {
-  saveUserInLocalStorageAsync,
-} from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
-  equipmentAssignArr,
-  FALLBACK_TYPE_OPTIONS,
   FORGET_PASSWORD,
   inputErrors,
-  manufactureAssignArr,
 } from '../../utils/constants';
 import {applyFreshSchema} from '../../sqlDatabase/LocalDbComponents/DbSchema';
-import {insertWorkFlowlistFn} from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import {localdbStepSummary} from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
-import localdbStepChoice from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
-import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import { LoginValidation } from './ValidateLogin';
-import { localdbAllTechnicians } from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
-import { localdbSponsor } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import { getAllTagMaintanceData, getEquipmentTypesAndPreferences, getMaintenanceData } from '../equipment/components/EquipDropDownAPI';
 import { useFontSize } from '../../components/FontSizeContext';
-
-import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
-import {
-  downloadMasterFields,
-  downloadPreferences,
-  initialBrowseData,
-} from '../../services/WorkOrderService';
+import { applyLoginResponse, downloadInitialData } from '../../services/PostLoginSync';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {theme} from '../../theme';
 import { alignProps, SearchDimensions } from '../../utils/Values';
-import insertOrReplaceBulkObjects, { WritePriority } from '../../sqlDatabase/DownloadWoData';
-import { InteractionManager } from 'react-native';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
 import { login_test_ids } from '../../utils/AutomationTestId';
-import { localdbAllCountries } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
-import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
-import { useGlobalSessionStore, useLoginDetailsStore, useNoteTypeList, setRolePermissions, clearRolePermissions } from '../../store/globalStore';
+import { useGlobalSessionStore, useLoginDetailsStore, clearRolePermissions } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
-import { initComPDF } from '../../utils/ComPDFService';
-import { insertWorkFlowFolders } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
-import { getNotesTypes } from '../../services/NotesService';
 import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
 import { getLoggedInStatusForClockIn, isCurrentTimeWithinSchedule } from '../../services/StatusChangeService';
-import { useApiLogStore, withStep } from '../../store/ApiLogStore';
-import { downloadFormAttributeByWorkOrder } from '../../services/WorkFlowService';
+import { useApiLogStore } from '../../store/ApiLogStore';
 import { showGlobalToast } from '../../utils/GlobalToast';
 
 const API_LOGS_ENABLED_KEY = 'API_LOGS_ENABLED';
 const API_LOGS_TAP_TARGET = 5;
 const API_LOGS_TAP_WINDOW_MS = 2000;
-const FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE = 5;
 
 const Login = ({ navigation }) => {
 
@@ -98,14 +67,12 @@ const Login = ({ navigation }) => {
   const [signInLoad, setSignInLoad] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
-  const { setNoteTypeList, } = useNoteTypeList();
   const {handleSetInitialLogin, handleSubscribedPackages } = UseAppContext();
   const triggerStoreLogin = useGlobalSessionStore((state) => state.login);
   const logout = useGlobalSessionStore((state) => state.logout);
   
   const orientation = HandleModeChange();
   const isConnected   = useIsConnected()
-  const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
   const clearLoginDetails = useLoginDetailsStore(state => state.clearLoginDetails);
 
   // ── Clock-out toast (shown here since logout navigates back to Login) ──
@@ -182,141 +149,20 @@ const Login = ({ navigation }) => {
   }, []);
 
 
-  const UserData = useCallback(async (userId, sponsorId) => {
-    try {
-      const response = await loginUserDataAsync(userId, sponsorId);
-      // Exclude the (large) user_image before persisting into the login store.
-      const { user_image, user_signature, ...userDetails } = response.data ?? {};
-      setLoginDetails({ userDetails });
-      insertUser(response.data);
-    } catch (error) {}
-  }, [setLoginDetails]);
-
-  const getNoteTypeListHandler = useCallback(async () => {
-    const allNotesTypes = await getNotesTypes();
-    if(allNotesTypes?.data?.length > 0){
-      setNoteTypeList(allNotesTypes?.data)
-    } else {
-      setNoteTypeList(FALLBACK_TYPE_OPTIONS || [])
-    }
-
-  }, [setNoteTypeList])
-
-  const storeLogo = async (logo) => {
-        const ClogoBase64 = logo?.length > 0 ? logo?.split(',')[1] : null;
-    if(ClogoBase64){
-      const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
-      await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
-    }
-  }
-
-  // -----------------------------
-  // 1️⃣ onLoginSuccessApiHandlers
-  // -----------------------------
-  const onLoginSuccessApiHandlers = useCallback(async (userId, sponsorId) => {
-
-    try {
-       await withStep('Fetch & store user data', () => UserData(userId, sponsorId));
-       withStep('Insert workflow folders', () => insertWorkFlowFolders());
-       withStep('Insert workflow list', () => insertWorkFlowlistFn());
-       withStep('Insert step summary', () => localdbStepSummary());
-       withStep('Fetch note types', () => getNoteTypeListHandler());
-       withStep('Sync dataplate aliases', () => syncDataplateAliases());
-
-      // const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
-      const equipAndManufacture = await withStep('Fetch maintenance data', () => getMaintenanceData());
-      const equipTypes = await withStep('Fetch equipment types & preferences', () => getEquipmentTypesAndPreferences());
-      equipmentAssignArr(equipTypes?.objects);
-      manufactureAssignArr(equipAndManufacture?.data[0]?.objects);
-      InteractionManager.runAfterInteractions(()=>{
-        // Not needed for the passcode screen; deferred to avoid blocking login.
-        withStep('Sync technicians', () => localdbAllTechnicians());
-      })
-      await Promise.all([
-        withStep('Sync step choices', () => localdbStepChoice(undefined)),
-        withStep('Download preferences', () => downloadPreferences()),
-        withStep('Download master fields', () => downloadMasterFields()),
-        withStep('Sync sponsor data', () => localdbSponsor()),
-        withStep('Fetch initial browse data', () => initialBrowseData()),
-        withStep('Sync countries/states/cities', () => localdbAllCountries()),
-        withStep('Fetch tag maintenance data', () => getAllTagMaintanceData()),
-        withStep('Sync PDFs (batch 1)', () => localdbMultiplePdfs()),
-        // initializeLicenses(),
-        // initComPDF(),
-      ]);
-
-      // Fetch and sync all attachments for sponsor (background task)
-      InteractionManager.runAfterInteractions(async () => {
-        if (sponsorId) {
-          let result;
-          try {
-            result = await withStep('Sync attachments', () => syncAllAttachmentsAfterLogin(sponsorId));
-          } catch (err) {
-            result = { success: false, attachments: [] };
-          }
-          // Store API attachments in Zustand for instant display (with online URLs)
-          if (result?.success && Array.isArray(result.attachments)) {
-            useWorkOrderListStore.getState().setAttachmentsFromApi(result.attachments);
-          }
-        }
-      });
-
-      withStep('Initialize ComPDF', () => initComPDF()); // background — no await needed
-    } catch (err) {
-      throw err;
-    }
-  }, [UserData, getNoteTypeListHandler]);
-
-  // -----------------------------
-  // 2️⃣ Run login tasks directly (no background fetch)
-  // -----------------------------
-
   // -----------------------------
   // 3️⃣ createTable
   // -----------------------------
   const createTable = useCallback(async (userId, sponsorId) => {
     try {
-      try {
-        await applyFreshSchema();
-      } catch (schemaError) {
-        seterrTxt(inputErrors.dbSetupError);
-        setisvalid(true);
-        throw schemaError;
-      }
-
-      await onLoginSuccessApiHandlers(userId, sponsorId);
-
-      const res = await workorderListAsync();
-      if (!res?.data) throw new Error('workorderListAsync returned no data');
-
-      // Navigation is held on this write, so it goes in ahead of the background
-      // sync (workflows, PDFs, note types) that login kicked off without
-      // awaiting. The work order screen hydrates its store straight from these
-      // tables, so an early navigation shows an empty list.
-      await withStep('Save work orders to local DB', () => insertOrReplaceBulkObjects(res.data, {
-        priority: WritePriority.HIGH,
-      }));
-
-      const woTable = Array.isArray(res.data)
-        ? res.data.find(t => t.tableName === 'work_order')
-        : null;
-      const woIds = woTable?.objects?.map(wo => wo?.work_order_id) ?? [];
-
-      // Deferred and batched — downloading every attribute at once blocked login.
-      InteractionManager.runAfterInteractions(async () => {
-        for (let i = 0; i < woIds.length; i += FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE) {
-          const batch = woIds.slice(i, i + FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE);
-          await Promise.all(
-            batch.map(woId => downloadFormAttributeByWorkOrder(woId).catch(() => {}))
-          );
-        }
-      });
-
-      return Array.isArray(woTable?.objects) && woTable.objects.length > 0;
-    } catch (error) {
-      throw error;
+      await applyFreshSchema();
+    } catch (schemaError) {
+      seterrTxt(inputErrors.dbSetupError);
+      setisvalid(true);
+      throw schemaError;
     }
-  }, [onLoginSuccessApiHandlers]);
+
+    return downloadInitialData(userId, sponsorId);
+  }, []);
 
   // -----------------------------
   // 4️⃣ onlineLoginHandler
@@ -331,36 +177,9 @@ const Login = ({ navigation }) => {
     const responseData = res?.data;
     const userId = responseData?.user_id;
     const sponsorId = responseData?.sponsor;
-    const rolePerms = await fetchRolePermissionsAsync(userId);
-    setRolePermissions(rolePerms);
   // 🔹 update context
   handleSetInitialLogin(true);
-    const storageData = {
-      create_work_order: responseData?.create_work_order === '1',
-      create_equipment: responseData?.create_equipment === '1',
-      create_contact: responseData?.create_contact === '1',
-      enabled_training:  responseData?.enabled_training === '1',
-      [Strings.TECHEMAIL]: responseData?.email,
-      [Strings.VIEWLIMIT]: responseData?.viewLimit,
-      [Strings.SPONSOR]: responseData?.sponsor,
-      [Strings.TECH_ID]: responseData?.techid,
-      [Strings.PSWD]: password,
-      [Strings.COMPANYID]: responseData?.company_id,
-      [Strings.EMPID]: responseData?.techcode,
-      [Strings.TECH_AVATAR]: responseData?.technician_avatar,
-      [Strings.TECH_NAME]: responseData?.technician_name,
-      [Strings.USER_ID]: responseData?.user_id,
-      [Strings.WAREHOUSECODE]: responseData?.warehouse_code,
-      [Strings.USERINTERFACENUMBER]: responseData?.user_interface_number,
-      [Strings.DIVISION_COUNTRY]: responseData?.division_country,
-      [Strings.SPONSOR_COUNTRY]: responseData?.country,
-      [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
-      [Strings.PHONENBR]: responseData?.contact_number,
-      erp_search : responseData?.ERP_search,
-    };
-    setLoginDetails(storageData);
-
-    withStep('Store company logo', () => storeLogo(responseData?.logo));
+    await applyLoginResponse(responseData, password);
     setisvalid(false);
 
         // Run DB and inserts safely — only clock in when work orders exist
@@ -387,7 +206,7 @@ const Login = ({ navigation }) => {
 
 
     clearTextInputs();
-  }, [handleSetInitialLogin, password, setLoginDetails, clearLoginDetails, createTable, username, navigation, clearTextInputs]);
+  }, [handleSetInitialLogin, password, clearLoginDetails, createTable, username, navigation, clearTextInputs]);
 
   // -----------------------------
   // 5️⃣ handleButton
@@ -449,8 +268,9 @@ const Login = ({ navigation }) => {
 
   // Memoized styles — recomputed only when fontSize / orientation change,
   // so typing in the inputs doesn't allocate new style objects each keystroke.
+  const { bottom: bottomInset } = useSafeAreaInsets();
   const s = useMemo(() => ({
-    contentContainer: styles.contentContainer(orientation),
+    contentContainer: styles.contentContainer(orientation, bottomInset),
     welcomeText: LoginStyles.welcomeText(fontSize),
     signintocontinue: LoginStyles.signintocontinue(fontSize),
     errorText: LoginStyles.errorText(fontSize),
@@ -461,7 +281,7 @@ const Login = ({ navigation }) => {
     pin: LoginStyles.pin(fontSize),
     fogotpasTxt: LoginStyles.fogotpasTxt(fontSize),
     buttonText: LoginStyles.buttonText(fontSize),
-  }), [fontSize, orientation]);
+  }), [fontSize, orientation, bottomInset]);
 
   // Stable icon elements so the memoized CustomTextInput isn't invalidated each render.
   const userIconEl = useMemo(
@@ -671,9 +491,12 @@ const styles = StyleSheet.create({
   scroll: {
     flex: 1,
   },
-  contentContainer: (orientation) => ({
+  // Clears the home indicator, so the version and copyright footer is fully
+  // visible at the bottom of the scroll - it sat underneath it on iPhone, and
+  // ran to the very edge once the text size was large.
+  contentContainer: (orientation, bottomInset = 0) => ({
     flexGrow: 1,
-    paddingBottom: orientation === 'LANDSCAPE' ? 40 : 0,
+    paddingBottom: (orientation === 'LANDSCAPE' ? 40 : 16) + bottomInset,
   }),
   formWrapper: {
     alignSelf: 'center',

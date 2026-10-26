@@ -6,6 +6,8 @@ import {
   StyleSheet,
   TextInput,
   Pressable,
+  Modal,
+  Dimensions,
   useWindowDimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -13,11 +15,12 @@ import { scale, isTablet, responsiveFont } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import CartItemCounter from '../../components/CartItemCounter';
 import {theme} from '../../theme';
-import { partsCostMethod } from '../../utils/constants';
+import { partsCostMethod, PARTS_STATUS_OPTIONS } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 import EmptyListView from '../../components/molecules/EmptyListView';
 import Strings from '../../utils/Strings';
+import usePartsStore from '../../store/PartsStore';
 
 const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
@@ -25,9 +28,18 @@ const STOCK_WIDTH = isTablet() ? 90 : scale(80);
 const WHS_WIDTH = isTablet() ? 100 : scale(90);
 const NET_PRICE_WIDTH = isTablet() ? 100 : scale(90);
 const EXT_PRICE_WIDTH = isTablet() ? 100 : scale(90);
+const STATUS_WIDTH = isTablet() ? 100 : scale(90);
 const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 50 : 60;
+
+// Header labels and short fixed-format values (warehouse, stock, prices,
+// status) sit in fixed-width columns. At a large text size they shrink to fit
+// their column instead of breaking mid-word.
+const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
+// Column titles: capped alike so they come out one size - shrink-to-fit
+// alone sized each title to its own column, so they all differed.
+const HEADER_CELL = {...FIT_CELL, maxFontSizeMultiplier: 1.2};
 
 const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey, isWoCompleted }) => {
   const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
@@ -58,6 +70,116 @@ const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerial
   );
 });
 
+const StatusCell = memo(({ partNumber, status, onStatusChange, disabled }) => {
+  const [statusModalVisible, setStatusModalVisible] = useState(false);
+  const [statusAnchor, setStatusAnchor] = useState(null);
+  const statusPillRef = useRef(null);
+
+  const openStatusDropdown = () => {
+    statusPillRef.current?.measureInWindow((x, y, width, height) => {
+      setStatusAnchor({
+        x,
+        width,
+        pillTop: y,
+        pillBottom: y + height,
+        top: y + height,
+        ready: false,
+      });
+      setStatusModalVisible(true);
+    });
+  };
+
+  const onStatusDropdownLayout = (e) => {
+    const { height } = e.nativeEvent.layout;
+    setStatusAnchor(prev => {
+      if (!prev) return prev;
+      const windowHeight = Dimensions.get('window').height;
+      const fitsBelow = prev.pillBottom + height <= windowHeight;
+      const top = fitsBelow ? prev.pillBottom : Math.max(0, prev.pillTop - height);
+      if (prev.ready && Math.abs(top - prev.top) < 0.5) return prev;
+      return { ...prev, top, ready: true };
+    });
+  };
+
+  return (
+    <View style={styles.statusCellWrapper}>
+      <Pressable
+        ref={statusPillRef}
+        testID={parts_test_ids.parts_table_status(partNumber)}
+        accessible={true}
+        accessibilityLabel={parts_test_ids.parts_table_status(partNumber)}
+        disabled={disabled}
+        style={[styles.statusPill, statusModalVisible && styles.statusPillActive]}
+        onPress={openStatusDropdown}
+      >
+        <Text style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]} {...FIT_CELL}>
+          {status ?? 'Status'}
+        </Text>
+        {!disabled && (
+          <Icon
+            name={statusModalVisible ? 'chevron-up' : 'chevron-down'}
+            size={theme.iconSize.xs}
+            color={statusModalVisible ? Colors.white : Colors.blue7}
+          />
+        )}
+      </Pressable>
+      <Modal
+        animationType="none"
+        transparent={true}
+        visible={statusModalVisible}
+        onRequestClose={() => setStatusModalVisible(false)}
+      >
+        <Pressable
+          style={styles.statusModalBackdrop}
+          onPress={() => setStatusModalVisible(false)}
+        >
+          {statusAnchor && (
+            <View
+              onLayout={onStatusDropdownLayout}
+              style={[
+                styles.statusDropdownList,
+                {
+                  position: 'absolute',
+                  top: statusAnchor.top,
+                  left: statusAnchor.x,
+                  minWidth: statusAnchor.width,
+                  opacity: statusAnchor.ready ? 1 : 0,
+                },
+              ]}
+            >
+              {PARTS_STATUS_OPTIONS.map((option) => (
+                <Pressable
+                  key={option}
+                  testID={parts_test_ids.parts_table_status_item(partNumber, option)}
+                  accessible={true}
+                  accessibilityLabel={parts_test_ids.parts_table_status_item(partNumber, option)}
+                  style={styles.statusDropdownItem}
+                  onPress={() => {
+                    onStatusChange?.(option);
+                    setStatusModalVisible(false);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.statusDropdownItemText,
+                      option === status && styles.statusDropdownItemTextSelected,
+                    ]}
+                  >
+                    {option}
+                  </Text>
+                  {option === status && (
+                    <Icon name="checkmark" size={theme.iconSize.xs} color={Colors.blue7} />
+                  )}
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </Pressable>
+      </Modal>
+    </View>
+  );
+});
+
 const PartsTableView = ({
   data = [],
   RegistrycartCounter = {},
@@ -80,8 +202,11 @@ const PartsTableView = ({
   loadMore,
   loadingMore,
   isWoCompleted,
+  getStatus,
+  onStatusChange,
 }) => {
-  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
+  const isSavingCart = usePartsStore((state) => state.isSavingCart);
+  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted && !isSavingCart;
   // Reactive - this view is memoized, so a getState() read would hold the
   // pre-fetch value for the life of the mount. See PartsCatalogCard.
   const canViewPartsDetails = useRolePermission('parts.details.view');
@@ -91,7 +216,7 @@ const PartsTableView = ({
   // subtract 2×scale(8) for container margin and 2 for container borderWidth
   const scrollAreaWidth = width - 2 * scale(8) - 2 - CART_COL_WIDTH;
   const descWidth = isTablet()
-    ? scrollAreaWidth - PART_WIDTH - WHS_WIDTH - STOCK_WIDTH - NET_PRICE_WIDTH - (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) - 20
+    ? scrollAreaWidth - PART_WIDTH - WHS_WIDTH - STOCK_WIDTH - NET_PRICE_WIDTH - (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) - STATUS_WIDTH - 20
     : isLandscape
     ? width * 0.6
     : DESC_WIDTH;
@@ -250,17 +375,18 @@ const PartsTableView = ({
           showsHorizontalScrollIndicator={false}
           style={styles.horizontalScroll}
         >
-          <View style={[styles.scrollableHeader, { height: HEADER_HEIGHT, width: PART_WIDTH + descWidth + WHS_WIDTH + STOCK_WIDTH + NET_PRICE_WIDTH + (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) + 20 }]}>
-            <Text style={styles.headerPart}>Part Number</Text>
-            <Text style={[styles.headerDesc, { width: descWidth }]}>Description</Text>
-            <Text style={styles.headerWhs}>Warehouse</Text>
-            <Text style={styles.headerStock}>Stock</Text>
-            <Text style={styles.headerNetPrice}>Net Price</Text>
-            {screenName === 'Registry' && <Text style={styles.headerExtPrice}>Ext. Price</Text>}
+          <View style={[styles.scrollableHeader, { minHeight: HEADER_HEIGHT, width: PART_WIDTH + descWidth + WHS_WIDTH + STOCK_WIDTH + NET_PRICE_WIDTH + (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) + STATUS_WIDTH + 20 }]}>
+            <Text style={styles.headerPart} {...HEADER_CELL}>Part Number</Text>
+            <Text style={[styles.headerDesc, { width: descWidth }]} {...HEADER_CELL}>Description</Text>
+            <Text style={styles.headerWhs} {...HEADER_CELL}>Warehouse</Text>
+            <Text style={styles.headerStock} {...HEADER_CELL}>Stock</Text>
+            <Text style={styles.headerNetPrice} {...HEADER_CELL}>Net Price</Text>
+            {screenName === 'Registry' && <Text style={styles.headerExtPrice} {...HEADER_CELL}>Ext. Price</Text>}
+            <Text style={styles.headerStatus} {...HEADER_CELL}>Status</Text>
           </View>
         </ScrollView>
-        <View style={[styles.cartHeaderCell, { height: HEADER_HEIGHT }]}>
-          <Text style={styles.cartHeaderText}>Cart</Text>
+        <View style={[styles.cartHeaderCell, { minHeight: HEADER_HEIGHT }]}>
+          <Text style={styles.cartHeaderText} {...HEADER_CELL}>Cart</Text>
         </View>
       </View>
 
@@ -326,10 +452,11 @@ const PartsTableView = ({
                           >
                             {item?.description}
                           </Text>
-                          <Text style={styles.whsText}>{item?.WhsCode ?? '-'}</Text>
-                          <Text style={styles.stockText}>{item?.quantity_on_hand ?? '-'}</Text>
-                          <Text style={styles.netPriceText}>${netPrice.toFixed(2)}</Text>
-                          {screenName === 'Registry' && <Text style={styles.extPriceText}>${itemPrice.toFixed(2)}</Text>}
+                          <Text style={styles.whsText} {...FIT_CELL}>{item?.WhsCode ?? '-'}</Text>
+                          <Text style={styles.stockText} {...FIT_CELL}>{item?.quantity_on_hand ?? '-'}</Text>
+                          <Text style={styles.netPriceText} {...FIT_CELL}>${netPrice.toFixed(2)}</Text>
+                          {screenName === 'Registry' && <Text style={styles.extPriceText} {...FIT_CELL}>${itemPrice.toFixed(2)}</Text>}
+                          <View style={styles.statusCellWrapper} />
                         </Pressable>
                       ) : (
                         <View style={styles.rowContent}>
@@ -343,10 +470,20 @@ const PartsTableView = ({
                           >
                             {item?.description}
                           </Text>
-                          <Text style={styles.whsText}>{item?.WhsCode ?? '-'}</Text>
-                          <Text style={styles.stockText}>{item?.quantity_on_hand ?? '-'}</Text>
-                          <Text style={styles.netPriceText}>${netPrice.toFixed(2)}</Text>
-                          {screenName === 'Registry' && <Text style={styles.extPriceText}>${itemPrice.toFixed(2)}</Text>}
+                          <Text style={styles.whsText} {...FIT_CELL}>{item?.WhsCode ?? '-'}</Text>
+                          <Text style={styles.stockText} {...FIT_CELL}>{item?.quantity_on_hand ?? '-'}</Text>
+                          <Text style={styles.netPriceText} {...FIT_CELL}>${netPrice.toFixed(2)}</Text>
+                          {screenName === 'Registry' && <Text style={styles.extPriceText} {...FIT_CELL}>${itemPrice.toFixed(2)}</Text>}
+                          {screenName === 'Registry' ? (
+                            <Text style={styles.statusText} {...FIT_CELL}>{item?.LineStatus ?? '-'}</Text>
+                          ) : (
+                            <StatusCell
+                              partNumber={item?.part_number}
+                              status={getStatus?.(item)}
+                              onStatusChange={(newStatus) => onStatusChange?.(item, newStatus)}
+                              disabled={!canEditCart}
+                            />
+                          )}
                         </View>
                       )}
                       {isSerialPart && isExpanded && renderSerialRows(item)}
@@ -540,6 +677,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
+  headerStatus: {
+    width: STATUS_WIDTH,
+    fontWeight: '600',
+    fontSize: theme.fontSize.sm,
+    textAlign: 'center',
+  },
+
   whsText: {
     width: WHS_WIDTH,
     fontSize: theme.fontSize.sm,
@@ -567,6 +711,87 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     textAlign: 'center',
     color: '#333',
+  },
+
+  statusText: {
+    width: STATUS_WIDTH,
+    fontSize: theme.fontSize.sm,
+    textAlign: 'center',
+    color: '#333',
+  },
+
+  statusCellWrapper: {
+    width: STATUS_WIDTH,
+    alignItems: 'center',
+  },
+
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minWidth: STATUS_WIDTH - 10,
+    maxWidth: STATUS_WIDTH,
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    gap: 4,
+    backgroundColor: Colors.white,
+  },
+
+  statusPillActive: {
+    backgroundColor: Colors.blue7,
+  },
+
+  statusPillText: {
+    flexShrink: 1,
+    color: Colors.blue7,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),
+  },
+
+  statusPillTextActive: {
+    color: Colors.white,
+  },
+
+  statusModalBackdrop: {
+    flex: 1,
+    backgroundColor: Colors.modalbgColor,
+  },
+
+  statusDropdownList: {
+    marginTop: 2,
+    minWidth: 110,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 6,
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+
+  statusDropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    gap: 6,
+  },
+
+  statusDropdownItemText: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),
+    color: Colors.black,
+  },
+
+  statusDropdownItemTextSelected: {
+    color: Colors.blue7,
+    fontFamily: theme.fontFamily.bold,
   },
 
   itemContainer: {

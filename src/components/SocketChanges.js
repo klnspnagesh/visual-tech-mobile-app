@@ -3,7 +3,6 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment, updateSignatureAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
-import NetInfo from '@react-native-community/netinfo';
 import {notesTagsTypes, PREFERENCES} from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
@@ -14,6 +13,7 @@ import { queueAttachmentsForDownload, isUploadInFlight, isRenameInFlight, markRe
 import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
+import { EventRegister } from 'react-native-event-listeners';
 
 const isWorkOrderOnDevice = workOrderId =>
   new Promise(resolve =>
@@ -149,28 +149,19 @@ const insertAttachmentLinkRecords = async (linkObjects) => {
   }
 };
 
-export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
-  const netState = await NetInfo.fetch();
+// attachment and attachment_link rows arrive with server field names (attachment_id,
+// filename, primary) that differ from the local columns (id, file_name, is_primary), and
+// `primary` is a reserved word in SQL. They must never reach the generic bulk insert,
+// which builds its column list from the raw object keys and fails the whole table.
+const ATTACHMENT_TABLES = ['attachment', 'attachment_link'];
 
-  if (!netState.isConnected) {
-    return false; // or handle offline case as required
-  }
-  if (Array.isArray(data) && data[0].tableName !== 'attachment') {
-    if(data[0].tableName === 'attachment_link'){
-      const linkObjects = data?.[0]?.objects ?? [];
-      if(linkObjects.length > 0) {
-        await insertAttachmentLinkRecords(linkObjects);
-        await saveFlagForSocketRender({ flag: true, data });
-        return true;
-      }
-    }
-    const socketData = await socketInsertBulkObjects(
-      data,
-      saveFlagForSocketRender,
-    );
-    return socketData;
-  } else {
-    let attachments = data[0]?.objects ? data[0]?.objects : [];
+const WO_SIGNATURE_REFERENCE_TYPES = [
+  notesTagsTypes.work_order_pre_signature,
+  notesTagsTypes.work_order_post_signature,
+];
+
+const applyAttachmentEntry = async (entry) => {
+    const attachments = entry?.objects ?? [];
 
     for (let rawAttachment of attachments) {
       const attachment = {
@@ -182,18 +173,33 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
       const originalUrl = unwrapDoubleEncodedSasUrl(attachment?.attachmentsas ?? attachment?.original_path_url ?? null);
 
       let handledAsSignatureUpdate = false;
-      if(attachment?.file_type === 'Signature' && data[0]?.operation === 'UPDATE'){
+      if(attachment?.file_type === 'Signature' && entry?.operation === 'UPDATE'){
+        const isWoSignature =
+          Number(attachment?.reference_type) === notesTagsTypes.work_order_pre_signature ||
+          Number(attachment?.reference_type) === notesTagsTypes.work_order_post_signature;
         const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
-        const signatureAttachment = items?.find(i => i?.file_type?.includes('Signature'))
+        const signatureAttachment = isWoSignature
+          ? items?.find(i => Number(i?.id) === Number(attachment?.id))
+          : items?.find(i => i?.file_type?.includes('Signature'))
         if (signatureAttachment) {
-          await updateSignatureAttachment(
+          const updateResult = await updateSignatureAttachment(
             attachment,
             signatureAttachment,
             attachment?.path_url,
             originalUrl,
             thumbnailUrl,
           );
-          handledAsSignatureUpdate = true;
+          if (!isWoSignature || updateResult === 'updated') {
+            handledAsSignatureUpdate = true;
+          }
+          if (isWoSignature && updateResult === 'updated') {
+            queueAttachmentsForDownload(
+              [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
+              { forceRefresh: true },
+            ).catch(err =>
+              console.warn('[AttachmentDownload] signature re-cache failed', err?.message || String(err)),
+            );
+          }
         }
         // else: no local signature row yet (this device missed the original INSERT)
         // — fall through to the general insert path below instead of dropping the
@@ -226,7 +232,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         }
 
         let renamedFromFileName = null;
-        if (data[0]?.operation === 'UPDATE' && attachment?.file_name) {
+        if (entry?.operation === 'UPDATE' && attachment?.file_name) {
           const existingRow = await readAttachmentRowForRename(attachment.id);
           if (existingRow?.file_name && existingRow.file_name !== attachment.file_name) {
             renamedFromFileName = existingRow.file_name;
@@ -260,7 +266,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           // — see feedback_ninepack_filename_stability), so Library.js's thumbnail
           // (buildEditedImageSource) needs a fresh cache-bust key to notice the
           // content actually changed instead of trusting its already-cached bitmap.
-          editTime: data[0]?.operation === 'UPDATE' ? String(Date.now()) : attachment?.editTime,
+          editTime: entry?.operation === 'UPDATE' ? String(Date.now()) : attachment?.editTime,
         };
         // attachmentsById is a generic id-keyed cache, not actually work-order-scoped —
         // getAttachmentsForWorkOrder/getAttachmentsForCustomer each filter it by their
@@ -271,7 +277,9 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         if (
           attachment?.reference_type === notesTagsTypes.work_order ||
           attachment?.reference_type === notesTagsTypes.work_order_step ||
-          attachment?.reference_type === notesTagsTypes.customer
+          attachment?.reference_type === notesTagsTypes.customer ||
+          attachment?.reference_type === notesTagsTypes.contact ||
+          attachment?.reference_type === notesTagsTypes.technician
         ) {
           useWorkOrderListStore.getState().upsertAttachment(storeUpdateData);
         }
@@ -282,7 +290,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         if (await shouldCacheSocketAttachment(attachment)) {
           queueAttachmentsForDownload(
             [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
-            { forceRefresh: data[0]?.operation === 'UPDATE' && !renamedFromFileName },
+            { forceRefresh: entry?.operation === 'UPDATE' && !renamedFromFileName },
           ).catch(err =>
             console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
           );
@@ -333,7 +341,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
                   created_date: attachment.created_date,
                 };
                 updateStep(attachment.reference_id, { attachment_list: [...currentAttachments, attachmentForStep] });
-              } else if (data[0]?.operation === 'UPDATE') {
+              } else if (entry?.operation === 'UPDATE') {
                 // An edit on another device updates this EXISTING step attachment in place
                 // (same path/filename — see feedback_ninepack_filename_stability), but this
                 // branch previously did nothing for an already-known id, silently dropping
@@ -365,37 +373,61 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
           useEquipmentAttachmentStore.getState().triggerSync();
         }
     }
-    }
-    // A multi-reference upload (e.g. a work-order-step photo that also fans out to the
-    // work order and the customer) arrives as ONE array: [attachment, attachment_link, ...] —
-    // not as two separate socket pushes. Without this, every non-primary link (most
-    // importantly the customer one, which CustLibrary.js has no other way to learn about)
-    // never reaches the local attachment_link table on a device receiving this over the socket.
-    const linkEntries = data.filter(entry => entry?.tableName === 'attachment_link');
-    for (const linkEntry of linkEntries) {
-      const linkObjects = linkEntry?.objects ?? [];
-      if (linkObjects.length > 0) {
-        await insertAttachmentLinkRecords(linkObjects);
+      // Work order signatures aren't in any store — DetailInfoSection reads them from
+      // the DB only on mount or on this event, so tell it to reload now the row is written.
+      if (WO_SIGNATURE_REFERENCE_TYPES.includes(Number(attachment?.reference_type))) {
+        EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: attachment?.reference_id });
       }
     }
-    await saveFlagForSocketRender({
-      flag: true,
-      data: data,
-    });
-    return true;
+};
+
+export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
+  // No NetInfo guard: an event that arrived over the socket proves we're
+  // connected. On iOS a socket survives a short outage and flushes the server's
+  // backlog the instant the radio returns — while NetInfo still reports
+  // offline — so a guard here silently dropped exactly those events.
+  const entries = Array.isArray(data) ? data : [data];
+  const attachmentEntries = entries.filter(entry => entry?.tableName === 'attachment');
+  // A multi-reference upload (e.g. a work-order-step photo that also fans out to the
+  // work order and the customer) arrives as ONE array: [attachment, attachment_link, ...] —
+  // not as two separate socket pushes. Without this, every non-primary link (most
+  // importantly the customer one, which CustLibrary.js has no other way to learn about)
+  // never reaches the local attachment_link table on a device receiving this over the socket.
+  const linkEntries = entries.filter(
+    entry => entry?.tableName === 'attachment_link' && entry?.objects?.length > 0,
+  );
+
+  if (attachmentEntries.length === 0 && linkEntries.length === 0) {
+    return socketInsertBulkObjects(data, saveFlagForSocketRender);
   }
+
+  // Attachments can also ride along at any position in a bundle led by another table,
+  // e.g. a work order sync: [work_order, assignment, customer, contact, equipment,
+  // contact, attachment, attachment_link]. Split them out and bulk-insert the rest.
+  let committed = true;
+  const otherEntries = entries.filter(entry => !ATTACHMENT_TABLES.includes(entry?.tableName));
+  if (otherEntries.length > 0) {
+    committed = await socketInsertBulkObjects(otherEntries);
+  }
+
+  for (const attachmentEntry of attachmentEntries) {
+    await applyAttachmentEntry(attachmentEntry);
+  }
+  for (const linkEntry of linkEntries) {
+    await insertAttachmentLinkRecords(linkEntry.objects);
+  }
+
+  await saveFlagForSocketRender({
+    flag: true,
+    data: data,
+  });
+  return committed;
 };
 
 export const SocketDataDeleteFunction = async (
   data,
   saveFlagForSocketRender,
 ) => {
-  const netState = await NetInfo.fetch();
-
-  if (!netState.isConnected) {
-    return false; // Handle this as needed (e.g., throw error, show alert, etc.)
-  }
-
   const {tableName, objects} = data;
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
@@ -457,12 +489,6 @@ export const SocketDataDeleteFunction = async (
 // (attachment.id / attachment_link.attachment_link_id) rather than matching every field,
 // since the delete payload only carries a subset of the row's columns.
 export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) => {
-  const netState = await NetInfo.fetch();
-
-  if (!netState.isConnected) {
-    return false;
-  }
-
   let anyDeleted = false;
 
   for (const entry of data) {

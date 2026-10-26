@@ -1,7 +1,6 @@
 ﻿import React from 'react';
 import {
   View,
-  Image,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -12,12 +11,11 @@ import {
   ActivityIndicator,
   AppState,
 } from 'react-native';
-import FileViewer from 'react-native-file-viewer';
 import { EventRegister } from 'react-native-event-listeners';
 import {theme} from '../../../theme';
 import { scaleIconBox } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
-import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '../../../utils/constants';
+import { notesTagsTypes, PDFCOMVIEW, tableName, Varaitions } from '../../../utils/constants';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -35,7 +33,8 @@ import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource, buildEditedImageSource, AttachmentImage, getFilePreviewErrorMessage, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbnail';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -99,10 +98,10 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
     // Additional safety filter: exclude non-work-order attachments (equipment, customer, etc)
     // to handle any stale store data that might still have wrong reference_type
-    storeAttachments = storeAttachments.filter(att =>
+    storeAttachments = filterOutSignatures(storeAttachments.filter(att =>
       att.reference_type === notesTagsTypes.work_order ||
       att.reference_type === notesTagsTypes.work_order_step
-    );
+    ));
 
     // Helper to deduplicate at source (fixes iOS race condition)
     const deduplicateByIdAfter = (data) => {
@@ -189,7 +188,7 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
   const fetchImagesapi = async woId => {
     try {
-      const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order);
+      const attachments = filterOutSignatures(await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order));
       HandleAttachCount(attachments.length);
 
       // Show all attachments from DB (already synced and downloaded after login)
@@ -482,20 +481,7 @@ const showPdfFun = async (attachObj, realIndex) => {
       return;
     }
 
-    const fileToOpen = currentItem?.original_file_path || currentItem?.path_url;
-    if (fileToOpen?.startsWith('http')) {
-      SubNavigation({
-        to: PDFCOMVIEW,
-        navigation,
-        params: {
-          fileName: currentItem?.attachment_name || currentItem?.filename || '',
-          filePath: fileToOpen,
-          action: 'view',
-        },
-      });
-      return;
-    }
-    await FileViewer.open(fileToOpen).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+    await openDocumentAttachment(currentItem, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
   } catch (err) {
     console.error('showPdfFun error:', err);
   }
@@ -670,13 +656,6 @@ const numRows = Math.ceil(
     // recognize it — still render the row with the generic file icon rather than
     // hiding the attachment entirely.
     const fileType = getFileCategory(it?.file_type);
-    if (!fileType) return null;
-    // buildEditedImageSource cache-busts an in-place-edited ninepack file (same
-    // path/filename before and after — see feedback_ninepack_filename_stability) so
-    // Android's native image cache doesn't keep serving the pre-edit bitmap. The
-    // 'EventListener for Library add' listener above already patches editTime into
-    // wolistImages on edit — this is what actually uses it.
-    const imageSource = buildEditedImageSource(resolveImageSource(it, fileType), it?.editTime);
     const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
     const attachmentKey = it?.id || index;
@@ -696,18 +675,15 @@ const numRows = Math.ceil(
         onLongPress={() => HandleAttachmentDeleteModal(it, true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth, marginRight: index === rowItems.length - 1 ? 0 : dynamicGap }}>
-        <View
-          style={[
-            { width: imageIconWidth, height: imageIconWidth },
-            fileType === PICK_MEDIA.IMAGE && styles.imageShadow,
-          ]}>
-          <AttachmentImage
-            source={imageSource}
-            style={styles.excelandText(iconSize)}
-            resizeMode={isSignature ? 'contain' : 'cover'}
-            fadeDuration={0}
-          />
-        </View>
+        <AttachmentThumbnail
+          item={it}
+          fileType={fileType}
+          style={styles.excelandText(iconSize)}
+          resizeMode={isSignature ? 'contain' : 'cover'}
+          fadeDuration={0}
+          containerStyle={{ width: imageIconWidth, height: imageIconWidth }}
+          shadowStyle={styles.imageShadow}
+        />
         {it?._loading && (
           <View style={styles.loadingOverlay}>
             <ActivityIndicator size="small" color="#ffffff" />
@@ -736,7 +712,8 @@ const numRows = Math.ceil(
               { width: baseIconWidth, height: baseIconWidth, marginLeft: dynamicGap },
             ]}
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
-            <Text style={styles.ellipsisText}>...</Text>
+            {/* A "more" glyph sized to the thumbnail tile, not body text. */}
+            <Text style={styles.ellipsisText} allowFontScaling={false}>...</Text>
           </Pressable>
         )}
       </View>
@@ -828,9 +805,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 3,
   },
+  // A thumbnail, not an icon: it stays the size of its tile (imageIconWidth),
+  // which the row layout above is computed from. Scaling it with the icon
+  // setting pushed it - and its PDF badge - out of the tile.
   excelandText: iconSize => ({
-    height: scaleIconBox(theme.iconSize.px44),
-    width: scaleIconBox(theme.iconSize.px44),
+    height: theme.iconSize.px44,
+    width: theme.iconSize.px44,
     borderRadius: 2,
     padding:2
   }),

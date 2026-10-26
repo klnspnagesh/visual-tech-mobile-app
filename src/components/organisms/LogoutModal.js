@@ -70,12 +70,6 @@ const LogoutModal = ({
 
     // clearLicenseCache();
       lockPasscode();
-      // naviga.dispatch(
-      //   CommonActions.reset({
-      //     index: 0,
-      //     routes: [{name: ENTERPASSCODE}],
-      //   }),
-      // );
 
     } catch (error) {}
   };
@@ -205,6 +199,8 @@ const styles = StyleSheet.create({
   headerRow: {
     justifyContent: 'center',
     marginBottom: 4,
+    // Keeps the centred title clear of the close icon floating at the right.
+    paddingHorizontal: theme.iconSize.sm + 4,
   },
   closeButton: {
     position: 'absolute',

@@ -25,6 +25,7 @@ import StepNameIconsHeader from './StepNameIconsHeader'
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 import { workflows_test_ids } from '../../../../utils/AutomationTestId'
+import { workflowReferenceTypes, getActiveWorkflowParent } from '../../WorkflowParent';
 
 const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assignmentId }) => {;
   // Automation steps have work_order_workflow_id = 0; fall back to parent ID
@@ -51,6 +52,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
       to: CREATEEQUIPMENT,
       navigation: navigation,
       params: {
+        parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
         sono: route.params.sono,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
@@ -76,6 +78,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
       to: ADDEQUIPMENT,
       navigation: navigation,
       params: {
+        parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
         sono: route.params.sono,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
@@ -140,7 +143,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
       route,
       sono,
       reference_id:     MathTruncHandler(item?.workorder_step_id),
-      reference_type:   notesTagsTypes.work_order_step,
+      reference_type:   workflowReferenceTypes().step,
       handleimgChange:  callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,

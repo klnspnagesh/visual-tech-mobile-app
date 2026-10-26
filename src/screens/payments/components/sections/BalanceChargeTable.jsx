@@ -6,6 +6,9 @@ import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 import { payments_test_ids } from '../../../../utils/AutomationTestId';
 import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 
+// Fixed-width amount cell: shrink to fit at large text instead of clipping.
+const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
+
 const BalanceChargeTable = ({
   previousAmount = '0.00',
   currentAmount = '0',
@@ -36,7 +39,7 @@ const BalanceChargeTable = ({
           <Text style={[styles.chargeLabel, styles.colDesc]}>Previous Amount</Text>
           <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
             <Text style={styles.dollarSign}>$</Text>
-            <Text style={[styles.amountInput, styles.readOnlyAmount]}>{previousAmount}</Text>
+            <Text style={[styles.amountInput, styles.readOnlyAmount]} {...FIT_CELL}>{previousAmount}</Text>
           </View>
         </View>
         <View style={styles.chargeRowWrap}>
@@ -45,7 +48,7 @@ const BalanceChargeTable = ({
             <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
               <Text style={styles.dollarSign}>$</Text>
               {readOnly ? (
-                <Text style={[styles.amountInput, styles.readOnlyAmount]}>{currentAmount}</Text>
+                <Text style={[styles.amountInput, styles.readOnlyAmount]} {...FIT_CELL}>{currentAmount}</Text>
               ) : (
                 <TextInput
                   testID={payments_test_ids.balance_current_amount_input}
@@ -77,7 +80,7 @@ const BalanceChargeTable = ({
           <Text style={[styles.chargeLabel, styles.colDesc]}>Remaining Amount</Text>
           <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
             <Text style={styles.dollarSign}>$</Text>
-            <Text style={[styles.amountInput, styles.readOnlyAmount]}>{displayRemainingAmount}</Text>
+            <Text style={[styles.amountInput, styles.readOnlyAmount]} {...FIT_CELL}>{displayRemainingAmount}</Text>
           </View>
         </View>
       </View>

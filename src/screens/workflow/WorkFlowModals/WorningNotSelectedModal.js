@@ -49,12 +49,10 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
 
                 <View>
                   <Text
-                    numberOfLines={1}
                     style={WorningNotSelectedModalStyles.custdescTxtStyle}>
                     {'No workflow has been added or removed, Would'}
                   </Text>
                   <Text
-                    numberOfLines={1}
                     style={WorningNotSelectedModalStyles.custdescTxtStyle2}>
                     {'you still like to stay or back to workflows?'}
                   </Text>

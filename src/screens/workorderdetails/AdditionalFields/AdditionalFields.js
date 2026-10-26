@@ -68,7 +68,7 @@ const AdditionalFields = memo(({
                 />
               </View>
 
-              <View>
+              <View style={{ flexShrink: 1 }}>
                 <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                   Additional Fields
                 </Text>

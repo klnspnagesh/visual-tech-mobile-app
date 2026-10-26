@@ -1,6 +1,7 @@
 
 import React from 'react';
 import RNFS from 'react-native-fs';
+import FileViewer from 'react-native-file-viewer';
 import { normalizeAttachmentId, mergeAttachmentPair, isLocalFilePath } from '../../utils/attachmentIdentity';
 import { Image, Platform } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
@@ -204,56 +205,93 @@ export const resolveAttachmentUrl = async (item) => {
 export const getFilePreviewErrorMessage = (reason) => {
   if (reason === 'offline') return Strings.NOINTERNET;
   if (reason === 'error') return Strings.FILE_PREVIEW_UNAVAILABLE_MSG;
+  if (reason === 'downloading') return Strings.FILE_DOWNLOADING_MSG;
   return Strings.UNSUPPORTED_FILE_TYPE_MSG;
+};
+
+const inFlightDownloads = new Set();
+
+const localFileExists = async path => {
+  const plain = path.replace(/^file:\/\//, '');
+  if (await RNFS.exists(plain).catch(() => false)) return true;
+  try {
+    const decoded = decodeURIComponent(plain);
+    return decoded !== plain && await RNFS.exists(decoded).catch(() => false);
+  } catch (err) {
+    return false;
+  }
+};
+
+const resolveAttachmentFile = async (item, onUnavailable) => {
+  const fileName = item?.attachment_name || item?.filename || item?.file_name || 'Document';
+  const cacheName = item?.filename || item?.file_name || item?.attachment_name || 'Document';
+  const attachId = item?.attachment_id || item?.id;
+  const cachedPath = attachId ? localAttachmentPath(attachId, cacheName) : null;
+
+  if (cachedPath && await RNFS.exists(cachedPath).catch(() => false)) {
+    return { fileName, localPath: cachedPath };
+  }
+
+  for (const candidate of [item?.original_file_path, item?.path_url, item?.local_file_path].map(rebuildIosContainerPath)) {
+    if (isLocalFilePath(candidate) && await localFileExists(candidate)) {
+      return { fileName, localPath: candidate };
+    }
+  }
+
+  if (!(await InternetConnectionCheck())) {
+    onUnavailable?.('offline');
+    return null;
+  }
+
+  const sasUrl = await resolveAttachmentUrl(item);
+  if (!sasUrl) {
+    onUnavailable?.('error');
+    return null;
+  }
+
+  if (cachedPath) {
+    if (inFlightDownloads.has(cachedPath)) {
+      onUnavailable?.('downloading');
+      return null;
+    }
+    onUnavailable?.('downloading');
+    inFlightDownloads.add(cachedPath);
+    try {
+      const result = await RNFS.downloadFile({ fromUrl: sasUrl.replace(/ /g, '%20'), toFile: cachedPath }).promise;
+      if (result?.statusCode >= 200 && result?.statusCode < 300) {
+        return { fileName, localPath: cachedPath };
+      }
+    } catch (err) {
+    } finally {
+      inFlightDownloads.delete(cachedPath);
+    }
+    await RNFS.unlink(cachedPath).catch(() => {});
+  }
+  return { fileName, sasUrl };
 };
 
 // .eml/.msg/.rtf have no native viewer (and for .eml/.msg the system browser
 // only downloads raw email content instead of rendering it), and .txt
 // deserves an in-app view too — all four open in-app via FilePreviewScreen.
 export const openFilePreview = async (navigation, item, onUnavailable) => {
-  const fileName = item?.attachment_name || item?.filename || item?.file_name || 'Document';
-  const attachId = item?.attachment_id || item?.id;
-  const cachedPath = attachId ? localAttachmentPath(attachId, fileName) : null;
-
-  let fileUrl = cachedPath && await RNFS.exists(cachedPath).catch(() => false)
-    ? cachedPath
-    : null;
-
-  if (!fileUrl) {
-    fileUrl = [item?.original_file_path, item?.path_url]
-      .map(rebuildIosContainerPath)
-      .find(p => isLocalFilePath(p));
-  }
-
-  if (!fileUrl) {
-    if (!(await InternetConnectionCheck())) {
-      onUnavailable?.('offline');
-      return;
-    }
-
-    const sasUrl = await resolveAttachmentUrl(item);
-    if (!sasUrl) {
-      onUnavailable?.('error');
-      return;
-    }
-
-    if (cachedPath) {
-      try {
-        await RNFS.downloadFile({ fromUrl: sasUrl.replace(/ /g, '%20'), toFile: cachedPath }).promise;
-        fileUrl = cachedPath;
-      } catch (err) {
-        fileUrl = sasUrl;
-      }
-    } else {
-      fileUrl = sasUrl;
-    }
-  }
+  const resolved = await resolveAttachmentFile(item, onUnavailable);
+  if (!resolved) return;
 
   navigation.navigate(FILEPREVIEW, {
-    fileUrl,
-    fileName,
+    fileUrl: resolved.localPath || resolved.sasUrl,
+    fileName: resolved.fileName,
     fileType: item?.file_type || item?.attachment_type || '',
   });
+};
+
+export const openDocumentAttachment = async (item, onUnavailable) => {
+  const resolved = await resolveAttachmentFile(item, onUnavailable);
+  if (!resolved) return;
+  if (!resolved.localPath) {
+    onUnavailable?.('error');
+    return;
+  }
+  await FileViewer.open(resolved.localPath).catch(() => onUnavailable?.('unsupported'));
 };
 
 export const filterAttachmentsByType = (attachments, type) => {
@@ -398,20 +436,63 @@ export const buildEditedImageSource = (imageSource, editTime) => {
   return { ...imageSource, uri: buildCacheBustedUri(uri, editTime) };
 };
 
+const SERVER_THUMBNAIL_FILE_TYPES = [PICK_MEDIA.VIDEO, PICK_MEDIA.PDF];
+
+const pathKey = p => String(p).split('?')[0].replace(/^file:\/\//, '');
+
+const getServerThumbnailUrl = attachment => {
+  const thumb = attachment?.thumbnail_url;
+  if (!thumb || typeof thumb !== 'string') return null;
+  if (thumb.endsWith('/undefined')) return null;
+  const thumbKey = pathKey(thumb);
+  const isOriginalFile = [
+    attachment?.path_url,
+    attachment?.original_path_url,
+    attachment?.original_file_path,
+  ].some(p => p && pathKey(p) === thumbKey);
+  return isOriginalFile ? null : thumb;
+};
+
+export const getStaticFileIcon = fileType =>
+  fileTypeMapping[fileType] || fileTypeMapping.default;
+
+const toCachedSource = uri => {
+  const normalizedUri = normalizeUri(uri);
+
+  // IMPORTANT
+  if (imageSourceCache.has(normalizedUri)) {
+    return imageSourceCache.get(normalizedUri);
+  }
+
+  const source = { uri: normalizedUri };
+
+  // Prevent unbounded memory growth
+  if (imageSourceCache.size > 2000) {
+    imageSourceCache.clear();
+  }
+
+  imageSourceCache.set(normalizedUri, source);
+
+  return source;
+};
+
 export const resolveImageSource = (
   attachment,
   fileType,
   _debugTag = '',
 ) => {
   if (!attachment) {
-    return fileTypeMapping[fileType] || fileTypeMapping.default;
+    return getStaticFileIcon(fileType);
   }
 
   // Static icons — falls back to the generic file icon for an unrecognized/empty
   // file_type (e.g. an extension Android has no mime mapping for) instead of
   // resolving to `undefined` and rendering nothing.
   if (fileType !== PICK_MEDIA.IMAGE) {
-    return fileTypeMapping[fileType] || fileTypeMapping.default;
+    const serverThumb = SERVER_THUMBNAIL_FILE_TYPES.includes(fileType)
+      ? getServerThumbnailUrl(attachment)
+      : null;
+    return serverThumb ? toCachedSource(serverThumb) : getStaticFileIcon(fileType);
   }
 
   let uri = null;
@@ -475,25 +556,7 @@ export const resolveImageSource = (
     return fileTypeMapping[fileType];
   }
 
-  const normalizedUri = normalizeUri(uri);
-
-  // IMPORTANT
-  if (imageSourceCache.has(normalizedUri)) {
-    return imageSourceCache.get(normalizedUri);
-  }
-
-  const source = {
-    uri: normalizedUri,
-  };
-
-  // Prevent unbounded memory growth
-  if (imageSourceCache.size > 2000) {
-    imageSourceCache.clear();
-  }
-
-  imageSourceCache.set(normalizedUri, source);
-
-  return source;
+  return toCachedSource(uri);
 };
 
 

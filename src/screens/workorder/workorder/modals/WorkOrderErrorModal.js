@@ -133,11 +133,12 @@ const styles = StyleSheet.create({
     color: 'red',
     fontWeight: '400',
     letterSpacing: 0.5,
+    flexShrink: 1,
   },
   errorItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 20,
+    minHeight: 20,
   },
   errorList: {
     maxHeight: 310,

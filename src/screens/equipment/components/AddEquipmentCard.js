@@ -14,11 +14,17 @@ import {
   ADD_WORKFLOW_PAGE,
   APIMETHODS,
   CREATE_WARRANTY,
+  LINKED_EQUIPMENT,
   notesTagsTypes,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
-import db from '../../../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../../../sqlDatabase/SqliteMainDb';
+import {workflowDb} from '../../workflow/WorkflowParent';
+
+// Workflow / work order equipment tables follow the active Workflows screen
+// (work order or estimate, see WorkflowParent.js); other tables are unaffected.
+const db = workflowDb(sqliteDb);
 import Strings from '../../../utils/Strings';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {equipmentDelete, updateWoWfEquipment} from '../../../services/EquipmentServices';
@@ -237,6 +243,9 @@ const AddEquipmentCard = ({
     handleEqipCard(resolvedItem);
   };
 
+  // Work order current equipments and linked equipments can be removed from the list.
+  const hasDeleteIcon = type === 'woEpmnt' || type === 'linkedEpmnt';
+
   const handleCardPress = async () => {
     const resolvedItem = await resolveEquipmentFromApiSearch(item);
     if (pageName === 'workorder' || pageName === 'equipment') {
@@ -246,6 +255,11 @@ const AddEquipmentCard = ({
     } else if (pageName === Strings.WOWORKFLOWS) {
       await handlewfEqpt(resolvedItem, 'add');
       removeFromCurrentEquipments(resolvedItem);
+    } else if (pageName === LINKED_EQUIPMENT) {
+      // Moves it to Linked Equipments; linked/unlinked only when Save is pressed.
+      if (type === 'custEpmnt') {
+        addToCurrentEquipments(resolvedItem);
+      }
     } else if ([ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(pageName)) {
       handleSelectedEquipmentInAddWorkflowScreen(resolvedItem);
     }
@@ -276,7 +290,7 @@ const AddEquipmentCard = ({
               <View
                 style={[
                   styles.duplicateIconSlot,
-                  { marginRight: type === 'woEpmnt' ? 15 : 0 },
+                  { marginRight: hasDeleteIcon ? 15 : 0 },
                 ]}>
                 <ActivityIndicator size={24} color={Colors.blue7} />
               </View>
@@ -287,7 +301,7 @@ const AddEquipmentCard = ({
                 accessibilityLabel={equipment_test_ids.equipment_add_card_duplicate}
                 onPress={handleDuplicatePress}
                   hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
-                style={{ marginRight: type === 'woEpmnt' ? 15 : 0 }}
+                style={{ marginRight: hasDeleteIcon ? 15 : 0 }}
               >
                 <Icon
                   name={'copy-outline'}
@@ -298,7 +312,7 @@ const AddEquipmentCard = ({
             )}
 
             {/* Delete*/}
-            {type === 'woEpmnt' && (
+            {hasDeleteIcon && (
               <Pressable
                 testID={equipment_test_ids.equipment_add_card_delete}
                 accessible={true}

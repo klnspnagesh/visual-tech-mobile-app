@@ -48,6 +48,7 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -75,6 +76,7 @@ const WoStatusUpdateModal = ({
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [statusRejection, setStatusRejection] = useState(null);
 
   useEffect(() => {
     const showSub = Keyboard.addListener('keyboardWillShow', e => setKeyboardHeight(e.endCoordinates.height));
@@ -95,25 +97,22 @@ const WoStatusUpdateModal = ({
   const isPortrait = orientation !== Varaitions.LANDSCAPE;
   const shortSide = Math.min(screenWidth, screenHeight);
   const longSide = Math.max(screenWidth, screenHeight);
-  // landscapeWidth uses longSide so numColumns is correct even during the brief window
-  // where HandleModeChange fires before useWindowDimensions updates (avoids 2-col iPhone landscape).
-  // Use longSide/shortSide for responsive width — they update immediately on rotation,
-  // unlike screenWidth which lags behind HandleModeChange() causing layout issues.
+
   const responsiveWidth = isPortrait ? shortSide : longSide;
   const modalContentWidth = responsiveWidth * 0.95;
-  // Search bar is width:'95%' centered → left edge at modalContentWidth * 0.025 from modal left.
-  // Shift FlatList right by the same amount so items align with the search bar.
+
   const flatListMarginLeft = modalContentWidth * 0.025;
-  // FlatList wrapper has marginLeft and marginRight, so actual available width is reduced.
+
   const actualFlatListWidth = modalContentWidth - 2 * flatListMarginLeft;
   // numColumns based on device type and orientation
-  // Phone: 2 cols (portrait) / 4 cols (landscape)
+  // Phone: 2 cols (portrait) / 3 cols (landscape)
   // Tablet: 3 cols (portrait) / 5 cols (landscape)
   const isPhone = shortSide < 600;
   const numColumns = isPhone
-    ? (isPortrait ? 2 : 4)
+    ? (isPortrait ? 2 : 3)
     : (isPortrait ? 3 : 5);
-  const itemColumnWidth = actualFlatListWidth / numColumns;
+
+  const itemColumnWidth = `${100 / numColumns}%`;
   const flatListKey = `flatlist-${numColumns}`;
 
   const iconSizeValue = 24;
@@ -141,7 +140,8 @@ const WoStatusUpdateModal = ({
       if (!canProceed) return;
       setLoading(true);
       try {
-        await handleNewStatusPush(newstatus, assignmentId);
+        const res = await handleNewStatusPush(newstatus, assignmentId);
+        if (res?.rejected) setStatusRejection(res);
       } finally {
         setLoading(false);
       }
@@ -161,6 +161,11 @@ const WoStatusUpdateModal = ({
           }
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
+            if (onlineResp?.rejected) {
+              setStatusRejection(onlineResp);
+              setLoading(false);
+              return;
+            }
             const offlineResp = await updateOfflineStatus(sono, newstatus);
             res = !internetConnection ? offlineResp : onlineResp;
           if (res?.success) {
@@ -204,6 +209,11 @@ const WoStatusUpdateModal = ({
         }
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
+          if (onlineResp?.rejected) {
+            setStatusRejection(onlineResp);
+            setLoading(false);
+            return;
+          }
           const offlineResp = await updateOfflineStatus(sono, newstatus);
           res = !internetConnection ? offlineResp : onlineResp;
         if (res?.success) {
@@ -337,7 +347,7 @@ useEffect(() => {
         onPress={() => handleStatusChange(item?.status, item?.color)}
         disabled={loading}
       >
-        <View style={{flexDirection:'row'}}>
+        <View style={{flexDirection:'row', width: '100%'}}>
         <Icon
           name={selectedStatus === item.status ? 'ellipse' : 'ellipse-outline'}
           size={theme.iconSize.sm}
@@ -511,6 +521,10 @@ useEffect(() => {
             </TouchableWithoutFeedback>
           </View>
         </Pressable>
+        <StatusUpdateFailedModal
+          rejection={statusRejection}
+          onClose={() => setStatusRejection(null)}
+        />
       </Modal>
     </>
   );
@@ -554,13 +568,14 @@ const styles = StyleSheet.create({
     justifyContent: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
     alignItems: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
   }),
-  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
+  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY, flexShrink: 1},
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   fixedBottomButtons: {
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     gap: scale(10),
@@ -593,7 +608,7 @@ const styles = StyleSheet.create({
   stauschangebtn: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems:alignProps.ITEMSCENTER,
-    marginHorizontal: 10,
+    paddingHorizontal: 10,
     marginVertical: 5,
   },
   searchInputStyle: {

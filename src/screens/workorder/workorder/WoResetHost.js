@@ -3,13 +3,14 @@ import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDa
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { useFocusEffect } from '@react-navigation/native';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
-import { notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES } from '../../../utils/constants';
+import { notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES, ViewType } from '../../../utils/constants';
 import { getAssignIdsViaOnWoId } from '../../../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import { getFormattedDate } from './workOrderUtils/WorkOrderUtils';
+import { refreshWorkOrderContactsIfMissing } from '../../../services/CustomerService';
 
 export default function WoResetHost() {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
@@ -83,6 +84,7 @@ const setSocketUpdate = useCallback(
                 store.addAssignmentWithDetails(workorder);
               }
             }
+            await refreshWorkOrderContactsIfMissing(obj?.work_order_id, obj?.customer_id, obj?.contact_id);
             break;
           }
 
@@ -121,6 +123,7 @@ const setSocketUpdate = useCallback(
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
           }
+          await refreshWorkOrderContactsIfMissing(obj?.work_order_id, obj?.customer_id, obj?.contact_id);
           break;
         }
         case 'assignment': {
@@ -131,6 +134,11 @@ const setSocketUpdate = useCallback(
 
           const isDone = String(status).toUpperCase() === 'DONE';
 
+          // Keep the list store's assignment status in step with the assignment table.
+          if (status && assignmentId != null && store.workOrdersById?.[MathTruncStringHandler(assignmentId)]) {
+            store.updateWorkOrderField(assignmentId, 'assignStatus', status);
+          }
+
           if (assignWorkOrderId === 0 && referenceType == notesTagsTypes.unapplied_time && isDone) {
             if (assignmentId != null) {
               store.removeAssignmentById(assignmentId);
@@ -139,9 +147,12 @@ const setSocketUpdate = useCallback(
           break;
         }
         case 'contact': {
-          const workOrderExist = allWoAssignAndWoIds?.some((wo) => wo?.woId == sono);
-          if (!workOrderExist) break;
-          store.upsertContactById(obj, sono);
+          const contactRecords = isArray ? workOrderData.flat() : [workOrderData];
+          store.mergeContacts(
+            contactRecords
+              .filter((record) => record?.tableName === 'contact')
+              .flatMap((record) => record?.objects || [])
+          );
           break;
         }
 
@@ -159,6 +170,8 @@ const setSocketUpdate = useCallback(
         // ✅ RECENT VIEW
         case 'recent_view': {
           if (obj?.reference_type !== notesTagsTypes.work_order) break;
+
+          if (Number(obj?.view_type) !== ViewType.MEMORY_BOARD) break;
 
           const assignmentIds = await getAssignIdsViaOnWoId(
             obj?.work_order_id

@@ -11,6 +11,8 @@ const WO_COL_W = 90;
 const DATE_COL_W = 90;
 const WORKFLOW_COL_W = 100;
 const COL_W = 72;
+// Fixed-width cells: keep short values on one line, shrinking to fit at large text.
+const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
 
 const DataTable = React.memo(
   ({activeSeries, activeLabels, fontSize, hiddenFields, onToggleField, onDateHeaderPress, onWoHeaderPress, onWoCellPress}) => {
@@ -48,7 +50,7 @@ const DataTable = React.memo(
                  <MaterialIcons name="calendar-today" size={theme.iconSize.px14} color={Colors.black} />
               </View>
             </Pressable>
-            <View style={[styles.tableStaticHeaderCell]}>
+            <View style={[styles.tableStaticHeaderCell, {width: WORKFLOW_COL_W}]}>
               <Text style={styles.tableStaticHeaderText(fontSize)}>Workflow Name</Text>
             </View>
             {activeLabels.map((lbl, i) => {
@@ -87,23 +89,23 @@ const DataTable = React.memo(
                 accessible={true}
                 accessibilityLabel={charts_test_ids.chart_table_wo_cell(ri)}
                 onPress={() => onWoCellPress?.(s)} style={[styles.tableCell, {width: WO_COL_W}]}>
-                <Text style={styles.tableCellText(fontSize)} numberOfLines={1}>
+                <Text style={styles.tableCellText(fontSize)} {...FIT_CELL}>
                   {s.workorder ?? '—'}
                 </Text>
               </Pressable>
               <View style={[styles.tableCell, {width: DATE_COL_W}]}>
-                <Text style={styles.tableCellText(fontSize)} numberOfLines={1}>
+                <Text style={styles.tableCellText(fontSize)} {...FIT_CELL}>
                   {s.label}
                 </Text>
               </View>
               <View style={[styles.tableCell, {width: WORKFLOW_COL_W}]}>
-                <Text style={styles.tableCellText(fontSize)} numberOfLines={1}>
+                <Text style={styles.tableCellText(fontSize)} {...FIT_CELL}>
                   {s.workflowname || '—'}
                 </Text>
               </View>
               {s.values.map((v, ci) => (
                 <View key={ci} style={[styles.tableCell, {width: colWidths[ci]}]}>
-                  <Text style={styles.tableCellText(fontSize)}>{v !== 0 ? v : '—'}</Text>
+                  <Text style={styles.tableCellText(fontSize)} {...FIT_CELL}>{v !== 0 ? v : '—'}</Text>
                 </View>
               ))}
             </View>
@@ -157,6 +159,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   }),
     tableStaticHeaderText: fontSize => ({
+    flexShrink: 1,
     fontFamily: theme.fontFamily.black,
     fontSize: theme.fontSize.xs,
     color: Colors.black,

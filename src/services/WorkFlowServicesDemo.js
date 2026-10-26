@@ -57,7 +57,9 @@ export const addWorkflowSummaryFromUuid = async (
     //     transactionId,
     //   );
     // }
-  } catch (error) {}
+  } catch (error) {
+    console.error('[WorkFlowCreationService] addWorkflowSummaryFromUuid failed:', error);
+  }
 
   return {
     workflowData,
@@ -74,6 +76,7 @@ async function addWorkflow(data, token, uuid, sono) {
   const today = new Date().toISOString();
   const workflowData = [];
   const uuidSet = new Set();
+  const failures = [];
 
   for (const workflow of data) {
     try {
@@ -160,7 +163,13 @@ async function addWorkflow(data, token, uuid, sono) {
         steps: stepEntries,
         work_order_workflow_id: workflow?.uuid_id,
       });
-    } catch (error) {}
+    } catch (error) {
+      failures.push({workflow: workflow?.workflow_id ?? workflow?.workflow_name ?? workflow?.uuid_id, error});
+    }
+  }
+
+  if (failures.length) {
+    console.error('[WorkFlowCreationService] addWorkflow: ' + failures.length + ' of ' + data.length + ' workflows failed:', failures);
   }
 
   return workflowData;
@@ -282,7 +291,7 @@ function getNestedStepTemplateIds(workflow_id) {
                 }
               }
             } catch (e) {
-              console.error(e, 'nested Error>>>>')
+              console.error('[WorkFlowCreationService] getNestedStepTemplateIds failed to parse response_workflow_id:', e);
             }
           }
           resolve(nestedIds);

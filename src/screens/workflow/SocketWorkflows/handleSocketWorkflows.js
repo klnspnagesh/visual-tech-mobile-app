@@ -7,7 +7,26 @@ import useWorkflowDataStore from '../WorkflowStore/stores/WorkflowDataStore';
 import { normalizeChoiceResult } from '../WorkflowStore/stores/StoreHelpers';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
+import { getEquipmentById } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { isEstimateParent } from '../WorkflowParent';
 
+const resolveSocketWorkflowEquipments = async obj => {
+  if (obj?.equipment_id == null) return [];
+  const equipId = String(MathTruncStringHandler(obj.equipment_id));
+  const existing = useWorkflowDataStore.getState().workflowsById?.[String(MathTruncStringHandler(obj.work_order_workflow_id))]?.Equipments;
+  const match = Array.isArray(existing)
+    ? existing.find(e => e && String(MathTruncStringHandler(e.equipment_id)) === equipId && e.equipment_type !== undefined)
+    : null;
+  if (match) return [match];
+  try {
+    const row = await getEquipmentById(obj.equipment_id, true);
+    if (row) return [row];
+  } catch (error) {
+    console.error('resolveSocketWorkflowEquipments error', error);
+  }
+  return [{ equipment_id: obj.equipment_id }];
+};
 
 
 
@@ -20,6 +39,11 @@ export async function processSocketWorkOrderData({
   setWorkorderAttachments,
   assignmentId
 }) {
+  // Socket events carry work order workflow rows: while an estimate's workflows
+  // are on screen the store holds estimate rows, so leave it alone.
+  if (isEstimateParent()) {
+    return;
+  }
 const workflows = useWorkflowDataStore.getState().workflows;
 const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflows;
   if (
@@ -78,24 +102,24 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
       ) {
 
         const workflowUpdates = [];
-        workOrderData.forEach(eventArray => {
+        for (const eventArray of workOrderData) {
           const record1 = eventArray[0];
-          if (!record1) return;
+          if (!record1) continue;
 
           const obj = record1.objects?.[0];
-          if (!obj) return;
+          if (!obj) continue;
 
           workflowUpdates.push({
             work_order_workflow_id: obj.work_order_workflow_id,
             workflow_note: obj.note || '',
             line_number: obj.line_number ?? null,
             workflow_complete: Number(obj.workflow_complete) || 0,
-            Equipments : obj.equipment_id == null ? [] : [{ equipment_id: obj.equipment_id }],
+            Equipments : await resolveSocketWorkflowEquipments(obj),
             // equipment_id: obj.equipment_id,
             // attribute: obj.attribute,
             // Add any fields you want merged
           });
-        });
+        }
         // FINAL: SINGLE ZUSTAND UPDATE
         addOrUpdateWorkflows(workflowUpdates);
       } else if (workOrderId !== '') {

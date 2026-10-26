@@ -2,13 +2,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const ENV = {
   dev: {
-    ninePackUrl: 'https://vtapi-dev.azurewebsites.net',
+    ninePackUrl: 'https://vt-api-dev.whiteocean-bada6c42.eastus.azurecontainerapps.io',
     middleWareUrl:
       'https://vt-middleware-dev.whiteocean-bada6c42.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://thankful-field-07bf45b0f.4.azurestaticapps.net/',
   },
   staging: {
-    ninePackUrl: 'https://vtapi-qa.azurewebsites.net',
+    ninePackUrl: 'https://vtapi.jollyriver-ac70a079.eastus.azurecontainerapps.io',
     middleWareUrl:
       'https://vt-middleware.jollyriver-ac70a079.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://icy-bush-07c557d0f.4.azurestaticapps.net/',
@@ -26,7 +26,7 @@ urlMethod:'https://9packsoftware.atlassian.net'
 };
 
 export const secretKeys = {
- aiKey:"AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM",
+
  secretPin : '1234' //share
 };
 

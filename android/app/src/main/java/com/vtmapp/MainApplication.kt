@@ -24,6 +24,7 @@ class MainApplication : Application(), ReactApplication {
               add(DataplateOcrPackage())
               add(DocumentEdgeDetectorPackage())
               add(ShareOverlayPackage())
+              add(PdfThumbnailPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

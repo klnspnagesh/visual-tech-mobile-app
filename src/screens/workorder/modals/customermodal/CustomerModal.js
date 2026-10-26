@@ -1,13 +1,14 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   Modal,
   TouchableWithoutFeedback,
   Image,
-  Linking,
   StyleSheet,
   Pressable,
+  ScrollView,
+  useWindowDimensions,
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
@@ -17,21 +18,19 @@ import {
 } from '../../../../utils/Values';
 import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
-import {BOTTOM_TAB_NAVIGATION, Varaitions} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {getSponsorCountry} from '../../../../services/LocalStorage';
+import {callPhoneNumber, messagePhoneNumber} from '../../../../utils/phoneLinks';
 import Colors from '../../../../utils/Colors';
-import {getImageUri} from '../../workorder/workOrderUtils/WorkOrderUtils';
+import { useContactAvatar } from '../../../../Hooks/useContactAvatar';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import LogOutIcon from '../../../../assets/Images/logout.svg';
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../../../components/atoms/Avatar';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
-import { customerContactDetail } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 
@@ -43,6 +42,7 @@ const CustomerModal = ({
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
   const orientation = HandleModeChange();
+  const {height: windowHeight} = useWindowDimensions();
   const {subscribedPackages} = UseAppContext();
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const custItem = customerItem?.id;
@@ -52,21 +52,10 @@ const CustomerModal = ({
   const interfaceNumber = customerItem?.interfacenumber;
   const assignmentId = customerItem?.assignmentId;
   const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]);
-  const upsertContactById = useWorkOrderListStore((state) => state.upsertContactById);
 
   const primaryContactFromItem = customerItem?.primaryContact?.[0];
 
-  useEffect(() => {
-    const contactId = contactData?.contact_id ?? primaryContactFromItem?.contact_id;
-    const hasPicture = contactData?.picture || primaryContactFromItem?.picture;
-    if (!contactId || hasPicture) return;
-    customerContactDetail(contactId)
-      .then(rows => {
-        const contact = rows?.[0];
-        if (contact?.picture) upsertContactById(contact, null);
-      })
-      .catch(() => {});
-  }, [contactData?.contact_id, primaryContactFromItem?.contact_id]);
+  const contactAvatar = useContactAvatar(contactData?.contact_id ?? primaryContactFromItem?.contact_id);
 
   const handleCustomerCloseModal = () => {
     closeCustomerModal();
@@ -84,18 +73,6 @@ const CustomerModal = ({
   };
 
   const iconSizeValue = 24;
-
-  const phoneLink = async telephone => {
-    try {
-      if (!telephone) return;
-      const sponsorCountry = await getSponsorCountry();
-      const callingCode = sponsorCountry?.callingCode || '';
-      const cleaned = telephone.replace(/\D/g, '');
-      Linking.openURL(`tel:+${callingCode}${cleaned}`);
-    } catch {
-      throw new Error('Unable to make phone call');
-    }
-  };
 
   return (
     <Modal
@@ -119,9 +96,9 @@ const CustomerModal = ({
                   {/* Header */}
                   <View style={CustomerModalStyles.fisrtView(orientation)}>
                     <View>
-                      {contactData?.picture ? (
+                      {contactAvatar?.uri ? (
                         <Image
-                          source={{uri: getImageUri(contactData?.picture)}}
+                          source={{uri: contactAvatar.uri}}
                           style={CustomerModalStyles.contactUserPic(iconSize)}
                         />
                       ) : (
@@ -158,11 +135,15 @@ const CustomerModal = ({
 
                 {/* Note */}
                 {primaryContact?.note?.trim()?.length > 0 && (
-                  <View style={styles.noteContainer}>
+                  // Capped and scrollable so a long note at a large text size
+                  // cannot push the action buttons off the screen.
+                  <ScrollView
+                    style={{maxHeight: windowHeight * 0.5}}
+                    contentContainerStyle={styles.noteContainer}>
                     <Text style={styles.noteText}>
                       {primaryContact.note}
                     </Text>
-                  </View>
+                  </ScrollView>
                 )}
 
                 {/* Actions */}
@@ -172,7 +153,7 @@ const CustomerModal = ({
                       testID={wo_list_modal_test_ids.customer_modal_call}
                       accessible={true}
                       accessibilityLabel={wo_list_modal_test_ids.customer_modal_call}
-                      onPress={() => phoneLink(primaryContact?.telephone)}>
+                      onPress={() => callPhoneNumber(primaryContact?.telephone)}>
                       <View style={styles.button}>
                         <Text style={styles.textStyle(fontSize)}>Call</Text>
                         <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
@@ -185,11 +166,7 @@ const CustomerModal = ({
                       testID={wo_list_modal_test_ids.customer_modal_message}
                       accessible={true}
                       accessibilityLabel={wo_list_modal_test_ids.customer_modal_message}
-                      onPress={() =>
-                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                          screen: Strings.COMMUNICATION,
-                        })
-                      }>
+                      onPress={() => messagePhoneNumber(primaryContact?.telephone)}>
                       <View style={styles.button}>
                         <Text style={styles.textStyle(fontSize)}>Message</Text>
                         <ChatIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
@@ -257,11 +234,12 @@ const styles = StyleSheet.create({
   },
   actionsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     marginTop: 4,
   },
   button: {
-    height: 30,
+    minHeight: 30,
     paddingHorizontal: 10,
     borderWidth: 1,
     borderRadius: 6,

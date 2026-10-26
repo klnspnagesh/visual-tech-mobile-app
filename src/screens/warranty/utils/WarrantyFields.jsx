@@ -1,6 +1,14 @@
 import LocationIcon from '../../../assets/Images/location.svg';
 import {theme} from '../../../theme';
 
+// Stored/submitted date values stay yyyy-mm-dd (API contract); this only formats for display.
+export const formatDateDisplay = value => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || '');
+  if (!match) return value || '';
+  const [, year, month, day] = match;
+  return `${month}/${day}/${year}`;
+};
+
 // Names must match the CPS claim-schema `chargeType` enum exactly — the
 // backend rejects the claim (ajv validation) if these drift from it.
 export const CHARGE_TYPE_OPTIONS = [
@@ -13,14 +21,14 @@ export const CLAIM_TYPE_OPTIONS = [
   'Campaign/Re-work',
   'Extended Warranty',
   'Field Test',
+  'Goodwill',
   'Installation',
+  'Other',
   'Preventive Maintenance',
   'Replacement Part',
   'Special Services',
   'Standard Warranty',
   'Start Up',
-  'Goodwill',
-  'Other',
 ].map((name, index) => ({ id: String(index + 1), name }));
 
 export const YES_NO_OPTIONS = [
@@ -42,7 +50,18 @@ export const WARRANTY_TYPES = {
   WELBILT: 'welbilt',
   HOSHIZAKI: 'hoshizaki',
   GLOBAL: 'global',
+  HATCO: 'hatco',
+  RATIONAL: 'rational',
+  UNOX: 'unox',
+  PANASONIC: 'panasonic',
 };
+
+// These vendors don't support claim submission (post claims) in the ERP yet.
+export const POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES = [
+  WARRANTY_TYPES.RATIONAL,
+  WARRANTY_TYPES.UNOX,
+  WARRANTY_TYPES.PANASONIC,
+];
 
 const WELBILT_INFO_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number', required: true },
@@ -59,7 +78,7 @@ const WELBILT_INFO_FIELDS = [
   { key: 'email', label: 'Email', required: true },
   { key: 'invoiceNumber', label: 'Invoice Number', required: true },
   { key: 'storeNumber', label: 'Store Number', required: true },
-  { key: 'serviceCallCompleted', label: 'Option', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+  { key: 'serviceCallCompleted', label: 'Did Your company complete the service call?', required: true, placeholder: 'Select Yes/No', type: 'dropdown', data: YES_NO_OPTIONS },
   { key: 'serviceIncidentSummary', label: 'Service Incident Summary', required: true },
   { key: 'referenceInformation', label: 'Reference Information', required: true },
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
@@ -95,6 +114,15 @@ const GLOBAL_INFO_FIELDS = [
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
 
+const HATCO_INFO_FIELDS = [
+  { key: 'serialNumber', label: 'Serial', required: true },
+  { key: 'modelNumber', label: 'Model', required: true },
+  { key: 'serviceInvoice', label: 'Service Invoice', required: true },
+  { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'serviceDate', label: 'Service Date', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+];
+
 export const getInfoFields = warrantyName => {
   const normalized = String(warrantyName || '').trim().toLowerCase();
   if (normalized.includes(WARRANTY_TYPES.HOSHIZAKI)) {
@@ -102,6 +130,9 @@ export const getInfoFields = warrantyName => {
   }
   if (normalized.includes(WARRANTY_TYPES.GLOBAL)) {
     return GLOBAL_INFO_FIELDS;
+  }
+  if (normalized.includes(WARRANTY_TYPES.HATCO)) {
+    return HATCO_INFO_FIELDS;
   }
   return WELBILT_INFO_FIELDS;
 };

@@ -500,7 +500,7 @@ useEffect(() => {
     return (
       <>    
  
-       <Text style={styles.timeText}>{formatTime(isDragging ? dragTime : t)}</Text>
+       <Text style={styles.timeText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{formatTime(isDragging ? dragTime : t)}</Text>
    
         <View
           style={styles.seekTouchable}
@@ -724,7 +724,7 @@ useEffect(() => {
  
  
  
-              <Text style={styles.timeText}>
+              <Text style={styles.timeText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
                 {formatTime(duration)}
               </Text>
  

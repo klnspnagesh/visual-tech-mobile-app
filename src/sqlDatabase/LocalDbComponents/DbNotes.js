@@ -1,7 +1,59 @@
-import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import {notesTagsTypes} from '../../utils/constants';
+import Strings from '../../utils/Strings';
+import {useLoginDetailsStore} from '../../store/globalStore';
 
 import db from '../SqliteMainDb';
+import {getActiveWorkflowParent} from '../../screens/workflow/WorkflowParent';
+
+const parseFirstAttribute = raw => {
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return (Array.isArray(parsed) ? parsed[0] : parsed) || {};
+  } catch {
+    return {};
+  }
+};
+
+export const getWorkOrderStepNotes = async woId => {
+  const workOrderId = MathTruncStringHandler(woId);
+  const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT n.*,
+                s.attribute AS step_attribute,
+                w.attribute AS workflow_attribute
+           FROM note n
+           INNER JOIN work_order_workflow_step s
+             ON s.work_order_workflow_step_id = n.reference_id
+            AND (s.sponsor_id IS NULL OR s.sponsor_id = ?)
+           LEFT JOIN work_order_workflow w
+             ON w.work_order_workflow_id = s.work_order_workflow_id
+          WHERE n.reference_type = ?
+            AND s.work_order_id = ?
+          GROUP BY n.note_id`,
+        [sponsorId, notesTagsTypes.work_order_step, workOrderId],
+        (_, results) => {
+          const rows = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            const row = results.rows.item(i);
+            const stepMeta = parseFirstAttribute(row.step_attribute);
+            const workflowMeta = parseFirstAttribute(row.workflow_attribute);
+            rows.push({
+              ...row,
+              step_name: stepMeta?.step_name || '',
+              workflow_name: workflowMeta?.name || workflowMeta?.workflow_name || '',
+            });
+          }
+          resolve(rows);
+        },
+        (_, error) => reject(error),
+      );
+    });
+  });
+};
 
 export const insertnotestoDb = async (item, identifier, customerId) => {
   const insertionPromises = item.map(it => {
@@ -274,10 +326,18 @@ export const getnotesDetails = async (
 ) => {
   return new Promise((resolve, reject) => {
     try {
+      // Estimate step notes are told apart from work order ones by their type (113);
+      // work order step notes keep the original reference_id-only lookup.
+      const parent = getActiveWorkflowParent();
+      const isEstimate = parent.kind === 'estimate';
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM note WHERE reference_id = ?',
-          [MathTruncHandler(work_order_step_id)],
+          isEstimate
+            ? 'SELECT * FROM note WHERE reference_id = ? AND reference_type = ?'
+            : 'SELECT * FROM note WHERE reference_id = ?',
+          isEstimate
+            ? [MathTruncHandler(work_order_step_id), parent.referenceTypes.step]
+            : [MathTruncHandler(work_order_step_id)],
           (tx, results) => {
             let NotesArray = [];
             for (let i = 0; i < results.rows.length; i++) {

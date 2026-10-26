@@ -267,7 +267,8 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.base,
   },
   actionButton: {
-    width: isTablet() ? Platform.OS === 'ios' ? WINDOWWIDTH * 0.10 : WINDOWWIDTH * 0.12 : WINDOWWIDTH * 0.2,
+    // A floor rather than a fixed width, so a large "Close" label still fits.
+    minWidth: isTablet() ? Platform.OS === 'ios' ? WINDOWWIDTH * 0.10 : WINDOWWIDTH * 0.12 : WINDOWWIDTH * 0.2,
     alignSelf: 'flex-end',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -297,6 +298,7 @@ const styles = StyleSheet.create({
     width: '99%',
   },
   confirmTitle: {
+    flexShrink: 1,
     padding: 8,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
@@ -319,13 +321,15 @@ const styles = StyleSheet.create({
   },
   confirmButtonRow: {
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
+    rowGap: 8,
     justifyContent: 'space-between',
     marginTop: 10,
     marginBottom: 8,
     paddingHorizontal: 15,
   },
   confirmBtn: {
-    height: 30,
+    minHeight: 30,
     paddingHorizontal: 10,
     borderWidth: 1,
     borderRadius: 6,

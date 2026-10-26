@@ -23,6 +23,7 @@ const WoCardHeader = ({
   assignId,
   navigation,
   item,
+  isRemotePreview = false,
 }) => {
   const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
@@ -85,6 +86,13 @@ const WoCardHeader = ({
           </Text>
         </View>
 
+        {isRemotePreview ? (
+          // Not on the device yet, so there's nothing to pin: dimmed and display-only, like the
+          // contact icon.
+          <View style={[Workorderstyles.mBordView, styles.memoryBoardDisabled]}>
+            <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue} />
+          </View>
+        ) : (
         <View
           style={Workorderstyles.mBordView}
           pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
@@ -118,6 +126,7 @@ const WoCardHeader = ({
             </Pressable>
           )}
         </View>
+        )}
       </Pressable>
       {AddMemoryBoardModalVisible && (
         <AddMemoryBoardNote
@@ -183,6 +192,10 @@ mBordView: {
   flexDirection: 'row',
   marginLeft: 'auto',
   alignItems: 'center',
+},
+memoryBoardDisabled: {
+  padding: scale(4),
+  opacity: 0.3,
 },
 hitSlopAvatar:{
   top:5,

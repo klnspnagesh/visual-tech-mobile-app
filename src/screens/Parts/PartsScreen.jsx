@@ -28,6 +28,11 @@ import PartsSearch from './PartsSearch';
 import { getOne } from '../workflow/WorkFlowUtils/viewFormUtils';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { switchCatalog } from '../catalogs/catalogTypes';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import { getPartsByWarehouse, getAllWarehousesParts, applyPendingReservations } from '../../sqlDatabase/LocalDbComponents/DbParts';
+import { getPendingReservationsByWarehouse } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const TRACK_WIDTH = 48;
 const TRACK_HEIGHT = 28;
@@ -109,7 +114,8 @@ const PartsScreen = ({ navigation, route }) => {
   const [searchError, setSearchError] = useState('');
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false); 
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const viewMode = partsViewMode;
   const setViewMode = setPartsViewMode;
 
@@ -137,6 +143,7 @@ const PartsScreen = ({ navigation, route }) => {
     if (!canViewPartsList) {
       navigation.goBack();
     }
+    InternetConnectionCheck().then((network) => setIsOffline(!network));
   }, [canViewPartsList]);
 
   const prepopulateCart = (apiData) => {
@@ -157,31 +164,77 @@ const PartsScreen = ({ navigation, route }) => {
   };
 
   // ✅ updated with pagination
-  const getPartsList = async (searchText = '', pageNo = 1, warehouseList = false, WarehouseCode = undefined) => {
-    if (!searchText || searchText.trim().length === 0) return;
-    const customerObj = await getOne('SELECT * FROM customer WHERE customer_id = ?', [
-            MathTruncStringHandler(route?.params?.custNo),
-          ])
+  const getPartsList = async (searchText = '', pageNo = 1, warehouseList = false, WarehouseCode = undefined, inHandCount = true) => {
     const requestId = searchIdRef.current;
-
-    const PartsObj = {
-      itemNo: searchText,
-      wono: route?.params?.sono,
-      reference_id: route?.params?.sono,
-      customer_interface_number: customerObj?.interface_number,
-      reference_type: notesTagsTypes.work_order,
-      warehouseList,
-      pageNo,
-      pageSize: 500,
-      ...(WarehouseCode !== undefined && { WarehouseCode }),
-    };
 
     try {
       pageNo === 1 ? setLoading(true) : setLoadingMore(true);
       if (pageNo === 1) startRotation();
 
-      const res = await getPartsDataAync(PartsObj);
+      const network = await InternetConnectionCheck();
+      setIsOffline(!network);
 
+      if (!network) {
+        const offlineWhs = WarehouseCode || useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
+        let localRows = await getPartsByWarehouse(offlineWhs);
+        let reservations = await getPendingReservationsByWarehouse(offlineWhs);
+
+        // Own warehouse is empty locally — fall back to parts synced for every
+        // warehouse rather than showing nothing.
+        if (localRows.length === 0) {
+          localRows = await getAllWarehousesParts();
+          reservations = {};
+        }
+
+        const reservedRows = applyPendingReservations(localRows, reservations);
+        const mapped = reservedRows.map((row) => ({ ...row, WhsCode: row.whs_code }));
+
+        const text = searchText?.trim().toLowerCase();
+        const searched = text
+          ? mapped.filter(
+              (item) =>
+                item.part_number?.toLowerCase().includes(text) ||
+                item.description?.toLowerCase().includes(text),
+            )
+          : mapped;
+
+        const whsCodes = WarehouseCode ? WarehouseCode.split(',').map((c) => c.trim()) : null;
+        const filteredArray = searched.filter(
+          (item) =>
+            item.manufacturer_code?.trim() !== '' &&
+            item.manufacturer_description?.trim() !== '' &&
+            (whsCodes == null || whsCodes.includes(item.WhsCode)),
+        );
+
+        if (requestId !== searchIdRef.current) return;
+
+        setHasMore(false);
+        setFilteredData((prev) =>
+          pageNo === 1 ? filteredArray : [...prev, ...filteredArray],
+        );
+        if (pageNo === 1) {
+          prepopulateCart(filteredArray);
+        }
+        return;
+      }
+
+      const customerObj = await getOne('SELECT * FROM customer WHERE customer_id = ?', [
+        MathTruncStringHandler(route?.params?.custNo),
+      ]);
+
+      const PartsObj = {
+        itemNo: searchText,
+        wono: route?.params?.sono,
+        reference_id: route?.params?.sono,
+        customer_interface_number: customerObj?.interface_number,
+        reference_type: notesTagsTypes.work_order,
+        warehouseList,
+        pageNo,
+        pageSize: 500,
+        ...(WarehouseCode !== undefined && { WarehouseCode }),
+        inHandCount,
+      };
+      const res = await getPartsDataAync(PartsObj);
       // Discard results from a stale request (newer search was started)
       if (requestId !== searchIdRef.current) return;
 
@@ -209,7 +262,6 @@ const PartsScreen = ({ navigation, route }) => {
       }
 
     } catch (error) {
-      console.error('Error:', error);
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -286,16 +338,15 @@ const searchFilterFunction = useCallback((text) => {
     getPartsList(search, nextPage, warehouseChecked);
   }, [Loading, loadingMore, hasMore, page, search, warehouseChecked]);
 
-  const handleFilterApply = ({ partNumber, warehouseList, WarehouseCode }) => {
+  const handleFilterApply = ({ partNumber, warehouseList, WarehouseCode, inHandCount = true }) => {
     setfilterModal(false);
     const searchText = partNumber?.trim() || search;
-    if (!searchText) return;
     if (searchText !== search) setSearch(searchText);
     setPage(1);
     setHasMore(true);
     setHasSearched(false);
     searchIdRef.current += 1;
-    getPartsList(searchText, 1, warehouseList, WarehouseCode);
+    getPartsList(searchText, 1, warehouseList, WarehouseCode, inHandCount);
   };
 
   const spin = rotateAnim.interpolate({
@@ -328,6 +379,7 @@ const searchFilterFunction = useCallback((text) => {
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
             onFilterPress={() => setfilterModal(true)}
+            isOffline={isOffline}
           />
         </View>
       </View>
@@ -358,9 +410,10 @@ const searchFilterFunction = useCallback((text) => {
         setDisableSave={setDisableSave}
         isSearching={isSearching}
   hasSearched={hasSearched}
-          loadMore={loadMore}        
-          loadingMore={loadingMore} 
+          loadMore={loadMore}
+          loadingMore={loadingMore}
             viewMode={viewMode}
+            isOffline={isOffline}
         />
         {Loading && (
           <View style={[StyleSheet.absoluteFillObject, styles.loaderContainer]}>
@@ -372,11 +425,20 @@ const searchFilterFunction = useCallback((text) => {
         )}
       </View>
 
-      {filterModal && (
+      {filterModal && !isOffline && (
         <PartsFilterModal
           visible={filterModal}
           onClose={() => setfilterModal(false)}
           onApply={handleFilterApply}
+          // Picking for another screen (e.g. a proposal): allow switching catalogs.
+          onCatalogSelect={
+            route?.params?.returnTo
+              ? type => {
+                  setfilterModal(false);
+                  switchCatalog(navigation, type, route?.params);
+                }
+              : undefined
+          }
         />
       )}
     </View>

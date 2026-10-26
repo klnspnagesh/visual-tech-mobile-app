@@ -8,17 +8,18 @@ import {
   Pressable
 } from 'react-native';
 
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../../../../components/atoms/Avatar';
 import PhoneIcon from '../../../../../assets/Images/phone.svg';
 import ChatIcon from '../../../../../assets/Images/chat.svg';
 import {theme} from '../../../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../../../utils/Values';
 import Colors from '../../../../../utils/Colors';
 import { BOTTOM_TAB_NAVIGATION } from '../../../../../utils/constants';
+import { callPhoneNumber, messagePhoneNumber } from '../../../../../utils/phoneLinks';
 import Strings from '../../../../../utils/Strings';
 import { WoDetailsStyles } from '../../../../workorderdetails/WoDetailsStyles';
 import CreateWoUiStyles from '../CreateWoUiStyles';
-import { getImageUri } from '../../workOrderUtils/WorkOrderUtils';
+import { useContactAvatar } from '../../../../../Hooks/useContactAvatar';
 import { useFontSize } from '../../../../../components/FontSizeContext';
 import { getSponsorCountry } from '../../../../../services/LocalStorage';
 import { UseAppContext } from '../../../../AppContextLogin/LoginAppContext';
@@ -39,9 +40,8 @@ const ContactCard = ({
   const { fontSize } = useFontSize();  
 const {subscribedPackages} = UseAppContext()
 
-  const processedPicture = item?.picture
-    ? getImageUri(item?.picture)
-    : null;
+  const avatar = useContactAvatar(item?.contact_id);
+  const processedPicture = avatar?.uri ?? null;
   const iconSizeValue = 22;
   const avatarSize = size.avatar;
 
@@ -71,26 +71,7 @@ const {subscribedPackages} = UseAppContext()
     return initials.toUpperCase();
   };
 
-const handlePhoneIcon = async () => {
-  try {
-    const sponsorCountry = await getSponsorCountry();
-    const callingCode = sponsorCountry?.callingCode || "";
-    const rawPhone = item?.telephone;
-      if (!rawPhone) {
-      return;
-    }
-    // Remove spaces, dashes, parentheses
-    const cleaned = rawPhone.replace(/\D/g, "");
-
-    // Build full number → +1XXXXXXXXXX
-    // const fullNumber = `+${callingCode}${cleaned}`;
-    // Linking.openURL(`tel:${fullNumber}`);
-    Linking.openURL(`tel:+${callingCode}${cleaned}`);
-
-  } catch (error) {
-    Linking.openURL(`tel:${item?.telephone}`);
-  }
-};
+  const handlePhoneIcon = () => callPhoneNumber(item?.telephone);
 
   // const handleChatIcon = () => {
   //   navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -100,15 +81,7 @@ const handlePhoneIcon = async () => {
     
   // };
 
-    const handleChatIcon = () => {
-          // navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-          //   screen: Strings.COMMUNICATION,
-          //   params: {
-          //     ConArr: [],
-          //     // sono: sono,
-          //   },
-          // })
-    }
+  const handleChatIcon = () => messagePhoneNumber(item?.telephone);
 
   const dialNumberWithCountryCode = async (rawPhone) => {
     try {
@@ -182,7 +155,7 @@ const handlePhoneIcon = async () => {
               accessible={true}
               accessibilityLabel={work_order_test_ids.contact_card_avatar(contactKey)}
               onPress={handleContactEdit}>
-              {item?.picture && item?.picture !== 'null' ? (
+              {processedPicture ? (
                 <Image
                   source={{ uri: processedPicture }}
                   style={[WoDetailsStyles.contactUserPic(avatarSize), { width: avatarSize, height: avatarSize }]}
@@ -208,7 +181,7 @@ const handlePhoneIcon = async () => {
 
           {/* RIGHT: Icons */}
           <View style={styles.rightSection}>
-            {!subscribedPackages?.hasCommunications && (
+            {subscribedPackages?.hasCommunications && (
               <View style={styles.contactIconsView}>
                 {Boolean(item?.telephone?.length) && (
                   <Pressable
@@ -237,30 +210,30 @@ const handlePhoneIcon = async () => {
           <View style={styles.detailsContainer}>
 
             {item?.telephone && (
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Telephone :</Text>
+              <Text style={styles.detailRow}>
+                <Text style={styles.label}>Telephone : </Text>
                 <Text style={styles.value}>
                   {item?.formattedPhone || item?.telephone}
                 </Text>
-              </View>
+              </Text>
             )}
 
             {item?.email && (
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Email :</Text>
+              <Text style={styles.detailRow}>
+                <Text style={styles.label}>Email : </Text>
                 <Text style={styles.value}>
                   {item.email}
                 </Text>
-              </View>
+              </Text>
             )}
 
             {item?.note && (
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Description :</Text>
+              <Text style={styles.detailRow}>
+                <Text style={styles.label}>Description : </Text>
                 <Text style={styles.value}>
                   {item.note}
                 </Text>
-              </View>
+              </Text>
             )}
 
           </View>
@@ -336,9 +309,10 @@ const styles = StyleSheet.create({
     // paddingBottom: scale(6),
   },
 
+  // One paragraph per detail - "Email : value" - so the value starts right
+  // after its label and wraps across the whole card at any text size, rather
+  // than sitting in a narrow column beside the label.
   detailRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
     paddingHorizontal: scale(2),
      paddingVertical:scale(1)
   },
@@ -350,9 +324,6 @@ const styles = StyleSheet.create({
   },
 
   value: {
-    flex: 1,
-     marginLeft: scale(2),
-    marginTop: 1,
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.regular,
   },

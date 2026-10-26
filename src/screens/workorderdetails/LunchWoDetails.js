@@ -24,7 +24,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import Loader from '../../utils/Loader';
 import { WorkFlowStyles } from '../workflow/WorkFlowStyles';
 import ClipBoardIcon from '../../assets/Images/list.svg';
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../components/atoms/Avatar';
 import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentTechnicians } from './WorkorderContainer/AssignSectionData/useAssignSplitData';
 
@@ -192,6 +192,7 @@ const isFieldVisible = fieldName =>
                     flexShrink: 0,
                     paddingLeft: 8,
                     alignItems: 'flex-end',
+                    marginLeft: 'auto',
                   }}>
 
                   {isScheduledVisible && (
@@ -219,7 +220,7 @@ const isFieldVisible = fieldName =>
                   </View>
                 </View>
                 {isScheduledTimeVisible && (
-                  <View>
+                  <View style={{ marginLeft: 'auto' }}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {moment(scheduledTime, 'HH:mm:ss')
                         .local()
@@ -284,9 +285,11 @@ const isFieldVisible = fieldName =>
 export default LunchWoDetails;
 
 const styles = StyleSheet.create({
+  // Floors: the avatar grows with the icon size; a fixed 40 box let it
+  // spill over the technician's name.
   avatarMainView: {
-    height: 40,
-    width: 40,
+    minHeight: 40,
+    minWidth: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
@@ -332,6 +335,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'flex-start',
     marginTop: 4,
+    flexShrink: 1,
   },
   woBillHeadingText: fontSize => ({
     fontFamily: theme.fontFamily.regular,

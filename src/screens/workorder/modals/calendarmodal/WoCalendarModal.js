@@ -224,6 +224,7 @@ const styles = StyleSheet.create({
     fontSize: scale(18),
     fontWeight: '700',
     color: Colors.black3,
+    flexShrink: 1,
   },
   calendarWrapper: {
     flexShrink: 1,
@@ -234,6 +235,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: scale(16),
     gap: scale(12),
+    flexWrap: 'wrap',
     flexShrink: 0,
   },
 });

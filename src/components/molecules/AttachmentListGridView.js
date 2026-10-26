@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import {theme} from '../../theme';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { resolveImageSource, buildEditedImageSource, AttachmentImage } from './AttachmentUtils';
+import AttachmentThumbnail from './AttachmentThumbnail';
 import { PICK_MEDIA } from '../../utils/constants';
 
 const formatAttachmentDate = (dateStr) => {
@@ -29,11 +29,7 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
   // of vanishing.
   const fileType = getFileCategory(item?.file_type) || PICK_MEDIA.IMAGE;
 
-  const imageSource = resolveImageSource(item, fileType, logTag);
   const isSignature = item?.file_type?.toLowerCase() === 'signature';
-  // Bust the cache for recently edited attachments (remote only — a file:// URI
-  // with the `cache` prop renders blank on iOS).
-  const source = buildEditedImageSource(imageSource, item?.editTime);
 
   return (
     <>
@@ -43,13 +39,14 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
         onPress={onPress}
         onLongPress={onLongPress}
         style={styles.listRow}>
-          <View style={[{ height: thumbSize, width: thumbSize }, fileType === PICK_MEDIA.IMAGE && styles.imageShadow]}>
-            <AttachmentImage
-              source={source}
-              resizeMode={isSignature ? 'contain' : 'cover'}
-              style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
-            />
-          </View>
+          <AttachmentThumbnail
+            item={item}
+            fileType={fileType}
+            resizeMode={isSignature ? 'contain' : 'cover'}
+            style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
+            containerStyle={{ height: thumbSize, width: thumbSize }}
+            shadowStyle={styles.imageShadow}
+          />
           <View style={styles.listInfo}>
             <Text style={styles.listFileName} numberOfLines={2}>
               {item?.attachment_name || item?.file_name}
@@ -81,11 +78,7 @@ export const AttachmentGridThumb = ({
   // disappear while its grid cell space stays reserved.
   const fileType = getFileCategory(item?.file_type) || PICK_MEDIA.IMAGE;
 
-  const imageSource = resolveImageSource(item, fileType, logTag);
   const isSignature = item?.file_type?.toLowerCase() === 'signature';
-  // Bust the cache for recently edited attachments (remote only — a file:// URI
-  // with the `cache` prop renders blank on iOS).
-  const source = buildEditedImageSource(imageSource, item?.editTime);
 
   return (
     <Pressable
@@ -97,13 +90,14 @@ export const AttachmentGridThumb = ({
       style={wrapperStyle}
     >
       <View style={showFileName ? styles.gridItemWithLabel : styles.gridItem}>
-        <View style={[{ height: itemSize, width: itemSize }, fileType === PICK_MEDIA.IMAGE && styles.imageShadow]}>
-          <AttachmentImage
-            source={source}
-            resizeMode={isSignature ? 'contain' : 'cover'}
-            style={[styles.thumb, { height: itemSize, width: itemSize }]}
-          />
-        </View>
+        <AttachmentThumbnail
+          item={item}
+          fileType={fileType}
+          resizeMode={isSignature ? 'contain' : 'cover'}
+          style={[styles.thumb, { height: itemSize, width: itemSize }]}
+          containerStyle={{ height: itemSize, width: itemSize }}
+          shadowStyle={styles.imageShadow}
+        />
         {showFileName && (
           <Text numberOfLines={1} style={[styles.fileName, { width: itemSize }]}>
             {item.attachment_name || item.file_name}

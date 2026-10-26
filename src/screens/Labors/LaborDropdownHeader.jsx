@@ -86,8 +86,11 @@ const LaborDropdownHeader = memo(
 export default LaborDropdownHeader;
 
 const getStyles = (fontSize = 0) => StyleSheet.create({
+  // Clock In drops below the filters when a large text size leaves no room.
   filterRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    rowGap: 8,
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: 12,

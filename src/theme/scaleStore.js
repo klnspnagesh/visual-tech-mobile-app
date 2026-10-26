@@ -1,5 +1,10 @@
 import { create } from 'zustand';
-import { Dimensions, PixelRatio } from 'react-native';
+import {
+  AccessibilityInfo,
+  Dimensions,
+  PixelRatio,
+  Platform,
+} from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import {
   clampStep,
@@ -9,7 +14,9 @@ import {
   iconScaleForStep,
   MAX_STEP,
   MIN_STEP,
-  platformTextScaleFor,
+  combinedIconScale,
+  osIconScaleFor,
+  osTextScaleFor,
 } from './scaleConfig';
 
 /**
@@ -34,7 +41,10 @@ try {
 } catch (error) {
   // Never let a storage failure stop the app booting - the user just starts at
   // the default size for this session.
-  console.warn('[scaleStore] MMKV unavailable, scaling will not persist:', error);
+  console.warn(
+    '[scaleStore] MMKV unavailable, scaling will not persist:',
+    error,
+  );
 }
 
 const readStep = key => {
@@ -54,20 +64,36 @@ const writeStep = (key, step) => {
   }
 };
 
-const stateForSteps = (fontStep, iconStep) => ({
+/**
+ * iconScale is the in-app icon step times the device font size (capped, see
+ * scaleConfig.osIconScaleFor). Every icon path reads it - vector icon glyphs
+ * (ScaledText), .svg icons (ScaledSvg) and the boxes around them
+ * (scaleIconBox) - so they all follow the device setting together.
+ * Text keeps the two apart (fontScale x osTextScale, applied per element) so
+ * a call site can opt out of the device part; icons have no such need.
+ */
+const stateForSteps = (fontStep, iconStep, osIconScale) => ({
   fontStep,
   iconStep,
+  osIconScale,
   fontScale: fontScaleForStep(fontStep),
-  iconScale: iconScaleForStep(iconStep),
+  iconScale: combinedIconScale(iconScaleForStep(iconStep), osIconScale),
   fontPx: fontPxForStep(fontStep),
   iconPx: iconPxForStep(iconStep),
 });
 
 export const useAppScaleStore = create((set, get) => ({
-  ...stateForSteps(readStep(FONT_STEP_KEY), readStep(ICON_STEP_KEY)),
+  ...stateForSteps(
+    readStep(FONT_STEP_KEY),
+    readStep(ICON_STEP_KEY),
+    osIconScaleFor(PixelRatio.getFontScale()),
+  ),
 
-  // Follows the OS Font size setting; see scaleConfig.platformTextScaleFor.
-  platformTextScale: platformTextScaleFor(PixelRatio.getFontScale()),
+  // iOS Settings > Accessibility > Bold Text; see ScaledText.unboldSystemWeight.
+  iosBoldText: false,
+
+  // The device font size; see scaleConfig.osTextScaleFor.
+  osTextScale: osTextScaleFor(PixelRatio.getFontScale()),
 
   setFontStep: step => {
     const next = clampStep(step);
@@ -75,7 +101,7 @@ export const useAppScaleStore = create((set, get) => ({
       return;
     }
     writeStep(FONT_STEP_KEY, next);
-    set(stateForSteps(next, get().iconStep));
+    set(stateForSteps(next, get().iconStep, get().osIconScale));
   },
 
   setIconStep: step => {
@@ -84,7 +110,7 @@ export const useAppScaleStore = create((set, get) => ({
       return;
     }
     writeStep(ICON_STEP_KEY, next);
-    set(stateForSteps(get().fontStep, next));
+    set(stateForSteps(get().fontStep, next, get().osIconScale));
   },
 
   /** Apply both at once, used when the settings modal is cancelled. */
@@ -93,25 +119,48 @@ export const useAppScaleStore = create((set, get) => ({
     const nextIcon = clampStep(iconStep);
     writeStep(FONT_STEP_KEY, nextFont);
     writeStep(ICON_STEP_KEY, nextIcon);
-    set(stateForSteps(nextFont, nextIcon));
+    set(stateForSteps(nextFont, nextIcon, get().osIconScale));
   },
 
   reset: () => get().setSteps(0, 0),
 }));
 
-// The OS Font size can change while the app is backgrounded; Dimensions emits
-// the new window.fontScale when it does.
+// The device font size can change while the app is backgrounded; Dimensions
+// emits the new window.fontScale when it does, and every <Text> re-renders.
 Dimensions.addEventListener('change', ({ window }) => {
-  const next = platformTextScaleFor(window?.fontScale);
-  if (next !== useAppScaleStore.getState().platformTextScale) {
-    useAppScaleStore.setState({ platformTextScale: next });
+  const state = useAppScaleStore.getState();
+  const nextText = osTextScaleFor(window?.fontScale);
+  if (nextText !== state.osTextScale) {
+    useAppScaleStore.setState({ osTextScale: nextText });
+  }
+  const nextIcon = osIconScaleFor(window?.fontScale);
+  if (nextIcon !== state.osIconScale) {
+    useAppScaleStore.setState(
+      stateForSteps(state.fontStep, state.iconStep, nextIcon),
+    );
   }
 });
 
+// iOS Bold Text can also be toggled while the app is open.
+if (Platform.OS === 'ios') {
+  const setBold = on => {
+    if (!!on !== useAppScaleStore.getState().iosBoldText) {
+      useAppScaleStore.setState({ iosBoldText: !!on });
+    }
+  };
+  try {
+    AccessibilityInfo.isBoldTextEnabled?.().then(setBold, () => {});
+    AccessibilityInfo.addEventListener?.('boldTextChanged', setBold);
+  } catch (error) {
+    // Not fatal: text is just drawn as iOS chooses.
+  }
+}
+
 /** Selectors - defined once so they keep a stable identity across renders. */
 export const selectFontScale = state => state.fontScale;
-export const selectPlatformTextScale = state => state.platformTextScale;
 export const selectIconScale = state => state.iconScale;
+export const selectOsTextScale = state => state.osTextScale;
+export const selectIosBoldText = state => state.iosBoldText;
 
 /**
  * Imperative reads, for the handful of places that need a scaled number

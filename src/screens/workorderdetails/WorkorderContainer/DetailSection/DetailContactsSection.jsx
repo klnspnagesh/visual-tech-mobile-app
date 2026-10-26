@@ -1,5 +1,6 @@
-import React, { memo, useLayoutEffect, useEffect, useCallback, useState } from 'react';
+import React, { memo, useLayoutEffect, useEffect, useCallback, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import {
     Collapse,
     CollapseHeader,
@@ -24,7 +25,7 @@ import { SubNavigation } from '../../../../navigation/SubNavigation';
 import ContactDeleteModal from '../../modals/ContactDeleteModal';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
-import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../../services/CustomerService';
+import { customerContactDelete, customerContactDeleteInLocalDb, refreshWorkOrderContacts } from '../../../../services/CustomerService';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getContactList } from '../../../../services/CreateWoService';
@@ -55,6 +56,7 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   const contactsById = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]) || {};
   const upsertContactById = useWorkOrderListStore((state) => state.upsertContactById);
   const deleteContactById = useWorkOrderListStore((state) => state.deleteContactById);
+  const contactsSyncVersion = useWorkOrderListStore((state) => state.contactsSyncVersion);
   const [search, setSearch] = useState('');
   const [filteredContacts, setFilteredContacts] = useState([]);
   const addContactHandler = () => {
@@ -100,31 +102,6 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   }
 
   const CONTACT_SIZE = { avatar: 30 };
-
-  const RenderContactItem = React.memo(({ item }) => {
-    const handleEdit = () => {
-      if (!canEditWoContacts) return;
-      handleContactEdit(item);
-    };
-    const handleDelete = () => {
-      if (!canDeleteWoContacts) return;
-      itemToBeDeleted(item, false);
-    };
-
-    return (
-      <>
-        <ContactCard
-          item={item}
-          size={CONTACT_SIZE} // memoized constant
-          // communicationEnable={communicationEnable}
-          onPressEdit={handleEdit}
-          onLongPressDelete={handleDelete}
-          navigation={navigation}
-          disabled={!canEditWoContacts}
-        />
-      </>
-    );
-  });
 
   const itemToBeDeleted = (item, primaryContact) => {
     setContactDeleteItem({
@@ -190,7 +167,23 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
 
     useLayoutEffect(() => {
         handleAdditionalContactsData();
-    }, [contactsById?.contact_id]);
+    }, [contactsById?.contact_id, contactsSyncVersion]);
+
+  const isFirstFocusRef = useRef(true);
+  const loadAdditionalContactsRef = useRef(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (isFirstFocusRef.current) {
+        isFirstFocusRef.current = false;
+        return;
+      }
+      loadAdditionalContactsRef.current?.();
+    }, []),
+  );
+
+  useEffect(() => {
+    refreshWorkOrderContacts(sono, custNo);
+  }, [sono, custNo]);
 
   useEffect(() => {
     if (search.length > 0) {
@@ -211,6 +204,7 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   setAdditionalContacts(sorted);
   setFilteredContacts(sorted);
 };
+  loadAdditionalContactsRef.current = handleAdditionalContactsData;
   
 const searchFilterFunction = (text) => {
   setSearch(text);
@@ -256,7 +250,7 @@ const searchFilterFunction = (text) => {
                     />
                   </Pressable>
 
-                  <View>
+                  <View style={{ flexShrink: 1 }}>
                     <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                       {Strings.CONTACTS}
                     </Text>
@@ -341,9 +335,14 @@ const searchFilterFunction = (text) => {
   ContactDisplayFields.some(key => item?.[key]?.trim())
 )
       .map(item => (
-        <RenderContactItem
+        <ContactCard
           key={item.contact_id}
           item={item}
+          size={CONTACT_SIZE}
+          onPressEdit={() => canEditWoContacts && handleContactEdit(item)}
+          onLongPressDelete={() => canDeleteWoContacts && itemToBeDeleted(item, false)}
+          navigation={navigation}
+          disabled={!canEditWoContacts}
         />
       ))
             ) : (

@@ -17,7 +17,10 @@ const CustomCheckbox = ({value, onValueChange, label, disabled, testID}) => {
           value && styles.checkedCheckbox,
           disabled && styles.disabledCheckbox,
         ]}>
-        {value && <Text style={styles.checkmark}>{'\u2713'}</Text>}
+        {value && (
+          // A glyph sized to the fixed box, not text to read.
+          <Text allowFontScaling={false} style={styles.checkmark}>{'\u2713'}</Text>
+        )}
       </View>
       {label && (
         <Text style={[styles.label, disabled && styles.disabledLabel]}>
@@ -56,6 +59,7 @@ const styles = StyleSheet.create({
     lineHeight: 18, // Ensures the checkmark is centered vertically
   },
   label: {
+    flexShrink: 1,
     marginLeft: 8,
   },
   disabledLabel: {

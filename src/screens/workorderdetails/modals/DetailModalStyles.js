@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import {
@@ -424,13 +424,14 @@ export const DetailModalStyles = StyleSheet.create({
   },
   headerModal: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 28,
+    minHeight: 28,
     alignItems: 'center',
   },
   woheadericon: {marginLeft: 4},
   sharetxt: fontSize => ({
     fontSize: theme.fontSize.base,
     marginLeft: 10,
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     // fontWeight: theme.fontWeight.bold,
@@ -447,6 +448,7 @@ export const DetailModalStyles = StyleSheet.create({
   sharetxtcomplete: fontSize => ({
     fontSize: theme.fontSize.base,
     marginLeft: 6,
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     // fontWeight: theme.fontWeight.bold,
     letterSpacing: 0.5,

@@ -20,7 +20,10 @@ import AddCartItemModal from '../../Models/AddCartModal';
 import Colors from '../../utils/Colors';
 import { EventRegister } from 'react-native-event-listeners';
 import Strings from '../../utils/Strings';
-import {addPartToCartApi, getRegistryDataAync } from '../../services/PartsService';
+import { saveRegistryCartChangesAsync, getRegistryDataAync } from '../../services/PartsService';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import { getRegistryCartItems, cacheRegistryCartSnapshot, getRegistryCartSnapshot, applyRegistryCartChangesToSnapshot, applyRegistryPayloadToItems, updateRegistryCartItemCount } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import { getUnsyncedRegistryCartEdits, checkForExistedTransaction, UpdateReqBodyInTransactionBasedOnClientId } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import useRegistryStore from '../../store/RegistryStore';
 import usePartsStore from '../../store/PartsStore';
 import {useIsFocused } from '@react-navigation/native';
@@ -33,6 +36,7 @@ import CartList from '../Parts/CartList';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { registry_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
@@ -41,6 +45,7 @@ const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   const canSaveCart = getRolePermission('parts.cart.save');
   const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
   const isFocused = useIsFocused()
+  const isConnected = useIsConnected();
   const iconSizeValue = 24;
   const [addCartModal, setAddCartModal] = useState(false);
   const [CartViewExpanded, setCartViewExpanded] = useState(true);
@@ -103,14 +108,15 @@ const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
 
   const handleNavigation = (selectedType) => {
     setAddCartModal(false);
+    const params = selectedType === PARTSSCREEN ? { ...route?.params, fromRegistry: true } : route?.params;
     if (hideSaveIcon) {
-      navWarningDiscardRef.current = () => SubNavigation({ to: selectedType, params: route?.params, navigation });
+      navWarningDiscardRef.current = () => SubNavigation({ to: selectedType, params, navigation });
       setNavWarningModalVisible(true);
       return;
     }
     SubNavigation({
       to: selectedType,
-      params: route?.params,
+      params,
       navigation: navigation,
     });
   }
@@ -118,13 +124,13 @@ const Registry = ({ navigation, route, isReadOnly, onReadOnlyPress }) => {
   const toggleAddCartModal = () => {
     if (isReadOnly) return onReadOnlyPress?.();
     if (hideSaveIcon) {
-      navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: route?.params, navigation });
+      navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: { ...route?.params, fromRegistry: true }, navigation });
       setNavWarningModalVisible(true);
       return;
     }
     SubNavigation({
       to: PARTSSCREEN,
-      params: route?.params,
+      params: { ...route?.params, fromRegistry: true },
       navigation: navigation,
     });
   };
@@ -149,12 +155,43 @@ const prepopulateCart = (apiData) => {
 };
 
   const getPartsinCartList = async (isLoad) => {
-    setLoading(isLoad);   
-    const interface_number = 
+    setLoading(isLoad);
+    const interface_number =
       route?.params?.interfacenumber
     ;
 
     try {
+      const network = await InternetConnectionCheck();
+      if (!network) {
+        // Offline: the server can't be refreshed, so rebuild from what's
+        // cached locally — the last successful online response (see
+        // cacheRegistryCartSnapshot below) layered with any parts added
+        // locally while offline (queued in the parts_cart Transactions row)
+        // that haven't synced yet. Reading from the snapshot/pending tables
+        // instead of the in-memory list means this also works on a screen
+        // that mounts fresh while already offline.
+        const [snapshot, pendingItems] = await Promise.all([
+          getRegistryCartSnapshot(route?.params?.sono),
+          getRegistryCartItems(route?.params?.sono),
+        ]);
+        // Snapshot wins whenever a key is already known: it's the one being
+        // kept current by applyRegistryCartChangesToSnapshot (see handleSave)
+        // for existing lines. registry_cart's "pending" rows are only ever
+        // meant for a part that has no server line_item_id yet (see
+        // upsertRegistryCartItems) — a stale/leftover row there must never be
+        // allowed to clobber an already-known line's just-saved quantity.
+        const byKey = new Map(snapshot.map(item => [String(item.line_item_id), item]));
+        pendingItems.forEach(item => {
+          const key = String(item.line_item_id);
+          if (!byKey.has(key)) {
+            byKey.set(key, item);
+          }
+        });
+        const merged = Array.from(byKey.values());
+        setProductData(merged);
+        prepopulateCart(merged);
+        return;
+      }
       const res = await getRegistryDataAync(interface_number);
       await handleCartResponse(res)
     } catch (error) {
@@ -164,11 +201,23 @@ const prepopulateCart = (apiData) => {
     }
   };
 
-  const handleCartResponse = (response) => {
-   const cartItems = (response || []).filter(item => {
+  const handleCartResponse = async (response) => {
+   const rawCartItems = (response || []).filter(item => {
      const isSerialTracked = partsCostMethod.includes(String(item?.cost_method ?? ''));
      return isSerialTracked || (item?.line_item_count || 0) > 0;
    });
+   // A quantity/serial edit saved while offline (or whose online save failed)
+   // is queued and only reaches the server once TransactionUploader replays
+   // it — which doesn't necessarily happen before connectivity returns. If
+   // this GET lands first, it still reflects the server's pre-edit value;
+   // reconciling it against any edits still sitting in the queue stops that
+   // stale GET from reverting what the user just saved (the "save doesn't
+   // seem to update" symptom from coming back online before the queue drains).
+   const pendingEdits = await getUnsyncedRegistryCartEdits(route?.params?.sono);
+   const cartItems = pendingEdits.length > 0
+     ? applyRegistryPayloadToItems(rawCartItems, pendingEdits)
+     : rawCartItems;
+   cacheRegistryCartSnapshot(route?.params?.sono, cartItems);
    if(cartItems.length > 0) {
         setProductData(cartItems);
         prepopulateCart(cartItems)
@@ -198,6 +247,31 @@ const prepopulateCart = (apiData) => {
     setShowMessage('');
   };
 
+ // The queued "add to cart" Transaction row created at add-time (see
+ // savePartsToCartAsync in PartsService) freezes the qty that was true when the
+ // part was first added offline — later increments/decrements only ever update
+ // the local registry_cart display row (updateRegistryCartItemCount above), not
+ // this queued row. Left alone, TransactionUploader replays the stale add-time
+ // qty once connectivity returns, so the server (and the UI once it re-fetches)
+ // ends up with the original count instead of the final one. Patch the queued
+ // row's transaction_data here so the replay carries the latest count.
+ const syncPendingTransactionQty = async (clientId, partNumber, whsCode, count) => {
+   if (!clientId) return;
+   try {
+     const transactionData = await checkForExistedTransaction(clientId);
+     if (!Array.isArray(transactionData)) return;
+     const updated = transactionData.map(entry =>
+       entry?.itemno === partNumber && (entry?.whscode || '') === (whsCode || '')
+         ? { ...entry, qtyshipped: count }
+         : entry,
+     );
+     await UpdateReqBodyInTransactionBasedOnClientId(clientId, JSON.stringify(updated));
+   } catch (e) {
+     // No matching unsynced transaction (e.g. it synced in the meantime) —
+     // registry_cart's own count is already up to date, nothing else to do.
+   }
+ };
+
  const handleSave = async () => {
   if (isReadOnly) return onReadOnlyPress?.();
   if(disableSave) return
@@ -223,31 +297,70 @@ const prepopulateCart = (apiData) => {
       // interface_number: "0",
     };
     // ✅ Build array
-    const payload = Object.entries(RegistrycartCounter)
-      .filter(([_, item]) => item?.isChange)
-      .map(([line_item_id, item]) => ({
-        itemno: productData.find((val) => val.line_item_id === Number(line_item_id))?.part_number || '',
+    const changedEntries = Object.entries(RegistrycartCounter).filter(([_, item]) => item?.isChange);
+    // A pending row (staged by upsertRegistryCartItems while offline) has no
+    // server line_item_id yet — its key is the synthetic `pending-PART-WHS`
+    // string from getRegistryCartItems, so Number(line_item_id) below would be
+    // NaN. There's no existing server line to send to saveRegistryCartChangesAsync
+    // either, so persist its new quantity straight to the local registry_cart
+    // row instead of building an API payload entry for it.
+    const pendingEntries = [];
+    const payload = [];
+    changedEntries.forEach(([line_item_id, item]) => {
+      const productItem = productData.find((val) => String(val.line_item_id) === String(line_item_id));
+      if (productItem?.pending) {
+        pendingEntries.push({
+          partNumber: productItem.part_number,
+          whsCode: productItem.WhsCode,
+          count: item.count,
+          clientId: productItem.client_id,
+        });
+        return;
+      }
+      payload.push({
+        itemno: productItem?.part_number || '',
         line_item_id: Number(line_item_id) || 0,
         description: item.description,
         whscode: item?.whscode,
+        lineStatus: item?.lineStatus,
         cost_method: item?.costMethod,
             interface_number: String(line_item_id) ,
         ...handleSerialPartdata(line_item_id, item),
         ...apiCommonData,
-      }));
+      });
+    });
+
+    if (pendingEntries.length > 0) {
+      await Promise.all(
+        pendingEntries.map(async entry => {
+          await updateRegistryCartItemCount(route?.params?.sono, entry.partNumber, entry.whsCode, entry.count);
+          await syncPendingTransactionQty(entry.clientId, entry.partNumber, entry.whsCode, entry.count);
+        }),
+      );
+    }
+
     // ✅ Single API call with array
-    
-    // return
+    let saveSucceeded = pendingEntries.length > 0;
     if (payload.length > 0) {
-      const response = await addPartToCartApi(payload);
+      const response = await saveRegistryCartChangesAsync(payload);
       if (response?.success !== false) {
-        setHideSaveIcon(false);
-        getPartsinCartList(false);
+        // Keep the cached server cart (used for the offline fallback in
+        // getPartsinCartList below) in sync with what was just saved — whether
+        // it went through online or was queued for offline retry — so the
+        // edited quantity/serials aren't reverted on the next offline
+        // focus/refresh before the queued transaction gets to sync.
+        await applyRegistryCartChangesToSnapshot(route?.params?.sono, payload);
+        saveSucceeded = true;
       }
     }
 
+    if (saveSucceeded) {
+      setHideSaveIcon(false);
+      getPartsinCartList(false);
+      usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
+    }
+
   } catch (err) {
-    console.error(err);
   } finally {
     setSaveLoading(false);
   }
@@ -352,10 +465,16 @@ useEffect(() => {
     <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
          {totalPartsCount > 0 && (
            <View style={styles.header}>
-            <View>
-  <Text style={styles.headerTitle}>
+            <View style={styles.headerLeft}>
+  {isConnected && (
+  <Text
+          style={styles.headerTitle}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}>
           $ Incurred Expenses
           </Text>
+  )}
           </View>
           <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', alignItems: 'center'}}>
             {/* <Pressable onPress={() => setQrModalVisible(true)} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
@@ -364,7 +483,7 @@ useEffect(() => {
                 height={iconSizeValue}
               />
             </Pressable> */}
-            {!isWoCompleted && (
+            {!isWoCompleted && isConnected && (
               <Pressable
                 testID={registry_test_ids.registry_collect_payment}
                 accessible={true}
@@ -408,7 +527,11 @@ useEffect(() => {
               height={iconSizeValue}
             />
           </View>
-          <Text style={styles.headerTitle}>
+          <Text
+            style={styles.headerTitle}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
             Cart {totalPartsCount > 0 && `(${totalPartsCount})`}
           </Text>
         </Pressable>
@@ -509,11 +632,14 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     gap: 8,
+    // Gives way to the icons on the right at large text.
+    flexShrink: 1,
   },
   headerTitle: {
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
-    fontSize: theme.fontSize.lg
+    fontSize: theme.fontSize.lg,
+    flexShrink: 1,
   },
   addButton: {
     borderRadius: 20,

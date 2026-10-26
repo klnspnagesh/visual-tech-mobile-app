@@ -61,9 +61,11 @@ const EquipDynamicHeader = ({
   const canEditEquipment = getRolePermission('equipment.details.edit');
   const statusData = useLabourStore(state => state.statusData);
 
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const iconSizeValue = theme.iconSize.px26;
   const [cameraLoading, setcameraLoading] = React.useState(false);
+  const [titleBoxWidth, setTitleBoxWidth] = React.useState(0);
+  const [titleContentWidth, setTitleContentWidth] = React.useState(0);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
@@ -466,10 +468,6 @@ const handleimgChange = async (
     EventRegister.emit('EXPANDED_ALL_EQUIPMENT_DETAILS', true);
   }, []);
 
-  const isAddPage = route?.pageName === 'equipmentList' || route?.pageName === 'equipment';
-  const showEditShareIcons = !isAddPage && statusData?.complete_status != 1 && scrName;
-  const hasRightIcons = isAddPage || showEditShareIcons || libraryProp;
-
   const isValidReference = value =>
     value !== null && value !== undefined && String(value) !== '0' && String(value).trim() !== '';
   const headerEquipObj = route?.params?.equipObj;
@@ -484,6 +482,35 @@ const handleimgChange = async (
     return equipObj?.equipment_id;
   };
   const equipmentReference = getEquipmentReference(headerEquipObj);
+
+  const equipmentTitleText = route?.params?.equipObj?.note || Strings.EQUIPMENTINFO;
+  const fullEquipmentTitle = isValidReference(equipmentReference)
+    ? `${equipmentTitleText} #${String(MathTruncStringHandler(equipmentReference))}`
+    : equipmentTitleText;
+
+  const [showTitleTooltip, setShowTitleTooltip] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!showTitleTooltip) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setShowTitleTooltip(false), 4000);
+    return () => clearTimeout(timer);
+  }, [showTitleTooltip]);
+
+  const showFullEquipmentTitle = () => {
+    setShowTitleTooltip(true);
+  };
+
+  const backButtonWidth = scaleIconBox(iconSizeValue) + 8; // iconBg padding (4 each side)
+  const rightIconZoneWidth = scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10;
+  // Recentre the title on the screen, but only by the room it has: a long
+  // (truncated) title shifted the full amount ran under the right icons.
+  const titleCenterOffset = (rightIconZoneWidth - backButtonWidth) / 2;
+  const titleShift = Math.max(
+    0,
+    Math.min(titleCenterOffset, (titleBoxWidth - 16 - titleContentWidth) / 2),
+  );
 
   return (
     <View style={{width: '100%'}}>
@@ -503,8 +530,9 @@ const handleimgChange = async (
             testID={equipment_test_ids.equipment_header_title_toggle}
             accessible={true}
             accessibilityLabel={equipment_test_ids.equipment_header_title_toggle}
-            style={hasRightIcons ? styles.titleView : styles.titleViewFull}
-            onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}>
+            style={styles.titleViewFull}
+            onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}
+            onLongPress={showFullEquipmentTitle}>
             <View
               style={{
                 flexDirection: 'row',
@@ -512,14 +540,23 @@ const handleimgChange = async (
                 paddingHorizontal: 8,
                 justifyContent: 'center',
                 alignItems: 'center',
-                flexShrink:1
-              }}>
-              <View style={{flexShrink: isValidReference(equipmentReference) ? 2 : 1}}>
+                flexShrink:1,
+                // The right icon slot is reserved wider than the back button (room for
+                // 2 icons vs 1) so the leftover title space isn't screen-centered on its
+                // own; shift the rendered text by the difference to visually recenter it
+                // without shrinking the box the ellipsis truncation measures against.
+                transform: [{translateX: titleShift}],
+              }}
+              onLayout={e => setTitleBoxWidth(e.nativeEvent.layout.width)}>
+              <View
+                style={{flexDirection: 'row', flexShrink: 1, alignItems: 'center'}}
+                onLayout={e => setTitleContentWidth(e.nativeEvent.layout.width)}>
+              <View style={{flexShrink: isValidReference(equipmentReference) ? 1 : 1}}>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                   {route?.params?.equipObj?.note || Strings.EQUIPMENTINFO}
+                   {equipmentTitleText}
                 </Text>
               </View>
-              <View style={{marginTop: 1, flexShrink: 1}}>
+              <View style={{marginTop: 1, flexShrink: 0}}>
                 {isValidReference(equipmentReference) && (
                   <Text
                     numberOfLines={1}
@@ -528,9 +565,15 @@ const handleimgChange = async (
                   </Text>
                 )}
               </View>
+              </View>
             </View>
+            {showTitleTooltip && (
+              <View style={styles.titleTooltipBubble} pointerEvents="none">
+                <Text style={styles.titleTooltipText}>{fullEquipmentTitle}</Text>
+              </View>
+            )}
           </Pressable>
-          <View style={hasRightIcons ? styles.cameraIcon(iconSize, orientation) : styles.cameraIconHidden}>
+          <View style={styles.cameraIcon(rightIconZoneWidth)}>
             <View>
               {route?.pageName === 'equipmentList' ||
               route?.pageName === 'equipment' ? (
@@ -773,25 +816,40 @@ const styles = StyleSheet.create({
     // marginTop: 5,
     justifyContent: 'space-between',
   },
-  titleView: {
-    width: '80%',
-    alignItems: 'center',
-    // backgroundColor: 'red',
-  },
   titleViewFull: {
     flex: 1,
     alignItems: 'center',
+    position: 'relative',
+    zIndex: 10,
   },
-  cameraIconHidden: {
-    width: 0,
+  titleTooltipBubble: {
+    position: 'absolute',
+    top: '100%',
+    marginTop: -8,
+    maxWidth: scale(260),
+    paddingHorizontal: scale(theme.spacing.sm),
+    paddingVertical: scale(theme.spacing.xs),
+    borderRadius: moderateScale(4),
+    backgroundColor: Colors.gray5,
+    alignSelf: 'center',
+    shadowColor: Colors.black,
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.3,
+    shadowRadius: 2,
+    elevation: 4,
   },
-  cameraIcon: (iconSize, orientation) => ({
+  titleTooltipText: {
+    color: Colors.black3,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xs,
+    textAlign: 'center',
+  },
+  // fixed width (icon + background padding) so the title doesn't shift when tabs show a different number of icons
+  cameraIcon: width => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'flex-end',
     alignItems: 'center',
-    // fixed width (icon + background padding) so the title doesn't shift when tabs show a different number of icons
-    width: scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10,
-    paddingRight: orientation?.includes?.('LANDSCAPE') ? 0 : 24,
+    width,
   }),
   eqinfoDetailsText: fontSize => ({
     fontFamily: theme.fontFamily.regular,

@@ -1,4 +1,4 @@
-import React, {useState, useCallback, useEffect} from 'react';
+import React, {useState, useCallback, useEffect, useMemo} from 'react';
 import {
   View,
   FlatList,
@@ -26,7 +26,7 @@ import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
 import {getRolePermission} from '../../utils/rolePermissions';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
-import {NOTES, TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../utils/constants';
+import {NOTES, TOP_TABS_NAVIGATION, WINDOWWIDTH, notesTagsTypes} from '../../utils/constants';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -41,6 +41,15 @@ import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { notes_test_ids } from '../../utils/AutomationTestId';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
+import useWoStepNotes, { compareNotesNewestFirst, stepNoteLabel } from './useWoStepNotes';
+
+const noteMatchesSearch = (item, text) => {
+  if (!text) return true;
+  const query = text.toLowerCase();
+  return [item?.[Strings.NOTE], item?.[Strings.TITLE], stepNoteLabel(item)].some(
+    value => value != null && value.toString().toLowerCase().includes(query),
+  );
+};
 
 const Notes = ({route, navigation}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
@@ -92,6 +101,24 @@ const Notes = ({route, navigation}) => {
   const [workorder_step_id, setWorkOrderStepId] = React.useState(0);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
+  const isWorkOrderNotes = !isCustomerNotes && !custnotes;
+  const { stepNotes } = useWoStepNotes(isWorkOrderNotes ? sono : null, !!canViewNotes && isWorkOrderNotes);
+  const visibleStepNotes = useMemo(
+    () => stepNotes.filter(item => noteMatchesSearch(item, search)),
+    [stepNotes, search],
+  );
+  const displayedNotes = useMemo(() => {
+    const merged = [...(noteList || []), ...visibleStepNotes];
+    return merged.sort((a, b) => {
+      if (custnotes) {
+        const dateA = new Date(a.modified_date || a.created_date);
+        const dateB = new Date(b.modified_date || b.created_date);
+        return dateB - dateA;
+      }
+      return compareNotesNewestFirst(a, b);
+    });
+  }, [noteList, visibleStepNotes, custnotes]);
+  const hasAnyNotes = noteListforFilter?.length > 0 || stepNotes.length > 0;
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -249,14 +276,7 @@ const Notes = ({route, navigation}) => {
 
   const searchFilterFunction = text => {
     const searchResults = text
-      ? noteListforFilter.filter(item => {
-          const searchKeys = [Strings.NOTE, Strings.TITLE];
-          return searchKeys.some(key => {
-            const itemValue =
-              item[key] != null ? item[key].toString().toLowerCase() : '';
-            return itemValue.includes(text.toLowerCase());
-          });
-        })
+      ? noteListforFilter.filter(item => noteMatchesSearch(item, text))
       : noteListforFilter;
     setSearch(text);
     setNoteList(searchResults);
@@ -265,8 +285,8 @@ const Notes = ({route, navigation}) => {
   const getdetailspageNotes = React.useCallback(() => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM note WHERE reference_id =?',
-        [sono],
+        'SELECT * FROM note WHERE reference_id = ? AND reference_type = ?',
+        [sono, notesTagsTypes.work_order],
         (_, results) => {
           if (results.rows.length > 0) {
             let detailnotes = [];
@@ -451,8 +471,12 @@ const Notes = ({route, navigation}) => {
             </Pressable>
           )}
           <View style={NotesStyles.headerMainView}>
-            <Text style={NotesStyles.headerText(fontSize)}>
-              Notes ({noteList?.length})
+            <Text
+              style={NotesStyles.headerText(fontSize)}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}>
+              Notes ({displayedNotes.length})
             </Text>
           </View>
 
@@ -470,7 +494,8 @@ const Notes = ({route, navigation}) => {
           )}
         </View>
 
-        <View style={NotesStyles.woView}>
+        {/* The status drops under the customer name at large text. */}
+        <View style={[NotesStyles.woView, styles.wrapRow]}>
           <View style={NotesStyles.direction}>
             {/* {isCustomerNotes === true ? ( */}
               <View>
@@ -495,7 +520,7 @@ const Notes = ({route, navigation}) => {
               </Pressable>
               </View>
           </View>
-          {!isCustomerNotes && (<View>
+          {!isCustomerNotes && (<View style={styles.pushRight}>
             <Text
               style={{
                 alignSelf: alignProps.FLEXEND,
@@ -512,7 +537,7 @@ const Notes = ({route, navigation}) => {
         />
       </View>
       <View style={NotesStyles.mainViewButtom}>
-        {noteListforFilter?.length > 0 && (
+        {hasAnyNotes && (
           <Search
             onChangeText={text => searchFilterFunction(text)}
             value={search}
@@ -531,24 +556,17 @@ const Notes = ({route, navigation}) => {
         )}
       </View>
       <View style={NotesStyles.flaListView}>
-        {noteListforFilter?.length === 0 ? (
+        {!hasAnyNotes ? (
           <EmptyListView message={Strings.NONOTES} style={styles.centeredEmptyView} />
         ) : (
           <>
-            {noteList?.length === 0 && search?.length > 0 && (
+            {displayedNotes.length === 0 && search?.length > 0 && (
           <EmptyListView message={Strings.NO_NOTES_FOUND} style={{paddingTop: 32}} />
         )}
         <FlatList
-          data={noteList?.slice().sort((a, b) => {
-            if (custnotes) {
-              const dateA = new Date(a.modified_date || a.created_date);
-              const dateB = new Date(b.modified_date || b.created_date);
-              return dateB - dateA;
-            }
-            return b.note_id - a.note_id;
-          })}
-          keyExtractor={item => item.note_id}
-          initialNumToRender={noteList?.length}
+          data={displayedNotes}
+          keyExtractor={item => `${item.reference_type}-${item.note_id}`}
+          initialNumToRender={displayedNotes.length}
           renderItem={({item}) => (
             <NotesItem
               item={item}
@@ -616,6 +634,8 @@ const Notes = ({route, navigation}) => {
 export default Notes;
 
 const styles = StyleSheet.create({
+  wrapRow: {flexWrap: 'wrap'},
+  pushRight: {marginLeft: 'auto'},
   centeredEmptyView: {
     flex: 1,
     justifyContent: 'center',

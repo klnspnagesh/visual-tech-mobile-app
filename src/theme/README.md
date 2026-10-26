@@ -180,7 +180,7 @@ and so do not move with the icon setting:
 | Left alone | Why |
 | ---------- | --- |
 | `<ActivityIndicator size={…}>` | a spinner, not an icon |
-| `<Avatar.Text size={…}>`, `<Badge>`, `<Image>` | fixed containers — they are Views, so the wrappers never touch them. Writing `theme.iconSize.*` here would imply they scale when they do not. Use `scaleIconBox()` if you want one to track the icon setting. |
+| `<Avatar.Text size={…}>` (`atoms/Avatar`), `<Badge>`, `<Image>` | fixed containers — they are Views, so the wrappers never touch them. Writing `theme.iconSize.*` here would imply they scale when they do not. Use `scaleIconBox()` if you want one to track the icon setting. |
 | anything above 120px | artwork, not an icon. `ScaledSvg` applies the same threshold (`MAX_SCALED_SVG_PX`). |
 
 `paddingValues` and the string-alias objects (`alignProps`, `FlexProps`,
@@ -189,6 +189,85 @@ and so do not move with the icon setting:
 the 4pt `spacing` scale without moving layout, and the alias objects merely
 rename string literals (`alignProps.ITEMSCENTER` is `'center'`). Neither
 duplicates a token.
+
+## The device font settings
+
+### Font size: followed
+
+Text follows the device's own font size (iOS Text Size / Dynamic Type,
+Android Font size) on every iPhone, iPad, Android phone and tablet, on top of
+the in-app step:
+
+```
+text size = declared fontSize x in-app step x osTextScaleFor(device font scale)
+```
+
+`osTextScaleFor` (`scaleConfig.js`) bounds the device factor:
+
+- **never below 1** - a device set smaller than default does not shrink the app;
+- **never above `MAX_OS_FONT_SCALE` (2)** - Android's maximum. Only iOS's Larger
+  Accessibility Sizes (up to 3.6x) are capped.
+
+It is applied by the wrappers in JS, not by React Native: `allowFontScaling`
+is still forced to `false` so the OS factor cannot apply twice. That is also
+what lets it skip icons - icon glyphs scale on the icon setting only, because
+an icon box does not grow. The store follows `Dimensions` `change`, so a new
+device setting applies without a restart.
+
+A call site can still use React Native's own props on a `Text` / `TextInput`:
+
+| Prop | Effect |
+| ---- | ------ |
+| `allowFontScaling={false}` | ignore the device size (decorative glyphs - e.g. the passcode dots) |
+| `maxFontSizeMultiplier={n}` | follow it only up to `n` (e.g. the work order tab labels, 1.2) |
+
+### Making layouts survive it
+
+What the wrappers handle for you, once text is scaled up:
+
+- a `Text` / single-line `TextInput` with a fixed `height` gets it turned into a
+  `minHeight` (and `width === height` badges into `minWidth`), so it grows
+  instead of clipping. A multiline input keeps its box and scrolls.
+- on Android, a single-line `TextInput` defaults to `numberOfLines={1}`.
+
+What you still do at the call site:
+
+| Symptom | Fix |
+| ------- | --- |
+| text clipped by a fixed-height **parent** `View` | `height` -> `minHeight` |
+| a row runs off the screen | `flexWrap: 'wrap'` on the row, `flexShrink: 1` on the text |
+| a column squeezed to a sliver by its neighbour | `minWidth` on it and `flexWrap` on the row, so the neighbour drops below |
+| content taller than a modal | put everything below the title in the `ScrollView` |
+| header titles, tab labels, fixed-width table cells | `numberOfLines={1}` + `adjustsFontSizeToFit` - chrome, not content |
+| something positioned `absolute` over text | lay it out in flow beside the text |
+| long Android placeholder wraps and clips | see `CustomSearchDropdown` - drawn as one ellipsized `Text` |
+
+### Bold text: undone
+
+| OS setting | Undone by |
+| ---------- | --------- |
+| iOS Bold Text | JS, in `ScaledText.js` (`unboldSystemWeight`). The store follows `AccessibilityInfo.isBoldTextEnabled` / `boldTextChanged`; while it is on, system-font text asks for one weight lighter, which iOS's one-up bump lands back on the designed weight (Medium has no exact inverse and comes out Regular). Bundled fonts - the app's Roboto, icon fonts - are never changed by Bold Text and are left alone. |
+| Android Bold text (12+) | `MainActivity.attachBaseContext` pins `fontWeightAdjustment` to 0. JS cannot see this setting, and TextView applies it at draw time, after React Native has measured. |
+
+### Changing a device setting no longer crashes the app
+
+Android recreates the activity when Font size, Bold text, Display size or the
+language changes. `MainActivity.onCreate` passes `null` to `super.onCreate`, as
+react-native-screens requires - passing the saved state made it try to restore
+its fragments and crash ("Screen fragments should never be restored").
+
+### Avatars
+
+Initials sit in a fixed-size circle, so they keep their designed size: use
+`Avatar.Text` from `src/components/atoms/Avatar.js`, not straight from
+react-native-paper. It caps the device font size for the label and fixes
+paper's `lineHeight: size / fontScale`, which assumes React Native's own font
+scaling.
+
+Images and SVG icons are sized in dp/pt, so the font settings never reach
+them. What does resize them is Android **Display size** and iOS **Display
+Zoom**, which change the screen's logical size rather than fonts; those are
+left alone and absorbed by `scale()` / `moderateScale()` below.
 
 ## Device sizing vs the user setting
 

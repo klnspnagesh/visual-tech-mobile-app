@@ -46,6 +46,7 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     justifyContent: alignProps.FLEXSTART,
   },
   rowViewWithSpace: {
+    flexShrink: 1,
     alignItems: alignProps.FLEXSTART,
     justifyContent: alignProps.SPACEBETWEEN,
   },
@@ -75,7 +76,7 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
   },
   coversationCardView: page => ({
     marginBottom: 10,
-    height: 50,
+    minHeight: 50,
     alignSelf: alignProps.ITEMSCENTER,
     paddingHorizontal: page === COM_TAB ? 10 : 5,
     justifyContent: alignProps.ITEMSCENTER,

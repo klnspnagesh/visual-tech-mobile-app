@@ -7,7 +7,7 @@ import RNFS from 'react-native-fs';
 // (-1102). Rewrite the stale container prefix to the current one.
 const IOS_CONTAINER_RE = /^\/var\/mobile\/Containers\/Data\/Application\/[^/]+\/Documents/;
 
-const rehomeIosPath = path => {
+export const rehomeIosPath = path => {
   if (Platform.OS !== 'ios' || !path) return path;
   const raw = path.startsWith('file://') ? path.slice(7) : path;
   if (!IOS_CONTAINER_RE.test(raw) || raw.startsWith(RNFS.DocumentDirectoryPath)) return path;
@@ -36,4 +36,27 @@ export const normalizeMediaUri = uri => {
 
   // content:// bodies are opaque provider ids — leave them untouched
   return out.startsWith('content://') ? out : out.replace(/ /g, '%20');
+};
+
+// Image MIME type from a base64 payload's leading bytes, or null if unknown.
+// The company logo is always saved as CompanyLogo.jpg whatever its real format
+// (the API often sends an SVG), so a type guessed from the file extension
+// mislabels it and a WebView then refuses to decode the data URL.
+const BASE64_IMAGE_SIGNATURES = [
+  ['iVBORw0KGgo', 'image/png'],
+  ['/9j/', 'image/jpeg'],
+  ['R0lGOD', 'image/gif'],
+  ['UklGR', 'image/webp'],
+  ['Qk', 'image/bmp'],
+  ['PHN2Zy', 'image/svg+xml'], // "<svg"
+  ['PD94bW', 'image/svg+xml'], // "<?xml"
+  ['77u/PHN2Zy', 'image/svg+xml'], // BOM + "<svg"
+  ['77u/PD94bW', 'image/svg+xml'], // BOM + "<?xml"
+];
+
+export const sniffImageMime = base64 => {
+  if (typeof base64 !== 'string') return null;
+  const head = base64.slice(0, 16).trimStart();
+  const match = BASE64_IMAGE_SIGNATURES.find(([prefix]) => head.startsWith(prefix));
+  return match ? match[1] : null;
 };

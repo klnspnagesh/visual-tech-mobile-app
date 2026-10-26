@@ -11,19 +11,19 @@ import ShareIcon from '../../../../assets/Images/share.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ORIGINALWOMASTERFIELDS } from '../../../../utils/constants';
-import Environment, { mapsNavigation, secretKeys } from '../../../../config/Environment';
+import Environment, { mapsNavigation } from '../../../../config/Environment';
 import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { scale } from '../../../../utils/Responsive';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
-import { getLicense } from '../../../login/pinStore';
+import { getSharePin } from '../../../login/pinStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import Strings from '../../../../utils/Strings';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 
-const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
+const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item, isRemotePreview = false}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
 
   const customerData = useAssignmentCustomer(assignId);
@@ -111,8 +111,7 @@ const handleOpenMap = () => {
       const enableTrainingValue =
         useLoginDetailsStore.getState()?.enabled_training;
 
-      // const secretKeyforPin = getLicense('pdF_SECRET_PIN');
-        const secretKeyforPin = secretKeys?.secretPin;
+      const secretKeyforPin = getSharePin();
 
       if (!secretKeyforPin) {
         console.error('Secret key missing');
@@ -171,17 +170,18 @@ const handleOpenMap = () => {
   return (
       
             <View testID={work_order_test_ids.work_order_card_schedule} accessible={true} accessibilityLabel={work_order_test_ids.work_order_card_schedule} style={Workorderstyles.statusMainView}>
-              <View style={{flexDirection:'row',alignItems:'center'}}>
+              {/* Shrinks and wraps so the contact icon keeps its place at a
+                  large text size. */}
+              <View style={{flexDirection:'row',alignItems:'center',flexShrink:1}}>
               {(scheduledTime?.trim().length > 0 ||
                 scheduledDate?.trim().length > 0) && (
                 <>
-                  <View style={{flexDirection: 'row'}}>
+                  <View style={{flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1}}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       text={moment(scheduledTime, 'HH:mm:ss')
                         .local()
-                        .format('h:mm A')
-                        .replace(':00', '')}
+                        .format('h:mm A')}
                     />
                     <View>
                       <Text style={Workorderstyles.reqONDate(fontSize)}>
@@ -200,7 +200,8 @@ const handleOpenMap = () => {
 
               <View style={Workorderstyles.iconsView}>
                 {contactPreference?.view &&
-                ((Object.keys(customerData || {})?.length) ? (
+                // A preview has no local customer/contact rows to open yet.
+                ((!isRemotePreview && Object.keys(customerData || {})?.length) ? (
                   <Pressable
                   testID={work_order_test_ids.work_order_card_contact_icon}
                   accessible={true}
@@ -251,7 +252,8 @@ const handleOpenMap = () => {
           </View>
         </Pressable>
 
-                {canShareWorkOrder && (
+                {/* Sharing needs the work_order_id, which a preview gets only once downloaded. */}
+                {canShareWorkOrder && !isRemotePreview && (
                 <Pressable
                  testID={work_order_test_ids.work_order_card_share_icon}
                  accessible={true}

@@ -105,7 +105,7 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
               style={{
                 backgroundColor: bgColor?.length > 0 ? bgColor : Colors.STATUS_DEFAULT_COLOR,
                 marginLeft: 3,
-                height: 20,
+                minHeight: 20,
                 paddingHorizontal: 10,
                 justifyContent: JustifyContentProps.CONTENTCENTER,
                 alignItems: alignProps.ITEMSCENTER,
@@ -130,7 +130,7 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
             {(scheduledTime?.trim().length > 0 ||
               scheduledDate?.trim().length > 0) && (
                 <View style={Workorderstyles.reqDate}>
-                  <View style={{ flexDirection: 'row' }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       text={moment(scheduledTime, 'HH:mm:ss')

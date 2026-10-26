@@ -1,0 +1,3 @@
+
+# Sample email keeps its CRLF line endings, as real email does.
+__tests__/fixtures/attachment_thumbnails/*.eml -text

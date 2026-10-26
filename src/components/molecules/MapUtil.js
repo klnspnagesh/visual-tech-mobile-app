@@ -1,8 +1,7 @@
 import { Alert, Linking, Platform } from 'react-native';
-import Environment, { mapsNavigation } from '../../config/Environment';
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from '../../utils/constants';
-import { getToken } from '../../store/globalStore';
+import { mapsNavigation } from '../../config/Environment';
 import { fetchSponsorDetails } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
+import { middlewareApi } from '../../services/ApiClient';
 
 // ─── Cache ────────────────────────────────────────────────────────────────────
 // Geocode results are stable for a session — cache them to avoid redundant calls.
@@ -24,16 +23,8 @@ const setCached = (key, data) => geocodeCache.set(key, { data, ts: Date.now() })
 const buildAddress = parts => parts.filter(Boolean).join(', ');
 
 const fetchFromMiddleware = async url => {
-  const response = await fetch(Environment.middleWareUrl + url, {
-    method: APIMETHODS.GET,
-    headers: {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${getToken()}`,
-    },
-  });
-  if (!response.ok) throw new Error('Failed to fetch');
-  return response.json();
+  const response = await middlewareApi.get(url);
+  return response.data;
 };
 
 // Wraps fetchFromMiddleware with caching + in-flight deduplication.

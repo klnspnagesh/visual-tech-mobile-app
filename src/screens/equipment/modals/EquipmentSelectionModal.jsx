@@ -121,7 +121,7 @@ const EquipmentSelectionModal = ({
         >
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <View>
+              <View style={{ flexShrink: 1 }}>
                 <Text style={styles.title}>Please select equipment</Text>
               </View>
               <View>

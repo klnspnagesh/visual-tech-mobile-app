@@ -26,7 +26,7 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 const SaveImg = require('../../assets/Images/save.png');
 import CustomIcon from '../../components/atoms/CustomIcon';
 import {useFontSize} from '../FontSizeContext';
-import {paraphraseFields} from '../../services/AIService';
+import {paraphraseFields} from '../../services/AIServices';
 import {ai_modal_test_ids} from '../../utils/AutomationTestId';
 
 const AIModal = ({
@@ -214,7 +214,7 @@ const AIModal = ({
                     <Text style={styles.optionTextHeader}>
                       {index === 0 ? `Keep Original:` : `Version ${index + 1}:`}
                     </Text>
-                    <Text style={styles.check}>
+                    <Text allowFontScaling={false} style={styles.check}>
                       {checkedState[index] ? '●' : '○'}
                     </Text>
                   </Pressable>
@@ -346,13 +346,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#bcbcbc',
     minWidth: '40%',
+    maxWidth: '100%',
     alignItems: 'center',
   },
   buttonText: {
+    flexShrink: 1,
     color: 'black',
     fontSize: theme.fontSize.xs,
   },
   iconTextContainer: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: 8,
@@ -391,6 +394,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
+    // Caps the card so the options ScrollView scrolls instead of the card
+    // (and its buttons) running off screen at a large text size.
+    maxHeight: '90%',
     width: (WINDOWWIDTH * 95) / 100,
     shadowOffset: {
       width: 0,
@@ -407,6 +413,7 @@ const styles = StyleSheet.create({
     color: '#080808',
   },
   headerText: {
+    flexShrink: 1,
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color: '#080808',

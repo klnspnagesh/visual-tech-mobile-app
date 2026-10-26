@@ -2,6 +2,9 @@ import db from '../SqliteMainDb';
 import {getTechnicianAync} from '../../services/TechnicianService';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { EventRegister } from 'react-native-event-listeners';
+
+export const TECHNICIANS_SYNCED = 'TECHNICIANS_SYNCED';
 
 export const localdbAllTechnicians = async () => {
   try {
@@ -45,6 +48,7 @@ export const localdbAllTechnicians = async () => {
           console.error('🔥 Transaction error:', error);
         },
         () => {
+          EventRegister.emit(TECHNICIANS_SYNCED);
         }
       );
     } catch (txError) {
@@ -54,3 +58,22 @@ export const localdbAllTechnicians = async () => {
     console.error("🔥 Unexpected error in localdbAllTechnicians:", error.message);
   }
 };
+
+export const getTechnicianIdByCode = technicianCode =>
+  new Promise(resolve => {
+    if (!technicianCode) {
+      resolve(null);
+      return;
+    }
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT technician_id FROM technician WHERE technician_code = ? LIMIT 1',
+        [technicianCode],
+        (_, { rows }) => resolve(rows.length > 0 ? rows.item(0)?.technician_id ?? null : null),
+        () => {
+          resolve(null);
+          return false;
+        },
+      );
+    });
+  });

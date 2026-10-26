@@ -59,6 +59,7 @@ export const IconNames = {
   VIDEOCAMS: 'videocam',
   MAIL: 'mail',
   PENCIL: 'pencil',
+  PLAY: 'play',
 };
 export const FlexProps = {
   DIRECTIONROW: 'row',
