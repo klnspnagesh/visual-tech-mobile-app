@@ -30,6 +30,7 @@ import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
 import ShowMessageModal from "../workflow/WorkFlowModals/ShowMessageModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
+import { getLocalActivityLinesForToday } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import EmptyListView from "../../components/molecules/EmptyListView";
 import Loader from "../../utils/Loader";
 import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
@@ -101,6 +102,9 @@ export default function LaborTimeSheet({ route, navigation }) {
       let res;
       if (network) {
         res = await getActivityLines();
+      } else {
+        const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+        res = { data: await getLocalActivityLinesForToday(techCode) };
       }
       setData(res?.data || []);
       setClockText(res?.Clock || '');

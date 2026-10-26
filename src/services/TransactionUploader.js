@@ -22,10 +22,31 @@ import {
 import { uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
 import apiClient from './ApiClient';
+import {
+  getWorkOrderIdForWorkflowActivity,
+  resyncActivityLinesForWorkOrder,
+} from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 
 const isNetworkError = err => {
   const msg = String(err?.message || err || '');
   return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
+};
+
+// The work order whose activity_line timeline BE changed when it applied this transaction,
+// or null. Lunch-task labor calls are skipped: they carry the task number, not a work order.
+const laborTimelineWorkOrderId = async transaction => {
+  let data = null;
+  try { data = JSON.parse(transaction.transaction_data); } catch { }
+  switch (transaction.table_name) {
+    case tableName?.labor_status_change:
+      return data?.reference_type === notesTagsTypes.unapplied_time ? null : data?.workorder_id ?? null;
+    case tableName?.workflow_complete:
+      return String(data?.Type) === '1' ? getWorkOrderIdForWorkflowActivity(data?.woWorkflowid) : null;
+    case tableName?.workorder_workflow_Delete:
+      return transaction.request_uri?.match(/[?&]work_order_id=([^&]+)/)?.[1] ?? null;
+    default:
+      return null;
+  }
 };
 
 export const uploadTransactions = async (
@@ -42,12 +63,25 @@ export const uploadTransactions = async (
     }
     setIsOfflineSyncing(true);
     const failedTransactionIds = [];
+    let laborLaneBlocked = false;
+    const laborTimelineWorkOrderIds = new Set();
     while (true) {
       let transaction = await getTransactions(failedTransactionIds);
       transaction = transaction[0] ? transaction[0] : null;
       // console.log(transaction,`process 1` )
       if (!transaction) {
         break;
+      }
+
+      // WO status updates are held too: Departed's status change is refused by BE while the
+      // assignment's schedule record is still open, which the held Departed call would close.
+      if (
+        laborLaneBlocked &&
+        (transaction.table_name === tableName?.labor_status_change ||
+          transaction.table_name === tableName?.update_workorder_status)
+      ) {
+        failedTransactionIds.push(transaction.transaction_id);
+        continue;
       }
 
       try {
@@ -103,6 +137,10 @@ export const uploadTransactions = async (
           throw err;
         }
         const result = response.data;
+        const timelineWoId = await laborTimelineWorkOrderId(transaction).catch(() => null);
+        if (timelineWoId != null) {
+          laborTimelineWorkOrderIds.add(String(timelineWoId));
+        }
         // console.log(result, `process 3 `);
         try{
 
@@ -159,6 +197,18 @@ export const uploadTransactions = async (
         // don't retry it in this run so one bad transaction can't block
         // (or infinite-loop) the rest of the queue.
         failedTransactionIds.push(transaction.transaction_id);
+        if (transaction.table_name === tableName?.labor_status_change) {
+          laborLaneBlocked = true;
+        }
+      }
+    }
+
+    // Some of BE's timeline writes only arrive over the socket; pull them in case it was down.
+    for (const woId of laborTimelineWorkOrderIds) {
+      try {
+        await resyncActivityLinesForWorkOrder(woId);
+      } catch (err) {
+        console.error('Activity line resync failed for work order', woId, err);
       }
     }
 
@@ -349,6 +399,12 @@ const buildPayload = async (transaction) => {
     bodyData = null;
 
     transType = transactionType?.UPDATE_WO_STATUS;
+
+  } else if (transaction.table_name === tableName?.labor_status_change) {
+
+    bodyData = { ...jsonData };
+
+    transType = transactionType?.TYPE_ADD_LABOR_STATUS_CHANGE;
 
   } else if (transaction.table_name === tableName?.contact) {
     
