@@ -652,7 +652,8 @@ const getCachedSplitFields = async () => {
       );
     }
     if (!pdfResponse?.success) {
-      throw new Error('PDF generation failed');
+      // The builder's own reason, so the log says what went wrong.
+      throw new Error(pdfResponse?.reason || 'PDF generation failed');
     }
     // Navigation to PdfComView has already happened above / inside getPdfmapping_fields.
     // Release the loading state immediately so iOS can fully dismiss the modal

@@ -25,7 +25,7 @@ import {
   saveTroubleshootingWorkflowTemplate,
 } from '../../services/AIServices';
 import { getStepsByIds } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
-import { insertWorkflowData } from '../../services/WorkFlowService';
+import { insertWorkflowData, downloadFormAttributeByWorkOrder } from '../../services/WorkFlowService';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { processStepInstructionAttachments } from '../../services/AttachmentServices';
@@ -185,9 +185,39 @@ const toBase64ForAi = async att => {
   }
 };
 
+// The work order and its equipment as this device's database has them, for a
+// screen whose context arrived without them (see useAiTroubleshoot).
+const readWorkOrderRecord = workOrderId =>
+  new Promise(resolve => {
+    const record = { workOrder: null, equipmentList: [] };
+    db.readTransaction(
+      tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order WHERE CAST(work_order_id AS INTEGER) = CAST(? AS INTEGER) LIMIT 1',
+          [workOrderId],
+          (_tx, res) => {
+            record.workOrder = res.rows.length ? res.rows.item(0) : null;
+          },
+        );
+        tx.executeSql(
+          `SELECT e.* FROM work_order_equipment we JOIN equipment e ON e.equipment_id = we.equipment_id
+            WHERE CAST(we.work_order_id AS INTEGER) = CAST(? AS INTEGER)`,
+          [workOrderId],
+          (_tx, res) => {
+            for (let i = 0; i < res.rows.length; i++) record.equipmentList.push(res.rows.item(i));
+          },
+        );
+      },
+      () => resolve(record),
+      () => resolve(record),
+    );
+  });
+
+const NO_EQUIPMENT = [];
+
 const useAiTroubleshoot = ({
-  workOrder,
-  equipmentList = [],
+  workOrder: screenWorkOrder,
+  equipmentList: screenEquipmentList = NO_EQUIPMENT,
   workOrderId,
   onCommitted,
   // Where conversations and their files belong: the work order, or the
@@ -200,6 +230,28 @@ const useAiTroubleshoot = ({
   const onNoRecord = scope === 'none';
   const onEquipment =
     !onCustomer && !onNoRecord && (scope === 'equipment' || !workOrderId);
+
+  // A work order just created opens before the work order list's store has
+  // it, so its screen hands over no work order fields and no equipment, and
+  // the AI would diagnose from nothing. Read them from the device's database
+  // instead (again when the assistant opens: the rows land moments after).
+  const [dbRecord, setDbRecord] = useState(null);
+  const needsDbRecord =
+    !!workOrderId && !onCustomer && !onNoRecord && !onEquipment &&
+    (!screenWorkOrder || screenEquipmentList.length === 0);
+  // Returns what it read (null when the screen's context is complete).
+  const refreshRecord = useCallback(async () => {
+    if (!needsDbRecord) return null;
+    const record = await readWorkOrderRecord(workOrderId);
+    setDbRecord(record);
+    return record;
+  }, [needsDbRecord, workOrderId]);
+  useEffect(() => {
+    refreshRecord();
+  }, [refreshRecord]);
+  const workOrder = screenWorkOrder ?? dbRecord?.workOrder ?? undefined;
+  const equipmentList =
+    screenEquipmentList.length > 0 ? screenEquipmentList : dbRecord?.equipmentList ?? NO_EQUIPMENT;
   const [stage, setStage] = useState(AiStages.INTRO);
   const [error, setError] = useState('');
 
@@ -774,8 +826,17 @@ const useAiTroubleshoot = ({
           await localdbStepChoice(templateChoices);
         // The AI generated a form for its Complete Form step: bring the
         // sponsor's forms down now, so the step opens it.
-        if (Array.isArray(templateSteps) && templateSteps.some(s => s?.step_type === 'Complete Form'))
+        // Also each form step's own file, as login prefetches them, for the
+        // steps the server has one for (the form's copy covers the rest).
+        if (Array.isArray(templateSteps) && templateSteps.some(s => s?.step_type === 'Complete Form')) {
           localdbMultiplePdfs().catch(err => console.error('[AI] form download failed:', err));
+          const formWoId = built?.target?.workOrderId ?? workOrderId;
+          if (formWoId) {
+            downloadFormAttributeByWorkOrder(String(Math.trunc(Number(formWoId)))).catch(err =>
+              console.error('[AI] form step download failed:', err?.message),
+            );
+          }
+        }
         if (result.data?.refined_work_order_workflow_id) {
           // Refined in place on the server: drop the steps it took out, then
           // bring the work order's workflows down again. Every result is
@@ -1226,6 +1287,7 @@ const useAiTroubleshoot = ({
     chatError,
     sendChat,
     addLocalChatPhotos,
+    refreshRecord,
     workOrderChoice,
     pickWorkOrder,
     searchServerForWorkOrder,

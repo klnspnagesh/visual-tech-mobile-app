@@ -80,6 +80,9 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
       setConversationOpen(true);
       return;
     }
+    // A work order created moments ago reaches the assistant without its
+    // fields and equipment; read them now that they are on the device.
+    const record = await controller.refreshRecord();
     const sessions = controller.pastSessionsLoaded
       ? controller.pastSessions
       : await controller.loadPastSessions();
@@ -87,16 +90,20 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
       controller.openSession(sessions[0]);
       setConversationOpen(true);
     } else {
-      newChat();
+      newChat(record?.equipmentList);
     }
   };
 
   // A fresh conversation about this record. With several pieces of equipment
   // the panel asks which one first; otherwise straight to describing it.
-  const newChat = () => {
+  // `freshEquipment`: the list just read by open(), which this render's
+  // controller does not have yet.
+  const newChat = freshEquipment => {
     controller.reset();
     setShowHistory(false);
-    if (context.scope !== 'customer' && (context.equipmentList || []).length > 1) {
+    const equipment =
+      Array.isArray(freshEquipment) && freshEquipment.length ? freshEquipment : controller.equipmentList || [];
+    if (context.scope !== 'customer' && equipment.length > 1) {
       setChatOpen(false);
       setPanelOpen(true);
     } else {

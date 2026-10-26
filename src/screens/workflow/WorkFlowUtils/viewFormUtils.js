@@ -17,7 +17,7 @@ import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/Workf
 import { downloadFormAttribute } from "../../../services/WorkFlowService";
 import NetInfo from '@react-native-community/netinfo';
 import Environment from "../../../config/Environment";
-import { findStepForField, isFormMarkerField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
+import { ensureFieldAppearances, findStepForField, isFormMarkerField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -133,19 +133,27 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
   );
 
   const { isConnected }  = await NetInfo.fetch();
+  // The sponsor's copy of the form, downloaded with the forms list.
+  const masterFormPath = `${folderPath}/${mappings?.name}`;
   let originalPath;
-  if(workflowStepRow.original_path_url){
-    originalPath = workflowStepRow.original_path_url
-  } else if (!workflowStepRow.original_path_url && isConnected) {
-    originalPath = await downloadFormAttribute(selectedstep?.workorder_step_id, workorderId)
+  if (workflowStepRow?.original_path_url) {
+    originalPath = workflowStepRow.original_path_url;
+  } else if (isConnected) {
+    // The server has no per-step file for some steps (an AI-generated form,
+    // one not generated yet): the form's own copy is the blank to fill then.
+    originalPath = await downloadFormAttribute(selectedstep?.workorder_step_id, workorderId).catch(() => null);
+    if (!originalPath) originalPath = masterFormPath;
   } else {
-    originalPath = `${folderPath}/${mappings?.name}`;
+    originalPath = masterFormPath;
   }
-  
+
   const newFileName = resolvePdfFileName(selectedstep, signaturePdfFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   if (!(await RNFS.exists(newFilePath))) {
+    if (!originalPath || !(await RNFS.exists(originalPath))) {
+      throw new Error(`The form "${mappings?.name || ''}" is not on this device yet.`);
+    }
     await RNFS.copyFile(originalPath, newFilePath);
   }
 
@@ -417,6 +425,9 @@ export const getPdfmapping_fields = async (
       );
 
       const form = pdfDoc.getForm();
+      // AI-generated forms arrive without field appearances; nothing below
+      // (filling, marker removal, saving) works on a field without one.
+      await ensureFieldAppearances(pdfDoc, form);
       const markers = readFormMarkers(form);
 
       try {

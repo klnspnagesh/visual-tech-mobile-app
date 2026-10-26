@@ -537,6 +537,7 @@ export default {
   DESC: 'desc',
   MANUALSERROR:'Internal manuals failed to load. Use the AI manuals icon to auto-generate. Please note: This is not a guaranteed solution.',
   AI_MANUALS_ERROR: 'AI manuals failed to load. Please try again later.',
+  AI_MANUALS_NONE: 'No AI manuals were found for this equipment.',
   INTERNAL_MANUALS: 'Internal manuals',
   AI_MANUALS: 'Ai manuals',
 

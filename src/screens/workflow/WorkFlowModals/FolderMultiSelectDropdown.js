@@ -289,11 +289,14 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     setOpen(false);
     setAdditionOrder([]);
     setModifiedItems(new Set());
+    // The name goes along for workflows the device does not have in its own
+    // list yet (an AI-generated one, say), so the page can still add them.
+    const namesById = new Map(allItems.map(item => [item.id, item.name]));
     onSelectionChange?.(
-      Array.from(itemCounts.entries()).map(([id, count]) => ({ id, count }))
+      Array.from(itemCounts.entries()).map(([id, count]) => ({ id, count, name: namesById.get(id) }))
     );
     setSearchQuery('');
-  }, [itemCounts, onSelectionChange]);
+  }, [itemCounts, onSelectionChange, allItems]);
 
   // Fix (re-render): deps array added so handle is not recreated on every render
   useImperativeHandle(ref, () => ({

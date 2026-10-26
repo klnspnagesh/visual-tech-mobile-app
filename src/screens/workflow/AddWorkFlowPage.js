@@ -129,6 +129,7 @@ import EditMainIcon from '../../assets/Images/EditPencil.svg';
 import { WORK_ORDER_PARENT, workflowReferenceTypes, getActiveWorkflowParent } from './WorkflowParent';
 import useWorkflowParentClaim from './useWorkflowParentClaim';
 import AiWorkflowMark, { aiWorkflowName } from '../../components/AiTroubleshoot/AiWorkflowMark';
+import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import { ESTIMATE_CHILD_OFFLINE_MESSAGE } from '../../services/EstimateService';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
@@ -959,7 +960,19 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     for (const item of workflowItems) {
       const workflowId = parseInt(item.id.replace('wf_', ''), 10);
-      const workflow = specificWorkFlow.find(wf => wf.workflow_id === workflowId);
+      let workflow = specificWorkFlow.find(wf => wf.workflow_id === workflowId);
+      // Listed by the server but not yet in this device's own list (an
+      // AI-generated workflow is never pushed there): added from the list's
+      // entry, and kept locally so later lookups of it find it.
+      if (!workflow && item.name) {
+        workflow = {
+          workflow_id: workflowId,
+          workflow_name: item.name,
+          sponsor_id: useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+          note: '',
+        };
+        insertWorkFlowlistFn([workflow]);
+      }
       if (!workflow) continue;
 
       const existingItems = current.filter(wf => wf.workflow_id === workflowId);

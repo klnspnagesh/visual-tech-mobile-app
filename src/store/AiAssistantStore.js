@@ -30,12 +30,18 @@ export const useRegisterAiContext = (context, enabled) => {
   const unregister = useAiAssistantStore(state => state.unregister);
   const key = context?.key;
   // Re-register when the data behind the context changes (equipment loads
-  // after the first render, for example).
+  // after the first render, for example, and a work order created moments
+  // ago reaches the list store - and so the screen - after it opened). The
+  // work order fields are the ones the AI reads.
+  const wo = context?.workOrder;
   const signature = JSON.stringify([
     key,
     context?.scope,
     context?.workOrderId,
     (context?.equipmentList || []).map(e => e?.equipment_id),
+    wo
+      ? [wo.description, wo.reason, wo.work_comment, wo.call_type_code, wo.work_order_type, wo.status]
+      : null,
   ]);
   useFocusEffect(
     useCallback(() => {
