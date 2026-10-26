@@ -497,6 +497,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   headerTitle: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black3,
@@ -505,9 +506,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    rowGap: 6,
+    columnGap: 8,
     marginBottom: 12,
   },
   pmHeaderLabel: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.md,
     color: Colors.black3,
@@ -558,6 +563,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   radioLabel: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.md,
     color: Colors.black3,
@@ -596,6 +602,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cardRowText: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
@@ -620,11 +627,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    rowGap: 4,
+    columnGap: 8,
     marginBottom: 2,
     
     
   },
   cardFormTitle: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.md,
     color: Colors.black3,
@@ -674,7 +685,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray5,
     borderRadius: 6,
     paddingHorizontal: 8,
-    height: 38,
+    minHeight: 38,
     gap: 6,
     backgroundColor: Colors.white,
   },
@@ -708,7 +719,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray5,
     borderRadius: 6,
     paddingHorizontal: 10,
-    height: 40,
+    minHeight: 40,
     backgroundColor: Colors.white,
   },
   pmDropdownText: {

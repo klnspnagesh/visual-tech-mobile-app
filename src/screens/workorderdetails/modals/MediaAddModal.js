@@ -248,8 +248,8 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                     onPress={handleSave(selectedItem)}>
                     <View
                       style={{
-                        height: 40,
-                        width: 100,
+                        minHeight: 40,
+                        minWidth: 100,
                         backgroundColor: Colors.blue7,
                         borderRadius: 10,
                         justifyContent: 'center',
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     alignItems: JustifyContentProps.CONTENTCENTER,
     borderWidth: 1,
   },
-  headerTextView: {justifyContent: JustifyContentProps.SPACEBETWEEN},
+  headerTextView: {justifyContent: JustifyContentProps.SPACEBETWEEN, flexShrink: 1},
   filterIcon: iconSize => ({
     marginTop: 3,
     marginRight: 5,

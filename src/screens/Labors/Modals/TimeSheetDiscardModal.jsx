@@ -89,6 +89,8 @@ const styles = StyleSheet.create({
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
+    flexWrap: 'wrap',
+    gap: 10,
     marginTop: 10,
   },
 });

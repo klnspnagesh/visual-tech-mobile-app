@@ -39,6 +39,7 @@ return (
             <Text style={styles.title}>{title}</Text>
           )}
         <ScrollView
+          style={styles.scroll}
           showsVerticalScrollIndicator={true}
           contentContainerStyle={{ paddingBottom: 10 }}
         >
@@ -148,6 +149,11 @@ button: {
 
 listContainer: {
   marginTop: 10,
+},
+
+// Gives way inside the capped box so the button below stays visible.
+scroll: {
+  flexShrink: 1,
 },
 
 bulletRow: {

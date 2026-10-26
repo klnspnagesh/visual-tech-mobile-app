@@ -47,11 +47,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {ADDEQUIPMENT, CREATEEQUIPMENT, TOP_TABS_NAVIGATION} from '../../utils/constants';
-import {isPreWorkSignatureMissing} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import {useWorkOrderListStore} from '../workorder/Store/WorkOrderListStore';
-import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import SignatureIcon from '../../assets/Images/signature.svg';
+import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
@@ -114,7 +110,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, page
 
   const [custNameFromdb, setcustNameFromdb] = useState('');
   const [viewMode, setViewMode] = useState('list');
-  const [preSignatureRequiredVisible, setPreSignatureRequiredVisible] = useState(false);
  const isConnected = useIsConnected();
  const erpSearch = useLoginDetailsStore(state => state.erp_search);
   const searchFilterFunction = text => {
@@ -335,16 +330,6 @@ const closeSyncErrorModal = () => {
 
   const handleAddEquipmentPress = async () => {
   const currentRoute = route?.params;
-
-  // Equipment can be reached without ever mounting TopTabsNavigation (e.g. the
-  // WO list's direct Equipment shortcut), so its pre-work signature gate never
-  // gets a chance to apply — check it here before allowing a new equipment add.
-  const currentStatus = useWorkOrderListStore.getState().workOrdersById[currentRoute?.assignmentId]?.status;
-  const missingPreWork = await isPreWorkSignatureMissing(currentRoute?.sono, currentStatus);
-  if (missingPreWork) {
-    setPreSignatureRequiredVisible(true);
-    return;
-  }
 
   const commonParams = {
     sono: currentRoute?.sono,
@@ -578,8 +563,12 @@ const closeSyncErrorModal = () => {
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}>
-                <View>
-                  <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
+                <View style={{ flexShrink: 1 }}>
+                  <Text
+                    style={styles.titleColor(fontSize)}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}>
                     Equipments
                   </Text>
                 </View>
@@ -608,6 +597,7 @@ const closeSyncErrorModal = () => {
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_header_customer_name}
               disabled={!canViewCustomerDetails}
+              style={{ flexShrink: 1 }}
               onPress={() => {
                 const params = route?.route?.params || route?.params;
                 navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
@@ -787,37 +777,6 @@ const closeSyncErrorModal = () => {
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
-      {preSignatureRequiredVisible && (
-        <ShowMessageModal
-          messageModalVisible={preSignatureRequiredVisible}
-          showMessage="This work order does not have a pre-work signature. Please add it first."
-          multipleActions={true}
-          primaryResponseButton="Sign"
-          primaryButtonIcon={SignatureIcon}
-          handleMessageModal={() => {
-            setPreSignatureRequiredVisible(false);
-            // No signature pad accessible from here — send them to the
-            // Details tab instead, which auto-opens it for a missing
-            // pre-work signature the same way it does everywhere else.
-            const currentRoute = route?.params;
-            SubNavigation({
-              to: TOP_TABS_NAVIGATION,
-              navigation,
-              params: {
-                sono: currentRoute?.sono,
-                custNo: currentRoute?.custNo,
-                customerName: currentRoute?.customerName,
-                interfacenumber: currentRoute?.interfacenumber,
-                customerDesc: currentRoute?.customerDesc,
-                assignmentId: currentRoute?.assignmentId,
-                screen: Strings.DETAILS,
-              },
-            });
-          }}
-          secondaryResponseButton={Strings.CANCEL}
-          closeModal={() => setPreSignatureRequiredVisible(false)}
-        />
-      )}
       </View>
     </View>
   );

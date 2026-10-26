@@ -2,6 +2,9 @@ import { StyleSheet } from "react-native";
 import {theme} from '../../theme';
 import Colors from "../../utils/Colors";
 
+/** Narrowest a header side gets: the back button's column. */
+export const HEADER_SIDE_MIN = 40;
+
 export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
 
@@ -108,9 +111,21 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
 
   /* ── page header ── */
   mainView: {
-    height: 30,
+    minHeight: 30,
     flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 5,
+  },
+
+  // Both header sides; the left one is given the right one's measured width.
+  headerSide: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  headerRight: {
+    minWidth: HEADER_SIDE_MIN,
+    justifyContent: "flex-end",
   },
 
   backButtonView: {
@@ -124,14 +139,9 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   headerView: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
+    flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    pointerEvents: "none",
   },
 
   editButtonView: {
@@ -303,8 +313,10 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   /* Workflow toggle row */
+  // The total drops below the name when a large text size leaves no room.
   wfRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     paddingVertical: 5,
   },
@@ -314,6 +326,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     fontWeight: "600",
     color: "#222",
     flex: 1,
+    minWidth: "40%",
   },
 
   totalHrsLabel: {
@@ -390,6 +403,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   entryTime: {
+    flexShrink: 1,
     fontSize: theme.fontSize.px13,
     color: "#333",
     textAlign: "center",

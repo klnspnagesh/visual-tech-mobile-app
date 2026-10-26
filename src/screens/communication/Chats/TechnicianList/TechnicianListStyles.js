@@ -15,7 +15,7 @@ export const TechnicianListStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    height: 22,
+    minHeight: 22,
   },
   cantactTextStyle: (cantacts, fontSize) => ({
     color: Colors.black3,
@@ -39,6 +39,7 @@ export const TechnicianListStyles = StyleSheet.create({
     alignSelf: 'center',
   },
   nameStyle: fontSize => ({
+    flexShrink: 1,
     color: Colors.black,
     fontSize: theme.fontSize.base,
     fontFamily: theme.fontFamily.bold,
@@ -63,7 +64,7 @@ export const TechnicianListStyles = StyleSheet.create({
     width: '95%',
     alignItems: 'center',
     alignSelf: 'center',
-    height: 48,
+    minHeight: 48,
   },
   contentView: {
     width: '90%',

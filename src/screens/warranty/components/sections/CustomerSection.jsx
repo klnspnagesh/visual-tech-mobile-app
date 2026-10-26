@@ -44,7 +44,7 @@ const CustomerSection = React.memo(function CustomerSection({
           errorBorder={highlightedFields.includes(field.key)}
         />
       ))}
-      {customerExpanded && CONTACT_FIELDS.map(field => (
+      {/* {customerExpanded && CONTACT_FIELDS.map(field => (
         <CustomTextInputField
           key={field.key}
           label={field.label}
@@ -61,7 +61,7 @@ const CustomerSection = React.memo(function CustomerSection({
           multiline={false}
           editable={false}
         />
-      ))}
+      ))} */}
     </View>
   );
 });

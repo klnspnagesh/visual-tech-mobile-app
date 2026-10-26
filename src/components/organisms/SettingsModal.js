@@ -403,6 +403,15 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             </Pressable>
           </View>
 
+          {/* Everything under the title row scrolls: at a large text size the
+              profile and clock block alone can fill the modal, which left the
+              options below it (Adjust Icon/Text, Logout) out of reach. */}
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+            alwaysBounceVertical={false}
+          >
           {/* PROFILE INFO */}
           {userDetails && Object.keys(userDetails).length > 0 && (
             <View style={styles.profileView}>
@@ -535,12 +544,6 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             </View>
           )}
 
-              <ScrollView
-                contentContainerStyle={styles.scrollContent}
-                showsVerticalScrollIndicator={false}
-                bounces={false}
-                alwaysBounceVertical={false}
-              >
           {/* OPTIONS */}
 
           
@@ -858,6 +861,10 @@ const styles = StyleSheet.create({
   },
   timeLogRow: {
     flexDirection: 'row',
+    // The clock pill drops to the next line rather than squeezing the
+    // active work order number when the text is large.
+    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: moderateScale(8),
     marginBottom: moderateScale(8),
     width: '100%',
@@ -880,7 +887,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   }),
   activeWorkOrderRow: {
-    flex: 1,
+    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -962,11 +969,17 @@ const styles = StyleSheet.create({
   },
   syncRow: {
     flexDirection: 'row',
+    // The two sync buttons stack when their labels no longer fit side by side.
+    flexWrap: 'wrap',
     gap: moderateScale(6),
     marginTop: moderateScale(4),
   },
   syncBtn: (bgColor, flexValue = 1) => ({
-    flex: flexValue,
+    // Sized by its label (so the row can wrap), then sharing spare width. A
+    // grow factor under 1 would leave a wrapped button short of the edge.
+    flexGrow: Math.max(flexValue, 1),
+    flexShrink: 1,
+    flexBasis: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

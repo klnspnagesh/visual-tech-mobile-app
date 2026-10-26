@@ -57,6 +57,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
         justifyContent: 'space-between',
         marginHorizontal: scale(2),
+    // At a large text size the three links do not fit on one line.
+    flexWrap: 'wrap',
+    columnGap: scale(8),
+    rowGap: 4,
   },
   statItem: {
     // flex: 1,

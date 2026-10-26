@@ -3,6 +3,7 @@ import {
   View,
   Image,
   StyleSheet,
+  RefreshControl,
   useWindowDimensions
 } from 'react-native';
 import CustLibraryStyles from './CustLibraryStyles';
@@ -19,15 +20,17 @@ import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isInAppPreviewFile, isPdf, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
-import { filterAttachmentsByType, getFilePreviewErrorMessage, normalizeId, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, normalizeId, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { syncCustomerAttachmentsFromServer } from '../../../services/AttachmentServices';
+import useIsConnected from '../../../components/atoms/useIsConnected';
+import { customer_test_ids } from '../../../utils/AutomationTestId';
 
 const CustLibrary = ({ route, navigation }) => {
 
@@ -47,6 +50,8 @@ const CustLibrary = ({ route, navigation }) => {
   const [dExpanded, setdExpanded] = useState(true);
 
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const isConnected = useIsConnected();
   const [, SetWoImage] = useState('');
   const [, setImageindex] = useState(0);
   const [galleryAttachments, setGalleryAttachments] = useState([]);
@@ -331,6 +336,19 @@ const CustLibrary = ({ route, navigation }) => {
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
+  const onRefreshAttachments = useCallback(async () => {
+    if (!isConnected) return;
+    setRefreshing(true);
+    try {
+      await syncCustomerAttachmentsFromServer(route?.params?.custItem);
+      await getCustomerAttachments();
+    } catch (error) {
+      console.error('CustLibrary onRefreshAttachments error', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isConnected, route?.params?.custItem, getCustomerAttachments]);
+
   const handleImageIndex = useCallback((activeIndex) => {
     setImageindex(activeIndex);
     const currentAttachment = galleryAttachments[activeIndex];
@@ -406,7 +424,7 @@ const CustLibrary = ({ route, navigation }) => {
       return;
     }
     if (isViewableDocument(attachment.file_type)) {
-      FileViewer.open(attachment.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+      openDocumentAttachment(attachment, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
       return;
     }
     const isMediaType = t => (
@@ -599,6 +617,13 @@ const CustLibrary = ({ route, navigation }) => {
           updateCellsBatchingPeriod={40}
           contentContainerStyle={{ paddingLeft: 0 }}
           extraData={availableWidth}
+          testID={customer_test_ids.customer_library_refresh}
+          accessibilityLabel={customer_test_ids.customer_library_refresh}
+          refreshControl={
+            isConnected ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
+            ) : undefined
+          }
         />
       ) : (
         <Loader />

@@ -29,6 +29,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { workflowReferenceTypes } from '../../WorkflowParent';
+import { workflowPermission } from '../../WorkflowParent';
 
 const SectionHeaderItems = ({
     workflowHeaderRouteParams,
@@ -54,8 +56,8 @@ const SectionHeaderItems = ({
     );
     
     const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
-    const canCreateWorkflowTag = getRolePermission('workOrders.details.tabs.workflows.tags.create');
-    const canDeleteWorkflowTag = getRolePermission('workOrders.details.tabs.workflows.tags.delete');
+    const canCreateWorkflowTag = getRolePermission(workflowPermission('tags.create'));
+    const canDeleteWorkflowTag = getRolePermission(workflowPermission('tags.delete'));
 
     const [DeleteTag, SetDeleteTag] = useState({});
     const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
@@ -375,7 +377,7 @@ const compactEquipmentMeta = [
                 workorderworkflowId={workorderworkflowId}
                 // onNewTagPushWorkFlow={handleNewTagPush}
                 handleClearAction={handleClearAction}
-                referenceType={notesTagsTypes.work_order_work_flow}
+                referenceType={workflowReferenceTypes().workflow}
                 workflowTag={true}
             />)}
         </View>

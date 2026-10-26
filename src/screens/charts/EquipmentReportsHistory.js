@@ -34,6 +34,7 @@ import ChartDateSelector from './chartModals/ChartDateSelector';
 import ChartWoRangeSelector from './chartModals/ChartWoRangeSelector';
 import {charts_test_ids} from '../../utils/AutomationTestId';
 import EmptyListView from '../../components/molecules/EmptyListView';
+import { WORK_ORDER_PARENT } from '../workflow/WorkflowParent';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -77,7 +78,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
 
   useEffect(() => {
     if (!equipmentId) return;
-    getLabelWorkflowsByEquipmentId(equipmentId)
+    getLabelWorkflowsByEquipmentId(equipmentId, WORK_ORDER_PARENT)
       .then(labelMap => setLabelWorkflowMap(labelMap || {}))
       .catch(() => {});
   }, [equipmentId]);
@@ -442,10 +443,12 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   sectionHeaderLeft: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },
   sectionTitle: fontSize => ({
+    flexShrink: 1,
     fontFamily: theme.fontFamily.black,
     fontSize: theme.fontSize.lg,
     letterSpacing: 0.18,

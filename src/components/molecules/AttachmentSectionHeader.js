@@ -45,6 +45,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   left: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -59,6 +60,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   title: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.black,
     fontSize: theme.fontSize.sm,
     color: '#000',

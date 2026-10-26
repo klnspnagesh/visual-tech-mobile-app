@@ -68,7 +68,6 @@ const WorkflowIsOnWorkOrderModal = ({
 
                 <View>
                   <Text
-                    numberOfLines={1}
                     style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
@@ -76,14 +75,12 @@ const WorkflowIsOnWorkOrderModal = ({
                   </Text>
 
                   <Text
-                    numberOfLines={1}
                     style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
                     {'Are you sure you would like to'}
                   </Text>
                   <Text
-                    numberOfLines={1}
                     style={WorkflowIsOnWorkOrderModalStyles.custdescTxtStyle2(
                       fontSize,
                     )}>

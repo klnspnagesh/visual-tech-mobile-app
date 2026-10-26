@@ -1,6 +1,56 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import RNFS from 'react-native-fs';
 import {Platform} from 'react-native';
+import {getUserFromStorageAsync} from './LocalStorage';
+import {rehomeIosPath, sniffImageMime} from '../utils/MediaUri';
+
+const DEFAULT_PARTS_LOGO = require('../assets/Images/nlogo.png');
+
+// The company logo is written once at login (PostLoginSync.storeLogo) and its
+// absolute path is kept in AsyncStorage. On iOS that path names the app's
+// data-container UUID, which changes on every install/update (and simulator
+// rebuild), so the stored path can point at a folder that no longer exists.
+// Try the stored path, its iOS re-homed form, then the current default
+// location, and return the first that exists — or null.
+export const getCompanyLogoPath = async () => {
+  try {
+    const stored = await getUserFromStorageAsync('companyLogo');
+    const baseDir =
+      Platform.OS === 'android'
+        ? RNFS.ExternalDirectoryPath
+        : RNFS.DocumentDirectoryPath;
+    const candidates = [];
+    if (typeof stored === 'string' && stored.length > 0) {
+      const raw = stored.replace(/^file:\/\//, '');
+      candidates.push(raw, rehomeIosPath(raw));
+    }
+    candidates.push(`${baseDir}/ninepack/CompanyLogo.jpg`);
+    for (const path of candidates) {
+      if (path && (await RNFS.exists(path))) return path;
+    }
+  } catch (error) {
+    console.warn('getCompanyLogoPath failed:', error);
+  }
+  return null;
+};
+
+// Image source for the parts placeholder logo: the downloaded company logo,
+// or the bundled nlogo.png when there isn't one on this device. The logo is
+// often an SVG (saved under a .jpg name), which <Image> can't decode, so an
+// SVG comes back as a data URI that PartImage renders with react-native-svg.
+export const getCompanyLogoSource = async () => {
+  const path = await getCompanyLogoPath();
+  if (!path) return DEFAULT_PARTS_LOGO;
+  try {
+    const base64 = await RNFS.readFile(path, 'base64');
+    if (sniffImageMime(base64) === 'image/svg+xml') {
+      return {uri: `data:image/svg+xml;base64,${base64}`};
+    }
+  } catch (error) {
+    console.warn('getCompanyLogoSource failed:', error);
+  }
+  return {uri: `file://${path}`};
+};
 
 export const storeLocalDeviceAttachments = async (
   fileName,
@@ -55,6 +105,84 @@ export const downloadThumbnailAttachmentToCache = async (thumbSasUrl, fileName) 
   return filePath;
 };
 
+const MAX_DOWNLOAD_RESUMES = 3;
+
+// A cached file is reused only if it's non-empty and, for PDFs, ends with the
+// %%EOF trailer — an interrupted download or an HTTP error body (e.g. an
+// expired SAS link) saved at the final path would otherwise be reused forever.
+const isUsableCachedFile = async filePath => {
+  try {
+    const size = Number((await RNFS.stat(filePath)).size);
+    if (!(size > 0)) return false;
+    if (!/\.pdf$/i.test(filePath)) return true;
+    const tailLength = Math.min(size, 1024);
+    const tail = await RNFS.read(filePath, tailLength, size - tailLength, 'ascii');
+    return tail.includes('%%EOF');
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Downloads `fromUrl` to `toFile` and settles on every path.
+ *
+ * On iOS, when a download times out or loses the connection and the server
+ * supports range requests, RNFS only fires its `resumable` callback and never
+ * settles the promise — without a handler the caller waits forever. Resume a
+ * few times, then fail.
+ */
+const downloadFileSettled = (fromUrl, toFile) => {
+  let resumes = 0;
+  let rejectInterrupted;
+  const interrupted = new Promise((_, reject) => {
+    rejectInterrupted = reject;
+  });
+  const job = RNFS.downloadFile({
+    fromUrl,
+    toFile,
+    resumable: () => {
+      if (resumes < MAX_DOWNLOAD_RESUMES) {
+        resumes += 1;
+        RNFS.resumeDownload(job.jobId);
+      } else {
+        rejectInterrupted(new Error('Download interrupted'));
+      }
+    },
+  });
+  return Promise.race([job.promise, interrupted]);
+};
+
+// Downloads in flight, keyed by destination path. Callers asking for the same
+// file share one download instead of racing on the same temporary file.
+const inFlightDownloads = new Map();
+
+const downloadToPath = async (sasUrl, filePath) => {
+  if (await RNFS.exists(filePath)) {
+    if (await isUsableCachedFile(filePath)) return filePath;
+    await RNFS.unlink(filePath).catch(() => {});
+  }
+  // Download to a temporary file and only move it into place after a 2xx
+  // response with data, so a failed or partial download never becomes the
+  // cached file.
+  const tempPath = `${filePath}.download`;
+  await RNFS.unlink(tempPath).catch(() => {});
+  const safeUrl = sasUrl.replace(/ /g, '%20');
+  try {
+    const { statusCode } = await downloadFileSettled(safeUrl, tempPath);
+    if (!(statusCode >= 200 && statusCode < 300)) {
+      throw new Error(`Download failed (HTTP ${statusCode})`);
+    }
+    if (!(Number((await RNFS.stat(tempPath)).size) > 0)) {
+      throw new Error('Download failed (empty file)');
+    }
+    await RNFS.moveFile(tempPath, filePath);
+  } catch (error) {
+    await RNFS.unlink(tempPath).catch(() => {});
+    throw error;
+  }
+  return filePath;
+};
+
 export const downloadAttachmentToCache = async (sasUrl, fileName) => {
   const baseDir =
     Platform.OS === 'android'
@@ -63,12 +191,13 @@ export const downloadAttachmentToCache = async (sasUrl, fileName) => {
   const folderPath = `${baseDir}/ninepack`;
   await RNFS.mkdir(folderPath);
   const filePath = `${folderPath}/${fileName}`;
-  const exists = await RNFS.exists(filePath);
-  if (!exists) {
-    const safeUrl = sasUrl.replace(/ /g, '%20');
-    await RNFS.downloadFile({ fromUrl: safeUrl, toFile: filePath }).promise;
+  if (!inFlightDownloads.has(filePath)) {
+    inFlightDownloads.set(
+      filePath,
+      downloadToPath(sasUrl, filePath).finally(() => inFlightDownloads.delete(filePath)),
+    );
   }
-  return filePath;
+  return inFlightDownloads.get(filePath);
 };
 
 export const downloadMasterForms = async (sasUrl, fileName) => {

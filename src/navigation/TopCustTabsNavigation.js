@@ -180,7 +180,13 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
             ]}
           >
             <Icon height={theme.iconSize.base} width={theme.iconSize.base} />
+            {/* Same treatment as TopTabsTabBar: one size across tabs, one
+                line, shrink-to-fit as the fallback. */}
             <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
               style={[
                 styles.tabLabel,
                 { color: focused ? '#050709' : '#ccc' },
@@ -217,6 +223,7 @@ const styles = StyleSheet.create({
   },
 
   tabLabel: {
+    flexShrink: 1,
     fontSize: theme.fontSize.md,
     fontFamily:theme.fontFamily.bold,
     marginTop:scale(2),

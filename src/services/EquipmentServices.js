@@ -16,7 +16,13 @@ import {
   insertEquipment,
   updateEquipment,
 } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
-import db from '../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../sqlDatabase/SqliteMainDb';
+import {isEstimateParent, workflowDb} from '../screens/workflow/WorkflowParent';
+import {saveEstimateEquipment} from './EstimateWorkflowSync';
+
+// Workflow / work order equipment tables follow the active Workflows screen
+// (work order or estimate, see WorkflowParent.js); other tables are unaffected.
+const db = workflowDb(sqliteDb);
 import {
   UpdateTransactionIdInUUID,
   UpdateTransactionInUUID,
@@ -33,12 +39,31 @@ import Environment from '../config/Environment';
 import { ninePackApi, middlewareApi } from './ApiClient';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
-import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
+import {generateUniqueUuid32, generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../store/globalStore';
 import { createWorkflowEquipFun, deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../screens/equipment/workflows/workflowEquipUtils';
 import { getUUidBasedOnId } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {
+  cancelQueuedLinkAdd,
+  deleteLinkRelation,
+  getMissingEquipmentIds,
+  getNextLinkRelationId,
+  getQueuedLinkAdd,
+  hasPendingLinkRelationTransactions,
+  isPendingLinkRelationId,
+  replaceLinkRelationsForSource,
+  saveLinkRelation,
+  updateLinkRelationRelatedId,
+  updateQueuedLinkTransactionData,
+} from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
+import { getCustOriginalEquip } from './AuthService';
+import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
+import {
+  deleteLinkRelationsMissingFromServer,
+  deleteReferenceRecordsMissingFromServer,
+} from '../sqlDatabase/LocalDbComponents/DbSyncMaintenance';
 
 export const addEquipmentFun = async (
   technician,
@@ -70,6 +95,9 @@ export const addEquipmentFun = async (
       activeUuid = await getUUidBasedOnId('equipment', 'equipment_id', inpObj?.equipment_id);
     }
 
+    // Equipment created from an estimate workflow: the server must not link it to a work
+    // order, so it goes up unlinked and is then linked with the estimate equipment save.
+    const linkToEstimate = isEstimateParent();
     let obj = {
       device_local_db_id: 0, //client side transaction id
       device_id: "0",
@@ -77,9 +105,9 @@ export const addEquipmentFun = async (
       uuid: activeUuid,
       reference_type: referenceType?.EQUIPMENT,
       data: updatedRest,
-      work_order_id: MathTruncStringHandler(
+      work_order_id: linkToEstimate ? 0 : MathTruncStringHandler(
       workorder ??  0),
-      work_order_workflow_id: MathTruncStringHandler(workOrderWorkflowid ?? 0),
+      work_order_workflow_id: linkToEstimate ? 0 : MathTruncStringHandler(workOrderWorkflowid ?? 0),
     };
 
     const requestPath = `/CommonIntegrations/Equipment`;
@@ -114,6 +142,13 @@ export const addEquipmentFun = async (
             },
             resJson?.uuidResponse
           )
+          if (linkToEstimate && workorder && resJson?.data?.equipment_id) {
+            await saveEstimateEquipment({
+              estimateId: workorder,
+              equipmentId: resJson.data.equipment_id,
+              workflowId: Number(workOrderWorkflowid) > 0 ? workOrderWorkflowid : undefined,
+            });
+          }
         } else if (isSuccess === false) {
           transactionResultId = await insertTransactionFromObject(transaction_object, null)
         } else {
@@ -226,6 +261,9 @@ export const addEquipmentFun = async (
 
 
 export const equipmentDelete = async (eqid, woid, wowfid) => {
+  if (isEstimateParent()) {
+    return saveEstimateEquipment({estimateId: woid, equipmentId: eqid, workflowId: wowfid, remove: true});
+  }
     const isConnected = await InternetConnectionCheck();
   const uuidNo = await generateUuidGlobal();
   const requestPath = `/equipment/delete/${MathTruncHandler(eqid)}/${uuidNo}?workorder_id=${MathTruncHandler(woid)}&workorderworkflow_id=${wowfid}`;
@@ -268,6 +306,13 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
 
 
 export const updateWoWfEquipment = async inputObj => {
+  if (isEstimateParent()) {
+    return saveEstimateEquipment({
+      estimateId: inputObj?.work_order_id,
+      equipmentId: inputObj?.equipmentid,
+      workflowId: inputObj?.work_order_woworkflowid,
+    });
+  }
   try {
     const uuidNo = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -319,6 +364,16 @@ export const handleBulkEquipmentSaveDelete = async (
   eqipIds,
   interfacenumber,
 ) => {
+  if (isEstimateParent()) {
+    // Estimate equipment: one save per piece of equipment, online only (never queued)
+    const ids = Array.isArray(eqipIds) ? eqipIds : [eqipIds];
+    const results = await Promise.all(
+      ids.filter(id => id != null).map(id =>
+        saveEstimateEquipment({estimateId: woId, equipmentId: id, remove: action !== 'Add'}),
+      ),
+    );
+    return {success: results.every(r => r.success)};
+  }
   try {
     const requestPath = `/equipment/equipmentsinsertanddelete`;
     const requestUrl = `${Environment.ninePackUrl}${requestPath}`;
@@ -391,6 +446,16 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
   eqipIds,
   interfacenumber,
 ) => {
+  if (isEstimateParent()) {
+    // Estimate equipment: one save per piece of equipment, online only (never queued)
+    const ids = Array.isArray(eqipIds) ? eqipIds : [eqipIds];
+    const results = await Promise.all(
+      ids.filter(id => id != null).map(id =>
+        saveEstimateEquipment({estimateId: woId, equipmentId: id, remove: action !== 'Add'}),
+      ),
+    );
+    return {success: results.every(r => r.success)};
+  }
   if (!Array.isArray(eqipIds)) {
     try {
       eqipIds = JSON.parse(eqipIds);
@@ -689,12 +754,12 @@ export const updateWorkorderflowEquipment = async (
 export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, sono, assignmentId, custNo) => {
   // const hasWorkorderWorkflowId = allWorkflows?.some(wf => wf?.work_order_workflow_id)
   // if(!hasWorkorderWorkflowId) return;
-  try {
-    allWorkflows?.map(async (workflow) => {
+  for (const workflow of allWorkflows ?? []) {
+    try {
       if (workflow?.work_order_workflow_id) {
 
         if (workflow?.selected_equipment?.equipment_id && workflow?.equipmentResultValue !== workflow?.selected_equipment?.equipment_id) {
-          const uuidNo = await generateUuiduuidv4();
+          const uuidNo = generateUniqueUuid32();
           const request_body = {
             device_local_db_id: 0,
             device_id: '',
@@ -718,7 +783,7 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
             assignmentId
           );
 
-        } else if (workflow?.equipmentResultValue && !workflow?.selected_equipment?.equipment_id) {
+        } else if (workflow?.equipmentResultValue && workflow?.initialSelectedEquipId && !workflow?.selected_equipment?.equipment_id) {
           await equipmentDelete(
             workflow?.equipmentResultValue,
             sono,
@@ -740,16 +805,16 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
           );
         }
       }
-    })
-  } catch (err) {
+    } catch (err) {
 
+    }
   }
 }
 
 export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflow_response, sono, assignmentId) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-  try {
-    allWorkflows?.map(async (workflow) => {
+  for (const workflow of allWorkflows ?? []) {
+    try {
       if (!workflow?.work_order_workflow_id) {
         if (isConnected) {
           const matchedWorkflow = workflow_response?.workflow?.workflowData.find((item) =>
@@ -776,14 +841,14 @@ export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflo
           }
         }
       }
-    })
-  } catch (err) {
+    } catch (err) {
 
+    }
   }
 }
 
 export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedEquipment, sono, assignmentId) => {
-  const uuidNo = await generateUuiduuidv4();
+  const uuidNo = generateUniqueUuid32();
   const request_body = {
     device_local_db_id: 0,
     device_id: '',
@@ -801,14 +866,16 @@ export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedE
 
 export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10, searchTerm}) => {
   try {
-
+    // The middleware binds InterfaceNumber as a string and rejects a JSON number with a 400;
+    // on iOS MathTruncHandler turns ids into numbers, so always send it as a string.
+    const interfaceNumber = value === null || value === undefined ? value : String(value);
     const apiObj = searchTerm
       ? {
-          InterfaceNumber: value,
+          InterfaceNumber: interfaceNumber,
           Search: searchTerm,
         }
       : {
-          InterfaceNumber : value,
+          InterfaceNumber: interfaceNumber,
           pageNo: pageNo,
           pageSize: pageSize,
         };
@@ -865,7 +932,297 @@ export const getEquipmentClaimsBySerialNumber = async serialNumber => {
   }
 };
 
+// Numeric ids become numbers; uuids (equipment created offline) are kept as-is so the
+// queued payload can have them swapped for server ids once that equipment syncs.
+const toLinkId = id => {
+  if (id === null || id === undefined || id === '') return null;
+  const num = Number(id);
+  return Number.isFinite(num) ? Math.trunc(num) : id;
+};
 
+// An id the server can take: a positive number. Offline-created equipment still has a
+// uuid until it syncs, so a link touching it has to wait in the queue.
+const isServerLinkId = id => id == null || (typeof id === 'number' && id > 0);
+
+// action 'A' links related_id to source_id, 'U' repoints link_relation_id at
+// new_related_id (replace), 'D' removes link_relation_id; link_type is the reference
+// type (11 = equipment). Same endpoint and payload as the web Linked Equipment section.
+// Offline (or when the request never reached the server) the same payload is queued as a
+// link_relation transaction and the local table is updated right away. An offline add
+// gets a temporary negative link_relation_id, used as the transaction's client_id so the
+// uploader can replace it with the server's id after sync.
+// A server rejection (HTTP error with a response) is returned as {success: false, reason}
+// and never queued - retrying it would only fail again.
+export const linkAndUnlinkEquipment = async ({
+  action,
+  link_type = notesTagsTypes.equipment,
+  source_id,
+  related_id,
+  link_relation_id = null,
+  new_related_id = null,
+}) => {
+  const requestPath = '/Maintenance/linkrelation/add';
+  const requestUrl = Environment.middleWareUrl + requestPath;
+  const isAdd = action === 'A';
+  const isReplace = action === 'U';
+  const actionType = isAdd
+    ? transactionType.TYPE_ADD
+    : isReplace
+    ? transactionType.TYPE_EDIT
+    : transactionType.TYPE_DELETE;
+  const payload = {
+    action,
+    link_type,
+    source_id: toLinkId(source_id),
+    related_id: toLinkId(related_id),
+    link_relation_id: toLinkId(link_relation_id),
+    new_related_id: toLinkId(new_related_id),
+  };
+
+  // The link's add is still queued (temporary id): the server has never seen it, so
+  // change the queued add instead of sending a D / U for a row that doesn't exist.
+  if (!isAdd && isPendingLinkRelationId(link_relation_id)) {
+    if (isReplace) {
+      const queuedAdd = await getQueuedLinkAdd(link_relation_id);
+      if (queuedAdd) {
+        let queuedPayload = {};
+        try {
+          queuedPayload = JSON.parse(queuedAdd.transaction_data || '{}');
+        } catch (_) {}
+        await updateQueuedLinkTransactionData(
+          queuedAdd.transaction_id,
+          JSON.stringify({...queuedPayload, related_id: payload.new_related_id}),
+        );
+      }
+      await updateLinkRelationRelatedId(link_relation_id, payload.new_related_id);
+      return {
+        success: true,
+        reason: '',
+        data: {...payload, related_id: payload.new_related_id},
+      };
+    }
+    await cancelQueuedLinkAdd(link_relation_id);
+    await deleteLinkRelation(link_relation_id);
+    return {success: true, reason: '', data: payload};
+  }
+  // OLD: cancelled via DeleteTransactionTransactionUploader(String(link_relation_id)),
+  // which matched any table's unsynced transaction with that client_id.
+
+  const buildTransaction = clientId => ({
+    table_name: tableName.link_relation,
+    transaction_type: actionType,
+    server_sync: false,
+    client_id: clientId,
+    request_uri: requestUrl,
+    transaction_data: JSON.stringify(payload),
+    priority: priorityValc(actionType),
+  });
+
+  const queueOffline = async () => {
+    if (isAdd) {
+      const tempId = await getNextLinkRelationId();
+      await insertTransactionFromObject(buildTransaction(String(tempId)), null, false);
+      const localRow = {
+        link_relation_id: tempId,
+        link_type,
+        source_id: payload.source_id,
+        related_id: payload.related_id,
+        created_by: useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? null,
+      };
+      await saveLinkRelation(localRow);
+      return {success: true, reason: '', data: localRow};
+    }
+    await insertTransactionFromObject(buildTransaction(await generateUuidGlobal()), null, false);
+    if (isReplace) {
+      await updateLinkRelationRelatedId(link_relation_id, payload.new_related_id);
+      return {
+        success: true,
+        reason: '',
+        data: {...payload, related_id: payload.new_related_id},
+      };
+    }
+    await deleteLinkRelation(link_relation_id);
+    return {success: true, reason: '', data: payload};
+  };
+
+  const network = await InternetConnectionCheck();
+  const idsReady = [payload.source_id, payload.related_id, payload.new_related_id].every(
+    isServerLinkId,
+  );
+  if (!network || !idsReady) {
+    return queueOffline();
+  }
+
+  try {
+    const response = await middlewareApi.post(requestPath, payload);
+    const resJson = response.data;
+    if (resJson?.success) {
+      await insertTransactionFromObject(
+        {
+          ...buildTransaction(await generateUuidGlobal()),
+          server_sync: true,
+          server_id: isAdd ? resJson?.data?.link_relation_id : payload.link_relation_id,
+        },
+        null,
+        network,
+      );
+      // Mirror the server change into the local link_relation table.
+      if (isAdd) {
+        await saveLinkRelation(resJson?.data);
+      } else if (isReplace) {
+        await updateLinkRelationRelatedId(
+          resJson?.data?.link_relation_id ?? link_relation_id,
+          resJson?.data?.related_id ?? payload.new_related_id,
+        );
+      } else if (link_relation_id != null) {
+        await deleteLinkRelation(link_relation_id);
+      }
+    }
+    return resJson;
+  } catch (error) {
+    if (error?.response) {
+      // The server answered and refused (validation, "Link not found", ...).
+      const body = error.response.data;
+      return {
+        success: false,
+        reason: body?.reason || body?.message || error?.message,
+        data: body?.data ?? null,
+      };
+    }
+    // The request didn't go through: keep the change locally and let the uploader send it.
+    console.error('linkAndUnlinkEquipment error, queued for sync:', error?.message || error);
+    return queueOffline();
+  }
+};
+
+
+export const getEquipDetailsOnRefresh = async equipId => {
+  try {
+    const response = await middlewareApi.get(`/Maintenance/Equipment/Details/Mobile?equipment_id=${equipId}`);
+    return response.data;
+  } catch (error) {
+    console.error('getEquipDetailsOnRefresh error:', error?.message || error);
+    throw error;
+  }
+};
+
+const readEquipmentRows = (sql, params = []) =>
+  new Promise(resolve => {
+    sqliteDb.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_, {rows}) => resolve(rows.raw()),
+        (_, error) => {
+          console.error('readEquipmentRows error:', error);
+          resolve([]);
+          return false;
+        },
+      );
+    });
+  });
+
+// Server rows can carry fields that are not columns of the local table (e.g.
+// interface_sub_number); one unknown column makes SQLite reject the whole insert.
+const pickLocalColumns = async (table, objects) => {
+  const columns = new Set(
+    (await readEquipmentRows(`PRAGMA table_info(${table})`)).map(col => col.name),
+  );
+  if (!columns.size) return [];
+  return objects.map(obj =>
+    Object.fromEntries(Object.entries(obj || {}).filter(([key]) => columns.has(key))),
+  );
+};
+
+// An equipment edit made offline is still waiting to upload: the queued row names the
+// equipment in client_id or inside transaction_data. Errs towards "pending".
+const hasPendingEquipmentTransaction = async equipmentId => {
+  const id = String(MathTruncHandler(equipmentId));
+  const rows = await readEquipmentRows(
+    `SELECT COUNT(*) AS cnt FROM Transactions
+      WHERE server_sync = 0 AND table_name IN ('equipment', 'work_order_equipment')
+        AND (CAST(client_id AS TEXT) IN (?, ?)
+             OR transaction_data LIKE ? OR transaction_data LIKE ?)`,
+    [id, `${id}.0`, `%"equipment_id":${id}%`, `%"equipment_id":"${id}%`],
+  );
+  return Number(rows?.[0]?.cnt) > 0;
+};
+
+// Pull-to-refresh on Equipment Info: downloads the equipment and its linked
+// equipment, links, tags, notes and memory board into SQLite.
+//  - equipment: server values laid over the local row (columns the response leaves out
+//    keep their value); a row with an unsynced offline edit is left as it is.
+//  - link_relation: skipped while link changes are queued; links removed on web are
+//    deleted.
+//  - tag / note / recent_view: rows deleted on web are removed, offline rows kept.
+//  - customer is not written.
+// Resolves true when the response was applied.
+export const syncEquipmentDetailsFromServer = async equipmentId => {
+  const sourceId = toLinkId(equipmentId);
+  if (sourceId == null || !isServerLinkId(sourceId)) return false;
+  if (!(await InternetConnectionCheck())) return false;
+
+  const response = await getEquipDetailsOnRefresh(sourceId);
+  console.log(response,'yveftfwgvdtfvwydh')
+  const serverData = Array.isArray(response?.data) ? response.data : null;
+  if (!response?.success || !serverData) return false;
+
+  const section = name => {
+    const objects = serverData.find(t => t?.tableName === name)?.objects;
+    return Array.isArray(objects) ? objects : null;
+  };
+
+  // equipment
+  const serverEquipments = section('equipment');
+  if (serverEquipments?.length) {
+    const filtered = await pickLocalColumns('equipment', serverEquipments);
+    const rows = [];
+    for (const serverRow of filtered) {
+      if (serverRow?.equipment_id == null) continue;
+      if (await hasPendingEquipmentTransaction(serverRow.equipment_id)) continue;
+      const [localRow] = await readEquipmentRows(
+        'SELECT * FROM equipment WHERE equipment_id = ?',
+        [serverRow.equipment_id],
+      );
+      rows.push({...localRow, ...serverRow});
+    }
+    if (rows.length) {
+      await insertOrReplaceBulkObjects({tableName: 'equipment', objects: rows});
+    }
+  }
+
+  // link_relation
+  const serverLinks = section('link_relation');
+  if (serverLinks && !(await hasPendingLinkRelationTransactions())) {
+    const sourceLinks = serverLinks.filter(
+      rel =>
+        Number(rel?.link_type) === Number(notesTagsTypes.equipment) &&
+        String(toLinkId(rel?.source_id)) === String(sourceId),
+    );
+    await deleteLinkRelationsMissingFromServer(sourceId, notesTagsTypes.equipment, sourceLinks)
+      .catch(error => console.error('Error removing links deleted on server:', error));
+    // A link queued while the cleanup ran wins over the server's answer.
+    if (serverLinks.length && !(await hasPendingLinkRelationTransactions())) {
+      await insertOrReplaceBulkObjects({
+        tableName: tableName.link_relation,
+        objects: await pickLocalColumns(tableName.link_relation, serverLinks),
+      });
+    }
+  }
+
+  // tag / note / recent_view
+  const referenceData = ['tag', 'note', 'recent_view']
+    .map(name => ({tableName: name, objects: section(name)}))
+    .filter(item => item.objects);
+  await deleteReferenceRecordsMissingFromServer(sourceId, notesTagsTypes.equipment, referenceData)
+    .catch(error => console.error('Error removing equipment records deleted on server:', error));
+  const bulkInserts = referenceData.filter(item => item.objects.length);
+  if (bulkInserts.length) {
+    await insertOrReplaceBulkObjects(bulkInserts);
+  }
+
+  return true;
+};
 
 
 

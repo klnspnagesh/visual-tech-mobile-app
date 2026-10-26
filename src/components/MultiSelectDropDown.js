@@ -307,7 +307,7 @@ const MultiSelectDropDown = forwardRef(
                       }}
                     >
                       {isChecked && (
-                        <Text style={styles.checkMark}>✓</Text>
+                        <Text allowFontScaling={false} style={styles.checkMark}>✓</Text>
                       )}
                     </View>
 
@@ -326,7 +326,7 @@ const MultiSelectDropDown = forwardRef(
                 );
               }}
               keyExtractor={(item) => item[dropdownIdLabel]?.toString()}
-              contentContainerStyle={{ flexGrow: 1, paddingBottom: hideActions ? 8 : 60 }}
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}
               nestedScrollEnabled={false}
               style={styles.dropdownList}
               maxToRenderPerBatch={20}
@@ -457,13 +457,12 @@ dropdownWrapper:
     borderBottomColor: '#eee',
   },
   checkMark:{ color: 'white', fontSize: theme.fontSize.xs },
+  // In flow under the list (which shrinks to make room), not floated over its
+  // last rows: the buttons grow with the text size, so no fixed padding under
+  // the list could keep them clear.
   bottomFixedContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
     backgroundColor: 'white',
     paddingVertical: 10,
     alignItems: 'center',

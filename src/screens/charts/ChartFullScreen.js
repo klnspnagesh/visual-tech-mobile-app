@@ -44,6 +44,7 @@ import {PDFCOMVIEW} from '../../utils/constants';
 import {charts_test_ids} from '../../utils/AutomationTestId';
 import EmptyListView from '../../components/molecules/EmptyListView';
 import Strings from '../../utils/Strings';
+import { WORK_ORDER_PARENT } from '../workflow/WorkflowParent';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -88,7 +89,7 @@ const ChartFullScreen = ({route, navigation}) => {
 
   useEffect(() => {
     if (!equipmentId) return;
-    getLabelWorkflowsByEquipmentId(equipmentId)
+    getLabelWorkflowsByEquipmentId(equipmentId, WORK_ORDER_PARENT)
       .then(labelMap => setLabelWorkflowMap(labelMap || {}))
       .catch(() => {});
   }, [equipmentId]);
@@ -323,7 +324,7 @@ const ChartFullScreen = ({route, navigation}) => {
        
              <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
         </Pressable>
-        <Text style={styles.headerTitle(fontSize)}>{chartTitle}</Text>
+        <Text style={styles.headerTitle(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{chartTitle}</Text>
 
 {historyData.length > 0 && (
           <View style={styles.toggleContainer}>
@@ -500,6 +501,7 @@ const styles = StyleSheet.create({
   },
   subHeaderRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
     gap: 8,
     paddingHorizontal: scale(8),

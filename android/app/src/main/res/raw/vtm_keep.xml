@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The resource shrinker (shrinkResources true) removes drawables that are only
+  referenced by string name at runtime. The 'pdf_share' icon is passed as a
+  string to ComPDFKit's toolbar config (see src/services/PdfComView.js), so the
+  shrinker can't detect the reference and strips it from release builds.
+  Keep it explicitly here.
+
+  This file must NOT be named keep.xml: React Native's release bundling writes
+  its own res/raw/keep.xml (keeping the JS image assets) into the generated
+  resources, which replaces a src/main/res/raw/keep.xml of the same name and
+  silently drops these rules. Any res/raw/*.xml with tools:keep is honoured.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/pdf_share" />

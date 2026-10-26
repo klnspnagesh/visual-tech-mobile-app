@@ -8,6 +8,9 @@ import { showKeyboardDone, hideKeyboardDone } from '../../../../components/Keybo
 import EmptyListView from '../../../../components/molecules/EmptyListView';
 import Strings from '../../../../utils/Strings';
 
+// Fixed-width amount cell: shrink to fit at large text instead of clipping.
+const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
+
 const buildChargesList = data =>
   Array.from({ length: 10 }, (_, i) => {
     const n = i + 1;
@@ -67,7 +70,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
             <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
               <Text style={styles.dollarSign}>$</Text>
               {readOnly || item?.label === 'Total Labor' ? (
-                <Text style={[styles.amountInput, styles.readOnlyAmount]}>{item?.amount}</Text>
+                <Text style={[styles.amountInput, styles.readOnlyAmount]} {...FIT_CELL}>{item?.amount}</Text>
               ) : (
                 <TextInput
                   testID={payments_test_ids.additional_charge_amount_input(item?.id)}

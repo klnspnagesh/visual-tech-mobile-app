@@ -6,6 +6,7 @@ import {
   Pressable,
   StyleSheet,
   Image,
+  ScrollView,
 } from 'react-native';
 import RNQRGenerator from 'rn-qr-generator';
 import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
@@ -60,6 +61,7 @@ const IncurredExpensesQRModal = ({
           </View>
 
           {/* Combined card */}
+          <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
           <View style={styles.infoCard}>
             <InfoRow
               label="Work Order #"
@@ -94,6 +96,7 @@ const IncurredExpensesQRModal = ({
               </View>
             </View>
           </View>
+          </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
@@ -114,6 +117,10 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     paddingBottom: 36,
     width: '100%',
+    maxHeight: '90%',
+  },
+  body: {
+    flexGrow: 0,
   },
   handle: {
     width: 44,
@@ -150,6 +157,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    flexWrap: 'wrap',
     paddingVertical: 5,
     gap: 6,
   },

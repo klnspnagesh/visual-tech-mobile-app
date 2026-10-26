@@ -35,7 +35,11 @@ const StepNameIconsHeader = ({
   const canViewWarranty = getRolePermission('warranty.view');
   const canCollectPayment = getRolePermission('workOrders.details.paymentCollection.collect');
   return (
-    <View style={{ flexDirection: 'row',paddingVertical:3}}>
+    // Wraps: the name keeps at least 55% of the row, and when the action icons
+    // (which grow with the icon size and the device font size) no longer fit
+    // beside it they drop to their own line, right-aligned, instead of being
+    // drawn over the name.
+    <View style={styles.headerRow}>
 
  
       
@@ -43,7 +47,7 @@ const StepNameIconsHeader = ({
         <IconComponent width={iconSize} height={iconSize} />
       </View>
 
-      <View style={{ flex: 1, justifyContent:"center"}}>
+      <View style={styles.stepName}>
         <RenderStepNameView item={item} />
       </View>
       <View style={[styles.stepRightSideIcons, (isCollectPayment || isAddWarranty) && styles.stepRightSideIconsWide]}>
@@ -94,20 +98,42 @@ const StepNameIconsHeader = ({
 
 export default React.memo(StepNameIconsHeader);
 const styles = StyleSheet.create({
+    headerRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        rowGap: 4,
+        paddingVertical: 3,
+    },
+    // flexBasis 0 spelled out: the plain `flex: 1` shorthand let a long
+    // single-word name hold its full width here. The floor is fixed, not a %:
+    // icons stay on the name's row at default size, and only drop below it
+    // once they have grown enough to squeeze the name past it.
+    stepName: {
+        flexGrow: 1,
+        flexShrink: 1,
+        flexBasis: 0,
+        minWidth: 100,
+        justifyContent: 'center',
+    },
     stepIcon: {
-        width: 36,
+        minWidth: 36,
         justifyContent: 'center',
         alignItems: 'center',
     },
+    // Floors, not fixed widths, and never squeezed: a fixed 104 / 152 was
+    // narrower than the icons once they grew, so they spilled over the name.
     stepRightSideIcons: {
         flexDirection: 'row',
-        width: 104,
+        minWidth: 104,
+        flexShrink: 0,
+        marginLeft: 'auto',
         justifyContent: 'flex-end',
         alignItems: 'center',
         marginRight:3
     },
     stepRightSideIconsWide: {
-        width: 152,
+        minWidth: 152,
     },
     hitSlop: { top: 10, bottom: 10, left: 5, right: 5 },
     paymentIcon: { marginRight: 12 },

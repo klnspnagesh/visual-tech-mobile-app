@@ -61,7 +61,7 @@ const NoteEditDeleteModal = ({
               actionStyles,
               {
                 top: modalTopPosition,
-                height:
+                minHeight:
                   userID === item?.owner
                     ? noteEditDeleteHeight
                     : noteEditModalHeight,

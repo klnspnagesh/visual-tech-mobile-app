@@ -19,8 +19,8 @@ import FilterIcon from '../../assets/Images/Filter.svg';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress }) => {
-  const canFilterPartsList = getRolePermission('parts.list.filters');
+const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress, isOffline }) => {
+  const canFilterPartsList = getRolePermission('parts.list.filters') && !isOffline;
 
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>

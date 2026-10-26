@@ -61,7 +61,7 @@ const GlobalSearchFilterModal = ({visible, onClose, activeFilters, onToggleFilte
                 {opt.label}
               </Text>
               <View style={[styles.checkbox, isActive && styles.checkboxActive]}>
-                {isActive && <Text style={styles.checkmark}>✓</Text>}
+                {isActive && <Text style={styles.checkmark} allowFontScaling={false}>✓</Text>}
               </View>
             </Pressable>
           );

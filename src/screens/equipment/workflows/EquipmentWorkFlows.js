@@ -23,7 +23,7 @@ import {
 import Loader from '../../../utils/Loader';
 import {checkStepRules} from '../../workflow/CheckStepRules';
 import {
-  getTechDataApi,
+  getTechDataFromSync,
   ProcessTechDataApi,
   processWoAttachmentApi,
   wostatusasync,
@@ -51,6 +51,11 @@ import EquipmentWoCard from './EquipmentWoCard';
 import WoTableView from '../../../components/molecules/WoTableView';
 import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
+import {UseAppContext} from '../../AppContextLogin/LoginAppContext';
+import {
+  buildStoredWorkOrderParams,
+  findStoredAssignmentKey,
+} from '../../workorder/workorder/workOrderUtils/StoredWorkOrderNav';
 import CheckRing from '../../../assets/Images/CheckRing.svg';
 
 const SEARCH_DEBOUNCE_DELAY = 1200;
@@ -82,6 +87,7 @@ const EquipmentWorkFlows = ({
   const preSearchStateRef = useRef(null)
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
+  const {subscribedPackages} = UseAppContext();
 
   const sono = EquipmentWorkFlows_Values.Static_SONO;
   const [workflows, setworkflows] = useState([]);
@@ -148,26 +154,32 @@ const EquipmentWorkFlows = ({
   const getWorkFlows = async () => {
     setLoading(true);
     const equipId = route?.params?.equipmentId;
-    if (isConnected) {
-      const eqptResponse = await getEquipmentDataOnSearch(MathTruncHandler(equipId));
-      const specificEquipment = eqptResponse?.data
-      setSpecificEquipment(specificEquipment)
-      const res = await getWorkordersByEquipment(
-       {value: specificEquipment?.interface_number || MathTruncHandler(equipId), pageNo: 1,}
-      );
-      if (res?.total_count > 0) {
-        setworkflows(res.data);
-        setCustListPageNo(prev => prev + 1);
-        setworkflowsFilter(res.data);
+    try {
+      if (isConnected) {
+        const eqptResponse = await getEquipmentDataOnSearch(MathTruncHandler(equipId));
+        const specificEquipment = eqptResponse?.data
+        setSpecificEquipment(specificEquipment)
+        const res = await getWorkordersByEquipment(
+         {value: specificEquipment?.interface_number || MathTruncHandler(equipId), pageNo: 1,}
+        );
+        if (res?.total_count > 0) {
+          setworkflows(res.data);
+          setCustListPageNo(prev => prev + 1);
+          setworkflowsFilter(res.data);
+        } else {
+          abortApiCall.current = true
+        }
       } else {
-        abortApiCall.current = true
+        const res = await fetchEquipmentDetails(equipId);
+        setworkflows(res);
+        setworkflowsFilter(res);
       }
-    } else {
-      const res = await fetchEquipmentDetails(equipId);
-      setworkflows(res);
-      setworkflowsFilter(res);
+    } catch (error) {
+      console.error('getWorkFlows error', error);
+      abortApiCall.current = true;
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -285,6 +297,7 @@ const EquipmentWorkFlows = ({
   const findStoreMatch = useCallback(interfaceNumber => {
     const {workOrdersById} = useWorkOrderListStore.getState();
     return Object.entries(workOrdersById).find(([, wo]) => {
+      if (wo?.isRemotePreview) return false;
       const stored = wo?.interfacenumber ?? wo?.interface_number;
       return String(stored) === String(interfaceNumber);
     });
@@ -300,7 +313,7 @@ const EquipmentWorkFlows = ({
     setFetchingKeys(prev => new Set(prev).add(item.interface_number));
     try {
       // 1. GetTechData below depends on this having finished server-side — must await.
-        const enrichedData = await ProcessTechEnrichedDataApi(item);
+        const enrichedData = await ProcessTechEnrichedDataApi(item, { includeData: true });
         if(!enrichedData?.success){
           console.warn('not processed yet...')
         }
@@ -309,7 +322,7 @@ const EquipmentWorkFlows = ({
       await processWoAttachmentApi(item?.interface_number).catch(error => console.error('processWoAttachmentApi error', error));
 
       const firstAssignment = assignments[0];
-      const listAsyncdata = await getTechDataApi(item?.interface_number, firstAssignment?.technician_code, firstAssignment?.sdate)
+      const listAsyncdata = await getTechDataFromSync(enrichedData, item?.interface_number, firstAssignment?.technician_code, firstAssignment?.sdate)
 
       const workOrderObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'work_order')?.objects;
       const assignmentObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'assignment')?.objects;
@@ -395,8 +408,34 @@ const EquipmentWorkFlows = ({
     });
   };
 
+  // Already loaded in the work order store: open it as-is (same params as WoCard) instead of
+  // re-fetching from the API and re-writing the store.
+  const navigateFromStore = async (item) => {
+    const assignmentKey = findStoredAssignmentKey(item);
+    if (!assignmentKey) {
+      return false;
+    }
+    const params = await buildStoredWorkOrderParams(assignmentKey, subscribedPackages);
+    navigation.replace(TOP_TABS_NAVIGATION, {
+      ...params,
+      equipmentName: route?.params?.equipmentName,
+      equipmentId: MathTruncHandler(route?.params?.equipmentId),
+      id: MathTruncHandler(route?.params?.id),
+      screen: Strings.EQUIPMENT_WORKORDERS,
+      equipObj: route?.params?.equipObj,
+      pageName: route?.params?.pageName,
+      from_screen: route?.params?.from_screen,
+      route: route?.params,
+    });
+    return true;
+  };
+
   const handleCardPress = useCallback(
     async (item) => {
+      if (await navigateFromStore(item)) {
+        return;
+      }
+
       if (isConnected) {
         await onlineWorkOrderPress(item);
         return;
@@ -424,7 +463,7 @@ const EquipmentWorkFlows = ({
         isRemoveAssignment:false
       });
     },
-    [navigation, route, findStoreMatch, isConnected],
+    [navigation, route, findStoreMatch, isConnected, subscribedPackages],
   );
 
   const handleOnRefresh = async (isFromRefresh) => {

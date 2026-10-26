@@ -28,7 +28,13 @@ const GlobalSearchHeader = React.memo(
             accessibilityLabel={global_search_test_ids.global_search_header_title}
             style={styles.headerTitleWrapper}
             onPress={onTitlePress}>
-            <Text style={styles.headerTitle(fontSize)}>Global Search</Text>
+            <Text
+              style={styles.headerTitle(fontSize)}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}>
+              Global Search
+            </Text>
           </Pressable>
           <Pressable
             testID={global_search_test_ids.global_search_filter_button}

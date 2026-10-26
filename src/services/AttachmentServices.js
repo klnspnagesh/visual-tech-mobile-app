@@ -16,7 +16,7 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows, DeleteAttachmentByIdFromDb, DeleteAttachmentLinkFromDb } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks, attachmentIdMatchVariants, attachmentIdPlaceholders, dedupeAttachmentRows, DeleteAttachmentByIdFromDb, DeleteAttachmentLinkFromDb, deleteAttachmentsMissingFromServer } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
@@ -26,6 +26,7 @@ import Strings from '../utils/Strings';
 import { fetchEquipmentDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from '../components/molecules/AttachmentUtils';
 import useAttachmentDownloadStore from '../store/AttachmentDownloadStore';
+import { notifyAvatarChanged } from './AvatarAttachmentService';
 let RNBackgroundDownloader = null;
 try {
   const module = require('@kesha-antonov/react-native-background-downloader');
@@ -887,6 +888,9 @@ export const queueAttachmentsForDownload = async (attachments) => {
                   } else if (type === 'original') {
                     // Update original path
                     await updateAttachmentLocalPath(attachment.id, localPath);
+                    if ([notesTagsTypes.work_order_pre_signature, notesTagsTypes.work_order_post_signature].includes(Number(attachment?.reference_type))) {
+                      EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: attachment?.reference_id });
+                    }
                   }
                 } catch (dbErr) {
                   console.warn('[AttachmentDownload] DB update after download failed', {
@@ -1308,7 +1312,7 @@ export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => 
  * @param {(percent: number) => void} [onProgress] - Called 0 → 100
  * @returns {{ attachmentRecord, sasUrl, attachmentlinkRecords }}
  */
-const MIME_BY_EXT = {
+export const MIME_BY_EXT = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
   heic: 'image/heic', webp: 'image/webp',
   pdf: 'application/pdf',
@@ -1319,7 +1323,51 @@ const MIME_BY_EXT = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   xls: 'application/vnd.ms-excel',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  // Text documents a technician is sent day to day. Without an entry here a
+  // file is stored as ".bin" with no type, which nothing can open or preview.
+  csv: 'text/csv',
+  tsv: 'text/tab-separated-values',
+  html: 'text/html',
+  htm: 'text/html',
+  xml: 'application/xml',
+  json: 'application/json',
+  eml: 'message/rfc822',
+  ics: 'text/calendar',
+  vcf: 'text/vcard',
+  rtf: 'application/rtf',
+  md: 'text/markdown',
+  yml: 'application/x-yaml',
+  yaml: 'application/x-yaml',
+  log: 'text/plain',
+  ini: 'text/plain',
+  cfg: 'text/plain',
+  conf: 'text/plain',
 };
+
+// Estimate / proposal media belongs to no work order: without this the
+// reference_id (estimate_id / proposal_id) would be stored as a work_order_id.
+// (incl. estimate workflow 112 / step 113 media from the shared Workflows screen).
+const ESTIMATE_REFERENCE_TYPES = [
+  notesTagsTypes.estimate,
+  notesTagsTypes.proposal,
+  notesTagsTypes.estimate_workflow,
+  notesTagsTypes.estimate_workflow_step,
+];
+const isEstimateMeta = meta => ESTIMATE_REFERENCE_TYPES.includes(Number(meta?.reference_type));
+// Estimate workflow / step media (112 / 113) never carries a work order id, whatever the
+// caller passed; estimate / proposal media (110 / 111) keeps its earlier behaviour.
+const ESTIMATE_WORKFLOW_TYPES = [notesTagsTypes.estimate_workflow, notesTagsTypes.estimate_workflow_step];
+const isEstimateWorkflowMeta = meta => ESTIMATE_WORKFLOW_TYPES.includes(Number(meta?.reference_type));
+const attachmentWorkOrderId = meta => {
+  if (isEstimateMeta(meta)) return 0;
+  return meta.work_order_id === 0 || meta.work_order_id === '0'
+    ? 0
+    : meta.work_order_id || meta.reference_id;
+};
+const resolveUploadWorkOrderId = meta =>
+  MathTruncStringHandler(attachmentWorkOrderId(meta));
 
 // Saves a local-only attachment record and queues the upload via the Transactions table.
 // Returns the same shape as uploadMediaToBlob so callers can show the item immediately.
@@ -1366,7 +1414,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     is_video:     isVideo,
     file_type:    mime,
     filename:     fileName,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     uuid_uuid:      uuid,
@@ -1406,7 +1454,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     path_url:          persistedUri,
     original_path_url: persistedUri,
     thumbnail_url:     localThumbPath,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     created_date:   `${new Date()}`,
@@ -1424,7 +1472,7 @@ const _buildPendingRecord = async (localUri, meta) => {
     uuid_uuid:      uuid,
     reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
-    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    work_order_id:  resolveUploadWorkOrderId(meta),
     sponsor_id:     meta.sponsor_id ?? null,
     created_by:     meta.created_by ?? null,
     created_date:   `${new Date()}`,
@@ -1503,7 +1551,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     // ── 5. Register in backend ─────────────────────────────────────────────
     const regData = {
       file_type: mime, filename,
-      work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+      work_order_id:  resolveUploadWorkOrderId(meta),
       reference_id:   MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid:      uuid,
@@ -1686,7 +1734,7 @@ const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile'
       is_video: isVideo,
       file_type: mime,
       filename: fileName,
-      work_order_id: MathTruncStringHandler(meta.work_order_id ?? meta.reference_id),
+      work_order_id: MathTruncStringHandler(isEstimateWorkflowMeta(meta) ? 0 : meta.work_order_id ?? attachmentWorkOrderId(meta)),
       reference_id: MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
@@ -1752,7 +1800,7 @@ try {
     const regData = {
       file_type: mime,
       filename,
-      work_order_id: MathTruncStringHandler(meta.work_order_id ?? meta.reference_id),
+      work_order_id: MathTruncStringHandler(isEstimateWorkflowMeta(meta) ? 0 : meta.work_order_id ?? attachmentWorkOrderId(meta)),
       reference_id: MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
@@ -1918,6 +1966,13 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       id:                 result.attachmentRecord?.attachment_id,
       local_id:           uuid,
     });
+
+    if (
+      Number(meta.reference_type) === notesTagsTypes.contact ||
+      Number(meta.reference_type) === notesTagsTypes.technician
+    ) {
+      notifyAvatarChanged(meta.reference_type, result.attachmentRecord?.reference_id ?? meta.reference_id);
+    }
 
     // Clean up the file we copied to DocumentDirectoryPath in _buildPendingRecord.
     try {
@@ -2159,3 +2214,30 @@ export const processEquipmentAttachments = async (equipmentList) => {
     }),
   );
 };
+
+// Downloads the attachments linked to a customer (reference_type customer) into SQLite.
+// Downloads the attachments linked to one non-work-order reference (customer,
+// equipment) into SQLite, removing the ones deleted on web first.
+const syncReferenceAttachmentsFromServer = async (referenceId, referenceType) => {
+  const refId = MathTruncStringHandler(referenceId);
+  if (!refId) return [];
+
+  const result = await getWoAttachmentsWithLinks(refId, referenceType);
+  const resultArr = Array.isArray(result) ? result : [];
+  const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
+    .map(att => ({ ...att, work_order_id: 0 }));
+  const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
+
+  // Drop attachments deleted on web before re-inserting, same as the work order Library refresh.
+  await deleteAttachmentsMissingFromServer(refId, referenceType, resultArr)
+    .catch(error => console.error('[AttachmentServices] Error removing attachments deleted on server:', error));
+
+  await insertAttachmentLinks(links);
+  return originalWoDownLoadAttachments(attachments, refId);
+};
+
+export const syncCustomerAttachmentsFromServer = customerId =>
+  syncReferenceAttachmentsFromServer(customerId, notesTagsTypes.customer);
+
+export const syncEquipmentAttachmentsFromServer = equipmentId =>
+  syncReferenceAttachmentsFromServer(equipmentId, notesTagsTypes.equipment);

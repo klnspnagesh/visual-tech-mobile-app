@@ -25,6 +25,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { useAssignmentNotes } from '../AssignSectionData/useAssignSplitData';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import useWoStepNotes, { compareNotesNewestFirst } from '../../../notes/useWoStepNotes';
 
 const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusData }) => {
 
@@ -47,6 +48,15 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
+  const { stepNotes } = useWoStepNotes(sono, !!canViewWoNotes);
+  const allNotes = useMemo(
+    () =>
+      [
+        ...(notesByIdMap || []).map(n => ({ ...n, note_id: String(n.note_id) })),
+        ...stepNotes.map(n => ({ ...n, note_id: String(n.note_id) })),
+      ].sort(compareNotesNewestFirst),
+    [notesByIdMap, stepNotes],
+  );
   // const serviceOrderNotes = useWorkOrderDetailsStore(state => state.workOrder?.WorkOrderDetails?.notes) || [];
 
   const navigateToNotes = () => {
@@ -164,12 +174,10 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                           />
                         </View>
                       </Pressable>
-                      <View>
+                      <View style={{ flexShrink: 1 }}>
                         <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                           {Strings.NOTES}{' '}
-                          {notesByIdMap &&
-                            notesByIdMap.length > 0 &&
-                            `(${notesByIdMap.length})`}
+                          {allNotes.length > 0 && `(${allNotes.length})`}
                         </Text>
                       </View>
                     </View>
@@ -203,14 +211,11 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
               </View>
             </CollapseHeader>
             <CollapseBody>
-              {notesByIdMap?.length > 0 ? (
-                notesByIdMap
-                  ?.map(n => ({ ...n, note_id: String(n.note_id) })) // normalize once
-                  // .sort((a, b) => b.note_id.localeCompare(a.note_id))
-                  // .slice(0, 3)
+              {allNotes.length > 0 ? (
+                allNotes
                   .map((item, index) => (
                     <NotesItem
-                      key={item.id}
+                      key={`${item.reference_type}-${item.note_id}`}
                       item={item}
                       params={route.params}
                       action={false}

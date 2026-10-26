@@ -27,6 +27,7 @@ import { ModalActions } from '../../../WorkFlowModals/ModalStrings';
 import { getFeatureFlags } from '../../../../login/pinStore';
 import { MathTruncHandler } from '../../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../../utils/rolePermissions';
+import { workflowPermission } from '../../../WorkflowParent';
 
 const SectionHeaderMainRow = ({
     section,
@@ -54,11 +55,11 @@ const SectionHeaderMainRow = ({
     const canViewWorkflowAction = getRolePermission('workOrders.details.workflowActions.view');
     const canStartWorkflowAction = getRolePermission('workOrders.details.workflowActions.start');
     const canCompleteWorkflowAction = getRolePermission('workOrders.details.workflowActions.complete');
-    const canReopenWorkflow = getRolePermission('workOrders.details.tabs.workflows.reopen');
-    const canViewRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.view');
-    const canConfirmRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.confirm');
-    const canViewWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.view');
-    const canCreateWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.create');
+    const canReopenWorkflow = getRolePermission(workflowPermission('reopen'));
+    const canViewRequiredSteps = getRolePermission(workflowPermission('requiredSteps.view'));
+    const canConfirmRequiredSteps = getRolePermission(workflowPermission('requiredSteps.confirm'));
+    const canViewWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.view'));
+    const canCreateWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.create'));
     /* <=== REQUIRED STEPS MODAL SECTION START ===================================>*/
     const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] = useState(false);
     const [requiredCountWorkflow, setRequiredCountWorkflow] = useState(null);
@@ -480,11 +481,13 @@ const safePressIn = useCallback((action) => {
     )
   }
             >
-                <View style={WorkFlowStyles.wfnameStyle} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
-                    <View style={{ flexDirection: 'row',width:
-                                        orientation === 'LANDSCAPE'
-                                            ? '80%'
-                                            : '60%',}}>
+                {/* Wraps: the name keeps at least 60% of the row, and when the action
+                    icons (which grow with the device font size) no longer fit
+                    beside it they drop to their own line, right-aligned. */}
+                <View style={[WorkFlowStyles.wfnameStyle, { flexWrap: 'wrap', rowGap: 4 }]} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
+                    {/* Takes whatever the action icons leave, rather than a fixed
+                        share that wrapped the name early at a large text size. */}
+                    <View style={{ flexDirection: 'row', flex: 1, minWidth: '60%', marginRight: 4 }}>
 
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
@@ -501,7 +504,7 @@ const safePressIn = useCallback((action) => {
                                 pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
 
                             >
-                                <View style={WorkFlowStyles.checkmarkView}>
+                                <View style={[WorkFlowStyles.checkmarkView, WorkFlowStyles.checkmarkBox()]}>
                                     {section?.workflow_complete ? (
                                         <Icon
                                             name={IconNames.CHECKMARK}
@@ -522,6 +525,7 @@ const safePressIn = useCallback((action) => {
 
                         {/* MID ► WORKFLOW NAME + COUNTER */}
                         <View
+                           style={{ flexShrink: 1 }}
                            accessible={true}
                            accessibilityLabel={'WorkflowName'}
                             // style={[
@@ -552,7 +556,7 @@ const safePressIn = useCallback((action) => {
 
                     {/* RIGHT ACTIONS: VIEW FORM | EQUIPMENT BUTTON | MEMORY BOARD */}
 
-                    <View>
+                    <View style={{ marginLeft: 'auto' }}>
                         <EquipMemoryHeaderAction
                             section={section}
                             iconSize={iconSize}

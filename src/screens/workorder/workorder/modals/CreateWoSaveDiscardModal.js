@@ -108,5 +108,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
+    flexWrap: 'wrap',
+    rowGap: 8,
   },
 });

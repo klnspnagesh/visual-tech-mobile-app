@@ -7,7 +7,8 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
-import { Avatar } from 'react-native-paper';
+import RNFS from 'react-native-fs';
+import Avatar from '../../../../components/atoms/Avatar';
 import ClipBoardIcon from '../../../../assets/Images/list.svg';
 import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
 import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
@@ -37,7 +38,7 @@ import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler, idVariants } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { useAssignmentCustomer, useAssignmentTags, useAssignmentTechnicians } from '../AssignSectionData/useAssignSplitData';
@@ -58,7 +59,7 @@ import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/Loca
 import { EventRegister } from 'react-native-event-listeners';
 import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
 
-const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, signatureApplies, signatureMissing }) => {
+const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, signatureApplies, signatureMissing, canResignPre, canResignPost }) => {
   
   if(!assignmentId)return null;
   
@@ -86,13 +87,23 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         )[0];
         // original_file_path holds the full signature; thumbnail_url is a small,
         // separately-generated preview crop — not suitable for showing the whole sign.
-        const rawUri = latest?.original_file_path || latest?.file_path || latest?.local_file_path || latest?.thumbnail_url;
-        // Local paths come back bare (e.g. "/data/user/0/..."); Android's Image
-        // loader needs an explicit scheme or it silently renders nothing.
-        const uri = rawUri && !/^(https?:|file:|content:|data:)/.test(rawUri)
-          ? `file://${rawUri}`
-          : rawUri;
-        setter(uri ? { uri } : null);
+        const candidates = [
+          latest?.original_file_path,
+          latest?.file_path,
+          latest?.local_file_path,
+          latest?.thumbnail_url,
+        ]
+          .filter(Boolean)
+          // Local paths come back bare (e.g. "/data/user/0/..."); Android's Image
+          // loader needs an explicit scheme or it silently renders nothing.
+          .map(rawUri => (/^(https?:|file:|content:|data:)/.test(rawUri) ? rawUri : `file://${rawUri}`))
+          .filter((uri, index, list) => list.indexOf(uri) === index);
+        const versioned = await Promise.all(candidates.map(async uri => {
+          if (!uri.startsWith('file://')) return uri;
+          const stat = await RNFS.stat(uri.slice(7).split('?')[0]).catch(() => null);
+          return stat?.mtime ? `${uri}?v=${new Date(stat.mtime).getTime()}` : uri;
+        }));
+        setter(versioned.length ? { uri: versioned[0], fallbacks: versioned.slice(1) } : null);
       } catch (error) {
         console.error('Error loading work order signature:', error);
       }
@@ -108,11 +119,19 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     loadWoSignatures();
   }, [loadWoSignatures]);
 
+  const advanceSignatureUri = setter => setter(current =>
+    current?.fallbacks?.length
+      ? { uri: current.fallbacks[0], fallbacks: current.fallbacks.slice(1) }
+      : current
+  );
+
   // A signature saved from the gate flow (TopTabsNavigation) happens outside this
   // component's tree — pick it up without needing to leave and re-enter the screen.
+  // Socket-synced signatures (SocketChanges.js) send the server's numeric
+  // reference_id, so normalize both sides ("6116.0" vs 6116).
   useEffect(() => {
     const listener = EventRegister.addEventListener('WO_SIGNATURE_UPDATED', payload => {
-      if (String(payload?.sono) === String(sono)) loadWoSignatures();
+      if (String(MathTruncStringHandler(payload?.sono)) === String(MathTruncStringHandler(sono))) loadWoSignatures();
     });
     return () => EventRegister.removeEventListener(listener);
   }, [sono, loadWoSignatures]);
@@ -491,8 +510,12 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
   useLayoutEffect(() => {
     measure();
-    getAllTechnicians();
   }, []);
+
+  // Re-runs when a preview's downloaded assignment is swapped in, which can add technicians.
+  useEffect(() => {
+    getAllTechnicians();
+  }, [assignmentId]);
 
   const addTagButton = canCreateWoDetailsTag ? (
     <Pressable
@@ -526,8 +549,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const woRow = await new Promise(resolve => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM work_order WHERE work_order_id = ?',
-          [MathTruncHandler(sono)],
+          'SELECT * FROM work_order WHERE work_order_id IN (?, ?)',
+          idVariants(sono),
           (_, { rows }) => resolve(rows.length > 0 ? rows.item(0) : {}),
           () => resolve({}),
         );
@@ -567,6 +590,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
       browse_type: woRow?.browse_type || '',
       work_comment: woDetails?.work_comment || '',
       bill_comment: woDetails?.bill_comment || '',
+      email_id: woRow?.email_id || woDetails?.email_id || '',
       isDuplicate: 0,
     };
 
@@ -648,7 +672,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         testID={work_order_test_ids.work_order_details_timesheet_icon}
                         accessible={true}
                         accessibilityLabel={work_order_test_ids.work_order_details_timesheet_icon}
-                        onPress={isReadOnly ? onReadOnlyPress : navigateToTimeSheet}
+                        onPress={isReadOnly || signatureMissing ? onReadOnlyPress : navigateToTimeSheet}
                         style={WoDetailsStyles.touchWrapperIcons}
                         // hitSlop={10}
                       >
@@ -775,6 +799,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   flexGrow: 1,
                   flexShrink: 1,
                   flexBasis: 0,
+                  // Never squeezed below this by the column on the right;
+                  // that column wraps underneath instead.
+                  minWidth: '60%',
                   // paddingRight: 8,
                 }}>
                 {isWoNameVisible && (
@@ -860,6 +887,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   flexShrink: 0,
                   paddingLeft: 8,
                   alignItems: 'flex-end',
+                  // Stays right-aligned when wrapped onto its own line.
+                  marginLeft: 'auto',
                 }}>
                 {shouldShowWorkOrderType && (
                   <View style={WoDetailsStyles.servicedateView}>
@@ -912,12 +941,14 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <Text style={styles.signatureLabel} numberOfLines={1}>
                         Pre-work Signature <Text style={styles.signatureRequired}>*</Text>
                       </Text>
-                      <Pressable onPress={onEditPreWorkSignature} hitSlop={10}>
-                        <EditPencilIcon width={14} height={14} />
-                      </Pressable>
+                      {!isWoCompleted && canResignPre && (
+                        <Pressable onPress={onEditPreWorkSignature} hitSlop={10}>
+                          <EditPencilIcon width={14} height={14} />
+                        </Pressable>
+                      )}
                     </View>
-                    <Pressable onPress={onEditPreWorkSignature} style={styles.signatureThumb}>
-                      <Image source={{ uri: preWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" />
+                    <Pressable onPress={onEditPreWorkSignature} disabled={isWoCompleted} style={styles.signatureThumb}>
+                      <Image source={{ uri: preWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" onError={() => advanceSignatureUri(setPreWorkSignature)} />
                     </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>
                       Signed By: <Text style={styles.signedByValue}>{customerName || customerData?.name || ''}</Text>
@@ -931,12 +962,14 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <Text style={styles.signatureLabel} numberOfLines={1}>
                         Post work Signature <Text style={styles.signatureRequired}>*</Text>
                       </Text>
-                      <Pressable onPress={onEditPostWorkSignature} hitSlop={10}>
-                        <EditPencilIcon width={14} height={14} />
-                      </Pressable>
+                      {!isWoCompleted && canResignPost && (
+                        <Pressable onPress={onEditPostWorkSignature} hitSlop={10}>
+                          <EditPencilIcon width={14} height={14} />
+                        </Pressable>
+                      )}
                     </View>
-                    <Pressable onPress={onEditPostWorkSignature} style={styles.signatureThumb}>
-                      <Image source={{ uri: postWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" />
+                    <Pressable onPress={onEditPostWorkSignature} disabled={isWoCompleted} style={styles.signatureThumb}>
+                      <Image source={{ uri: postWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" onError={() => advanceSignatureUri(setPostWorkSignature)} />
                     </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>
                       Signed By: <Text style={styles.signedByValue}>{customerName || customerData?.name || ''}</Text>
@@ -1092,6 +1125,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         testID={work_order_test_ids.work_order_details_technician_item(item?.technician_code)}
                         accessible={true}
                         accessibilityLabel={work_order_test_ids.work_order_details_technician_item(item?.technician_code)}
+                        style={{ flexShrink: 1 }}
                         onPress={() => handleTechnicianModal(item)}>
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>
@@ -1247,9 +1281,11 @@ const styles = StyleSheet.create({
   signedByValue: {
     fontFamily: theme.fontFamily.regular,
   },
+  // Floors: the avatar grows with the icon size; a fixed 40 box let it
+  // spill over the technician's name.
   avatarMainView: {
-    height: 40,
-    width: 40,
+    minHeight: 40,
+    minWidth: 40,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
@@ -1299,6 +1335,9 @@ const styles = StyleSheet.create({
   technicianHeaderView: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    // "Add Technician" moves under the label instead of running off-screen.
+    flexWrap: 'wrap',
+    rowGap: 4,
   }
 });

@@ -317,6 +317,8 @@ const styles = StyleSheet.create({
   }),
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 8,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
@@ -337,6 +339,7 @@ const styles = StyleSheet.create({
   }),
   footerRight: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },

@@ -53,6 +53,7 @@ import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderL
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 
 const WoStatusUpdateModal2 = ({
   modalVisible,
@@ -85,6 +86,7 @@ const WoStatusUpdateModal2 = ({
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [statusRejection, setStatusRejection] = useState(null);
   const {width: screenWidth, height: screenHeight} = useWindowDimensions();
   const isPortrait = orientation !== Varaitions.LANDSCAPE;
   const shortSide = Math.min(screenWidth, screenHeight);
@@ -162,6 +164,10 @@ const WoStatusUpdateModal2 = ({
           const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
           if (!canProceed) return;
           const onlineResp = await wostatusasync(sono, newstatus);
+          if (onlineResp?.rejected) {
+            setStatusRejection(onlineResp);
+            return;
+          }
           const offlineResp = await updateOfflineStatus(sono, newstatus);
           res = internetConnection ? offlineResp : onlineResp;
 
@@ -441,6 +447,10 @@ const WoStatusUpdateModal2 = ({
           jobStatus={jobStatus}
           prvS={prvS}
         />
+        <StatusUpdateFailedModal
+          rejection={statusRejection}
+          onClose={() => setStatusRejection(null)}
+        />
       </Modal>
     </>
   );
@@ -484,13 +494,14 @@ const styles = StyleSheet.create({
     justifyContent: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
     alignItems: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
   }),
-  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
+  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY, flexShrink: 1},
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   fixedBottomButtons: {
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     gap: scale(10),

@@ -6,6 +6,7 @@ import {
   Pressable,
   StyleSheet,
   Switch,
+  ScrollView,
   TouchableWithoutFeedback,
 } from "react-native";
 import {theme} from '../theme';
@@ -52,7 +53,9 @@ const handleReportBugPress = () => {
                 </View>
                 </Pressable>
               </View>
-              
+              {/* Everything under the title scrolls: at a large text size the
+                  sheet can be taller than the screen. */}
+              <ScrollView bounces={false} alwaysBounceVertical={false}>
               <Text style={styles.desc}>
                 If a feature or product fails to function correctly, please
                 provide feedback to help us improve.
@@ -81,6 +84,7 @@ const handleReportBugPress = () => {
                <Text style={styles.desc}>
                Toggling on the features enabled to report a problem by shaking you phone.
               </Text>
+              </ScrollView>
             </View>
           </TouchableWithoutFeedback>
         </View>
@@ -101,8 +105,10 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     elevation: 10,
+    maxHeight: '90%',
   },
   title: {
+    flexShrink: 1,
     fontSize: theme.fontSize.lg,
     fontFamily:theme.fontFamily.medium,
     marginBottom: 10,
@@ -136,6 +142,7 @@ borderColor:Colors.gray4,
     marginBottom: 20,
   },
   switchText: {
+    flexShrink: 1,
     fontSize: theme.fontSize.base,
         fontFamily:theme.fontFamily.medium,
   },

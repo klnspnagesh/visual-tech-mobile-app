@@ -108,7 +108,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                         justifyContent: 'space-between',
                         padding: 5,
                       }}>
-                      <View>
+                      <View style={styles.titleShrink}>
                         <Text style={styles.titleOfModal(fontSize)}>
                           {requiredCount > 0
                             ? 'Required Workflows Exist'
@@ -347,6 +347,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: Colors.E9EBEC,
   },
+  titleShrink: {flexShrink: 1},
   titleOfModal: fontSize => ({
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.black,

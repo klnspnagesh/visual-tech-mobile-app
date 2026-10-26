@@ -8,6 +8,7 @@ import {
   Pressable,
   KeyboardAvoidingView,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 import useKeyboardAwareScroll from '../../Hooks/useKeyboardAwareScroll';
 import {
@@ -49,6 +50,7 @@ import Loader from '../../utils/Loader';
 import { WorkFlowStyles } from '../workflow/WorkFlowStyles';
 
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import { deleteWoRecordsMissingFromServer } from '../../sqlDatabase/LocalDbComponents/DbSyncMaintenance';
 
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
@@ -71,15 +73,21 @@ import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { getAssignmentStatus } from '../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 
-const WorkOrderDetails = ({ route, navigation, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing }) => {
+// isPreviewPending: opened on a date-filter / search preview whose download is still running. Only
+// the Info section renders (from the preview's store entry, read-only); the sections that read
+// SQLite wait until TopTabsNavigation swaps in the downloaded ids and this screen remounts.
+const WorkOrderDetails = ({ route, navigation, isPreviewPending = false, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing, canResignPre, canResignPost }) => {
   const {
     sono,
     custNo,
     customerName,
     selectedNoteId,
     interfacenumber,
-    assignmentId
+    assignmentId,
+    justDownloadedSono,
+    woObject,
   } = route?.params;
 const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
   const { fontSize, iconSize } = useFontSize();
@@ -119,13 +127,19 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       if (await canSyncFromErp()) {
         await fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
       }
-      const woRes = await workorderListAsync(sono);
+      const woRes = await workorderListAsync(interfacenumber);
+      await deleteWoRecordsMissingFromServer(sono, woRes?.data).catch(error => {
+        console.error('Error removing records deleted on server:', error);
+      });
       await insertOrReplaceBulkObjects(woRes?.data);
+      // Read the status the sync just wrote; woObject is the stale navigation param,
+      // and fetchDetails stores whatever status it is given as assignStatus.
+      const latestAssignStatus = await getAssignmentStatus(MathTruncHandler(sono), assignmentId);
       const workorder = await fetchDetails(
         MathTruncHandler(sono),
         custNo,
         interfacenumber,
-        '',
+        latestAssignStatus || woObject?.assignStatus,
         assignmentId,
       );
       addAssignmentWithDetails(workorder);
@@ -151,7 +165,7 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
     } finally {
       setInitialLoading(false);
     }
-  }, [ ]);
+  }, [sono]);
 
   const showWorkOrderDetailsHandle = useCallback(() => {
     const toggleHeaderState = useWorkOrderDetailsStore.getState().toggleHeaderState;
@@ -165,15 +179,21 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   
   useEffect(() => {
     setAllCollapsesFalse();
+    // A preview isn't on the device yet, and a work order that was just downloaded was synced by
+    // that download - neither needs the landing sync.
+    if (isPreviewPending || (sono && String(justDownloadedSono) === String(sono))) return;
     // Sync this work order from the ERP on landing - online + ERP search only.
-    canSyncFromErp().then(canSync => {
-      if (canSync) fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
-    });
-  }, [sono, setAllCollapsesFalse]);
+    // canSyncFromErp().then(canSync => {
+    //   if (canSync) fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
+    // });
+  }, [sono, setAllCollapsesFalse, isPreviewPending, justDownloadedSono]);
 
   useEffect(() => {
     userIdHandler()
-    setInitialLoading(true);
+    // Info was already on screen from the preview, so a just-downloaded work order doesn't blank the
+    // page again while its additional fields load.
+    const isJustDownloaded = sono && String(justDownloadedSono) === String(sono);
+    if (!isPreviewPending && !isJustDownloaded) setInitialLoading(true);
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_WORKORDER_DETAILS',
       () => {
@@ -191,9 +211,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   // Additional fields are read straight from SQLite, not the store, so re-read
   // them whenever the store entry for this assignment changes.
   useEffect(() => {
+     if (isPreviewPending) return;
      triggerApiIfNeeded();
  
-  }, [ getWorkOrdersDetails, woStoreEntry]);
+  }, [ getWorkOrdersDetails, woStoreEntry, isPreviewPending]);
  
   const triggerApiIfNeeded = () => {
 
@@ -240,7 +261,7 @@ style={{flex:1}}
        contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
       keyboardShouldPersistTaps="handled"
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} enabled={!isPreviewPending} />
       }>
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
@@ -256,8 +277,14 @@ style={{flex:1}}
           {/* Rendered outside the blocked/overlaid region below: its own signature
               pencil + memory-board icons stay tappable even while the rest of the
               Details page is gated behind the pre-work signature requirement. */}
-          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} signatureApplies={signatureApplies} signatureMissing={signatureMissing} />}
+          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} signatureApplies={signatureApplies} signatureMissing={signatureMissing} canResignPre={canResignPre} canResignPost={canResignPost} isWoCompleted={statusData?.complete_status == 1 || isWoCompleted} />}
 
+          {isPreviewPending ? (
+            <View style={styles.previewSectionsLoader}>
+              <ActivityIndicator size="small" color={Colors.blue7} />
+            </View>
+          ) : (
+          <>
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} onInputFocus={onInputFocus}/>}
           <AdditionalFields
             additionalFieldsRes={additionalFields}
@@ -291,7 +318,7 @@ style={{flex:1}}
                             />
                           </View>
                         </Pressable>
-                        <View>
+                        <View style={{ flexShrink: 1 }}>
                           <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                             {Strings.COMMUNICATION}
                           </Text>
@@ -337,6 +364,8 @@ style={{flex:1}}
               multipleActions={false}
               primaryResponseButton={Strings.BTNPOSITIVE}
             />)}
+          </>
+          )}
         {(statusData?.complete_status == 1 || isReadOnly) && (
           <Pressable
             testID={work_order_test_ids.work_order_details_readonly_overlay}
@@ -405,6 +434,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'flex-start',
     marginTop: 4,
+  },
+  previewSectionsLoader: {
+    paddingVertical: scale(16),
+    alignItems: 'center',
   },
   touchWrapper: {
     // padding: scale(4),

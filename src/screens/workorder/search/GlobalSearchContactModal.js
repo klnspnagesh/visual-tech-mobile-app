@@ -81,7 +81,7 @@ const GlobalSearchContactModal = ({visible, onClose, loading, contactData}) => {
               {/* Avatar + badge */}
               <View style={styles.avatarWrap}>
                 <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>
+                  <Text style={styles.avatarText} allowFontScaling={false}>
                     {getInitials(contactData.first_name, contactData.last_name)}
                   </Text>
                 </View>
@@ -226,8 +226,12 @@ const styles = StyleSheet.create({
     marginTop: 14,
     marginBottom: 4,
   },
+  // Label column keeps its 110 at 1x; once the label outgrows it the value
+  // drops below instead of being squeezed (and the label breaking mid-word).
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 8,
     paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: Colors.gray5,
@@ -236,13 +240,15 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.sm,
     color: Colors.gray3,
-    width: 110,
+    minWidth: 110,
   },
   rowValue: {
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 160,
   },
   closeBtn: {
     marginTop: 16,

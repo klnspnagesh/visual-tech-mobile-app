@@ -1,9 +1,11 @@
-import { View, Text, StyleSheet, Alert } from 'react-native'
+import { View, Text, Pressable, StyleSheet, Alert } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ContentTypes, CREATEWARRANTY, PDFCOMVIEW, notesTagsTypes } from '../../../../utils/constants';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
+import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import WarrantyIcon from '../../../../assets/Images/AddWarranty.svg';
+import AddWarrantyActionIcon from '../../../../assets/Images/Shieldadd.svg';
 import StepInstruction from './StepInstruction';
 import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
@@ -27,6 +29,11 @@ import { getRolePermission } from '../../../../utils/rolePermissions';
 import { getCustomerIdByWOId, getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
 import { generateAoSmithWarrantyPdf } from '../../../warranty/utils/AoSmithWarrantyPdf';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { workflowReferenceTypes } from '../../WorkflowParent';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import ClaimNotAllowedModal from '../../../warranty/modals/ClaimNotAllowedModal';
+import { POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES } from '../../../warranty/utils/WarrantyFields';
 
 const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -47,8 +54,10 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     visible: false,
     message: [],
   });
+  const [claimNotAllowedVisible, setClaimNotAllowedVisible] = useState(false);
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const isConnected = useIsConnected();
+  const statusData = useLabourStore(state => state.statusData);
 
   // A.O. Smith warranties don't have claims in the ERP — skip the claims fetch/display entirely.
   const isAoSmith = normalizeWarrantyName(item?.warranty) === 'aosmith';
@@ -106,6 +115,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     failureDate: '',
   });
   const [generatingAoSmithPdf, setGeneratingAoSmithPdf] = useState(false);
+  const isWarrantyBusy = claimsLoading || (isAoSmith && generatingAoSmithPdf);
   // Problem/Complaint and Corrective Action come from the work order itself — same fields
   // CreateWarrantyScreen reads as customerDesc / billComment.
   const aoSmithReason = useWorkOrderListStore(state => state.workOrdersById[assignmentId]?.description);
@@ -217,9 +227,23 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     }
   }, []);
 
+  // The equipment already has a warranty claim — nothing left to add, so the
+  // step is auto-checked off instead of waiting on a manual tap.
+  useEffect(() => {
+    if (!hasWarrantyClaim || item.step_complete === 1) return;
+    const specificStep = { ...item, step_complete: 1 };
+    updateStepComplete(item.workorder_step_id, false);
+    completeStepLevel(specificStep);
+  }, [hasWarrantyClaim, item, completeStepLevel]);
+
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
     if (!canViewWarranty) return;
+    const normalizedWarranty = String(item?.warranty || '').trim().toLowerCase();
+    if (POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES.some(v => normalizedWarranty.includes(v))) {
+      setClaimNotAllowedVisible(true);
+      return;
+    }
     if (isAoSmith) {
       handleGenerateAoSmithPdf();
       return;
@@ -251,7 +275,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
       route,
       sono,
       reference_id:     MathTruncHandler(item?.workorder_step_id),
-      reference_type:   notesTagsTypes.work_order_step,
+      reference_type:   workflowReferenceTypes().step,
       handleimgChange:  callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,
@@ -279,7 +303,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         onOpenAttachPicker={handleOpenAttachPicker}
         onAddWarranty={handleAddWarranty}
         hasWarrantyClaim={hasWarrantyClaim}
-        isWarrantyClaimLoading={claimsLoading || (isAoSmith && generatingAoSmithPdf)}
+        isWarrantyClaimLoading={isWarrantyBusy}
       />
 {expanded && <>
       <SignatureAttachmentCard
@@ -298,6 +322,29 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
           fontSize={fontSize}
           hideHeader
         />
+      )}
+
+      {canViewWarranty && !hasWarrantyClaim && !isWarrantyBusy && (
+        <View style={WorkFlowStyles.reconizeFromCamView}>
+          <Pressable
+            testID={workflows_test_ids.workflow_step_add_warranty(item?.workorder_step_id)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_step_add_warranty(item?.workorder_step_id)}
+            onPress={handleAddWarranty}
+            disabled={statusData?.complete_status == 1}
+            style={styles.mb1}>
+            <View style={WorkFlowStyles.galleryView}>
+              <Text style={styles.warrantyTxt}>
+                Add Warranty
+              </Text>
+              <AddWarrantyActionIcon
+                width={theme.iconSize.sm}
+                height={theme.iconSize.sm}
+                style={styles.ml3}
+              />
+            </View>
+          </Pressable>
+        </View>
       )}
 
       {/* <View>
@@ -352,16 +399,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
            Door was looser than the left oven. All brackets were the same and the adjustment screws were at the same tightness on both ovens. Called factory, spoke to jeff, adjusted per spec. Instructions: MC User Name (You) 10/24/20 - 8:15 AM Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Attach Content
           </Text>
         </View> */}
-    
 
-      {/* <ViewFormButtonComponent
-        interfacenumber={route?.params?.interfacenumber}
-        navigation={navigation}
-        item={item}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        isCompleteFormComponent={false}
-      /> */}
 </>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
@@ -387,9 +425,25 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
           woId={sono}
         />
       )}
+
+      <ClaimNotAllowedModal
+        visible={claimNotAllowedVisible}
+        vendorName={item?.warranty}
+        onClose={() => setClaimNotAllowedVisible(false)}
+      />
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  ml3: { marginLeft: 3 },
+  mb1: { marginBottom: 1 },
+  warrantyTxt: {
+    color: 'black',
+    letterSpacing: 0.5,
+    fontSize: theme.fontSize.sm,
+  },
+});
 
 const warrantyCardStyles = StyleSheet.create({
   card: {

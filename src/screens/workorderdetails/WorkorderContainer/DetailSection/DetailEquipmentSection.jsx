@@ -223,7 +223,7 @@ useEffect(() => {
                     <EquipIcon width={iconSizeValue} height={iconSizeValue} />
                   </View>
                 </Pressable>
-                <View>
+                <View style={{ flexShrink: 1 }}>
                   <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
                     {Strings.DETAILEQUIPMENTS}{' '}
                     {equipmentList &&

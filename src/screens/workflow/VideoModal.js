@@ -125,7 +125,7 @@ const VideoModal = ({
               RecVideo ? stopRecording(cameraRef) : takeVideo(cameraRef)
             }>
             {RecVideo ? (
-              <Text style={styles.recText}>REC</Text>
+              <Text style={styles.recText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>REC</Text>
             ) : (
               <View style={styles.innerCircle} />
             )}

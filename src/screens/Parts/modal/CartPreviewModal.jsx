@@ -6,7 +6,6 @@ import {
   StyleSheet,
   Pressable,
   FlatList,
-  Image,
   ActivityIndicator,
   KeyboardAvoidingView,
 } from 'react-native';
@@ -19,11 +18,12 @@ import { completedStatus, partsCostMethod } from '../../../utils/constants';
 import usePartsStore from '../../../store/PartsStore';
 import { scale } from '../../../utils/Responsive';
 import Strings from '../../../utils/Strings';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import { getCompanyLogoSource } from '../../../services/LocalDeviceStorage';
 import Search from '../../workorder/search/Search';
 import CartItemCounter from '../../../components/CartItemCounter';
 import SaveIcon from '../../../assets/Images/save.svg';
 import SerialCatalogCard from '../SerialCatalogCard';
+import PartImage, { NO_PART_IMAGE } from '../PartImage';
 import { parts_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
@@ -31,7 +31,7 @@ import EmptyListView from '../../../components/molecules/EmptyListView';
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   const route = useRoute();
   const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
-  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck } = usePartsStore();
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck, lineStatusByKey } = usePartsStore();
   const canEditCart = getRolePermission('parts.cart.edit');
   const canRemoveFromCart = canEditCart && getRolePermission('parts.cart.remove');
   const canSaveCart = getRolePermission('parts.cart.save');
@@ -41,20 +41,22 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
 
   useEffect(() => {
     if (visible) {
-      getUserFromStorageAsync('companyLogo').then(logo => {
-        setPartslogo(logo ? { uri: `file://${logo}` } : require('../../../assets/Images/nlogo.png'));
-      });
+      getCompanyLogoSource().then(setPartslogo);
     }
   }, [visible]);
 
   const cartData = useMemo(() =>
-    Object.values(cartCounter)
+    Object.entries(cartCounter)
+      .map(([compositeKey, item]) => ({
+        ...item,
+        lineStatus: lineStatusByKey[compositeKey] ?? item.lineStatus,
+      }))
       .filter(item =>
         !search.trim() ||
         (item.part_number || '').toLowerCase().includes(search.toLowerCase()) ||
         (item.description || '').toLowerCase().includes(search.toLowerCase())
       ),
-    [cartCounter, search]
+    [cartCounter, lineStatusByKey, search]
   );
 
   const totalCount = useMemo(
@@ -159,7 +161,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           {/* Image */}
           <View style={styles.imageWrapper}>
             {partslogo ? (
-              <Image source={partslogo} style={styles.partImage} resizeMode="contain" />
+              <PartImage image={NO_PART_IMAGE} fallbackSource={partslogo} style={styles.partImage} />
             ) : (
               <View style={styles.imagePlaceholder} />
             )}
@@ -192,6 +194,8 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
               {!isSerialPart && (
                 <View style={styles.counterRow}>
                   <CartItemCounter
+                    containerStyle={styles.counterInFlow}
+                    floatingStyle={styles.counterInFlow}
                     handleAddPress={handleIncrement}
                     handleDecrement={handleDecrement}
                     handleIncrement={handleIncrement}
@@ -392,6 +396,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
+    flexShrink: 1,
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
@@ -505,13 +510,25 @@ const styles = StyleSheet.create({
 
   stockCounterRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    columnGap: scale(8),
+    rowGap: scale(4),
     marginTop: scale(4),
   },
 
+  // The counter sits in flow beside the stock text (it used to float over it),
+  // and drops onto its own line when a large text size leaves no room.
   counterRow: {
-    height: 40,
+    minHeight: 40,
+    marginLeft: 'auto',
+    justifyContent: 'center',
+  },
+
+  counterInFlow: {
+    flex: 0,
+    position: 'relative',
   },
 
   emptyContainer: {

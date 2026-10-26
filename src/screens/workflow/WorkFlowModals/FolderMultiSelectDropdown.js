@@ -34,6 +34,9 @@ const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
 // Smallest usable list height, in raw px (vertical space must not be width-scaled).
 const MIN_LIST_H = 80;
 
+// Cap on copies of one workflow and on distinct workflows selected (fits the 2-digit qty box).
+const MAX_WORKFLOW_COUNT = 99;
+
 // Returns only items whose entire ancestor chain is not collapsed.
 const getVisibleItems = (allItems, collapsedFolders) => {
   if (!collapsedFolders.size) return allItems;
@@ -100,7 +103,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
             testID={workflow_modal_test_ids.workflow_folder_file_add(wfKey)}
             accessible={true}
             accessibilityLabel={workflow_modal_test_ids.workflow_folder_file_add(wfKey)}>
-            <Icon name="add" size={iconSize(18)} color={Colors.white} 
+            <Icon name="add" size={iconSize(16)} color={Colors.white}
             />
           </Pressable>
         ) : (
@@ -120,7 +123,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
                accessible={true}
                accessibilityLabel={workflow_modal_test_ids.workflow_folder_file_increment(wfKey)}
                 onPress={() => incrementItem(wfKey)}
-                style={[styles.qtyBtn, count >= 10 && { opacity: 0.35 }]}
+                style={[styles.qtyBtn, count >= MAX_WORKFLOW_COUNT && { opacity: 0.35 }]}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
               >
                 <Icon name="add" size={iconSize(20)} color={Colors.blue7} />
@@ -328,8 +331,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   }), [isLoading, allItems.length, fetchFolders, itemCounts, additionOrder, modifiedItems, handleSave]);
 
   const addItem = useCallback(id => {
-    if (itemCountsRef.current.size >= 10) {
-      Alert.alert('MAXLENGTH EXCEEDED', 'You can select a maximum of 10 workflows.');
+    if (itemCountsRef.current.size >= MAX_WORKFLOW_COUNT) {
+      Alert.alert('MAXLENGTH EXCEEDED', `You can select a maximum of ${MAX_WORKFLOW_COUNT} workflows.`);
       return;
     }
     setItemCounts(prev => { const next = new Map(prev); next.set(id, 1); return next; });
@@ -338,14 +341,14 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
 
   const incrementItem = useCallback(id => {
     setItemCounts(prev => { const next = new Map(prev); 
-      if(next?.get(id) >= 10) return next;
+      if(next?.get(id) >= MAX_WORKFLOW_COUNT) return next;
       next.set(id, (next.get(id) ?? 0) + 1); return next; });
     setModifiedItems(prev => new Set([...prev, id]));
   }, []);
 
   const setItemCount = useCallback((id, text) => {
     const num = parseInt(text, 10);
-    if (!isNaN(num) && num > 0 && num <= 10) {
+    if (!isNaN(num) && num > 0 && num <= MAX_WORKFLOW_COUNT) {
       setItemCounts(prev => { const next = new Map(prev); next.set(id, num); return next; });
       setModifiedItems(prev => new Set([...prev, id]));
     }else if (text === '' || text === '0') {
@@ -357,8 +360,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   // The workflow is already on the work order — confirm before adding it again.
     const requestIncrement = useCallback(id => {
     const currentCount = itemCountsRef.current.get(id) ?? 0;
-    if (currentCount >= 10) {
-      Alert.alert('MAXLENGTH EXCEEDED', 'You can select a maximum of 10 workflows only.');
+    if (currentCount >= MAX_WORKFLOW_COUNT) {
+      Alert.alert('MAXLENGTH EXCEEDED', `You can select a maximum of ${MAX_WORKFLOW_COUNT} workflows only.`);
       return;
     }
     const originalCount = originalCountsRef.current.get(id) ?? 0;
@@ -693,12 +696,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addButton: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: scale(26),
+    height: scale(26),
+    borderRadius: scale(13),
     backgroundColor: Colors.blue7,
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'hidden',
   },
   counterRow: {
     flexDirection: 'row',

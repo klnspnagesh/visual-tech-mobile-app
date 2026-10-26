@@ -11,7 +11,9 @@ import SaveIcon from '../assets/Images/save.svg';
 import usePartsStore from '../store/PartsStore';
 import useRegistryStore from '../store/RegistryStore';
 import {  Badge } from 'react-native-paper';
-import { addPartToCartApi } from '../services/PartsService';
+import { savePartsToCartAsync, saveRegistryCartChangesAsync } from '../services/PartsService';
+import { applyRegistryCartChangesToSnapshot } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import { generateUuiduuidv4 } from '../services/Uuid';
 import { dynamic_screen_header_test_ids } from '../utils/AutomationTestId';
 import Strings from '../utils/Strings';
 import { notesTagsTypes, partsCostMethod } from '../utils/constants';
@@ -24,6 +26,10 @@ import { useLoginDetailsStore } from '../store/globalStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 import CartPreviewModal from '../screens/Parts/modal/CartPreviewModal';
 import { getRolePermission } from '../utils/rolePermissions';
+import { CATALOG_TYPE } from '../screens/catalogs/catalogTypes';
+import useIsConnected from './atoms/useIsConnected';
+import CommonSyncIcon from '../screens/workorder/workorder/createWo/CommonSyncIcon';
+import DataSyncModal from './organisms/DataSyncModal';
 
 const { width } = Dimensions.get('window');
 
@@ -33,13 +39,15 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter } = usePartsStore();
+  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter, lineStatusByKey, setIsSavingCart } = usePartsStore();
   const { RegistrycartCounter, RegistryHandleBulkDataCartCounter } = useRegistryStore();
   const canSaveCart = getRolePermission('parts.cart.save');
   const [loading, setLoading] = useState(false);
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
   const [cartModalVisible, setCartModalVisible] = useState(false);
+  const [dataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const IsConnected = useIsConnected();
 
   // Part Details can be opened either from the Parts Catalog (items tracked in
   // usePartsStore) or from the Registry cart (items tracked in useRegistryStore,
@@ -117,6 +125,37 @@ const handleSerialPartdata = (partNumber, item) => {
   }
 }
 
+  // Changed cart rows in the shape the registry / warranty / proposals expect.
+  const buildLocalCartItems = () => {
+    const saveBatchId = Date.now();
+    return Object.entries(cartCounter)
+      .filter(([_, item]) => item?.isChange)
+      .map(([compositeKey, item]) => {
+        const section = filteredData?.find(
+          s => s.part_number + (s?.WhsCode || '') === compositeKey
+        );
+        const serialCosts = partSerialChecksApiData?.[item.part_number] || {};
+        const data = (section?.data || []).map(serialItem => {
+          const cost = serialCosts?.[serialItem.serialNo]?.cost;
+          return cost !== undefined ? { ...serialItem, edit_cost: cost } : serialItem;
+        });
+        return {
+          line_item_id: `local-${compositeKey}-${saveBatchId}`,
+          part_number: item.part_number,
+          description: item.description,
+          manufacturer_description: item.manufacturer_description,
+          manufacturer_code: item.manufacturer_code,
+          line_item_count: item.count,
+          net_price: item.net_price ?? 0,
+          quantity_on_hand: item.quantity_on_hand,
+          cost_method: item.costMethod,
+          WhsCode: item.whscode,
+          LineStatus: item.lineStatus,
+          data,
+        };
+      });
+  };
+
  const handleSave = async () => {
   if(disableSave) return;
    try {
@@ -133,34 +172,22 @@ const handleSerialPartdata = (partNumber, item) => {
 
       const onLocalSave = route?.params?.onLocalSave;
       if (onLocalSave) {
-        const saveBatchId = Date.now();
-        const localItems = Object.entries(cartCounter)
-          .filter(([_, item]) => item?.isChange)
-          .map(([compositeKey, item]) => {
-            const section = filteredData?.find(
-              s => s.part_number + (s?.WhsCode || '') === compositeKey
-            );
-            const serialCosts = partSerialChecksApiData?.[item.part_number] || {};
-            const data = (section?.data || []).map(serialItem => {
-              const cost = serialCosts?.[serialItem.serialNo]?.cost;
-              return cost !== undefined ? { ...serialItem, edit_cost: cost } : serialItem;
-            });
-            return {
-              line_item_id: `local-${compositeKey}-${saveBatchId}`,
-              part_number: item.part_number,
-              description: item.description,
-              manufacturer_description: item.manufacturer_description,
-              manufacturer_code: item.manufacturer_code,
-              line_item_count: item.count,
-              net_price: item.net_price ?? 0,
-              quantity_on_hand: item.quantity_on_hand,
-              cost_method: item.costMethod,
-              WhsCode: item.whscode,
-              data,
-            };
-          });
-        onLocalSave(localItems);
+        onLocalSave(buildLocalCartItems());
         handleCartNavigation();
+        return;
+      }
+
+      // Picking parts for another screen (e.g. an estimate proposal): hand the
+      // cart back to it instead of saving to a work order.
+      const returnTo = route?.params?.returnTo;
+      if (returnTo) {
+        const items = buildLocalCartItems();
+        handleBulkDataCartCounter({ type: 'RESET_CART' });
+        navigation.popTo(
+          returnTo,
+          { catalogSelection: { type: CATALOG_TYPE.PARTS, id: Date.now(), items } },
+          { merge: true },
+        );
         return;
       }
 
@@ -183,11 +210,12 @@ const handleSerialPartdata = (partNumber, item) => {
       // ✅ Build array
       const payload = Object.entries(cartCounter)
       .filter(([_, item]) => item?.isChange)
-      .map(([part_number, item]) => ({
+      .map(([compositeKey, item]) => ({
         itemno: item?.part_number,
         description: item.description,
         whscode: item?.whscode,
-        ...(!partsCostMethod.includes(String(item.costMethod)) && { lineStatus: item?.lineStatus }),
+        cost_method: item?.costMethod,
+        ...(!partsCostMethod.includes(String(item.costMethod)) && { lineStatus: lineStatusByKey[compositeKey] ?? item?.lineStatus }),
         ...handleSerialPartdata(item.part_number, item),
         ...apiCommonData,
       }));
@@ -213,11 +241,27 @@ const handleSerialPartdata = (partNumber, item) => {
 
       const combinedPayload = [...payload, ...registryPayload];
 
-    // ✅ Single API call with array
+    // Catalog adds (no server line_item_id yet) and registry-line edits (a real
+    // line_item_id already exists) are queued through two different offline
+    // mechanisms — see saveRegistryCartChangesAsync in PartsService for why
+    // mixing an existing-line edit into savePartsToCartAsync's registry_cart
+    // staging (meant only for brand-new adds) causes a stale row that can
+    // shadow or get shadowed by the Registry screen's own snapshot cache.
     if (combinedPayload.length > 0) {
       setLoading(true);
-      const response = await addPartToCartApi(combinedPayload);
-      if(response?.success !== false){
+      setIsSavingCart(true);
+      const [catalogResponse, registryResponse] = await Promise.all([
+        payload.length > 0
+          ? savePartsToCartAsync(payload, await generateUuiduuidv4())
+          : Promise.resolve({ success: true }),
+        registryPayload.length > 0
+          ? saveRegistryCartChangesAsync(registryPayload)
+          : Promise.resolve({ success: true }),
+      ]);
+      if (catalogResponse?.success !== false && registryResponse?.success !== false) {
+        if (registryPayload.length > 0) {
+          await applyRegistryCartChangesToSnapshot(route?.params?.sono, registryPayload);
+        }
         await completeAddPartsStep();
         usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
         if (hasRegistryChange) {
@@ -230,6 +274,7 @@ const handleSerialPartdata = (partNumber, item) => {
   } catch (err) {
   } finally {
     setLoading(false);
+    setIsSavingCart(false);
   }
 };
 
@@ -298,9 +343,18 @@ const handleSerialPartdata = (partNumber, item) => {
   const handleCloseScanner = () => {
     setBarcodeScannerVisible(false);
   };
+
+  const handleOpenDataSyncModal = () => {
+    setDataSyncModalVisible(true);
+  };
+
+  const closeSyncErrorModal = () => {
+    setDataSyncModalVisible(false);
+  };
   return (
     <>
     <View style={styles.header}>
+      <View style={styles.leftsideView}>
       <Pressable
         testID={dynamic_screen_header_test_ids.back_button}
         accessible={true}
@@ -319,9 +373,28 @@ const handleSerialPartdata = (partNumber, item) => {
           height={theme.iconSize.lg}
         />
       </Pressable>
-      <Text style={[styles.headerTitle, { fontSize: titleSize }]}>
-        {headerTitle}
-      </Text>
+        {!IsConnected && (
+          <Pressable
+            testID={dynamic_screen_header_test_ids.data_sync_icon}
+            accessible={true}
+            accessibilityLabel={dynamic_screen_header_test_ids.data_sync_icon}
+            onPress={handleOpenDataSyncModal}
+          >
+            <CommonSyncIcon SyncErrorMsgModal={handleOpenDataSyncModal} />
+          </Pressable>
+        )}
+      </View>
+
+      <View style={styles.centerTitleWrap} pointerEvents="none">
+        <Text
+          style={[styles.headerTitle, { fontSize: titleSize }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
+        >
+          {headerTitle}
+        </Text>
+      </View>
 
       <View style={styles.rightsideView}>
         {headerTitle === 'Parts Catalog' ? <Pressable
@@ -382,6 +455,12 @@ const handleSerialPartdata = (partNumber, item) => {
           </View>
 
         </View>
+        {dataSyncModalVisible && (
+          <DataSyncModal
+            ModalVisible={closeSyncErrorModal}
+            handleModal={dataSyncModalVisible}
+          />
+        )}
         {messageModalVisible &&
              <PartsCancelDiscardModal
             visible={messageModalVisible}
@@ -417,7 +496,24 @@ const handleSerialPartdata = (partNumber, item) => {
 export default DynamicScreenHeader
 
 const styles = StyleSheet.create({
+  leftsideView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    flexShrink: 0,
+  },
+  // In the row, not absolute over it: the side icons grow with the icon
+  // scale and a fixed 60px inset let the title run under them.
+  centerTitleWrap: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    marginHorizontal: 4,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
   header: {
+    position: 'relative',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
@@ -426,12 +522,14 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.blue7,
   },
   headerTitle: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     letterSpacing: 0.5
   },
   rightsideView: {
     flexDirection: FlexProps.DIRECTIONROW,
+    flexShrink: 0,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   padding8: {

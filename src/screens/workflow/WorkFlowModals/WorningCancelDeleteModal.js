@@ -69,7 +69,6 @@ const WorningCancelDeleteModal = ({
 
                 <View>
                   <Text
-                    numberOfLines={1}
                     style={WorningCancelDeleteModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>

@@ -9,7 +9,7 @@ import {
 import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../components/atoms/Avatar';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
 
 const getInitials = name =>

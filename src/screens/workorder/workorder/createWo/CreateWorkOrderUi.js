@@ -145,6 +145,7 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { openMapsWithPriority } from '../../../../components/molecules/MapUtil';
 import MapModal from '../../../../components/molecules/MapModal';
+import { WORK_ORDER_PARENT } from '../../../workflow/WorkflowParent';
 
 let previousDate = new Date();
 
@@ -440,7 +441,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
         const duplicateRes = await workorderListAsync(newInterfaceNumber);
 
-        await insertOrReplaceBulkObjects(duplicateRes.data);
+        await insertOrReplaceBulkObjects(duplicateRes?.data);
 
         if (responseData?.success) {
           const woTagData = await getTagsByReferenceId(String(route?.params?.sono));
@@ -517,7 +518,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
       if (autoWkflwData.length > 0) {
         try {
-          await insertWorkflowData(autoWkflwData);
+          await insertWorkflowData(autoWkflwData, WORK_ORDER_PARENT);
         } catch (wfErr) {
           console.error('Error inserting automation workflows:', wfErr);
         }
@@ -2527,7 +2528,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
               style={{ alignSelf: 'stretch', alignItems: 'center' }}
             >
               {isAddOrDuplicate ? (
-                <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
+                <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{title}</Text>
               ) : (
                 <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%', justifyContent: 'center' }}>
                   <Text style={[CreateWoUiStyles.woText(fontSize), { flexShrink: 1, width: undefined, textAlign: 'right' }]} numberOfLines={1}>{woDisplayName}</Text>

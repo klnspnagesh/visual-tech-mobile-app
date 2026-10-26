@@ -3,8 +3,15 @@ import {
   tableName,
   transactionType,
 } from '../../utils/constants';
-import db from '../SqliteMainDb';
+import sqliteDb from '../SqliteMainDb';
+import {workflowDb, workflowReferenceTypes} from '../../screens/workflow/WorkflowParent';
+
+// Workflow tables follow the active Workflows screen (work order or estimate);
+// functions that background code calls take a parent and use workflowDb(sqliteDb, parent).
+const db = workflowDb(sqliteDb);
 import {workflowUpDateStep} from '../../services/WorkFlowService';
+import {saveEstimateWorkflow} from '../../services/EstimateWorkflowSync';
+import {isEstimateParent} from '../../screens/workflow/WorkflowParent';
 import {generateUuiduuidv4, generateUuidV32} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
@@ -261,8 +268,15 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
       db.transaction(
         tx => {
 
+          // Estimate workflows have no label of their own (estimate_workflow has no label
+          // column): show the master workflow's name, as the Workflows list does.
+          const labelColumn = isEstimateParent()
+            ? `COALESCE(NULLIF(TRIM(label_workflow), ''),
+                (SELECT TRIM(f.workflow_name) FROM work_Flows f
+                  WHERE f.workflow_id = work_order_workflow.workflow_id LIMIT 1))`
+            : 'label_workflow';
           tx.executeSql(
-            `SELECT workflow_id, work_order_workflow_id, label_workflow as label,
+            `SELECT workflow_id, work_order_workflow_id, ${labelColumn} as label,
               note, line_number, equipment_id, response_workflow_id
               FROM work_order_workflow
               WHERE work_order_id = ? AND sponsor_id = ?
@@ -344,10 +358,10 @@ export async function deleteWorkflowsMissingFromServer(sono, serverWorkflowIds) 
 
   for (const id of idsToDelete) {
 
-    await deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step).catch(error => {
+    await deleteAttachmentsBasedOnWorkOrderWorkflowId(id, workflowReferenceTypes().step).catch(error => {
       console.error('[WorkFlowRepository] deleteAttachmentsBasedOnWorkOrderWorkflowId cleanup failed:', error);
     });
-    await deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono).catch(error => {
+    await deleteNotesBasedOnWorkOrderWorkflowId(id, workflowReferenceTypes().step, sono).catch(error => {
       console.error('[WorkFlowRepository] deleteNotesBasedOnWorkOrderWorkflowId cleanup failed:', error);
     });
     await deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id).catch(error => {
@@ -510,7 +524,7 @@ export const addNoteByIdsInLocal = async res => {
                   res?.title,
                   res?.reference_type
                     ? res?.reference_type
-                    : notesTagsTypes.work_order_work_flow,
+                    : workflowReferenceTypes().workflow,
                   res?.reference_id
                     ? res?.reference_id
                     : res?.workorder_step_id,
@@ -539,7 +553,7 @@ export const addNoteByIdsInLocal = async res => {
                   res?.title,
                   res?.reference_type
                     ? res?.reference_type
-                    : notesTagsTypes.work_order_work_flow,
+                    : workflowReferenceTypes().workflow,
                   res?.reference_id
                     ? res?.reference_id
                     : res?.workorder_step_id,
@@ -576,7 +590,7 @@ export const getNoteCountBasedOnWorkOrderWorkflowId =
         db.transaction(tx => {
           tx.executeSql(
             'SELECT COUNT(*) AS count FROM note AS att INNER JOIN work_order_workflow_step AS step ON att.reference_id = step.work_order_workflow_step_id WHERE att.reference_type = ? AND step.work_order_workflow_id = ?',
-            [notesTagsTypes.work_order_step, work_order_workflow_id],
+            [workflowReferenceTypes().step, work_order_workflow_id],
             (_, resultSet) => resolve(resultSet.rows.item(0).count),
 
             (_, error) => reject(error),
@@ -597,7 +611,7 @@ export const getAttachmentsCountBasedOnWorkOrderWorkflowId =
         db.transaction(tx => {
           tx.executeSql(
             'SELECT COUNT(*) AS count FROM attachment AS att INNER JOIN work_order_workflow_step AS step ON att.reference_id = step.work_order_workflow_step_id WHERE att.reference_type = ? AND step.work_order_workflow_id = ?',
-            [notesTagsTypes.work_order_step, work_order_workflow_id],
+            [workflowReferenceTypes().step, work_order_workflow_id],
             (_, resultSet) => resolve(resultSet.rows.item(0).count),
 
             (_, error) => reject(error),
@@ -674,14 +688,14 @@ export const getWorkOrderStepsBasedOnWorkflowId2 =
     });
   };
 
-export const updateStepComplete = async (work_order_step_id, flag) => {
+export const updateStepComplete = async (work_order_step_id, flag, parent) => {
   const uuidNo = await generateUuiduuidv4();
   // const isConnected = await InternetConnectionCheck();
 
-  workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo);
+  workflowUpDateStep(0, work_order_step_id, flag ? 0 : 1, uuidNo, parent);
 
   return new Promise((resolve, reject) => {
-    db.transaction(
+    workflowDb(sqliteDb, parent).transaction(
       tx => {
         tx.executeSql(
           `UPDATE work_order_workflow_step SET step_complete = ${
@@ -730,15 +744,15 @@ export const getStepComplete = async (work_order_step_id) => {
   });
 };
 
-export const updateWorkflowComplete = async (work_order_workflowid, internetConnection) => {
+export const updateWorkflowComplete = async (work_order_workflowid, internetConnection, parent) => {
   const uuidNo = await generateUuiduuidv4();
 
   if (internetConnection) {
-    workflowUpDateStep(work_order_workflowid, 0, 1, uuidNo);
+    workflowUpDateStep(work_order_workflowid, 0, 1, uuidNo, parent);
   }
 
   return new Promise((resolve, reject) => {
-    db.transaction(
+    workflowDb(sqliteDb, parent).transaction(
       tx => {
         tx.executeSql(
           `UPDATE work_order_workflow_step SET step_complete = 1 WHERE work_order_workflow_id = ?`,
@@ -748,6 +762,7 @@ export const updateWorkflowComplete = async (work_order_workflowid, internetConn
               const workflowUpdated = await workflowCmpltStatus(
                 work_order_workflowid,
                 1,
+                parent,
               );
               resolve(workflowUpdated);
             } else {
@@ -762,10 +777,10 @@ export const updateWorkflowComplete = async (work_order_workflowid, internetConn
   });
 };
 
-export const workflowCmpltStatus = async (work_order_workflowid, id) => {
+export const workflowCmpltStatus = async (work_order_workflowid, id, parent) => {
   try {
     return await new Promise((resolve, reject) => {
-      db.transaction(
+      workflowDb(sqliteDb, parent).transaction(
         tx => {
           tx.executeSql(
             `UPDATE work_order_workflow SET workflow_complete = ? WHERE work_order_workflow_id = ?`,
@@ -790,9 +805,9 @@ export const workflowCmpltStatus = async (work_order_workflowid, id) => {
   }
 };
 
-export const updateStepCompleteOffline = async data => {
+export const updateStepCompleteOffline = async (data, parent) => {
   return new Promise((resolve, reject) => {
-    db.transaction(
+    workflowDb(sqliteDb, parent).transaction(
       tx => {
         if (data?.work_order_workflow_step_id) {
           tx.executeSql(
@@ -1218,7 +1233,10 @@ export const getRequiredNonCompletedWorkflowSteps = (
   });
 };
 
-export const updateWorkflowNote = async (workOrderId, woWorkflowId, note, hasWoWfId) => {
+export const updateWorkflowNote = async (workOrderId, woWorkflowId, note, hasWoWfId, parent) => {
+  if (isEstimateParent(parent)) {
+    return saveEstimateWorkflow({ workflowId: woWorkflowId, note });
+  }
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const requestPath = '/workorder_workflow/upDateWorkflowNote';
@@ -1279,9 +1297,10 @@ export function editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
   workOrderWorkflowId,
   newNotes,
   sono,
+  parent,
 ) {
   return new Promise((resolve, reject) => {
-    db.transaction(
+    workflowDb(sqliteDb, parent).transaction(
       tx => {
         tx.executeSql(
           'UPDATE work_order_workflow SET note=? WHERE work_order_workflow_id=?',
@@ -1388,9 +1407,9 @@ const getCount = async (workOrderId, stepComplete) => {
   });
 };
 
-export const getLabelWorkflowsByEquipmentId = (equipmentId) => {
+export const getLabelWorkflowsByEquipmentId = (equipmentId, parent) => {
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
+    workflowDb(sqliteDb, parent).transaction(tx => {
       tx.executeSql(
         'SELECT work_order_id, label_workflow FROM work_order_workflow WHERE equipment_id = ?',
         [MathTruncStringHandler(equipmentId)],

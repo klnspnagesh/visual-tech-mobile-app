@@ -1,11 +1,15 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { PixelRatio, StyleSheet } from 'react-native';
-import DeviceInfo from 'react-native-device-info';
-import { isIconFontFamily, RN_DEFAULT_FONT_SIZE } from './scaleConfig';
+import { PixelRatio, Platform, StyleSheet } from 'react-native';
+import {
+  combinedTextScale,
+  isIconFontFamily,
+  RN_DEFAULT_FONT_SIZE,
+} from './scaleConfig';
 import {
   selectFontScale,
   selectIconScale,
-  selectPlatformTextScale,
+  selectIosBoldText,
+  selectOsTextScale,
   useAppScaleStore,
 } from './scaleStore';
 
@@ -51,14 +55,15 @@ try {
 
 const round = value => PixelRatio.roundToNearestPixel(value);
 
-// Phones ignore the OS font-size setting (iOS Dynamic Type / Android Font
-// size) so it cannot compound with the in-app scale and break layouts. iPads
-// and Android tablets have the room for it, so they keep honouring it.
-// DeviceInfo.isTablet() is fixed per device, unlike a window-size check, so
-// split-screen and rotation do not flip it.
-const FORCED_TEXT_PROPS = DeviceInfo.isTablet()
-  ? {}
-  : { allowFontScaling: false };
+// React Native's own OS font scaling is off everywhere. The device font size
+// is still honoured - the wrappers multiply it in (scaleConfig.osTextScaleFor)
+// - but doing it in JS lets it be floored at 1, capped, and kept off icons,
+// none of which allowFontScaling can do. The OS Bold Text setting is undone
+// here on iOS (unboldSystemWeight) and in MainActivity.attachBaseContext on
+// Android, where JS cannot see or reach it.
+const FORCED_TEXT_PROPS = { allowFontScaling: false };
+
+const SINGLE_LINE = { numberOfLines: 1 };
 
 // React Native hangs statics off these components that other libraries reach
 // for - react-native-keyboard-aware-scroll-view calls TextInput.State
@@ -91,11 +96,47 @@ const copyStatics = (target, source) => {
 };
 
 /**
+ * A text element's own fixed size, loosened into a floor once its text is
+ * scaled up, so the box grows with the text rather than clipping it. Covers
+ * the common shapes: a badge or label with a `height`, a single-line input
+ * with a `height`, and a square/circle count badge (width === height).
+ *
+ * Only the element itself - a fixed-size parent View still has to be changed
+ * at the call site (height -> minHeight).
+ */
+const relaxFixedSize = flat => {
+  const loosened = {};
+  const { height, width } = flat;
+  if (typeof height === 'number') {
+    loosened.height = undefined;
+    loosened.minHeight = Math.max(height, flat.minHeight ?? 0);
+    if (typeof width === 'number' && width === height) {
+      loosened.width = undefined;
+      loosened.minWidth = Math.max(width, flat.minWidth ?? 0);
+    }
+  }
+  if (typeof flat.maxHeight === 'number') {
+    loosened.maxHeight = undefined;
+  }
+  return loosened;
+};
+
+/**
  * Returns `style` with its fontSize (and lineHeight, so tall text does not
  * clip) multiplied by the active scale. The original style is kept in front of
  * the override, so everything the caller set is preserved.
+ *
+ * When the text is scaled UP and `relaxSize` is set, the element's own fixed
+ * height is turned into a minHeight as well (relaxFixedSize). Off for a
+ * multiline input, which is meant to keep its box and scroll inside it.
  */
-export const scaleTextStyle = (style, fontScale, iconScale, insideText) => {
+export const scaleTextStyle = (
+  style,
+  fontScale,
+  iconScale,
+  insideText,
+  relaxSize = true,
+) => {
   if (fontScale === 1 && iconScale === 1) {
     return style;
   }
@@ -124,26 +165,135 @@ export const scaleTextStyle = (style, fontScale, iconScale, insideText) => {
     override.lineHeight = round(flat.lineHeight * scale);
   }
 
+  if (relaxSize && scale > 1 && flat) {
+    Object.assign(override, relaxFixedSize(flat));
+  }
+
   return style == null ? override : [style, override];
+};
+
+/**
+ * iOS Bold Text, cancelled out in JS.
+ *
+ * With Bold Text on, iOS draws the SYSTEM font one weight up (Regular comes
+ * out Semibold), so text is wider than designed. React Native measures with
+ * that same font, so nothing clips - but the app no longer looks as designed.
+ * Asking for one weight lighter lands back on the designed weight, measured
+ * in the iOS simulator for every weight: 300->Regular, 400->Semibold,
+ * 500->Bold, 600->Heavy, 800->Black. Medium (500) has no exact inverse and
+ * comes out Regular.
+ *
+ * Bundled fonts (the app's Roboto, icon fonts) are never changed by Bold
+ * Text, so only text without a fontFamily (or 'System') is touched. Nested
+ * <Text> inherits its parent's family, which this cannot see, so only the
+ * outermost <Text> is adjusted; a nested run with its own weight keeps it.
+ */
+const BOLD_TEXT_INVERSE = {
+  100: '100',
+  200: '100',
+  300: '200',
+  400: '300',
+  500: '300',
+  600: '400',
+  700: '500',
+  800: '600',
+  900: '800',
+};
+
+const NAMED_WEIGHTS = { normal: 400, bold: 700 };
+
+export const unboldSystemWeight = (style, insideText) => {
+  if (insideText) {
+    return null;
+  }
+  const flat = StyleSheet.flatten(style) || {};
+  if (flat.fontFamily && flat.fontFamily !== 'System') {
+    return null;
+  }
+  const declared = flat.fontWeight ?? 400;
+  const weight = NAMED_WEIGHTS[declared] ?? Number(declared);
+  const lighter = BOLD_TEXT_INVERSE[weight];
+  return lighter ? { fontWeight: lighter } : null;
+};
+
+const withBoldTextUndone = (style, iosBoldText, insideText) => {
+  if (!iosBoldText || Platform.OS !== 'ios') {
+    return style;
+  }
+  const lighter = unboldSystemWeight(style, insideText);
+  if (!lighter) {
+    return style;
+  }
+  return style == null ? lighter : [style, lighter];
+};
+
+/**
+ * The device font-size multiplier for one element, honouring React Native's
+ * own opt-outs so a call site can still use them: allowFontScaling={false}
+ * ignores the device size (decorative glyphs, text inside a fixed graphic),
+ * maxFontSizeMultiplier caps it. The in-app step applies either way.
+ */
+const osScaleFor = (
+  osTextScale,
+  { allowFontScaling, maxFontSizeMultiplier },
+) => {
+  if (allowFontScaling === false) {
+    return 1;
+  }
+  if (typeof maxFontSizeMultiplier === 'number' && maxFontSizeMultiplier >= 1) {
+    return Math.min(osTextScale, maxFontSizeMultiplier);
+  }
+  return osTextScale;
+};
+
+/**
+ * Floor for adjustsFontSizeToFit: shrink-to-fit may take back what the text
+ * settings added, never go below the designed size. So at the default size it
+ * does nothing - a title that used to wrap or ellipsize still does - and on
+ * Android, where it also shrinks to fit a constrained HEIGHT, it cannot make
+ * text smaller than designed either. Returns null when there is nothing to do.
+ */
+const fitFloorFor = (fontScale, { adjustsFontSizeToFit, minimumFontScale }) => {
+  if (!adjustsFontSizeToFit) {
+    return null;
+  }
+  const floor = Math.min(1, 1 / fontScale);
+  const requested = typeof minimumFontScale === 'number' ? minimumFontScale : 0;
+  return { minimumFontScale: Math.max(requested, floor) };
 };
 
 export const makeScaledText = BaseText => {
   const ScaledText = ({ style, ...rest }) => {
-    // Android trim is applied here, not folded into fontScale, so the settings
-    // UI keeps showing the same px value on both platforms.
-    const fontScale =
-      useAppScaleStore(selectFontScale) *
-      useAppScaleStore(selectPlatformTextScale);
+    // In-app step x device font size, capped at MAX_TEXT_SCALE. Icons use
+    // iconScale instead (see scaleTextStyle), which the store caps the same way.
+    const fontScale = combinedTextScale(
+      useAppScaleStore(selectFontScale),
+      osScaleFor(useAppScaleStore(selectOsTextScale), rest),
+    );
     const iconScale = useAppScaleStore(selectIconScale);
+    const iosBoldText = useAppScaleStore(selectIosBoldText);
     const insideText = useContext(TextAncestorContext);
 
     const scaledStyle = useMemo(
-      () => scaleTextStyle(style, fontScale, iconScale, insideText),
-      [style, fontScale, iconScale, insideText],
+      () =>
+        withBoldTextUndone(
+          scaleTextStyle(style, fontScale, iconScale, insideText),
+          iosBoldText,
+          insideText,
+        ),
+      [style, fontScale, iconScale, insideText, iosBoldText],
     );
 
-    // Spread last so no call site can turn OS font scaling back on for phones.
-    return <BaseText {...rest} style={scaledStyle} {...FORCED_TEXT_PROPS} />;
+    // Spread last: React Native's own OS scaling stays off; osScaleFor has
+    // already applied the device size the way the caller asked.
+    return (
+      <BaseText
+        {...rest}
+        {...fitFloorFor(fontScale, rest)}
+        style={scaledStyle}
+        {...FORCED_TEXT_PROPS}
+      />
+    );
   };
 
   // Keep the name React Native gave it so element inspectors, snapshot tests
@@ -154,18 +304,40 @@ export const makeScaledText = BaseText => {
 
 export const makeScaledTextInput = BaseTextInput => {
   const ScaledTextInput = ({ style, ...rest }) => {
-    const fontScale =
-      useAppScaleStore(selectFontScale) *
-      useAppScaleStore(selectPlatformTextScale);
+    // In-app step x device font size, capped at MAX_TEXT_SCALE. Icons use
+    // iconScale instead (see scaleTextStyle), which the store caps the same way.
+    const fontScale = combinedTextScale(
+      useAppScaleStore(selectFontScale),
+      osScaleFor(useAppScaleStore(selectOsTextScale), rest),
+    );
     const iconScale = useAppScaleStore(selectIconScale);
+    const iosBoldText = useAppScaleStore(selectIosBoldText);
 
     const scaledStyle = useMemo(
-      () => scaleTextStyle(style, fontScale, iconScale, false),
-      [style, fontScale, iconScale],
+      () =>
+        withBoldTextUndone(
+          scaleTextStyle(style, fontScale, iconScale, false, !rest.multiline),
+          iosBoldText,
+          false,
+        ),
+      [style, fontScale, iconScale, rest.multiline, iosBoldText],
     );
 
+    // Android lets a single-line input's placeholder wrap onto a second line,
+    // which the input then clips - common once the text is large. One line,
+    // unless the caller said otherwise.
+    const lineProps =
+      Platform.OS === 'android' && !rest.multiline && rest.numberOfLines == null
+        ? SINGLE_LINE
+        : null;
+
     return (
-      <BaseTextInput {...rest} style={scaledStyle} {...FORCED_TEXT_PROPS} />
+      <BaseTextInput
+        {...rest}
+        {...lineProps}
+        style={scaledStyle}
+        {...FORCED_TEXT_PROPS}
+      />
     );
   };
 

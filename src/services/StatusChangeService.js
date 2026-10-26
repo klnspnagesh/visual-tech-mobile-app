@@ -4,10 +4,11 @@ import InternetConnectionCheck from "../components/molecules/InternetConnectionC
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
 import { useLoginDetailsStore } from "../store/globalStore";
-import { ALLOWED_STATUSES, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
+import { ALLOWED_STATUSES, BACKEND_TO_UI, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
 import Strings from "../utils/Strings";
 import { generateUUID } from "./uuidOperations";
 import { middlewareApi, ninePackApi } from "./ApiClient";
+import { workflowFeature } from '../screens/workflow/WorkflowParent';
 
 export const statusChangeApi = async inpObj => {
   try {
@@ -133,6 +134,14 @@ export const ActivityLineUpdate = async (payload) => {
 };
 
 
+// Prefer the assignment table's own status when it is a labour status in STATUS_FLOW;
+// activity_line can be missing for some assignments, so only fall back to it otherwise.
+export const resolveLabourUiStatus = (labourTimeSheetRow) => {
+  const assignmentUiStatus = BACKEND_TO_UI[labourTimeSheetRow?.assignment_status?.toUpperCase()];
+  const isFlowStatus = assignmentUiStatus === 'Open' || Boolean(STATUS_FLOW[assignmentUiStatus]);
+  return (isFlowStatus ? assignmentUiStatus : BACKEND_TO_UI[labourTimeSheetRow?.status?.toUpperCase()]) || 'Open';
+};
+
 export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTaskLocal) => {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -157,11 +166,12 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
               (__, activityResults) => {
                 const activityRow = activityResults.rows.length > 0 ? activityResults.rows.item(0) : null;
                 const status = Object(ALLOWED_STATUSES).includes(assignmentRow.status.toUpperCase())
-                  ? activityRow.status == 'Departed' ? activityRow.status : assignmentRow.status
+                  ? activityRow?.status == 'Departed' ? activityRow.status : assignmentRow.status
                   : assignmentRow.status;
                 resolve([{
                   reference_id: assignmentRow.reference_id,
                   status,
+                  assignment_status: assignmentRow.status,
                   technician_code: assignmentRow.technician_code,
                   manual_start_time: null,
                   created_date: null,
@@ -240,6 +250,10 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
 // };
 
 export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId) => {
+  // activity lines (workflow timers) only exist for work orders
+  if (!workflowFeature('timer')) {
+    return false;
+  }
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

@@ -406,7 +406,6 @@ export const getFilteredWoByDatesAsync = async (dates = [], page = 1, pageSize =
       throw new Error('Network response was not ok');
     }
     const responseData = await response.json();
-    console.log('Filtered Work Orders Response:', responseData); // Debug log
     return responseData;
   } catch (error) {
     throw error;
@@ -442,7 +441,6 @@ export const getSearchedWoByDatesAsync = async (workOrderNum, page = 1, pageSize
       throw new Error('Network response was not ok');
     }
     const responseData = await response.json();
-    console.log('Filtered Work Orders Response:', responseData); // Debug log
     return responseData;
   } catch (error) {
     throw error;

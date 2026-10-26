@@ -162,6 +162,7 @@ const styles = StyleSheet.create({
     borderColor: '#000',
   },
   optionText: {
+    flexShrink: 1,
     fontSize: theme.fontSize.base,
     color: Colors.black2,
     fontFamily: theme.fontFamily.regular,

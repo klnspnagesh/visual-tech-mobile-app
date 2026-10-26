@@ -615,7 +615,11 @@ const AddEditNote = ({navigation, route}) => {
           {route.params.isWorkflowsAdd ? (
             newFigmaScreens ? (
               <View>
-                <Text style={styles.noteEditText(fontSize)}>
+                <Text
+                  style={styles.noteEditText(fontSize)}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.5}>
                   {'Add New Note'}
                 </Text>
               </View>
@@ -633,7 +637,11 @@ const AddEditNote = ({navigation, route}) => {
             )
           ) : newFigmaScreens ? (
             <View style={{}}>
-              <Text style={styles.noteEditText(fontSize)}>
+              <Text
+                style={styles.noteEditText(fontSize)}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}>
                 {Strings.WOEDITNOTE}
               </Text>
             </View>

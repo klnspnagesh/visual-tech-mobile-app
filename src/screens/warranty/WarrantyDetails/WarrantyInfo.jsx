@@ -22,7 +22,7 @@ import EquipmentCard from '../../equipment/components/EquipmentCard';
 import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
-import { getInfoFields } from '../utils/WarrantyFields';
+import { getInfoFields, formatDateDisplay } from '../utils/WarrantyFields';
 
 const getInfoDisplayFields = warrantyName =>
   getInfoFields(warrantyName).map(field => ({
@@ -58,7 +58,7 @@ const InfoRow = ({ label, value, isDate }) => {
       {isDate && (
         <>
           <CalendarIcon width={theme.iconSize.px14} height={theme.iconSize.px14} style={styles.infoDateIcon} />
-          <Text style={styles.infoText}>{value}</Text>
+          <Text style={styles.infoText}>{formatDateDisplay(value)}</Text>
         </>
       )}
     </View>
@@ -151,7 +151,7 @@ const WarrantyInfo = ({ route, navigation }) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => navigation.pop(2)}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
           testID={dynamic_screen_header_test_ids.back_button}
@@ -160,7 +160,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         >
           <ArrowIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
         </Pressable>
-        <Text style={styles.headerTitle} numberOfLines={1}>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           {warrantyName ? `${warrantyName} Warranty` : 'Warranty Info'}
         </Text>
         {canEditWarranty ? (
@@ -413,6 +413,7 @@ const styles = StyleSheet.create({
   },
   infoRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'flex-start',
     marginTop: 8,
   },

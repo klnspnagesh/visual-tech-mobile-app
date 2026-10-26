@@ -28,7 +28,7 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import { HandleModeChange } from '../../utils/OrientationChange';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
-import {Avatar} from 'react-native-paper';
+import Avatar from '../../components/atoms/Avatar';
 
 const getInitials = name =>
   name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
@@ -43,6 +43,7 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import AddIconSvg from '../../assets/Images/AddIcon.svg';
 import DeleteIcon from '../../assets/Images/Delete.svg';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { isStepNote } from '../notes/useWoStepNotes';
 const NotesItem = ({
   item,
   params,
@@ -67,6 +68,7 @@ const NotesItem = ({
   onReCreateNote,
   index,
 }) => {
+  const isWorkflowStepNote = isStepNote(item);
   // Shared between Customer notes and Work Order notes - branch on isCustomerNotes
   // to check the matching permission tree for each.
   const canEditCustomerNotes = isCustomerNotes
@@ -97,6 +99,7 @@ const NotesItem = ({
   const [selectedNoteItem, setselectedNoteItem] = useState('');
   const [NotesTechEdit, setNotesTechEdit] = useState(false);
   const [showMessageModal, setShowMessageModal] = useState(null);
+  const [stepNoteAlertVisible, setStepNoteAlertVisible] = useState(false);
   const navigation = useNavigation();
 
   const orientation = HandleModeChange();
@@ -106,6 +109,10 @@ const NotesItem = ({
   }, [refresh]);
 
   const handleLongPress = item2 => {
+    if (isWorkflowStepNote) {
+      setStepNoteAlertVisible(true);
+      return;
+    }
     Vibration.vibrate(500);
     setShowDeleteIcon(true);
   };
@@ -126,6 +133,10 @@ const NotesItem = ({
   };
 
   const handleNotePress = async () => {
+    if (isWorkflowStepNote) {
+      setStepNoteAlertVisible(true);
+      return;
+    }
     if (!canEditCustomerNotes) return;
     openEditNoteModal();
   };
@@ -213,9 +224,9 @@ useEffect(() => {
           WoDetailsStyles.NotesDisplayMainView
         }>
         <Pressable
-        testID={work_order_test_ids.work_order_notes_card_click}
+        testID={isWorkflowStepNote ? work_order_test_ids.work_order_step_note_card(item?.note_id) : work_order_test_ids.work_order_notes_card_click}
         accessible={true}
-        accessibilityLabel={work_order_test_ids.work_order_notes_card_click}
+        accessibilityLabel={isWorkflowStepNote ? work_order_test_ids.work_order_step_note_card(item?.note_id) : work_order_test_ids.work_order_notes_card_click}
           style={{
             borderRadius: 3,
             padding: 7,
@@ -227,8 +238,8 @@ useEffect(() => {
           onPressOut={handlePressOut}
           onPress={handleNotePress}>
           <View style={WoDetailsStyles.IconNoteView}>
-            <View style={WoDetailsStyles.threeiconsView}>
-              <View style={WoDetailsStyles.oneView}>
+            <View style={[WoDetailsStyles.threeiconsView, styles.headerRow]}>
+              <View style={[WoDetailsStyles.oneView, styles.headerLeft]}>
                 {techAvatar ? (
                   <Avatar.Text
                     size={30}
@@ -245,15 +256,26 @@ useEffect(() => {
 
                 <View style={styles.itemTitle}>
                   <Text
-                    style={WoDetailsStyles.NoteSubjectView(fontSize)}
+                    style={[WoDetailsStyles.NoteSubjectView(fontSize), styles.authorName]}
                     numberOfLines={1}>
                     {techAvatar}
                   </Text>
-                  <Text style={styles.itemYou(fontSize)}></Text>
+                  {isWorkflowStepNote ? (
+                    <View
+                      testID={work_order_test_ids.work_order_step_note_label(item?.note_id)}
+                      accessibilityLabel={work_order_test_ids.work_order_step_note_label(item?.note_id)}
+                      style={styles.stepChip}>
+                      <Text style={styles.stepChipText} numberOfLines={1}>
+                        {Strings.STEP_NOTE_CHIP}
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text style={styles.itemYou(fontSize)}></Text>
+                  )}
                 </View>
               </View>
 
-              <View style={WoDetailsStyles.oneView}>
+              <View style={[WoDetailsStyles.oneView, styles.dateBlock]}>
                 <View style={WoDetailsStyles.itemDateView}>
                   <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
                     {moment(item?.modified_date).format(YEARMONTHDATE.MMDDYYYY)}{' '}
@@ -356,6 +378,16 @@ useEffect(() => {
         />
       )}
 
+      {stepNoteAlertVisible && (
+        <ShowMessageModal
+          messageModalVisible={stepNoteAlertVisible}
+          handleMessageModal={() => setStepNoteAlertVisible(false)}
+          showMessage={Strings.STEP_NOTE_WORKFLOW_ONLY}
+          multipleActions={false}
+          primaryResponseButton={'Ok'}
+        />
+      )}
+
       {showMessageModal && (
         <ShowMessageModal
           messageModalVisible={!!showMessageModal}
@@ -404,8 +436,29 @@ const styles = StyleSheet.create({
     width: scaleIconBox(theme.iconSize.px25),
   }),
   custContentView: { marginTop: 3 },
+  headerLeft: { flexShrink: 1 },
+  authorName: { flexShrink: 1 },
+  // The author name gives way, not the "Step" label.
+  stepChip: {
+    flexShrink: 0,
+    marginLeft: 6,
+    marginTop: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: theme.radius.sm,
+    backgroundColor: Colors.blue_1,
+  },
+  stepChipText: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xxs,
+    color: Colors.blue_8,
+  },
   itemYou: fontSize => ({ marginLeft: 10 }),
-  itemTitle: { flexDirection: 'row' },
+  itemTitle: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
+  // At large text the date/time drops under the author instead of running
+  // off the card.
+  headerRow: { flexWrap: 'wrap', rowGap: 2 },
+  dateBlock: { marginLeft: 'auto' },
 });
 
 export default NotesItem;
