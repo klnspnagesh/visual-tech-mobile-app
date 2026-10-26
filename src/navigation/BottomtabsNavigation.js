@@ -199,6 +199,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
       // Process each object in the batch
       for (const obj of objects) {
+        if (tableName === 'activity_line' && obj?.uuid_id == null) {
+          continue;
+        }
         await upsertTimeSheet({
           [tableName]: obj, // Wrap in the expected structure
         });
