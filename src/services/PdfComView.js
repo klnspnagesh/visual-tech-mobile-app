@@ -1450,7 +1450,8 @@ MathTruncHandler(inputitem?.workorder_step_id),
      const estimate = await getOne('SELECT * FROM estimate WHERE estimate_id IN (?, ?)', idVariants(estimateId));
      const recipient = estimate?.email_id?.trim();
      if (!recipient) {
-       Alert.alert('No Email on File', 'This estimate does not have an email address on file.');
+       setShowMessage('This estimate does not have an email address on file.');
+       setMessageModalVisible(true);
        return;
      }
      const divisionId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
@@ -1463,12 +1464,15 @@ MathTruncHandler(inputitem?.workorder_step_id),
        acceptInFull: true,
      });
      if (!result.success) {
-       Alert.alert('Error', result.message);
+       setShowMessage(result.message);
+       setMessageModalVisible(true);
        return;
      }
-     Alert.alert('Sent', `The estimate was emailed to ${recipient}.`);
+     setShowMessage(`The estimate was emailed to ${recipient}.`);
+     setMessageModalVisible(true);
    } catch (error) {
-     Alert.alert('Error', 'Failed to send the estimate email.');
+     setShowMessage('Failed to send the estimate email.');
+     setMessageModalVisible(true);
    } finally {
      setLoading(false);
    }
@@ -1561,6 +1565,8 @@ MathTruncHandler(inputitem?.workorder_step_id),
         action={route?.params?.action}
         handlePdfSave={handlePdfSave}
         onSharePress={() => setShareOptionsModalVisible(true)}
+        handleShare={handleShare}
+        showShareOptionsMenu={!!estimateId}
       />
       <CPDFReaderView
         ref={readerRef}
@@ -1595,6 +1601,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
         onShare={handleShare}
         onSendEmail={handleSendEmail}
         onDownload={handleDownload}
+        isConnected={isConnected}
       />
     </View>
   );

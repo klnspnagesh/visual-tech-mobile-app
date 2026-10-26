@@ -14,10 +14,11 @@ const ICON_SIZE = 20;
 
 // Same popover shape as DetailHeaderModal's header menu: a FADE modal anchored
 // top-right under the icon that opened it, not a centered dialog or bottom sheet.
-const PdfShareOptionsModal = ({visible, onClose, onShare, onSendEmail, onDownload}) => {
+const PdfShareOptionsModal = ({visible, onClose, onShare, onSendEmail, onDownload, isConnected = true}) => {
   const {fontSize} = useFontSize();
 
-  const select = action => {
+  const select = (action, enabled) => {
+    if (!enabled) return;
     onClose();
     action?.();
   };
@@ -43,8 +44,8 @@ const PdfShareOptionsModal = ({visible, onClose, onShare, onSendEmail, onDownloa
                 testID={pdf_share_options_modal_test_ids.share}
                 accessible={true}
                 accessibilityLabel={pdf_share_options_modal_test_ids.share}
-                style={styles.headerModal}
-                onPress={() => select(onShare)}>
+                style={[styles.headerModal, !isConnected && styles.disabled]}
+                onPress={() => select(onShare, isConnected)}>
                 <ShareIcon width={ICON_SIZE} height={ICON_SIZE} />
                 <Text style={styles.sharetxt(fontSize)}>Share</Text>
               </Pressable>
@@ -53,8 +54,8 @@ const PdfShareOptionsModal = ({visible, onClose, onShare, onSendEmail, onDownloa
                 testID={pdf_share_options_modal_test_ids.send_email}
                 accessible={true}
                 accessibilityLabel={pdf_share_options_modal_test_ids.send_email}
-                style={styles.headerModal}
-                onPress={() => select(onSendEmail)}>
+                style={[styles.headerModal, !isConnected && styles.disabled]}
+                onPress={() => select(onSendEmail, isConnected)}>
                 <EmailIcon width={ICON_SIZE} height={ICON_SIZE} />
                 <Text style={styles.sharetxt(fontSize)}>Send Email</Text>
               </Pressable>
@@ -101,6 +102,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     minHeight: 32,
     alignItems: 'center',
+  },
+  disabled: {
+    opacity: 0.4,
   },
   sharetxt: fontSize => ({
     fontSize: theme.fontSize.base,
