@@ -873,7 +873,9 @@ export const textManagerModalValues = {
   Reset: 'Reset',
   // Under each stepper: why the size is what it is.
   DeviceSizeNote: percent =>
-    `Includes your device's text size (${percent}%). Use Smaller to make just this app smaller.`,
+    `Starts from your device's text size (${percent}%). Larger and Smaller adjust this app from there.`,
+  DeviceIconSizeNote: percent =>
+    `Starts from what your device's text size does to icons (${percent}%). Larger and Smaller adjust this app from there.`,
   TextAtMaxNote: 'This is the largest text size the app supports.',
   IconAtMaxNote: 'This is the largest icon size the app supports.',
   IncreaseHint: 'Makes it a little larger',

@@ -94,7 +94,9 @@ const styles = StyleSheet.create({
   modalView: {
     backgroundColor: Colors.white,
     marginTop: Platform.OS === 'ios' || isTablet() ? 50 : 0,
-    width: 190,
+    // A floor, not a width: the labels grow with the text size and a fixed
+    // 190 broke "Send Email" over two lines.
+    minWidth: 190,
     padding: 10,
     borderRadius: 10,
   },
