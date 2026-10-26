@@ -1,6 +1,7 @@
 import React from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../theme';
+import Colors from '../../utils/Colors';
 import {scale} from '../../utils/Responsive';
 import {scaleIconBox} from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
@@ -25,9 +26,11 @@ const CatalogCartCount = ({count = 0, testID}) => {
       accessibilityValue={{now: count}}>
       <CartIcon width={theme.iconSize.base} height={theme.iconSize.base} />
       {count > 0 ? (
-        <Text style={styles.count} numberOfLines={1}>
-          {count}
-        </Text>
+        <View style={styles.badge}>
+          <Text style={styles.count} numberOfLines={1}>
+            {count}
+          </Text>
+        </View>
       ) : null}
     </View>
   );
@@ -36,10 +39,20 @@ const CatalogCartCount = ({count = 0, testID}) => {
 export default React.memo(CatalogCartCount);
 
 const styles = StyleSheet.create({
+  badge: {
+    position: 'absolute',
+    top: -scale(theme.spacing.sm),
+    right: -scale(theme.spacing.xxs),
+    minWidth: scale(theme.spacing.base),
+    height: scale(theme.spacing.base),
+    borderRadius: scale(theme.spacing.base) / 2,
+    paddingHorizontal: scale(theme.spacing.xs),
+    backgroundColor: Colors.red,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   count: {
     ...catalogTextStyles.tagBold,
-    position: 'absolute',
-    top: -scale(theme.spacing.xs),
-    right: -scale(theme.spacing.xxs),
+    color: Colors.white,
   },
 });
