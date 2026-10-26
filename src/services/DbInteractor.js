@@ -3078,7 +3078,6 @@ const UpdateStepCompleteForStepsInOffline = async () => {
         };
 
 const UpdateWorkorderWorkflowCompleteInOffline = async (clientUuId, wowfId) => {
-  console.log(clientUuId, wowfId, 'clientUuId, wowfIdclientUuId, wowfIdclientUuId, wowfId')
     return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
