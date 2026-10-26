@@ -33,6 +33,7 @@ import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { getIsManualWorkflow } from '../../../utils/rolePermissions';
+import { numericIdOrRaw } from '../../../components/MathTruncHandler';
 
 const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames }) => {
   const {fontSize} = useFontSize();
@@ -47,7 +48,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     if (status == 'DONE') {
       const isManual = getIsManualWorkflow();
       await completeWoDoneStatus({
-        sono: Number(work_order_id),
+        sono: numericIdOrRaw(work_order_id),
         assignmentid: assignmentId || '',
         apiStatus: status,
         isManual,
