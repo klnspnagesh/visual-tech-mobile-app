@@ -1078,6 +1078,7 @@ export const transactionType = {
   TYPE_EDIT: 'Edit',
   TYPE_DELETE: 'Delete',
   TYPE_PUT: 'Put',
+  TYPE_ADD_LABOR_STATUS_CHANGE: 'Add Labor Status Change',
 };
 
 export const transactionTypePriority = {
@@ -1134,6 +1135,7 @@ export const tableName = {
   update_workorder_workflow_equipment: 'updateWoWfEquipment',
   update_workorder_primary_contact: 'update_workorder_primary_contact',
   update_customer_primary_contact: 'update_customer_primary_contact',
+  labor_status_change: 'labor_status_change',
   parts_cart: 'parts_cart',
   parts_cart_delete: 'parts_cart_delete',
 };
@@ -1422,7 +1424,8 @@ export const getRoundedDDHHMM = () => {
 };
 
  export const getRoundedDate = () => moment().format("MM/DD/YYYY");
- export const getRoundedHHMM = () => moment().format("YYYY-MM-DD HH:mm:ss") + "+0000";
+
+ export const getRoundedHHMM = () => moment.utc().format("YYYY-MM-DDTHH:mm:ssZ");
  
  
 
