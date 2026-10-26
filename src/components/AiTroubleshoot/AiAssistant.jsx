@@ -27,6 +27,7 @@ import useAiTroubleshoot, { AiStages } from './useAiTroubleshoot';
 import AiTroubleshootSection from './AiTroubleshootSection';
 import { toPlainText } from './AiTroubleshootChatModal';
 import openAiRecord from './openAiRecord';
+import AiWorkOrderPicker from './AiWorkOrderPicker';
 import { getRolePermission } from '../../utils/rolePermissions';
 
 // Off any record: history only, nothing to diagnose.
@@ -39,7 +40,34 @@ const FAB_BOTTOM = 60;
 export const AI_CONTENT_MAX_WIDTH = 760;
 const ICON_SIZE = 26;
 
-const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
+// What the assistant shows. The panel views (history, the work order picker,
+// a record's intro) and the conversation share one window (the chat modal).
+export const AiView = {
+  CLOSED: 'closed',
+  HISTORY: 'history',
+  PICKER: 'picker',
+  INTRO: 'intro',
+  CHAT: 'chat',
+};
+
+const AiAssistantSession = ({
+  context,
+  navigation,
+  subscribedPackages,
+  // Away from any record: a work order picked to diagnose (AiWorkOrderPicker)
+  // becomes the assistant's record.
+  onPickWorkOrder,
+  // Where a session the assistant opens itself starts (a picked work order's
+  // diagnosis, or the picker on coming back from it) and the views Back
+  // steps through from there. Such a session opens without sliding in again.
+  initialView = AiView.CLOSED,
+  initialBackStack = [],
+  // Back from the first view of such a session: to where it came from (the
+  // picker), instead of closing the assistant.
+  onBackFromStart,
+  // The assistant was closed.
+  onDismiss,
+}) => {
   const controller = useAiTroubleshoot({
     workOrder: context.workOrder,
     equipmentList: context.equipmentList || [],
@@ -47,36 +75,100 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
     scope: context.scope,
     customerId: context.customerId,
   });
-  const [panelOpen, setPanelOpen] = React.useState(false);
-  // The conversation replaces the panel while it is open; closing it closes
-  // the assistant (one tap back to the screen). One modal at a time: the
-  // keyboard handling does not reach a modal opened inside another.
-  const [chatOpen, setChatOpen] = React.useState(false);
+  // Moving to another view remembers the one left, and the device's Back
+  // returns to it; Back from the first view closes the assistant (back to
+  // the screen it was opened on). The close icon always closes it.
+  const [view, setView] = React.useState(initialView);
+  const viewRef = React.useRef(initialView);
+  const backStack = React.useRef(initialBackStack);
+  const show = React.useCallback(next => {
+    viewRef.current = next;
+    setView(next);
+  }, []);
+  const go = React.useCallback(
+    next => {
+      const current = viewRef.current;
+      if (next === current) return;
+      if (current !== AiView.CLOSED) backStack.current = [...backStack.current, current];
+      show(next);
+    },
+    [show],
+  );
+  // Opening from the assistant's button: a fresh trail.
+  const start = React.useCallback(
+    next => {
+      backStack.current = [];
+      show(next);
+    },
+    [show],
+  );
+  const close = React.useCallback(() => {
+    backStack.current = [];
+    show(AiView.CLOSED);
+  }, [show]);
+  const back = React.useCallback(() => {
+    const previous = backStack.current[backStack.current.length - 1];
+    if (previous) {
+      backStack.current = backStack.current.slice(0, -1);
+      show(previous);
+    } else if (onBackFromStart) {
+      onBackFromStart();
+    } else {
+      close();
+    }
+  }, [show, close, onBackFromStart]);
+
+  const panelOpen = view === AiView.HISTORY || view === AiView.PICKER || view === AiView.INTRO;
+  const chatOpen = view === AiView.CHAT;
   // While a linked record is being found or downloaded: what the chat says.
   const [linkStatus, setLinkStatus] = React.useState('');
-  const setConversationOpen = React.useCallback(next => {
-    setChatOpen(next);
-    if (next) setPanelOpen(false);
+  // From the section: Diagnose problem / a finished diagnosis open the
+  // conversation; its close icon closes the assistant.
+  const setConversationOpen = React.useCallback(
+    next => (next ? go(AiView.CHAT) : close()),
+    [go, close],
+  );
+  // No slide when a session opens itself; the usual slide once it has been
+  // closed.
+  const [openAnimation, setOpenAnimation] = React.useState(
+    initialView === AiView.CLOSED ? 'slide' : 'none',
+  );
+  const wasOpen = React.useRef(initialView !== AiView.CLOSED);
+  React.useEffect(() => {
+    if (view !== AiView.CLOSED) {
+      wasOpen.current = true;
+    } else if (wasOpen.current) {
+      wasOpen.current = false;
+      setOpenAnimation('slide');
+      onDismiss?.();
+    }
+  }, [view, onDismiss]);
+
+  // A picked work order's earlier conversations, as when the assistant is
+  // opened on its screen.
+  React.useEffect(() => {
+    if (initialView === AiView.INTRO) controller.loadPastSessions();
+    // Once, for the session the pick opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const hasRecord = context.key !== NO_RECORD.key;
-  // History is the panel's whole content off a record, and a toggle on one.
-  const [showHistory, setShowHistory] = React.useState(false);
-  const historyVisible = showHistory || !hasRecord;
+  const picking = view === AiView.PICKER;
+  const historyVisible = view === AiView.HISTORY;
   const { loadHistory } = controller;
   React.useEffect(() => {
-    if (panelOpen && historyVisible) loadHistory();
-  }, [panelOpen, historyVisible, loadHistory]);
+    if (historyVisible) loadHistory();
+  }, [historyVisible, loadHistory]);
 
   // Off a record: the history. On one: straight into this user's latest
   // conversation about it, or a new one when there is none yet.
   const open = async () => {
     if (!hasRecord) {
-      setPanelOpen(true);
+      start(AiView.HISTORY);
       return;
     }
     if (controller.stage !== AiStages.INTRO) {
-      setConversationOpen(true);
+      start(AiView.CHAT);
       return;
     }
     // A work order created moments ago reaches the assistant without its
@@ -87,27 +179,27 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
       : await controller.loadPastSessions();
     if (sessions?.length > 0) {
       controller.openSession(sessions[0]);
-      setConversationOpen(true);
+      start(AiView.CHAT);
     } else {
-      newChat(record?.equipmentList);
+      newChat(record?.equipmentList, { fresh: true });
     }
   };
 
   // A fresh conversation about this record. With several pieces of equipment
   // the panel asks which one first; otherwise straight to describing it.
   // `freshEquipment`: the list just read by open(), which this render's
-  // controller does not have yet.
-  const newChat = freshEquipment => {
+  // controller does not have yet. `fresh`: opened from the assistant's button.
+  const newChat = (freshEquipment, { fresh = false } = {}) => {
+    const to = fresh ? start : go;
+    // Away from any record: which work order? (or just a question).
+    if (!hasRecord) {
+      to(AiView.PICKER);
+      return;
+    }
     controller.reset();
-    setShowHistory(false);
     const equipment =
       Array.isArray(freshEquipment) && freshEquipment.length ? freshEquipment : controller.equipmentList || [];
-    if (context.scope !== 'customer' && equipment.length > 1) {
-      setChatOpen(false);
-      setPanelOpen(true);
-    } else {
-      setConversationOpen(true);
-    }
+    to(context.scope !== 'customer' && equipment.length > 1 ? AiView.INTRO : AiView.CHAT);
   };
 
   // A record the AI linked to (openAiRecord): opened straight away when it is
@@ -121,10 +213,7 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
     });
     setLinkStatus('');
     // Not allowed to open it (or nothing to search by): the chat stays.
-    if (opened) {
-      setChatOpen(false);
-      setPanelOpen(false);
-    }
+    if (opened) close();
   };
 
   // Generate Workflow: for a conversation about a work order, with or without
@@ -142,16 +231,17 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
   };
 
   // From inside a conversation: back to the list of all of them.
-  const showHistoryFromChat = () => {
-    setChatOpen(false);
-    setShowHistory(true);
-    setPanelOpen(true);
+  const showHistoryFromChat = () => go(AiView.HISTORY);
+
+  // From the work order picker: a conversation about no work order.
+  const justAsk = () => {
+    controller.reset();
+    go(AiView.CHAT);
   };
 
   const openFromHistory = session => {
     controller.openSession(session);
-    setShowHistory(false);
-    setConversationOpen(true);
+    go(AiView.CHAT);
   };
 
   const renderHistory = () => (
@@ -159,7 +249,7 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
       <Text style={styles.sectionLabel}>Your conversations</Text>
       {!hasRecord ? (
         <Text style={styles.hint}>
-          Tap + to ask anything, or open a work order or a piece of equipment to diagnose it.
+          Tap + to pick a work order to diagnose, or to ask anything.
         </Text>
       ) : null}
       {controller.historyLoading && controller.historySessions.length === 0 ? (
@@ -233,14 +323,15 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
         >
           <PlusIcon width={24} height={24} />
         </Pressable>
-        {hasRecord ? (
+        {hasRecord || picking ? (
           <Pressable
             testID={ai_troubleshoot_test_ids.history}
             accessible={true}
             accessibilityLabel={ai_troubleshoot_test_ids.history}
-            onPress={() => setShowHistory(v => !v)}
+            // Picking a work order: back to the list of conversations.
+            onPress={() => (historyVisible ? back() : go(AiView.HISTORY))}
             hitSlop={10}
-            style={[styles.headerBtn, showHistory && styles.headerBtnOn]}
+            style={[styles.headerBtn, historyVisible && styles.headerBtnOn]}
           >
             <HistoryIcon width={24} height={24} />
           </Pressable>
@@ -249,7 +340,7 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
           testID={ai_troubleshoot_test_ids.panel_close}
           accessible={true}
           accessibilityLabel={ai_troubleshoot_test_ids.panel_close}
-          onPress={() => setPanelOpen(false)}
+          onPress={close}
           hitSlop={10}
         >
           <CloseXIcon width={24} height={24} />
@@ -259,7 +350,13 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
         <Text style={styles.subtitle}>{context.label}</Text>
       ) : null}
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        {historyVisible ? renderHistory() : <AiTroubleshootSection {...sectionProps} part="body" />}
+        {historyVisible ? (
+          renderHistory()
+        ) : picking ? (
+          <AiWorkOrderPicker onPick={wo => onPickWorkOrder?.(wo)} onJustAsk={justAsk} />
+        ) : (
+          <AiTroubleshootSection {...sectionProps} part="body" />
+        )}
       </ScrollView>
     </>
   );
@@ -282,27 +379,64 @@ const AiAssistantSession = ({ context, navigation, subscribedPackages }) => {
         part="chat"
         panelOpen={panelOpen}
         panelView={panelView}
-        onPanelClose={() => setPanelOpen(false)}
+        onPanelClose={close}
+        onBack={back}
+        openAnimation={openAnimation}
       />
     </>
   );
 };
+
+// A work order picked in the assistant away from any record, as the context a
+// work order screen would register for it. Its fields and equipment are read
+// from the device by useAiTroubleshoot (as for a just-created work order).
+const pickedWorkOrderContext = wo => ({
+  key: `work_order_${wo.workOrderId}`,
+  scope: 'workOrder',
+  label: wo.customerName || wo.name,
+  equipmentList: [],
+  workOrderId: wo.workOrderId,
+  customerNumber: wo.customerId,
+  workOrderName: wo.name,
+});
 
 const AiAssistant = ({ navigation }) => {
   const registered = useCurrentAiContext();
   const isPasscodeVerified = useGlobalSessionStore(state => state.isPasscodeVerified);
   const isConnected = useIsConnected();
   const { subscribedPackages } = UseAppContext();
+  // A work order picked from the assistant's own list, until the assistant is
+  // closed. A screen's own record still wins.
+  const [picked, setPicked] = React.useState(null);
+  // Back from a picked work order's diagnosis: the picker again (and Back
+  // from there, the conversations), in the session about no record.
+  const [resume, setResume] = React.useState(null);
+  const clearPicked = React.useCallback(() => setPicked(null), []);
+  const clearResume = React.useCallback(() => setResume(null), []);
+  const backToPicker = React.useCallback(() => {
+    setPicked(null);
+    setResume({ view: AiView.PICKER, stack: [AiView.HISTORY] });
+  }, []);
   // Signed in, online, and the sponsor is on the AI package - the same gate as
   // every other AI entry point.
   if (!isPasscodeVerified || !isConnected || !subscribedPackages?.hasAI) return null;
-  const context = registered ?? NO_RECORD;
+  const context = registered ?? picked ?? NO_RECORD;
+  const isPicked = !registered && !!picked;
+  const isResumed = !registered && !picked && !!resume;
   return (
     <AiAssistantSession
       key={context.key}
       context={context}
       navigation={navigation}
       subscribedPackages={subscribedPackages}
+      onPickWorkOrder={wo => {
+        setResume(null);
+        setPicked(pickedWorkOrderContext(wo));
+      }}
+      initialView={isPicked ? AiView.INTRO : isResumed ? resume.view : AiView.CLOSED}
+      initialBackStack={isResumed ? resume.stack : []}
+      onBackFromStart={isPicked ? backToPicker : undefined}
+      onDismiss={isPicked ? clearPicked : isResumed ? clearResume : undefined}
     />
   );
 };

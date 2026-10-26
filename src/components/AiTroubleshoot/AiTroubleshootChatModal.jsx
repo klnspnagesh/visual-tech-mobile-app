@@ -32,6 +32,7 @@ import { theme } from '../../theme';
 import Strings from '../../utils/Strings';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import AiActionCard from './AiActionCard';
+import { aiWorkflowName } from './AiWorkflowMark';
 
 const ICON_SIZE = 24;
 
@@ -69,10 +70,39 @@ const workOrderChoiceLabel = candidate => {
 };
 
 // A deleted workflow's message keeps its text but loses Open / Rename.
-const visibleLinks = message =>
-  (message.links || []).filter(
-    link => !(message.workflow_deleted && (link.type === 'workflow' || link.type === 'rename_workflow')),
-  );
+// The buttons under a message. Its workflow link becomes "View workflow" when
+// the workflow can be viewed (the header carries the workflow itself, by name,
+// to open its tab); a workflow deleted from the work order keeps only that,
+// since the AI's copy of it can still be viewed.
+const visibleLinks = (message, canView) =>
+  (message.links || []).flatMap(link => {
+    if (link.type === 'workflow') {
+      if (canView) return [{ type: 'view_workflow', label: 'View workflow' }];
+      return message.workflow_deleted ? [] : [link];
+    }
+    if (link.type === 'rename_workflow' && message.workflow_deleted) return [];
+    return [link];
+  });
+
+// The workflow this conversation put on the work order, for the header: the
+// link that opens it and its latest name (from "Added the workflow "…"" and any
+// later "Renamed the workflow to "…""). Null when there is none, or it was
+// deleted from the work order.
+const WORKFLOW_NAMED = /(?:Added|Updated) the workflow "([^"]+)"|Renamed the workflow to "([^"]+)"/;
+const conversationWorkflow = messages => {
+  let found = null;
+  for (const message of messages || []) {
+    const link = (message.links || []).find(l => l.type === 'workflow');
+    const named = String(message.content ?? '').match(WORKFLOW_NAMED);
+    if (link) {
+      found = { link, name: named?.[1] || named?.[2] || 'Workflow', deleted: !!message.workflow_deleted };
+    } else if (found && named?.[2]) {
+      found = { ...found, name: named[2] };
+    }
+  }
+  if (!found || found.deleted) return null;
+  return { ...found, name: aiWorkflowName(found.name) ?? found.name };
+};
 
 // Keeps the input above the keyboard. On Android this edge-to-edge modal gets
 // the keyboard's height measured above the navigation bar while the screen
@@ -140,6 +170,9 @@ const AiTroubleshootChatModal = ({
   panelOpen = false,
   panelView = null,
   onPanelClose,
+  openAnimation = 'slide',
+  // The device's Back: the previous view when given, else close.
+  onBack,
   // A conversation tied to no work order, building a workflow: the work
   // orders on this device it mentions, to pick from (candidate) or dismiss.
   // { candidates, searchedServer, status }; onSearchServer runs Global Search.
@@ -159,6 +192,10 @@ const AiTroubleshootChatModal = ({
   // over, sending applies the name.
   const [renameTarget, setRenameTarget] = React.useState(null);
   const handleLink = link => {
+    if (link?.type === 'view_workflow') {
+      onViewWorkflow?.();
+      return;
+    }
     if (link?.type === 'rename_workflow') {
       if (onRenameWorkflow && link.id) {
         setRenameTarget(link.id);
@@ -197,6 +234,8 @@ const AiTroubleshootChatModal = ({
     if (!(await onSend(text))) setDraft(text);
   };
 
+  const workflowChip = React.useMemo(() => conversationWorkflow(messages), [messages]);
+
   // The assistant's panel (intro / history) in this same window when it is
   // open and the conversation is not: one modal for both, so moving between
   // them swaps the content instead of one screen sliding out and another in.
@@ -205,13 +244,13 @@ const AiTroubleshootChatModal = ({
   return (
     <Modal
       visible={visible || showPanel}
-      animationType="slide"
+      animationType={openAnimation}
       // keyboard-controller only tracks the keyboard in an Android modal
       // window that draws edge to edge; without these the input stays under it.
       statusBarTranslucent
       navigationBarTranslucent
       supportedOrientations={['portrait', 'landscape']}
-      onRequestClose={showPanel ? onPanelClose : onClose}
+      onRequestClose={onBack || (showPanel ? onPanelClose : onClose)}
     >
       {/* The modal is its own window drawn under the status and navigation
           bars, so it measures its own safe area: the app's insets are 0 there. */}
@@ -261,7 +300,7 @@ const AiTroubleshootChatModal = ({
           </Pressable>
         </View>
 
-        {onOpenLink && recordLinks.length > 0 ? (
+        {onOpenLink && (recordLinks.length > 0 || workflowChip) ? (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -269,6 +308,22 @@ const AiTroubleshootChatModal = ({
             contentContainerStyle={styles.recordRow}
             keyboardShouldPersistTaps="handled"
           >
+            {/* The workflow this conversation added, by name and highlighted:
+                opens it on the work order's Workflows tab. */}
+            {workflowChip ? (
+              <Pressable
+                testID={ai_troubleshoot_test_ids.chat_workflow_chip}
+                accessible={true}
+                accessibilityLabel={ai_troubleshoot_test_ids.chat_workflow_chip}
+                onPress={() => onOpenLink(workflowChip.link)}
+                disabled={busy}
+                style={[styles.linkBtn, styles.linkBtnOn]}
+              >
+                <Text style={[styles.linkText, styles.linkTextOn]} numberOfLines={1}>
+                  {workflowChip.name}
+                </Text>
+              </Pressable>
+            ) : null}
             {recordLinks.map(link => (
               <Pressable
                 key={`${link.type}_${link.search}`}
@@ -344,9 +399,9 @@ const AiTroubleshootChatModal = ({
                   {Strings.AI_WORKFLOW_DELETED}
                 </Text>
               ) : null}
-              {onOpenLink && visibleLinks(message).length > 0 ? (
+              {onOpenLink && visibleLinks(message, !!onViewWorkflow).length > 0 ? (
                 <View style={styles.linkRow}>
-                  {visibleLinks(message).map((link, index) => (
+                  {visibleLinks(message, !!onViewWorkflow).map((link, index) => (
                     <Pressable
                       key={`${link.type}_${index}`}
                       testID={ai_troubleshoot_test_ids.chat_link(message.message_id, index)}
@@ -356,7 +411,9 @@ const AiTroubleshootChatModal = ({
                       style={styles.linkBtn}
                     >
                       <Text style={styles.linkText} numberOfLines={1}>
-                        {link.type === 'workflow' || link.type === 'rename_workflow' ? link.label : `Open ${link.label}`}
+                        {link.type === 'workflow' || link.type === 'rename_workflow' || link.type === 'view_workflow'
+                          ? link.label
+                          : `Open ${link.label}`}
                       </Text>
                     </Pressable>
                   ))}
@@ -474,38 +531,23 @@ const AiTroubleshootChatModal = ({
             </Pressable>
           </View>
         ) : null}
-        {(onGenerateWorkflow || onViewWorkflow) && !renameTarget ? (
-          <View style={styles.actionBar}>
-            {onGenerateWorkflow ? (
-              <Pressable
-                testID={ai_troubleshoot_test_ids.chat_generate_workflow}
-                accessible={true}
-                accessibilityLabel={ai_troubleshoot_test_ids.chat_generate_workflow}
-                onPress={onGenerateWorkflow}
-                disabled={busy}
-                hitSlop={8}
-                style={[styles.actionBtn, busy && styles.sendOff]}
-              >
-                <WrenchIcon width={18} height={18} />
-                <Text style={styles.linkText}>{generateLabel}</Text>
-              </Pressable>
-            ) : null}
-            {onViewWorkflow ? (
-              <Pressable
-                testID={ai_troubleshoot_test_ids.chat_view_workflow}
-                accessible={true}
-                accessibilityLabel={ai_troubleshoot_test_ids.chat_view_workflow}
-                onPress={onViewWorkflow}
-                disabled={busy}
-                hitSlop={8}
-                style={[styles.actionBtn, busy && styles.sendOff]}
-              >
-                <Text style={styles.linkText}>View workflow</Text>
-              </Pressable>
-            ) : null}
-          </View>
-        ) : null}
         <View style={styles.inputRow}>
+          {/* Generate workflow sits with the input; the workflow it adds shows
+              in the header by name, and its message offers View workflow. */}
+          {onGenerateWorkflow && !renameTarget ? (
+            <Pressable
+              testID={ai_troubleshoot_test_ids.chat_generate_workflow}
+              accessible={true}
+              accessibilityLabel={ai_troubleshoot_test_ids.chat_generate_workflow}
+              accessibilityHint={generateLabel}
+              onPress={onGenerateWorkflow}
+              disabled={busy}
+              hitSlop={8}
+              style={[styles.sendBtn, busy && styles.sendOff]}
+            >
+              <WrenchIcon width={ICON_SIZE} height={ICON_SIZE} />
+            </Pressable>
+          ) : null}
           {onAddPhoto ? (
             <Pressable
               testID={ai_troubleshoot_test_ids.chat_attach_photo}
@@ -673,6 +715,13 @@ const styles = StyleSheet.create({
     color: Colors.blue7,
     fontFamily: theme.fontFamily.medium,
   },
+  // The header's workflow chip.
+  linkBtnOn: {
+    backgroundColor: Colors.blue7,
+  },
+  linkTextOn: {
+    color: Colors.white,
+  },
   bubbleCost: {
     marginTop: 4,
     fontSize: theme.fontSize.xs,
@@ -796,30 +845,6 @@ const styles = StyleSheet.create({
   },
   inputLocked: {
     backgroundColor: Colors.bgColor,
-  },
-  // Conversation actions (generate or update the workflow), above the input.
-  actionBar: {
-    width: '100%',
-    maxWidth: 760,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: Colors.TXTINPT,
-    backgroundColor: Colors.white,
-  },
-  actionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderColor: Colors.blue7,
-    borderRadius: 14,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
   },
   sendBtn: {
     height: 44,

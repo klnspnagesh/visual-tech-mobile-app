@@ -42,6 +42,7 @@ import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles'
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import { AiStages } from './useAiTroubleshoot';
 import AiTroubleshootChatModal, { toPlainText } from './AiTroubleshootChatModal';
+import AiRadioOption from './AiRadioOption';
 import AiWorkflowViewModal from './AiWorkflowViewModal';
 
 const ICON_SIZE = 24;
@@ -105,12 +106,18 @@ const AiTroubleshootSection = ({
   // Conversation header actions, passed through to the chat modal.
   onNewChat,
   onShowHistory,
-  // The assistant's panel (intro / history), shown in the chat modal's window
+  // The assistant's panel (intro / history), shown in the chat modal's w  indow
   // while panelOpen and the conversation is not, so switching between the two
   // swaps content instead of closing one modal and opening another.
   panelOpen = false,
   panelView = null,
   onPanelClose,
+  // The chat modal's open animation ('slide', or 'none' when the assistant
+  // reopens itself on another record).
+  openAnimation,
+  // The device's Back in the assistant: to the previous view, not straight
+  // out to the screen.
+  onBack,
   onOpenLink,
   // Finding / downloading a linked record: shown as the chat's busy line.
   linkStatus = '',
@@ -252,31 +259,15 @@ const AiTroubleshootSection = ({
       {equipmentList?.length > 1 && (
         <View style={styles.equipPicker}>
           <Text style={styles.sectionLabel}>Which equipment? (optional)</Text>
-          {equipmentList.map(option => {
-            const selected =
-              Number(option?.equipment_id) === Number(equipment?.equipment_id);
-            return (
-              <Pressable
-                key={option?.equipment_id}
-                onPress={() => setEquipment(option)}
-                style={[styles.equipOption, selected && styles.equipOptionOn]}
-              >
-                <View
-                  style={[styles.radio, selected && styles.radioOn]}
-                >
-                  {selected ? <View style={styles.radioDot} /> : null}
-                </View>
-                <View style={styles.equipTextWrap}>
-                  <Text style={styles.equipName}>
-                    {option?.equipment_type || option?.name || 'Equipment'}
-                  </Text>
-                  {option?.model_number ? (
-                    <Text style={styles.equipMeta}>{option.model_number}</Text>
-                  ) : null}
-                </View>
-              </Pressable>
-            );
-          })}
+          {equipmentList.map(option => (
+            <AiRadioOption
+              key={option?.equipment_id}
+              title={option?.equipment_type || option?.name || 'Equipment'}
+              meta={option?.model_number}
+              selected={Number(option?.equipment_id) === Number(equipment?.equipment_id)}
+              onPress={() => setEquipment(option)}
+            />
+          ))}
         </View>
       )}
 
@@ -645,6 +636,8 @@ const AiTroubleshootSection = ({
       panelOpen={panelOpen}
       panelView={panelView}
       onPanelClose={onPanelClose}
+      openAnimation={openAnimation}
+      onBack={onBack}
       onOpenLink={onOpenLink}
       recordLinks={recordLinks}
       onRenameWorkflow={onRenameWorkflow}
@@ -902,51 +895,6 @@ const styles = StyleSheet.create({
   },
   equipPicker: {
     marginBottom: 16,
-  },
-  equipOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    borderWidth: 1,
-    borderColor: Colors.TXTINPT,
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 8,
-  },
-  equipOptionOn: {
-    borderColor: Colors.blue7,
-  },
-  radio: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
-    borderColor: Colors.gray3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioOn: {
-    borderColor: Colors.blue7,
-  },
-  radioDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.blue7,
-  },
-  equipTextWrap: {
-    flex: 1,
-  },
-  equipName: {
-    fontSize: theme.fontSize.sm,
-    color: Colors.black,
-    fontFamily: theme.fontFamily.medium,
-  },
-  equipMeta: {
-    fontSize: theme.fontSize.xs,
-    color: Colors.gray3,
-    fontFamily: theme.fontFamily.regular,
-    marginTop: 2,
   },
   summary: {
     flex: 1,

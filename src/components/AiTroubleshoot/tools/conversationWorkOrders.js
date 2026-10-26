@@ -151,6 +151,30 @@ export const findConversationWorkOrders = async messages => {
     .map(({ score, ...candidate }) => candidate);
 };
 
+// Every work order on this device with its customer, newest first, for picking
+// which one to diagnose when the assistant is opened away from any record:
+// [{ workOrderId, interfaceNumber, name, status, date, customerId, customerName }].
+export const listWorkOrdersForAi = async () => {
+  if (!canFindWorkOrders()) return [];
+  const rows = await readRows(
+    `SELECT w.work_order_id, w.interface_number, w.name AS wo_name, w.status, w.work_order_date,
+            w.customer_id, c.name AS customer_name
+       FROM work_order w
+       LEFT JOIN customer c ON CAST(c.customer_id AS INTEGER) = CAST(w.customer_id AS INTEGER)
+      ORDER BY w.work_order_date DESC, CAST(w.interface_number AS INTEGER) DESC`,
+    [],
+  );
+  return rows.map(row => ({
+    workOrderId: wholeId(row.work_order_id),
+    interfaceNumber: wholeId(row.interface_number) || wholeId(row.work_order_id),
+    name: row.wo_name || '',
+    status: row.status || '',
+    date: row.work_order_date || '',
+    customerId: wholeId(row.customer_id),
+    customerName: row.customer_name || '',
+  }));
+};
+
 // What to look up on the server: what the technician typed first, then the
 // AI's replies; terms that look like an identifier (a digit in them, or a long
 // number), not ordinary words.
