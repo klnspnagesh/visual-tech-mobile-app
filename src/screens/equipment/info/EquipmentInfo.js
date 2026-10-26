@@ -336,7 +336,7 @@ const EquipmentInfo = ({route, navigation}) => {
     if (!isConnected) return;
     try {
       const specificEquipment = await getEquipInterfaceNumber(equipId);
-      const res = await getWorkordersByEquipment(specificEquipment?.interface_number);
+      const res = await getWorkordersByEquipment({value: specificEquipment?.interface_number});
       setWorkordersData(res);
     } catch (err) {
       console.error('getWorkorders error', err);
