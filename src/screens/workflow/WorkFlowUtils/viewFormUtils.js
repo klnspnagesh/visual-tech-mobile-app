@@ -15,6 +15,7 @@ import { generateUuiduuidv4 } from "../../../services/Uuid";
 import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from "../../../services/AttachmentServices";
 import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { downloadFormAttribute } from "../../../services/WorkFlowService";
+import { toLocalFileName } from "../../../services/LocalDeviceStorage";
 import NetInfo from '@react-native-community/netinfo';
 import Environment from "../../../config/Environment";
 import { ensureFieldAppearances, findStepForField, isFormMarkerField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
@@ -113,7 +114,8 @@ export const resolvePdfFileName = (selectedstep, signaturePdfFileName) => {
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
   }
-  return newFileName;
+  // A reused attachment name can carry a "/" from the form name
+  return toLocalFileName(newFileName);
 };
 
 export const getPdfFolderPath = () =>
@@ -134,7 +136,7 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
 
   const { isConnected }  = await NetInfo.fetch();
   // The sponsor's copy of the form, downloaded with the forms list.
-  const masterFormPath = `${folderPath}/${mappings?.name}`;
+  const masterFormPath = `${folderPath}/${toLocalFileName(mappings?.name)}`;
   let originalPath;
   if (workflowStepRow?.original_path_url) {
     originalPath = workflowStepRow.original_path_url;
@@ -619,6 +621,7 @@ export const getSignFormMappings = async (
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
   }
+  newFileName = toLocalFileName(newFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   // const originalExists = await RNFS.exists(originalFilePath);
@@ -1063,6 +1066,7 @@ export const removeSignatureFromThegeneratedPdf = async (
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
   }
+  newFileName = toLocalFileName(newFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   const fileExists = await RNFS.exists(newFilePath);
