@@ -19,7 +19,7 @@ import ViewFormIconRed from '../../../../assets/Images/ViewFormIconRed.svg';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
-import { getPdfmapping_fields, handlePdfAttachmentUpload } from '../viewFormUtils';
+import { getPdfmapping_fields, handlePdfAttachmentUpload, NO_MASTER_FORM_MESSAGE, NO_MASTER_FORM_REASON } from '../viewFormUtils';
 import { tryOpenMappedFormPdf } from '../checkoutForm/generateCheckoutFormPdf';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
@@ -155,6 +155,11 @@ const getCachedSplitFields = async () => {
           );
         }
 
+        if (response?.reason === NO_MASTER_FORM_REASON) {
+          setShowMessage(NO_MASTER_FORM_MESSAGE);
+          setMessageModalVisible(true);
+          return;
+        }
         if (!response?.success || !response?.data?.[0]) {
           throw new Error('PDF generation failed');
         }

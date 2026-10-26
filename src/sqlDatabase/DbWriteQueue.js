@@ -1,5 +1,6 @@
 import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
+import {STEP_TABLE_KEYS, splitUnlinkedCompleteFormSteps} from '../utils/unlinkedFormSteps';
 
 /**
  * HIGH   - a screen is blocked on these rows (login -> work order list).
@@ -166,6 +167,26 @@ const buildStatements = (tableName, objects) => {
   return statements;
 };
 
+// Complete Form steps with no form linked are never stored: drop them from the
+// payload and delete any copy already on the device (from before this filter).
+const filterUnlinkedFormSteps = (tableName, objects) => {
+  const idKey = STEP_TABLE_KEYS[tableName];
+  if (!idKey || !Array.isArray(objects)) {
+    return {rows: objects, deletes: []};
+  }
+  const {kept, dropped} = splitUnlinkedCompleteFormSteps(objects, `download ${tableName}`);
+  const ids = dropped.map(row => row?.[idKey]).filter(id => id !== null && id !== undefined);
+  const deletes = [];
+  for (let i = 0; i < ids.length; i += MAX_BIND_PARAMS) {
+    const chunk = ids.slice(i, i + MAX_BIND_PARAMS);
+    deletes.push({
+      sql: `DELETE FROM ${tableName} WHERE ${idKey} IN (${chunk.map(() => '?').join(', ')})`,
+      args: chunk,
+    });
+  }
+  return {rows: kept, deletes};
+};
+
 const runTransaction = (label, statements) =>
   new Promise(resolve => {
     let firstError = null;
@@ -219,7 +240,11 @@ export const enqueueBulkUpsert = (
       if (!record) {
         continue;
       }
-      const {tableName, objects} = record;
+      const {tableName} = record;
+      const {rows: objects, deletes} = filterUnlinkedFormSteps(tableName, record.objects);
+      if (deletes.length > 0) {
+        perTable.push({tableName, statements: deletes});
+      }
       if (!tableName || !Array.isArray(objects) || objects.length === 0) {
         continue;
       }
