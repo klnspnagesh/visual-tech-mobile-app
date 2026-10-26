@@ -137,6 +137,8 @@ export const FontSizeProvider = ({children}) => {
       iconPercent: toPercent(iconScale),
       /** The device's own text size, as a percentage (100 = default). */
       deviceTextPercent: toPercent(osTextScale),
+      /** What the device's text size does to icons (capped lower), as a percentage. */
+      deviceIconPercent: toPercent(osIconScale),
       /** At the ceiling: "Larger" no longer does anything. */
       textAtMax,
       iconAtMax,

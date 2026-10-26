@@ -32,12 +32,17 @@ is enough to push a label onto a second line in a dense row. Half a pixel lets
 someone find a size that still fits. Tablets have the room, so they step by a
 whole pixel and reach a given size in half the presses.
 
+Both reach the same range, `STEP_RANGE_PX` (4px, so +/-25% on body text):
+a phone in 8 presses each way, a tablet in 4. Widening the range by adding
+presses rather than enlarging the step means a step someone already saved
+keeps its exact size.
+
 `isTablet()` measures the **shorter** screen edge, so the step does not flip on
 rotation. It is resolved once when `scaleConfig` is imported; a tablet dragged
 narrow in split-screen keeps the step it started with, which is not worth
 making every stylesheet reactive for.
 
-`STEP_PX`, `MIN_STEP`, `MAX_STEP` and the two reference sizes in
+`STEP_PX`, `STEP_RANGE_PX` and the two reference sizes in
 [`scaleConfig.js`](./scaleConfig.js) are the entire tuning surface. The tests
 assert the *mechanism* (one step moves a reference size by exactly `STEP_PX`,
 scaling stays proportional, a phone steps finer than a tablet), so they hold
@@ -208,6 +213,37 @@ text size = declared fontSize x in-app step x osTextScaleFor(device font scale)
 - **never above `MAX_OS_FONT_SCALE` (2)** - Android's maximum. Only iOS's Larger
   Accessibility Sizes (up to 3.6x) are capped.
 
+The device size is where Adjust Icon/Text starts from, whatever the device is
+set to: step 0 draws exactly the device size, and Larger / Smaller move from
+it. The ceiling on what is drawn (`MAX_TEXT_SCALE` / `MAX_ICON_SCALE`) is the
+device ceiling times `APP_HEADROOM` (1.125) - 2.25x text, about 1.69x icons -
+so Larger still has room on a device already at its largest size, then the
+modal disables it.
+
+### Chrome: grows a little, then stops
+
+A header bar is one row with a fixed set of controls; at 2x its title and
+icons cannot all fit, and hiding actions in a menu changes the design. So,
+like iOS and Android's own navigation bars, the bar grows with the settings
+only up to a limit, while the screen content below it keeps growing fully:
+
+```jsx
+<ScaleLimit text={1.3} icon={1.3}>...header bar...</ScaleLimit>
+```
+
+Every Text, TextInput, icon glyph, `.svg` icon and `atoms/Avatar` inside is
+drawn at most that many times its designed size; Smaller still applies, and
+nested limits keep the tighter one. A popover opened from the bar
+(`AnchoredPopover`) lifts the limit again with `ScaleLimitReset`, because a
+menu is content. `scaleIconBox()` is not limited - inside a limited region,
+size an icon box with `useLimitedIconScale()` or give it no fixed size.
+Used by the home header (`molecules/Header`).
+
+`<ScaleLimit exact text={a} icon={b}>` draws a region at exactly that size
+instead. The Adjust Icon/Text modal uses it to stay at the device size while
+the user presses Larger / Smaller, so its buttons hold still; only the "A" and
+logo previews, and the "largest size" note, follow the setting.
+
 It is applied by the wrappers in JS, not by React Native: `allowFontScaling`
 is still forced to `false` so the OS factor cannot apply twice. That is also
 what lets it skip icons - icon glyphs scale on the icon setting only, because
@@ -315,6 +351,7 @@ about to resize screens across the app.
 | `scaleStore.js`    | Current steps + persistence (MMKV, synchronous so there is no resize flash on launch). |
 | `ScaledText.js`    | The `Text` / `TextInput` wrappers. |
 | `ScaledSvg.js`     | The `Svg` wrapper for `.svg` icons. |
+| `ScaleLimit.js`    | `ScaleLimit` / `ScaleLimitReset`: size limits for chrome such as a header bar. |
 | `installScaling.js`| Swaps the react-native exports. Imported first in `index.js`. |
 | `index.js`         | Public entry point. |
 

@@ -202,6 +202,8 @@ describe('the device font size', () => {
         ...require('../src/theme/ScaledText'),
         // The same store instance the wrapper reads.
         store: require('../src/theme/scaleStore').useAppScaleStore,
+        ...require('../src/theme/ScaleLimit'),
+        h: IsolatedReact.createElement,
         render: (Component, props) =>
           act(() => {
             create(IsolatedReact.createElement(Component, props));
@@ -474,21 +476,121 @@ describe('the device font size', () => {
       MAX_TEXT_SCALE,
       MAX_ICON_SCALE,
     } = require('../src/theme/scaleConfig');
-    expect(combinedTextScale(1.25, 2)).toBe(MAX_TEXT_SCALE);
+    expect(combinedTextScale(9, 2)).toBe(MAX_TEXT_SCALE);
     expect(combinedTextScale(1.1, 1.2)).toBeCloseTo(1.32, 10);
     expect(combinedTextScale(0.875, 2)).toBeCloseTo(1.75, 10); // Smaller still works
-    expect(combinedIconScale(1.2, 1.5)).toBe(MAX_ICON_SCALE);
+    expect(combinedIconScale(9, 1.5)).toBe(MAX_ICON_SCALE);
+  });
 
-    // The wrapper: Larger pressed on top of a 2x device stays at 2x.
+  it('moves from the device size both ways, even at the device maximum', () => {
+    const {
+      MAX_OS_FONT_SCALE,
+      MAX_OS_ICON_SCALE,
+      MAX_TEXT_SCALE,
+      MAX_ICON_SCALE,
+    } = require('../src/theme/scaleConfig');
     const w = loadWrappers({ tablet: false, os: 'android', osFontScale: 2 });
-    w.store.getState().setSteps(4, 4);
+    const drawn = () => {
+      w.render(w.makeScaledText(Base), { style: { fontSize: 16 }, children: 'a' });
+      return lastStyle().fontSize;
+    };
     try {
-      w.render(w.makeScaledText(Base), {
-        style: { fontSize: 16 },
-        children: 'a',
+      // Step 0 is the device size, exactly.
+      w.store.getState().setSteps(0, 0);
+      expect(drawn()).toBe(16 * MAX_OS_FONT_SCALE);
+      expect(w.store.getState().iconScale).toBe(MAX_OS_ICON_SCALE);
+
+      // Larger still grows past the device's largest size...
+      w.store.getState().setSteps(1, 1);
+      expect(drawn()).toBeGreaterThan(16 * MAX_OS_FONT_SCALE);
+      expect(w.store.getState().iconScale).toBeGreaterThan(MAX_OS_ICON_SCALE);
+
+      // ...up to the ceiling, and no further.
+      w.store.getState().setSteps(99, 99);
+      expect(drawn()).toBeCloseTo(16 * MAX_TEXT_SCALE, 10);
+      expect(w.store.getState().iconScale).toBeCloseTo(MAX_ICON_SCALE, 10);
+
+      // Smaller goes below the device size.
+      w.store.getState().setSteps(-1, -1);
+      expect(drawn()).toBeLessThan(16 * MAX_OS_FONT_SCALE);
+      expect(w.store.getState().iconScale).toBeLessThan(MAX_OS_ICON_SCALE);
+    } finally {
+      w.store.getState().setSteps(0, 0);
+    }
+  });
+
+  it('reaches +/-STEP_RANGE_PX on every device, in finer steps on a phone', () => {
+    const load = tablet => {
+      let mod;
+      jest.isolateModules(() => {
+        jest.doMock('../src/utils/Responsive', () => ({
+          ...jest.requireActual('../src/utils/Responsive'),
+          isTablet: () => tablet,
+        }));
+        mod = require('../src/theme/scaleConfig');
       });
-      expect(lastStyle().fontSize).toBe(16 * MAX_TEXT_SCALE);
-      expect(w.store.getState().iconScale).toBe(MAX_ICON_SCALE);
+      jest.dontMock('../src/utils/Responsive');
+      return mod;
+    };
+    const phone = load(false);
+    const tablet = load(true);
+    expect(phone.MAX_STEP).toBe(8);
+    expect(tablet.MAX_STEP).toBe(4);
+    for (const c of [phone, tablet]) {
+      expect(c.fontPxForStep(c.MAX_STEP)).toBe(c.FONT_BASE_PX + c.STEP_RANGE_PX);
+      expect(c.fontPxForStep(c.MIN_STEP)).toBe(c.FONT_BASE_PX - c.STEP_RANGE_PX);
+    }
+  });
+
+  it('ScaleLimit holds text and icons inside it to its limit', () => {
+    const w = loadWrappers({ tablet: false, os: 'android', osFontScale: 2 });
+    const Text = w.makeScaledText(Base);
+    const inLimit = (limits, style) =>
+      w.render(w.ScaleLimit, {
+        ...limits,
+        children: w.h(Text, { style, children: 'a' }),
+      });
+    try {
+      inLimit({ text: 1.3, icon: 1.25 }, { fontSize: 16 });
+      expect(lastStyle().fontSize).toBe(Math.round(16 * 1.3)); // drawn to whole pixels
+
+      // Icon glyphs take the icon limit.
+      inLimit({ text: 1.3, icon: 1.25 }, { fontSize: 24, fontFamily: 'Ionicons' });
+      expect(lastStyle().fontSize).toBe(30);
+
+      // Nested limits keep the tighter one.
+      w.render(w.ScaleLimit, {
+        text: 1.5,
+        children: w.h(w.ScaleLimit, {
+          text: 1.2,
+          children: w.h(Text, { style: { fontSize: 10 }, children: 'a' }),
+        }),
+      });
+      expect(lastStyle().fontSize).toBe(12);
+
+      // A reset (a popover opened from chrome) grows fully again.
+      w.render(w.ScaleLimit, {
+        text: 1.2,
+        children: w.h(w.ScaleLimitReset, {
+          children: w.h(Text, { style: { fontSize: 10 }, children: 'a' }),
+        }),
+      });
+      expect(lastStyle().fontSize).toBe(20);
+
+      // `exact` holds a region at one size whatever the step: the Adjust
+      // Icon/Text modal stays at the device size while Larger is pressed.
+      w.store.getState().setSteps(4, 4);
+      inLimit({ text: 2, icon: 1.5, exact: true }, { fontSize: 10 });
+      expect(lastStyle().fontSize).toBe(20);
+      w.store.getState().setSteps(-4, -4);
+      inLimit({ text: 2, icon: 1.5, exact: true }, { fontSize: 10 });
+      expect(lastStyle().fontSize).toBe(20);
+
+      // A limit only caps: below it (2x device, Smaller all the way = 1.5x)
+      // the size is the user's, not the limit's.
+      w.store.getState().setSteps(-8, -8);
+      inLimit({ text: 1.6 }, { fontSize: 16 });
+      expect(lastStyle().fontSize).toBeCloseTo(16 * 2 * 0.75, 10);
     } finally {
       w.store.getState().setSteps(0, 0);
     }

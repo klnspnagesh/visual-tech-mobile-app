@@ -3,12 +3,16 @@ import {Pressable, StyleSheet, View} from 'react-native';
 import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import {moderateScale, scale} from '../../utils/Responsive';
-import {SearchDimensions} from '../../utils/Values';
+import {SearchDimensions, scaleIconBox} from '../../utils/Values';
+import {useFontSize} from '../FontSizeContext';
 import Search from '../../screens/workorder/search/Search';
 import ActionMenu from '../molecules/ActionMenu';
 import RowViewIcon from '../../assets/Images/RowView.svg';
 import TableViewIcon from '../../assets/Images/TableView.svg';
 import FilterIcon from '../../assets/Images/FilterAlt.svg';
+
+const VIEW_OPTION_WIDTH = 38;
+const VIEW_OPTION_HEIGHT = 36;
 
 export const CATALOG_VIEW_MODE = {
   ROW: 'row',
@@ -39,6 +43,13 @@ const CatalogFilterBar = ({
   filterItems = [],
   testIDs = {},
 }) => {
+  // Re-renders on the icon setting, so the toggle boxes keep up with their icons.
+  useFontSize();
+  const viewOptionBox = {
+    width: scaleIconBox(scale(VIEW_OPTION_WIDTH)),
+    height: scaleIconBox(scale(VIEW_OPTION_HEIGHT)),
+  };
+
   return (
     <View style={styles.bar}>
       <View style={styles.viewSwitch}>
@@ -54,7 +65,7 @@ const CatalogFilterBar = ({
               accessibilityRole="button"
               accessibilityState={{selected: isChosen}}
               onPress={() => onViewModeChange(mode)}
-              style={[styles.viewOption, isChosen && styles.viewOptionChosen]}>
+              style={[styles.viewOption, viewOptionBox, isChosen && styles.viewOptionChosen]}>
               {/* These two .svg files have no fill of their own - it must be passed. */}
               <Icon
                 width={theme.iconSize.base}
@@ -118,9 +129,8 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(theme.radius.base),
     backgroundColor: '#e0e0e0',
   },
+  // Sized at render (viewOptionBox): a fixed box clipped the icon once it grew.
   viewOption: {
-    width: scale(38),
-    height: scale(36),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: moderateScale(6),

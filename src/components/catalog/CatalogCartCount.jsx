@@ -43,9 +43,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -scale(theme.spacing.sm),
     right: -scale(theme.spacing.xxs),
+    // Floors, not a fixed size: the count grows with the text setting and a
+    // fixed 16-high pill clipped it. The radius keeps it a pill at any size.
     minWidth: scale(theme.spacing.base),
-    height: scale(theme.spacing.base),
-    borderRadius: scale(theme.spacing.base) / 2,
+    minHeight: scale(theme.spacing.base),
+    borderRadius: 999,
     paddingHorizontal: scale(theme.spacing.xs),
     backgroundColor: Colors.red,
     alignItems: 'center',
