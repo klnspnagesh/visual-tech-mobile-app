@@ -171,6 +171,7 @@ export const equipment_test_ids = {
   equipment_filter_model_sort: 'equipment_filter_model_sort',
   equipment_create_header_camera: 'equipment_create_header_camera',
   equipment_info_section_toggle: 'equipment_info_section_toggle',
+  equipment_info_refresh: 'equipment_info_refresh',
   equipment_additional_fields_toggle: 'equipment_additional_fields_toggle',
   equipment_linked_equipments_toggle: 'equipment_linked_equipments_toggle',
   equipment_linked_equipments_add: 'equipment_linked_equipments_add',

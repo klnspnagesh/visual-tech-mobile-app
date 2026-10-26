@@ -4,6 +4,7 @@ import {
   Dimensions,
   FlatList,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -55,7 +56,7 @@ import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEq
 import { isTablet } from 'react-native-device-info';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getEquipmentClaimsBySerialNumber, getWorkordersByEquipment, linkAndUnlinkEquipment, syncLinkedEquipmentsFromServer } from '../../../services/EquipmentServices';
+import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getEquipmentClaimsBySerialNumber, getWorkordersByEquipment, linkAndUnlinkEquipment, syncEquipmentDetailsFromServer } from '../../../services/EquipmentServices';
 import { getEquipmentManuals } from '../../../services/AIServices';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { generateUuidGlobal } from '../../../services/Uuid';
@@ -145,6 +146,9 @@ const EquipmentInfo = ({route, navigation}) => {
   const isFocused = useIsFocused();
   const {sono} = route?.params;
     const isConnected = useIsConnected();
+  const [refreshing, setRefreshing] = useState(false);
+  // Bumped after a pull to refresh so the local-DB readers below run again.
+  const [refreshKey, setRefreshKey] = useState(0);
   const [data, setData] = useState(
     route?.params?.params
       ? route?.params?.params?.equipObj
@@ -201,7 +205,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     }, 100);
     gettagDetails();
-  }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
+  }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible, refreshKey]);
 
   useEffect(() => {
     setAllCollapsesFalse();
@@ -250,7 +254,7 @@ const EquipmentInfo = ({route, navigation}) => {
   } catch (err) {
     console.error(err);
   }
-}, [data?.equipment_type, equipmentPreferences]);
+}, [data, equipmentPreferences]);
 
   const getManufacturerName = async () => {
     const manfItem = await getManufacturerItem(data?.manufacturer_code);
@@ -281,45 +285,58 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   }, []);
 
+  // data only changes after a pull to refresh re-reads the equipment row.
   useEffect(() => {
     getAdditionalFieldsFun();
     getManufacturerName();
-  }, []);
+  }, [data]);
 
   useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
 
-  // Local rows first (works offline), then - when online - refresh them from the server
-  // so links made on the web or another device show up too.
+  // Linked equipment comes from the local DB only; pull to refresh downloads it.
   useEffect(() => {
     if (!isFocused || !canViewLinkedEquipments) return;
     const sourceId = data?.equipment_id ?? route?.params?.equipmentId;
+    
     if (!sourceId) return;
     let cancelled = false;
-    const loadLocal = () =>
-      getLinkedEquipmentsBySource(sourceId).then(rows => {
-        if (!cancelled) setLinkedEquipments(rows);
-      });
-    loadLocal().then(async () => {
-      if (cancelled || !isConnected) return;
-      const refreshed = await syncLinkedEquipmentsFromServer(
-        sourceId,
-        route?.params?.custNo ?? data?.customer_id,
-      );
-      if (refreshed && !cancelled) await loadLocal();
+    getLinkedEquipmentsBySource(sourceId).then(rows => {
+      if (!cancelled) setLinkedEquipments(rows);
     });
     return () => {
       cancelled = true;
     };
-  }, [isFocused, isConnected, canViewLinkedEquipments, data?.equipment_id, data?.customer_id, route?.params?.equipmentId, route?.params?.custNo]);
+  }, [isFocused, canViewLinkedEquipments, data?.equipment_id, route?.params?.equipmentId, refreshKey]);
+
+  const handlePullToRefresh = useCallback(async () => {
+    if (!isConnected) return;
+    const equipmentId = data?.equipment_id ?? route?.params?.equipmentId;
+    setRefreshing(true);
+    try {
+      const applied = await syncEquipmentDetailsFromServer(equipmentId);
+      if (applied) {
+        const freshRow = await getEquipInterfaceNumber(MathTruncHandler(equipmentId));
+        if (freshRow?.equipment_id != null) {
+          setData(prev => ({...prev, ...freshRow}));
+        }
+      }
+      getMemoryInfo();
+      setRefreshKey(key => key + 1);
+    } catch (error) {
+      console.error('EquipmentInfo pull to refresh error:', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isConnected, data?.equipment_id, route?.params?.equipmentId, getMemoryInfo]);
 
   const getWorkorders = async () => {
     const equipId = route?.params?.equipmentId;
     if (!isConnected) return;
     try {
       const specificEquipment = await getEquipInterfaceNumber(equipId);
-      const res = await getWorkordersByEquipment(specificEquipment?.interface_number);
+      const res = await getWorkordersByEquipment({value: specificEquipment?.interface_number});
       setWorkordersData(res);
     } catch (err) {
       console.error('getWorkorders error', err);
@@ -453,7 +470,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
     checkMemoryBoard();
     // getWorkorders();
-  }, [route?.params?.equipmentId, sono]);
+  }, [route?.params?.equipmentId, sono, refreshKey]);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -685,7 +702,14 @@ const EquipmentInfo = ({route, navigation}) => {
   return (
     <View style={EquipmentInfoStyles.topMainView}>
       <View style={EquipmentInfoStyles.container}>
-        <ScrollView>
+        <ScrollView
+          testID={equipment_test_ids.equipment_info_refresh}
+          accessibilityLabel={equipment_test_ids.equipment_info_refresh}
+          refreshControl={
+            isConnected ? (
+              <RefreshControl refreshing={refreshing} onRefresh={handlePullToRefresh} />
+            ) : undefined
+          }>
           <View>
             <Pressable
               testID={equipment_test_ids.equipment_info_section_toggle}
