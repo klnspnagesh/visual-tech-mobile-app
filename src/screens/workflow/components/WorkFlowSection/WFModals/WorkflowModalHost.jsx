@@ -22,12 +22,13 @@ import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, LUNCH_DONE_GA
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { areAllWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
-import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
+import { fetchLabourTimeSheetFromdb } from "../../../../../services/StatusChangeService";
 import { getIsManualWorkflow } from "../../../../../utils/rolePermissions";
+import { performLaborStatusChange, performLunchAssignmentCreate } from "../../../../../services/LaborStatusChangeCore";
+import { numericIdOrRaw } from "../../../../../components/MathTruncHandler";
 import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
 import WoStatusUpdateModal from "../../../WorkFlowModals/WoStatusUpdateModal";
 import { generateUUID } from "../../../../../services/uuidOperations";
-import { insertOrUpdateTimeSheetFromStatusChange } from "../../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 import LunchUpdateModal from "../../../WorkFlowModals/LunchUpdateModal";
 import { insertAssignments } from "../../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
@@ -290,11 +291,11 @@ export default function WorkflowModalHost({
     try {
       const isManual = getIsManualWorkflow();
       const apiObj = {
-        workorder_id: Number(sono),
+        workorder_id: numericIdOrRaw(sono),
         laborstatus: workFlowStatus,
         starttime: getRoundedHHMM(),
         stoptime: getRoundedHHMM(),
-        reference_id: Number(sono),
+        reference_id: numericIdOrRaw(sono),
         reference_type: notesTagsTypes.work_order,
         uuid: await generateUUID(),
         assignmentid: assignmentId || '',
@@ -302,19 +303,12 @@ export default function WorkflowModalHost({
         LunchStatus: "",
         is_manual:  isManual,
       };
-      const changeFun = await statusChangeApi(apiObj);
+      const changeFun = await performLaborStatusChange(apiObj, { assignmentId, sono, customerId });
       // Moving to the next assignment unmounts this host, so it waits for the
       // WO status answer - a refused change keeps the user here to see why.
       let navigateToNextAssignment = null;
       if(changeFun) {
-      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
       setLabourStatus({ currentLabourStatus: 'Departure' });
-      await updateStatusForWorkOrderAndAssignment(
-        sono,
-        changeFun?.workorderstatus,
-        changeFun?.assignment_status,
-        assignmentId
-      );
 
       const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
       const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(
@@ -366,6 +360,10 @@ export default function WorkflowModalHost({
         if (res?.rejected) return res;
         updateOfflineStatus(sono, newstatus, assignmentId);
       } else {
+        // Offline, wostatusasync queues the /workorder/update call; it syncs after the
+        // queued Departed labor call (labor transactions sort first), so BE no longer
+        // sees an open schedule record when it applies the status.
+        await wostatusasync(sono, newstatus);
         updateOfflineStatus(sono, newstatus, assignmentId);
         res = {
           success: true,
@@ -408,12 +406,12 @@ const handleLunchStatusPush = async (status) => {
 
     const isManual = getIsManualWorkflow();
     const reqBody = {
-      workorder_id: Number(sono),
+      workorder_id: numericIdOrRaw(sono),
       laborstatus: isSuspend ? 'Suspend' : status,
       is_manual:  isManual,
       starttime: rounded,
       stoptime: null,
-      reference_id: Number(sono),
+      reference_id: numericIdOrRaw(sono),
       reference_type: notesTagsTypes.work_order,
       uuid: await generateUUID(),
       assignmentid: assignmentId || '',
@@ -421,37 +419,24 @@ const handleLunchStatusPush = async (status) => {
       DepartStatus: "",
     };
 
-    const changeFun = await statusChangeApi(reqBody);
-
-    await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
-
-    if (changeFun?.assignment) {
-      await insertAssignments([changeFun.assignment]);
-    }
-
-    await updateStatusForWorkOrderAndAssignment(
-      sono,
-      changeFun?.workorderstatus,
-      changeFun?.assignment_status,
-      assignmentId
-    );
+    await performLaborStatusChange(reqBody, { assignmentId, sono, customerId });
 
     // Lunch API call
     const lunchReqBody = {
-      workorder_id: Number(sono),
+      workorder_id: numericIdOrRaw(sono),
       laborstatus: 'Lunch',
       LunchStatus: "LUN",
       is_manual:  isManual,
       starttime: rounded,
       stoptime: null,
-      reference_id: Number(sono),
+      reference_id: numericIdOrRaw(sono),
       reference_type: notesTagsTypes.unapplied_time,
       uuid: await generateUUID(),
       DepartStatus: '',
       assignmentid: assignmentId || '',
     };
 
-    const lunchChangeFun = await statusChangeApi(lunchReqBody);
+    const lunchChangeFun = await performLunchAssignmentCreate(lunchReqBody);
 
     if (lunchChangeFun?.assignment) {
       const workorder = await insertAssignments([{ ...lunchChangeFun.assignment, customer_id: customerId || null }]);
@@ -490,20 +475,16 @@ const handleLunchStatusPush = async (status) => {
         taskid: lunchChangeFun?.assignment?.interface_number || '',
       };
 
-      const changeStartFun = await statusChangeApi(startReqBody);
+      const changeStartFun = await performLaborStatusChange(startReqBody, {
+        assignmentId: lunchChangeFun?.assignment?.assignment_id || 0,
+        sono: lunchChangeFun?.assignment?.work_order_id || 0,
+        customerId,
+      });
 
-      if (changeStartFun?.activity_line) {
-        await insertOrUpdateTimeSheetFromStatusChange(changeStartFun.activity_line);
+      const lunchUiStatus = BACKEND_TO_UI[changeStartFun?.assignment_status?.toUpperCase()];
+      if (lunchUiStatus) {
+        useLabourStore.getState().setLunchLabourStatus(lunchUiStatus);
       }
-
-      await updateStatusForWorkOrderAndAssignment(
-        lunchChangeFun?.assignment?.work_order_id || 0,
-        changeStartFun?.workorderstatus,
-        changeStartFun?.assignment_status,
-        lunchChangeFun?.assignment?.assignment_id || 0
-      );
-
-      // setLunchLabourStatus(BACKEND_TO_UI[changeStartFun?.timesheet?.status?.toUpperCase()] || '');
     }
   } catch (err) {
     console.error('handleLunchStatusPush failed:', err);

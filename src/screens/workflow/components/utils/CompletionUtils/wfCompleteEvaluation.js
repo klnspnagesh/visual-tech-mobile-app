@@ -10,7 +10,6 @@ import { checkStepRules } from "../../../CheckStepRules";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { areAllStepsCompleted } from "../workflowStepUtils";
-import NetInfo from '@react-native-community/netinfo';
 import { getIsManualWorkflow } from "../../../../../utils/rolePermissions";
 
 const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
@@ -126,8 +125,6 @@ export const checkWorkflowStatusBeforeStepAction = async ({
 }) => {
   const subscribedPackage = await getFeatureFlags();
 
-  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-
   // Use provided workflowId if available, otherwise derive from step
   let effectiveWorkflowId = providedWorkflowId
     ? MathTruncStringHandler(providedWorkflowId)
@@ -144,7 +141,7 @@ export const checkWorkflowStatusBeforeStepAction = async ({
     }
   }
 
-  if (effectiveWorkflowId && effectiveWorkflowId !== '0' && subscribedPackage?.hasVisualTechLabor && isConnected) {
+  if (effectiveWorkflowId && effectiveWorkflowId !== '0' && subscribedPackage?.hasVisualTechLabor) {
     const { workflowsById } = useWorkflowDataStore.getState();
     const parentWorkflow = workflowsById[effectiveWorkflowId];
 

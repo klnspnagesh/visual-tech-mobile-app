@@ -14,6 +14,14 @@ export const MathTruncStringHandler = value => {
   return Platform.OS === "ios" ? Math.trunc(num) : value;
 };
 
+// Numeric ids become numbers (what the APIs expect); an offline-created uuid id is kept as
+// is — Number() would turn it into NaN, which SQLite stores as NULL and JSON as null.
+export const numericIdOrRaw = value => {
+  if (value === null || value === undefined || value === '') return value;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : value;
+};
+
 // iOS binds JS numbers as doubles, so downloaded ids land in TEXT columns as
 // '84560.0' while offline code passes '84560'. Use with `col IN (?, ?)` to match
 // either spelling. UUID ids pass through unchanged.

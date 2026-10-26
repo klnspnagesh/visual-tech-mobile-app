@@ -139,11 +139,22 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
   if (workflowStepRow?.original_path_url) {
     originalPath = workflowStepRow.original_path_url;
   } else if (isConnected) {
-    // The server has no per-step file for some steps (an AI-generated form,
-    // one not generated yet): the form's own copy is the blank to fill then.
     originalPath = await downloadFormAttribute(selectedstep?.workorder_step_id, workorderId).catch(() => null);
-    if (!originalPath) originalPath = masterFormPath;
+    // The server has no per-step file for some steps (an AI-generated form,
+    // one not generated yet): the form's own copy is the blank to fill then,
+    // when it is on the device.
+    if (!originalPath && mappings && (await RNFS.exists(masterFormPath))) {
+      originalPath = masterFormPath;
+    }
+    if (!originalPath) {
+      // No PDF for this step's form at all (null form_attribute_url, no copy here)
+      return { success: false, data: [], reason: NO_MASTER_FORM_REASON };
+    }
   } else {
+    if (!mappings) {
+      // Master form isn't on the device: same message as a step with no form linked
+      return { success: false, data: [], reason: NO_MASTER_FORM_REASON };
+    }
     originalPath = masterFormPath;
   }
 
@@ -288,6 +299,11 @@ const fillStepFields = async ({
   }
 };
 
+// getPdfmapping_fields failure reason when the step has no master form linked
+export const NO_MASTER_FORM_REASON = 'no_master_form';
+export const NO_MASTER_FORM_MESSAGE =
+  'No form is linked to this step. Please contact your administrator or check the workflow in Maintenance.';
+
 const replaceSpacesWithUnderscore = (fileName) => {   return fileName.replace(/ /g, '_'); };
 
 export const getPdfmapping_fields = async (
@@ -405,6 +421,13 @@ export const getPdfmapping_fields = async (
     if(typeof masterformArr === 'string'){
       masterformArr = JSON.parse(masterformArr);
     }
+    if (!Array.isArray(masterformArr) || masterformArr.length === 0) {
+      // No form linked to this step: report it instead of returning an empty success
+      console.warn(
+        `Complete Form step has no master form linked (work order ${workorderId}, workflow step ${step})`,
+      );
+      return { success: false, data: [], reason: NO_MASTER_FORM_REASON };
+    }
     let result;
 
     for (const mf of masterformArr) {
@@ -412,13 +435,17 @@ export const getPdfmapping_fields = async (
         'SELECT pdf_mapping_fields, name FROM master_form WHERE master_form_id = ?',
         [mf.master_form_id],
       );
-      const { newFileName, newFilePath } = await preparePdfFile(
+      const preparedFile = await preparePdfFile(
         mappings,
         wostepid,
         selectedstep,
         signaturePdfFileName,
         workorderId
       );
+      if (preparedFile?.reason === NO_MASTER_FORM_REASON) {
+        return preparedFile;
+      }
+      const { newFileName, newFilePath } = preparedFile;
 
       const pdfDoc = await PDFDocument.load(
         await RNFS.readFile(newFilePath, 'base64'),
