@@ -38,7 +38,8 @@ const SCAN_RESULT_KEYS = [
 ];
 
 const hasScanResult = resultObject =>
-  SCAN_RESULT_KEYS.some(key => String(resultObject?.[key] ?? '').trim());
+  SCAN_RESULT_KEYS.some(key => String(resultObject?.[key] ?? '').trim()) ||
+  Object.keys(resultObject?.additionalFields ?? {}).length > 0;
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -112,7 +113,7 @@ import { equipment_test_ids } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField, getFileCategory } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 import { uploadDataplate, uploadDataplateOcr, syncDataplateAliases, pushDataplateAliases } from '../../services/AIServices';
-import { analyzeDataplate, analyzeDataplateBestEffort, deriveFieldAliases, inferEquipmentTypeFromText, inferManufacturerFromText, detectEquipmentCategory, UNKNOWN_PLACEHOLDER } from '../../utils/DataplateAnalyzer';
+import { analyzeDataplate, analyzeDataplateBestEffort, deriveFieldAliases, extractAdditionalFields, inferEquipmentTypeFromText, inferManufacturerFromText, detectEquipmentCategory, UNKNOWN_PLACEHOLDER } from '../../utils/DataplateAnalyzer';
 import { findClosestDataplateMatch, findEquipmentTypeForModel, findHistoryByModelInText } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
 import { saveDerivedAliases, getAiAliasesByField } from '../../sqlDatabase/LocalDbComponents/DbAiAlias';
 import useDataplateScanStore from './DataplateScanStore';
@@ -1362,6 +1363,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     if (!fields['Note'] && fields.manufactureDate) {
       fields['Note'] = `MFR DATE ${fields.manufactureDate}`;
     }
+    // Same shape as the AI response: every other spec on the plate, bound to the
+    // equipment type's additional fields by applyOcrResult.
+    fields.additionalFields = extractAdditionalFields(ocrText, fields);
     return fields;
   };
 
