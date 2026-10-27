@@ -183,6 +183,11 @@ const downloadToPath = async (sasUrl, filePath) => {
   return filePath;
 };
 
+// A form or attachment name can hold a path separator (AI-generated forms like
+// "Low Production/Freeze-up"); used as-is it points into a folder that doesn't
+// exist and the download fails.
+export const toLocalFileName = fileName => String(fileName ?? '').replace(/[/\\]/g, '_');
+
 export const downloadAttachmentToCache = async (sasUrl, fileName) => {
   const baseDir =
     Platform.OS === 'android'
@@ -190,7 +195,7 @@ export const downloadAttachmentToCache = async (sasUrl, fileName) => {
       : RNFS.DocumentDirectoryPath;
   const folderPath = `${baseDir}/ninepack`;
   await RNFS.mkdir(folderPath);
-  const filePath = `${folderPath}/${fileName}`;
+  const filePath = `${folderPath}/${toLocalFileName(fileName)}`;
   if (!inFlightDownloads.has(filePath)) {
     inFlightDownloads.set(
       filePath,
@@ -207,7 +212,7 @@ export const downloadMasterForms = async (sasUrl, fileName) => {
       : RNFS.DocumentDirectoryPath;
   const folderPath = `${baseDir}/ninepack`;
   await RNFS.mkdir(folderPath);
-  const filePath = `${folderPath}/${fileName}`;
+  const filePath = `${folderPath}/${toLocalFileName(fileName)}`;
   const safeUrl = sasUrl.replace(/ /g, '%20');
   await RNFS.downloadFile({ fromUrl: safeUrl, toFile: filePath }).promise;
   return filePath;

@@ -221,6 +221,7 @@ export default {
   WODETAILSNOTES: 'Notes',
   WODETAILSCONTACTS: 'Contacts',
   WODETAILSEQUIPMENTS: 'Equipments',
+  WODETAILSAITROUBLESHOOT: 'AiTroubleshoot',
   WODETAILSADDITIONALFIELDS: 'AdditionalFields',
   WODETAILSCOMMUNICATIONS: 'Communications',
   WODETAILSTECHNICIANS: 'Technicians',
@@ -337,6 +338,9 @@ export default {
   FILTERREQUIRED2: 'REQUIRED',
 
   WODETAIL: 'Details',
+  AI_FINDING_WORK_ORDER: 'Finding the work order...',
+  AI_DOWNLOADING_WORK_ORDER: 'Downloading the work order...',
+  AI_WORKFLOW_DELETED: 'This workflow was deleted from the work order.',
   WOWORKFLOW: 'Workflow',
   WOLIBRARY: 'Library',
 
@@ -533,6 +537,7 @@ export default {
   DESC: 'desc',
   MANUALSERROR:'Internal manuals failed to load. Use the AI manuals icon to auto-generate. Please note: This is not a guaranteed solution.',
   AI_MANUALS_ERROR: 'AI manuals failed to load. Please try again later.',
+  AI_MANUALS_NONE: 'No AI manuals were found for this equipment.',
   INTERNAL_MANUALS: 'Internal manuals',
   AI_MANUALS: 'Ai manuals',
 
