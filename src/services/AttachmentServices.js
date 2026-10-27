@@ -858,22 +858,30 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
     const ninepackDir = `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
     await RNFS.mkdir(ninepackDir).catch(() => {});
 
+    // The native downloader only takes http(s) URLs and throws on its own
+    // thread for anything else - an uncatchable crash. A row whose url is
+    // already a device path (/data/..., file://) is a file saved here before,
+    // not something to download.
+    const isRemoteUrl = url => typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+
     for (const attachment of attachments) {
-      const originalUrl = resolveAttachmentDownloadUrl(attachment);
-      if (!originalUrl && !attachment.thumbnail_url) continue;
+      const resolvedUrl = resolveAttachmentDownloadUrl(attachment);
+      const originalUrl = isRemoteUrl(resolvedUrl) ? resolvedUrl : null;
+      const thumbnailUrl = isRemoteUrl(attachment.thumbnail_url) ? attachment.thumbnail_url : null;
+      if (!originalUrl && !thumbnailUrl) continue;
 
       const filename = attachment.filename || attachment.file_name || `attachment_${attachment.id}`;
       const sanitized = sanitizeDisplayName(filename);
       const cacheId = normalizeId(attachment.id) ?? attachment.id;
 
       // Queue THUMBNAIL download if available (all files - images & videos)
-      if (attachment.thumbnail_url) {
+      if (thumbnailUrl) {
         const thumbnailFilename = `${cacheId}_thumb_${sanitized}`;
         const thumbnailLocalPath = `${ninepackDir}/${thumbnailFilename}`;
 
         const thumbExists = !forceRefresh && await RNFS.exists(thumbnailLocalPath).catch(() => false);
         if (!thumbExists) {
-          const thumbUrl = attachment.thumbnail_url;
+          const thumbUrl = thumbnailUrl;
           downloadQueue.push({
             attachment,
             initialUrl: thumbUrl,

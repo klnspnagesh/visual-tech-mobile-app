@@ -15,9 +15,10 @@ import { generateUuiduuidv4 } from "../../../services/Uuid";
 import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from "../../../services/AttachmentServices";
 import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { downloadFormAttribute } from "../../../services/WorkFlowService";
+import { toLocalFileName } from "../../../services/LocalDeviceStorage";
 import NetInfo from '@react-native-community/netinfo';
 import Environment from "../../../config/Environment";
-import { findStepForField, isFormMarkerField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
+import { ensureFieldAppearances, findStepForField, isFormMarkerField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -113,7 +114,8 @@ export const resolvePdfFileName = (selectedstep, signaturePdfFileName) => {
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
   }
-  return newFileName;
+  // A reused attachment name can carry a "/" from the form name
+  return toLocalFileName(newFileName);
 };
 
 export const getPdfFolderPath = () =>
@@ -133,13 +135,21 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
   );
 
   const { isConnected }  = await NetInfo.fetch();
+  // The sponsor's copy of the form, downloaded with the forms list.
+  const masterFormPath = `${folderPath}/${toLocalFileName(mappings?.name)}`;
   let originalPath;
-  if(workflowStepRow.original_path_url){
-    originalPath = workflowStepRow.original_path_url
-  } else if (!workflowStepRow.original_path_url && isConnected) {
-    originalPath = await downloadFormAttribute(selectedstep?.workorder_step_id, workorderId)
+  if (workflowStepRow?.original_path_url) {
+    originalPath = workflowStepRow.original_path_url;
+  } else if (isConnected) {
+    originalPath = await downloadFormAttribute(selectedstep?.workorder_step_id, workorderId).catch(() => null);
+    // The server has no per-step file for some steps (an AI-generated form,
+    // one not generated yet): the form's own copy is the blank to fill then,
+    // when it is on the device.
+    if (!originalPath && mappings && (await RNFS.exists(masterFormPath))) {
+      originalPath = masterFormPath;
+    }
     if (!originalPath) {
-      // The server has no PDF for this step's form (null form_attribute_url)
+      // No PDF for this step's form at all (null form_attribute_url, no copy here)
       return { success: false, data: [], reason: NO_MASTER_FORM_REASON };
     }
   } else {
@@ -147,13 +157,16 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
       // Master form isn't on the device: same message as a step with no form linked
       return { success: false, data: [], reason: NO_MASTER_FORM_REASON };
     }
-    originalPath = `${folderPath}/${mappings?.name}`;
+    originalPath = masterFormPath;
   }
-  
+
   const newFileName = resolvePdfFileName(selectedstep, signaturePdfFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   if (!(await RNFS.exists(newFilePath))) {
+    if (!originalPath || !(await RNFS.exists(originalPath))) {
+      throw new Error(`The form "${mappings?.name || ''}" is not on this device yet.`);
+    }
     await RNFS.copyFile(originalPath, newFilePath);
   }
 
@@ -441,6 +454,9 @@ export const getPdfmapping_fields = async (
       );
 
       const form = pdfDoc.getForm();
+      // AI-generated forms arrive without field appearances; nothing below
+      // (filling, marker removal, saving) works on a field without one.
+      await ensureFieldAppearances(pdfDoc, form);
       const markers = readFormMarkers(form);
 
       try {
@@ -605,6 +621,7 @@ export const getSignFormMappings = async (
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
   }
+  newFileName = toLocalFileName(newFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   // const originalExists = await RNFS.exists(originalFilePath);
@@ -1049,6 +1066,7 @@ export const removeSignatureFromThegeneratedPdf = async (
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
   }
+  newFileName = toLocalFileName(newFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   const fileExists = await RNFS.exists(newFilePath);

@@ -21,6 +21,7 @@ import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
 import {theme} from '../theme';
+import { useRegisterAiContext } from '../store/AiAssistantStore';
 import { getRolePermission } from '../utils/rolePermissions';
 
 // --------------------------------------------------
@@ -40,6 +41,23 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
   const IS_LARGE_SCREEN = layout.width > 500;
 
   const params = route?.params?.params ?? route?.params;
+
+  // The floating AI assistant follows this customer while the screen is open:
+  // its button opens this user's conversations about them.
+  const aiCustomerId =
+    params?.custItem && typeof params.custItem === 'object'
+      ? params.custItem?.Customer?.id ?? params.custItem?.customer_id
+      : params?.custItem;
+  useRegisterAiContext(
+    {
+      key: `customer_${aiCustomerId}`,
+      scope: 'customer',
+      label: params?.custName || params?.custItem?.Customer?.name,
+      customerId: aiCustomerId,
+      equipmentList: [],
+    },
+    !!aiCustomerId && getRolePermission('customers.details.view'),
+  );
 
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewInfoTab = getRolePermission('customers.details.tabs.info');

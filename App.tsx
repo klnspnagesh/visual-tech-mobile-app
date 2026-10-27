@@ -31,6 +31,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Strings from './src/utils/Strings';
 import RNShake from 'react-native-shake';
 import ShakeReportModal from './src/utils/ShakeReportModal';
+import AiAssistant from './src/components/AiTroubleshoot/AiAssistant';
 import { navigationRef } from './src/navigation/NavigationRef';
 import { GlobalToastHost } from './src/utils/GlobalToast';
 import { useNetworkActivityDevTools } from '@rozenite/network-activity-plugin';
@@ -185,6 +186,10 @@ function AppContent() {
                       {isCheckingSchema
                         ? isAppUpdating && <DataLoadingScreen isLoading title={Strings.APP_UPDATING} />
                         : <Navigation />}
+                      {/* Over every screen; shows itself only where a screen
+                          gave it a record. Inside the providers because its
+                          photo picker and attachment strip read them. */}
+                      {!isCheckingSchema && <AiAssistant navigation={navigationRef} />}
                     </PaperProvider>
                   </WebSocketProvider>
                 </TabDataProvider>

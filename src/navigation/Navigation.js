@@ -1,5 +1,6 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import {NavigationContainer} from '@react-navigation/native';
+import {navigationRef} from './NavigationRef';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Login from '../screens/login/Login';
 import DrawerNavigation from './DrawerNavigation';
@@ -212,7 +213,8 @@ const ProtectedStackLayout = () => {
  */
 const Navigation = () => {
   
-  const navigationRef = useRef(null);
+  // The app-wide ref (NavigationRef.js), so code outside any screen - the
+  // floating AI assistant, the shake report - can navigate.
   const isLoggedIn = useGlobalSessionStore((state) => state.isLoggedIn);
   const isSetPasscode = useGlobalSessionStore((state) => state.isSetPasscode);
   const isPasscodeVerified = useGlobalSessionStore((state) => state.isPasscodeVerified);

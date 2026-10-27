@@ -196,6 +196,13 @@ const WorkFlowAttachments = ({
 
   const HandleAttachmentDeleteModal = async item => {
     if (!canDeleteWorkflowAttachments) return;
+    // Work order attachments shown outside a workflow (AI troubleshooting) have
+    // no step, so there is no workflow status to gate on.
+    if (!specificStep) {
+      setDeleteModal(true);
+      setAttachmentItem(item);
+      return;
+    }
     await gateStepAction({
       specificStep,
       sono,

@@ -1,3 +1,5 @@
+import { PDFName, StandardFonts } from 'pdf-lib';
+
 // Structures the web Form Builder (VTWeb FormBuilder/utils/pdfExport.js) adds
 // to a master form PDF, besides the real "<field>" / "<field>.<StepType>" fields:
 //
@@ -64,6 +66,26 @@ export const findStepForField = (steps, markers, fieldName, base) => {
   return steps?.find(
     s => s?.master_form_field?.trim().toLowerCase() === base.trim().toLowerCase(),
   );
+};
+
+// Gives every field widget that has no appearance (/AP) one. Forms the server
+// generates for AI workflows come without appearances on their text fields
+// (markers and answer fields alike), and pdf-lib needs one both to remove a
+// field ("Unexpected N type: undefined") and to save the document. Call right
+// after getForm(), before filling, removing markers or saving.
+export const ensureFieldAppearances = async (pdfDoc, form) => {
+  const missing = form
+    .getFields()
+    .filter(field => field.acroField.getWidgets().some(widget => !widget.dict.get(PDFName.of('AP'))));
+  if (missing.length === 0) return;
+  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  for (const field of missing) {
+    try {
+      field.defaultUpdateAppearances(font);
+    } catch (error) {
+      console.error('Failed to add an appearance to form field:', field.getName(), error);
+    }
+  }
 };
 
 // Removes the marker and table fields from a pdf-lib form so they don't cover
