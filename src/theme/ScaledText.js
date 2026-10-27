@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { PixelRatio, Platform, StyleSheet } from 'react-native';
+import { applyLimit, useScaleLimit } from './ScaleLimit';
 import {
   combinedTextScale,
   isIconFontFamily,
@@ -266,11 +267,21 @@ export const makeScaledText = BaseText => {
   const ScaledText = ({ style, ...rest }) => {
     // In-app step x device font size, capped at MAX_TEXT_SCALE. Icons use
     // iconScale instead (see scaleTextStyle), which the store caps the same way.
-    const fontScale = combinedTextScale(
-      useAppScaleStore(selectFontScale),
-      osScaleFor(useAppScaleStore(selectOsTextScale), rest),
+    // Both held to the nearest ScaleLimit (app chrome, e.g. a header bar).
+    const limit = useScaleLimit();
+    const fontScale = applyLimit(
+      combinedTextScale(
+        useAppScaleStore(selectFontScale),
+        osScaleFor(useAppScaleStore(selectOsTextScale), rest),
+      ),
+      limit?.text,
+      limit?.exact,
     );
-    const iconScale = useAppScaleStore(selectIconScale);
+    const iconScale = applyLimit(
+      useAppScaleStore(selectIconScale),
+      limit?.icon,
+      limit?.exact,
+    );
     const iosBoldText = useAppScaleStore(selectIosBoldText);
     const insideText = useContext(TextAncestorContext);
 
@@ -306,11 +317,21 @@ export const makeScaledTextInput = BaseTextInput => {
   const ScaledTextInput = ({ style, ...rest }) => {
     // In-app step x device font size, capped at MAX_TEXT_SCALE. Icons use
     // iconScale instead (see scaleTextStyle), which the store caps the same way.
-    const fontScale = combinedTextScale(
-      useAppScaleStore(selectFontScale),
-      osScaleFor(useAppScaleStore(selectOsTextScale), rest),
+    // Both held to the nearest ScaleLimit (app chrome, e.g. a header bar).
+    const limit = useScaleLimit();
+    const fontScale = applyLimit(
+      combinedTextScale(
+        useAppScaleStore(selectFontScale),
+        osScaleFor(useAppScaleStore(selectOsTextScale), rest),
+      ),
+      limit?.text,
+      limit?.exact,
     );
-    const iconScale = useAppScaleStore(selectIconScale);
+    const iconScale = applyLimit(
+      useAppScaleStore(selectIconScale),
+      limit?.icon,
+      limit?.exact,
+    );
     const iosBoldText = useAppScaleStore(selectIosBoldText);
 
     const scaledStyle = useMemo(

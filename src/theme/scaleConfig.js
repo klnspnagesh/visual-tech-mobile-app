@@ -59,17 +59,6 @@ export const MAX_OS_ICON_SCALE = 1.5;
 export const osIconScaleFor = osFontScale =>
   Math.min(MAX_OS_ICON_SCALE, osTextScaleFor(osFontScale));
 
-/**
- * Ceilings for the size actually drawn - the in-app step (Adjust Icon/Text)
- * times the device font size. The device covers the big jumps and the in-app
- * step fine-tunes on top of it, but together they never pass what the layouts
- * are built and checked for: the same ceilings the device factor alone has.
- * At the ceiling the settings modal disables "Larger" rather than let a press
- * silently do nothing.
- */
-export const MAX_TEXT_SCALE = MAX_OS_FONT_SCALE;
-export const MAX_ICON_SCALE = MAX_OS_ICON_SCALE;
-
 /** The text multiplier drawn: in-app step x device factor, capped. */
 export const combinedTextScale = (stepScale, osScale) =>
   Math.min(MAX_TEXT_SCALE, stepScale * osScale);
@@ -101,11 +90,35 @@ export const TABLET_STEP_PX = 1;
  */
 export const STEP_PX = isTablet() ? TABLET_STEP_PX : PHONE_STEP_PX;
 
+/**
+ * How far Adjust Icon/Text reaches either way, in pixels on the reference
+ * size: 4px on the 16px text base is +/-25%. The same on every device - a phone
+ * gets there in more, finer presses (8 of 0.5px) than a tablet (4 of 1px), so
+ * a step a user already saved keeps its exact size.
+ */
+export const STEP_RANGE_PX = 4;
+
 /** Smallest step the user can go down to. */
-export const MIN_STEP = -4;
+export const MIN_STEP = -STEP_RANGE_PX / STEP_PX;
 
 /** Largest step the user can go up to. */
-export const MAX_STEP = 4;
+export const MAX_STEP = STEP_RANGE_PX / STEP_PX;
+
+/**
+ * Ceilings for the size actually drawn - the in-app step (Adjust Icon/Text)
+ * times the device font size.
+ *
+ * The device size is the starting point and the in-app step moves from it, in
+ * both directions, whatever the device is set to: step 0 always draws exactly
+ * the device size. So the ceiling sits a little above the device ceiling
+ * (MAX_OS_FONT_SCALE / MAX_OS_ICON_SCALE) - capping at the device ceiling
+ * itself left "Larger" with nothing to do on a device already at its largest
+ * size. Past this, the settings modal disables "Larger" rather than let a
+ * press silently do nothing.
+ */
+export const APP_HEADROOM = 1.125;
+export const MAX_TEXT_SCALE = MAX_OS_FONT_SCALE * APP_HEADROOM;
+export const MAX_ICON_SCALE = MAX_OS_ICON_SCALE * APP_HEADROOM;
 
 /** React Native's implicit fontSize when a <Text> declares none. */
 export const RN_DEFAULT_FONT_SIZE = 14;

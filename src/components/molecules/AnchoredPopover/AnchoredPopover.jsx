@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Keyboard, Modal, Pressable, View} from 'react-native';
 import {useResponsive} from '../../../utils/Responsive';
+import {ScaleLimitReset} from '../../../theme/ScaleLimit';
 import styles, {POPOVER_ANCHOR_GAP, POPOVER_SCREEN_GUTTER} from './AnchoredPopover.styles';
 
 /**
@@ -130,7 +131,9 @@ const AnchoredPopover = ({
             },
             style,
           ]}>
-          {children}
+          {/* The panel is content: it grows fully even when its trigger sits
+              in size-limited chrome (theme/ScaleLimit). */}
+          <ScaleLimitReset>{children}</ScaleLimitReset>
         </View>
       </Pressable>
     </Modal>

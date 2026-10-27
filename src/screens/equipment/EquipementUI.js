@@ -32,6 +32,9 @@ const SCAN_RESULT_KEYS = [
   'Note',
   'Location',
   'Warranty Date',
+  'Volts',
+  'Amps',
+  'Capacity',
 ];
 
 const hasScanResult = resultObject =>
@@ -113,6 +116,7 @@ import { analyzeDataplate, analyzeDataplateBestEffort, deriveFieldAliases, infer
 import { findClosestDataplateMatch, findEquipmentTypeForModel, findHistoryByModelInText } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
 import { saveDerivedAliases, getAiAliasesByField } from '../../sqlDatabase/LocalDbComponents/DbAiAlias';
 import useDataplateScanStore from './DataplateScanStore';
+import { fillScannedAdditionalFields } from '../../utils/fillScannedAdditionalFields';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
@@ -1567,6 +1571,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         scanManufacturerCode = value?.manufacturer_code ?? null;
       };
 
+      // The additional fields on screen; replaced when the scan loads a new equipment type.
+      let scanAdditionalFields = addtionalFields;
+
       const keysToRemove = [];
       if (noteVal?.length > 0) keysToRemove.push(equipementUI_keys.Note);
       if (locationVal?.length > 0) keysToRemove.push(equipementUI_keys.Equipment_Loacation);
@@ -1635,7 +1642,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           applyScanEquipType(matchedEquipType);
           aiEquipmentTypeMatched = true;
           setScannedNote(matchedEquipType?.equipment_description)
-          await setAddFieldsDynamic(matchedEquipType?.equipment_code);
+          scanAdditionalFields = await setAddFieldsDynamic(matchedEquipType?.equipment_code);
         } else {
           const matchedEquipTypes = backupEquipTypeArr?.filter(eqType =>
             matchWithIncludes(aiEquipmentType, eqType?.equipment_description)
@@ -1644,7 +1651,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             applyScanEquipType(matchedEquipTypes[0]);
             aiEquipmentTypeMatched = true;
             setScannedNote(matchedEquipTypes[0]?.equipment_description)
-            await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
+            scanAdditionalFields = await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
           }
         }
       }
@@ -1667,7 +1674,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
                 applyScanEquipType(equiTypeFromModel);
                 aiEquipmentTypeMatched = true;
                 setScannedNote(equiTypeFromModel?.equipment_description || modalsResponse[0]?.equip_type_desc)
-                await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
+                scanAdditionalFields = await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
               }
             }
             if (canSetManufacturer && modalsResponse[0]?.brand) {
@@ -1731,6 +1738,22 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       }
       scannedEquipTypeRef.current = scanEquipTypeCode;
       scannedManufacturerRef.current = scanManufacturerCode;
+
+      // Fill Volts / Amps / Capacity into the additional fields (of the scanned
+      // equipment type, when one was matched above) whose label names them.
+      const isAddMode = params?.type === 'Add' || params?.screen === 'Duplicate_Equipment';
+      const canFillAdditional = field =>
+        (isAddMode ? field?.create : field?.edit || field?.view) &&
+        !handleDisabledAdditionalField(field);
+      const { fields: filledAdditionalFields, filledIds } = fillScannedAdditionalFields(
+        scanAdditionalFields,
+        resultObject,
+        canFillAdditional,
+      );
+      if (filledIds.length > 0) {
+        setAdditionalFields(filledAdditionalFields);
+        setEmptyRequiredFields(emptyRequiredFields.filter(id => !filledIds.includes(id)));
+      }
 
       await saveOcrAttachment(base64Image, _uri);
     } catch (error) {
@@ -2133,7 +2156,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
       : additionalfields;
 
     setAdditionalFields(fieldsToShow);
-    return;
+    return fieldsToShow;
   }
 
   const onSelectEquipTypeOrManufacturer = async (item, type) => {

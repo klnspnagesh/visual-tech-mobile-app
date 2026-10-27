@@ -903,6 +903,16 @@ export const settings_modal_test_ids = {
   text_manager_reset: 'text_manager_reset_button',
   text_manager_cancel_button: 'text_manager_cancel_button',
   text_manager_save_button: 'text_manager_save_button',
+  text_manager_modal_card: 'text_manager_modal_card',
+  text_manager_title: 'text_manager_title',
+  text_manager_text_label: 'text_manager_text_label',
+  text_manager_icon_label: 'text_manager_icon_label',
+  text_manager_text_value: 'text_manager_text_value',
+  text_manager_icon_value: 'text_manager_icon_value',
+  text_manager_text_preview: 'text_manager_text_preview',
+  text_manager_icon_preview: 'text_manager_icon_preview',
+  text_manager_text_note: 'text_manager_text_note',
+  text_manager_icon_note: 'text_manager_icon_note',
   settings_modal_close: 'settings_modal_close_icon',
   settings_modal_clock_in_out: 'settings_modal_clock_in_out',
   settings_modal_active_work_order: 'settings_modal_active_work_order',
@@ -972,6 +982,7 @@ export const estimate_edit_sections_test_ids = {
   add_items: 'estimate_edit_sections_add_items',
   delete_section: 'estimate_edit_sections_delete_section',
   section_customer_view: 'estimate_edit_sections_section_customer_view',
+  section_pdf: 'estimate_edit_sections_section_pdf',
   show_as: 'estimate_edit_sections_show_as',
   mark_optional: 'estimate_edit_sections_mark_optional',
   line_item: key => `estimate_edit_sections_line_item_${key}`,
@@ -1086,4 +1097,12 @@ export const cart_counter_test_ids = {
 
 export const pdf_view_test_ids = {
   pdf_view_screen: 'pdf_view_screen',
+};
+
+export const pdf_share_options_modal_test_ids = {
+  backdrop: 'pdf_share_options_modal_backdrop',
+  close: 'pdf_share_options_modal_close_icon',
+  share: 'pdf_share_options_modal_share_option',
+  send_email: 'pdf_share_options_modal_send_email_option',
+  download: 'pdf_share_options_modal_download_option',
 };

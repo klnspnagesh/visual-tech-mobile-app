@@ -22,8 +22,10 @@ import {
   loadEstimateLineItems,
   saveProposalSection,
 } from '../data/proposalData';
-import {PARTSSCREEN} from '../../../utils/constants';
+import {PARTSSCREEN, PDFCOMVIEW} from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 import {useRolePermission} from '../../../utils/rolePermissions';
+import {generateEstimateProposalsPdf} from './EstimateProposalsPdf';
 import useProposalDraft from './useProposalDraft';
 import {PROPOSAL_ITEM_TYPE, PROPOSAL_ITEM_TYPES} from './proposalItemTypes';
 import {estimateTotal, groupLineItemsByType, sectionTotal, totalsBreakdown} from './proposalTotals';
@@ -109,6 +111,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
   const [blockedAction, setBlockedAction] = useState(null);
   const [leaveReason, setLeaveReason] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   // Section that opened a catalog; its picks come back via route params.
   const catalogTargetKeyRef = useRef(null);
@@ -241,6 +244,36 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
     ]);
   }, [selectedSection, removeSection]);
 
+  // Figma "PDF" action: the full estimate (every proposal section) as a PDF.
+  const handleGeneratePdf = useCallback(async () => {
+    if (isGeneratingPdf) return;
+    setIsGeneratingPdf(true);
+    try {
+      const result = await generateEstimateProposalsPdf({
+        estimateId,
+        sections: draft.sections,
+        groupByCategory: lineView === LINE_VIEW.CATEGORIES,
+      });
+      if (!result?.success) {
+        Alert.alert('Error', result?.reason || 'Failed to generate the estimate PDF.');
+        return;
+      }
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation,
+        params: {
+          fileName: result.data.name,
+          filePath: result.data.path,
+          title: 'Estimate Proposals',
+          action: 'view',
+          estimateId,
+        },
+      });
+    } finally {
+      setIsGeneratingPdf(false);
+    }
+  }, [isGeneratingPdf, estimateId, draft.sections, lineView, navigation]);
+
   // Unsaved changes: confirm before close / back / swipe discards them.
   usePreventRemove(draft.isDirty && !leaveReason, ({data}) => setBlockedAction(data.action));
 
@@ -309,6 +342,12 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
 
   const total = useMemo(() => estimateTotal(draft.sections), [draft.sections]);
   const breakdown = useMemo(() => totalsBreakdown(draft.sections), [draft.sections]);
+  // PDF icon: nothing to put in the PDF when Parts, Flat Rate, Labor and
+  // Miscellaneous are all zero.
+  const hasAnyLineItems = useMemo(
+    () => breakdown.byType.some(({total: typeTotal}) => typeTotal !== 0),
+    [breakdown],
+  );
   const groups = useMemo(
     () => groupLineItemsByType(selectedSection?.lineItems),
     [selectedSection?.lineItems],
@@ -380,6 +419,8 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
               onToggleCustomerView={() => toggleCustomerView(selectedSection.key)}
               addItemsMenu={addItemsMenu}
               onDelete={confirmRemoveSection}
+              onGeneratePdf={handleGeneratePdf}
+              showPdfAction={hasAnyLineItems}
             />
             <ProposalSectionSummary
               total={sectionTotal(selectedSection)}

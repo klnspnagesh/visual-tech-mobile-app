@@ -8,6 +8,7 @@ import {
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {theme} from '../../theme';
+import {ScaleLimit} from '../../theme/ScaleLimit';
 import {
   AttachmentDimensions,
   alignProps,
@@ -48,6 +49,10 @@ import { moderateScale, scale } from '../../utils/Responsive';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { hasAnyAssignmentsForTech } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+
+// How far the header bar follows the text and icon settings: 30% larger at
+// most, the way iOS and Android grow their own navigation bars.
+const HEADER_SCALE_LIMIT = 1.3;
 
 const Header = ({
   IconWidth,
@@ -113,10 +118,6 @@ const Header = ({
     setIsFilterLoading(false);
   }
 };
-
-  const closeSettingsModal = () => {
-    setSettingsModalVisible(false);
-  };
 
   // const closeSettingsModal = () => {
   //   setSettingsModalVisible(false);
@@ -237,6 +238,10 @@ const closeSyncErrorModal = () => {
 
   return (
     <View>
+      {/* Chrome, not content: the bar grows a little with the text and icon
+          settings and then stops, so its title and every action keep their
+          place at any size (theme/ScaleLimit). */}
+      <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
       <View style={headerStyle}>
         <View style={styles.backbtnIconStyle}>
             <View style={styles.mainView}>
@@ -309,6 +314,7 @@ const closeSyncErrorModal = () => {
         </View>
         <View style={styles.iconStyle}>{renderSearchIcon()}</View>
       </View>
+      </ScaleLimit>
       <View style={styles.borderLine} />
 
       {/* {SettingsModalVisible && <SettingsModal

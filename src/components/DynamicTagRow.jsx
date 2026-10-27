@@ -185,6 +185,7 @@ const styles = StyleSheet.create({
 
   wrap: {
     flexWrap: 'wrap',
+    rowGap: 6,
   },
 
   noWrap: {
