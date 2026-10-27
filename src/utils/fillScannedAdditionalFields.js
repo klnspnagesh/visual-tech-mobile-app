@@ -1,32 +1,60 @@
-// Copies electrical ratings read off a dataplate scan (Volts / Amps / Capacity)
-// into the equipment's additional fields whose label names that rating.
+// Copies the specs the dataplate AI returned in `additionalFields` (e.g.
+// { "Volts": "230", "Refrigeration Charge": "17 OZ" }) into the equipment's
+// additional fields whose label matches or partially matches the key.
 
-// Scan value -> label words that identify a matching additional field.
-// Labels are matched on whole words, so "AMP" never matches "CLAMP".
-const SCAN_FIELD_LABELS = [
-  { keys: ['Volts', 'volts'], labels: ['VOLT', 'VOLTS', 'VOLTAGE', 'VAC', 'VDC'] },
-  { keys: ['Amps', 'amps'], labels: ['AMP', 'AMPS', 'AMPERAGE', 'FLA', 'RLA', 'CURRENT'] },
-  {
-    keys: ['Capacity', 'capacity'],
-    labels: ['CAPACITY', 'KW', 'BTU', 'TON', 'TONS', 'TONNAGE', 'HP', 'HORSEPOWER', 'OUTPUT'],
-  },
-];
+// Dates and dropdowns are skipped; every other control type renders as a text input.
+const SKIPPED_CONTROL_TYPES = ['Date', 'Browse'];
 
-// Control types that hold free text or a number; dates and dropdowns are skipped.
-const TEXT_CONTROL_TYPES = ['Character', 'Numeric', 'integer'];
-
-const labelWords = name =>
-  String(name ?? '')
+const labelWords = label =>
+  String(label ?? '')
     .toUpperCase()
     .split(/[^A-Z0-9]+/)
     .filter(Boolean);
 
-const readScanValue = (scanResult, keys) => {
-  for (const key of keys) {
-    const value = String(scanResult?.[key] ?? '').trim();
-    if (value) return value;
+// Same word, abbreviation or variant: "AMP" ~ "AMPS", "REFRIG" ~ "REFRIGERATION",
+// "VOLTS" ~ "VOLTAGE", "REFRIGERANT" ~ "REFRIGERATION" (shared start of 3+ letters
+// covering 75% of the shorter word); "PRESSURE" !~ "PRESET".
+const wordsMatch = (a, b) => {
+  if (a === b) return true;
+  const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
+  if (shorter.length >= 3 && longer.startsWith(shorter)) return true;
+  let common = 0;
+  while (common < shorter.length && shorter[common] === longer[common]) common++;
+  return common >= 3 && common >= shorter.length * 0.75;
+};
+
+const containsAllWords = (words, inWords) =>
+  words.every(word => inWords.some(other => wordsMatch(word, other)));
+
+// 0 = no match. Any shared word is a partial match ("Part Number" ~ "Article Number",
+// "Protection Class" ~ "Ingress Protection"). Higher is better: exact label, then a
+// label that contains all the other's words, then the closest in length, then the
+// most shared words ("Fan Amps" prefers "Fan Full Load Amps" over plain "Amps").
+const matchScore = (fieldWords, keyWords) => {
+  if (!fieldWords.length || !keyWords.length) return 0;
+  if (fieldWords.join(' ') === keyWords.join(' ')) return 3;
+  const shared = fieldWords.filter(word => keyWords.some(other => wordsMatch(word, other))).length;
+  if (shared === 0) return 0;
+  const containsAll = containsAllWords(fieldWords, keyWords) || containsAllWords(keyWords, fieldWords);
+  return (containsAll ? 1 : 0) + shared / Math.max(fieldWords.length, keyWords.length) + shared * 0.01;
+};
+
+// The best-matching value; '' when nothing matches or two different values tie
+// (e.g. "Design Pressure" fits both the high side and the low side).
+const findScannedValue = (fieldName, scanned) => {
+  const fieldWords = labelWords(fieldName);
+  let best = { score: 0, value: '' };
+  let tied = false;
+  for (const entry of scanned) {
+    const score = matchScore(fieldWords, entry.words);
+    if (score > best.score) {
+      best = { score, value: entry.value };
+      tied = false;
+    } else if (score > 0 && score === best.score && entry.value !== best.value) {
+      tied = true;
+    }
   }
-  return '';
+  return tied ? '' : best.value;
 };
 
 // Numeric fields take the first number ("15 KW" -> "15"); integer fields drop decimals.
@@ -43,24 +71,20 @@ const valueForControl = (value, controlType) => {
  */
 export const fillScannedAdditionalFields = (fields, scanResult, isFillable = () => true) => {
   const filledIds = [];
-  if (!Array.isArray(fields) || !scanResult) return { fields, filledIds };
-
-  const scanned = SCAN_FIELD_LABELS.map(({ keys, labels }) => ({
-    labels,
-    value: readScanValue(scanResult, keys),
-  })).filter(entry => entry.value);
-  if (scanned.length === 0) return { fields, filledIds };
+  const scanned = Object.entries(scanResult?.additionalFields ?? {})
+    .map(([key, value]) => ({ words: labelWords(key), value: String(value ?? '').trim() }))
+    .filter(entry => entry.words.length && entry.value);
+  if (!Array.isArray(fields) || scanned.length === 0) return { fields, filledIds };
 
   const updated = fields.map(field => {
-    if (!field?.additional || !TEXT_CONTROL_TYPES.includes(field?.control_type)) return field;
+    if (!field?.additional || SKIPPED_CONTROL_TYPES.includes(field?.control_type)) return field;
     if (!isFillable(field)) return field;
 
-    const words = labelWords(field?.name);
-    const match = scanned.find(entry => entry.labels.some(label => words.includes(label)));
-    if (!match) return field;
+    const scannedValue = findScannedValue(field?.name, scanned);
+    if (!scannedValue) return field;
 
     const maxLength = field?.characterlength ? parseInt(field.characterlength, 10) : 100;
-    const value = valueForControl(match.value, field.control_type).slice(0, maxLength);
+    const value = valueForControl(scannedValue, field.control_type).slice(0, maxLength);
     if (!value) return field;
 
     filledIds.push(field.field_id);

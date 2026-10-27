@@ -719,6 +719,7 @@ export const workflow_modal_test_ids = {
   workflow_generic_action_close: 'workflow_generic_action_close_icon',
   workflow_generic_action_button: (key) => `workflow_generic_action_button_${key}`,
   workflow_folder_row_toggle: (id) => `workflow_folder_row_toggle_${id}`,
+  workflow_folder_row_count: (id) => `workflow_folder_row_count_${id}`,
   workflow_folder_file_add: (wfKey) => `workflow_folder_file_add_${wfKey}`,
   workflow_folder_file_ai_mark: (wfKey) => `workflow_folder_file_ai_mark_${wfKey}`,
   workflow_folder_file_increment: (wfKey) => `workflow_folder_file_increment_${wfKey}`,

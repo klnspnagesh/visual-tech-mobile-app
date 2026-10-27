@@ -52,9 +52,21 @@ const getVisibleItems = (allItems, collapsedFolders) => {
   });
 };
 
+const isFolderItem = item => item?.type === 'folder' || item?.type === 'subfolder';
+
+// Workflows directly inside each folder (subfolder contents are not included).
+const getFolderWorkflowCounts = (allItems) => {
+  const counts = new Map();
+  for (const item of allItems) {
+    if (isFolderItem(item) || item.parentId == null) continue;
+    counts.set(item.parentId, (counts.get(item.parentId) ?? 0) + 1);
+  }
+  return counts;
+};
+
 // Fix (re-render): memoized sub-component — only re-renders when its own props change,
 // so toggling one folder does not repaint every visible row.
-const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder }) => (
+const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder, workflowCount }) => (
   <Pressable
     testID={workflow_modal_test_ids.workflow_folder_row_toggle(item.id)}
     accessible={true}
@@ -73,6 +85,15 @@ const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder }) => (
         <Text style={styles.folderDesc}>{item.description}</Text>
       )}
     </View>
+    {workflowCount > 0 && (
+      <Text
+        testID={workflow_modal_test_ids.workflow_folder_row_count(item.id)}
+        accessibilityLabel={workflow_modal_test_ids.workflow_folder_row_count(item.id)}
+        style={styles.folderCount}
+      >
+        {`${workflowCount} Workflow${workflowCount !== 1 ? 's' : ''}`}
+      </Text>
+    )}
     {item.hasChildren && (
       <Icon
         name={isCollapsed ? 'chevron-forward' : 'chevron-down'}
@@ -249,6 +270,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     [effectiveMaxListH, listContentH],
   );
 
+  const folderWorkflowCounts = useMemo(() => getFolderWorkflowCounts(allItems), [allItems]);
+
   const visibleItems = useMemo(
     () => getVisibleItems(allItems, collapsedFolders),
     [allItems, collapsedFolders],
@@ -412,7 +435,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   }, []);
 
   const renderListItem = useCallback(({ item }) => {
-    const isFolder = item?.type === 'folder' || item?.type === 'subfolder';
+    const isFolder = isFolderItem(item);
     const wfKey = `wf_${item.id}`;
     const count = isFolder ? 0 : (itemCounts.get(wfKey) ?? 0);
     const indent = (item.depth ?? 0) * scale(10);
@@ -424,6 +447,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
           indent={indent}
           isCollapsed={collapsedFolders.has(item.id)}
           toggleFolder={toggleFolder}
+          workflowCount={folderWorkflowCounts.get(item.id) ?? 0}
         />
       );
     }
@@ -439,7 +463,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
         setCount={setItemCount}
       />
     );
-  }, [itemCounts, collapsedFolders, addItem, requestIncrement, setItemCount, toggleFolder]);
+  }, [itemCounts, collapsedFolders, folderWorkflowCounts, addItem, requestIncrement, setItemCount, toggleFolder]);
 
   const measureWrapper = useCallback(() => {
     wrapperRef.current?.measure((_x, _y, _w, _h, _px, pageY) => {
@@ -653,6 +677,12 @@ const styles = StyleSheet.create({
     fontSize: scale(10),
     color: Colors.gray2,
     marginTop: scale(1),
+  },
+  folderCount: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.xxs,
+    color: Colors.gray2,
+    marginLeft: scale(8),
   },
 
   // ── File row ──
