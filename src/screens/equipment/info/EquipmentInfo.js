@@ -71,6 +71,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
 import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import { useRegisterAiContext } from '../../../store/AiAssistantStore';
+import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
@@ -176,6 +178,26 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = 24;
+  const { subscribedPackages } = UseAppContext();
+
+  // Only this one piece of equipment is in scope here, so there is nothing to
+  // choose. The work order fields are read server side from sono - this screen
+  // holds the work order number but not the record itself.
+  const canUseAi = isConnected && subscribedPackages?.hasAI && !!equiObject;
+  // The floating AI assistant reads this equipment while this page is open;
+  // conversations belong to the equipment record.
+  useRegisterAiContext(
+    {
+      key: `equipment_${equiObject?.equipment_id}`,
+      scope: 'equipment',
+      label: equiObject?.equipment_type || equiObject?.name,
+      equipmentList: equiObject ? [equiObject] : [],
+      workOrderId: sono,
+      customerNumber: route?.params?.custNo,
+      workOrderName: route?.params?.woName,
+    },
+    canUseAi,
+  );
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
+import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {theme} from '../../../theme';
 
 import Loader from '../../../utils/Loader';
@@ -456,7 +457,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
     try {
       setAiManualsLoading(true);
       setAiManualsError(false);
-      const aiManualsResponse = await getEquipmentManuals(manufacturecode, modalnumber);
+      // The search takes the manufacturer's name; the equipment holds its code
+      // ("AAG"), which the search cannot match.
+      const manufacturerRow = manufacturecode
+        ? await getManufacturerItem(manufacturecode).catch(() => null)
+        : null;
+      const manufacturerName =
+        manufacturerRow?.manufacturer_name || manufacturerRow?.manufacturer_description || manufacturecode;
+      const aiManualsResponse = await getEquipmentManuals(manufacturerName, modalnumber);
       // The screen moved to another equipment while this was loading.
       if (manualsKeyRef.current !== requestKey) return;
       if (aiManualsResponse?.success && aiManualsResponse?.manuals?.length > 0) {
@@ -478,7 +486,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
           }
         }
       } else {
-        setAiManualsError(true);
+        // A search that ran and found nothing is not a failure.
+        setAiManualsError(aiManualsResponse?.success ? 'none' : true);
       }
     } catch (error) {
       setAiManualsError(true);
@@ -827,7 +836,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           {!aiManualsLoading && aiManualsError && (
             <View style={styles.retryContainer}>
               <Text style={styles.retryText(fontSize)}>
-                {Strings.AI_MANUALS_ERROR}
+                {aiManualsError === 'none' ? Strings.AI_MANUALS_NONE : Strings.AI_MANUALS_ERROR}
               </Text>
             </View>
           )}
