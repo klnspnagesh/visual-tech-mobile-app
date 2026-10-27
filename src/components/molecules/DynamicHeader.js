@@ -830,9 +830,10 @@ const closeSyncErrorModal = () => {
         
         {!isLunchTask && !hideRightIcons && <View
           style={styles.filterMainTop}
-          onLayout={e => setRightActionsWidth(Math.ceil(e.nativeEvent.layout.width))}
-          pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
-        {RenderTitleAction()}
+          onLayout={e => setRightActionsWidth(Math.ceil(e.nativeEvent.layout.width))}>
+        <View pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
+          {RenderTitleAction()}
+        </View>
           <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
           onPress={getActionOnHeader}
