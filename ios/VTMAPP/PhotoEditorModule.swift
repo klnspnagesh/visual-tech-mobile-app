@@ -16,6 +16,10 @@ class PhotoEditorModule: NSObject {
             }
 
             let editorVC = PhotoEditorViewController(imagePath: imagePath)
+            guard editorVC.prepareImage() else {
+                reject("E_LOAD_FAILED", "Failed to load image for editing", nil)
+                return
+            }
             editorVC.modalPresentationStyle = .fullScreen
 
             editorVC.onSave = { result in

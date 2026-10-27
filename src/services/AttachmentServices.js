@@ -864,10 +864,11 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
 
       const filename = attachment.filename || attachment.file_name || `attachment_${attachment.id}`;
       const sanitized = sanitizeDisplayName(filename);
+      const cacheId = normalizeId(attachment.id) ?? attachment.id;
 
       // Queue THUMBNAIL download if available (all files - images & videos)
       if (attachment.thumbnail_url) {
-        const thumbnailFilename = `${attachment.id}_thumb_${sanitized}`;
+        const thumbnailFilename = `${cacheId}_thumb_${sanitized}`;
         const thumbnailLocalPath = `${ninepackDir}/${thumbnailFilename}`;
 
         const thumbExists = !forceRefresh && await RNFS.exists(thumbnailLocalPath).catch(() => false);
@@ -894,7 +895,7 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
       // 409-conflicts (still finalizing) — the file we just wrote correctly
       // would end up deleted with nothing to replace it.
       if (originalUrl && !skipOriginal) {
-        const originalFilename = `${attachment.id}_${sanitized}`;
+        const originalFilename = `${cacheId}_${sanitized}`;
         const originalLocalPath = `${ninepackDir}/${originalFilename}`;
 
         const fileExists = !forceRefresh && await RNFS.exists(originalLocalPath).catch(() => false);

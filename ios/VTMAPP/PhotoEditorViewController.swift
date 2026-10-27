@@ -115,16 +115,42 @@ class PhotoEditorViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = C_BG_DARK
-        loadImage()
+        if displayImage == nil { loadImage() }
         buildUI()
     }
 
     // MARK: - Load & fix orientation
+    func prepareImage() -> Bool {
+        if displayImage == nil { loadImage() }
+        return displayImage != nil
+    }
+
+    private static let maxEditPixels: Double = 16_000_000
+
     private func loadImage() {
         var path = imagePath
         if path.hasPrefix("file://") { path = String(path.dropFirst(7)) }
-        guard let raw = UIImage(contentsOfFile: path) else { return }
+        guard let raw = downsampledImage(atPath: path) ?? UIImage(contentsOfFile: path) else { return }
         displayImage = normalized(raw)
+    }
+
+    private func downsampledImage(atPath path: String) -> UIImage? {
+        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, sourceOptions),
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = (props[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,
+              let height = (props[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
+              width > 0, height > 0 else { return nil }
+        let scale = min(1, (PhotoEditorViewController.maxEditPixels / (width * height)).squareRoot())
+        let maxSide = max(1, Int((max(width, height) * scale).rounded(.down)))
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxSide,
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return UIImage(cgImage: cgImage, scale: 1, orientation: .up)
     }
 
     private func normalized(_ image: UIImage) -> UIImage {
@@ -817,18 +843,20 @@ class PhotoEditorViewController: UIViewController {
         var outPath = imagePath
         if outPath.hasPrefix("file://") { outPath = String(outPath.dropFirst(7)) }
         let url = URL(fileURLWithPath: outPath)
-        let jpegURL = url.deletingPathExtension().appendingPathExtension("jpg")
+        let keepPng = url.pathExtension.lowercased() == "png"
+        let outputURL = url.deletingPathExtension().appendingPathExtension(keepPng ? "png" : "jpg")
+        let encode: (UIImage) -> Data? = { image in keepPng ? image.pngData() : image.jpegData(compressionQuality: 0.9) }
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
             do {
                 // If crop preview active, save it directly
                 if snapshotIsPreview, let preview = snapshotPreview {
-                    guard let data = preview.jpegData(compressionQuality: 0.9) else { throw NSError(domain: "PE", code: 1) }
-                    try data.write(to: jpegURL)
+                    guard let data = encode(preview) else { throw NSError(domain: "PE", code: 1) }
+                    try data.write(to: outputURL, options: .atomic)
                     DispatchQueue.main.async {
                         self.onSave?([
-                            "imagePath": jpegURL.path,
+                            "imagePath": outputURL.path,
                             "strokes":   "[]",
                             "isCropped": true,
                             "cropWidth":  Int(preview.size.width),
@@ -871,8 +899,8 @@ class PhotoEditorViewController: UIViewController {
                     }
                 }
 
-                guard let data = resultImage.jpegData(compressionQuality: 0.9) else { throw NSError(domain: "PE", code: 2) }
-                try data.write(to: jpegURL)
+                guard let data = encode(resultImage) else { throw NSError(domain: "PE", code: 2) }
+                try data.write(to: outputURL, options: .atomic)
 
                 let finalIsCropped = isCropped || snapshotCommitted
                 let finalW = isCropped ? Int(finalCropSize.width) : (snapshotCommitted ? Int(snapshotCommittedSize.width) : 0)
@@ -880,7 +908,7 @@ class PhotoEditorViewController: UIViewController {
 
                 DispatchQueue.main.async {
                     self.onSave?([
-                        "imagePath": jpegURL.path,
+                        "imagePath": outputURL.path,
                         "strokes":   serialized,
                         "isCropped": finalIsCropped,
                         "cropWidth":  finalW,
@@ -889,7 +917,12 @@ class PhotoEditorViewController: UIViewController {
                     self.dismiss(animated: true)
                 }
             } catch {
-                DispatchQueue.main.async { self.setSavingState(false) }
+                DispatchQueue.main.async {
+                    self.setSavingState(false)
+                    let alert = UIAlertController(title: nil, message: "Failed to save: \(error.localizedDescription)", preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: "OK", style: .default))
+                    self.present(alert, animated: true)
+                }
             }
         }
     }
