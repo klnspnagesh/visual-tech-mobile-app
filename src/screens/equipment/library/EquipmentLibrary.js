@@ -686,9 +686,35 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const internalManualItems = internalManuals?.manuals || [];
   const aiManualItems = aiManuals;
 
-  const renderManualGroup = (label, items, labelStyle) => (
+  const renderManualGroup = (label, items, viewMode = 'grid') => (
     <>
-      {label ? <Text style={[styles.manualTypeText(fontSize), labelStyle]}>{label}</Text> : null}
+      {label ? <Text style={styles.manualTypeText(fontSize)}>{label}</Text> : null}
+      {viewMode === 'list' ? (
+        <View>
+          {items.map((item, index) => (
+            <Pressable
+              key={`${item?.source}_${manualKey(item) ?? index}`}
+              testID={manualOpenTestId(item, index)}
+              accessible={true}
+              accessibilityLabel={manualOpenTestId(item, index)}
+              onPress={() => openManuals(item)}
+              style={({ pressed }) => [styles.manualListRow, { opacity: pressed ? 0.5 : 1 }]}
+            >
+              <Image
+                source={require('../../../assets/Images/pdfimg.jpg')}
+                style={styles.manualListThumb}
+              />
+              <Text
+                style={styles.manualListName}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
+                {item?.manual_name}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {items.map((item, index) => (
           <Pressable
@@ -719,6 +745,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           </Pressable>
         ))}
       </View>
+     )}
     </>
   );
   // Same message as before: an empty internal list points the user at the AI icon.
@@ -738,7 +765,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
       {ManualsExpanded && (
         <View style={{ padding: scale(4) }}>
-          {internalManualItems.length > 0 && renderManualGroup(null, internalManualItems)}
+          {internalManualItems.length > 0 && renderManualGroup(null, internalManualItems, galleryViewMode)}
           {manualsLoading && (
             <View style={styles.aiManualsLoadingContainer}>
               <ActivityIndicator size="small" color={Colors.blue7} />
@@ -758,7 +785,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       )}
       <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
-  ), [ManualsExpanded, internalManuals, manualsLoading, manualsError, internalManualItems, fontSize, iconSize]);
+  ), [ManualsExpanded, internalManuals, manualsLoading, manualsError, internalManualItems, fontSize, iconSize, galleryViewMode]);
 
   const AiManualsFooter = useMemo(() => (
     <View>
@@ -788,7 +815,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
       {AiManualsExpanded && (
         <View style={{ padding: scale(4) }}>
-          {aiManualItems.length > 0 && renderManualGroup(null, aiManualItems)}
+          {aiManualItems.length > 0 && renderManualGroup(null, aiManualItems, galleryViewMode)}
           {aiManualsLoading && (
             <View style={styles.aiManualsLoadingContainer}>
               <ActivityIndicator size="small" color={Colors.blue7} />
@@ -808,7 +835,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       )}
       <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
-  ), [AiManualsExpanded, aiManualItems, aiManualsLoading, aiManualsError, aiSearchDone, fontSize, iconSize, manualPressed]);
+  ), [AiManualsExpanded, aiManualItems, aiManualsLoading, aiManualsError, aiSearchDone, fontSize, iconSize, manualPressed, galleryViewMode]);
 
   return (
     <View
@@ -998,6 +1025,23 @@ const styles = StyleSheet.create({
     width: 60,
     textAlign: 'center',
     fontSize: theme.fontSize.xxs,
+    color: 'blue',
+    textDecorationLine: 'underline',
+  },
+  manualListRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+  },
+  manualListThumb: {
+    height: 40,
+    width: 40,
+  },
+  manualListName: {
+    flex: 1,
+    marginLeft: 12,
+    fontSize: theme.fontSize.px13,
     color: 'blue',
     textDecorationLine: 'underline',
   },
