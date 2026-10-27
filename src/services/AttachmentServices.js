@@ -111,6 +111,25 @@ export const isUploadInFlight = (referenceType, referenceId) => {
   return true;
 };
 
+const recentLocalEdits = new Map();
+const RECENT_LOCAL_EDIT_TTL_MS = 2 * 60 * 1000;
+
+const markRecentLocalEdit = attachmentId => {
+  const key = normalizeId(attachmentId);
+  if (key != null) recentLocalEdits.set(key, Date.now() + RECENT_LOCAL_EDIT_TTL_MS);
+};
+
+export const isRecentLocalEdit = attachmentId => {
+  const key = normalizeId(attachmentId);
+  const expiresAt = key == null ? null : recentLocalEdits.get(key);
+  if (!expiresAt) return false;
+  if (expiresAt <= Date.now()) {
+    recentLocalEdits.delete(key);
+    return false;
+  }
+  return true;
+};
+
 const renamesInFlight = new Map();
 const RENAME_IN_FLIGHT_TTL_MS = 2 * 60 * 1000;
 const RENAME_IN_FLIGHT_GRACE_MS = 10 * 1000;
@@ -125,10 +144,6 @@ const markRenameInFlight = attachmentId => {
 const clearRenameInFlightSoon = key => {
   if (key == null) return;
   renamesInFlight.set(key, { expiresAt: Date.now() + RENAME_IN_FLIGHT_GRACE_MS });
-};
-
-export const markRenameHandled = attachmentId => {
-  clearRenameInFlightSoon(normalizeId(attachmentId));
 };
 
 export const isRenameInFlight = attachmentId => {
@@ -549,9 +564,10 @@ export const getFileTimestamp = () => {
 // SAME base name but were, before this fix, counted against completely
 // different (reference_type, reference_id) pairs — each independently starting
 // back at _1 instead of continuing _2, _3, etc.
-const getNextSuffixForBase = (fileBase, referenceId, referenceType, excludeId = null) =>
+const getNextSuffixForBase = (fileBase, referenceId, referenceType, excludeId = null, serverRowsOnly = false) =>
   new Promise(resolve => {
     const excludeKey = excludeId == null ? '' : String(excludeId);
+    const idScope = serverRowsOnly ? " AND CAST(id AS TEXT) NOT GLOB '*[^0-9.]*'" : '';
     let settled = false;
     const safeResolve = (v) => {
       if (settled) return;
@@ -569,7 +585,7 @@ const getNextSuffixForBase = (fileBase, referenceId, referenceType, excludeId = 
          WHERE reference_type = ?
            AND (reference_id = ? OR CAST(reference_id AS TEXT) = CAST(? AS TEXT))
            AND file_name LIKE ?
-           AND (id IS NULL OR CAST(id AS TEXT) != ?)`,
+           AND (id IS NULL OR CAST(id AS TEXT) != ?)${idScope}`,
         [referenceType, String(referenceId), String(referenceId), pattern, excludeKey],
         (_, rs) => safeResolve((rs.rows.item(0)?.cnt ?? 0) + 1),
         () => { safeResolve(1); return true; }
@@ -580,7 +596,7 @@ const getNextSuffixForBase = (fileBase, referenceId, referenceType, excludeId = 
         tx.executeSql(
           `SELECT COUNT(*) AS cnt FROM attachment
            WHERE file_name LIKE ?
-             AND (id IS NULL OR CAST(id AS TEXT) != ?)
+             AND (id IS NULL OR CAST(id AS TEXT) != ?)${idScope}
              AND (
                (reference_type = ? AND reference_id = ?)
                OR (reference_type = ? AND reference_id IN (
@@ -856,13 +872,13 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
 
         const thumbExists = !forceRefresh && await RNFS.exists(thumbnailLocalPath).catch(() => false);
         if (!thumbExists) {
-          if (forceRefresh) await RNFS.unlink(thumbnailLocalPath).catch(() => {});
           const thumbUrl = attachment.thumbnail_url;
           downloadQueue.push({
             attachment,
             initialUrl: thumbUrl,
             filename: thumbnailFilename,
             localPath: thumbnailLocalPath,
+            stagingPath: forceRefresh ? `${thumbnailLocalPath}.download` : null,
             type: 'thumbnail', // Mark as thumbnail for later DB update
           });
         }
@@ -890,7 +906,6 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
           await updateAttachmentLocalPath(attachment.id, originalLocalPath).catch(() => {});
           continue;
         }
-        if (forceRefresh) await RNFS.unlink(originalLocalPath).catch(() => {});
 
         if (!originalUrl.includes('?sv=')) {
           // No SAS token — Azure will answer 403 and the file will never arrive.
@@ -906,6 +921,7 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
           initialUrl: originalUrl,
           filename: originalFilename,
           localPath: originalLocalPath,
+          stagingPath: forceRefresh ? `${originalLocalPath}.download` : null,
           type: 'original', // Mark as original for later DB update
         });
       }
@@ -963,11 +979,12 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
       // storage while it's still finalizing the just-uploaded edited version and get a
       // transient HTTP 409 (confirmed on-device) even though the
       // blob is readable a moment later. Retry once after a short delay before giving
-      // up, instead of leaving the attachment's original permanently missing (the
-      // forceRefresh unlink already removed whatever was there before this attempt).
+      // up. A forceRefresh download lands in a staging file, so the previous copy
+      // stays readable until the new one is complete.
       const startDownloadTask = async (item, attempt = 0) => {
-        const { attachment, initialUrl, filename, localPath, type } = item;
+        const { attachment, initialUrl, filename, localPath, stagingPath, type } = item;
         try {
+          if (stagingPath) await RNFS.unlink(stagingPath).catch(() => {});
           // A retry reuses the SAME logical download but must not reuse the same
           // native task id — the library persists per-id resumable state (byte
           // range/ETag), and reusing it right after a 409 is exactly the kind of
@@ -999,7 +1016,7 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
             // NSURLSession — downloadAttachmentToCache does the same thing for the
             // same reason, and every attachment name here contains spaces.
             url: initialUrl.replace(/ /g, '%20'),
-            destination: localPath,
+            destination: stagingPath ?? localPath,
           };
 
           const downloadTask = RNBackgroundDownloader.createDownloadTask(config);
@@ -1054,6 +1071,10 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
                 activeDownloads.delete(downloadId); // Remove from tracking
                 // Update DB with local file path after successful download
                 try {
+                  if (stagingPath) {
+                    await RNFS.unlink(localPath).catch(() => {});
+                    await RNFS.moveFile(stagingPath, localPath);
+                  }
                   if (type === 'thumbnail') {
                     // Update thumbnail path
                     await updateAttachmentThumbnailPath(attachment.id, localPath);
@@ -1096,16 +1117,17 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
                 // A re-fetch of the ORIGINAL right after an edit (forceRefresh) can
                 // hit the blob storage while it's still finalizing the just-uploaded
                 // edited version and get a transient HTTP 409 even though the blob is
-                // readable a moment later — retry once before giving up, instead of
-                // leaving the attachment's original permanently missing (the
-                // forceRefresh unlink already removed whatever was there before this
-                // attempt). Only mark the download store as failed once retries are
+                // readable a moment later — retry once before giving up. Only mark
+                // the download store as failed once retries are
                 // exhausted, so the progress UI doesn't flash "failed" right before
                 // recovering. Any other failure isn't terminal either — the
                 // reconcile pass will re-queue this attachment on the next sync.
                 if (type === 'original' && attempt < 1) {
                   setTimeout(() => { startDownloadTask(item, attempt + 1); }, 2000);
-                } else if (type === 'original') {
+                  return;
+                }
+                if (stagingPath) RNFS.unlink(stagingPath).catch(() => {});
+                if (type === 'original') {
                   useAttachmentDownloadStore.getState().failDownload(attachment.id);
                 }
               });
@@ -1330,7 +1352,7 @@ const updateAttachmentThumbnailPath = async (attachmentId, thumbnailPath) => {
 // of order, so this re-reads the CURRENT row from DB rather than trusting whichever
 // of the two just completed — spreading a stale copy of the other field here would
 // silently undo whatever the other download already wrote.
-const notifyLocalAttachmentCached = (attachment, attachmentId) => {
+export const notifyLocalAttachmentCached = (attachment, attachmentId) => {
   const truncatedId = MathTruncHandler(attachmentId);
   db.transaction(tx => {
     tx.executeSql(
@@ -1921,7 +1943,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       const fileExt   = dotIdx > 0 ? fileName.slice(dotIdx)    : '';
       const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
       if (suffixMatch) {
-        const freshSuffix = await getNextSuffixForBase(suffixMatch[1], meta.reference_id, meta.reference_type, pendingUuid ?? meta?.uuid_uuid);
+        const freshSuffix = await getNextSuffixForBase(suffixMatch[1], meta.reference_id, meta.reference_type, pendingUuid ?? meta?.uuid_uuid, true);
         const staleSuffix = parseInt(suffixMatch[2], 10);
         const startSuffix = Math.max(staleSuffix, freshSuffix);
         currentFileName = `${suffixMatch[1]}_${startSuffix}${fileExt}`;
@@ -2045,12 +2067,17 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       await updateAttachmentLinkByAttachmentId(pendingUuid, attachmentRecord?.attachment_id)
         .catch(e => {});
       const serverFileName = attachmentRecord?.file_name || recordToSave?.file_name;
+      const fileNameIdVariants = [
+        ...attachmentIdMatchVariants(attachmentRecord?.attachment_id),
+        ...(attachmentRecord?.attachment_id != null ? [MathTruncHandler(attachmentRecord.attachment_id)] : []),
+        String(pendingUuid),
+      ];
       if (serverFileName) {
         await new Promise(resolve =>
           db.transaction(tx =>
             tx.executeSql(
-              'UPDATE attachment SET file_name = ? WHERE id IN (?, ?)',
-              [serverFileName, String(attachmentRecord?.attachment_id), String(pendingUuid)],
+              `UPDATE attachment SET file_name = ? WHERE id IN (${attachmentIdPlaceholders(fileNameIdVariants)})`,
+              [serverFileName, ...fileNameIdVariants],
               () => resolve(),
               () => { resolve(); return true; },
             )
@@ -2428,6 +2455,61 @@ const ninepackDirPath = () =>
 
 const isRemoteAttachmentUrl = value => typeof value === 'string' && value.startsWith('http');
 
+const attachmentHomeRef = (row, attachment) => {
+  const referenceId = row?.reference_id ?? attachment?.home_reference_id ?? attachment?.reference_id;
+  const referenceType = row?.reference_type ?? attachment?.home_reference_type ?? attachment?.reference_type;
+  const workOrderId = row?.work_order_id || attachment?.work_order_id || attachment?.workorder_id || referenceId;
+  return { referenceId, referenceType, workOrderId };
+};
+
+const removeStaleCachedCopies = async (attachmentId, fileName) => {
+  if (!attachmentId || !fileName) return;
+  const ninepackDir = ninepackDirPath();
+  const paths = [
+    `${ninepackDir}/${fileName}`,
+    `${ninepackDir}/thumb_${fileName}`,
+    localAttachmentPath(attachmentId, fileName),
+    localThumbnailPath(attachmentId, fileName),
+    legacyThumbnailPath(attachmentId, fileName),
+  ];
+  new Set([fileName, sanitizeDisplayName(fileName)]).forEach(name => {
+    paths.push(`${ninepackDir}/${attachmentId}_${name}`, `${ninepackDir}/${attachmentId}_thumb_${name}`);
+  });
+  await Promise.all(paths.map(path => RNFS.unlink(path).catch(() => {})));
+};
+
+const findPendingEditTransaction = attachmentId =>
+  new Promise(resolve =>
+    db.transaction(tx =>
+      tx.executeSql(
+        `SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name = ? AND transaction_data LIKE '%"is_edit":true%' AND transaction_data LIKE ? ORDER BY transaction_id DESC LIMIT 1`,
+        [tableName.attachment, `%"existing_attachment_id":"${attachmentId}"%`],
+        (_, rs) => {
+          if (rs.rows.length === 0) return resolve(null);
+          const item = rs.rows.item(0);
+          try {
+            resolve({ transactionId: item.transaction_id, data: JSON.parse(item.transaction_data) });
+          } catch (_e) {
+            resolve(null);
+          }
+        },
+        () => { resolve(null); return true; },
+      )
+    )
+  );
+
+const updateTransactionDataById = (transactionId, data) =>
+  new Promise((resolve, reject) =>
+    db.transaction(tx =>
+      tx.executeSql(
+        'UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?',
+        [JSON.stringify(data), transactionId],
+        (_, r) => resolve(r),
+        (_, e) => { reject(e); return true; },
+      )
+    )
+  );
+
 export const readAttachmentRowForRename = attachmentId =>
   new Promise(resolve =>
     db.transaction(tx =>
@@ -2650,9 +2732,11 @@ const _renameAttachment = async (oldAttachment, newFileName) => {
     return pendingRecord;
   }
 
+  const homeRef = attachmentHomeRef(row, oldAttachment);
+
   if (isConnected) {
     const renamePayload = {
-      file_type:          oldAttachment.file_type,
+      file_type:          row?.file_type ?? oldAttachment.file_type,
       filename:           newFileName,
       file_name:          newFileName,
       // Customer/Equipment library screens build their attachment objects with a
@@ -2662,11 +2746,9 @@ const _renameAttachment = async (oldAttachment, newFileName) => {
       // string "undefined" to the server, which the backend rejects with a 400.
       // Fall back the same way the upload/registration payload already does
       // (meta.work_order_id ?? meta.reference_id).
-      work_order_id:      String(MathTruncStringHandler(
-                             oldAttachment.work_order_id ?? oldAttachment.workorder_id ?? oldAttachment.reference_id
-                           )),
-      reference_id:       String(MathTruncStringHandler(oldAttachment.reference_id)),
-      reference_type:     oldAttachment.reference_type,
+      work_order_id:      String(MathTruncStringHandler(homeRef.workOrderId)),
+      reference_id:       String(MathTruncStringHandler(homeRef.referenceId)),
+      reference_type:     homeRef.referenceType,
       uuid_uuid:          await generateUuidGlobal(),
       attachment_id:      MathTruncStringHandler(attachmentId),
       path_url:           currentPathUrl,
@@ -2694,13 +2776,11 @@ const _renameAttachment = async (oldAttachment, newFileName) => {
         attachment_id:  MathTruncStringHandler(attachmentId),
         filename:       newFileName,
         file_name:      newFileName,
-        file_type:      oldAttachment.file_type,
+        file_type:      row?.file_type ?? oldAttachment.file_type,
         path_url:       currentPathUrl,
-        work_order_id:  MathTruncStringHandler(
-                          oldAttachment.work_order_id ?? oldAttachment.workorder_id ?? oldAttachment.reference_id
-                        ),
-        reference_id:   MathTruncStringHandler(oldAttachment.reference_id),
-        reference_type: oldAttachment.reference_type,
+        work_order_id:  MathTruncStringHandler(homeRef.workOrderId),
+        reference_id:   MathTruncStringHandler(homeRef.referenceId),
+        reference_type: homeRef.referenceType,
       }),
       priority: priorityValc(transactionType.TYPE_EDIT_ATTACHMENT),
     }).catch(e => console.warn('[renameAttachment] queue transaction failed:', e));
@@ -2799,7 +2879,10 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
   // Strip any trailing ".0" (ids arrive as floats like "43820.0" on iOS) so the
   // DB WHERE id = ? matches and the server doesn't get a malformed id.
   const attachmentId = String(MathTruncStringHandler(oldAttachment?.id || oldAttachment?.attachment_id || ''));
-  const fileName     = oldAttachment?.file_name || oldAttachment?.attachment_name || oldAttachment?.filename || '';
+  const row          = await readAttachmentRowForRename(attachmentId);
+  const fileName     = row?.file_name || oldAttachment?.file_name || oldAttachment?.attachment_name || oldAttachment?.filename || '';
+  const fileType     = row?.file_type ?? oldAttachment.file_type;
+  const homeRef      = attachmentHomeRef(row, oldAttachment);
   const pendingUpload = await findPendingUploadForAttachment(oldAttachment?.id ?? oldAttachment?.attachment_id);
 
   if (isConnected && !pendingUpload) {
@@ -2808,14 +2891,14 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
     // skipDbInsert = true so we do NOT insert a new local row; we update the
     // existing one below only after the server confirms success.
     const uploadMeta = {
-      work_order_id:  MathTruncStringHandler(oldAttachment.work_order_id),
-      reference_id:   MathTruncStringHandler(oldAttachment.reference_id),
-      reference_type: oldAttachment.reference_type,
+      work_order_id:  MathTruncStringHandler(homeRef.workOrderId),
+      reference_id:   MathTruncStringHandler(homeRef.referenceId),
+      reference_type: homeRef.referenceType,
       attachment_id:  MathTruncStringHandler(attachmentId),
       display_name:   fileName,
       uuid_uuid:      await generateUuidGlobal(),
       file_name:      fileName,   // same filename → server updates existing record
-      file_type:      oldAttachment.file_type,
+      file_type:      fileType,
     };
     const { attachmentRecord, sasUrl } = await _uploadAttachmentToBlob(
       editedLocalPath,
@@ -2832,6 +2915,7 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
     // cacheOriginalToNinepack unlinks any existing file at that path first, so this
     // correctly overwrites rather than silently failing (iOS) or leaving stale bytes.
     const localNinepackPath = await cacheOriginalToNinepack(editedLocalPath, attachmentId, fileName);
+    if (localNinepackPath) markRecentLocalEdit(attachmentId);
     const newOriginalPath = localNinepackPath ?? newSasUrl;
     // Show the edited image everywhere: if the server hasn't produced a fresh
     // thumbnail yet, use the edited original so the list doesn't fall back to the
@@ -2919,14 +3003,23 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
     ? (pendingUpload.local_uri.startsWith('file://') ? pendingUpload.local_uri.slice(7) : pendingUpload.local_uri)
     : null;
   const pendingRawId = String(oldAttachment?.id ?? oldAttachment?.attachment_id ?? '');
+  const pendingEdit = pendingUpload ? null : await findPendingEditTransaction(attachmentId);
+  const safeFileName = fileName.replace(/[\\/]/g, '_');
   const destPath   = pendingUpload
-    ? `${RNFS.DocumentDirectoryPath}/${pendingRawId}_${Date.now()}_${fileName}`
-    : `${RNFS.DocumentDirectoryPath}/${fileName}`;
-  let editCopied = true;
-  await RNFS.copyFile(cleanPath, destPath)
-    .catch(e => { editCopied = false; console.warn('[updateAttachmentImage offline] copy failed:', e); });
+    ? `${RNFS.DocumentDirectoryPath}/${pendingRawId}_${Date.now()}_${safeFileName}`
+    : `${RNFS.DocumentDirectoryPath}/${attachmentId}_edit_${safeFileName}`;
+  const stagingPath = `${destPath}.tmp`;
+  try {
+    await RNFS.unlink(stagingPath).catch(() => {});
+    await RNFS.copyFile(cleanPath, stagingPath);
+    await RNFS.unlink(destPath).catch(() => {});
+    await RNFS.moveFile(stagingPath, destPath);
+  } catch (e) {
+    await RNFS.unlink(stagingPath).catch(() => {});
+    console.warn('[updateAttachmentImage offline] copy failed:', e);
+    throw new Error('Could not save the edited image');
+  }
   if (pendingUpload) {
-    if (!editCopied) throw new Error('Could not save the edited image');
     await UpdateReqBodyInTransactionBasedOnClientId(
       pendingRawId,
       JSON.stringify({ ...pendingUpload, local_uri: destPath }),
@@ -2938,9 +3031,7 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
   const persistedUri = `file://${destPath}`;
 
   // Remove the stale cached image + thumbnail so only the edited version is shown.
-  const _offlineNinepackDir = `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
-  await RNFS.unlink(`${_offlineNinepackDir}/${fileName}`).catch(() => {});
-  await RNFS.unlink(`${_offlineNinepackDir}/thumb_${fileName}`).catch(() => {});
+  await removeStaleCachedCopies(attachmentId, fileName);
 
   // Update local DB immediately so the UI shows the edited image. Set the
   // thumbnail to the local edited file too — passing null would make
@@ -2949,7 +3040,22 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
   await updateAttachmentUrlsById(attachmentId, persistedUri, persistedUri, persistedUri)
     .catch(e => console.warn('[updateAttachmentImage offline] DB update:', e));
 
-  if (!pendingUpload) {
+  const editRef = {
+    filename:       fileName,
+    file_type:      fileType,
+    work_order_id:  MathTruncStringHandler(homeRef.workOrderId),
+    reference_id:   MathTruncStringHandler(homeRef.referenceId),
+    reference_type: homeRef.referenceType,
+  };
+  if (pendingEdit) {
+    await updateTransactionDataById(pendingEdit.transactionId, { ...pendingEdit.data, ...editRef, local_uri: persistedUri });
+    const previousEditPath = pendingEdit.data?.local_uri?.startsWith('file://')
+      ? pendingEdit.data.local_uri.slice(7)
+      : pendingEdit.data?.local_uri;
+    if (previousEditPath && previousEditPath !== destPath && previousEditPath.startsWith(RNFS.DocumentDirectoryPath)) {
+      await RNFS.unlink(previousEditPath).catch(() => {});
+    }
+  } else if (!pendingUpload) {
     const uuid = await generateUuidGlobal();
     await insertTransactionFromObject({
       table_name:       tableName.attachment,
@@ -2961,11 +3067,7 @@ export const updateAttachmentImage = async (oldAttachment, editedLocalPath, onPr
         local_uri:              persistedUri,
         is_edit:                true,
         existing_attachment_id: attachmentId,
-        filename:               fileName,
-        file_type:              oldAttachment.file_type,
-        work_order_id:          MathTruncStringHandler(oldAttachment.work_order_id),
-        reference_id:           MathTruncStringHandler(oldAttachment.reference_id),
-        reference_type:         oldAttachment.reference_type,
+        ...editRef,
         uuid_uuid:              uuid,
         is_video:               false,
         device_local_db_id:     2,
@@ -3047,25 +3149,40 @@ export const uploadPendingBlobAttachment = async (transaction) => {
         return;
       }
       const existingId = editTarget.id;
+      const editRow = editTarget.row;
+      const editFileName = editRow?.file_name || jsonData.filename;
       const editMeta = {
         uuid_uuid:      await generateUuidGlobal(),
         is_video:       false,
-        reference_id:   jsonData.reference_id,
-        reference_type: jsonData.reference_type,
-        work_order_id:  jsonData.work_order_id,
+        reference_id:   editRow?.reference_id ?? jsonData.reference_id,
+        reference_type: editRow?.reference_type ?? jsonData.reference_type,
+        work_order_id:  editRow?.work_order_id || jsonData.work_order_id,
         attachment_id:  jsonData.existing_attachment_id != null ? MathTruncStringHandler(existingId) : undefined,
-        file_name:      jsonData.filename,
-        file_type:      jsonData.file_type ?? null,
+        file_name:      editFileName,
+        file_type:      editRow?.file_type ?? jsonData.file_type ?? null,
       };
       const result = await _uploadAttachmentToBlob(localUri, editMeta, null, { skipDbInsert: true });
       if (!result?.attachmentRecord) throw new Error('uploadPendingBlobAttachment(edit): upload returned no record');
 
+      const remoteOriginal = result.sasUrl ?? result.attachmentRecord.path_url;
+      const cachedOriginal = await cacheOriginalToNinepack(localUri, existingId, editFileName);
+      if (cachedOriginal) markRecentLocalEdit(existingId);
+      const syncedOriginal = cachedOriginal ?? remoteOriginal;
+      const syncedThumbnail = result.attachmentRecord.thumbnail_url ?? syncedOriginal;
+
       await updateAttachmentUrlsById(
         existingId,
         result.attachmentRecord.path_url,
-        result.sasUrl ?? result.attachmentRecord.path_url,
-        result.attachmentRecord.thumbnail_url ?? null,
+        syncedOriginal,
+        syncedThumbnail,
       ).catch(e => console.warn('[uploadPendingBlobAttachment edit] DB update:', e));
+
+      if (cachedOriginal && result.attachmentRecord.thumbnail_url) {
+        queueAttachmentsForDownload(
+          [{ ...result.attachmentRecord, id: existingId, file_name: editFileName }],
+          { forceRefresh: true, skipOriginal: true },
+        ).catch(() => {});
+      }
 
       // Notify mounted screens that the offline-edited image is now synced
       const syncedRecord = {
@@ -3073,12 +3190,12 @@ export const uploadPendingBlobAttachment = async (transaction) => {
         attachment_id:      existingId,
         file_path:          result.attachmentRecord.path_url,
         path_url:           result.attachmentRecord.path_url,
-        original_file_path: result.sasUrl ?? result.attachmentRecord.path_url,
-        original_path_url:  result.sasUrl ?? result.attachmentRecord.path_url,
-        thumbnail_url:      result.attachmentRecord.thumbnail_url ?? null,
-        file_name:          jsonData.filename,
-        attachment_name:    jsonData.filename,
-        file_type:          jsonData.file_type,
+        original_file_path: syncedOriginal,
+        original_path_url:  syncedOriginal,
+        thumbnail_url:      syncedThumbnail,
+        file_name:          editFileName,
+        attachment_name:    editFileName,
+        file_type:          editMeta.file_type,
         reference_type:     jsonData.reference_type,
         reference_id:       jsonData.reference_id,
         editTime:           String(Date.now()),

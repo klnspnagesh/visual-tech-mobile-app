@@ -206,9 +206,8 @@ const startDownload = (fromUrl, toFile, { onProgress } = {}) => {
 const inFlightDownloads = new Map();
 
 const downloadToPath = async (sasUrl, filePath, forceRefresh = false, { onProgress, onStart } = {}) => {
-  if (await RNFS.exists(filePath)) {
-    if (!forceRefresh && await isUsableCachedFile(filePath)) return filePath;
-    await RNFS.unlink(filePath).catch(() => {});
+  if (!forceRefresh && await RNFS.exists(filePath) && await isUsableCachedFile(filePath)) {
+    return filePath;
   }
   // Download to a temporary file and only move it into place after a 2xx
   // response with data, so a failed or partial download never becomes the
@@ -226,6 +225,7 @@ const downloadToPath = async (sasUrl, filePath, forceRefresh = false, { onProgre
     if (!(Number((await RNFS.stat(tempPath)).size) > 0)) {
       throw new Error('Download failed (empty file)');
     }
+    await RNFS.unlink(filePath).catch(() => {});
     await RNFS.moveFile(tempPath, filePath);
   } catch (error) {
     await RNFS.unlink(tempPath).catch(() => {});

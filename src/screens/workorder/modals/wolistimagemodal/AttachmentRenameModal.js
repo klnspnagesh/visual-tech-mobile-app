@@ -17,6 +17,7 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
 import { ModalPositions } from '../../../../utils/Values';
+import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 import { theme } from '../../../../theme';
 import { WorkFlowModalStyles } from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
@@ -28,6 +29,13 @@ const splitExtension = (fullName = '') => {
   if (lastDot <= 0) return { baseName: fullName, ext: '' };
   return { baseName: fullName.slice(0, lastDot), ext: fullName.slice(lastDot) };
 };
+
+const cleanFileBaseName = (value = '') =>
+  value
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
+    .replace(/[ .]+$/, '')
+    .trim();
 
 const AttachmentRenameModal = ({ visible, currentName, onClose, onSave }) => {
   const orientation = HandleModeChange();
@@ -50,14 +58,18 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave }) => {
 
   const handleSave = async () => {
     if (isSaving) return;
-    const trimmed = name.trim();
-    if (!trimmed) {
+    const cleaned = cleanFileBaseName(name);
+    if (!cleaned) {
       setError('File name cannot be empty.');
+      return;
+    }
+    if (cleaned + ext === currentName) {
+      onClose();
       return;
     }
     setIsSaving(true);
     try {
-      await onSave(trimmed + ext);
+      await onSave(cleaned + ext);
     } finally {
       // No-op if onSave already closed the modal (visible turning false unmounts
       // this update) — but on failure the modal stays open, so this re-enables
@@ -94,12 +106,17 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave }) => {
               <View style={styles.inputWrapper}>
                 <TextInput
                   ref={inputRef}
+                  testID={wo_list_image_test_ids.wo_image_rename_input}
+                  accessibilityLabel={wo_list_image_test_ids.wo_image_rename_input}
                   style={[styles.input, !!error && styles.inputError]}
                   value={name}
                   onChangeText={text => {
-                    setName(text);
+                    setName(text.replace(/[\r\n]+/g, ''));
                     if (error) setError('');
                   }}
+                  blurOnSubmit
+                  returnKeyType="done"
+                  onSubmitEditing={handleSave}
                   autoFocus
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -119,6 +136,7 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave }) => {
 
               <View style={WorkFlowModalStyles.buttons}>
                 <CustomButton
+                  testID={wo_list_image_test_ids.wo_image_rename_cancel}
                   btnStyle={[
                     WorkFlowModalStyles.customButtonEqpt(orientation),
                     isSaving && styles.disabledButton,
@@ -146,6 +164,7 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave }) => {
                   </View>
                 ) : (
                   <CustomButton
+                    testID={wo_list_image_test_ids.wo_image_rename_save}
                     btnStyle={WorkFlowModalStyles.customButtonEqpt(orientation)}
                     text="Save"
                     textStyle={WorkFlowModalStyles.buttonText2(fontSize)}

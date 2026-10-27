@@ -9,7 +9,7 @@ import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponen
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
-import { queueAttachmentsForDownload, isUploadInFlight, isRenameInFlight, markRenameHandled, moveRenamedCacheFiles, readAttachmentRowForRename } from '../services/AttachmentServices';
+import { queueAttachmentsForDownload, isUploadInFlight, isRenameInFlight, isRecentLocalEdit, moveRenamedCacheFiles, notifyLocalAttachmentCached, readAttachmentRowForRename } from '../services/AttachmentServices';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
@@ -236,7 +236,6 @@ const applyAttachmentEntry = async (entry) => {
           const existingRow = await readAttachmentRowForRename(attachment.id);
           if (existingRow?.file_name && existingRow.file_name !== attachment.file_name) {
             renamedFromFileName = existingRow.file_name;
-            markRenameHandled(attachment.id);
             await moveRenamedCacheFiles(normalizeId(attachment.id), existingRow.file_name, attachment.file_name);
           }
         }
@@ -287,13 +286,16 @@ const applyAttachmentEntry = async (entry) => {
         // file (if this device already had one from before) sits at the exact same
         // path, since the id/filename don't change on edit. forceRefresh:true so the
         // exists-check doesn't mistake that stale pre-edit copy for "already have it."
-        if (await shouldCacheSocketAttachment(attachment)) {
-          queueAttachmentsForDownload(
-            [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
-            { forceRefresh: entry?.operation === 'UPDATE' && !renamedFromFileName },
-          ).catch(err =>
-            console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
-          );
+        const cacheRequest = (await shouldCacheSocketAttachment(attachment))
+          ? queueAttachmentsForDownload(
+              [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
+              { forceRefresh: entry?.operation === 'UPDATE' && !renamedFromFileName && !isRecentLocalEdit(attachment?.id) },
+            ).catch(err =>
+              console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
+            )
+          : Promise.resolve();
+        if (renamedFromFileName) {
+          cacheRequest.then(() => notifyLocalAttachmentCached(attachment, attachment.id));
         }
 
         if (attachment?.reference_type === notesTagsTypes.work_order_step || attachment?.reference_type === notesTagsTypes.work_order) {

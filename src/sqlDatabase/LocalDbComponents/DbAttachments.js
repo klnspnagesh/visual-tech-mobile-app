@@ -1110,8 +1110,18 @@ export const insertAttachment = async (
 
       // Nothing identifiable to dedupe on — fall through to the insert.
       const selectQuery = clauses.length > 0
-        ? `SELECT id, file_name FROM attachment WHERE ${clauses.join(' OR ')} LIMIT 1;`
+        ? `SELECT id, file_name FROM attachment WHERE ${clauses.join(' OR ')};`
         : null;
+      const incomingIdKeys = new Set(dedupeIdVariants.map(String));
+      const isServerId = value => /^\d+(\.0+)?$/.test(String(value ?? ''));
+      const pickExistingRow = rows => {
+        if (incomingIdKeys.size === 0) return rows[0] ?? null;
+        return (
+          rows.find(r => incomingIdKeys.has(String(r.id))) ??
+          rows.find(r => !isServerId(r.id)) ??
+          null
+        );
+      };
       const newFileName = attachmentData?.filename || attachmentData?.file_name;
 
       db.transaction(
@@ -1153,7 +1163,7 @@ export const insertAttachment = async (
             );
           };
 
-          const applyUpdate = existingId => {
+          const applyUpdate = (existingId, keepLocalPaths = false) => {
             const updateQuery = `
               UPDATE attachment SET
                 path_url = COALESCE(?, path_url),
@@ -1168,9 +1178,9 @@ export const insertAttachment = async (
               WHERE id = ?;
             `;
             const updateValues = [
-              path_url,
-              original_path_url,
-              thumbnail_url,
+              keepLocalPaths ? null : path_url,
+              keepLocalPaths ? null : original_path_url,
+              keepLocalPaths ? null : thumbnail_url,
               newFileName,
               attachmentData?.file_type,
               attachmentData?.work_order_id,
@@ -1196,11 +1206,22 @@ export const insertAttachment = async (
             selectQuery,
             selectValues,
             (_, results) => {
-              if (results.rows.length > 0) {
-                applyUpdate(results.rows.item(0).id);
+              const rows = [];
+              for (let i = 0; i < results.rows.length; i++) rows.push(results.rows.item(i));
+              const existing = pickExistingRow(rows);
+              if (!existing) {
+                proceedToInsert();
                 return;
               }
-              proceedToInsert();
+              tx.executeSql(
+                `SELECT COUNT(*) AS count FROM Transactions WHERE server_sync = 0 AND table_name = 'attachment' AND transaction_data LIKE '%"is_edit":true%' AND transaction_data LIKE ?`,
+                [`%"existing_attachment_id":"${MathTruncStringHandler(existing.id)}"%`],
+                (__, pending) => applyUpdate(existing.id, (pending.rows.item(0)?.count || 0) > 0),
+                () => {
+                  applyUpdate(existing.id);
+                  return true;
+                },
+              );
             },
             error => reject(error),
           );

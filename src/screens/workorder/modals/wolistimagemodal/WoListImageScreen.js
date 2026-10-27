@@ -55,7 +55,8 @@ import {
 import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
-import { fileTypeMapping, buildCacheBustedUri, getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview, resolveImageSource } from "../../../../components/molecules/AttachmentUtils";
+import { fileTypeMapping, buildCacheBustedUri, getFilePreviewErrorMessage, normalizeId, openDocumentAttachment, openFilePreview, resolveImageSource } from "../../../../components/molecules/AttachmentUtils";
+import { EventRegister } from 'react-native-event-listeners';
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { openPhotoEditor as openNativeEditor } from "../../../../utils/PhotoEditor";
@@ -118,6 +119,14 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   const fileType = getFileCategory(item?.file_type);
   const [imageLoadError, setImageLoadError] = React.useState(null);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [retryKey, setRetryKey] = React.useState(0);
+  const localRetryCountRef = React.useRef(0);
+  const mountedRef = React.useRef(true);
+  useEffect(() => () => { mountedRef.current = false; }, []);
+  useEffect(() => {
+    localRetryCountRef.current = 0;
+    setImageLoadError(null);
+  }, [uri, item?.editTime]);
   // item.editTime isn't a real DB column — it's only set on the in-memory object
   // right after an edit, so it's lost the moment a screen re-fetches this
   // attachment fresh from the database (e.g. navigating away and back). The
@@ -173,6 +182,20 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
         return;
       }
     }
+    const isLocalUri = !!uri && (uri.startsWith("file://") || uri.startsWith("/"));
+    if (isLocalUri && localRetryCountRef.current < 1) {
+      localRetryCountRef.current += 1;
+      setIsLoading(true);
+      const cleanPath = toRnfsPath(uri.startsWith("file://") ? uri.slice(7) : uri);
+      for (let i = 0; i < 15 && mountedRef.current; i++) {
+        if (await RNFS.exists(cleanPath).catch(() => false)) break;
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      if (!mountedRef.current) return;
+      setRetryKey(k => k + 1);
+      return;
+    }
+    if (!mountedRef.current) return;
     setImageLoadError(errorStr);
     setIsLoading(false);
   }, [uri]);
@@ -337,6 +360,7 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
               />
             ) : (
               <Image
+                key={`${imageUri}:${retryKey}`}
                 source={{ uri: imageUri }}
                 style={styles.fullImage}
                 resizeMode="contain"
@@ -347,7 +371,7 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
             )}
             {isLoading && (
               <View style={{ position: 'absolute', ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center' }}>
-                <ActivityIndicator size="large" color="#007AFF" />
+                <ActivityIndicator size="large" color={Colors.blue7} />
               </View>
             )}
           </Pressable>
@@ -471,6 +495,31 @@ export const WoListImageScreen = memo((props) => {
   const pagerRef = useRef(null);
   const currentIndexRef = useRef(currentIndex);
   currentIndexRef.current = currentIndex;
+
+  useEffect(() => {
+    const syncedFields = ['file_name', 'attachment_name', 'filename', 'file_path', 'path_url', 'original_file_path', 'original_path_url', 'thumbnail_url', 'editTime'];
+    const listener = EventRegister.addEventListener('EventListener for Library add', record => {
+      const recordId = normalizeId(record?.id ?? record?.attachment_id);
+      if (recordId == null) return;
+      setAttachments(prev => {
+        const index = prev.findIndex(att => normalizeId(att?.id ?? att?.attachment_id) === recordId);
+        if (index < 0) return prev;
+        const current = prev[index];
+        const patch = {};
+        syncedFields.forEach(field => {
+          if (record[field] != null && record[field] !== current[field]) patch[field] = record[field];
+        });
+        if (Object.keys(patch).length === 0) return prev;
+        const updated = [...prev];
+        updated[index] = { ...current, ...patch };
+        requestAnimationFrame(() => {
+          pagerRef.current?.setPageWithoutAnimation?.(currentIndexRef.current);
+        });
+        return updated;
+      });
+    });
+    return () => EventRegister.removeEventListener(listener);
+  }, []);
   const isUnmountingRef = useRef(false);
   const rotationTimerRef = useRef(null);
   // Replacing an item in `attachments` (rename/edit) gives PagerView's children a
@@ -1030,6 +1079,7 @@ export const WoListImageScreen = memo((props) => {
     if (!rawUri) return showToast('No image path available');
 
     let tempFilePath = null;
+    let editedOutputPath = null;
     try {
       setIsEditing(true);
 
@@ -1071,6 +1121,7 @@ export const WoListImageScreen = memo((props) => {
       }
 
       const result = await openNativeEditor(editorPath);
+      editedOutputPath = result?.imagePath ?? null;
 
       const newAttachment = await updateAttachmentImage(
         attachment,
@@ -1105,6 +1156,10 @@ export const WoListImageScreen = memo((props) => {
       // Clean up temp download file (editor already saved its own output)
       if (tempFilePath) {
         RNFS.unlink(tempFilePath).catch(() => {});
+      }
+      const editedOutput = editedOutputPath?.startsWith('file://') ? editedOutputPath.slice(7) : editedOutputPath;
+      if (editedOutput && editedOutput !== tempFilePath && editedOutput.startsWith(RNFS.CachesDirectoryPath)) {
+        RNFS.unlink(editedOutput).catch(() => {});
       }
     }
   }, [attachments, showToast, updateAttachment]);
@@ -1144,7 +1199,6 @@ export const WoListImageScreen = memo((props) => {
       <GestureHandlerRootView style={styles.pageContainer(isLandscape)}>
         <RenderModalHeaderFooter
           onBack={ImageModal}
-          onClose={ImageModal}
           onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}
           onEdit={screenName !== 'PartsCatalog' && isImage(currentAttachment?.file_type) ? handleEditImage : undefined}
           workOrderAttachments={attachments?.length}
@@ -1201,7 +1255,10 @@ export const WoListImageScreen = memo((props) => {
 
         {/* EDIT UPLOADING OVERLAY */}
         {isEditing && (
-          <View style={styles.editingOverlay}>
+          <View
+            testID={wo_list_image_test_ids.wo_image_editing_overlay}
+            accessibilityLabel={wo_list_image_test_ids.wo_image_editing_overlay}
+            style={styles.editingOverlay}>
             <ActivityIndicator size="large" color={Colors.white} />
           </View>
         )}

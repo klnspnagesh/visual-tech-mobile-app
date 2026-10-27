@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
-import CloseRoundIcon from '../../../../assets/Images/CloseRound.svg';
 import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import WoIcon from '../../../../assets/Images/ImagePath.svg';
@@ -16,12 +15,8 @@ import { MathTruncStringHandler } from '../../../../components/MathTruncHandler'
 import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 
 export const RenderModalHeaderFooter = React.memo(
-  ({ onBack, onDelete, onDownload, onEdit, onRename, onClose, workOrderAttachments, screenName, fileName }) => (
+  ({ onBack, onDelete, onDownload, onEdit, onRename, workOrderAttachments, screenName, fileName }) => (
     <View style={styles.headerContainer}>
-      {/* LEFT — flex:1, same as RIGHT below, so both sides reserve equal width
-          and the title is centred on the actual screen, not just centred in
-          whatever space happens to be left over (which shifted it left before,
-          since the icon cluster is wider than the back arrow). */}
       <View style={styles.side}>
         <Pressable
           testID={wo_list_image_test_ids.wo_image_header_back}
@@ -33,25 +28,32 @@ export const RenderModalHeaderFooter = React.memo(
         </Pressable>
       </View>
 
-      {/* CENTER */}
       <View style={styles.center} pointerEvents="box-none">
-        <Pressable onPress={onRename} disabled={!onRename} style={styles.titlePressable} hitSlop={8}>
+        <Pressable
+          testID={wo_list_image_test_ids.wo_image_header_title}
+          onPress={onRename}
+          disabled={!onRename}
+          style={styles.titlePressable}
+          hitSlop={8}>
           <Text
             style={[styles.title, !!onRename && styles.titleTappable]}
             numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.5}>
+            ellipsizeMode="tail">
             {fileName}
           </Text>
         </Pressable>
       </View>
 
-      {/* RIGHT */}
       <View style={[styles.side, styles.right]}>
         {screenName !== 'ReportBugPreview' && screenName !== 'StepInstruction' && (
           <>
             {typeof onEdit === 'function' && (
-              <Pressable style={styles.iconPadding} onPress={onEdit}>
+              <Pressable
+                testID={wo_list_image_test_ids.wo_image_header_edit}
+                accessible={true}
+                accessibilityLabel={wo_list_image_test_ids.wo_image_header_edit}
+                style={styles.iconPadding}
+                onPress={onEdit}>
                 <EditPencilIcon width={20} height={20} />
               </Pressable>
             )}
@@ -77,14 +79,6 @@ export const RenderModalHeaderFooter = React.memo(
             )}
           </>
         )}
-        <Pressable
-          testID={wo_list_image_test_ids.wo_image_header_close}
-          accessible={true}
-          accessibilityLabel={wo_list_image_test_ids.wo_image_header_close}
-          style={styles.iconPadding}
-          onPress={onClose}>
-          <CloseRoundIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-        </Pressable>
       </View>
     </View>
   )
@@ -236,25 +230,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  // LEFT and RIGHT share the same flex value so they always reserve equal
-  // width — that's what pins the title to the true screen centre regardless
-  // of the back arrow being narrower than the icon cluster (or how many
-  // icons are shown). Any unused width just becomes blank space on the
-  // lighter side rather than letting the title drift off-centre.
   side: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: 5,
   },
   center: {
-    flex: 2,
-    // Gap on both sides so the title never touches the back arrow or the
-    // right-side icons, however many of them are shown.
+    flex: 1,
+    minWidth: 0,
     paddingHorizontal: 10,
   },
   right: {
     justifyContent: 'flex-end',
+    paddingLeft: 0,
+    paddingRight: 5,
   },
   iconPadding: {
     padding: 6,

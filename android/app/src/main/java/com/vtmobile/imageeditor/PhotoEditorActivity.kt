@@ -23,6 +23,7 @@ class PhotoEditorActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "PhotoEditor"
+        private const val MAX_EDIT_PIXELS = 16_000_000L
         private const val MODE_MARK   = 0
         private const val MODE_CROP   = 1
         private const val MODE_FLIP   = 2
@@ -128,8 +129,17 @@ class PhotoEditorActivity : AppCompatActivity() {
                 imagePath
             }
 
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(path, bounds)
+            var sampleSize = 1
+            if (bounds.outWidth > 0 && bounds.outHeight > 0) {
+                while ((bounds.outWidth.toLong() / sampleSize) * (bounds.outHeight.toLong() / sampleSize) > MAX_EDIT_PIXELS) {
+                    sampleSize *= 2
+                }
+            }
             val options = BitmapFactory.Options().apply {
                 inJustDecodeBounds = false
+                inSampleSize = sampleSize
             }
 
             var bitmap = BitmapFactory.decodeFile(path, options)
@@ -157,8 +167,8 @@ class PhotoEditorActivity : AppCompatActivity() {
             displayBitmap = bitmap
             originalBitmap = bitmap
 
-            Log.d(TAG, "Image loaded at original resolution: ${displayBitmap!!.width}x${displayBitmap!!.height}")
-        } catch (e: Exception) {
+            Log.d(TAG, "Image loaded: ${displayBitmap!!.width}x${displayBitmap!!.height} (inSampleSize=$sampleSize)")
+        } catch (e: Throwable) {
             Log.e(TAG, "Failed to load image", e)
             Toast.makeText(this, "Failed to load image", Toast.LENGTH_SHORT).show()
             finish()
@@ -169,7 +179,9 @@ class PhotoEditorActivity : AppCompatActivity() {
         val matrix = android.graphics.Matrix().apply {
             postRotate(degrees)
         }
-        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        if (rotated !== bitmap) bitmap.recycle()
+        return rotated
     }
 
     private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
@@ -949,17 +961,18 @@ class PhotoEditorActivity : AppCompatActivity() {
         Thread {
             try {
                 val originalPath = if (snapshotImagePath.startsWith("file://")) snapshotImagePath.substring(7) else snapshotImagePath
-                val pngPath = originalPath.replaceFirst("\\.\\w+$".toRegex(), ".png")
+                val keepPng = originalPath.endsWith(".png", ignoreCase = true)
+                val outputFormat = if (keepPng) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+                val outputPath = originalPath.replaceFirst("\\.\\w+$".toRegex(), if (keepPng) ".png" else ".jpg")
 
                 // If crop preview is active, save the already-composed preview bitmap directly
                 if (snapshotIsCropPreview && snapshotPreviewBitmap != null) {
                     val bitmap = snapshotPreviewBitmap
-                    val jpegPath = originalPath.replaceFirst("\\.\\w+$".toRegex(), ".jpg")
-                    FileOutputStream(File(jpegPath)).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-                    Log.d(TAG, "✅ Saved crop preview: ${bitmap.width}×${bitmap.height} → $jpegPath")
+                    FileOutputStream(File(outputPath)).use { bitmap.compress(outputFormat, 90, it) }
+                    Log.d(TAG, "✅ Saved crop preview: ${bitmap.width}×${bitmap.height} → $outputPath")
                     runOnUiThread {
                         setResult(RESULT_OK, Intent().apply {
-                            putExtra("imagePath", jpegPath)
+                            putExtra("imagePath", outputPath)
                             putExtra("strokes", snapshotSerializedStrokes)
                             putExtra("isCropped", true)
                             putExtra("cropWidth", bitmap.width)
@@ -1025,19 +1038,19 @@ class PhotoEditorActivity : AppCompatActivity() {
                     resultBitmap = fullBitmap
                 }
 
-                val jpegPath = originalPath.replaceFirst("\\.\\w+$".toRegex(), ".jpg")
-                val savedFile = File(jpegPath)
-                FileOutputStream(savedFile).use { resultBitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-                Log.d(TAG, "✅ Saved: $jpegPath (${resultBitmap.width}×${resultBitmap.height})")
+                val savedFile = File(outputPath)
+                FileOutputStream(savedFile).use { resultBitmap.compress(outputFormat, 90, it) }
+                resultBitmap.recycle()
+                Log.d(TAG, "✅ Saved: $outputPath")
 
                 val finalIsCropped = isCropped || snapshotCropWasCommitted
                 val finalCropWidth = if (isCropped) snapshotCropRect.width().toInt() else if (snapshotCropWasCommitted) snapshotCommittedW else 0
                 val finalCropHeight = if (isCropped) snapshotCropRect.height().toInt() else if (snapshotCropWasCommitted) snapshotCommittedH else 0
 
                 runOnUiThread {
-                    imagePath = jpegPath
+                    imagePath = outputPath
                     setResult(RESULT_OK, Intent().apply {
-                        putExtra("imagePath", jpegPath)
+                        putExtra("imagePath", outputPath)
                         putExtra("strokes", snapshotSerializedStrokes)
                         if (finalIsCropped) {
                             putExtra("isCropped", true)
@@ -1048,10 +1061,11 @@ class PhotoEditorActivity : AppCompatActivity() {
                     finish()
                 }
 
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 Log.e(TAG, "Failed to save image: ${e.message}", e)
+                val reason = if (e is OutOfMemoryError) "image is too large" else e.message
                 runOnUiThread {
-                    Toast.makeText(this, "Failed to save: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Failed to save: $reason", Toast.LENGTH_SHORT).show()
                     setSavingState(false)
                 }
             }
