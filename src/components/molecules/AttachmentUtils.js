@@ -413,12 +413,14 @@ export const buildCacheBustedUri = (uri, cacheKey) => {
   // standard fix for this exact "local file cache never invalidates" issue) — but
   // this codebase has a separately-confirmed iOS bug where a '?query' on a file://
   // URI blanks the image (NSURLSession). So: query-bust on Android only, where it's
-  // verified to work; leave iOS exactly as before (no bust) until that's verified
-  // on a real device too.
+  // verified to work. iOS gets a '#fragment' instead: RCTImageCache keys on the
+  // full URL string (fragment included) while the file loader reads only the path,
+  // so the fragment forces a reload without blanking the image — verified on device
+  // (re-editing the same attachment otherwise kept showing the previous edit).
   if (Platform.OS === 'android') {
     return `${encoded}${encoded.includes('?') ? '&' : '?'}v=${cacheKey}`;
   }
-  return encoded;
+  return `${encoded}#v=${cacheKey}`;
 };
 
 // Build an <Image> source for a (possibly edited) attachment. For edited remote

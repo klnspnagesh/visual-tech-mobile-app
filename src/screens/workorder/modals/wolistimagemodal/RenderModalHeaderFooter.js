@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Alert, Platform } from 'react-native';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
 import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
@@ -31,6 +31,11 @@ export const RenderModalHeaderFooter = React.memo(
       <View style={styles.center} pointerEvents="box-none">
         <Pressable
           testID={wo_list_image_test_ids.wo_image_header_title}
+          accessible={true}
+          accessibilityLabel={wo_list_image_test_ids.wo_image_header_title}
+          // iOS exposes this as a separate value; Android appends it to content-desc,
+          // which would break the exact ~wo_image_header_title match.
+          accessibilityValue={Platform.OS === 'ios' ? { text: fileName } : undefined}
           onPress={onRename}
           disabled={!onRename}
           style={styles.titlePressable}

@@ -60,6 +60,7 @@ class PhotoEditorViewController: UIViewController {
     private var cropAspectRatio: CGFloat = 0        // 0 = free
     private var isCropPreviewActive = false
     private var previewImage: UIImage?
+    private var preCropImage: UIImage?              // image under the preview, for re-adjusting
     private var savedCropRect        = CGRect.zero
     private var savedCropAspectRatio: CGFloat = 0
     private var cropWasCommitted    = false
@@ -220,6 +221,7 @@ class PhotoEditorViewController: UIViewController {
         close.setTitleColor(.white, for: .normal)
         close.titleLabel?.font = .systemFont(ofSize: 15)
         close.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+        close.accessibilityIdentifier = "photo_editor_close"
         closeButton = close
 
         // Title
@@ -254,6 +256,10 @@ class PhotoEditorViewController: UIViewController {
 
         let tapSave = UIButton(type: .custom)
         tapSave.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
+        // The visible "✓ Save" is a separate label under this untitled overlay button,
+        // so give the button itself the label + automation id.
+        tapSave.accessibilityLabel = "Save"
+        tapSave.accessibilityIdentifier = "photo_editor_save"
         saveButton = tapSave
 
         for v in [sLabel, spin, tapSave] as [UIView] {
@@ -314,6 +320,9 @@ class PhotoEditorViewController: UIViewController {
         let dv = DrawingView()
         dv.delegate = self
         dv.translatesAutoresizingMaskIntoConstraints = false
+        dv.isAccessibilityElement = true
+        dv.accessibilityTraits = .allowsDirectInteraction
+        dv.accessibilityIdentifier = "photo_editor_canvas"
         canvas.addSubview(dv)
 
         canvasLeadingConstraint  = dv.leadingAnchor.constraint(equalTo: canvas.leadingAnchor)
@@ -330,6 +339,8 @@ class PhotoEditorViewController: UIViewController {
         let cs = ColorSliderView()
         cs.isHidden = true
         cs.translatesAutoresizingMaskIntoConstraints = false
+        cs.isAccessibilityElement = true
+        cs.accessibilityIdentifier = "photo_editor_color_slider"
         cs.onColorChanged = { [weak self] color in
             guard let self = self else { return }
             self.brushColor = color
@@ -356,6 +367,8 @@ class PhotoEditorViewController: UIViewController {
         let sizeSlider = BrushSizeSliderView()
         sizeSlider.brushColor = brushColor
         sizeSlider.translatesAutoresizingMaskIntoConstraints = false
+        sizeSlider.isAccessibilityElement = true
+        sizeSlider.accessibilityIdentifier = "photo_editor_brush_size_slider"
         sizeSlider.onSizeChanged = { [weak self] size in
             guard let self = self else { return }
             self.brushWidth = size
@@ -368,6 +381,9 @@ class PhotoEditorViewController: UIViewController {
         let undo  = panelBtn(makePanelLabel("↶", "Undo"), color: C_BTN, action: #selector(undoTapped))
         let redo  = panelBtn(makePanelLabel("↷", "Redo"), color: C_BTN, action: #selector(redoTapped))
         let done  = panelBtn(makePanelLabel("✓", "Done"), color: C_BTN_GREEN, action: #selector(doneTapped))
+        undo.accessibilityIdentifier = "photo_editor_undo"
+        redo.accessibilityIdentifier = "photo_editor_redo"
+        done.accessibilityIdentifier = "photo_editor_done"
         let btnRow = hStack([undo, redo, done], spacing: 8)
 
         let vStack = UIStackView(arrangedSubviews: [sizeSlider, btnRow])
@@ -384,11 +400,12 @@ class PhotoEditorViewController: UIViewController {
     // MARK: - Crop Panel
     private func buildCropPanel() -> UIView {
         let panel = panelContainer(hPad: 8, vPad: 10)
-        let free  = chipBtn("Free",  ratio: 0)
-        let r1x1  = chipBtn("1:1",   ratio: 1)
-        let r4x3  = chipBtn("4:3",   ratio: 0.75)
-        let r16x9 = chipBtn("16:9",  ratio: 0.5625)
+        let free  = chipBtn("Free",  key: "free")
+        let r1x1  = chipBtn("1:1",   key: "1:1")
+        let r4x3  = chipBtn("4:3",   key: "4:3")
+        let r16x9 = chipBtn("16:9",  key: "16:9")
         let done  = panelBtnH("✓  Done", color: C_BTN_GREEN, height: 40, action: #selector(cropDoneTapped))
+        done.accessibilityIdentifier = "photo_editor_crop_done"
         aspectRatioButtons = ["free": free, "1:1": r1x1, "4:3": r4x3, "16:9": r16x9]
         let stack = hStack([free, r1x1, r4x3, r16x9, done], spacing: 6)
         for btn in [free, r1x1, r4x3, r16x9, done] {
@@ -404,6 +421,9 @@ class PhotoEditorViewController: UIViewController {
         let hFlip  = panelBtn(makePanelLabel("↔", "H-Flip"), color: C_BTN,       action: #selector(hFlipTapped))
         let vFlip  = panelBtn(makePanelLabel("↕", "V-Flip"), color: C_BTN,       action: #selector(vFlipTapped))
         let done   = panelBtn(makePanelLabel("✓", "Done"),   color: C_BTN_GREEN, action: #selector(doneTapped))
+        hFlip.accessibilityIdentifier = "photo_editor_flip_horizontal"
+        vFlip.accessibilityIdentifier = "photo_editor_flip_vertical"
+        done.accessibilityIdentifier  = "photo_editor_flip_done"
         let stack  = hStack([hFlip, vFlip, done], spacing: 8)
         pinStack(stack, to: panel)
         return panel
@@ -415,6 +435,9 @@ class PhotoEditorViewController: UIViewController {
         let cw     = panelBtn(makePanelLabel("↻", "90°"), color: C_BTN,       action: #selector(rotateCWTapped))
         let ccw    = panelBtn(makePanelLabel("↺", "90°"), color: C_BTN,       action: #selector(rotateCCWTapped))
         let done   = panelBtn(makePanelLabel("✓", "Done"), color: C_BTN_GREEN, action: #selector(doneTapped))
+        cw.accessibilityIdentifier   = "photo_editor_rotate_cw"
+        ccw.accessibilityIdentifier  = "photo_editor_rotate_ccw"
+        done.accessibilityIdentifier = "photo_editor_rotate_done"
         let stack  = hStack([cw, ccw, done], spacing: 8)
         pinStack(stack, to: panel)
         return panel
@@ -474,6 +497,9 @@ class PhotoEditorViewController: UIViewController {
         let tap = UIButton(type: .custom)
         tap.tag = mode
         tap.addTarget(self, action: #selector(toolTapped(_:)), for: .touchUpInside)
+        // Untitled overlay over the icon + text labels — label it so it's findable.
+        tap.accessibilityLabel = label
+        tap.accessibilityIdentifier = "photo_editor_tool_\(label.lowercased())"
 
         for v in [iconLbl, textLbl, dot, tap] as [UIView] {
             v.translatesAutoresizingMaskIntoConstraints = false
@@ -510,6 +536,12 @@ class PhotoEditorViewController: UIViewController {
         let mode = sender.tag
         let index = toolButtons.firstIndex(of: sender) ?? 0
 
+        // Crop tool while the cropped preview shows → back to the uncropped image with
+        // the previous frame and preset, ready to adjust (matches Android).
+        if mode == MODE_CROP && isCropPreviewActive {
+            undoCropPreview()
+            return
+        }
         if editMode == mode && activeToolIndex == index {
             deactivateCurrentMode()
             return
@@ -584,7 +616,13 @@ class PhotoEditorViewController: UIViewController {
     }
 
     // MARK: - Aspect ratio buttons
-    private func chipBtn(_ label: String, ratio: CGFloat) -> UIButton {
+    // Crop ratios are width / height (applyAspectRatioToRect and constrainToAspectRatio
+    // both derive h = w / ratio), so "16:9" and "4:3" are landscape frames.
+    private static let aspectRatios: [String: CGFloat] = [
+        "free": 0, "1:1": 1, "4:3": 4.0 / 3.0, "16:9": 16.0 / 9.0,
+    ]
+
+    private func chipBtn(_ label: String, key: String) -> UIButton {
         let btn = UIButton(type: .custom)
         btn.setTitle(label, for: .normal)
         btn.setTitleColor(C_ICON_INACTIVE, for: .normal)
@@ -594,20 +632,18 @@ class PhotoEditorViewController: UIViewController {
         btn.layer.borderColor = C_DIVIDER.cgColor
         btn.backgroundColor = .clear
         btn.contentEdgeInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4)
-        btn.tag = Int(ratio * 10000)   // encode ratio as int tag
+        btn.accessibilityIdentifier = "photo_editor_crop_\(key.replacingOccurrences(of: ":", with: "_"))"
         btn.addTarget(self, action: #selector(aspectRatioTapped(_:)), for: .touchUpInside)
         return btn
     }
 
     @objc private func aspectRatioTapped(_ sender: UIButton) {
-        let ratio = CGFloat(sender.tag) / 10000.0
+        guard let key = aspectRatioButtons.first(where: { $0.value == sender })?.key else { return }
+        let ratio = PhotoEditorViewController.aspectRatios[key] ?? 0
         cropAspectRatio = ratio
         drawingView.cropAspectRatio = ratio
         if ratio > 0 { drawingView.applyAspectRatioToRect(ratio) }
-        let titles = ["free": "free", "1:1": "1:1", "4:3": "4:3", "16:9": "16:9"]
-        for (key, btn) in aspectRatioButtons {
-            if btn == sender { highlightAspectRatioButton(key) }
-        }
+        highlightAspectRatioButton(key)
         drawingView.setNeedsDisplay()
     }
 
@@ -733,18 +769,17 @@ class PhotoEditorViewController: UIViewController {
 
         savedCropRect        = cropRect
         savedCropAspectRatio = cropAspectRatio
+        preCropImage         = img
 
-        // Composite strokes onto full-res image. Brush width scales to full resolution
-        // against a fixed 1080×2000 reference (same as Save / Android).
-        let canvasScale = min(img.size.width / 1080.0, img.size.height / 2000.0)
-
+        // Composite strokes onto full-res image. Stroke widths are already in image
+        // pixels (see strokeFinished), so they match what was shown on screen.
         let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
         let composited = UIGraphicsImageRenderer(size: img.size, format: fmt).image { _ in
             img.draw(at: .zero)
             for i in strokes.indices {
                 strokeColors[i].setStroke()
                 let path = UIBezierPath(cgPath: strokes[i].cgPath)
-                path.lineWidth = strokeWidths[i] * canvasScale
+                path.lineWidth = strokeWidths[i]
                 path.lineCapStyle = .round
                 path.lineJoinStyle = .round
                 path.stroke()
@@ -772,8 +807,11 @@ class PhotoEditorViewController: UIViewController {
 
     private func undoCropPreview() {
         isCropPreviewActive = false
-        // Restore original display image (from path)
-        loadImage()
+        // Restore the image as it was under the preview (keeps any rotate/flip done
+        // before the crop); fall back to the file only if it's somehow missing.
+        if let pre = preCropImage { displayImage = pre } else { loadImage() }
+        previewImage = nil
+        preCropImage = nil
         cropRect        = savedCropRect
         cropAspectRatio = savedCropAspectRatio
         editMode = MODE_CROP
@@ -781,10 +819,18 @@ class PhotoEditorViewController: UIViewController {
         drawingView.cropRect = savedCropRect
         drawingView.cropAspectRatio = savedCropAspectRatio
         highlightAspectRatioButton(ratioKey(savedCropAspectRatio))
-        cropPanelView.isHidden = false
+        markPanelView.isHidden   = true
+        flipPanelView.isHidden   = true
+        rotatePanelView.isHidden = true
+        cropPanelView.isHidden   = false
+        colorSliderRef?.isHidden = true
         if let i = toolButtons.firstIndex(where: { $0.tag == MODE_CROP }) {
             highlightTool(index: i)
         }
+        // Same 24pt horizontal margin for the crop handles as entering Crop normally
+        canvasLeadingConstraint.constant  =  24
+        canvasTrailingConstraint.constant = -24
+        UIView.animate(withDuration: 0.15) { self.view.layoutIfNeeded() }
         drawingView.setNeedsDisplay()
     }
 
@@ -793,6 +839,7 @@ class PhotoEditorViewController: UIViewController {
         displayImage = preview
         committedCropSize = preview.size
         previewImage = nil
+        preCropImage = nil
         isCropPreviewActive = false
         cropWasCommitted = true
         strokes.removeAll(); strokeColors.removeAll(); strokeWidths.removeAll(); undoStack.removeAll()
@@ -801,12 +848,8 @@ class PhotoEditorViewController: UIViewController {
     }
 
     private func ratioKey(_ ratio: CGFloat) -> String {
-        switch ratio {
-        case 1.0: return "1:1"
-        case 0.75: return "4:3"
-        case 0.5625: return "16:9"
-        default: return "free"
-        }
+        guard ratio > 0 else { return "free" }
+        return PhotoEditorViewController.aspectRatios.first(where: { abs($0.value - ratio) < 0.001 })?.key ?? "free"
     }
 
     // MARK: - Save
@@ -867,17 +910,16 @@ class PhotoEditorViewController: UIViewController {
                     return
                 }
 
-                // Step 1: composite strokes onto full res. Brush width scales to full
-                // resolution against a fixed 1080×2000 reference — identical to Android's
-                // save path — so the stroke keeps the same proportion it had on screen.
-                let canvasScale = min(img.size.width / 1080.0, img.size.height / 2000.0)
+                // Step 1: composite strokes onto full res. Stroke widths are already in
+                // image pixels (see strokeFinished), so the stroke keeps the same
+                // proportion it had on screen.
                 let fmt = UIGraphicsImageRendererFormat(); fmt.scale = 1
                 var resultImage = UIGraphicsImageRenderer(size: img.size, format: fmt).image { _ in
                     img.draw(at: .zero)
                     for i in snapshotStrokes.indices {
                         snapshotColors[i].setStroke()
                         let p = UIBezierPath(cgPath: snapshotStrokes[i].cgPath)
-                        p.lineWidth = snapshotWidths[i] * canvasScale
+                        p.lineWidth = snapshotWidths[i]
                         p.lineCapStyle = .round
                         p.lineJoinStyle = .round
                         p.stroke()
@@ -1021,9 +1063,11 @@ class PhotoEditorViewController: UIViewController {
 extension PhotoEditorViewController: DrawingViewDelegate {
     var currentImage:      UIImage?        { displayImage }
     var currentMode:       Int             { editMode }
-    var currentStrokes:    [UIBezierPath]  { strokes }
-    var currentColors:     [UIColor]       { strokeColors }
-    var currentWidths:     [CGFloat]       { strokeWidths }
+    // While the cropped preview shows, its strokes are already baked into the image
+    // (and in pre-crop coordinates), so don't draw them a second time on top.
+    var currentStrokes:    [UIBezierPath]  { isCropPreviewActive ? [] : strokes }
+    var currentColors:     [UIColor]       { isCropPreviewActive ? [] : strokeColors }
+    var currentWidths:     [CGFloat]       { isCropPreviewActive ? [] : strokeWidths }
     var currentCropRect:   CGRect          {
         get { cropRect }
         set { cropRect = newValue }
@@ -1038,7 +1082,9 @@ extension PhotoEditorViewController: DrawingViewDelegate {
     func strokeFinished(_ path: UIBezierPath) {
         strokes.append(UIBezierPath(cgPath: path.cgPath))
         strokeColors.append(brushColor)
-        strokeWidths.append(brushWidth)
+        // Stored in image pixels (like the path), so the stroke keeps the thickness the
+        // user saw relative to the photo through rotate/crop and in the saved file.
+        strokeWidths.append(brushWidth * drawingView.imagePixelsPerBrushUnit())
         undoStack.removeAll()
     }
     func cropRectChanged(_ rect: CGRect) {
@@ -1200,6 +1246,15 @@ class DrawingView: UIView {
         setNeedsDisplay()
     }
 
+    /// Image pixels covered by one brush-size unit as currently displayed (the live
+    /// stroke is drawn at brushWidth × displayBrushScale points over a fit-scaled image).
+    func imagePixelsPerBrushUnit() -> CGFloat {
+        guard let img = delegate?.currentImage else { return 1 }
+        let s = fitScale(for: img)
+        guard s > 0 else { return 1 }
+        return (bounds.width / 1080.0) / s
+    }
+
     // MARK: - FIT_CENTER helpers
     private func fitScale(for image: UIImage) -> CGFloat {
         return min(bounds.width / image.size.width, bounds.height / image.size.height)
@@ -1241,14 +1296,19 @@ class DrawingView: UIView {
         // ~2.7× thicker than Android's 10px on a ~1080px canvas.
         let displayBrushScale = bounds.width / 1080.0
 
-        // Draw saved strokes
+        // Strokes only exist on the image (Save draws them onto it), so clip them to
+        // the image rect — otherwise ink over the black margin shows but is dropped.
+        ctx.saveGState()
+        ctx.clip(to: CGRect(x: o.x, y: o.y, width: iW, height: iH))
+
+        // Draw saved strokes (widths are in image pixels, like the paths)
         if let strokes = delegate?.currentStrokes,
            let colors  = delegate?.currentColors,
            let widths  = delegate?.currentWidths {
             for i in strokes.indices {
                 let displayPath = UIBezierPath(cgPath: strokes[i].cgPath.copy(using: &displayMatrix)!)
                 colors[i].setStroke()
-                displayPath.lineWidth = widths[i] * displayBrushScale
+                displayPath.lineWidth = widths[i] * s
                 displayPath.lineCapStyle = .round
                 displayPath.lineJoinStyle = .round
                 displayPath.stroke()
@@ -1264,6 +1324,7 @@ class DrawingView: UIView {
             dp.lineJoinStyle = .round
             dp.stroke()
         }
+        ctx.restoreGState()
 
         // Draw crop overlay
         if editMode == 1 { // MODE_CROP

@@ -93,13 +93,17 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
       supportedOrientations={['portrait', 'landscape']}
       transparent
       propagateSwipe
+      // autoFocus alone doesn't raise the keyboard inside an Android Modal.
+      onShow={() => inputRef.current?.focus()}
       visible={visible}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <Pressable onPress={handleClose} style={WorkFlowModalStyles.modalfirst}>
+        {/* accessible={false}: otherwise iOS folds the whole card into this one
+            backdrop element and the input/Save/Cancel testIDs can't be found. */}
+        <Pressable accessible={false} onPress={handleClose} style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
-            <TouchableWithoutFeedback>
+            <TouchableWithoutFeedback accessible={false}>
               <View style={[WorkFlowModalStyles.DelEqptmodalView(orientation), styles.card]}>
               <View style={WorkFlowModalStyles.completeWoView}>
                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>

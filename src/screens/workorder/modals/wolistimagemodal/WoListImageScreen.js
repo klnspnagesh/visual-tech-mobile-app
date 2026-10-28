@@ -144,7 +144,9 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
   const pdfThumbSource = ispdf ? resolveImageSource(item, PICK_MEDIA.PDF) : null;
   const [pdfThumbFailed, setPdfThumbFailed] = React.useState(false);
   const showPdfThumb = isActive && !!pdfThumbSource?.uri && !pdfThumbFailed;
-  const pageKey = item?.id ?? index;
+  // Normalized so the id doesn't flip between "114984.0" / index and "114984"
+  // once an edit merges the server record in (Appium testIDs must stay stable).
+  const pageKey = normalizeId(item?.id ?? item?.attachment_id) ?? index;
 
   useEffect(() => {
     setSvgSource(null);

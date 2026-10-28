@@ -381,6 +381,7 @@ export const workflows_test_ids = {
   workflow_camera_edit_photo: (index) => `workflow_camera_edit_photo_${index}`,
   workflow_camera_flip: 'workflow_camera_flip_button',
   workflow_camera_done: 'workflow_camera_done_button',
+  workflow_camera_close: 'workflow_camera_close_button',
   workflow_step_added_parts_list: (id) => `workflow_step_added_parts_list_${id}`,
   workflow_step_added_parts_item: (id, partNumber) => `workflow_step_added_parts_item_${id}_${partNumber}`,
   workflow_video_close: 'workflow_video_close_button',
@@ -839,6 +840,35 @@ export const wo_list_image_test_ids = {
   wo_image_page_svg: (id) => `wo_image_page_svg_${id}`,
   wo_image_page_file_press: (id) => `wo_image_page_file_press_${id}`,
   wo_image_page_pdf_press: (id) => `wo_image_page_pdf_press_${id}`,
+};
+
+// The native photo editor (PhotoEditorActivity.kt / PhotoEditorViewController.swift)
+// can't import these, so it sets the same strings as contentDescription (Android) and
+// accessibilityIdentifier (iOS). Keep both editors in sync when changing one.
+export const photo_editor_test_ids = {
+  close: 'photo_editor_close',
+  save: 'photo_editor_save',
+  tool_mark: 'photo_editor_tool_mark',
+  tool_crop: 'photo_editor_tool_crop',
+  tool_flip: 'photo_editor_tool_flip',
+  tool_rotate: 'photo_editor_tool_rotate',
+  undo: 'photo_editor_undo',
+  redo: 'photo_editor_redo',
+  done: 'photo_editor_done',
+  crop_free: 'photo_editor_crop_free',
+  crop_1_1: 'photo_editor_crop_1_1',
+  crop_4_3: 'photo_editor_crop_4_3',
+  crop_16_9: 'photo_editor_crop_16_9',
+  crop_done: 'photo_editor_crop_done',
+  flip_horizontal: 'photo_editor_flip_horizontal',
+  flip_vertical: 'photo_editor_flip_vertical',
+  flip_done: 'photo_editor_flip_done',
+  rotate_cw: 'photo_editor_rotate_cw',
+  rotate_ccw: 'photo_editor_rotate_ccw',
+  rotate_done: 'photo_editor_rotate_done',
+  canvas: 'photo_editor_canvas',
+  color_slider: 'photo_editor_color_slider',
+  brush_size_slider: 'photo_editor_brush_size_slider',
 };
 
 export const wo_list_modal_test_ids = {

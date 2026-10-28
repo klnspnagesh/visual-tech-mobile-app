@@ -11,7 +11,6 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		17485404249B51AC7C44688C /* PhotoEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123F01E153572DE43038983F /* PhotoEditorViewController.swift */; };
 		4139F1C52FB1DAB800343203 /* pdf_share.png in Resources */ = {isa = PBXBuildFile; fileRef = 4139F1C42FB1DAB800343203 /* pdf_share.png */; };
-		6355A14C3E747E30C11F7EE2 /* PhotoEditorModule.m in Sources */ = {isa = PBXBuildFile; fileRef = E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */; };
 		41C8414C30810699000E134B /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41C8414B30810699000E134B /* SceneDelegate.swift */; };
 		4A0C1D0100000000000000B1 /* DataplateOcrModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A1 /* DataplateOcrModule.swift */; };
 		4A0C1D0100000000000000B2 /* DataplateOcrModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A2 /* DataplateOcrModule.m */; };
@@ -21,6 +20,7 @@
 		4A0C1D0100000000000000B6 /* ImagePreprocessorModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A6 /* ImagePreprocessorModule.m */; };
 		4A0C1D0100000000000000B8 /* PdfThumbnailModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A8 /* PdfThumbnailModule.swift */; };
 		4A0C1D0100000000000000B9 /* PdfThumbnailModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A9 /* PdfThumbnailModule.m */; };
+		6355A14C3E747E30C11F7EE2 /* PhotoEditorModule.m in Sources */ = {isa = PBXBuildFile; fileRef = E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */; };
 		74005B3D52DFFE2949A51023 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -68,10 +68,10 @@
 		C82DB4AA2E44C8760062CFF1 /* RobotoBlack.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = RobotoBlack.ttf; path = ../src/assets/fonts/RobotoBlack.ttf; sourceTree = "<group>"; };
 		C82DB4AB2E44C8760062CFF1 /* SofiaProMedium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = SofiaProMedium.ttf; path = ../src/assets/fonts/SofiaProMedium.ttf; sourceTree = "<group>"; };
 		C82DB4AC2E44C8760062CFF1 /* SofiaProSemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = SofiaProSemiBold.ttf; path = ../src/assets/fonts/SofiaProSemiBold.ttf; sourceTree = "<group>"; };
-		E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = PhotoEditorModule.m; path = VTMAPP/PhotoEditorModule.m; sourceTree = "<group>"; };
 		C88845993054420400DC4515 /* ShareOverlayModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ShareOverlayModule.m; sourceTree = "<group>"; };
 		C888459A3054420400DC4515 /* ShareOverlayModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareOverlayModule.swift; sourceTree = "<group>"; };
 		CA6045C1982EC9393BAD79F8 /* libPods-VTMAPP.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VTMAPP.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = PhotoEditorModule.m; path = VTMAPP/PhotoEditorModule.m; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 

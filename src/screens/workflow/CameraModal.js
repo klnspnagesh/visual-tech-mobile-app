@@ -33,10 +33,7 @@ import {scale, scaleControl} from '../../utils/Responsive';
 import { openPhotoEditor as openNativeEditor } from '../../utils/PhotoEditor';
 import { buildCacheBustedUri } from '../../components/molecules/AttachmentUtils';
 import {theme} from '../../theme';
-import {
-  update_modal_test_ids,
-  workflows_test_ids,
-} from '../../utils/AutomationTestId';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const MAX_PHOTOS = 10;
 const LIVE_DETECT_INTERVAL_MS = 450;
@@ -600,9 +597,9 @@ const CameraModal = ({
 
           {/* Close button */}
           <Pressable
-            testID={update_modal_test_ids.cancel}
+            testID={workflows_test_ids.workflow_camera_close}
             accessible={true}
-            accessibilityLabel={update_modal_test_ids.cancel}
+            accessibilityLabel={workflows_test_ids.workflow_camera_close}
             style={styles.closeButton}
             onPress={handleClose}>
             <Icon name="close" size={theme.iconSize.lg} color={Colors.white} />

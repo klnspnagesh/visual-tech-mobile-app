@@ -30,6 +30,11 @@ class PhotoEditorActivity : AppCompatActivity() {
         private const val MODE_ROTATE = 3
         private const val MODE_NONE   = -1
 
+        // Crop presets as width / height — every crop consumer reads the ratio that way
+        private const val RATIO_1_1  = 1f
+        private const val RATIO_4_3  = 4f / 3f
+        private const val RATIO_16_9 = 16f / 9f
+
         // UI theme colours
         private val C_BG_DARK       = Color.parseColor("#000000")
         private val C_TOOLBAR       = Color.parseColor("#1C1C1E")
@@ -53,6 +58,8 @@ class PhotoEditorActivity : AppCompatActivity() {
 
     private val strokes = mutableListOf<Path>()
     private val strokeColors = mutableListOf<Int>()
+    // In image pixels (like the paths), so a stroke keeps its size relative to the
+    // image through crop/rotate and is saved exactly as thick as it looked on screen
     private val strokeWidths = mutableListOf<Float>()
 
     private data class StrokeState(val paths: List<Path>, val colors: List<Int>, val widths: List<Float>)
@@ -60,7 +67,7 @@ class PhotoEditorActivity : AppCompatActivity() {
 
     // Crop state
     private var cropRect = RectF()
-    private var cropAspectRatio = 0f  // 0 = free, 1f = 1:1, 0.75f = 4:3, etc.
+    private var cropAspectRatio = 0f  // width / height: 0 = free, else one of the RATIO_* presets
     private var isDraggingCropCorner = false
     private var draggedCorner = -1  // 0=TL, 1=TR, 2=BR, 3=BL, -1=none
     private lateinit var aspectRatioButtons: Map<String, Button>
@@ -242,6 +249,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             minWidth = 0; minimumWidth = 0
             setPadding(0, 0, 0, 0)
             layoutParams = LinearLayout.LayoutParams(dpToPx(44), dpToPx(44))
+            contentDescription = "photo_editor_close"
             setOnClickListener { if (!isSaving) finish() }
         }
         header.addView(closeButton!!)
@@ -273,6 +281,7 @@ class PhotoEditorActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
+            contentDescription = "photo_editor_save"
             setOnClickListener { saveImage() }
         }
         saveWrapper.addView(saveButton!!)
@@ -310,7 +319,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             FrameLayout.LayoutParams.MATCH_PARENT
         ))
 
-        drawingCanvas = DrawingCanvas(this)
+        drawingCanvas = DrawingCanvas(this).apply { contentDescription = "photo_editor_canvas" }
         canvasContainer.addView(drawingCanvas, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
@@ -318,6 +327,7 @@ class PhotoEditorActivity : AppCompatActivity() {
 
         val colorSlider = ColorSliderView(this).apply {
             visibility = View.GONE
+            contentDescription = "photo_editor_color_slider"
             onColorChanged = { color ->
                 brushColor = color
                 brushSizeSliderRef?.invalidate()
@@ -345,9 +355,9 @@ class PhotoEditorActivity : AppCompatActivity() {
         }
 
         val freeBtn = createAspectRatioButton("Free", 0f)
-        val ratio1x1Btn = createAspectRatioButton("1:1", 1f)
-        val ratio4x3Btn = createAspectRatioButton("4:3", 0.75f)
-        val ratio16x9Btn = createAspectRatioButton("16:9", 0.5625f)
+        val ratio1x1Btn = createAspectRatioButton("1:1", RATIO_1_1)
+        val ratio4x3Btn = createAspectRatioButton("4:3", RATIO_4_3)
+        val ratio16x9Btn = createAspectRatioButton("16:9", RATIO_16_9)
 
         aspectRatioButtons = mapOf(
             "free" to freeBtn,
@@ -366,6 +376,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             minWidth = 0; minimumWidth = 0
             minHeight = 0; minimumHeight = 0
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_crop_done"
             setOnClickListener { applyCropPreview() }
         }
 
@@ -395,6 +406,7 @@ class PhotoEditorActivity : AppCompatActivity() {
 
         // ── Brush size slider row ──────────────────────────────────────────
         val brushSizeSlider = BrushSizeSliderView(this).apply {
+            contentDescription = "photo_editor_brush_size_slider"
             onSizeChanged = { size -> brushWidth = size; drawingCanvas.invalidate() }
         }
         brushSizeSliderRef = brushSizeSlider
@@ -414,6 +426,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             isAllCaps = false
             gravity = android.view.Gravity.CENTER
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_undo"
             setOnClickListener { undo() }
         }
         undoButton = undoBtn
@@ -426,6 +439,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             isAllCaps = false
             gravity = android.view.Gravity.CENTER
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_redo"
             setOnClickListener { redo() }
         }
         redoButton = redoBtn
@@ -438,6 +452,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             isAllCaps = false
             gravity = android.view.Gravity.CENTER
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_done"
             setOnClickListener { deactivateCurrentMode() }
         }
 
@@ -471,6 +486,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             isAllCaps = false
             gravity = android.view.Gravity.CENTER
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_flip_horizontal"
             setOnClickListener { performFlip(horizontal = true) }
         }
         val vFlipBtn = Button(this).apply {
@@ -481,6 +497,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             isAllCaps = false
             gravity = android.view.Gravity.CENTER
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_flip_vertical"
             setOnClickListener { performFlip(horizontal = false) }
         }
         val flipDoneBtn = Button(this).apply {
@@ -491,6 +508,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             isAllCaps = false
             gravity = android.view.Gravity.CENTER
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_flip_done"
             setOnClickListener { deactivateCurrentMode() }
         }
 
@@ -522,6 +540,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             isAllCaps = false
             gravity = android.view.Gravity.CENTER
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_rotate_cw"
             setOnClickListener { performRotate(90f) }
         }
         val rotateCCWBtn = Button(this).apply {
@@ -532,6 +551,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             isAllCaps = false
             gravity = android.view.Gravity.CENTER
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_rotate_ccw"
             setOnClickListener { performRotate(270f) }
         }
         val rotateDoneBtn = Button(this).apply {
@@ -542,6 +562,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             isAllCaps = false
             gravity = android.view.Gravity.CENTER
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_rotate_done"
             setOnClickListener { deactivateCurrentMode() }
         }
 
@@ -634,11 +655,19 @@ class PhotoEditorActivity : AppCompatActivity() {
             gravity = android.view.Gravity.CENTER
             minWidth = 0; minimumWidth = 0
             setPadding(dpToPx(4), dpToPx(8), dpToPx(4), dpToPx(4))
+            contentDescription = "photo_editor_tool_${label.lowercase()}"
             setOnClickListener {
                 when {
                     mode >= 0 -> {
                         if (editMode == mode && activeButton == this) {
                             deactivateCurrentMode()
+                            return@setOnClickListener
+                        }
+                        // Crop again while a crop preview is showing → back to the
+                        // pre-crop image with the previous frame, so it can be adjusted
+                        if (mode == MODE_CROP && isCropPreviewActive) {
+                            canvasContainerRef.setPadding(dpToPx(24), 0, dpToPx(24), 0)
+                            undoCropPreview()
                             return@setOnClickListener
                         }
                         if (isCropPreviewActive && mode != MODE_CROP) commitCropPreview()
@@ -699,6 +728,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             minWidth = 0; minimumWidth = 0
             minHeight = 0; minimumHeight = 0
             setPadding(dpToPx(4), dpToPx(10), dpToPx(4), dpToPx(10))
+            contentDescription = "photo_editor_crop_${label.lowercase().replace(':', '_')}"
             setOnClickListener {
                 cropAspectRatio = aspectRatio
                 drawingCanvas.setCropAspectRatio(aspectRatio)
@@ -820,9 +850,6 @@ class PhotoEditorActivity : AppCompatActivity() {
             fullCanvas.drawBitmap(bitmap, 0f, 0f, null)
 
             if (strokes.isNotEmpty()) {
-                val canvasWidth = 1080f
-                val canvasHeight = 2000f
-                val canvasScale = minOf(bitmap.width / canvasWidth, bitmap.height / canvasHeight)
                 val paint = Paint().apply {
                     isAntiAlias = true
                     style = Paint.Style.STROKE
@@ -831,7 +858,7 @@ class PhotoEditorActivity : AppCompatActivity() {
                 }
                 for (i in strokes.indices) {
                     paint.color = strokeColors[i]
-                    paint.strokeWidth = strokeWidths[i] * canvasScale
+                    paint.strokeWidth = strokeWidths[i]
                     fullCanvas.drawPath(strokes[i], paint)
                 }
             }
@@ -869,7 +896,7 @@ class PhotoEditorActivity : AppCompatActivity() {
             }
             activeButton = null
 
-            Toast.makeText(this, "Cropped: ${cropped.width}×${cropped.height} — tap UNDO to re-crop or SAVE to confirm", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Cropped: ${cropped.width}×${cropped.height} — tap Crop to adjust or Save to confirm", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Log.e(TAG, "Crop preview failed: ${e.message}", e)
             Toast.makeText(this, "Failed to preview crop", Toast.LENGTH_SHORT).show()
@@ -892,9 +919,9 @@ class PhotoEditorActivity : AppCompatActivity() {
 
         // Re-highlight the correct aspect ratio button
         val ratioKey = when (savedCropAspectRatio) {
-            1f -> "1:1"
-            0.75f -> "4:3"
-            0.5625f -> "16:9"
+            RATIO_1_1 -> "1:1"
+            RATIO_4_3 -> "4:3"
+            RATIO_16_9 -> "16:9"
             else -> "free"
         }
         highlightAspectRatioButton(ratioKey)
@@ -998,10 +1025,6 @@ class PhotoEditorActivity : AppCompatActivity() {
                 fullCanvas.drawBitmap(snapshotBitmap, 0f, 0f, null)
 
                 if (snapshotStrokes.isNotEmpty()) {
-                    val canvasWidth = 1080f
-                    val canvasHeight = 2000f
-                    val canvasScale = minOf(snapshotBitmap.width / canvasWidth, snapshotBitmap.height / canvasHeight)
-
                     val paint = Paint().apply {
                         isAntiAlias = true
                         style = Paint.Style.STROKE
@@ -1011,7 +1034,7 @@ class PhotoEditorActivity : AppCompatActivity() {
 
                     for (i in snapshotStrokes.indices) {
                         paint.color = snapshotColors[i]
-                        paint.strokeWidth = snapshotWidths[i] * canvasScale
+                        paint.strokeWidth = snapshotWidths[i]
                         fullCanvas.drawPath(snapshotStrokes[i], paint)
                     }
                 }
@@ -1405,12 +1428,17 @@ class PhotoEditorActivity : AppCompatActivity() {
                 strokeJoin = Paint.Join.ROUND
             }
 
+            // Strokes only exist on the image (Save draws them onto it), so clip them to
+            // the image rect — otherwise ink over the black margin shows but is dropped
+            canvas.save()
+            canvas.clipRect(offsetX, offsetY, offsetX + scaledWidth, offsetY + scaledHeight)
+
             // Draw saved strokes
             strokes.indices.forEach { i ->
                 val displayPath = Path()
                 strokes[i].transform(displayMatrix, displayPath)
                 paint.color = strokeColors[i]
-                paint.strokeWidth = strokeWidths[i]
+                paint.strokeWidth = strokeWidths[i] * scale
                 canvas.drawPath(displayPath, paint)
             }
 
@@ -1422,6 +1450,7 @@ class PhotoEditorActivity : AppCompatActivity() {
                 paint.strokeWidth = brushWidth
                 canvas.drawPath(displayPath, paint)
             }
+            canvas.restore()
 
             // Draw crop overlay and handles (for cropping)
             if (currentMode == MODE_CROP) {
@@ -1622,8 +1651,8 @@ class PhotoEditorActivity : AppCompatActivity() {
                     currentPath?.let {
                         strokes.add(it)
                         strokeColors.add(brushColor)
-                        strokeWidths.add(brushWidth)
-                        Log.d(TAG, "🖊️ STROKE END #${strokes.size} - Width: $brushWidth px, Color: ${String.format("#%06X", (brushColor and 0xFFFFFF))}")
+                        strokeWidths.add(brushWidth / scale)
+                        Log.d(TAG, "🖊️ STROKE END #${strokes.size} - Width: $brushWidth px (${brushWidth / scale} image px), Color: ${String.format("#%06X", (brushColor and 0xFFFFFF))}")
                         currentPath = null
                         invalidate()
                     }
