@@ -783,6 +783,7 @@ const handleimgChange = async (
       <AttachmentRenameModal
         visible={filenameConflict.visible}
         currentName={filenameConflict.name}
+        isNameConflict
         onClose={() => {
           setFilenameConflict({ visible: false, name: '' });
           filenameConflictCallbackRef.current?.reject?.(new Error('cancelled'));

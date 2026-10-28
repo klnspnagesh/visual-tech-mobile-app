@@ -31,6 +31,7 @@ import ImageResizer from 'react-native-image-resizer';
 import {ModalPositions} from '../../utils/Values';
 import {scale, scaleControl} from '../../utils/Responsive';
 import { openPhotoEditor as openNativeEditor } from '../../utils/PhotoEditor';
+import { buildCacheBustedUri } from '../../components/molecules/AttachmentUtils';
 import {theme} from '../../theme';
 import {
   update_modal_test_ids,
@@ -619,11 +620,14 @@ const CameraModal = ({
                 {capturedPhotos.map((photo, index) => (
                   <View key={`thumb-${index}-${photo.editTime}`} style={styles.thumbnailWrapper}>
                     <Pressable
+                      testID={workflows_test_ids.workflow_camera_edit_photo(index)}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_camera_edit_photo(index)}
                       onPress={() => openPhotoEditor(index)}
                       style={styles.thumbnailButton}>
                       <Image
                         key={`img-${photo.path}-${photo.editTime}`}
-                        source={{uri: photo.path + '?time=' + (photo.editTime || Date.now())}}
+                        source={{uri: buildCacheBustedUri(photo.path, photo.editTime)}}
                         style={styles.thumbnail}
                         onError={(e) => console.log('Image load error:', e)}
                         defaultSource={null}
@@ -810,7 +814,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: scale(2),
     right: scale(2),
-    backgroundColor: '#4CAF50',
+    backgroundColor: Colors.green,
     borderRadius: scale(10),
     width: scale(18),
     height: scale(18),

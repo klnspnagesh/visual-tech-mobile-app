@@ -579,6 +579,7 @@ export const WoListImageScreen = memo((props) => {
 
       if (currentIndex >= newList.length) {
         const newIndex = newList.length - 1;
+        currentIndexRef.current = newIndex;
         setCurrentIndex(newIndex);
 
         setTimeout(() => {
@@ -629,10 +630,13 @@ export const WoListImageScreen = memo((props) => {
     if (isUnmountingRef.current || typeof Index !== "number")
       return;
 
-    setCurrentIndex(Index);
+    const lastIndex = Math.max((workOrderAttachments?.length ?? 1) - 1, 0);
+    const target = Math.min(Math.max(Index, 0), lastIndex);
+    currentIndexRef.current = target;
+    setCurrentIndex(target);
 
     const id = requestAnimationFrame(() => {
-      pagerRef.current?.setPageWithoutAnimation?.(Index);
+      pagerRef.current?.setPageWithoutAnimation?.(target);
     });
 
     return () => cancelAnimationFrame(id);
@@ -1184,6 +1188,7 @@ export const WoListImageScreen = memo((props) => {
       if (nextIndex >= updated.length) nextIndex = updated.length - 1;
 
       requestAnimationFrame(() => {
+        currentIndexRef.current = nextIndex;
         pagerRef.current?.setPageWithoutAnimation(nextIndex);
         setCurrentIndex(nextIndex);
       });

@@ -157,6 +157,10 @@ class PhotoEditorActivity : AppCompatActivity() {
                     android.media.ExifInterface.ORIENTATION_ROTATE_90 -> rotateBitmap(bitmap, 90f)
                     android.media.ExifInterface.ORIENTATION_ROTATE_180 -> rotateBitmap(bitmap, 180f)
                     android.media.ExifInterface.ORIENTATION_ROTATE_270 -> rotateBitmap(bitmap, 270f)
+                    android.media.ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> rotateBitmap(bitmap, 0f, true)
+                    android.media.ExifInterface.ORIENTATION_FLIP_VERTICAL -> rotateBitmap(bitmap, 180f, true)
+                    android.media.ExifInterface.ORIENTATION_TRANSPOSE -> rotateBitmap(bitmap, 90f, true)
+                    android.media.ExifInterface.ORIENTATION_TRANSVERSE -> rotateBitmap(bitmap, 270f, true)
                     else -> bitmap
                 }
             } catch (e: Exception) {
@@ -175,9 +179,10 @@ class PhotoEditorActivity : AppCompatActivity() {
         }
     }
 
-    private fun rotateBitmap(bitmap: Bitmap, degrees: Float): Bitmap {
+    private fun rotateBitmap(bitmap: Bitmap, degrees: Float, flipHorizontal: Boolean = false): Bitmap {
         val matrix = android.graphics.Matrix().apply {
             postRotate(degrees)
+            if (flipHorizontal) postScale(-1f, 1f)
         }
         val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
         if (rotated !== bitmap) bitmap.recycle()

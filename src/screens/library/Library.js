@@ -59,6 +59,16 @@ const belongsToOtherWorkOrder = (attachment, workOrderId) => {
   return false;
 };
 
+const toMediaList = attachments => {
+  const valid = attachments?.filter(item => item != null && Object.keys(item).length > 0);
+  const media = filterAttachmentsByType(valid, "media").filter(
+    item => item?.file_type?.toLowerCase() !== 'signature',
+  );
+  return Array.from(
+    new Map(media.map(item => [String(item?.id ?? item?.attachment_id), item])).values(),
+  );
+};
+
 const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloadKey }) => {
   const woIdRef = useRef(route?.params?.sono);
   woIdRef.current = route?.params?.sono;
@@ -265,20 +275,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
  
  
  
-  const mediaAttachments = useMemo(() => {
-    const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
-    const filtered = filterAttachmentsByType(validAttachments, "media");
-    const noSignatures = filtered.filter(item => item?.file_type?.toLowerCase() !== 'signature');
-
-    // Deduplicate by id to ensure no duplicates in display (iOS-specific race condition fix)
-    const deduped = Array.from(
-      new Map(noSignatures.map(item => [
-        String(item?.id ?? item?.attachment_id),
-        item
-      ])).values()
-    );
-    return deduped;
-  }, [workorderAttachments]);
+  const mediaAttachments = useMemo(() => toMediaList(workorderAttachments), [workorderAttachments]);
   const documentAttachments = useMemo(() => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
     const filtered = filterAttachmentsByType(validAttachments, "document");
@@ -361,23 +358,13 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
 
   const normalizedId = attachName.toString();
 
-  let currentIndex = -1;
-
-  const updatedMaster = [];
+  const nameOf = item => String(item?.attachment_name ?? item?.file_name ?? item?.filename);
   const source = workorderAttachments ?? [];
-  for (let i = 0; i < source.length; i++) {
-    const item = source[i];
-    const libAttachName = item?.attachment_name ?? item?.file_name ?? item?.filename;
-    const match = String(libAttachName) === normalizedId;
-    if (!match) {
-      updatedMaster.push(item);
-    } else {
-      currentIndex = i;
-    }
-  }
+  const currentIndex = toMediaList(source).findIndex(item => nameOf(item) === normalizedId);
+  const updatedMaster = source.filter(item => nameOf(item) !== normalizedId);
   setWorkorderAttachments(updatedMaster);
 
-  const updatedMedia = filterAttachmentsByType(updatedMaster, "media");
+  const updatedMedia = toMediaList(updatedMaster);
 
   const refId = MathTruncStringHandler(attachmentItem?.reference_id);
 
@@ -398,7 +385,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
     return;
   }
 
-  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+  const newIndex = Math.min(currentIndex > 0 ? currentIndex - 1 : 0, updatedMedia.length - 1);
 
   if (!isItLongPress) {
     setTimeout(() => {

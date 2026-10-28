@@ -8,7 +8,7 @@ import ImageResizer from 'react-native-image-resizer';
 import { Image, Platform } from 'react-native';
 import { generateUuidGlobal } from './Uuid';
 import { checkForExistedTransaction, getTransactionIdFun, insertTransactionFromObject, priorityValc, UpdateReqBodyInTransactionBasedOnClientId } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import { UpdateTransactionFun } from './DbInteractor';
+import { DeleteTransactionTransactionUploader, UpdateTransactionFun } from './DbInteractor';
 import { EventRegister } from 'react-native-event-listeners';
 import db from '../sqlDatabase/SqliteMainDb';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
@@ -167,6 +167,13 @@ export const sanitizeDisplayName = name => {
     .replace(/[ .]+$/, '')
     .trim()
     .slice(0, 60);
+};
+
+export const ninepackSafeName = (fileName, fallback = 'attachment') => {
+  const raw = String(fileName || fallback);
+  const ext = raw.match(/\.[A-Za-z0-9]{1,6}$/)?.[0] ?? '';
+  const base = ext ? raw.slice(0, -ext.length) : raw;
+  return `${sanitizeDisplayName(base) || fallback}${ext}`;
 };
 
 
@@ -871,8 +878,8 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
       if (!originalUrl && !thumbnailUrl) continue;
 
       const filename = attachment.filename || attachment.file_name || `attachment_${attachment.id}`;
-      const sanitized = sanitizeDisplayName(filename);
       const cacheId = normalizeId(attachment.id) ?? attachment.id;
+      const sanitized = ninepackSafeName(filename, `attachment_${cacheId}`);
 
       // Queue THUMBNAIL download if available (all files - images & videos)
       if (thumbnailUrl) {
@@ -1405,7 +1412,7 @@ const cacheOriginalToNinepack = async (localUri, attachmentId, fileName) => {
   try {
     const ninepackDir = `${Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath}/ninepack`;
     await RNFS.mkdir(ninepackDir).catch(() => {});
-    const destPath = `${ninepackDir}/${attachmentId}_${fileName}`;
+    const destPath = `${ninepackDir}/${attachmentId}_${ninepackSafeName(fileName, `attachment_${attachmentId}`)}`;
     const srcPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
     // An edit re-caches into the SAME path a previous upload/download already used.
     // iOS's copyFile throws if the destination already exists (unlike Android, which
@@ -2138,6 +2145,11 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     throw error;
   } finally {
     clearUploadInFlightSoon(inFlightKey);
+    const stripScheme = p => (p?.startsWith('file://') ? p.slice(7) : p);
+    const resizedPath = stripScheme(dimensionLimitedUri);
+    if (resizedPath && resizedPath !== stripScheme(localUri)) {
+      await RNFS.unlink(resizedPath).catch(() => {});
+    }
     if (compressedUri && compressedUri !== localUri) {
       await RNFS.unlink(compressedUri).catch(error => {
         console.error('[AttachmentServices] _uploadToBlobDirect compressed file cleanup failed:', error);
@@ -2217,6 +2229,9 @@ const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile'
       uuid_uuid: uuid,
       device_local_db_id: 2,
       action: APIMETHODS.POST,
+      ...(meta?.attachment_id
+        ? { is_edit: true, existing_attachment_id: String(MathTruncStringHandler(meta.attachment_id)) }
+        : {}),
     };
 
       const transaction_object = {
@@ -2255,7 +2270,13 @@ try {
   // UUID TransactionId Update Error
 }
     const sasData = await postMediaAttachByUrl(fileName, uuid, meta.reference_type, MathTruncStringHandler(meta.reference_id), meta.attachment_id ?? 0)
-      .catch(err => { if (err.code === 'FILENAME_EXISTS') err.attemptedFileName = fileName; throw err; });
+      .catch(async err => {
+        if (err.code === 'FILENAME_EXISTS') {
+          err.attemptedFileName = fileName;
+          await DeleteTransactionTransactionUploader(uuid).catch(() => {});
+        }
+        throw err;
+      });
     const { upload_url, blob_url, filename } = sasData;
 
     let speedLastWritten = 0;
@@ -2434,6 +2455,11 @@ try {
     return { attachmentRecord, sasUrl, attachmentlinkRecords, localPath: localCopyPath };
   } finally {
     clearUploadInFlightSoon(inFlightKey);
+    const stripScheme = p => (p?.startsWith('file://') ? p.slice(7) : p);
+    const resizedPath = stripScheme(dimensionLimitedUri);
+    if (resizedPath && resizedPath !== stripScheme(localUri)) {
+      await RNFS.unlink(resizedPath).catch(() => {});
+    }
     if (compressedUri && compressedUri !== localUri) {
       const p = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
       await RNFS.unlink(p).catch(error => {
@@ -2481,7 +2507,7 @@ const removeStaleCachedCopies = async (attachmentId, fileName) => {
     localThumbnailPath(attachmentId, fileName),
     legacyThumbnailPath(attachmentId, fileName),
   ];
-  new Set([fileName, sanitizeDisplayName(fileName)]).forEach(name => {
+  new Set([fileName, sanitizeDisplayName(fileName), ninepackSafeName(fileName)]).forEach(name => {
     paths.push(`${ninepackDir}/${attachmentId}_${name}`, `${ninepackDir}/${attachmentId}_thumb_${name}`);
   });
   await Promise.all(paths.map(path => RNFS.unlink(path).catch(() => {})));
@@ -2575,11 +2601,11 @@ export const moveRenamedCacheFiles = async (attachmentId, oldFileName, newFileNa
   const ninepackDir = ninepackDirPath();
   const documentsDir = RNFS.DocumentDirectoryPath;
   const documentsName = path => path.slice(documentsDir.length + 1);
+  const newSafeName = ninepackSafeName(newFileName);
+  const oldNames = [...new Set([ninepackSafeName(oldFileName), oldFileName, sanitizeDisplayName(oldFileName)])];
   const candidates = [
-    [ninepackDir, `${attachmentId}_${oldFileName}`, `${attachmentId}_${newFileName}`],
-    [ninepackDir, `${attachmentId}_${sanitizeDisplayName(oldFileName)}`, `${attachmentId}_${sanitizeDisplayName(newFileName)}`],
-    [ninepackDir, `${attachmentId}_thumb_${oldFileName}`, `${attachmentId}_thumb_${newFileName}`],
-    [ninepackDir, `${attachmentId}_thumb_${sanitizeDisplayName(oldFileName)}`, `${attachmentId}_thumb_${sanitizeDisplayName(newFileName)}`],
+    ...oldNames.map(name => [ninepackDir, `${attachmentId}_${name}`, `${attachmentId}_${newSafeName}`]),
+    ...oldNames.map(name => [ninepackDir, `${attachmentId}_thumb_${name}`, `${attachmentId}_thumb_${newSafeName}`]),
     [documentsDir, documentsName(localAttachmentPath(attachmentId, oldFileName)), documentsName(localAttachmentPath(attachmentId, newFileName))],
     [documentsDir, documentsName(localThumbnailPath(attachmentId, oldFileName)), documentsName(localThumbnailPath(attachmentId, newFileName))],
     [documentsDir, documentsName(legacyThumbnailPath(attachmentId, oldFileName)), documentsName(localThumbnailPath(attachmentId, newFileName))],

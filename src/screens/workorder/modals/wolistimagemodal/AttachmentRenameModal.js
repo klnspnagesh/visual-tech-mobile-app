@@ -37,7 +37,7 @@ const cleanFileBaseName = (value = '') =>
     .replace(/[ .]+$/, '')
     .trim();
 
-const AttachmentRenameModal = ({ visible, currentName, onClose, onSave }) => {
+const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameConflict = false }) => {
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
   const [name, setName] = useState('');
@@ -64,6 +64,10 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave }) => {
       return;
     }
     if (cleaned + ext === currentName) {
+      if (isNameConflict) {
+        setError('A file with this name already exists. Enter a different name.');
+        return;
+      }
       onClose();
       return;
     }

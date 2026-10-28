@@ -1,0 +1,69 @@
+diff --git a/node_modules/react-native-image-resizer/android/src/main/java/fr/bamlab/rnimageresizer/ImageResizer.java b/node_modules/react-native-image-resizer/android/src/main/java/fr/bamlab/rnimageresizer/ImageResizer.java
+index 5d2ebd2..eae2e9e 100644
+--- a/node_modules/react-native-image-resizer/android/src/main/java/fr/bamlab/rnimageresizer/ImageResizer.java
++++ b/node_modules/react-native-image-resizer/android/src/main/java/fr/bamlab/rnimageresizer/ImageResizer.java
+@@ -189,11 +189,19 @@ public class ImageResizer {
+      * Rotate the specified bitmap with the given angle, in degrees.
+      */
+     public static Bitmap rotateImage(Bitmap source, float angle)
++    {
++        return rotateImage(source, angle, false);
++    }
++
++    public static Bitmap rotateImage(Bitmap source, float angle, boolean flipHorizontal)
+     {
+         Bitmap retVal;
+ 
+         Matrix matrix = new Matrix();
+         matrix.postRotate(angle);
++        if (flipHorizontal) {
++            matrix.postScale(-1, 1);
++        }
+         try {
+             retVal = Bitmap.createBitmap(source, 0, 0, source.getWidth(), source.getHeight(), matrix, true);
+         } catch (OutOfMemoryError e) {
+@@ -334,16 +342,35 @@ public class ImageResizer {
+         int orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
+         switch (orientation) {
+             case ExifInterface.ORIENTATION_ROTATE_90:
++            case ExifInterface.ORIENTATION_TRANSPOSE:
+                 return 90;
+             case ExifInterface.ORIENTATION_ROTATE_180:
++            case ExifInterface.ORIENTATION_FLIP_VERTICAL:
+                 return 180;
+             case ExifInterface.ORIENTATION_ROTATE_270:
++            case ExifInterface.ORIENTATION_TRANSVERSE:
+                 return 270;
+             default:
+                 return 0;
+         }
+     }
+ 
++    public static boolean isOrientationFlipped(Context context, Uri uri) {
++        try {
++            File file = getFileFromUri(context, uri);
++            if (file.exists()) {
++                int orientation = new ExifInterface(file.getAbsolutePath())
++                        .getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
++                return orientation == ExifInterface.ORIENTATION_FLIP_HORIZONTAL
++                        || orientation == ExifInterface.ORIENTATION_FLIP_VERTICAL
++                        || orientation == ExifInterface.ORIENTATION_TRANSPOSE
++                        || orientation == ExifInterface.ORIENTATION_TRANSVERSE;
++            }
++        } catch (Exception ignored) { }
++
++        return false;
++    }
++
+     /**
+      * Compute the inSampleSize value to use to load a bitmap.
+      * Adapted from https://developer.android.com/training/displaying-bitmaps/load-bitmap.html
+@@ -544,7 +571,7 @@ public class ImageResizer {
+         Bitmap rotatedImage = sourceImage;
+         int orientation = getOrientation(context, imageUri);
+         rotation = orientation + rotation;
+-        rotatedImage = ImageResizer.rotateImage(sourceImage, rotation);
++        rotatedImage = ImageResizer.rotateImage(sourceImage, rotation, isOrientationFlipped(context, imageUri));
+ 
+         if(rotatedImage == null){
+             throw new IOException("Unable to rotate image. Most likely due to not enough memory.");

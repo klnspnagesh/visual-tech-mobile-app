@@ -378,6 +378,7 @@ export const workflows_test_ids = {
   workflow_note_item_delete: (id) => `workflow_note_item_delete_${id}`,
   workflow_error_alert_cancel: 'workflow_error_alert_cancel_button',
   workflow_camera_remove_photo: (index) => `workflow_camera_remove_photo_${index}`,
+  workflow_camera_edit_photo: (index) => `workflow_camera_edit_photo_${index}`,
   workflow_camera_flip: 'workflow_camera_flip_button',
   workflow_camera_done: 'workflow_camera_done_button',
   workflow_step_added_parts_list: (id) => `workflow_step_added_parts_list_${id}`,

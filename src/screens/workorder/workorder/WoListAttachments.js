@@ -33,7 +33,7 @@ import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, normalizeId, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbnail';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
@@ -359,9 +359,12 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
           const idx = prev.data.findIndex(item => {
             const itemId   = item?.attachment_id ?? item?.id;
             const itemName = item?.attachment_name ?? item?.file_name ?? item?.filename;
+            const sameReference =
+              normalizeId(item?.reference_id) === normalizeId(updated?.reference_id) &&
+              normalizeId(item?.reference_type) === normalizeId(updated?.reference_type);
             return (
               (updatedId   && itemId   && String(itemId)   === String(updatedId)) ||
-              (updatedName && itemName && itemName          === updatedName)
+              (updatedName && itemName && itemName          === updatedName && sameReference)
             );
           });
           if (idx < 0) return prev;
