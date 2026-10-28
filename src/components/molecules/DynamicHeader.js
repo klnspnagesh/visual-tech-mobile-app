@@ -77,6 +77,7 @@ import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles'
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscardModal';
 import { MathTruncStringHandler } from '../MathTruncHandler';
+import AttachmentRenameModal from '../../screens/workorder/modals/wolistimagemodal/AttachmentRenameModal';
 import { getRolePermission } from '../../utils/rolePermissions';
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 
@@ -136,6 +137,13 @@ const DynamicHeader = ({
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
   const pendingNavRef = useRef(null);
+  const [filenameConflict, setFilenameConflict] = useState({ visible: false, name: '' });
+  const filenameConflictCallbackRef = useRef(null);
+
+  const promptFilenameConflict = (attemptedName) => new Promise((resolve, reject) => {
+    filenameConflictCallbackRef.current = { resolve, reject };
+    setFilenameConflict({ visible: true, name: attemptedName });
+  });
   const RegistrycartCounter = useRegistryStore(state => state.RegistrycartCounter);
   const RegistryHandleBulkDataCartCounter = useRegistryStore(state => state.RegistryHandleBulkDataCartCounter);
   const { handleBulkDataCartCounter } = usePartsStore();
@@ -274,22 +282,51 @@ const DynamicHeader = ({
     setIsVideoUploading(true);
     setUploadProgress(0);
     const woOrRefId = route.sono || route?.wonum || route?.custItem;
+    let batchSuffix = 0;
     for (let i = 0; i < photoArray.length; i++) {
       const photo = photoArray[i];
       const batchBase = (i / photoArray.length) * 100;
       const batchShare = 1 / photoArray.length;
       setUploadProgress(batchBase);
+      batchSuffix++;
       try {
-        const result = await uploadMediaToBlob(
-          photo.path,
-          {
-            reference_id: woOrRefId,
-            reference_type: route?.custItem ? 10 : 100,
-            work_order_id: woOrRefId,
-            display_name: route?.woName,
-          },
-          p => setUploadProgress(batchBase + batchShare * p),
-        );
+        const uploadPath = photo.uploadPath || photo.path;
+        let uploadMeta = {
+          reference_id: woOrRefId,
+          reference_type: route?.custItem ? 10 : 100,
+          work_order_id: woOrRefId,
+          display_name: route?.woName,
+          starting_suffix: batchSuffix,
+        };
+        let result;
+        let silentRetries = 0;
+        while (true) {
+          try {
+            result = await uploadMediaToBlob(uploadPath, uploadMeta, p => setUploadProgress(batchBase + batchShare * p));
+            break;
+          } catch (uploadErr) {
+            if (uploadErr.code !== 'FILENAME_EXISTS') throw uploadErr;
+            if (silentRetries < 20) {
+              // Silently keep incrementing suffix until a free slot is found
+              silentRetries++;
+              const attempted = uploadErr.attemptedFileName || '';
+              const dotIdx = attempted.lastIndexOf('.');
+              const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+              const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+              const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+              const autoName = suffixMatch
+                ? `${suffixMatch[1]}_${parseInt(suffixMatch[2]) + 1}${fileExt}`
+                : `${nameNoExt}_2${fileExt}`;
+              batchSuffix++;
+              uploadMeta = { ...uploadMeta, file_name: autoName, starting_suffix: undefined };
+            } else {
+              // 20 silent attempts exhausted — ask user to rename
+              silentRetries = 0;
+              const newName = await promptFilenameConflict(uploadErr.attemptedFileName || uploadMeta.file_name || '');
+              uploadMeta = { ...uploadMeta, file_name: newName, starting_suffix: undefined };
+            }
+          }
+        }
         if (result?.attachmentRecord) {
           const {attachmentRecord, sasUrl, localPath} = result;
           EventRegister.emit('EventListener for Library add', {
@@ -307,7 +344,11 @@ const DynamicHeader = ({
           }
         }
       } catch (photoError) {
-        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        if (photoError?.message === 'cancelled') {
+          // User dismissed the rename modal — skip this photo silently
+        } else {
+          console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        }
       }
     }
     resetLoadingStates();
@@ -992,6 +1033,21 @@ const closeSyncErrorModal = () => {
   mediaLabel={uploadMediaLabel}
   compressionProgress={compressionProgress}
 />
+      <AttachmentRenameModal
+        visible={filenameConflict.visible}
+        currentName={filenameConflict.name}
+        isNameConflict
+        onClose={() => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.reject?.(new Error('cancelled'));
+          filenameConflictCallbackRef.current = null;
+        }}
+        onSave={(newName) => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.resolve?.(newName);
+          filenameConflictCallbackRef.current = null;
+        }}
+      />
  {messageModalVisible &&
              <PartsCancelDiscardModal
             visible={messageModalVisible}

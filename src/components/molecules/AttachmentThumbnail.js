@@ -5,7 +5,7 @@ import { theme } from '../../theme';
 import Colors from '../../utils/Colors';
 import { PICK_MEDIA } from '../../utils/constants';
 import { IconNames } from '../../utils/Values';
-import { getStaticFileIcon, resolveImageSource } from './AttachmentUtils';
+import { AttachmentImage, buildEditedImageSource, getStaticFileIcon, resolveImageSource } from './AttachmentUtils';
 import { FileBadge, ThumbnailPreview, iconBadgeFor, useThumbnailPreview } from './ThumbnailReaders';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 
@@ -21,7 +21,7 @@ const AttachmentThumbnail = ({
 }) => {
   const [failedUri, setFailedUri] = useState(null);
 
-  const source = resolveImageSource(item, fileType);
+  const source = buildEditedImageSource(resolveImageSource(item, fileType), item?.editTime);
   const sourceUri = source?.uri ?? null;
   const isServerThumb = fileType !== PICK_MEDIA.IMAGE && !!sourceUri;
   const showFallback = isServerThumb && failedUri === sourceUri;
@@ -65,9 +65,10 @@ const AttachmentThumbnail = ({
     </View>
   ) : null;
 
+  const ThumbImage = fileType === PICK_MEDIA.IMAGE && !showsStaticIcon ? AttachmentImage : Image;
   const content = readerContent ?? badgedIcon ?? renderContent({
     image: (
-      <Image
+      <ThumbImage
         {...imageProps}
         {...(showsStaticIcon
           ? { testID: reusable_component_test_ids.attachment_thumbnail_icon(attachmentId ?? 'unknown') }

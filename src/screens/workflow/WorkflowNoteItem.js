@@ -40,6 +40,7 @@ import {
   UpdateForDeleteNote,
 } from '../../services/NotesService';
 import { generateUuidGlobal } from '../../services/Uuid';
+import { emitStepNotesUpdated } from '../notes/useWoStepNotes';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import DeleteIcon from '../../assets/Images/Delete.svg';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
@@ -136,6 +137,7 @@ const WorkflowNoteItem = ({
     await deleteNoteAsync(noteId, uuidNo);
     await deleteNoteOffline(noteId);
     await UpdateForDeleteNote(noteId);
+    emitStepNotesUpdated(sono);
     closeMessageModal();
     onReCreateNote?.();
   };
@@ -292,6 +294,7 @@ const WorkflowNoteItem = ({
         noteId={item?.note_id ? item?.note_id : item?.id}
         removeNoteForStep={removeNoteForStep}
         wholeNoteItem={item}
+        sono={sono}
       />)}
 
       {isNoteModalVisible && (<AddEditNoteNewModal

@@ -1,6 +1,6 @@
  
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   RefreshControl,
@@ -35,7 +35,7 @@ import {
 } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { filterAttachmentsByType, getFilePreviewErrorMessage, mergeAttachmentsById, openDocumentAttachment, openFilePreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, mergeAttachmentsById, normalizeId, openDocumentAttachment, openFilePreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,9 +45,33 @@ import { insertAttachmentLinks } from '../../services/AttachmentServices';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { WORK_ORDER_PARENT, mediaPermission } from '../workflow/WorkflowParent';
- 
+
+
+const belongsToOtherWorkOrder = (attachment, workOrderId) => {
+  const woKey = normalizeId(workOrderId);
+  if (woKey == null || woKey === '') return false;
+  const attachmentWo = normalizeId(attachment?.work_order_id ?? attachment?.workorder_id);
+  if (attachmentWo != null && attachmentWo !== '' && attachmentWo !== '0' && attachmentWo !== woKey) return true;
+  if (Number(attachment?.reference_type) === notesTagsTypes.work_order && attachment?.reference_id != null) {
+    const refKey = normalizeId(attachment.reference_id);
+    if (refKey != null && refKey !== '' && refKey !== woKey) return true;
+  }
+  return false;
+};
+
+const toMediaList = attachments => {
+  const valid = attachments?.filter(item => item != null && Object.keys(item).length > 0);
+  const media = filterAttachmentsByType(valid, "media").filter(
+    item => item?.file_type?.toLowerCase() !== 'signature',
+  );
+  return Array.from(
+    new Map(media.map(item => [String(item?.id ?? item?.attachment_id), item])).values(),
+  );
+};
 
 const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloadKey }) => {
+  const woIdRef = useRef(route?.params?.sono);
+  woIdRef.current = route?.params?.sono;
   // Work order (default) or estimate Media tab: which reference types count as this
   // parent's media (100 + 102, or 110 + 113) and which permission keys apply
   const libraryParent = parent ?? route?.params?.parent ?? WORK_ORDER_PARENT;
@@ -224,8 +248,14 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
               item?.local_id !== newAttachment.local_id
             );
           }
+          const sameIdIndex = prev.findIndex(item => item?.id && item.id === newAttachment.id);
+          if (sameIdIndex !== -1) {
+            const updated = [...prev];
+            updated[sameIdIndex] = newAttachment;
+            return updated;
+          }
+          if (belongsToOtherWorkOrder(newAttachment, woIdRef.current)) return prev;
           const existsIndex = prev.findIndex(item =>
-            (item?.id && item.id === newAttachment.id) ||
             ((item.id || item.attachment_id) === newAttachment.local_id) ||
             (item?.attachment_name && item.attachment_name === newAttachment.attachment_name)
           );
@@ -245,20 +275,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
  
  
  
-  const mediaAttachments = useMemo(() => {
-    const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
-    const filtered = filterAttachmentsByType(validAttachments, "media");
-    const noSignatures = filtered.filter(item => item?.file_type?.toLowerCase() !== 'signature');
-
-    // Deduplicate by id to ensure no duplicates in display (iOS-specific race condition fix)
-    const deduped = Array.from(
-      new Map(noSignatures.map(item => [
-        String(item?.id ?? item?.attachment_id),
-        item
-      ])).values()
-    );
-    return deduped;
-  }, [workorderAttachments]);
+  const mediaAttachments = useMemo(() => toMediaList(workorderAttachments), [workorderAttachments]);
   const documentAttachments = useMemo(() => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
     const filtered = filterAttachmentsByType(validAttachments, "document");
@@ -341,23 +358,13 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
 
   const normalizedId = attachName.toString();
 
-  let currentIndex = -1;
-
-  const updatedMaster = [];
+  const nameOf = item => String(item?.attachment_name ?? item?.file_name ?? item?.filename);
   const source = workorderAttachments ?? [];
-  for (let i = 0; i < source.length; i++) {
-    const item = source[i];
-    const libAttachName = item?.attachment_name ?? item?.file_name ?? item?.filename;
-    const match = String(libAttachName) === normalizedId;
-    if (!match) {
-      updatedMaster.push(item);
-    } else {
-      currentIndex = i;
-    }
-  }
+  const currentIndex = toMediaList(source).findIndex(item => nameOf(item) === normalizedId);
+  const updatedMaster = source.filter(item => nameOf(item) !== normalizedId);
   setWorkorderAttachments(updatedMaster);
 
-  const updatedMedia = filterAttachmentsByType(updatedMaster, "media");
+  const updatedMedia = toMediaList(updatedMaster);
 
   const refId = MathTruncStringHandler(attachmentItem?.reference_id);
 
@@ -378,7 +385,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
     return;
   }
 
-  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+  const newIndex = Math.min(currentIndex > 0 ? currentIndex - 1 : 0, updatedMedia.length - 1);
 
   if (!isItLongPress) {
     setTimeout(() => {
@@ -495,7 +502,10 @@ const overrideItemLayout = useCallback(
         })
         .catch(error => console.error('[Library] Error removing attachments deleted on server:', error));
 
-      const newUpdatedAttachments = await originalWoDownLoadAttachments(attachments, woId);
+      // forceRefresh: this is an explicit "get me the latest" pull-to-refresh — an
+      // attachment edited elsewhere since we last cached it must actually be
+      // re-fetched here, not skipped because a (now stale) file already exists.
+      const newUpdatedAttachments = await originalWoDownLoadAttachments(attachments, woId, undefined, { forceRefresh: true });
       await insertAttachmentLinks(links);
       setWorkorderAttachments(newUpdatedAttachments);
       // Recount the work order card's media count.

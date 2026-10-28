@@ -21,7 +21,8 @@ import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isInAppPreviewFile, isPdf, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { showGlobalToast } from '../../../utils/GlobalToast';
-import { filterAttachmentsByType, getFilePreviewErrorMessage, normalizeId, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, mergeAttachmentsById, normalizeId, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { FlashList } from '@shopify/flash-list';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import DocFilled from '../../../assets/Images/docImg.png';
@@ -159,10 +160,19 @@ const CustLibrary = ({ route, navigation }) => {
           attachment_type: a.file_type,
           workorder_id: a.work_order_id,
         }));
+      // DB has no editTime column, so a local or remote-synced edit's cache-bust key
+      // would otherwise be lost on every refetch. useWorkOrderListStore.attachmentsById
+      // (a generic id-keyed cache, not actually work-order-scoped) gets upserted with
+      // editTime by updateAttachmentImage (local edit) and SocketChanges.js (remote
+      // edit) for customer-referenced attachments too — merge it on top here exactly
+      // like Library.js does for work orders, so buildEditedImageSource can bust
+      // Android's stale native image cache for an edited customer attachment.
+      const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForCustomer(route?.params?.custItem);
+      const merged = mergeAttachmentsById(custAttachments, storeAttachments);
       // A newer call has since started — this result is stale, discard it rather
       // than let it overwrite the newer (more correct) state.
       if (seq !== custFetchSeqRef.current) return;
-      setGalleryAttachments(custAttachments);
+      setGalleryAttachments(merged);
     } catch (_error) {
       if (seq !== custFetchSeqRef.current) return;
       setGalleryAttachments([]);
@@ -176,6 +186,13 @@ const CustLibrary = ({ route, navigation }) => {
     route?.params?.wonum,
     ContextData.attachmentTableUpdate,
   ]);
+
+  // Re-derive when the store changes (local edit completion or a remote-device edit
+  // arriving via socket) — same pattern as Library.js's attachmentsById subscription.
+  const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
+  useEffect(() => {
+    getCustomerAttachments();
+  }, [attachmentsById, getCustomerAttachments]);
 
   useEffect(() => {
     const showInst = EventRegister.addEventListener(

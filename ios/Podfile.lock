@@ -1967,7 +1967,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-blob-util (0.24.7):
+  - react-native-blob-util (0.24.10):
     - boost
     - DoubleConversion
     - fast_float (= 8.0.0)
@@ -2545,6 +2545,34 @@ PODS:
     - React-ImageManager
     - React-jsi
     - react-native-video/Fabric
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - SocketRocket
+    - Yoga
+  - react-native-view-shot (5.1.1):
+    - boost
+    - DoubleConversion
+    - fast_float (= 8.0.0)
+    - fmt
+    - glog
+    - hermes-engine
+    - RCT-Folly
+    - RCT-Folly/Fabric
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
     - React-NativeModulesApple
     - React-RCTFabric
     - React-renderercss
@@ -3728,6 +3756,7 @@ DEPENDENCIES:
   - "react-native-skia (from `../node_modules/@shopify/react-native-skia`)"
   - react-native-sqlite-storage (from `../node_modules/react-native-sqlite-storage`)
   - react-native-video (from `../node_modules/react-native-video`)
+  - react-native-view-shot (from `../node_modules/react-native-view-shot`)
   - react-native-webview (from `../node_modules/react-native-webview`)
   - React-NativeModulesApple (from `../node_modules/react-native/ReactCommon/react/nativemodule/core/platform/ios`)
   - React-oscompat (from `../node_modules/react-native/ReactCommon/oscompat`)
@@ -3946,6 +3975,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-sqlite-storage"
   react-native-video:
     :path: "../node_modules/react-native-video"
+  react-native-view-shot:
+    :path: "../node_modules/react-native-view-shot"
   react-native-webview:
     :path: "../node_modules/react-native-webview"
   React-NativeModulesApple:
@@ -4113,7 +4144,7 @@ SPEC CHECKSUMS:
   React-Mapbuffer: 5aaf67175fb67807e3280dc173a7aac99bb3f5a2
   React-microtasksnativemodule: c8422dc89b0c7e4fadce227f96f10c8c46ac2dc7
   react-native-background-downloader: f43c0eda7d77d37caddbfc52523ed8aabfec1e68
-  react-native-blob-util: 62f295052a9321718bb13304b18bc9185d8738e9
+  react-native-blob-util: ba49a9dbcb8ae45d9f8afbb126ef324f51b45ca0
   react-native-cameraroll: e29b98249b314109e797cb49eb7fbf5f1afd4cfb
   react-native-compdfkit-pdf: cb3135b6951366c5835a400b72c3cfee225fc5e4
   react-native-compressor: 4b4930eb4b6f50c10da4b2a5e8c409b5e3b94994
@@ -4134,6 +4165,7 @@ SPEC CHECKSUMS:
   react-native-skia: ad62625990d9ff1fd5963798edfb32223d508366
   react-native-sqlite-storage: f6d515e1c446d1e6d026aa5352908a25d4de3261
   react-native-video: 2268e6dfa35f1c2eebadc891cd33b3f428628c9e
+  react-native-view-shot: 153ab01ed26efb57d9221243266d54e69e4353dc
   react-native-webview: 3d192ca8d8e538db4403840eba34c993e48c9f1b
   React-NativeModulesApple: c9eef4b693ceebb27f7557ee607f0b27330b754f
   React-oscompat: d5e3366fbd6c7150e17c1bda85eab583a6fa9fce

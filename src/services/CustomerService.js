@@ -789,84 +789,39 @@ export const getEquipmentsAndCustomersOnSearch = async (searchTerm, interfaceNum
       SearchType: searchType,
       SearchText: searchTerm,
     };
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonIntegrations/SearchCustomerData`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(apiObj),
-      },
-    );
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch: ${response.status} ${errorText}`,
-      );
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/CommonIntegrations/SearchCustomerData', apiObj);
+    return response.data;
   } catch (error) {
     console.error('getEquipmentsOnSearch error:', error);
+    if (error?.response) {
+      throw new Error(`Failed to fetch: ${error.response.status} ${JSON.stringify(error.response.data ?? '')}`);
+    }
     throw error;
   }
 };
 
 export const getExactContactItemFromSearch = async (contactItem) => {
   try {
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonData/SaveContactofCustomer`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(contactItem),
-      },
-    );
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch contact: ${response.status} ${errorText}`,
-      );
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/CommonData/SaveContactofCustomer', contactItem);
+    return response.data;
   } catch (error) {
     console.error('getEquipmentsOnSearch error:', error);
+    if (error?.response) {
+      throw new Error(`Failed to fetch contact: ${error.response.status} ${JSON.stringify(error.response.data ?? '')}`);
+    }
     throw error;
   }
 };
 
 export const getExactEquipmentFromSearch = async (equipItem) => {
   try {
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonData/SaveEquipmentofCustomer`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(equipItem),
-      },
-    );
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch equipment: ${response.status} ${errorText}`,
-      );
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/CommonData/SaveEquipmentofCustomer', equipItem);
+    return response.data;
   } catch (error) {
     console.error('getEquipmentsOnSearch error:', error);
+    if (error?.response) {
+      throw new Error(`Failed to fetch equipment: ${error.response.status} ${JSON.stringify(error.response.data ?? '')}`);
+    }
     throw error;
   }
 };

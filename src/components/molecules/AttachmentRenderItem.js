@@ -4,6 +4,7 @@ import AttachmentSectionHeader from './AttachmentSectionHeader';
 import ViewToggle from './ViewToggle';
 import { AttachmentListItem, AttachmentGridThumb } from './AttachmentListGridView';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
+import { normalizeAttachmentId } from '../../utils/attachmentIdentity';
 
 const AttachmentRenderItem = ({
   item,
@@ -70,7 +71,7 @@ const AttachmentRenderItem = ({
             onPress={() => onPress(rowItem.item, rowItem.index, rowItem.type)}
             onLongPress={() => onLongPress(rowItem.item)}
             logTag={`${logTag}#${rowItem?.item?.id ?? rowItem?.item?.attachment_id}`}
-            testID={reusable_component_test_ids.attachment_item(logTag, rowItem?.item?.id ?? rowItem?.item?.attachment_id)}
+            testID={reusable_component_test_ids.attachment_item(logTag, normalizeAttachmentId(rowItem?.item?.id ?? rowItem?.item?.attachment_id))}
           />
         ))}
         {Array.from({ length: padCount }).map((_, i) => (
@@ -87,7 +88,7 @@ const AttachmentRenderItem = ({
       onPress={() => onPress(item.item, item.index, item.type)}
       onLongPress={() => onLongPress(item.item)}
       logTag={`${logTag}#${item?.item?.id ?? item?.item?.attachment_id}`}
-      testID={reusable_component_test_ids.attachment_item(logTag, item?.item?.id ?? item?.item?.attachment_id)}
+      testID={reusable_component_test_ids.attachment_item(logTag, normalizeAttachmentId(item?.item?.id ?? item?.item?.attachment_id))}
     />
   );
 };

@@ -329,11 +329,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           if (EquipmentImage) {
             try {
             const uuidNo = await generateUuidGlobal();
-            // Equipment types can contain path characters/spaces (e.g. "COMBI STEAMER/OVEN ELECTRIC");
-            // RNFS treats "/" as a sub-directory and the compressor/upload choke on spaces.
-            const safeEquipType = String(item?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
-            const timestamp = getFileTimestamp();
-            const imageFileName = `${safeEquipType}_${timestamp}.jpg`;
+            const imageFileName = `dataplate_${getFileTimestamp()}.jpg`;
 
             const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
               'original_' + imageFileName,
@@ -361,18 +357,35 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
               original_file_path: localfileattachmentsoriginal,
               isConnected: internetConnection,
             };
-            await uploadMediaToBlob(
-              EqImageInpObj.file_path,
-              {
-                reference_id:   EqImageInpObj.reference_id,
-                reference_type: EqImageInpObj.reference_type,
-                work_order_id:  EqImageInpObj.work_order_id,
-                uuid_uuid:      EqImageInpObj.uuid_uuid,
-                // Without file_name the upload names it <reference_id>_<timestamp>.
-                file_name:      EqImageInpObj.filename,
-                is_dataplate: "1",
-              },
-            );
+            let uploadMeta = {
+              reference_id:   EqImageInpObj.reference_id,
+              reference_type: EqImageInpObj.reference_type,
+              work_order_id:  EqImageInpObj.work_order_id,
+              uuid_uuid:      EqImageInpObj.uuid_uuid,
+              display_name:   item?.note || sanitizedInpObj.note,
+              is_dataplate: "1",
+            };
+            let silentRetries = 0;
+            while (true) {
+              try {
+                await uploadMediaToBlob(EqImageInpObj.file_path, uploadMeta);
+                break;
+              } catch (uploadErr) {
+                if (uploadErr.code !== 'FILENAME_EXISTS' || silentRetries >= 20) throw uploadErr;
+                silentRetries++;
+                const attempted = uploadErr.attemptedFileName || uploadMeta.file_name || '';
+                const dotIdx = attempted.lastIndexOf('.');
+                const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+                const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+                const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+                uploadMeta = {
+                  ...uploadMeta,
+                  file_name: suffixMatch
+                    ? `${suffixMatch[1]}_${parseInt(suffixMatch[2], 10) + 1}${fileExt}`
+                    : `${nameNoExt}_2${fileExt}`,
+                };
+              }
+            }
             } catch (imageError) {
               console.error('Equipment image upload failed:', imageError);
               Alert.alert('Warning', 'Equipment was created, but the image could not be uploaded.');
