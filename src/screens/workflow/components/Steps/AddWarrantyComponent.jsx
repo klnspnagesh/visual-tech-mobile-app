@@ -314,7 +314,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
       <StepInstruction item={item} />
 
-      {!isAoSmith && (
+      {!isAoSmith && (hasWarrantyClaim || claimsLoading) && (
         <EquipmentWarrantyClaims
           claimsList={claimsList}
           claimsNotFound={claimsNotFound}

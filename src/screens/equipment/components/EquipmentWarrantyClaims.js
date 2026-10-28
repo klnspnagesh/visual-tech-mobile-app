@@ -1,6 +1,7 @@
 import React from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import moment from 'moment';
+import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import {
@@ -12,6 +13,7 @@ import {
 import WarrantyIcon from '../../../assets/Images/ShieldCheckBlack.svg';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import Strings from '../../../utils/Strings';
+import {equipment_test_ids} from '../../../utils/AutomationTestId';
 
 const formatClaimDate = date => {
   if (!date) return '';
@@ -23,11 +25,11 @@ const getClaimStatus = claim =>
   claim?.warranty_details?.status || (claim?.is_submitted ? 'Submitted' : 'Draft');
 
 const CLAIM_DETAIL_ROWS = [
-  [
-    {label: 'Model', getValue: claim => claim?.model_number},
-    {label: 'Serial', getValue: claim => claim?.serial_number},
-  ],
-  [{label: 'Vendor', getValue: claim => claim?.warranty_details?.vendor}],
+  // [
+  //   {label: 'Model', getValue: claim => claim?.model_number},
+  //   {label: 'Serial', getValue: claim => claim?.serial_number},
+  // ],
+  [{label: 'Vendor', getValue: claim => claim?.warranty_details?.vendor || claim?.warranty_type}],
   [
     {
       label: 'Invoice',
@@ -65,6 +67,8 @@ const EquipmentWarrantyClaims = ({
   iconSizeValue,
   fontSize,
   hideHeader = false,
+  canAddClaim = false,
+  onAddClaim,
 }) => {
   const claims = claimsList ?? [];
 
@@ -75,25 +79,37 @@ const EquipmentWarrantyClaims = ({
   return (
     <View style={{marginTop: 8}}>
       {!hideHeader && (
-        <Pressable
-          onPress={() => {
-            setCollapseState('warranty', !collapseStates.warranty);
+        <View
+          style={{
+            flexDirection: FlexProps.DIRECTIONROW,
+            justifyContent: JustifyContentProps.SPACEBETWEEN,
+            alignItems: alignProps.ITEMSCENTER,
           }}>
-          <View
-            style={{
-              flexDirection: FlexProps.DIRECTIONROW,
-              justifyContent: JustifyContentProps.SPACEBETWEEN,
+          <Pressable
+            style={styles.addViewStyle}
+            onPress={() => {
+              setCollapseState('warranty', !collapseStates.warranty);
             }}>
-            <View style={styles.addViewStyle}>
-              <WarrantyIcon width={iconSizeValue} height={iconSizeValue} />
-              <Text style={styles.addTextStyles(fontSize)}>
-                {/* {`Warranty (${claimsList.length})`} */}
-                {`Warranty`}
-              </Text>
-            </View>
+            <WarrantyIcon width={iconSizeValue} height={iconSizeValue} />
+            <Text style={styles.addTextStyles(fontSize)}>
+              {/* {`Warranty (${claimsList.length})`} */}
+              {`Warranty`}
+            </Text>
+          </Pressable>
+          {canAddClaim ? (
+            <Pressable
+              testID={equipment_test_ids.equipment_warranty_add}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_warranty_add}
+              hitSlop={10}
+              onPress={onAddClaim}
+              style={styles.addWarrantyButton}>
+              <Icon name={Strings.ADDPLUS} size={iconSizeValue} color={Colors.black} />
+            </Pressable>
+          ) : (
             <View style={{width: scaleIconBox(iconSizeValue), marginRight: 10, marginTop: 10}} />
-          </View>
-        </Pressable>
+          )}
+        </View>
       )}
       {!isCollapsed && (
         <View style={{paddingHorizontal: 5}}>
@@ -116,14 +132,14 @@ const EquipmentWarrantyClaims = ({
               return (
                 <View key={claim?.claim_id ?? index} style={styles.claimResultCard}>
                   <View style={styles.claimHeaderRow}>
-                    {!!claim?.claim_id && (
-                      <Text style={styles.claimIdText(fontSize)} numberOfLines={1}>
-                        {claim.claim_id}
-                      </Text>
-                    )}
+                    <Text style={styles.claimIdText(fontSize)} numberOfLines={1}>
+                      {claim?.claim_id ? claim.claim_id : 'Pending'}
+                    </Text>
                     {!!status && (
                       <View style={[styles.statusPill, {backgroundColor: statusColors.background}]}>
-                        <Text style={styles.statusPillText(fontSize, statusColors.text)}>{status}</Text>
+                        <Text style={styles.statusPillText(fontSize, statusColors.text)}>
+                          {status.charAt(0).toUpperCase() + status.slice(1)}
+                        </Text>
                       </View>
                     )}
                   </View>
@@ -174,6 +190,9 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.FLEXSTART,
     marginLeft: 2,
+  },
+  addWarrantyButton: {
+    marginRight: 10,
   },
   addTextStyles: fontSize => ({
     fontFamily: theme.fontFamily.black,

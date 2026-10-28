@@ -175,6 +175,7 @@ export const equipment_test_ids = {
   equipment_additional_fields_toggle: 'equipment_additional_fields_toggle',
   equipment_linked_equipments_toggle: 'equipment_linked_equipments_toggle',
   equipment_linked_equipments_add: 'equipment_linked_equipments_add',
+  equipment_warranty_add: 'equipment_warranty_add',
   equipment_linked_equipment_item: (id) => `equipment_linked_equipment_item_${id}`,
   add_equipment_linked_equipments_heading: 'add_equipment_linked_equipments_heading',
   equipment_gallery_toggle: 'equipment_gallery_toggle',
