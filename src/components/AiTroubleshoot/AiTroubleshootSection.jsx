@@ -182,6 +182,8 @@ const AiTroubleshootSection = ({
     workflowView,
     viewWorkflow,
     closeWorkflowView,
+    canEditWorkflow,
+    saveWorkflowEdit,
   } = controller;
 
   const busy =
@@ -710,6 +712,8 @@ const AiTroubleshootSection = ({
         loading={!!workflowView?.loading}
         error={workflowView?.error}
         workflow={workflowView?.workflow}
+        canEdit={canEditWorkflow}
+        onSaveEdit={saveWorkflowEdit}
       />
     </AiTroubleshootChatModal>
   );
