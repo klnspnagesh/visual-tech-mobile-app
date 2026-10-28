@@ -26,6 +26,7 @@ import {useFontSize} from '../FontSizeContext';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
+import TitleTooltipModal from './TitleTooltipModal';
 import {uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
 import AttachmentRenameModal from '../../screens/workorder/modals/wolistimagemodal/AttachmentRenameModal';
 import CameraModal from '../../screens/workflow/CameraModal';
@@ -494,7 +495,7 @@ const handleimgChange = async (
     if (!showTitleTooltip) {
       return undefined;
     }
-    const timer = setTimeout(() => setShowTitleTooltip(false), 4000);
+    const timer = setTimeout(() => setShowTitleTooltip(false), 2500);
     return () => clearTimeout(timer);
   }, [showTitleTooltip]);
 
@@ -513,7 +514,7 @@ const handleimgChange = async (
   );
 
   return (
-    <View style={{width: '100%'}}>
+    <View style={{width: '100%', position: 'relative'}}>
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
@@ -567,11 +568,6 @@ const handleimgChange = async (
               </View>
               </View>
             </View>
-            {showTitleTooltip && (
-              <View style={styles.titleTooltipBubble} pointerEvents="none">
-                <Text style={styles.titleTooltipText}>{fullEquipmentTitle}</Text>
-              </View>
-            )}
           </Pressable>
           <View style={styles.cameraIcon(rightIconZoneWidth)}>
             <View>
@@ -706,6 +702,7 @@ const handleimgChange = async (
 
         <View style={[styles.bottomLine]} />
       </View>
+      <TitleTooltipModal visible={showTitleTooltip} text={fullEquipmentTitle} />
         {videoModalVisible && (<VideoModal
           handleVideoModal={() => {
             setvideoModalVisible(false);
@@ -822,28 +819,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     position: 'relative',
     zIndex: 10,
-  },
-  titleTooltipBubble: {
-    position: 'absolute',
-    top: '100%',
-    marginTop: -8,
-    maxWidth: scale(260),
-    paddingHorizontal: scale(theme.spacing.sm),
-    paddingVertical: scale(theme.spacing.xs),
-    borderRadius: moderateScale(4),
-    backgroundColor: Colors.gray5,
-    alignSelf: 'center',
-    shadowColor: Colors.black,
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.3,
-    shadowRadius: 2,
-    elevation: 4,
-  },
-  titleTooltipText: {
-    color: Colors.black3,
-    fontFamily: theme.fontFamily.medium,
-    fontSize: theme.fontSize.xs,
-    textAlign: 'center',
   },
   // fixed width (icon + background padding) so the title doesn't shift when tabs show a different number of icons
   cameraIcon: width => ({
