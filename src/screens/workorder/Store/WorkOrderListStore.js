@@ -5,6 +5,7 @@ import { normalizeImageBase64, normalizeTime } from '../workorder/workOrderUtils
 import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { normalizeId } from '../../../components/molecules/AttachmentUtils';
+import { notesTagsTypes } from '../../../utils/constants';
 
 
 // A date-filter / search preview lives under its own key in each of these maps.
@@ -629,6 +630,22 @@ export const useWorkOrderListStore = create(
         )
       );
       return filtered;
+    },
+
+    /**
+     * Get attachments for a specific customer (reference_type 10). attachmentsById
+     * itself is not actually work-order-scoped — upsertAttachment/updateAttachmentImage
+     * write any attachment here regardless of reference_type — this is just the
+     * customer-side counterpart to getAttachmentsForWorkOrder above, so CustLibrary.js
+     * can merge in editTime-bearing entries the same way Library.js already does.
+     */
+    getAttachmentsForCustomer: (customerId) => {
+      const allAttachments = Object.values(useWorkOrderListStore.getState().attachmentsById);
+      return allAttachments.filter(att =>
+        att &&
+        att.reference_type === notesTagsTypes.customer &&
+        Number(att.reference_id) === Number(customerId)
+      );
     },
 
     /**

@@ -168,7 +168,7 @@ index 03d2a66..654c086 100644
                  // Signal job completion with no reschedule - this triggers the REMOVE policy
                  jobFinished(params, false)
 diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt
-index 520193e..2ab8b5d 100644
+index 520193e..7840d97 100644
 --- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt
 +++ b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTJobManager.kt
 @@ -287,7 +287,6 @@ object UIDTJobManager {
@@ -179,6 +179,31 @@ index 520193e..2ab8b5d 100644
              .setRequiredNetwork(networkRequest)
              .setExtras(extras)
              // Estimate network bytes for better scheduling (use 100MB as default estimate)
+@@ -348,14 +347,16 @@ object UIDTJobManager {
+             // Use setNotification with REMOVE policy to properly dismiss the notification
+             val service = UIDTJobRegistry.serviceInstance
+             if (service != null) {
+-                RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Using setNotification with REMOVE policy for $configId")
+-                val emptyNotification = UIDTNotificationManager.createEmptyNotification(context)
+-                service.setNotification(
+-                    jobState.params,
+-                    jobState.notificationId,
+-                    emptyNotification,
+-                    JobService.JOB_END_NOTIFICATION_POLICY_REMOVE
+-                )
++                if (config.showNotificationsEnabled) {
++                    RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Using setNotification with REMOVE policy for $configId")
++                    val emptyNotification = UIDTNotificationManager.createEmptyNotification(context)
++                    service.setNotification(
++                        jobState.params,
++                        jobState.notificationId,
++                        emptyNotification,
++                        JobService.JOB_END_NOTIFICATION_POLICY_REMOVE
++                    )
++                }
+                 RNBackgroundDownloaderModuleImpl.logD(UIDTConstants.TAG, "Calling jobFinished for $configId")
+                 service.jobFinished(jobState.params, false)
+             }
 diff --git a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt b/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt
 index 23bec30..d8f4398 100644
 --- a/node_modules/@kesha-antonov/react-native-background-downloader/android/src/main/java/com/eko/uidt/UIDTNotificationManager.kt

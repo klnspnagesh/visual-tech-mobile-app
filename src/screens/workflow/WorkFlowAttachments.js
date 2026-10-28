@@ -152,7 +152,7 @@ const WorkFlowAttachments = ({
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
         workOrderAttachments: galleryAttachments?.data,
-        Index: index,                         
+        Index: index,
         handleImageIndex: handleImageIndex,
         // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
         // AttachmentCloseModal: AttachmentCloseModal,
@@ -167,7 +167,8 @@ const WorkFlowAttachments = ({
         customerNum: { CustNo },
         handleImage: { isWfModalOpen },
         ImageModal: { closeModal },
-        FromLibrary : true
+        FromLibrary : true,
+        isStepOriginView: true
       });
         }
    
@@ -405,6 +406,7 @@ const WorkFlowAttachments = ({
           }
           deleteAttachment={deleteAttachment}
           FromLibrary = {true}
+          isStepOriginView
         />
       )}
 

@@ -9,12 +9,31 @@ import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponen
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
-import { cacheAttachmentsLocally, isUploadInFlight, localAttachmentPath, localThumbnailPath } from '../services/AttachmentServices';
-import RNFS from 'react-native-fs';
+import { queueAttachmentsForDownload, isUploadInFlight, isRenameInFlight, isRecentLocalEdit, moveRenamedCacheFiles, notifyLocalAttachmentCached, readAttachmentRowForRename } from '../services/AttachmentServices';
 import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 import { EventRegister } from 'react-native-event-listeners';
+
+const isWorkOrderOnDevice = workOrderId =>
+  new Promise(resolve =>
+    db.transaction(tx =>
+      tx.executeSql(
+        'SELECT 1 FROM work_order WHERE work_order_id IN (?, ?) LIMIT 1',
+        [Number(normalizeId(workOrderId)), String(normalizeId(workOrderId))],
+        (_, rs) => resolve(rs.rows.length > 0),
+        () => { resolve(true); return true; },
+      )
+    )
+  );
+
+const shouldCacheSocketAttachment = async attachment => {
+  const referenceType = Number(attachment?.reference_type);
+  if (referenceType !== notesTagsTypes.work_order && referenceType !== notesTagsTypes.work_order_step) return true;
+  const workOrderKey = normalizeId(attachment?.work_order_id);
+  if (workOrderKey == null || workOrderKey === '' || workOrderKey === '0') return true;
+  return isWorkOrderOnDevice(workOrderKey);
+};
 
 // Session-scoped tombstone of attachment ids this device has seen deleted via
 // socket. A delayed/backlogged UPDATE event for an attachment can arrive AFTER
@@ -174,14 +193,10 @@ const applyAttachmentEntry = async (entry) => {
             handledAsSignatureUpdate = true;
           }
           if (isWoSignature && updateResult === 'updated') {
-            const staleFiles = [
-              localAttachmentPath(signatureAttachment.id, signatureAttachment.file_name),
-              localThumbnailPath(signatureAttachment.id, signatureAttachment.file_name),
-            ];
-            await Promise.all(staleFiles.map(path => RNFS.unlink(path).catch(() => {})));
-            cacheAttachmentsLocally([
-              { ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl },
-            ]).catch(err =>
+            queueAttachmentsForDownload(
+              [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
+              { forceRefresh: true },
+            ).catch(err =>
               console.warn('[AttachmentDownload] signature re-cache failed', err?.message || String(err)),
             );
           }
@@ -212,11 +227,24 @@ const applyAttachmentEntry = async (entry) => {
           continue;
         }
 
+        if (isRenameInFlight(attachment?.id)) {
+          continue;
+        }
+
+        let renamedFromFileName = null;
+        if (entry?.operation === 'UPDATE' && attachment?.file_name) {
+          const existingRow = await readAttachmentRowForRename(attachment.id);
+          if (existingRow?.file_name && existingRow.file_name !== attachment.file_name) {
+            renamedFromFileName = existingRow.file_name;
+            await moveRenamedCacheFiles(normalizeId(attachment.id), existingRow.file_name, attachment.file_name);
+          }
+        }
+
         // Show instantly with the signed remote URLs, then cache locally in the
-        // background through cacheAttachmentsLocally — the same entry point the
-        // login sync and the upload path use. It caches the original of EVERY
-        // attachment type (videos included) off `attachmentsas`, so an attachment
-        // that syncs in is available offline without being opened.
+        // background through queueAttachmentsForDownload (below) — the same ninepack
+        // entry point the login sync and the upload path use. It caches the original
+        // of EVERY attachment type (videos included) off `attachmentsas`, so an
+        // attachment that syncs in is available offline without being opened.
         try {
           await insertAttachment(
             attachment,
@@ -232,22 +260,43 @@ const applyAttachmentEntry = async (entry) => {
           ...attachment,
           original_path_url: originalUrl,
           thumbnail_url: thumbnailUrl,
+          // An UPDATE can point at the SAME thumbnail/original path this device
+          // already cached from before the edit (id/filename don't change on edit
+          // — see feedback_ninepack_filename_stability), so Library.js's thumbnail
+          // (buildEditedImageSource) needs a fresh cache-bust key to notice the
+          // content actually changed instead of trusting its already-cached bitmap.
+          editTime: entry?.operation === 'UPDATE' ? String(Date.now()) : attachment?.editTime,
         };
-        // Only add work-order-related attachments to the work order store
-        // Equipment/customer attachments should NOT be in the work order store
+        // attachmentsById is a generic id-keyed cache, not actually work-order-scoped —
+        // getAttachmentsForWorkOrder/getAttachmentsForCustomer each filter it by their
+        // own reference_type on read. Customer attachments need to land here too: unlike
+        // work orders (Library.js) and equipment (its own triggerSync+refetch),
+        // CustLibrary.js has no other way to learn a remote-device edit's editTime — its
+        // own attachmentTableUpdate-driven refetch is a plain DB read with no such column.
         if (
           attachment?.reference_type === notesTagsTypes.work_order ||
           attachment?.reference_type === notesTagsTypes.work_order_step ||
+          attachment?.reference_type === notesTagsTypes.customer ||
           attachment?.reference_type === notesTagsTypes.contact ||
           attachment?.reference_type === notesTagsTypes.technician
         ) {
           useWorkOrderListStore.getState().upsertAttachment(storeUpdateData);
         }
-        cacheAttachmentsLocally(
-          [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
-        ).catch(err =>
-          console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
-        );
+        // An UPDATE means this attachment was edited on another device — its cached
+        // file (if this device already had one from before) sits at the exact same
+        // path, since the id/filename don't change on edit. forceRefresh:true so the
+        // exists-check doesn't mistake that stale pre-edit copy for "already have it."
+        const cacheRequest = (await shouldCacheSocketAttachment(attachment))
+          ? queueAttachmentsForDownload(
+              [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
+              { forceRefresh: entry?.operation === 'UPDATE' && !renamedFromFileName && !isRecentLocalEdit(attachment?.id) },
+            ).catch(err =>
+              console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
+            )
+          : Promise.resolve();
+        if (renamedFromFileName) {
+          cacheRequest.then(() => notifyLocalAttachmentCached(attachment, attachment.id));
+        }
 
         if (attachment?.reference_type === notesTagsTypes.work_order_step || attachment?.reference_type === notesTagsTypes.work_order) {
           const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
@@ -294,6 +343,28 @@ const applyAttachmentEntry = async (entry) => {
                   created_date: attachment.created_date,
                 };
                 updateStep(attachment.reference_id, { attachment_list: [...currentAttachments, attachmentForStep] });
+              } else if (entry?.operation === 'UPDATE') {
+                // An edit on another device updates this EXISTING step attachment in place
+                // (same path/filename — see feedback_ninepack_filename_stability), but this
+                // branch previously did nothing for an already-known id, silently dropping
+                // the new thumbnail/original path AND editTime. Patch it in so
+                // buildEditedImageSource (WorkFlowAttachments.js) can bust Android's stale
+                // native image cache once the file itself re-downloads.
+                const updatedAttachments = currentAttachments.map(att => {
+                  const attIdKey = normalizeId(att.id ?? att.attachment_id);
+                  if (attIdKey !== incomingIdKey) return att;
+                  return {
+                    ...att,
+                    file_name: attachment.file_name ?? att.file_name,
+                    filename: attachment.file_name ?? att.filename,
+                    attachment_name: attachment.file_name ?? att.attachment_name,
+                    path_url: attachment.path_url,
+                    thumbnail_url: attachment.thumbnail_url,
+                    original_path_url: originalUrl,
+                    editTime: storeUpdateData.editTime,
+                  };
+                });
+                updateStep(attachment.reference_id, { attachment_list: updatedAttachments });
               }
             } else {
               // Step not loaded — RenderWorkFlowAttachments will fetch from DB when step renders
