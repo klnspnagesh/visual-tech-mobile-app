@@ -949,6 +949,7 @@ export const estimate_details_test_ids = {
   proposals_section: 'estimate_details_proposals_section',
   proposals_add_button: 'estimate_details_proposals_add_button',
   proposal_edit: key => `estimate_details_proposal_edit_${key}`,
+  proposal_pdf: key => `estimate_details_proposal_pdf_${key}`,
   cart_section: 'estimate_details_cart_section',
   cart_header: 'estimate_details_cart_header',
   cart_catalogs_header: 'estimate_details_cart_catalogs_header',

@@ -49,6 +49,7 @@ import DataSyncModal from '../organisms/DataSyncModal';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import TitleTooltipModal from './TitleTooltipModal';
 
 const CustDynamicHeader = ({route, navigation, title}) => {
   const canEditCustomer = getRolePermission('customers.details.edit');
@@ -82,8 +83,26 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
   const erpSearch = useLoginDetailsStore(state => state.erp_search);
- 
- 
+  const [showTitleTooltip, setShowTitleTooltip] = useState(false);
+  const [titleTooltipText, setTitleTooltipText] = useState('');
+
+  useEffect(() => {
+    if (!showTitleTooltip) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setShowTitleTooltip(false), 2500);
+    return () => clearTimeout(timer);
+  }, [showTitleTooltip]);
+
+  const showFullCustomerTitle = item => {
+    const fullText = item?.interface_number
+      ? `${item?.name} #${item?.interface_number}`
+      : item?.name;
+    setTitleTooltipText(fullText || '');
+    setShowTitleTooltip(true);
+  };
+
+
   const handleIconPress = () => {
     SubNavigation({
       to: 'CustomerEditScreen',
@@ -645,8 +664,9 @@ const closeSyncErrorModal = () => {
                 testID={customer_test_ids.customer_header_name_toggle(index)}
                 accessible={true}
                 accessibilityLabel={customer_test_ids.customer_header_name_toggle(index)}
-                disabled={isEquipmentOrSettings}
-                onPress={() => handleItemPress(item)}
+                accessibilityState={{ disabled: isEquipmentOrSettings }}
+                onPress={isEquipmentOrSettings ? undefined : () => handleItemPress(item)}
+                onLongPress={() => showFullCustomerTitle(item)}
                 style={{ width: '100%' }}
               >
                 {content}
@@ -666,7 +686,9 @@ const closeSyncErrorModal = () => {
 </View>
  
         <View style={styles.borderLine} />
- 
+
+        <TitleTooltipModal visible={showTitleTooltip} text={titleTooltipText} />
+
         {detailsHeaderModalVisable && (<AttachPickerModal
           handleAttachPickerModal={() => setDetailsHeaderModalVisable(false)}
           handleAttachPickerCloseModal={detailsHeaderModalVisable}
@@ -810,12 +832,6 @@ leftSection: {
   minWidth: '15%',
   flexDirection: 'row',
   alignItems: 'center',
-},
-
-centerContainer: {
-  flex: 1,
-  alignItems: 'center',
-  justifyContent: 'center',
 },
 
 iconsView: {

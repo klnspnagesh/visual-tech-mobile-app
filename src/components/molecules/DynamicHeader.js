@@ -79,6 +79,7 @@ import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscar
 import { MathTruncStringHandler } from '../MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
+import TitleTooltipModal from './TitleTooltipModal';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -115,7 +116,6 @@ const DynamicHeader = ({
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   // Width of the icons on the right; the centred title is inset by it so it
   // never runs underneath them - they grow with the device font size.
-  const [rightActionsWidth, setRightActionsWidth] = useState(0);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
   const [custAttachmentsModal, setCustAttachmentsModal] = useState('');
   const [CustomerModalVisible, setCustomerModalVisible] = useState(false);
@@ -133,6 +133,7 @@ const DynamicHeader = ({
   const [uploadMediaLabel, setUploadMediaLabel] = useState('video');
   const [workOrderName, setWorkOrderName] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [showTitleTooltip, setShowTitleTooltip] = useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
   const pendingNavRef = useRef(null);
@@ -159,6 +160,24 @@ const DynamicHeader = ({
 
  
   const orientation = HandleModeChange();
+
+  // Fixed reservation for the right-hand icon zone (context action icon +
+  // ellipsis menu, the max the row ever shows), recomputed with iconSize so
+  // the title's padding never depends on a post-mount measurement and stays
+  // put when a screen shows fewer icons.
+  const rightZoneWidth = scaleIconBox(theme.iconSize.px25 + 8) * 2 + 10;
+
+  useEffect(() => {
+    if (!showTitleTooltip) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setShowTitleTooltip(false), 2500);
+    return () => clearTimeout(timer);
+  }, [showTitleTooltip]);
+
+  const showFullTitle = () => {
+    setShowTitleTooltip(true);
+  };
 
   const handleNewStatusPush = newStatus => {
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
@@ -776,7 +795,7 @@ const closeSyncErrorModal = () => {
         <View
           style={[
             styles.titileView,
-            { paddingHorizontal: Math.max(BACK_BUTTON_WIDTH, rightActionsWidth) },
+            { paddingHorizontal: Math.max(BACK_BUTTON_WIDTH, rightZoneWidth) },
           ]}
           pointerEvents={isReadOnly ? 'none' : 'auto'}> 
          
@@ -786,6 +805,7 @@ const closeSyncErrorModal = () => {
     accessible={true}
     accessibilityLabel={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
+    onLongPress={showFullTitle}
     style={[styles.mainNameView, config.fullWidth && { maxWidth: '80%' }, orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' }]}
   >
     <View
@@ -829,8 +849,7 @@ const closeSyncErrorModal = () => {
         </View>
         
         {!isLunchTask && !hideRightIcons && <View
-          style={styles.filterMainTop}
-          onLayout={e => setRightActionsWidth(Math.ceil(e.nativeEvent.layout.width))}>
+          style={styles.filterMainTop}>
         <View pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
           {RenderTitleAction()}
         </View>
@@ -879,6 +898,17 @@ const closeSyncErrorModal = () => {
       </View>
       <View style={[styles.bottomLine(orientation,statusData?.color)]} />
       </View>
+      {config && (() => {
+        const titleTooltipText = isLunchTask
+          ? Strings.LUNCH
+          : `${config.labelPrefix ?? ''} ${config.labelSuffix ?? ''}`.trim();
+        return (
+          <TitleTooltipModal
+            visible={showTitleTooltip && titleTooltipText.length > 0}
+            text={titleTooltipText}
+          />
+        );
+      })()}
       {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}

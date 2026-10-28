@@ -4,8 +4,9 @@ import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import {scale} from '../../../../utils/Responsive';
 import Strings from '../../../../utils/Strings';
-import {PARTSSCREEN} from '../../../../utils/constants';
+import {PARTSSCREEN, PDFCOMVIEW} from '../../../../utils/constants';
 import {useRolePermission} from '../../../../utils/rolePermissions';
+import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {
   DEFAULT_PART_IMAGE,
   getPartsLogoAsync,
@@ -15,6 +16,7 @@ import useEstimateStore from '../../store/useEstimateStore';
 import useProposalStore, {toId as toProposalStoreId} from '../../store/useProposalStore';
 import useEstimateCartStore from '../../store/useEstimateCartStore';
 import {addCatalogSelectionToCart, loadProposals} from '../../data/proposalData';
+import {generateEstimateProposalsPdf} from '../../proposals/EstimateProposalsPdf';
 import {estimate_details_test_ids} from '../../../../utils/AutomationTestId';
 import EstimateDetailProposalsSection from '../sections/EstimateDetailProposalsSection';
 import EstimateDetailCartSection from '../sections/EstimateDetailCartSection';
@@ -77,6 +79,33 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
     [navigation, estimateId],
   );
 
+  // Figma "PDF" action on the Registry proposal card: that section alone as a PDF.
+  const generateSectionPdf = useCallback(
+    async sectionKey => {
+      const section = sections.find(candidate => candidate.key === sectionKey);
+      if (!section) {
+        return;
+      }
+      const result = await generateEstimateProposalsPdf({estimateId, sections: [section]});
+      if (!result?.success) {
+        Alert.alert('Error', result?.reason || 'Failed to generate the proposal PDF.');
+        return;
+      }
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation,
+        params: {
+          fileName: result.data.name,
+          filePath: result.data.path,
+          title: section.name,
+          action: 'view',
+          estimateId,
+        },
+      });
+    },
+    [sections, estimateId, navigation],
+  );
+
   // Opens on parts; the catalog's filters switch to labor. Without the parts
   // permission PartsScreen closes itself, so it opens on labor instead.
   const canViewParts = useRolePermission('parts.list.view');
@@ -103,7 +132,12 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
           testID={estimate_details_test_ids.registry_loading}
         />
       ) : null}
-      <EstimateDetailProposalsSection sections={sections} onAdd={openNewSection} onEdit={openSection} />
+      <EstimateDetailProposalsSection
+        sections={sections}
+        onAdd={openNewSection}
+        onEdit={openSection}
+        onGeneratePdf={generateSectionPdf}
+      />
       <EstimateDetailCartSection
         entries={cartEntries}
         partsLogo={partsLogo}
