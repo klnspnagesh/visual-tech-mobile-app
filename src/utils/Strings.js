@@ -658,6 +658,7 @@ export default {
   NO_LABOR_ENTRIES: 'No Labor Entries',
   LABOR_ENTRIES_SUBTITLE: 'Time sheet entries for this work order will appear here.',
   CLAIMS_NOT_FOUND: 'Claims Not Found',
+  WARRANTY_LIST_NOT_FOUND: 'Warranty List Not Found',
   ADD_EQUIPMENT_WARRANTY_PROMPT: 'Add equipment to enter warranty details.',
   EQUIPMENT_WARRANTY_SUBTITLE: 'Serial Number and vendor auto-fill from the linked equipment.',
   NO_ADDITIONAL_CHARGES: 'No additional charges configured.',

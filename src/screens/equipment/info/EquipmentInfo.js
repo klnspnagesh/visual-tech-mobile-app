@@ -13,6 +13,7 @@ import {
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {
   ADDEQUIPMENT,
+  CREATEWARRANTY,
   LINKED_EQUIPMENT,
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
@@ -77,6 +78,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EquipmentWarrantyClaims from '../components/EquipmentWarrantyClaims';
+import WarrantyRecordsListModal from '../components/WarrantyRecordsListModal';
 import EquipmentCard from '../components/EquipmentCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
@@ -97,6 +99,8 @@ const EquipmentInfo = ({route, navigation}) => {
   // OLD (keys never registered): equipment.details.sections.linked_equipments.{view,add}
   const canViewLinkedEquipments = getRolePermission('equipment.details.tabs.linkedEquipment');
   const canEditLinkedEquipments = getRolePermission('equipment.details.edit');
+  // Same key AddWarrantyComponent gates its "Add Warranty" action with.
+  const canAddWarrantyClaim = getRolePermission('warranty.view');
   // Maps master_field name -> role permission, so the visibleFields memo below can
   // AND the role check onto each field without repeating getRolePermission per-field.
   const fieldViewPermissionsByMasterField = {
@@ -117,6 +121,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const setAllCollapsesFalse = useEquipInfoStore(state => state.setAllCollapsesFalse);
   const equipmentPreferences = useAuthStore.getState().preferences.equipment;
   const [ColorModalVisible, setColorModalVisible] = useState(false);
+  const [warrantyRecordsListModalVisible, setWarrantyRecordsListModalVisible] = useState(false);
   const [additionalFields, setAdditionalFields] = useState([]);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
@@ -696,6 +701,33 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   };
 
+  // Equipment Info is not inside a workflow step, so there is no
+  // workorder_step_id / work_order_workflow_id to pass through; CreateWarrantyScreen
+  // only needs sono to look up the customer and equiObject to prefill the equipment.
+  const handleAddWarrantyClaim = () => {
+    if (!isConnected) {
+      Alert.alert('Network unavailable', 'Please check your internet connection to add a warranty claim.');
+      return;
+    }
+    setWarrantyRecordsListModalVisible(true);
+  };
+
+  const handleSelectWarrantyName = warrantyName => {
+    setWarrantyRecordsListModalVisible(false);
+    SubNavigation({
+      to: CREATEWARRANTY,
+      navigation,
+      params: {
+        sono,
+        warrantyName,
+        assignmentId: 0,
+        workorder_step_id: 0,
+        work_order_workflow_id: 0,
+        linkedEquipment: equiObject,
+      },
+    });
+  };
+
   const canChangeLinks = canEditLinkedEquipments && statusData?.complete_status != 1;
 
   const addTagButton = (
@@ -1024,11 +1056,20 @@ const EquipmentInfo = ({route, navigation}) => {
               setCollapseState={setCollapseState}
               iconSizeValue={iconSizeValue}
               fontSize={fontSize}
+              canAddClaim={canAddWarrantyClaim && statusData?.complete_status != 1}
+              onAddClaim={handleAddWarrantyClaim}
             />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>
       </View>
+      <WarrantyRecordsListModal
+        visible={warrantyRecordsListModalVisible}
+        onClose={() => setWarrantyRecordsListModalVisible(false)}
+        fontSize={fontSize}
+        iconSizeValue={iconSizeValue}
+        onSelectWarranty={handleSelectWarrantyName}
+      />
       <ColorModal
         handlecolorModal={() => setColorModalVisible(false)}
         handleCloseModal={ColorModalVisible}
