@@ -22,6 +22,60 @@ export const saveLinkRelation = async linkRelation => {
   return saved;
 };
 
+// Emitted (react-native-event-listeners) after a socket push changed link_relation rows,
+// with {sourceIds}; an open Equipment Info for one of those sources reloads its links.
+export const LINK_RELATION_UPDATED_EVENT = 'LINK_RELATION_UPDATED';
+
+// Comparable form of an equipment id from any source: iOS stores and the socket may send
+// numeric ids as 123.0 / '123.0', so String() alone would not match '123'. Uuids pass through.
+export const linkIdKey = value =>
+  value === null || value === undefined || value === '' ? null : String(value).replace(/\.0+$/, '');
+
+// A link_relation row pushed over the socket (INSERT, or UPDATE for a replace). Idempotent:
+// keyed on link_relation_id, so the device that made the link can receive it again. Also
+// drops this device's offline copy of the same link (negative temporary id), which would
+// otherwise show twice if the push lands before the queued add's response swaps the id.
+export const applySocketLinkRelation = async linkRelation => {
+  const saved = await saveLinkRelation(linkRelation);
+  if (!saved) return false;
+  await new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM ${tableName.link_relation}
+          WHERE link_relation_id < 0 AND source_id = ? AND related_id = ? AND link_type = ?`,
+        [linkRelation.source_id, linkRelation.related_id, linkRelation.link_type],
+        () => resolve(),
+        (_tx, error) => {
+          console.error('applySocketLinkRelation error:', error);
+          resolve();
+        },
+      );
+    });
+  });
+  return true;
+};
+
+// source_id of a local link, or null; read before a socket DELETE, whose payload may
+// carry only the link_relation_id.
+export const getLinkRelationSourceId = linkRelationId =>
+  new Promise(resolve => {
+    if (linkRelationId === null || linkRelationId === undefined || linkRelationId === '') {
+      resolve(null);
+      return;
+    }
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT source_id FROM ${tableName.link_relation} WHERE link_relation_id = ? LIMIT 1`,
+        [Number(linkRelationId)],
+        (_tx, results) => resolve(results.rows.length ? results.rows.item(0)?.source_id : null),
+        (_tx, error) => {
+          console.error('getLinkRelationSourceId error:', error);
+          resolve(null);
+        },
+      );
+    });
+  });
+
 // Removes one link after the server confirms the unlink (action 'D').
 export const deleteLinkRelation = linkRelationId =>
   new Promise(resolve => {
