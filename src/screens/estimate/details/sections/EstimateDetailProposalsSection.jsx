@@ -10,6 +10,7 @@ import {formatMoney, sectionTotal} from '../../proposals/proposalTotals';
 import {DEFAULT_SECTION_NAME} from '../../proposals/useProposalDraft';
 import ProposalIcon from '../../../../assets/Images/ProposalMain.svg';
 import PencilIcon from '../../../../assets/Images/PencilMain.svg';
+import PdfIcon from '../../../../assets/Images/File.svg';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
 const THUMBNAIL_SIZE = 28;
@@ -20,7 +21,7 @@ const PLACEHOLDER_THUMBNAIL = require('../../../../assets/Images/ProposalThumbna
  * Figma "Estimate Proposals Mob": Proposals title with "+" (new section) and
  * one card per saved section with its total and an edit pencil.
  */
-const EstimateDetailProposalsSection = ({sections = [], onAdd, onEdit}) => (
+const EstimateDetailProposalsSection = ({sections = [], onAdd, onEdit, onGeneratePdf}) => (
   <FormSection
     title={RegistryCategories.PROPOSALS}
     Icon={ProposalIcon}
@@ -51,6 +52,18 @@ const EstimateDetailProposalsSection = ({sections = [], onAdd, onEdit}) => (
           onPress={() => onEdit(section.key)}>
           <PencilIcon width={theme.iconSize.base} height={theme.iconSize.base} />
         </Pressable>
+        {/* Figma "PDF" action - generates this section's proposal as a PDF; hidden with nothing to put in it. */}
+        {sectionTotal(section) !== 0 && (
+          <Pressable
+            testID={estimate_details_test_ids.proposal_pdf(section.key)}
+            accessible={true}
+            accessibilityLabel={estimate_details_test_ids.proposal_pdf(section.key)}
+            accessibilityRole="button"
+            hitSlop={HIT_SLOP}
+            onPress={() => onGeneratePdf(section.key)}>
+            <PdfIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+          </Pressable>
+        )}
       </View>
     ))}
   </FormSection>

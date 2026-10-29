@@ -26,7 +26,9 @@ import {useFontSize} from '../FontSizeContext';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
+import TitleTooltipModal from './TitleTooltipModal';
 import {uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
+import AttachmentRenameModal from '../../screens/workorder/modals/wolistimagemodal/AttachmentRenameModal';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import useEquipmentAttachmentStore from '../../screens/equipment/library/EquipmentAttachmentStore';
@@ -87,6 +89,12 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
+  const [filenameConflict, setFilenameConflict] = React.useState({ visible: false, name: '' });
+  const filenameConflictCallbackRef = useRef(null);
+  const promptFilenameConflict = (attemptedName) => new Promise((resolve, reject) => {
+    filenameConflictCallbackRef.current = { resolve, reject };
+    setFilenameConflict({ visible: true, name: attemptedName });
+  });
 
   const isConnected = useIsConnected();
 
@@ -379,22 +387,46 @@ const handleimgChange = async (
     setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
     setIsVideoUploading(true);
     setUploadProgress(0);
+    let batchSuffix = 0;
     for (let i = 0; i < photoArray.length; i++) {
       const photo = photoArray[i];
       const batchBase = (i / photoArray.length) * 100;
       const batchShare = 1 / photoArray.length;
       setUploadProgress(batchBase);
+      batchSuffix++;
       try {
-        const result = await uploadMediaToBlob(
-          photo.path,
-          {
-            reference_id: route?.params?.equipmentId,
-            reference_type: notesTagsTypes.equipment,
-            work_order_id: route?.params?.sono,
-            display_name: route?.params?.equipObj?.note,
-          },
-          p => setUploadProgress(batchBase + batchShare * p),
-        );
+        let uploadMeta = {
+          reference_id: route?.params?.equipmentId,
+          reference_type: notesTagsTypes.equipment,
+          work_order_id: route?.params?.sono,
+          display_name: route?.params?.equipObj?.note,
+          starting_suffix: batchSuffix,
+        };
+        let result;
+        let silentRetries = 0;
+        while (true) {
+          try {
+            result = await uploadMediaToBlob(photo.path, uploadMeta, p => setUploadProgress(batchBase + batchShare * p));
+            break;
+          } catch (uploadErr) {
+            if (uploadErr.code !== 'FILENAME_EXISTS') throw uploadErr;
+            if (silentRetries < 20) {
+              silentRetries++;
+              const attempted = uploadErr.attemptedFileName || uploadMeta.file_name || '';
+              const dotIdx = attempted.lastIndexOf('.');
+              const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+              const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+              const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+              const autoName = suffixMatch ? `${suffixMatch[1]}_${parseInt(suffixMatch[2]) + 1}${fileExt}` : `${nameNoExt}_2${fileExt}`;
+              batchSuffix++;
+              uploadMeta = { ...uploadMeta, file_name: autoName, starting_suffix: undefined };
+            } else {
+              silentRetries = 0;
+              const newName = await promptFilenameConflict(uploadErr.attemptedFileName || uploadMeta.file_name || '');
+              uploadMeta = { ...uploadMeta, file_name: newName, starting_suffix: undefined };
+            }
+          }
+        }
         if (result?.attachmentRecord) {
           const {attachmentRecord, sasUrl} = result;
           const local_id = Date.now().toString();
@@ -408,7 +440,9 @@ const handleimgChange = async (
           });
         }
       } catch (photoError) {
-        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        if (photoError?.message !== 'cancelled') {
+          console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        }
       }
     }
     resetLoadingStates();
@@ -461,7 +495,7 @@ const handleimgChange = async (
     if (!showTitleTooltip) {
       return undefined;
     }
-    const timer = setTimeout(() => setShowTitleTooltip(false), 4000);
+    const timer = setTimeout(() => setShowTitleTooltip(false), 2500);
     return () => clearTimeout(timer);
   }, [showTitleTooltip]);
 
@@ -480,7 +514,7 @@ const handleimgChange = async (
   );
 
   return (
-    <View style={{width: '100%'}}>
+    <View style={{width: '100%', position: 'relative'}}>
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
@@ -534,11 +568,6 @@ const handleimgChange = async (
               </View>
               </View>
             </View>
-            {showTitleTooltip && (
-              <View style={styles.titleTooltipBubble} pointerEvents="none">
-                <Text style={styles.titleTooltipText}>{fullEquipmentTitle}</Text>
-              </View>
-            )}
           </Pressable>
           <View style={styles.cameraIcon(rightIconZoneWidth)}>
             <View>
@@ -673,6 +702,7 @@ const handleimgChange = async (
 
         <View style={[styles.bottomLine]} />
       </View>
+      <TitleTooltipModal visible={showTitleTooltip} text={fullEquipmentTitle} />
         {videoModalVisible && (<VideoModal
           handleVideoModal={() => {
             setvideoModalVisible(false);
@@ -747,6 +777,21 @@ const handleimgChange = async (
   mediaLabel={uploadMediaLabel}
   compressionProgress={compressionProgress}
 />
+      <AttachmentRenameModal
+        visible={filenameConflict.visible}
+        currentName={filenameConflict.name}
+        isNameConflict
+        onClose={() => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.reject?.(new Error('cancelled'));
+          filenameConflictCallbackRef.current = null;
+        }}
+        onSave={(newName) => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.resolve?.(newName);
+          filenameConflictCallbackRef.current = null;
+        }}
+      />
     </View>
   );
 };
@@ -774,28 +819,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     position: 'relative',
     zIndex: 10,
-  },
-  titleTooltipBubble: {
-    position: 'absolute',
-    top: '100%',
-    marginTop: -8,
-    maxWidth: scale(260),
-    paddingHorizontal: scale(theme.spacing.sm),
-    paddingVertical: scale(theme.spacing.xs),
-    borderRadius: moderateScale(4),
-    backgroundColor: Colors.gray5,
-    alignSelf: 'center',
-    shadowColor: Colors.black,
-    shadowOffset: {width: 0, height: 1},
-    shadowOpacity: 0.3,
-    shadowRadius: 2,
-    elevation: 4,
-  },
-  titleTooltipText: {
-    color: Colors.black3,
-    fontFamily: theme.fontFamily.medium,
-    fontSize: theme.fontSize.xs,
-    textAlign: 'center',
   },
   // fixed width (icon + background padding) so the title doesn't shift when tabs show a different number of icons
   cameraIcon: width => ({

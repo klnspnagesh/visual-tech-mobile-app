@@ -1110,8 +1110,18 @@ export const insertAttachment = async (
 
       // Nothing identifiable to dedupe on — fall through to the insert.
       const selectQuery = clauses.length > 0
-        ? `SELECT id, file_name FROM attachment WHERE ${clauses.join(' OR ')} LIMIT 1;`
+        ? `SELECT id, file_name FROM attachment WHERE ${clauses.join(' OR ')};`
         : null;
+      const incomingIdKeys = new Set(dedupeIdVariants.map(String));
+      const isServerId = value => /^\d+(\.0+)?$/.test(String(value ?? ''));
+      const pickExistingRow = rows => {
+        if (incomingIdKeys.size === 0) return rows[0] ?? null;
+        return (
+          rows.find(r => incomingIdKeys.has(String(r.id))) ??
+          rows.find(r => !isServerId(r.id)) ??
+          null
+        );
+      };
       const newFileName = attachmentData?.filename || attachmentData?.file_name;
 
       db.transaction(
@@ -1153,30 +1163,24 @@ export const insertAttachment = async (
             );
           };
 
-          // A matched row whose file_name is unchanged is a true duplicate (a
-          // resync/echo of the exact same upload) — nothing to do. A matched row
-          // whose file_name DIFFERS means the server updated this same
-          // attachment_id in place (an edit, e.g. re-signing) — refresh the row
-          // to the new file instead of silently leaving it pointing at the old
-          // one, which previously left file_name/path_url stale forever.
-          const applyUpdate = existingId => {
+          const applyUpdate = (existingId, keepLocalPaths = false) => {
             const updateQuery = `
               UPDATE attachment SET
-                path_url = ?,
-                original_path_url = ?,
-                thumbnail_url = ?,
-                file_name = ?,
-                file_type = ?,
-                work_order_id = ?,
-                reference_id = ?,
-                reference_type = ?,
-                created_date = ?
+                path_url = COALESCE(?, path_url),
+                original_path_url = COALESCE(?, original_path_url),
+                thumbnail_url = COALESCE(?, thumbnail_url),
+                file_name = COALESCE(?, file_name),
+                file_type = COALESCE(?, file_type),
+                work_order_id = COALESCE(?, work_order_id),
+                reference_id = COALESCE(?, reference_id),
+                reference_type = COALESCE(?, reference_type),
+                created_date = COALESCE(?, created_date)
               WHERE id = ?;
             `;
             const updateValues = [
-              path_url,
-              original_path_url,
-              thumbnail_url,
+              keepLocalPaths ? null : path_url,
+              keepLocalPaths ? null : original_path_url,
+              keepLocalPaths ? null : thumbnail_url,
               newFileName,
               attachmentData?.file_type,
               attachmentData?.work_order_id,
@@ -1202,16 +1206,22 @@ export const insertAttachment = async (
             selectQuery,
             selectValues,
             (_, results) => {
-              if (results.rows.length > 0) {
-                const existing = results.rows.item(0);
-                if (existing.file_name === newFileName) {
-                  resolve(true);
-                } else {
-                  applyUpdate(existing.id);
-                }
+              const rows = [];
+              for (let i = 0; i < results.rows.length; i++) rows.push(results.rows.item(i));
+              const existing = pickExistingRow(rows);
+              if (!existing) {
+                proceedToInsert();
                 return;
               }
-              proceedToInsert();
+              tx.executeSql(
+                `SELECT COUNT(*) AS count FROM Transactions WHERE server_sync = 0 AND table_name = 'attachment' AND transaction_data LIKE '%"is_edit":true%' AND transaction_data LIKE ?`,
+                [`%"existing_attachment_id":"${MathTruncStringHandler(existing.id)}"%`],
+                (__, pending) => applyUpdate(existing.id, (pending.rows.item(0)?.count || 0) > 0),
+                () => {
+                  applyUpdate(existing.id);
+                  return true;
+                },
+              );
             },
             error => reject(error),
           );
@@ -1223,6 +1233,22 @@ export const insertAttachment = async (
     } catch (error) {
       reject(error);
     }
+  });
+};
+
+export const updateAttachmentUrlsById = async (attachmentId, pathUrl, originalPathUrl, thumbnailUrl = null) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE attachment SET path_url = ?, original_path_url = ?, thumbnail_url = COALESCE(?, thumbnail_url) WHERE id = ?',
+        // Bind the id as a NUMBER on iOS (MathTruncHandler) — a string param does
+        // not match a numeric id column on iOS SQLite, so String() here silently
+        // updated 0 rows and the edit never persisted. UUID ids stay strings.
+        [pathUrl, originalPathUrl, thumbnailUrl, MathTruncHandler(attachmentId)],
+        (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+    });
   });
 };
 

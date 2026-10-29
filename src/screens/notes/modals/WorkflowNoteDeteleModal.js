@@ -22,6 +22,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { notesTagsTypes, Varaitions } from '../../../utils/constants';
 import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { notes_test_ids } from '../../../utils/AutomationTestId';
+import { emitStepNotesUpdated } from '../useWoStepNotes';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const {fontSize } = useFontSize();
@@ -46,6 +47,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     let res = await deleteNoteAsync(noteId, uuidNo);
     let res2 = await deleteNoteOffline(noteId);
     let res3 = await UpdateForDeleteNote(noteId);
+    emitStepNotesUpdated(props?.sono);
 
 
     props.props(false);

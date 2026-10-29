@@ -104,6 +104,21 @@ const RenderWorkFlowAttachments = ({route,
             // filteredDb rows (from getAttachmentsByReferenceIdAndType) only ever carry
             // attachment_id, never id — dedupe on attachment_id on both sides so an
             // already-synced store attachment isn't appended a second time.
+            const storeById = new Map(
+              storeAttachments.map(a => [normalizeAttachmentId(a.attachment_id ?? a.id), a])
+            );
+            // For an id present in BOTH, prefer the store's copy — it may carry
+            // editTime from a just-completed local edit (updateAttachmentImage
+            // stamps it there via updateStep), which filteredDb (a plain DB read)
+            // never has. Keeping filteredDb here on every remount of this component
+            // silently dropped that editTime, defeating buildEditedImageSource's
+            // cache-bust past Android's stale native image cache for an in-place
+            // ninepack edit (same path/filename before and after — see
+            // feedback_ninepack_filename_stability).
+            const merged = filteredDb.map(dbItem => {
+              const storeItem = storeById.get(normalizeAttachmentId(dbItem.attachment_id ?? dbItem.id));
+              return storeItem ? { ...dbItem, ...storeItem } : dbItem;
+            });
             // Both sides go through normalizeAttachmentId: filteredDb rows come out of
             // SQLite as "47375.0" on iOS while the store holds the API's 47375, so the
             // raw Set lookup reported "not present" for a row that was present and
@@ -112,8 +127,7 @@ const RenderWorkFlowAttachments = ({route,
             const toAdd = storeAttachments.filter(
               a => !dbIds.has(normalizeAttachmentId(a.attachment_id ?? a.id)),
             );
-            const merged = [...filteredDb, ...toAdd];
-            updateStep(item.workorder_step_id, { attachment_list: merged });
+            updateStep(item.workorder_step_id, { attachment_list: [...merged, ...toAdd] });
           } else {
             // Only DB attachments
             updateStep(item.workorder_step_id, { attachment_list: filteredDb });
@@ -183,13 +197,12 @@ const RenderWorkFlowAttachments = ({route,
     };
 
     useWorkflowDataStore.getState().updateStep(item.workorder_step_id, { attachment_list: stepUpdate.attachment_list });
-    setWorkorderAttachments(prev => ([
-  ...prev,
-  {
-    ...img,
-    reference_type: workflowReferenceTypes().parent,
-  }
-]));
+    // Mirror into Library with its TRUE reference_type/reference_id (work_order_step) —
+    // do NOT fake it to work_order here. Faking it used to corrupt edit/rename (the
+    // server would create a duplicate attachment instead of updating this one) and
+    // broke Library's own delete-sync with the step store. The "can only delete from
+    // the step page" rule is now enforced explicitly in AttachmentDeleteModal instead.
+    setWorkorderAttachments(prev => [...prev, img]);
 
     const dataFlag = await checkStepRules({
       item: stepUpdate,
@@ -253,11 +266,7 @@ const RenderWorkFlowAttachments = ({route,
           setWorkorderAttachments(prev =>
             prev.map(att =>
               att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-                ? {
-                    ...serverObj,
-                    reference_type: workflowReferenceTypes().parent,
-                    reference_id:   inpObj?.work_order_id,
-                  }
+                ? serverObj
                 : att
             )
           );
@@ -272,6 +281,7 @@ const RenderWorkFlowAttachments = ({route,
           reference_type: workflowReferenceTypes().step,
           uuid_uuid:      inpObj.uuid_uuid || inpObj.id,
           display_name:   item?.name,
+          starting_suffix: batchContext ? batchContext.index + 1 : 1,
         };
         const mediaLabel = batchContext && batchContext.total > 1 ? 'files' : (inpObj?.type?.startsWith('image/') ? 'image' : inpObj?.type?.startsWith('video/') ? 'video' : 'File');
         // For batch uploads, set label and progress only on first file
@@ -283,57 +293,84 @@ const RenderWorkFlowAttachments = ({route,
         const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
         const batchShare = batchContext ? 1 / batchContext.total : 1;
 
-        uploadMediaToBlob(localUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(batchBase + batchShare * p, 0)).then(result => {
-          if (!result) {
-            // Only reset if this is the last file in batch
+        (async () => {
+          try {
+            let currentMeta = { ...meta };
+            let silentRetries = 0;
+            let result;
+            while (true) {
+              try {
+                result = await uploadMediaToBlob(localUri, currentMeta, p => useWorkflowUIStore.getState().setVideoUploadProgress(batchBase + batchShare * p, 0));
+                break;
+              } catch (uploadErr) {
+                if (uploadErr.code !== 'FILENAME_EXISTS') throw uploadErr;
+                if (silentRetries < 20) {
+                  silentRetries++;
+                  const attempted = uploadErr.attemptedFileName || currentMeta.file_name || '';
+                  const dotIdx = attempted.lastIndexOf('.');
+                  const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+                  const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+                  const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+                  const autoName = suffixMatch
+                    ? suffixMatch[1] + '_' + (parseInt(suffixMatch[2]) + 1) + fileExt
+                    : nameNoExt + '_2' + fileExt;
+                  currentMeta = { ...currentMeta, file_name: autoName, starting_suffix: undefined };
+                } else {
+                  throw uploadErr;
+                }
+              }
+            }
+            if (!result) {
+              // Only reset if this is the last file in batch
+              if (!batchContext || batchContext.isLast) {
+                useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+              }
+              return;
+            }
+            const { attachmentRecord, sasUrl, localPath } = result;
+            const serverObj = Object.assign({}, attachmentRecord, {
+              id:                 attachmentRecord?.attachment_id,
+              file_path:          attachmentRecord?.path_url,
+              original_file_path: localPath || sasUrl,
+              thumbnail_url:      isVideo(attachmentRecord?.file_type) || isPdf(attachmentRecord?.file_type) ? attachmentRecord?.thumbnail_url ?? null : null,
+              local_file_path:    localPath || localUri,
+              attachment_name:    attachmentRecord?.file_name,
+            });
+            const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
+            const _curList = _sById[item.workorder_step_id]?.attachment_list ?? [];
+            _updateStep(item.workorder_step_id, {
+              attachment_list: _curList.map(att =>
+                att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
+                  ? serverObj : att
+              ),
+            });
+            setWorkorderAttachments(prev =>
+              prev.map(att =>
+                att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+                  ? {
+                      ...serverObj,
+                      reference_type: workflowReferenceTypes().parent,
+                      reference_id:   sonoRef.current,
+                    }
+                  : att
+              )
+            );
+            useWorkOrderListStore.getState().getWoStatsBasedOnId(
+              MathTruncStringHandler(attachmentRecord?.work_order_id),
+              { attachment: true },
+            );
+            // Only reset loading after the last file in a batch
+            if (!batchContext || batchContext.isLast) {
+              setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel), 800);
+            }
+          } catch (e) {
+            // Only reset on error if this is the last file
             if (!batchContext || batchContext.isLast) {
               useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
             }
-            return;
+            console.error('[handleimgChange] blob upload error:', e);
           }
-          const { attachmentRecord, sasUrl, localPath } = result;
-          const serverObj = Object.assign({}, attachmentRecord, {
-            id:                 attachmentRecord?.attachment_id,
-            file_path:          attachmentRecord?.path_url,
-            original_file_path: localPath || sasUrl,
-            thumbnail_url:      isVideo(attachmentRecord?.file_type) || isPdf(attachmentRecord?.file_type) ? attachmentRecord?.thumbnail_url ?? null : null,
-            local_file_path:    localPath || localUri,
-            attachment_name:    attachmentRecord?.file_name,
-          });
-          const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
-          const _curList = _sById[item.workorder_step_id]?.attachment_list ?? [];
-          _updateStep(item.workorder_step_id, {
-            attachment_list: _curList.map(att =>
-              att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
-                ? serverObj : att
-            ),
-          });
-          setWorkorderAttachments(prev =>
-            prev.map(att =>
-              att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-                ? {
-                    ...serverObj,
-                    reference_type: workflowReferenceTypes().parent,
-                    reference_id:   sonoRef.current,
-                  }
-                : att
-            )
-          );
-          useWorkOrderListStore.getState().getWoStatsBasedOnId(
-            MathTruncStringHandler(attachmentRecord?.work_order_id),
-            { attachment: true },
-          );
-          // Only reset loading after the last file in a batch
-          if (!batchContext || batchContext.isLast) {
-            setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel), 800);
-          }
-        }).catch(e => {
-          // Only reset on error if this is the last file
-          if (!batchContext || batchContext.isLast) {
-            useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
-          }
-          console.error('[handleimgChange] blob upload error:', e);
-        });
+        })();
       }
     }
   }, []);  // ← no deps, uses refs
@@ -358,6 +395,7 @@ const RenderWorkFlowAttachments = ({route,
       'handleimgChange', 'handleTakeaPhoto', 'handleTakeaVideo', 'openSignatureDeleteModal',
     ]);
   }, []);  // ← empty deps — registers once, never re-registers
+
   // ─────────────────────────────────────────────────────────────────────────
 
   // ── Listen for photo/video captured in CameraVideoModalHost ──────────────
@@ -370,7 +408,7 @@ const RenderWorkFlowAttachments = ({route,
           await new Promise(resolve => setTimeout(resolve, batchIndex * 30));
         }
         try {
-          await PostAttachmentMedia(photo, type);
+          await PostAttachmentMedia(photo, type, batchIndex + 1);
         } catch (e) {
           console.error('[CAMERA_PHOTO_TAKEN] unhandled error:', e);
         }
@@ -390,7 +428,7 @@ const RenderWorkFlowAttachments = ({route,
   }, []);  // ← empty deps — registers once, uses refs internally
   // ─────────────────────────────────────────────────────────────────────────
 
-const PostAttachmentMedia = async (data, _type) => {
+const PostAttachmentMedia = async (data, _type, startingSuffix = 1) => {
   const item        = itemRef.current;
   const sono        = sonoRef.current;
   const isConnected = isConnectedRef.current;
@@ -426,10 +464,36 @@ const PostAttachmentMedia = async (data, _type) => {
       reference_type: workflowReferenceTypes().step,
       uuid_uuid:      uuid,
       display_name:   item?.name,
+      starting_suffix: startingSuffix,
     };
 
     useWorkflowUIStore.getState().setVideoUpload(true, 0, 'image');
-    uploadMediaToBlob(resolvedUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(p, 0)).then(result => {
+    try {
+      let currentMeta = { ...meta };
+      let silentRetries = 0;
+      let result;
+      while (true) {
+        try {
+          result = await uploadMediaToBlob(resolvedUri, currentMeta, p => useWorkflowUIStore.getState().setVideoUploadProgress(p, 0));
+          break;
+        } catch (uploadErr) {
+          if (uploadErr.code !== 'FILENAME_EXISTS') throw uploadErr;
+          if (silentRetries < 20) {
+            silentRetries++;
+            const attempted = uploadErr.attemptedFileName || currentMeta.file_name || '';
+            const dotIdx = attempted.lastIndexOf('.');
+            const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+            const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+            const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+            const autoName = suffixMatch
+              ? suffixMatch[1] + '_' + (parseInt(suffixMatch[2]) + 1) + fileExt
+              : nameNoExt + '_2' + fileExt;
+            currentMeta = { ...currentMeta, file_name: autoName, starting_suffix: undefined };
+          } else {
+            throw uploadErr;
+          }
+        }
+      }
       if (!result) {
         useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
         const { stepsById, updateStep } = useWorkflowDataStore.getState();
@@ -437,43 +501,43 @@ const PostAttachmentMedia = async (data, _type) => {
         updateStep(item.workorder_step_id, { attachment_list: curList.filter(att => att?.id !== uuid) });
         attachmentsRef.current = attachmentsRef.current.filter(att => att?.id !== uuid);
         setWorkorderAttachments(prev => prev.filter(att => att?.id !== uuid));
-        return;
+      } else {
+        const { attachmentRecord, sasUrl, localPath } = result;
+        const serverObj = Object.assign({}, attachmentRecord, {
+          id:                 attachmentRecord?.attachment_id,
+          file_path:          attachmentRecord?.path_url,
+          original_file_path: localPath || sasUrl,
+          thumbnail_url:      null,
+          local_file_path:    resolvedUri,
+          attachment_name:    attachmentRecord?.file_name,
+        });
+        const { stepsById, updateStep } = useWorkflowDataStore.getState();
+        const curList = stepsById[item.workorder_step_id]?.attachment_list ?? [];
+        updateStep(item.workorder_step_id, {
+          attachment_list: curList.map(att =>
+            att?.id === uuid || att?.attachment_name === tempImg.attachment_name
+              ? serverObj : att
+          ),
+        });
+        setWorkorderAttachments(prev =>
+          prev.map(att =>
+            att?.id === uuid || att?.attachment_name === tempImg.attachment_name
+              ? { ...serverObj, reference_type: workflowReferenceTypes().parent }
+              : att
+          )
+        );
+        EventRegister.emit('EventListener for Library add', {
+          ...serverObj,
+          reference_type: workflowReferenceTypes().parent,
+          reference_id:   sono,
+        });
+        useWorkOrderListStore.getState().getWoStatsBasedOnId(
+          MathTruncStringHandler(attachmentRecord?.work_order_id),
+          { attachment: true },
+        );
+        setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image'), 800);
       }
-      const { attachmentRecord, sasUrl, localPath } = result;
-      const serverObj = Object.assign({}, attachmentRecord, {
-        id:                 attachmentRecord?.attachment_id,
-        file_path:          attachmentRecord?.path_url,
-        original_file_path: localPath || sasUrl,
-        thumbnail_url:      null,
-        local_file_path:    resolvedUri,
-        attachment_name:    attachmentRecord?.file_name,
-      });
-      const { stepsById, updateStep } = useWorkflowDataStore.getState();
-      const curList = stepsById[item.workorder_step_id]?.attachment_list ?? [];
-      updateStep(item.workorder_step_id, {
-        attachment_list: curList.map(att =>
-          att?.id === uuid || att?.attachment_name === tempImg.attachment_name
-            ? serverObj : att
-        ),
-      });
-      setWorkorderAttachments(prev =>
-        prev.map(att =>
-          att?.id === uuid || att?.attachment_name === tempImg.attachment_name
-            ? { ...serverObj, reference_type: workflowReferenceTypes().parent }
-            : att
-        )
-      );
-      EventRegister.emit('EventListener for Library add', {
-        ...serverObj,
-        reference_type: workflowReferenceTypes().parent,
-        reference_id:   sono,
-      });
-      useWorkOrderListStore.getState().getWoStatsBasedOnId(
-        MathTruncStringHandler(attachmentRecord?.work_order_id),
-        { attachment: true },
-      );
-      setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image'), 800);
-    }).catch(e => {
+    } catch (e) {
       useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
       // Remove the optimistic placeholder so a failed upload doesn't leave a broken thumbnail
       const { stepsById, updateStep } = useWorkflowDataStore.getState();
@@ -482,7 +546,7 @@ const PostAttachmentMedia = async (data, _type) => {
       attachmentsRef.current = attachmentsRef.current.filter(att => att?.id !== uuid);
       setWorkorderAttachments(prev => prev.filter(att => att?.id !== uuid));
       console.error('[PostAttachmentMedia] blob upload error:', e);
-    });
+    }
   } catch (error) {
     console.error('[PostAttachmentMedia] error:', error);
   }
@@ -550,10 +614,7 @@ const handlenoteImageFun = (img, item) => {
   const { updateStep } = useWorkflowDataStore.getState();
   updateStep(item.workorder_step_id, { attachment_list: nextAttachments });
 
-  setWorkorderAttachments(prevGlobal => [...prevGlobal, {
-    ...img,
-    reference_type: workflowReferenceTypes().parent,
-  }]);
+  setWorkorderAttachments(prevGlobal => [...prevGlobal, img]);
 
   handlePostUpdate(stepUpdate);
 };
