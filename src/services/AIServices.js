@@ -617,3 +617,27 @@ export const getConversationWorkflow = async troubleshootSessionId => {
     return { success: false, error: err?.response?.data?.message || err?.message || 'Could not load the workflow.' };
   }
 };
+
+// Saves the technician's edit to the conversation's workflow: its name and the
+// whole step tree (see AiWorkflowEditor's toEditTree). The server checks the
+// permission (workOrders.details.tabs.workflows.aiEdit) and keeps every step
+// something is recorded on as it is. Returns the refine response: {
+// workflowData, template_steps, template_choices, refined_work_order_workflow_id,
+// removed_work_order_workflow_step_ids, removed_workflow_step_ids }.
+export const editConversationWorkflow = async (troubleshootSessionId, { name, steps }) => {
+  try {
+    const response = await middlewareApi.post(
+      `/Equipment/ai/troubleshoot/chat/${troubleshootSessionId}/workflow/edit`,
+      { name, steps },
+      { timeout: 120000 },
+    );
+    if (response?.data?.success) return { success: true, data: response?.data?.data };
+    return { success: false, error: response?.data?.message || 'Could not save the workflow.' };
+  } catch (err) {
+    console.error('[AI] editConversationWorkflow error: status=', err?.response?.status, 'message=', err?.message);
+    return {
+      success: false,
+      error: err?.response?.data?.message || err?.message || 'Could not save the workflow.',
+    };
+  }
+};
