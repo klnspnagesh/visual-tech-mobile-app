@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -41,6 +41,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const [laborAmt, setLaborAmt] = useState('$0.00');
   const [taxAmt, setTaxAmt] = useState('');
   const [currentAmount, setCurrentAmount] = useState('0');
+  const [currentAmountEdited, setCurrentAmountEdited] = useState(false);
   const [previousAmount, setPreviousAmount] = useState('0.00');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [showMessage, setShowMessage] = useState('');
@@ -95,6 +96,17 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     parseFloat(computedSaleOrderTotal) +
     parseAmount(taxAmt)
   ).toFixed(2);
+
+  useEffect(() => {
+    if (!currentAmountEdited) {
+      setCurrentAmount(computedTotalDeposits);
+    }
+  }, [computedTotalDeposits, currentAmountEdited]);
+
+  const handleCurrentAmountChange = value => {
+    setCurrentAmountEdited(true);
+    setCurrentAmount(value);
+  };
 
   const remainingAmount = (
     parseFloat(computedTotalDeposits) -
@@ -171,7 +183,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           previousAmount={previousAmount}
           currentAmount={currentAmount}
           remainingAmount={remainingAmount}
-          onCurrentAmountChange={setCurrentAmount}
+          onCurrentAmountChange={handleCurrentAmountChange}
           onInputFocus={onInputFocus}
         />
 

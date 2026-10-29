@@ -20,6 +20,42 @@ import { payments_test_ids } from '../../../utils/AutomationTestId';
 import PaymentMethodsCard from '../components/utils/PaymentMethodsCard';
 import KeyboardDoneOverlay from '../../../components/KeyboardDoneOverlay';
 
+const EMPTY_WORK_ORDER_PAYMENT = {
+  PayMethod: '',
+  CCExp: '',
+  CCName: '',
+  CreditCard: '',
+  CheckNo: '',
+  CCAddress: '',
+  CVV: '',
+  CCZip: '',
+  GrossAmt: 0,
+  AddCharges: 0,
+  AuthNo: '',
+  CCCity: '',
+  CCState: '',
+  ApprovalDate: '',
+  CCRefConfirmed: '',
+  CCCustNum: '',
+  PreAuthorization: false,
+  CardNo: '',
+  CCAcctType: '',
+  CCResponseResult: '',
+  CCMethodType: '',
+  CCOriginalTransID: '',
+  CCSeqNo: '',
+  PaymentSeqNo: '',
+  ACHAccountName: '',
+  ACHAccountNo: '',
+  ACHMethodType: '',
+  ACHSeqNo: '',
+  ACHTransactionID: '',
+  ACHRoutingNo: '',
+  ACHOrigTransactionID: '',
+  Unappliedamount: 0,
+  SurchargeAmt: 0,
+};
+
 const PaymentProcessModal = ({
   visible,
   onClose,
@@ -33,75 +69,64 @@ const PaymentProcessModal = ({
   onPaymentComplete,
 }) => {
   const [saving, setSaving] = useState(false);
-  const [paymentDetails, setPaymentDetails] = useState(null);
+  const [cashCheckDetails, setCashCheckDetails] = useState(null);
+  const [activeMethodType, setActiveMethodType] = useState(null);
 
   const parseAmount = val => parseFloat(String(val).replace(/[$,]/g, '')) || 0;
 
-  const buildCollectPaymentPayload = () => {
+  const buildPayload = (fields = {}) => {
     const extraCharges = {};
     charges.forEach(c => {
       const n = Number(c.id);
-      extraCharges[`ExtraCharge${n}`] =
-        n === 1 || c.label === '' ? 0 : parseFloat(c.amount) || 0;
+      extraCharges[`ExtraCharge${n}`] = n === 1 || c.label === '' ? 0 : parseFloat(c.amount) || 0;
     });
-
-    const method = paymentDetails?.method ?? 'Credit Card';
-    const isCreditCard = method === 'Credit Card';
-    const usingNewCard = isCreditCard && paymentDetails?.isNewCard;
 
     return {
       WoNo: String(interfacenumber ?? ''),
       UserId: 'root',
       Deposit3: parseAmount(currentAmount) || 0,
-      PayMethod: '2',
-      CCExp: usingNewCard ? (paymentDetails?.expiration ?? '').replace(/\s/g, '') : '',
-      CCName: usingNewCard ? paymentDetails?.nameOnCard ?? '' : '',
-      CreditCard: usingNewCard ? paymentDetails?.cardNumber ?? '' : '',
-      CheckNo: '',
-      CCAddress: usingNewCard ? paymentDetails?.billingAddress ?? '' : '',
-      CVV: usingNewCard ? paymentDetails?.cvc ?? '' : '',
-      CCZip: '',
       CheckDate: getRoundedDate(),
-      GrossAmt: 0,
-      AddCharges: 0,
-      AuthNo: '',
-      CCCity: '',
-      CCState: '',
-      ApprovalDate: '',
-      CCRefConfirmed: '',
-      CCCustNum: '',
-      PreAuthorization: false,
-      CardNo: usingNewCard ? paymentDetails?.cardNumber ?? '' : '',
-      CCAcctType: '',
-      CCResponseResult: '',
-      CCMethodType: '',
-      CCOriginalTransID: '',
-      CCSeqNo: '',
-      PaymentSeqNo: '',
-      ACHAccountName: '',
-      ACHAccountNo: '',
-      ACHMethodType: '',
-      ACHSeqNo: '',
-      ACHTransactionID: '',
-      ACHRoutingNo: '',
-      ACHOrigTransactionID: '',
-      Unappliedamount: 0,
-      SurchargeAmt: 0,
+      ...EMPTY_WORK_ORDER_PAYMENT,
       ...extraCharges,
+      ...fields,
     };
   };
 
-  const handleCollectPayment = async () => {
+  const finishPayment = async fields => {
     if (saving) return;
     setSaving(true);
     try {
-      const payload = buildCollectPaymentPayload();
-       await postAdditionalChargeFields(payload);
+      await postAdditionalChargeFields(buildPayload(fields));
       onPaymentComplete?.();
     } finally {
       setSaving(false);
     }
   };
+
+  // Cash/check still goes through this screen's own "Collect Payment" button — a card/PayPal/Payra
+  // charge happens inline inside PaymentMethodsCard (each gateway drives its own charge button), which
+  // calls handleGatewayPaymentComplete directly once the charge is captured and recorded.
+  const handleCollectPayment = async () => {
+    if (!cashCheckDetails) return;
+    const isCheck = cashCheckDetails.methodType === 'check';
+    if (isCheck && !cashCheckDetails.checkNo?.trim()) return;
+    await finishPayment({
+      PayMethod: String(cashCheckDetails.payMethodCode ?? ''),
+      ...(isCheck
+        ? { CheckNo: cashCheckDetails.checkNo.trim(), CheckDate: cashCheckDetails.checkDate || getRoundedDate() }
+        : {}),
+    });
+  };
+
+  const handleGatewayPaymentComplete = fields => {
+    finishPayment(fields);
+  };
+
+  const isCashOrCheck = activeMethodType === 'cash' || activeMethodType === 'check';
+  const canCollect =
+    isCashOrCheck &&
+    !!parseAmount(currentAmount) &&
+    (activeMethodType !== 'check' || !!cashCheckDetails?.checkNo?.trim());
 
   return (
     <Modal
@@ -133,19 +158,30 @@ const PaymentProcessModal = ({
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
-              <PaymentMethodsCard onPaymentDetailsChange={setPaymentDetails} />
+              <PaymentMethodsCard
+                workOrderId={sono}
+                orderNumber={interfacenumber}
+                currentAmount={currentAmount}
+                disabled={saving}
+                onCashCheckDetailsChange={setCashCheckDetails}
+                onGatewayPaymentComplete={handleGatewayPaymentComplete}
+                onMethodTypeChange={setActiveMethodType}
+              />
             </ScrollView>
 
-            <View style={styles.footer}>
-              <DynamicButton
-                title="Collect Payment"
-                Icon={CreditCardIcon}
-                onPress={handleCollectPayment}
-                style={styles.collectBtn}
-                loading={saving}
-                testID={payments_test_ids.collect_payment_button}
-              />
-            </View>
+            {isCashOrCheck && (
+              <View style={styles.footer}>
+                <DynamicButton
+                  title="Collect Payment"
+                  Icon={CreditCardIcon}
+                  onPress={handleCollectPayment}
+                  style={styles.collectBtn}
+                  loading={saving}
+                  disabled={!canCollect}
+                  testID={payments_test_ids.collect_payment_button}
+                />
+              </View>
+            )}
           </View>
         </View>
       </KeyboardAvoidingView>
