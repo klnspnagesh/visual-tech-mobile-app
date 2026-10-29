@@ -26,6 +26,8 @@ const NAME_PLACEHOLDER = 'Section name';
 const ProposalSectionHeader = ({
   name,
   onNameChange,
+  canEdit = true,
+  canDelete = true,
   isCustomerVisible = true,
   onToggleCustomerView,
   addItemsMenu,
@@ -44,6 +46,7 @@ const ProposalSectionHeader = ({
           <TextInput
             value={name}
             onChangeText={onNameChange}
+            editable={canEdit}
             placeholder={showNameOverlay ? undefined : NAME_PLACEHOLDER}
             placeholderTextColor={formColors.placeholder}
             testID={estimate_edit_sections_test_ids.section_name}
@@ -59,25 +62,27 @@ const ProposalSectionHeader = ({
             />
           )}
         </View>
-        <PencilIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+        {canEdit && <PencilIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
       </View>
 
       <View style={styles.actions}>
         {/* Figma "Customer View Toggle" - icon shows the action, like the line menu. */}
-        <Pressable
-          testID={estimate_edit_sections_test_ids.section_customer_view}
-          accessible={true}
-          accessibilityLabel={isCustomerVisible ? 'Hide section from customer' : 'Show section to customer'}
-          accessibilityRole="switch"
-          accessibilityState={{checked: isCustomerVisible}}
-          hitSlop={HIT_SLOP}
-          onPress={onToggleCustomerView}>
-          {isCustomerVisible ? (
-            <EyeClosedIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-          ) : (
-            <EyeIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-          )}
-        </Pressable>
+        {canEdit && (
+          <Pressable
+            testID={estimate_edit_sections_test_ids.section_customer_view}
+            accessible={true}
+            accessibilityLabel={isCustomerVisible ? 'Hide section from customer' : 'Show section to customer'}
+            accessibilityRole="switch"
+            accessibilityState={{checked: isCustomerVisible}}
+            hitSlop={HIT_SLOP}
+            onPress={onToggleCustomerView}>
+            {isCustomerVisible ? (
+              <EyeClosedIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+            ) : (
+              <EyeIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+            )}
+          </Pressable>
+        )}
         <ActionMenu
           items={addItemsMenu}
           triggerStyle={styles.addButton}
@@ -102,16 +107,20 @@ const ProposalSectionHeader = ({
           </Pressable>
         )}
         */}
-        <View style={styles.divider} />
-        <Pressable
-          testID={estimate_edit_sections_test_ids.delete_section}
-          accessible={true}
-          accessibilityLabel={estimate_edit_sections_test_ids.delete_section}
-          accessibilityRole="button"
-          hitSlop={HIT_SLOP}
-          onPress={onDelete}>
-          <TrashIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-        </Pressable>
+        {canDelete && (
+          <>
+            <View style={styles.divider} />
+            <Pressable
+              testID={estimate_edit_sections_test_ids.delete_section}
+              accessible={true}
+              accessibilityLabel={estimate_edit_sections_test_ids.delete_section}
+              accessibilityRole="button"
+              hitSlop={HIT_SLOP}
+              onPress={onDelete}>
+              <TrashIcon width={theme.iconSize.base} height={theme.iconSize.base} />
+            </Pressable>
+          </>
+        )}
       </View>
     </View>
   );

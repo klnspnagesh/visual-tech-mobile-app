@@ -42,16 +42,18 @@ const ProposalSectionChips = ({sections, selectedKey, onSelect, onAdd}) => (
         );
       })}
 
-      <Pressable
-        style={styles.addChip}
-        testID={estimate_edit_sections_test_ids.add_section}
-        accessible={true}
-        accessibilityLabel={estimate_edit_sections_test_ids.add_section}
-        accessibilityRole="button"
-        hitSlop={HIT_SLOP}
-        onPress={onAdd}>
-        <PlusIcon width={theme.iconSize.xs} height={theme.iconSize.xs} />
-      </Pressable>
+      {onAdd && (
+        <Pressable
+          style={styles.addChip}
+          testID={estimate_edit_sections_test_ids.add_section}
+          accessible={true}
+          accessibilityLabel={estimate_edit_sections_test_ids.add_section}
+          accessibilityRole="button"
+          hitSlop={HIT_SLOP}
+          onPress={onAdd}>
+          <PlusIcon width={theme.iconSize.xs} height={theme.iconSize.xs} />
+        </Pressable>
+      )}
     </ScrollView>
   </View>
 );

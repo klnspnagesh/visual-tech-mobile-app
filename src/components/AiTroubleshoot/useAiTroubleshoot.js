@@ -347,7 +347,7 @@ const useAiTroubleshoot = ({
     // as tapping Generate Workflow, for users who may add workflows.
     if (
       data?.action === 'build_workflow' &&
-      getRolePermission('workOrders.details.tabs.workflows.create')
+      getRolePermission('aiAssistant.generateWorkflow')
     ) {
       generateRef.current?.();
     }
@@ -515,6 +515,7 @@ const useAiTroubleshoot = ({
         setError('Pick the equipment this problem is on.');
         return false;
       }
+      if (!getRolePermission('aiAssistant.chat')) return false;
 
       const text = String(note || '').trim();
       setTechnicianNote(text);
@@ -993,7 +994,12 @@ const useAiTroubleshoot = ({
       const message = String(text || '').trim();
       const photos = pendingPhotos;
       const activeSession = sessionOverride ?? sessionId;
-      if ((!message && photos.length === 0) || !activeSession || chatBusy)
+      if (
+        (!message && photos.length === 0) ||
+        !activeSession ||
+        chatBusy ||
+        !getRolePermission('aiAssistant.chat')
+      )
         return false;
       setChatError('');
       setChatBusy(true);
@@ -1323,7 +1329,8 @@ const useAiTroubleshoot = ({
     async text => {
       const message = String(text || '').trim();
       // A photo alone (a dataplate, say) is enough to start on.
-      if (!message && pendingPhotos.length === 0) return false;
+      if ((!message && pendingPhotos.length === 0) || !getRolePermission('aiAssistant.chat'))
+        return false;
       setChatError('');
       setChatBusy(true);
       const started = await startTroubleshootSession({
