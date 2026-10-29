@@ -56,7 +56,7 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
-import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, idVariants } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
 import EquipPieIcon from '../../../assets/Images/Chart_Filled.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
@@ -256,12 +256,17 @@ const EquipmentCard = ({
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
     if (fetchFlag && workOrderData) {
       const socketData = Array.isArray(workOrderData) ? workOrderData[0] : workOrderData
-      const currentWoId = MathTruncStringHandler(woId ?? route?.params?.sono);
-      const socketWoId = MathTruncStringHandler(socketData?.objects?.[0]?.work_order_id);
+      // idVariants()[0]: a '.0'-free string on both platforms. MathTruncStringHandler only
+      // normalises on iOS, so on Android '39672' (DB) never equalled 39672 (socket).
+      const currentWoId = idVariants(woId ?? route?.params?.sono)[0];
+      const socketWoId = idVariants(socketData?.objects?.[0]?.work_order_id)[0];
 
-      const currentEqId = MathTruncStringHandler(item?.equipment_id ?? route?.params?.equipment_id);
-      const socketEqId = MathTruncStringHandler(socketData?.objects?.[0]?.reference_id);
-      if (currentWoId !== socketWoId || currentEqId !== socketEqId) return;
+      const currentEqId = idVariants(item?.equipment_id ?? route?.params?.equipment_id)[0];
+      const socketEqId = idVariants(socketData?.objects?.[0]?.reference_id)[0];
+      // The card's memory board state is per equipment, not per work order (checkMemoryBoard),
+      // and a linked card's woId is the screen's sono, not the event's work order.
+      const isMemoryBoard = socketData?.tableName === "recent_view";
+      if ((!isMemoryBoard && currentWoId !== socketWoId) || currentEqId !== socketEqId) return;
       if (socketData?.tableName === "attachment" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
         getWoEquipmentAttachments(item);
       }

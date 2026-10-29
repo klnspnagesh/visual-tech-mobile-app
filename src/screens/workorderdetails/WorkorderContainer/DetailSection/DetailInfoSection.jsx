@@ -239,7 +239,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
   // Generic master_field-keyed role-permission lookup, ANDed onto the existing
   // non-role showHideFields visibility above (same pattern as EquipmentInfo.js).
-  const canViewWoAddressField = getRolePermission('workOrders.details.fields.address');
+  const canViewWoAddressField = getRolePermission('workOrders.details.fields.address.view');
   const fieldViewPermissionsByMasterField = {
     [ORIGINALWOMASTERFIELDS.WORKORDERNAME]: getRolePermission('workOrders.details.fields.name.view'),
     [ORIGINALWOMASTERFIELDS.WOREASON]: getRolePermission('workOrders.details.fields.reason.view'),
@@ -270,7 +270,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     !!woDetails?.name;
   const isAddressVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.ADDRESS] &&
-    (canViewWoAddressField === true || canViewWoAddressField === 'readOnly') &&
+    canViewWoAddressField &&
     !!woDetails?.woAdress;
   const isReasonVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WOREASON] &&

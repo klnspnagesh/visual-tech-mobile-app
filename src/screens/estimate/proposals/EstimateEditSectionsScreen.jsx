@@ -158,6 +158,9 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
   // PartsScreen closes itself without this permission, so the entry is hidden
   // (as in the work order AddCartModal).
   const canViewParts = useRolePermission('parts.list.view');
+  const canCreateProposalSection = useRolePermission('estimates.proposals.create');
+  const canEditProposal = useRolePermission('estimates.proposals.edit');
+  const canDeleteProposal = useRolePermission('estimates.proposals.delete');
 
   // Section media: attachments of the saved proposal (reference_type 111),
   // added through the shared attachment picker (ProposalMediaPicker).
@@ -367,6 +370,8 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
       onChange={changes => updateLineItem(selectedSection.key, lineItem.key, changes)}
       onRemove={() => removeLineItem(selectedSection.key, lineItem.key)}
       onViewDetails={lineItem.source ? () => openLineDetails(lineItem) : undefined}
+      canEdit={canEditProposal}
+      canDelete={canDeleteProposal}
     />
   );
 
@@ -407,7 +412,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
           sections={draft.sections}
           selectedKey={draft.selectedKey}
           onSelect={selectSection}
-          onAdd={() => addSection()}
+          onAdd={canCreateProposalSection ? () => addSection() : undefined}
         />
 
         {selectedSection ? (
@@ -415,6 +420,8 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
             <ProposalSectionHeader
               name={selectedSection.name}
               onNameChange={name => renameSection(selectedSection.key, name)}
+              canEdit={canEditProposal}
+              canDelete={canDeleteProposal}
               isCustomerVisible={selectedSection.isCustomerVisible !== false}
               onToggleCustomerView={() => toggleCustomerView(selectedSection.key)}
               addItemsMenu={addItemsMenu}
@@ -426,6 +433,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
               total={sectionTotal(selectedSection)}
               isOptional={selectedSection.isOptional}
               onToggleOptional={() => toggleOptional(selectedSection.key)}
+              canEdit={canEditProposal}
             />
             {lineView === LINE_VIEW.CATEGORIES
               ? groups.map(group => (

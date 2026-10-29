@@ -52,6 +52,8 @@ import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
   SocketArrayDeleteFunction,
+  hasLinkRelationEntry,
+  SocketLinkRelationFunction,
 } from '../components/SocketChanges';
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import {runSync} from '../services/SyncClient';
@@ -155,7 +157,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const isConnected = useIsConnected();
   const {initializeSocket, disconnectSocket, routeUpdateEvent} = useSocketInit(async data => {
     let socketData = false;
-    if (typeof data === 'object' && data?.operation === 'DELETE') {
+    if (hasLinkRelationEntry(data)) {
+      await SocketLinkRelationFunction(data, saveFlagForSocketRender);
+    } else if (typeof data === 'object' && data?.operation === 'DELETE') {
       if(data?.tableName === 'recent_view'){
         await memoryBoardDeleteFunction(
           data,

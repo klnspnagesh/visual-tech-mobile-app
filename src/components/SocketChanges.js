@@ -3,7 +3,7 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment, updateSignatureAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
-import {notesTagsTypes, PREFERENCES} from '../utils/constants';
+import {notesTagsTypes, PREFERENCES, tableName as TABLE_NAMES} from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { useLoginDetailsStore } from '../store/globalStore';
@@ -14,6 +14,13 @@ import { unwrapDoubleEncodedSasUrl, normalizeId } from './molecules/AttachmentUt
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 import { EventRegister } from 'react-native-event-listeners';
+import {
+  applySocketLinkRelation,
+  deleteLinkRelation,
+  getLinkRelationSourceId,
+  LINK_RELATION_UPDATED_EVENT,
+  linkIdKey,
+} from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
 const isWorkOrderOnDevice = workOrderId =>
   new Promise(resolve =>
@@ -564,6 +571,59 @@ export const SocketArrayDeleteFunction = async (data, saveFlagForSocketRender) =
     await saveFlagForSocketRender({flag: true, data});
   }
   return anyDeleted;
+};
+
+// True when a socket push carries link_relation rows (equipment-to-equipment links).
+export const hasLinkRelationEntry = data =>
+  (Array.isArray(data) ? data : [data]).some(
+    entry => entry?.tableName === TABLE_NAMES.link_relation,
+  );
+
+// Applies a push that carries link_relation rows, e.g. a link made on another device:
+// [{tableName:'link_relation', operation:'INSERT', objects:[...]},
+//  {tableName:'equipment', operation:'UPDATE', objects:[...]}].
+// The generic bulk upsert can't take these: a DELETE would be re-inserted, and a row
+// carrying a column the local table lacks would fail the statement. The link rows are
+// written by link_relation_id; the rest of the push goes through the usual paths. The
+// event fires last so the equipment rows the linked list joins on are already written.
+export const SocketLinkRelationFunction = async (data, saveFlagForSocketRender) => {
+  const entries = Array.isArray(data) ? data : [data];
+  const sourceIds = new Set();
+  let linksChanged = false;
+
+  for (const entry of entries) {
+    if (entry?.tableName !== TABLE_NAMES.link_relation || !Array.isArray(entry?.objects)) {
+      continue;
+    }
+    for (const obj of entry.objects) {
+      if (obj?.link_relation_id == null) continue;
+      if (entry.operation === 'DELETE') {
+        const sourceId = obj?.source_id ?? (await getLinkRelationSourceId(obj.link_relation_id));
+        if (await deleteLinkRelation(obj.link_relation_id)) {
+          linksChanged = true;
+          sourceIds.add(sourceId);
+        }
+      } else if (await applySocketLinkRelation(obj)) {
+        linksChanged = true;
+        sourceIds.add(obj?.source_id);
+      }
+    }
+  }
+
+  const otherEntries = entries.filter(entry => entry?.tableName !== TABLE_NAMES.link_relation);
+  for (const entry of otherEntries.filter(e => e?.operation === 'DELETE')) {
+    await SocketDataDeleteFunction(entry, saveFlagForSocketRender);
+  }
+  const upserts = otherEntries.filter(e => e?.operation !== 'DELETE');
+  if (upserts.length > 0) {
+    await SocketChangesFunction(upserts, saveFlagForSocketRender);
+  }
+
+  if (linksChanged) {
+    EventRegister.emit(LINK_RELATION_UPDATED_EVENT, {
+      sourceIds: [...new Set([...sourceIds].map(linkIdKey))].filter(id => id != null),
+    });
+  }
 };
 
 export const memoryBoardDeleteFunction = async (
