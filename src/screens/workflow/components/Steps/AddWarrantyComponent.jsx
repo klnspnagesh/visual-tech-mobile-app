@@ -244,10 +244,10 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
       setClaimNotAllowedVisible(true);
       return;
     }
-    if (isAoSmith) {
-      handleGenerateAoSmithPdf();
-      return;
-    }
+    // if (isAoSmith) {
+    //   handleGenerateAoSmithPdf();
+    //   return;
+    // }
     if (!isConnected) {
       Alert.alert('Network unavailable', 'Please check your internet connection to add a warranty claim.');
       return;
@@ -347,58 +347,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         </View>
       )}
 
-      {/* <View>
-        <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-          Content :
-        </Text>
-      </View>
-
-        <View style={warrantyCardStyles.card}>
-          <View style={warrantyCardStyles.headerRow}>
-            <Text style={warrantyCardStyles.warrantyId}>pmmohan2029_07102607WEA</Text>
-
-            <View style={warrantyCardStyles.statusBadge}>
-              <Text style={warrantyCardStyles.statusText}>status</Text>
-            </View>
-
-          </View>
-          <Text style={warrantyCardStyles.row}>
-            <Text style={warrantyCardStyles.label}>Serial Master: </Text>
-            D10041A
-          </Text>
-          <Text style={warrantyCardStyles.row}>
-            <Text style={warrantyCardStyles.label}>Vendor: </Text>
-            Advance Commercial Equipment
-          </Text>
-          <Text style={warrantyCardStyles.row}>
-            <Text style={warrantyCardStyles.label}>Location: </Text>
-            Hyderabad
-          </Text>
-          <View style={[warrantyCardStyles.twoCol, { justifyContent: 'space-between' }]}>
-            <Text style={warrantyCardStyles.row}>
-              <Text style={warrantyCardStyles.label}>Failed: </Text>
-              13-09-2026
-            </Text>
-            <Text style={warrantyCardStyles.row}>
-              <Text style={warrantyCardStyles.label}>Repaired: </Text>
-              13-09-2027
-            </Text>
-          </View>
-          <View style={[warrantyCardStyles.twoCol, { justifyContent: 'space-between' }]}>
-            <Text style={warrantyCardStyles.row}>
-              <Text style={warrantyCardStyles.label}>Signature: </Text>
-              Yes
-            </Text>
-            <Text style={warrantyCardStyles.row}>
-              <Text style={warrantyCardStyles.label}>Claimed: </Text>
-              $ 1300
-            </Text>
-          </View>
-          <Text style={warrantyCardStyles.row}>
-            <Text style={warrantyCardStyles.remedyLabel}>Remedy: </Text>
-           Door was looser than the left oven. All brackets were the same and the adjustment screws were at the same tightness on both ovens. Called factory, spoke to jeff, adjusted per spec. Instructions: MC User Name (You) 10/24/20 - 8:15 AM Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Attach Content
-          </Text>
-        </View> */}
+    
 
 </>}
       <RenderNoteComponent
@@ -442,61 +391,6 @@ const styles = StyleSheet.create({
     color: 'black',
     letterSpacing: 0.5,
     fontSize: theme.fontSize.sm,
-  },
-});
-
-const warrantyCardStyles = StyleSheet.create({
-  card: {
-    borderWidth: 1,
-    borderColor: '#CCCCCC',
-    borderRadius: 6,
-    padding: 8,
-    marginVertical: 6,
-    backgroundColor: '#FFFFFF',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 3,
-  },
-  warrantyId: {
-    fontSize: theme.fontSize.sm,
-    fontFamily: theme.fontFamily.bold,
-    color: '#050709',
-    flex: 1,
-  },
-  statusBadge: {
-    borderWidth: 1,
-    borderColor: '#BDBDBD',
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    backgroundColor: '#FFFFFF',
-  },
-  statusText: {
-    fontSize: theme.fontSize.sm,
-    color: '#747A81',
-    fontFamily: theme.fontFamily.regular,
-  },
-  row: {
-    fontSize:theme.fontSize.sm,
-    fontFamily: theme.fontFamily.regular,
-    color: '#050709',
-    marginTop: 2,
-  },
-  label: {
-    fontFamily: theme.fontFamily.bold,
-  },
-  twoCol: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 2,
-  },
-  remedyLabel: {
-    fontFamily: theme.fontFamily.bold,
-    textDecorationLine: 'underline',
-    
   },
 });
 
