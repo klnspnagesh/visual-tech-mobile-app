@@ -942,12 +942,23 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         Pre-work Signature <Text style={styles.signatureRequired}>*</Text>
                       </Text>
                       {!isWoCompleted && canResignPre && (
-                        <Pressable onPress={onEditPreWorkSignature} hitSlop={10}>
+                        <Pressable
+                          testID={work_order_test_ids.work_order_details_pre_work_signature_edit}
+                          accessible={true}
+                          accessibilityLabel={work_order_test_ids.work_order_details_pre_work_signature_edit}
+                          onPress={onEditPreWorkSignature}
+                          hitSlop={10}>
                           <EditPencilIcon width={14} height={14} />
                         </Pressable>
                       )}
                     </View>
-                    <Pressable onPress={onEditPreWorkSignature} disabled={isWoCompleted} style={styles.signatureThumb}>
+                    <Pressable
+                      testID={work_order_test_ids.work_order_details_pre_work_signature_thumb}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_details_pre_work_signature_thumb}
+                      onPress={onEditPreWorkSignature}
+                      disabled={isWoCompleted}
+                      style={styles.signatureThumb}>
                       <Image source={{ uri: preWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" onError={() => advanceSignatureUri(setPreWorkSignature)} />
                     </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>
@@ -963,12 +974,23 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         Post work Signature <Text style={styles.signatureRequired}>*</Text>
                       </Text>
                       {!isWoCompleted && canResignPost && (
-                        <Pressable onPress={onEditPostWorkSignature} hitSlop={10}>
+                        <Pressable
+                          testID={work_order_test_ids.work_order_details_post_work_signature_edit}
+                          accessible={true}
+                          accessibilityLabel={work_order_test_ids.work_order_details_post_work_signature_edit}
+                          onPress={onEditPostWorkSignature}
+                          hitSlop={10}>
                           <EditPencilIcon width={14} height={14} />
                         </Pressable>
                       )}
                     </View>
-                    <Pressable onPress={onEditPostWorkSignature} disabled={isWoCompleted} style={styles.signatureThumb}>
+                    <Pressable
+                      testID={work_order_test_ids.work_order_details_post_work_signature_thumb}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_details_post_work_signature_thumb}
+                      onPress={onEditPostWorkSignature}
+                      disabled={isWoCompleted}
+                      style={styles.signatureThumb}>
                       <Image source={{ uri: postWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" onError={() => advanceSignatureUri(setPostWorkSignature)} />
                     </Pressable>
                     <Text style={styles.signedByText} numberOfLines={1}>

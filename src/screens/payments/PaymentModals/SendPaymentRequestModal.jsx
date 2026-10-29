@@ -20,6 +20,7 @@ import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import { WINDOWWIDTH } from '../../../utils/constants';
 import IncurredExpensesQRModal from './IncurredExpensesQRModal';
+import { payments_test_ids } from '../../../utils/AutomationTestId';
 
 const SendPaymentRequestModal = ({
   visible,
@@ -66,7 +67,13 @@ const SendPaymentRequestModal = ({
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>Send payment request</Text>
-            <Pressable onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+            <Pressable
+              onPress={onClose}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              testID={payments_test_ids.send_payment_request_modal_close}
+              accessible={true}
+              accessibilityLabel={payments_test_ids.send_payment_request_modal_close}
+            >
               <CloseOverlay width={theme.iconSize.px22} height={theme.iconSize.px22} />
             </Pressable>
           </View>
@@ -95,11 +102,20 @@ const SendPaymentRequestModal = ({
                 multiline
                 autoFocus
                 onBlur={() => setEditingMessage(false)}
+                testID={payments_test_ids.send_payment_request_modal_message_input}
+                accessible={true}
+                accessibilityLabel={payments_test_ids.send_payment_request_modal_message_input}
               />
             ) : (
               <Text style={styles.messageText}>{message}</Text>
             )}
-            <Pressable onPress={() => setEditingMessage(true)} style={styles.editIcon}>
+            <Pressable
+              onPress={() => setEditingMessage(true)}
+              style={styles.editIcon}
+              testID={payments_test_ids.send_payment_request_modal_message_edit}
+              accessible={true}
+              accessibilityLabel={payments_test_ids.send_payment_request_modal_message_edit}
+            >
               <Icon name="pencil-outline" size={theme.iconSize.px18} color={Colors.gray6} />
             </Pressable>
           </View>
@@ -108,7 +124,13 @@ const SendPaymentRequestModal = ({
           <Text style={styles.sectionLabel}>Payment Link</Text>
           <View style={styles.linkRow}>
             <Text style={styles.linkText} numberOfLines={2}>{displayLink}</Text>
-            <Pressable onPress={handleCopyLink} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Pressable
+              onPress={handleCopyLink}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              testID={payments_test_ids.send_payment_request_modal_copy_link}
+              accessible={true}
+              accessibilityLabel={payments_test_ids.send_payment_request_modal_copy_link}
+            >
               <Icon
                 name={copied ? 'checkmark-outline' : 'copy-outline'}
                 size={theme.iconSize.sm}
@@ -123,11 +145,13 @@ const SendPaymentRequestModal = ({
               title="Share QR Code"
               Icon={ShareIcon}
               onPress={() => {}}
+              testID={payments_test_ids.send_payment_request_modal_share_qr}
             />
             <DynamicButton
               title="Scan QR Code"
               Icon={QrCodeIcon}
               onPress={() => setShowQRSheet(true)}
+              testID={payments_test_ids.send_payment_request_modal_scan_qr}
             />
           </View>
 

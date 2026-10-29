@@ -2,6 +2,7 @@ import React, { memo } from "react";
 import { Text } from "react-native";
 import CustomTextInputField from "../../../../components/CustomTextInputField";
 import CreateWoUiStyles from "./CreateWoUiStyles";
+import { work_order_test_ids } from "../../../../utils/AutomationTestId";
 
 
 const ContactInputField = ({
@@ -35,6 +36,7 @@ const ContactInputField = ({
 
   return (
     <CustomTextInputField
+      testID={work_order_test_ids.contact_modal_field_input(fieldName)}
       onLayout={handleLayout}
       placeholder={placeholder}
       value={value}

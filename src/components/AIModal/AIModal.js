@@ -277,7 +277,11 @@ const AIModal = ({
             <Text style={styles.title}>Error</Text>
             <Text style={styles.message}>Error. Please try again later.</Text>
             {/* <TouchableOpacity onPress={handleClose} style={styles.closeButton}> */}
-            <Pressable style={styles.closeButton}>
+            <Pressable
+              testID={ai_modal_test_ids.ai_modal_error_close}
+              accessible={true}
+              accessibilityLabel={ai_modal_test_ids.ai_modal_error_close}
+              style={styles.closeButton}>
               <Text style={styles.closeButtonText}>Cerrar</Text>
             </Pressable>
           </View>

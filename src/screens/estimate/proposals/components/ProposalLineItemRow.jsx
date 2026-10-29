@@ -129,6 +129,9 @@ const ProposalLineItemRow = ({
                 placeholder={showNameOverlay ? undefined : namePlaceholder}
                 placeholderTextColor={formColors.placeholder}
                 style={[formStyles.valueText, styles.input, styles.nameInput]}
+                testID={estimate_edit_sections_test_ids.line_item_name_input(lineItem.key)}
+                accessible={true}
+                accessibilityLabel={estimate_edit_sections_test_ids.line_item_name_input(lineItem.key)}
               />
               {showNameOverlay && (
                 <InputPlaceholder
@@ -158,6 +161,9 @@ const ProposalLineItemRow = ({
               placeholder="0"
               placeholderTextColor={formColors.placeholder}
               keyboardType="decimal-pad"
+              testID={estimate_edit_sections_test_ids.line_item_price_input(lineItem.key)}
+              accessible={true}
+              accessibilityLabel={estimate_edit_sections_test_ids.line_item_price_input(lineItem.key)}
               style={[
                 textStyles.secondaryText,
                 textStyles.boldText,

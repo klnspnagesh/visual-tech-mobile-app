@@ -123,7 +123,12 @@ const LaborCatalogScreen = ({navigation, route}) => {
     <View style={styles.centered}>
       <Text style={catalogTextStyles.body}>{catalog.error || serviceCatalog.emptyText}</Text>
       {catalog.error ? (
-        <Pressable onPress={catalog.refresh} hitSlop={8}>
+        <Pressable
+          onPress={catalog.refresh}
+          hitSlop={8}
+          testID={labor_catalog_test_ids.retry_button}
+          accessible={true}
+          accessibilityLabel={labor_catalog_test_ids.retry_button}>
           <Text style={catalogTextStyles.link}>Retry</Text>
         </Pressable>
       ) : null}

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import {theme} from '../../theme';
+import {ScaleLimit, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   FlexProps,
   alignProps,
@@ -665,6 +666,10 @@ const closeSyncErrorModal = () => {
 }
   return (
     <>
+      {/* Chrome, not content: the bar grows a little with the text and icon
+          settings and then stops, so its title and every action keep their
+          place at any size (theme/ScaleLimit). */}
+      <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
       <View style={styles.subView}>
  
         {/* LEFT SECTION */}
@@ -717,6 +722,7 @@ const closeSyncErrorModal = () => {
         </View>
  
 </View>
+      </ScaleLimit>
  
         <View style={styles.borderLine} />
 
@@ -810,6 +816,7 @@ const closeSyncErrorModal = () => {
   );
 };
 export default CustDynamicHeader;
+
  
 const styles = StyleSheet.create({
 nameView: {
@@ -864,7 +871,8 @@ centerContainer: {
   flex: 1,
   alignItems: 'center',
   justifyContent: 'center',
-  height: 30,
+  // min, not fixed: the title still grows a little inside the header limit.
+  minHeight: 30,
 },
 custSettingsView: {
     height: 24,

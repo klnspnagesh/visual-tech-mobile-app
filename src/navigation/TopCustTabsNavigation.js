@@ -23,6 +23,7 @@ import { scale } from '../utils/Responsive';
 import {theme} from '../theme';
 import { useRegisterAiContext } from '../store/AiAssistantStore';
 import { getRolePermission } from '../utils/rolePermissions';
+import { top_tabs_test_ids } from '../utils/AutomationTestId';
 
 // --------------------------------------------------
 
@@ -191,6 +192,7 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
         return (
           <Pressable
             key={route.key}
+            testID={top_tabs_test_ids.customer_top_tab(route.key)}
             onPress={() => jumpTo(route.key)}
             style={[
               styles.tabItemWrapper,

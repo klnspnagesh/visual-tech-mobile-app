@@ -681,6 +681,9 @@ const SettingsDrawerContent = props => {
                 text={forceOffline ? 'Offline Simulation ON' : 'Simulate Offline'}
               />
               <Switch
+                testID={settings_modal_test_ids.settings_modal_simulate_offline_switch}
+                accessible={true}
+                accessibilityLabel={settings_modal_test_ids.settings_modal_simulate_offline_switch}
                 value={forceOffline}
                 onValueChange={value => {
                   setForceOffline(value);

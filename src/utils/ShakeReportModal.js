@@ -79,7 +79,13 @@ const handleReportBugPress = () => {
 
               <View style={styles.switchRow}>
                 <Text style={styles.switchText}>Shake phone to report</Text>
-                <Switch value={shakeEnabled} onValueChange={setShakeEnabled} />
+                <Switch
+                  testID={utils_shared_test_ids.shake_report_modal_shake_switch}
+                  accessible={true}
+                  accessibilityLabel={utils_shared_test_ids.shake_report_modal_shake_switch}
+                  value={shakeEnabled}
+                  onValueChange={setShakeEnabled}
+                />
               </View>
                <Text style={styles.desc}>
                Toggling on the features enabled to report a problem by shaking you phone.

@@ -972,11 +972,15 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         keyboardType={keyboardType}
         isDisabled={isDisabled}
         maxLength={item?.characterlength ? parseInt(item?.characterlength) : 100}
+        testID={equipment_test_ids.equipment_additional_text_field(item?.field_id)}
       />
     );
 
     const renderDate = () => (
       <Pressable
+        testID={equipment_test_ids.equipment_additional_date_field(item?.field_id)}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_additional_date_field(item?.field_id)}
         onPress={() => {
           showDatePicker(index, item.field_id, item);
           Keyboard.dismiss();
@@ -2784,6 +2788,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
               {/* ........................warrentydate........... */}
               <Pressable
+                testID={equipment_test_ids.equipment_warranty_date_field}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_warranty_date_field}
                 onPress={() => {
                   handleDatePickerModalWarranty();
                   Keyboard.dismiss();
@@ -2823,6 +2830,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
               {/* ......................installdate............. */}
               <Pressable
+                testID={equipment_test_ids.equipment_install_date_field}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_install_date_field}
                 onPress={() => {
                   handleDatePickerModal();
                   Keyboard.dismiss();

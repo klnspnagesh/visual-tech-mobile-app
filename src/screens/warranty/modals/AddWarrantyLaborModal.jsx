@@ -19,6 +19,7 @@ import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import { getTechnicianAync } from '../../../services/TechnicianService';
 import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
+import { add_warranty_labor_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const [technicianList, setTechnicianList] = useState([]);
@@ -130,6 +131,9 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               disabled={Boolean(activeDropdownId)}
               hitSlop={8}
               // style={styles.closeButton}
+              testID={add_warranty_labor_modal_test_ids.close_button}
+              accessible={true}
+              accessibilityLabel={add_warranty_labor_modal_test_ids.close_button}
             >
               <CloseIcon width={24} height={24} />
             </Pressable>
@@ -173,6 +177,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
                 multiline={false}
                 errorBorder={!!hoursError}
                 editable={!activeDropdownId}
+                testID={add_warranty_labor_modal_test_ids.hours_input}
               />
 
               <CustomTextInputField
@@ -188,6 +193,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
                 multiline={false}
                 errorBorder={!!rateError}
                 editable={!activeDropdownId}
+                testID={add_warranty_labor_modal_test_ids.rate_input}
               />
             </View>
           </ScrollView>
@@ -200,6 +206,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               onPress={handleCancel}
               disabled={Boolean(activeDropdownId)}
               style={styles.cancelButton}
+              testID={add_warranty_labor_modal_test_ids.cancel_button}
             />
             <DynamicButton
               title="Save"
@@ -208,6 +215,7 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
               onPress={handleSave}
               disabled={Boolean(activeDropdownId)}
               style={styles.saveButton}
+              testID={add_warranty_labor_modal_test_ids.save_button}
             />
           </View>
         </View>

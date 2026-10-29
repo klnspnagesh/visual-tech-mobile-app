@@ -262,7 +262,7 @@ const AiTroubleshootChatModal = ({
       <ChatKeyboardAvoidingView style={styles.screen}>
         <View style={styles.header}>
           <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
             {title || 'AI Troubleshooting'}
           </Text>
           {onShowHistory ? (
@@ -622,7 +622,10 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.TXTINPT,
   },
   title: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
     fontFamily: theme.fontFamily.black,
@@ -675,6 +678,7 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.TXTINPT,
   },
   renameText: {
+    flexShrink: 1,
     fontSize: theme.fontSize.xs,
     color: Colors.gray2,
     fontFamily: theme.fontFamily.regular,
@@ -742,6 +746,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   busyText: {
+    flexShrink: 1,
     fontSize: theme.fontSize.sm,
     color: Colors.gray2,
     fontFamily: theme.fontFamily.regular,
@@ -799,7 +804,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   input: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     maxHeight: 120,
     minHeight: 44,
     borderWidth: 1,
@@ -846,9 +854,11 @@ const styles = StyleSheet.create({
   inputLocked: {
     backgroundColor: Colors.bgColor,
   },
+  // A floor, not a fixed box: the icon inside grows with the icon setting.
   sendBtn: {
-    height: 44,
-    width: 44,
+    minHeight: 44,
+    minWidth: 44,
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -115,7 +115,13 @@ const PaymentProcessModal = ({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.overlay}>
-          <Pressable style={styles.backdrop} onPress={onClose} />
+          <Pressable
+            style={styles.backdrop}
+            onPress={onClose}
+            testID={payments_test_ids.payment_process_modal_backdrop}
+            accessible={true}
+            accessibilityLabel={payments_test_ids.payment_process_modal_backdrop}
+          />
           <View style={styles.container}>
             <View style={styles.dragHandle} />
 

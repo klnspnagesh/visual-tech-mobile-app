@@ -1070,9 +1070,14 @@ const styles = StyleSheet.create({
   manualListThumb: {
     height: 40,
     width: 40,
+    flexShrink: 0,
   },
+  // flex: 1 alone does not reliably shrink a Text in a row at large sizes.
   manualListName: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     marginLeft: 12,
     fontSize: theme.fontSize.px13,
     color: 'blue',

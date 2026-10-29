@@ -27,6 +27,13 @@ import {selectIconScale, useAppScaleStore} from './scaleStore';
  * not limited - give a limited region's icon boxes no fixed size, or size
  * them with useLimitedIconScale().
  */
+/**
+ * How far an app header bar follows the text and icon settings: 30% larger at
+ * most, the way iOS and Android grow their own navigation bars. Shared by the
+ * home header and the screen headers so they all stop at the same size.
+ */
+export const HEADER_SCALE_LIMIT = 1.3;
+
 const ScaleLimitContext = createContext(null);
 
 export const ScaleLimit = ({text, icon, exact = false, children}) => {

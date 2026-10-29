@@ -15,7 +15,7 @@ const SelectedTechList = ({techList, removeParticipant}) => {
         data={techList}
         renderItem={({item}) => (
           <View style={TechnicianListStyles.itemMainView}>
-            <View style={TechnicianListStyles.avatarView}>
+            <View style={TechnicianListStyles.avatarView(iconSize)}>
               <Image
                 source={AVATAR}
                 style={TechnicianListStyles.avatarStyle(iconSize)}
