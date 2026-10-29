@@ -9,7 +9,7 @@
 import { getRolePermission } from '../../../utils/rolePermissions';
 
 // Turns local data access for the assistant on or off.
-export const AI_DATA_PERMISSION = 'ai.assistant.data.query';
+export const AI_DATA_PERMISSION = 'aiAssistant.chat';
 
 // Credentials, the sync queue's raw API payloads, and internal bookkeeping.
 const HIDDEN_TABLES = new Set([

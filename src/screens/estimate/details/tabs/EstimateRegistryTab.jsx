@@ -109,6 +109,7 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
   // Opens on parts; the catalog's filters switch to labor. Without the parts
   // permission PartsScreen closes itself, so it opens on labor instead.
   const canViewParts = useRolePermission('parts.list.view');
+  const canCreateProposalSection = useRolePermission('estimates.proposals.create');
   const openCatalog = useCallback(
     () =>
       navigation.navigate(canViewParts ? PARTSSCREEN : Strings.LABOR_CATALOG_SCREEN, {
@@ -134,7 +135,7 @@ const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
       ) : null}
       <EstimateDetailProposalsSection
         sections={sections}
-        onAdd={openNewSection}
+        onAdd={canCreateProposalSection ? openNewSection : undefined}
         onEdit={openSection}
         onGeneratePdf={generateSectionPdf}
       />

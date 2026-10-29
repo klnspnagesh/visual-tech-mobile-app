@@ -8,20 +8,22 @@ import textStyles from '../../details/estimateDetails.styles';
 import {formatMoney} from '../proposalTotals';
 
 /** Figma "Total + Check": section total and Mark as Optional. */
-const ProposalSectionSummary = ({total, isOptional, onToggleOptional}) => (
+const ProposalSectionSummary = ({total, isOptional, onToggleOptional, canEdit = true}) => (
   <View style={styles.row}>
     <Text style={[textStyles.secondaryText, styles.total]}>
       <Text style={textStyles.boldText}>Total: </Text>
       {formatMoney(total)}
     </Text>
-    <View style={styles.optional}>
-      <FormCheckbox
-        checked={isOptional}
-        onChange={onToggleOptional}
-        label="Optional"
-        testID={estimate_edit_sections_test_ids.mark_optional}
-      />
-    </View>
+    {canEdit && (
+      <View style={styles.optional}>
+        <FormCheckbox
+          checked={isOptional}
+          onChange={onToggleOptional}
+          label="Optional"
+          testID={estimate_edit_sections_test_ids.mark_optional}
+        />
+      </View>
+    )}
   </View>
 );
 
