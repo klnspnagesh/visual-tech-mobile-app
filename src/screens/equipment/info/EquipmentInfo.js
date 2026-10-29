@@ -79,7 +79,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EquipmentWarrantyClaims from '../components/EquipmentWarrantyClaims';
-import WarrantyRecordsListModal from '../components/WarrantyRecordsListModal';
+import WarrantyRecordsListModal from '../../warranty/modals/WarrantyRecordsListModal';
 import EquipmentCard from '../components/EquipmentCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';

@@ -43,12 +43,8 @@ export const getFieldEditPermissionsByMasterField = () => ({
   [ORIGINALWOMASTERFIELDS.EMAIL]: getRolePermission('workOrders.details.fields.email_id.edit'),
 });
 
-// Address has a 3-state permission (true / false / "readOnly") instead of the
-// {view, edit} shape the other fields use - false hides it entirely, "readOnly"
-// shows it but blocks editing regardless of the create/edit form preferences.
-// Kept alongside the generic maps above so all field-permission reads live in
-// one place and can be recomputed together.
-export const getWoAddressFieldPermission = () => getRolePermission('workOrders.details.fields.address');
+export const getWoAddressFieldViewPermission = () => getRolePermission('workOrders.details.fields.address.view');
+export const getWoAddressFieldEditPermission = () => getRolePermission('workOrders.details.fields.address.edit');
 
 export const getCommentFieldsConfig = ({
   route,

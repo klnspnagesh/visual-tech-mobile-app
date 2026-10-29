@@ -16,8 +16,6 @@ import { useWorkOrderListStore } from '../../../screens/workorder/Store/WorkOrde
 import { notesTagsTypes } from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
 
-export const AI_ACTION_PERMISSION = name => `ai.assistant.actions.${name}.allow`;
-
 const MAX_NOTE_LENGTH = 4000;
 
 const workOrderRow = workOrderId =>
@@ -53,7 +51,7 @@ export const ACTIONS = {
     kind: 'action',
     title: 'Add a note to the work order',
     allowed: () =>
-      getRolePermission(AI_ACTION_PERMISSION('add_work_order_note')) &&
+      getRolePermission('aiAssistant.chat') &&
       getRolePermission('workOrders.details.notes.create'),
     description:
       "Adds a plain note to a work order (defaults to the conversation's work order). The technician sees the " +
