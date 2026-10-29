@@ -123,6 +123,7 @@ const AiTroubleshootSection = ({
   linkStatus = '',
   onGenerateWorkflow,
   onRenameWorkflow,
+  canChat = true,
 }) => {
   const [attachPickerOpen, setAttachPickerOpen] = React.useState(false);
   const [chatOpenLocal, setChatOpenLocal] = React.useState(false);
@@ -222,12 +223,14 @@ const AiTroubleshootSection = ({
         </Text>
       ) : null}
       <View style={styles.actionRow}>
-        <StepButton
-          testID={ai_troubleshoot_test_ids.chat_open}
-          title="Open conversation"
-          Icon={MoleculeIcon}
-          onPress={() => setChatOpen(true)}
-        />
+        {canChat && (
+          <StepButton
+            testID={ai_troubleshoot_test_ids.chat_open}
+            title="Open conversation"
+            Icon={MoleculeIcon}
+            onPress={() => setChatOpen(true)}
+          />
+        )}
         {causes.length > 0 ? (
           <StepButton
             testID={ai_troubleshoot_test_ids.build_workflow}
@@ -313,19 +316,21 @@ const AiTroubleshootSection = ({
         </View>
       )}
 
-      <View style={styles.actionRow}>
-        <StepButton
-          testID={ai_troubleshoot_test_ids.diagnose}
-          title="Diagnose problem"
-          Icon={MoleculeIcon}
-          onPress={() => {
-            // The description is typed in the conversation, where the input
-            // stays above the keyboard. Without equipment picked it is a
-            // conversation about the work order alone (no diagnosis needed).
-            setChatOpen(true);
-          }}
-        />
-      </View>
+      {canChat && (
+        <View style={styles.actionRow}>
+          <StepButton
+            testID={ai_troubleshoot_test_ids.diagnose}
+            title="Diagnose problem"
+            Icon={MoleculeIcon}
+            onPress={() => {
+              // The description is typed in the conversation, where the input
+              // stays above the keyboard. Without equipment picked it is a
+              // conversation about the work order alone (no diagnosis needed).
+              setChatOpen(true);
+            }}
+          />
+        </View>
+      )}
 
       {pastSessions.length > 0 && (
         <View style={styles.pastSessions}>
@@ -336,10 +341,14 @@ const AiTroubleshootSection = ({
               testID={ai_troubleshoot_test_ids.past_session(session.troubleshoot_session_id)}
               accessible={true}
               accessibilityLabel={ai_troubleshoot_test_ids.past_session(session.troubleshoot_session_id)}
-              onPress={() => {
-                openSession(session);
-                setChatOpen(true);
-              }}
+              onPress={
+                canChat
+                  ? () => {
+                      openSession(session);
+                      setChatOpen(true);
+                    }
+                  : undefined
+              }
               style={styles.pastSession}
             >
               <Text style={styles.pastSessionMeta}>
