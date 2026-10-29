@@ -130,8 +130,8 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       if (await canSyncFromErp()) {
         await fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
       }
-      const modifiedResPromise = interfacenumber
-        ? getModifiedWoByDate(interfacenumber, moment().startOf('day').format('YYYY-MM-DD HH:mm:ssZ')).catch(error => {
+      const modifiedResPromise = sono
+        ? getModifiedWoByDate(MathTruncHandler(sono), moment().startOf('day').format('YYYY-MM-DD HH:mm:ssZ')).catch(error => {
           console.warn('[WorkOrderDetails] attachment sync failed', error?.message);
           return null;
         })
