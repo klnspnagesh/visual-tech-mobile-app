@@ -14,7 +14,8 @@ import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService
 import { getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PARTSSCREEN } from '../../utils/constants';
-import { ADDEQUIPMENT, CREATE_WARRANTY, WARRANTYINFO } from '../../utils/constants';
+import { ADDEQUIPMENT, CREATE_WARRANTY, WARRANTYINFO, PDFCOMVIEW } from '../../utils/constants';
+import { generateAoSmithWarrantyPdf } from './utils/AoSmithWarrantyPdf';
 import { getRolePermission } from '../../utils/rolePermissions';
 import WorkOrderErrorModal from '../workorder/workorder/modals/WorkOrderErrorModal';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
@@ -435,7 +436,10 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   }, [navigation]);
 
   const handlePostClaims = useCallback(async () => {
-    const { submittingClaim, canSaveWarranty, warrantyName, infoValues } = latestRef.current;
+    const {
+      submittingClaim, canSaveWarranty, warrantyName, infoValues,
+      customerValues, primaryContact, workOrdersById, assignmentId,
+    } = latestRef.current;
     if (submittingClaim || !canSaveWarranty) return;
 
     const missing = getMissingRequiredFields();
@@ -443,6 +447,42 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       setModalErrors(missing.map(field => field.label));
       setHighlightedFields(missing.map(field => field.key));
       setErrorModal(true);
+      return;
+    }
+
+    const normalizedWarrantyName = String(warrantyName || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (normalizedWarrantyName === 'aosmith') {
+      setSubmittingClaim(true);
+      try {
+        const filePath = await generateAoSmithWarrantyPdf({
+          unit: { serial: infoValues.serialNumber, model: infoValues.modelNumber },
+          owner: {
+            name: customerValues.customerName,
+            phone: customerValues.customerPhone,
+            email: customerValues.customerEmail,
+            address: customerValues.address,
+          },
+          service: {
+            failureDate: infoValues.failureDate,
+            reason: workOrdersById[assignmentId]?.description || '',
+            correctiveAction: workOrdersById[assignmentId]?.bill_comment || '',
+          },
+          servicer: {
+            name: primaryContact.name || `${primaryContact.first_name ?? ''} ${primaryContact.last_name ?? ''}`.trim() || '',
+            email: primaryContact.email || '',
+          },
+        });
+        SubNavigation({
+          to: PDFCOMVIEW,
+          navigation,
+          params: { fileName: 'AOSmithWarrantyClaimSummary', title: 'A.O.Smith Warranty Claim Summary', filePath, action: 'view', popCount: 2 },
+        });
+      } catch (error) {
+        setModalErrors(['Failed to generate warranty PDF.']);
+        setErrorModal(true);
+      } finally {
+        setSubmittingClaim(false);
+      }
       return;
     }
 
@@ -480,7 +520,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     } finally {
       setSubmittingClaim(false);
     }
-  }, [getMissingRequiredFields, buildWarrantyClaimPayload, navigateToWarrantyInfo]);
+  }, [getMissingRequiredFields, buildWarrantyClaimPayload, navigateToWarrantyInfo, navigation]);
 
   const handleClaimSubmittedOk = useCallback(() => {
     setClaimSubmittedModal(false);

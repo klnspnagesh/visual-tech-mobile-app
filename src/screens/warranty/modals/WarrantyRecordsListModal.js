@@ -17,8 +17,8 @@ import EmptyListView from '../../../components/molecules/EmptyListView';
 import Strings from '../../../utils/Strings';
 import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
 import Search from '../../workorder/search/Search';
-import ClaimNotAllowedModal from '../../warranty/modals/ClaimNotAllowedModal';
-import {POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES} from '../../warranty/utils/WarrantyFields';
+import ClaimNotAllowedModal from './ClaimNotAllowedModal';
+import {POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES} from '../utils/WarrantyFields';
 
 // Normalizes whatever shape the backend answers with into a flat array of
 // warranty name rows. Confirmed envelope: GetSponsorWarrantyErpNames returns
