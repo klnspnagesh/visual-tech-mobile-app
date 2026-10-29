@@ -125,6 +125,7 @@ export default {
   SETTINGS: 'Settings',
   CHANGEPSWD: 'Change Password',
   TEXT_ICON_SETTING: 'Text and Icon Manager',
+  SHOW_AI_BUTTON: 'Show AI Assistant Button',
   LOGOUT: 'Log Out',
   UPDATEAPP: 'Update App',
   APPVERSION: 'App Version 1.2',
