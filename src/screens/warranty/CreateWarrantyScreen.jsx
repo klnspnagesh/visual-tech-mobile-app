@@ -33,6 +33,9 @@ import WarrantyInfoFieldsSection from './components/sections/InfoFieldsSection';
 import WarrantyRegistrySection from './components/sections/RegistrySection';
 import WarrantyLaborSection from './components/sections/LaborSection';
 import WarrantyMainHeader from './components/sections/MainHeader';
+import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
+import { updateStepComplete } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { processWorkflowCompletion } from '../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 
 const CUSTOMER_KEY_SET = new Set(CUSTOMER_FIELDS.map(f => f.key));
 
@@ -122,6 +125,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     assignmentId,
     infoFields,
     assignmentIdParam: route?.params?.assignmentId ?? 0,
+    workorder_step_id,
   };
 
   useEffect(() => {
@@ -435,10 +439,27 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     });
   }, [navigation]);
 
+  // A.O. Smith has no ERP claim to fetch, so AddWarrantyComponent's hasWarrantyClaim
+  // auto-check never fires for it - mark the workflow step complete here instead,
+  // once the claim summary PDF has actually been generated.
+  const completeWarrantyWorkflowStep = useCallback(async (stepId, sonoVal, assignmentIdVal) => {
+    if (!stepId) return;
+    const { stepsById, updateStep } = useWorkflowDataStore.getState();
+    const step = stepsById[stepId];
+    if (!step || step.step_complete === 1) return;
+    try {
+      const specificStep = { ...step, step_complete: 1 };
+      updateStep(stepId, specificStep);
+      await updateStepComplete(stepId, false);
+      await processWorkflowCompletion({ specificStep, sono: sonoVal, assignmentId: assignmentIdVal });
+    } catch (_) {}
+  }, []);
+
   const handlePostClaims = useCallback(async () => {
     const {
       submittingClaim, canSaveWarranty, warrantyName, infoValues,
       customerValues, primaryContact, workOrdersById, assignmentId,
+      workorder_step_id, sono,
     } = latestRef.current;
     if (submittingClaim || !canSaveWarranty) return;
 
@@ -472,6 +493,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             email: primaryContact.email || '',
           },
         });
+        await completeWarrantyWorkflowStep(workorder_step_id, sono, assignmentId);
         SubNavigation({
           to: PDFCOMVIEW,
           navigation,
@@ -520,7 +542,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     } finally {
       setSubmittingClaim(false);
     }
-  }, [getMissingRequiredFields, buildWarrantyClaimPayload, navigateToWarrantyInfo, navigation]);
+  }, [getMissingRequiredFields, buildWarrantyClaimPayload, navigateToWarrantyInfo, navigation, completeWarrantyWorkflowStep]);
 
   const handleClaimSubmittedOk = useCallback(() => {
     setClaimSubmittedModal(false);
