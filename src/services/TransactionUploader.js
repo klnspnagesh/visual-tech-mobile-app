@@ -7,6 +7,7 @@ import { setIsOfflineSyncing, useLoginDetailsStore } from '../store/globalStore'
 import {
   action,
   APIMETHODS,
+  LINK_RELATION_BULK,
   notesTagsTypes,
   referenceType,
   tableName,
@@ -21,11 +22,15 @@ import {
 } from './DbInteractor';
 import { syncPendingRename, uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
-import apiClient from './ApiClient';
+import apiClient, { middlewareApi } from './ApiClient';
 import {
   getWorkOrderIdForWorkflowActivity,
   resyncActivityLinesForWorkOrder,
 } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import {
+  getQueuedLinkRelationTransactions,
+  isLinkPayloadReady,
+} from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
 const isNetworkError = err => {
   const msg = String(err?.message || err || '');
@@ -47,6 +52,80 @@ const laborTimelineWorkOrderId = async transaction => {
     default:
       return null;
   }
+};
+
+// A queued link change whose equipment ids are all server ids (not offline uuids).
+const isLinkTransactionReady = transaction => {
+  try {
+    return isLinkPayloadReady(JSON.parse(transaction.transaction_data || '{}'));
+  } catch {
+    return false;
+  }
+};
+
+// Sends queued link_relation changes in one /Maintenance/LinkRelation/Bulk request and
+// applies each response item (matched by `index`) to its transaction. An item the server
+// turned down is dropped: it would fail on every retry, and the next Equipment Info refresh
+// puts the server's links back. Returns {refused} when the server refused the whole
+// request (HTTP error with a response), and the ids of transactions the response left
+// out, which stay queued. A request that never reached the server throws.
+// OLD: each change was POSTed on its own to request_uri (/Maintenance/linkrelation/add).
+const uploadLinkRelationBatch = async batch => {
+  const prepared = [];
+  for (const transaction of batch) {
+    prepared.push(await buildPayload(transaction));
+  }
+  let resJson;
+  try {
+    const response = await middlewareApi.post(
+      LINK_RELATION_BULK,
+      prepared.map(p => p.bodyData),
+    );
+    resJson = response.data;
+  } catch (err) {
+    if (err.response) {
+      return { refused: true, leftIds: [] };
+    }
+    throw err;
+  }
+  const rows = Array.isArray(resJson?.data) ? resJson.data : [];
+  const leftIds = [];
+  for (let i = 0; i < batch.length; i++) {
+    const transaction = batch[i];
+    const { transType, clientUuid } = prepared[i];
+    const row = rows.find(r => Number(r?.index) === i);
+    if (!row) {
+      leftIds.push(transaction.transaction_id);
+      continue;
+    }
+    try {
+      if (row.success && row.result?.success) {
+        await updateMobileClientOnSuccessfulServerRequest(
+          transaction.transaction_id,
+          clientUuid,
+          row.result?.data ?? null,
+          clientUuid,
+          transType,
+          transaction.table_name,
+          transaction.transaction_data,
+          transaction.request_uri,
+        );
+      } else {
+        await UpdateTransactionFunOfflineDelete(
+          transaction.transaction_id,
+          transaction.transaction_data,
+        );
+      }
+    } catch (err) {
+      console.error(
+        'Error occurred while processing transaction:',
+        { transaction_id: transaction.transaction_id, table_name: transaction.table_name, transType },
+        err?.message,
+        err?.stack,
+      );
+    }
+  }
+  return { refused: false, leftIds };
 };
 
 // One upload run at a time. Callers (reconnect, Settings sync, work order
@@ -90,6 +169,9 @@ const runUploadTransactions = async () => {
     setIsOfflineSyncing(true);
     const failedTransactionIds = [];
     let laborLaneBlocked = false;
+    // Set when the server refuses a multi-change link request; the rest of this run's
+    // link changes then go one per request, so only the bad one is dropped.
+    let linkBulkRefused = false;
     const laborTimelineWorkOrderIds = new Set();
     while (true) {
       let transaction = await getTransactions(failedTransactionIds);
@@ -111,6 +193,35 @@ const runUploadTransactions = async () => {
       }
 
       try {
+        // Link changes go up together in one bulk request. One whose equipment is still an
+        // offline uuid goes alone (as before, the server refuses it and it is dropped).
+        if (transaction.table_name === tableName?.link_relation) {
+          let batch = [transaction];
+          if (!linkBulkRefused && isLinkTransactionReady(transaction)) {
+            const queued = await getQueuedLinkRelationTransactions(failedTransactionIds);
+            const ready = queued.filter(isLinkTransactionReady);
+            if (ready.length) {
+              batch = ready;
+            }
+          }
+          try {
+            const { refused, leftIds } = await uploadLinkRelationBatch(batch);
+            if (refused && batch.length > 1) {
+              linkBulkRefused = true;
+            } else if (refused) {
+              await UpdateTransactionFunOfflineDelete(
+                transaction.transaction_id,
+                transaction.transaction_data,
+              );
+            }
+            failedTransactionIds.push(...leftIds);
+          } catch (err) {
+            failedTransactionIds.push(...batch.map(t => t.transaction_id));
+            throw err;
+          }
+          continue;
+        }
+
         // Blob attachment — needs SAS upload flow, cannot use normal fetch.
         if (transaction.table_name === tableName?.attachment) {
           const txData = transaction.transaction_data

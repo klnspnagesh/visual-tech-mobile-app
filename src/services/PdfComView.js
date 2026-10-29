@@ -1393,6 +1393,8 @@ MathTruncHandler(inputitem?.workorder_step_id),
      const action = pendingNavigationRef.current;
     pendingNavigationRef.current = null;
     navigation.dispatch(action);
+    } else if (route?.params?.popCount > 1) {
+      navigation.pop(route.params.popCount);
     } else {
       navigation.goBack();
     }

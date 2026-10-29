@@ -28,7 +28,7 @@ import AiTroubleshootSection from './AiTroubleshootSection';
 import { toPlainText } from './AiTroubleshootChatModal';
 import openAiRecord from './openAiRecord';
 import AiWorkOrderPicker from './AiWorkOrderPicker';
-import { getRolePermission } from '../../utils/rolePermissions';
+import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 
 // Off any record: history only, nothing to diagnose.
 const NO_RECORD = { key: 'no_record', scope: 'none', equipmentList: [] };
@@ -81,10 +81,12 @@ const AiAssistantSession = ({
   const [view, setView] = React.useState(initialView);
   const viewRef = React.useRef(initialView);
   const backStack = React.useRef(initialBackStack);
+  const canChat = useRolePermission('aiAssistant.chat');
   const show = React.useCallback(next => {
-    viewRef.current = next;
-    setView(next);
-  }, []);
+    const target = next === AiView.CHAT && !canChat ? AiView.HISTORY : next;
+    viewRef.current = target;
+    setView(target);
+  }, [canChat]);
   const go = React.useCallback(
     next => {
       const current = viewRef.current;
@@ -223,7 +225,7 @@ const AiAssistantSession = ({
   // otherwise the conversation stays open with its "Open work order" link.
   const canGenerate =
     controller.canGenerateWorkflow &&
-    getRolePermission('workOrders.details.tabs.workflows.create');
+    getRolePermission('aiAssistant.generateWorkflow');
   // The conversation stays open and shows the new workflow (name and steps)
   // with a link to the work order's Workflows tab.
   const generateWorkflow = async () => {
@@ -263,7 +265,7 @@ const AiAssistantSession = ({
             testID={ai_troubleshoot_test_ids.history_session(session.troubleshoot_session_id)}
             accessible={true}
             accessibilityLabel={ai_troubleshoot_test_ids.history_session(session.troubleshoot_session_id)}
-            onPress={() => openFromHistory(session)}
+            onPress={canChat ? () => openFromHistory(session) : undefined}
             style={styles.historyRow}
           >
             <Text style={styles.historyMeta}>
@@ -291,13 +293,14 @@ const AiAssistantSession = ({
     customerNumber: context.customerNumber,
     workOrderName: context.workOrderName,
     chatOpen,
+    canChat,
     onChatOpenChange: setConversationOpen,
     onNewChat: newChat,
     onShowHistory: showHistoryFromChat,
     onOpenLink: openLink,
     linkStatus,
     onGenerateWorkflow: canGenerate ? generateWorkflow : undefined,
-    onRenameWorkflow: getRolePermission('workOrders.details.tabs.workflows.create')
+    onRenameWorkflow: getRolePermission('aiAssistant.generateWorkflow')
       ? controller.renameWorkflow
       : undefined,
   };
@@ -313,16 +316,18 @@ const AiAssistantSession = ({
         <Text style={styles.title} numberOfLines={1}>
           AI Assistant
         </Text>
-        <Pressable
-          testID={ai_troubleshoot_test_ids.new_chat}
-          accessible={true}
-          accessibilityLabel={ai_troubleshoot_test_ids.new_chat}
-          onPress={newChat}
-          hitSlop={10}
-          style={styles.headerBtn}
-        >
-          <PlusIcon width={24} height={24} />
-        </Pressable>
+        {canChat && (
+          <Pressable
+            testID={ai_troubleshoot_test_ids.new_chat}
+            accessible={true}
+            accessibilityLabel={ai_troubleshoot_test_ids.new_chat}
+            onPress={newChat}
+            hitSlop={10}
+            style={styles.headerBtn}
+          >
+            <PlusIcon width={24} height={24} />
+          </Pressable>
+        )}
         {hasRecord || picking ? (
           <Pressable
             testID={ai_troubleshoot_test_ids.history}
@@ -353,7 +358,7 @@ const AiAssistantSession = ({
         {historyVisible ? (
           renderHistory()
         ) : picking ? (
-          <AiWorkOrderPicker onPick={wo => onPickWorkOrder?.(wo)} onJustAsk={justAsk} />
+          <AiWorkOrderPicker onPick={wo => onPickWorkOrder?.(wo)} onJustAsk={canChat ? justAsk : undefined} />
         ) : (
           <AiTroubleshootSection {...sectionProps} part="body" />
         )}
@@ -417,9 +422,10 @@ const AiAssistant = ({ navigation }) => {
     setPicked(null);
     setResume({ view: AiView.PICKER, stack: [AiView.HISTORY] });
   }, []);
-  // Signed in, online, and the sponsor is on the AI package - the same gate as
-  // every other AI entry point.
-  if (!isPasscodeVerified || !isConnected || !subscribedPackages?.hasAI) return null;
+  const canViewAi = useRolePermission('aiAssistant.view');
+  // Signed in, online, the sponsor is on the AI package, and this role may see
+  // the assistant at all - the same gate as every other AI entry point.
+  if (!isPasscodeVerified || !isConnected || !subscribedPackages?.hasAI || !canViewAi) return null;
   const context = registered ?? picked ?? NO_RECORD;
   const isPicked = !registered && !!picked;
   const isResumed = !registered && !picked && !!resume;

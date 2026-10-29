@@ -46,7 +46,8 @@ import { useRolePermissionsReady } from '../../../../utils/rolePermissions';
 import {
   getFieldViewPermissionsByMasterField,
   getFieldEditPermissionsByMasterField,
-  getWoAddressFieldPermission,
+  getWoAddressFieldViewPermission,
+  getWoAddressFieldEditPermission,
   getCommentFieldsConfig,
   getDropdownFieldsConfig,
   formatWoType,
@@ -1933,16 +1934,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     [rolePermissionsReady],
   );
 
-  // Address has a 3-state permission (true / false / "readOnly") instead of the
-  // {view, edit} shape the other fields use - false hides it entirely, "readOnly"
-  // shows it but blocks editing regardless of the create/edit form preferences.
-  const woAddressFieldPermission = useMemo(
-    () => getWoAddressFieldPermission(),
+  const isWoAddressFieldRoleVisible = useMemo(
+    () => getWoAddressFieldViewPermission(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rolePermissionsReady],
   );
-  const isWoAddressFieldRoleVisible = woAddressFieldPermission !== false;
-  const isWoAddressFieldRoleEditable = woAddressFieldPermission === true || woAddressFieldPermission === undefined;
+  const isWoAddressFieldRoleEditable = useMemo(
+    () => getWoAddressFieldEditPermission(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rolePermissionsReady],
+  );
 
   const isFieldVisible = fieldName =>
     isFieldVisibleUtil(fieldName, {

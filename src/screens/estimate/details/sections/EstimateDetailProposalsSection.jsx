@@ -28,10 +28,12 @@ const EstimateDetailProposalsSection = ({sections = [], onAdd, onEdit, onGenerat
     collapsible={false}
     testID={estimate_details_test_ids.proposals_section}
     rightAccessory={
-      <FormSectionAddButton
-        onPress={onAdd}
-        testID={estimate_details_test_ids.proposals_add_button}
-      />
+      onAdd ? (
+        <FormSectionAddButton
+          onPress={onAdd}
+          testID={estimate_details_test_ids.proposals_add_button}
+        />
+      ) : null
     }>
     {sections.map(section => (
       <View key={section.key} style={styles.card}>
