@@ -3,8 +3,8 @@ import { insertOrReplaceCrticalData } from '../DownloadWoData';
 import { notesTagsTypes, tableName, transactionType } from '../../utils/constants';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
-// The table comes from the server schema scripts. Rows are the
-// /Maintenance/linkrelation/add response `data`.
+// The table comes from the server schema scripts. Rows are a
+// /Maintenance/LinkRelation/Bulk response item's `result.data`.
 export const saveLinkRelation = async linkRelation => {
   if (linkRelation?.link_relation_id == null) return false;
   const saved = await insertOrReplaceCrticalData(tableName.link_relation, [
@@ -21,6 +21,60 @@ export const saveLinkRelation = async linkRelation => {
   }
   return saved;
 };
+
+// Emitted (react-native-event-listeners) after a socket push changed link_relation rows,
+// with {sourceIds}; an open Equipment Info for one of those sources reloads its links.
+export const LINK_RELATION_UPDATED_EVENT = 'LINK_RELATION_UPDATED';
+
+// Comparable form of an equipment id from any source: iOS stores and the socket may send
+// numeric ids as 123.0 / '123.0', so String() alone would not match '123'. Uuids pass through.
+export const linkIdKey = value =>
+  value === null || value === undefined || value === '' ? null : String(value).replace(/\.0+$/, '');
+
+// A link_relation row pushed over the socket (INSERT, or UPDATE for a replace). Idempotent:
+// keyed on link_relation_id, so the device that made the link can receive it again. Also
+// drops this device's offline copy of the same link (negative temporary id), which would
+// otherwise show twice if the push lands before the queued add's response swaps the id.
+export const applySocketLinkRelation = async linkRelation => {
+  const saved = await saveLinkRelation(linkRelation);
+  if (!saved) return false;
+  await new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM ${tableName.link_relation}
+          WHERE link_relation_id < 0 AND source_id = ? AND related_id = ? AND link_type = ?`,
+        [linkRelation.source_id, linkRelation.related_id, linkRelation.link_type],
+        () => resolve(),
+        (_tx, error) => {
+          console.error('applySocketLinkRelation error:', error);
+          resolve();
+        },
+      );
+    });
+  });
+  return true;
+};
+
+// source_id of a local link, or null; read before a socket DELETE, whose payload may
+// carry only the link_relation_id.
+export const getLinkRelationSourceId = linkRelationId =>
+  new Promise(resolve => {
+    if (linkRelationId === null || linkRelationId === undefined || linkRelationId === '') {
+      resolve(null);
+      return;
+    }
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT source_id FROM ${tableName.link_relation} WHERE link_relation_id = ? LIMIT 1`,
+        [Number(linkRelationId)],
+        (_tx, results) => resolve(results.rows.length ? results.rows.item(0)?.source_id : null),
+        (_tx, error) => {
+          console.error('getLinkRelationSourceId error:', error);
+          resolve(null);
+        },
+      );
+    });
+  });
 
 // Removes one link after the server confirms the unlink (action 'D').
 export const deleteLinkRelation = linkRelationId =>
@@ -109,6 +163,42 @@ export const getNextLinkRelationId = () =>
 
 // A temporary (offline) link_relation_id is negative; see getNextLinkRelationId.
 export const isPendingLinkRelationId = linkRelationId => Number(linkRelationId) < 0;
+
+// An id the server can take: a positive number. Offline-created equipment still has a
+// uuid until it syncs, so a link touching it has to wait in the queue.
+export const isServerLinkId = id => id == null || (typeof id === 'number' && id > 0);
+
+// True when every equipment id in a link payload is one the server knows.
+export const isLinkPayloadReady = payload =>
+  [payload?.source_id, payload?.related_id, payload?.new_related_id].every(isServerLinkId);
+
+// Unsynced link_relation transactions in upload order (the order getTransactions uses
+// within the link_relation bucket), skipping excludeTransactionIds.
+export const getQueuedLinkRelationTransactions = (excludeTransactionIds = []) =>
+  new Promise(resolve => {
+    const excludeClause = excludeTransactionIds.length
+      ? `AND transaction_id NOT IN (${excludeTransactionIds.map(() => '?').join(',')})`
+      : '';
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions
+          WHERE server_sync = 0 AND table_name = ? ${excludeClause}
+          ORDER BY priority ASC, transaction_id ASC`,
+        [tableName.link_relation, ...excludeTransactionIds],
+        (_tx, results) => {
+          const rows = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            rows.push(results.rows.item(i));
+          }
+          resolve(rows);
+        },
+        (_tx, error) => {
+          console.error('getQueuedLinkRelationTransactions error:', error);
+          resolve([]);
+        },
+      );
+    });
+  });
 
 // Points an existing local link at another equipment (replace, action 'U').
 export const updateLinkRelationRelatedId = (linkRelationId, newRelatedId) =>
