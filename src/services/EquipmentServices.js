@@ -1,6 +1,7 @@
 import {v4 as uuidv4} from 'uuid';
 import {
   APIMETHODS,
+  LINK_RELATION_BULK,
   action,
   equipement_type,
   manufacture_type,
@@ -52,7 +53,9 @@ import {
   getNextLinkRelationId,
   getQueuedLinkAdd,
   hasPendingLinkRelationTransactions,
+  isLinkPayloadReady,
   isPendingLinkRelationId,
+  isServerLinkId,
   replaceLinkRelationsForSource,
   saveLinkRelation,
   updateLinkRelationRelatedId,
@@ -940,160 +943,214 @@ const toLinkId = id => {
   return Number.isFinite(num) ? Math.trunc(num) : id;
 };
 
-// An id the server can take: a positive number. Offline-created equipment still has a
-// uuid until it syncs, so a link touching it has to wait in the queue.
-const isServerLinkId = id => id == null || (typeof id === 'number' && id > 0);
-
 // action 'A' links related_id to source_id, 'U' repoints link_relation_id at
 // new_related_id (replace), 'D' removes link_relation_id; link_type is the reference
-// type (11 = equipment). Same endpoint and payload as the web Linked Equipment section.
-// Offline (or when the request never reached the server) the same payload is queued as a
-// link_relation transaction and the local table is updated right away. An offline add
-// gets a temporary negative link_relation_id, used as the transaction's client_id so the
-// uploader can replace it with the server's id after sync.
-// A server rejection (HTTP error with a response) is returned as {success: false, reason}
-// and never queued - retrying it would only fail again.
-export const linkAndUnlinkEquipment = async ({
+// type (11 = equipment). Same payload as the web Linked Equipment section.
+const buildLinkPayload = ({
   action,
   link_type = notesTagsTypes.equipment,
   source_id,
   related_id,
   link_relation_id = null,
   new_related_id = null,
-}) => {
-  const requestPath = '/Maintenance/linkrelation/add';
-  const requestUrl = Environment.middleWareUrl + requestPath;
-  const isAdd = action === 'A';
-  const isReplace = action === 'U';
-  const actionType = isAdd
+}) => ({
+  action,
+  link_type,
+  source_id: toLinkId(source_id),
+  related_id: toLinkId(related_id),
+  link_relation_id: toLinkId(link_relation_id),
+  new_related_id: toLinkId(new_related_id),
+});
+
+const linkActionType = linkAction =>
+  linkAction === 'A'
     ? transactionType.TYPE_ADD
-    : isReplace
+    : linkAction === 'U'
     ? transactionType.TYPE_EDIT
     : transactionType.TYPE_DELETE;
-  const payload = {
-    action,
-    link_type,
-    source_id: toLinkId(source_id),
-    related_id: toLinkId(related_id),
-    link_relation_id: toLinkId(link_relation_id),
-    new_related_id: toLinkId(new_related_id),
-  };
 
-  // The link's add is still queued (temporary id): the server has never seen it, so
-  // change the queued add instead of sending a D / U for a row that doesn't exist.
-  if (!isAdd && isPendingLinkRelationId(link_relation_id)) {
-    if (isReplace) {
-      const queuedAdd = await getQueuedLinkAdd(link_relation_id);
-      if (queuedAdd) {
-        let queuedPayload = {};
-        try {
-          queuedPayload = JSON.parse(queuedAdd.transaction_data || '{}');
-        } catch (_) {}
-        await updateQueuedLinkTransactionData(
-          queuedAdd.transaction_id,
-          JSON.stringify({...queuedPayload, related_id: payload.new_related_id}),
-        );
-      }
-      await updateLinkRelationRelatedId(link_relation_id, payload.new_related_id);
-      return {
-        success: true,
-        reason: '',
-        data: {...payload, related_id: payload.new_related_id},
-      };
-    }
-    await cancelQueuedLinkAdd(link_relation_id);
-    await deleteLinkRelation(link_relation_id);
-    return {success: true, reason: '', data: payload};
-  }
-  // OLD: cancelled via DeleteTransactionTransactionUploader(String(link_relation_id)),
-  // which matched any table's unsynced transaction with that client_id.
-
-  const buildTransaction = clientId => ({
+// One link change per transaction, so a queued add can still be changed or cancelled on
+// its own; the uploader sends all queued ones together to /Maintenance/LinkRelation/Bulk.
+const buildLinkTransaction = (payload, clientId) => {
+  const actionType = linkActionType(payload.action);
+  return {
     table_name: tableName.link_relation,
     transaction_type: actionType,
     server_sync: false,
     client_id: clientId,
-    request_uri: requestUrl,
+    request_uri: Environment.middleWareUrl + LINK_RELATION_BULK,
     transaction_data: JSON.stringify(payload),
     priority: priorityValc(actionType),
-  });
-
-  const queueOffline = async () => {
-    if (isAdd) {
-      const tempId = await getNextLinkRelationId();
-      await insertTransactionFromObject(buildTransaction(String(tempId)), null, false);
-      const localRow = {
-        link_relation_id: tempId,
-        link_type,
-        source_id: payload.source_id,
-        related_id: payload.related_id,
-        created_by: useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? null,
-      };
-      await saveLinkRelation(localRow);
-      return {success: true, reason: '', data: localRow};
-    }
-    await insertTransactionFromObject(buildTransaction(await generateUuidGlobal()), null, false);
-    if (isReplace) {
-      await updateLinkRelationRelatedId(link_relation_id, payload.new_related_id);
-      return {
-        success: true,
-        reason: '',
-        data: {...payload, related_id: payload.new_related_id},
-      };
-    }
-    await deleteLinkRelation(link_relation_id);
-    return {success: true, reason: '', data: payload};
   };
+};
 
-  const network = await InternetConnectionCheck();
-  const idsReady = [payload.source_id, payload.related_id, payload.new_related_id].every(
-    isServerLinkId,
-  );
-  if (!network || !idsReady) {
-    return queueOffline();
-  }
-
-  try {
-    const response = await middlewareApi.post(requestPath, payload);
-    const resJson = response.data;
-    if (resJson?.success) {
-      await insertTransactionFromObject(
-        {
-          ...buildTransaction(await generateUuidGlobal()),
-          server_sync: true,
-          server_id: isAdd ? resJson?.data?.link_relation_id : payload.link_relation_id,
-        },
-        null,
-        network,
+// The link's add is still queued (temporary id): the server has never seen it, so
+// change the queued add instead of sending a D / U for a row that doesn't exist.
+const applyToQueuedLink = async payload => {
+  const {link_relation_id} = payload;
+  if (payload.action === 'U') {
+    const queuedAdd = await getQueuedLinkAdd(link_relation_id);
+    if (queuedAdd) {
+      let queuedPayload = {};
+      try {
+        queuedPayload = JSON.parse(queuedAdd.transaction_data || '{}');
+      } catch (_) {}
+      await updateQueuedLinkTransactionData(
+        queuedAdd.transaction_id,
+        JSON.stringify({...queuedPayload, related_id: payload.new_related_id}),
       );
-      // Mirror the server change into the local link_relation table.
-      if (isAdd) {
-        await saveLinkRelation(resJson?.data);
-      } else if (isReplace) {
-        await updateLinkRelationRelatedId(
-          resJson?.data?.link_relation_id ?? link_relation_id,
-          resJson?.data?.related_id ?? payload.new_related_id,
-        );
-      } else if (link_relation_id != null) {
-        await deleteLinkRelation(link_relation_id);
-      }
     }
-    return resJson;
+    await updateLinkRelationRelatedId(link_relation_id, payload.new_related_id);
+    return {
+      success: true,
+      reason: '',
+      data: {...payload, related_id: payload.new_related_id},
+    };
+  }
+  await cancelQueuedLinkAdd(link_relation_id);
+  await deleteLinkRelation(link_relation_id);
+  return {success: true, reason: '', data: payload};
+};
+// OLD: cancelled via DeleteTransactionTransactionUploader(String(link_relation_id)),
+// which matched any table's unsynced transaction with that client_id.
+
+// Queues the change for the uploader and updates the local table right away. An offline
+// add gets a temporary negative link_relation_id, used as the transaction's client_id so
+// the uploader can replace it with the server's id after sync.
+const queueLinkChange = async payload => {
+  const {link_relation_id} = payload;
+  if (payload.action === 'A') {
+    const tempId = await getNextLinkRelationId();
+    await insertTransactionFromObject(buildLinkTransaction(payload, String(tempId)), null, false);
+    const localRow = {
+      link_relation_id: tempId,
+      link_type: payload.link_type,
+      source_id: payload.source_id,
+      related_id: payload.related_id,
+      created_by: useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? null,
+    };
+    await saveLinkRelation(localRow);
+    return {success: true, reason: '', data: localRow};
+  }
+  await insertTransactionFromObject(
+    buildLinkTransaction(payload, await generateUuidGlobal()),
+    null,
+    false,
+  );
+  if (payload.action === 'U') {
+    await updateLinkRelationRelatedId(link_relation_id, payload.new_related_id);
+    return {
+      success: true,
+      reason: '',
+      data: {...payload, related_id: payload.new_related_id},
+    };
+  }
+  await deleteLinkRelation(link_relation_id);
+  return {success: true, reason: '', data: payload};
+};
+
+// Records a change the server accepted and mirrors it into the local link_relation table.
+const applyServerLinkChange = async (payload, data) => {
+  const isAdd = payload.action === 'A';
+  await insertTransactionFromObject(
+    {
+      ...buildLinkTransaction(payload, await generateUuidGlobal()),
+      server_sync: true,
+      server_id: isAdd ? data?.link_relation_id : payload.link_relation_id,
+    },
+    null,
+    true,
+  );
+  if (isAdd) {
+    await saveLinkRelation(data);
+  } else if (payload.action === 'U') {
+    await updateLinkRelationRelatedId(
+      data?.link_relation_id ?? payload.link_relation_id,
+      data?.related_id ?? payload.new_related_id,
+    );
+  } else if (payload.link_relation_id != null) {
+    await deleteLinkRelation(payload.link_relation_id);
+  }
+};
+
+// Several link changes (see buildLinkPayload) in one /Maintenance/LinkRelation/Bulk
+// request. Returns one {success, reason, data} per change, in the same order.
+// A change on a still-queued link is applied to the queue, and one that can't be sent
+// (offline, or an equipment id that is still a uuid) is queued; the rest are sent.
+// Response items are matched to the request by `index`; one counts as saved only when
+// both the item and its `result` report success.
+// When the request never reached the server, the sent changes are queued. A server
+// rejection (HTTP error with a response) fails them all with its reason and is never
+// queued - retrying it would only fail again.
+export const bulkLinkAndUnlinkEquipment = async changes => {
+  const payloads = (changes || []).map(buildLinkPayload);
+  const results = new Array(payloads.length);
+  const toSend = [];
+  const network = await InternetConnectionCheck();
+  for (let i = 0; i < payloads.length; i++) {
+    const payload = payloads[i];
+    if (payload.action !== 'A' && isPendingLinkRelationId(payload.link_relation_id)) {
+      results[i] = await applyToQueuedLink(payload);
+    } else if (!network || !isLinkPayloadReady(payload)) {
+      results[i] = await queueLinkChange(payload);
+    } else {
+      toSend.push(i);
+    }
+  }
+  if (!toSend.length) return results;
+
+  let resJson;
+  try {
+    const response = await middlewareApi.post(
+      LINK_RELATION_BULK,
+      toSend.map(i => payloads[i]),
+    );
+    resJson = response.data;
   } catch (error) {
     if (error?.response) {
       // The server answered and refused (validation, "Link not found", ...).
       const body = error.response.data;
-      return {
-        success: false,
-        reason: body?.reason || body?.message || error?.message,
-        data: body?.data ?? null,
-      };
+      const reason = body?.reason || body?.message || error?.message;
+      toSend.forEach(i => {
+        results[i] = {success: false, reason, data: null};
+      });
+      return results;
     }
-    // The request didn't go through: keep the change locally and let the uploader send it.
-    console.error('linkAndUnlinkEquipment error, queued for sync:', error?.message || error);
-    return queueOffline();
+    // The request didn't go through: keep the changes locally and let the uploader send them.
+    console.error('bulkLinkAndUnlinkEquipment error, queued for sync:', error?.message || error);
+    for (const i of toSend) {
+      results[i] = await queueLinkChange(payloads[i]);
+    }
+    return results;
   }
+
+  const rows = Array.isArray(resJson?.data) ? resJson.data : [];
+  for (let n = 0; n < toSend.length; n++) {
+    const i = toSend[n];
+    const row = rows.find(r => Number(r?.index) === n);
+    const data = row?.result?.data ?? null;
+    if (!(row?.success && row?.result?.success)) {
+      results[i] = {
+        success: false,
+        reason: row?.result?.reason || row?.message || resJson?.message || '',
+        data,
+      };
+      continue;
+    }
+    try {
+      await applyServerLinkChange(payloads[i], data);
+    } catch (err) {
+      // Saved on the server; the next Equipment Info refresh brings the local table in line.
+      console.error('bulkLinkAndUnlinkEquipment local update error:', err?.message || err);
+    }
+    results[i] = {success: true, reason: '', data};
+  }
+  return results;
 };
+
+// A single link change (Equipment Info link / unlink), sent through the bulk endpoint.
+export const linkAndUnlinkEquipment = async change =>
+  (await bulkLinkAndUnlinkEquipment([change]))[0];
 
 
 export const getEquipDetailsOnRefresh = async equipId => {

@@ -17,6 +17,7 @@ export const GET_ALL_TAG_MAINTANACE = '/Maintenance/get/tag/maintenance';
 export const GETALLCOUNTRIES = '/Maintenance/search/countries';
 export const GETALLSTATES = '/Maintenance/search/states';
 export const GETALLCITIES = '/Maintenance/search/cities';
+export const LINK_RELATION_BULK = '/Maintenance/LinkRelation/Bulk';
 export const EQUIPMENTMODELS = '/Manuals/GetModels';
 export const APP_TYPE = 'visual tech mobile';
 export const CONTENT_TYPE = 'application/json';
