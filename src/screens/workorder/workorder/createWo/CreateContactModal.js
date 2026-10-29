@@ -996,6 +996,7 @@ const CreateContactModal = ({
                               getFieldLabel(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE, 'Phone Number')
                             ] = event.nativeEvent.layout;
                           }}
+                          testID={work_order_test_ids.contact_modal_phone_input}
                           placeholder={Strings.MEDIA_PHONE_NUMBER}
                           value={phNum}
                           label={

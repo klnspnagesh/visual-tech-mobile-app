@@ -26,6 +26,7 @@ import SaveSVGIcon from '../../assets/Images/save.svg';
 import CalendarIcon from '../../assets/Images/calendarFilled.svg';
 import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import { createAssignmentSchedule } from '../../services/StatusChangeService';
+import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const CreateAssignmentScheduleModal = ({
   visible,
@@ -148,7 +149,12 @@ const CreateAssignmentScheduleModal = ({
                   <Text style={[styles.headerTitle, { fontSize: theme.fontSize.lg }]}>
                     Create Scheduled Assignment
                   </Text>
-                  <Pressable onPress={handleCancel} hitSlop={10}>
+                  <Pressable
+                    testID={labor_test_ids.labor_schedule_modal_close}
+                    accessible={true}
+                    accessibilityLabel={labor_test_ids.labor_schedule_modal_close}
+                    onPress={handleCancel}
+                    hitSlop={10}>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </Pressable>
                 </View>
@@ -160,7 +166,11 @@ const CreateAssignmentScheduleModal = ({
                   showsVerticalScrollIndicator={false}
                 >
                   {/* Time */}
-                  <Pressable onPress={() => setPickerMode('time')}>
+                  <Pressable
+                    testID={labor_test_ids.labor_schedule_modal_time}
+                    accessible={true}
+                    accessibilityLabel={labor_test_ids.labor_schedule_modal_time}
+                    onPress={() => setPickerMode('time')}>
                     <CustomTextInputField
                       label="Time"
                       value={moment(time).format('h:mm A')}
@@ -173,7 +183,11 @@ const CreateAssignmentScheduleModal = ({
                   </Pressable>
 
                   {/* Date */}
-                  <Pressable onPress={() => setPickerMode('date')}>
+                  <Pressable
+                    testID={labor_test_ids.labor_schedule_modal_date}
+                    accessible={true}
+                    accessibilityLabel={labor_test_ids.labor_schedule_modal_date}
+                    onPress={() => setPickerMode('date')}>
                     <CustomTextInputField
                       label="Date"
                       required
@@ -195,10 +209,12 @@ const CreateAssignmentScheduleModal = ({
                     multiline={false}
                     keyboardType="numeric"
                     errorBorder={!!ettcError}
+                    testID={labor_test_ids.labor_schedule_modal_ettc_input}
                   />
 
                   {/* Work Order — not editable */}
                   <CustomTextInputField
+                    testID={labor_test_ids.labor_schedule_modal_work_order}
                     label="Work Order"
                     value={workOrderNo}
                     onChangeText={() => {}}
@@ -209,6 +225,7 @@ const CreateAssignmentScheduleModal = ({
 
                   {/* Status — dropdown disabled for now, shown as read-only */}
                   <CustomTextInputField
+                    testID={labor_test_ids.labor_schedule_modal_status}
                     label="Status"
                     required
                     value={status}
@@ -220,6 +237,7 @@ const CreateAssignmentScheduleModal = ({
 
                   {/* Schedule Type — dropdown disabled for now, shown as read-only */}
                   <CustomTextInputField
+                    testID={labor_test_ids.labor_schedule_modal_schedule_type}
                     label="Schedule Type"
                     value={scheduleType}
                     onChangeText={() => {}}
@@ -230,6 +248,7 @@ const CreateAssignmentScheduleModal = ({
 
                   {/* Technicians — dropdown disabled for now, shown as read-only */}
                   <CustomTextInputField
+                    testID={labor_test_ids.labor_schedule_modal_technicians}
                     label="Technicians"
                     required
                     value={technician}
@@ -245,6 +264,7 @@ const CreateAssignmentScheduleModal = ({
                 {/* ===== Footer ===== */}
                 <View style={styles.footer}>
                   <DynamicButton
+                    testID={labor_test_ids.labor_schedule_modal_cancel}
                     title="Cancel"
                     Icon={CloseSVGIcon}
                     btnSizeValue={iconSizeValue}
@@ -252,6 +272,7 @@ const CreateAssignmentScheduleModal = ({
                     disabled={saving}
                   />
                   <DynamicButton
+                    testID={labor_test_ids.labor_schedule_modal_save}
                     title="Save"
                     Icon={SaveSVGIcon}
                     btnSizeValue={iconSizeValue}

@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert } from 'react-native';
+import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert, ScrollView } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
@@ -321,14 +321,18 @@ const SignatureScreen = ({
                         </Pressable>
                     </View>
  
-                    <View>
-                        <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.name}</Text></Text>
-                    </View>
+                    {/* Capped and scrollable: a long instruction at a large text size
+                        otherwise pushed the pad and its Save button out of the card. */}
+                    <ScrollView style={styles.stepInfo}>
+                        <View>
+                            <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.name}</Text></Text>
+                        </View>
                
-                    <View>
-                        {signatureData?.step_instructions.length > 0 &&
-                            <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.step_instructions}</Text></Text>}
-                    </View>
+                        <View>
+                            {signatureData?.step_instructions.length > 0 &&
+                                <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.step_instructions}</Text></Text>}
+                        </View>
+                    </ScrollView>
                     <View style={styles.container}>
                         <View style={styles.preview}>
                             {signature && (
@@ -386,6 +390,7 @@ const SignatureScreen = ({
                             <DynamicButton
                                 title={'Clear'}
                                 Icon={CloseMainIcon}
+                                testID={reusable_component_test_ids.signature_clear_button}
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleGoBack}
                                 disabled={isLoading}
@@ -394,6 +399,7 @@ const SignatureScreen = ({
                             <DynamicButton
                                 title="Save"
                                 Icon={SaveIcon}
+                                testID={reusable_component_test_ids.signature_save_button}
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleSave}
                                 loading={isLoading}
@@ -471,6 +477,10 @@ const styles = StyleSheet.create({
         fontSize: theme.fontSize.lg,
         fontWeight: 'bold',
         color: '#080808',
+    },
+    stepInfo: {
+        flexGrow: 0,
+        maxHeight: '30%',
     },
     stepName: {
         // fontSize: theme.fontSize.xs,

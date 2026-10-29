@@ -132,6 +132,11 @@ const StatusCell = memo(({ partNumber, status, onStatusChange, disabled }) => {
         <Pressable
           style={styles.statusModalBackdrop}
           onPress={() => setStatusModalVisible(false)}
+          testID={parts_test_ids.parts_table_status_backdrop(partNumber)}
+          // Not accessible: it wraps the menu's own controls, and an accessible
+          // container hides its children (and their testIDs) from iOS automation.
+          accessible={false}
+          accessibilityLabel={parts_test_ids.parts_table_status_backdrop(partNumber)}
         >
           {statusAnchor && (
             <View

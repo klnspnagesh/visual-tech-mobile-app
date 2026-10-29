@@ -1,6 +1,21 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import {theme} from '../../theme';
+import { scaleIconBox } from '../../utils/Values';
+import { useFontSize } from '../FontSizeContext';
+
+// The icon box clips (overflow hidden), so its numeric size - the default or a
+// caller's iconWrapStyle - grows with the icon inside it.
+const scaledIconBox = iconWrapStyle => {
+  const flat = StyleSheet.flatten([styles.iconWrap, iconWrapStyle]) || {};
+  const box = {};
+  ['width', 'height'].forEach(key => {
+    if (typeof flat[key] === 'number') {
+      box[key] = scaleIconBox(flat[key]);
+    }
+  });
+  return box;
+};
 
 const AttachmentSectionHeader = ({
   onPress,
@@ -12,14 +27,17 @@ const AttachmentSectionHeader = ({
   titleStyle,
   iconWrapStyle,
   testID,
-}) => (
+}) => {
+  // Re-renders on the icon setting, so the box keeps up with its icon.
+  useFontSize();
+  return (
   <Pressable
     testID={testID}
     accessibilityLabel={testID}
     onPress={onPress}
     style={[styles.container, containerStyle]}>
       <View style={styles.left}>
-        <View style={[styles.iconWrap, iconWrapStyle]}>
+        <View style={[styles.iconWrap, iconWrapStyle, scaledIconBox(iconWrapStyle)]}>
           {renderIcon?.()}
         </View>
         <Text style={[styles.title, titleStyle]}>
@@ -28,7 +46,8 @@ const AttachmentSectionHeader = ({
       </View>
       {rightContent}
   </Pressable>
-);
+  );
+};
 
 export default AttachmentSectionHeader;
 

@@ -183,7 +183,13 @@ const FormSelect = ({
           {placeholder}
         </Text>
       )}
-      <Pressable hitSlop={CHEVRON_HIT_SLOP} onPress={handleClose} accessibilityRole="button">
+      <Pressable
+        testID={testID ? `${testID}_close` : undefined}
+        accessible={true}
+        accessibilityLabel={testID ? `${testID}_close` : undefined}
+        hitSlop={CHEVRON_HIT_SLOP}
+        onPress={handleClose}
+        accessibilityRole="button">
         <Chevron up />
       </Pressable>
     </View>
@@ -212,6 +218,7 @@ const FormSelect = ({
       </Pressable>
 
       <AnchoredPopover
+        testID={testID}
         anchor={anchor}
         onClose={handleClose}
         align="stretch"

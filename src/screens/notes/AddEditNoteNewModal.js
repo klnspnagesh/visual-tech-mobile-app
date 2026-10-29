@@ -857,6 +857,9 @@ const AddEditNoteNewModal = React.memo(({
                     },
                   ]}>
                   <TextInput
+                    testID={notes_test_ids.note_description_input}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.note_description_input}
                     multiline
                     placeholder="Please enter description."
                     value={discription}

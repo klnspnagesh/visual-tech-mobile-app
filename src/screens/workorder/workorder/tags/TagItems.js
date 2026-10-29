@@ -45,6 +45,10 @@ const styles = StyleSheet.create({
   touchableOpacity: {
     // marginTop: 6,
     marginLeft: 5,
+    // In the expanded (wrapping) tag row a long tag at a large text size
+    // wraps inside the row instead of running off the screen. Has no effect
+    // in the collapsed horizontal scroller, whose content has no set width.
+    maxWidth: '100%',
   },
   itemView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -60,7 +64,8 @@ const styles = StyleSheet.create({
     color: textColor,
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.regular,
-    padding:scale(2)
+    padding:scale(2),
+    flexShrink: 1,
   }),
   iconView: {
     marginLeft: 2,

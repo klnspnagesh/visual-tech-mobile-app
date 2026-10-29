@@ -344,6 +344,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
                 <CustomTextInputField
                   label="Customer Name"
+                  testID={customer_test_ids.customer_creation_name_input}
                   errorBorder={errors.customerName}
                   value={customerName}
                   onChangeText={handleCustomerNameChange}
@@ -353,6 +354,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
                 <CustomTextInputField
                   label="Email"
+                  testID={customer_test_ids.customer_creation_email_input}
                   errorBorder={errors.email}
                   value={email}
                   onChangeText={handleEmailChange}
@@ -366,6 +368,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
                 <CustomTextInputField
                   label="Telephone"
+                  testID={customer_test_ids.customer_creation_telephone_input}
                   errorBorder={errors.telephone}
                   value={telephone}
                   onChangeText={handleTelephoneChange}
@@ -379,6 +382,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
                 <CustomTextInputField
                   label="Address"
+                  testID={customer_test_ids.customer_creation_address_input}
                   errorBorder={errors.address}
                   value={addressDisplay}
                   onChangeText={handleAddressChange}

@@ -293,6 +293,9 @@ const AddMemoryBoardNote = ({
  
                 <View style={styles.memorycontainer(orientation)}>
                   <TextInput
+                    testID={memory_board_test_ids.memory_board_add_note_input(noteId)}
+                    accessible={true}
+                    accessibilityLabel={memory_board_test_ids.memory_board_add_note_input(noteId)}
                     multiline
                     ref={memoryNoteRef}
                     value={description}

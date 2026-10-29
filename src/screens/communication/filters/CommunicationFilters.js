@@ -5,6 +5,7 @@ import {CommunicationFiltersStyle} from './CommunicationFiltersStyle';
 import Strings from '../../../utils/Strings';
 import {FilterStyles} from '../../workorder/filters/FilterStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {communication_test_ids} from '../../../utils/AutomationTestId';
 
 const CommunicationFilters = ({
   handleCTypefilter,
@@ -22,6 +23,7 @@ const CommunicationFilters = ({
           CommunicationFiltersStyle.filterText,
         ]}
         onClick={handleCTypefilter}
+        testID={communication_test_ids.communication_filter_type}
         imageUrl={require('../../../assets/Images/FilterNewIcon.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle}
       />
@@ -33,6 +35,7 @@ const CommunicationFilters = ({
           CommunicationFiltersStyle.filterText,
         ]}
         onClick={handleCDatefilter}
+        testID={communication_test_ids.communication_filter_date}
         imageUrl={require('../../../assets/Images/Calender.png')}
         imageStyle={CommunicationFiltersStyle.iconStyle3}
       />
@@ -44,6 +47,7 @@ const CommunicationFilters = ({
           CommunicationFiltersStyle.filterText,
         ]}
         onClick={handleCStatusFilter}
+        testID={communication_test_ids.communication_filter_status}
         imageUrl={require('../../../assets/Images/Status.png')}
         imageStyle={CommunicationFiltersStyle.IconStyle2}
       />

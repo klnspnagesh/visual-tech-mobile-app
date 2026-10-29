@@ -4,7 +4,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { theme } from '../../theme';
 import Colors from '../../utils/Colors';
 import { PICK_MEDIA } from '../../utils/constants';
-import { IconNames } from '../../utils/Values';
+import { IconNames, scaleIconBox } from '../../utils/Values';
+import { useFontSize } from '../FontSizeContext';
 import { AttachmentImage, buildEditedImageSource, getStaticFileIcon, resolveImageSource } from './AttachmentUtils';
 import { FileBadge, ThumbnailPreview, iconBadgeFor, useThumbnailPreview } from './ThumbnailReaders';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
@@ -20,6 +21,8 @@ const AttachmentThumbnail = ({
   ...imageProps
 }) => {
   const [failedUri, setFailedUri] = useState(null);
+  // Re-renders on an icon size change so the play circle (scaleIconBox) follows it.
+  useFontSize();
 
   const source = buildEditedImageSource(resolveImageSource(item, fileType), item?.editTime);
   const sourceUri = source?.uri ?? null;
@@ -116,7 +119,8 @@ const renderContent = ({ image, fileType, style, hasOverlay }) => {
   if (fileType !== PICK_MEDIA.VIDEO) return image;
 
   const iconSize = Math.max(10, Math.round(tileWidth * 0.28));
-  const circleSize = Math.round(iconSize * 1.7);
+  // The glyph grows with the icon setting; the circle around it has to as well.
+  const circleSize = scaleIconBox(Math.round(iconSize * 1.7));
 
   return (
     <View>

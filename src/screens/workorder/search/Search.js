@@ -15,6 +15,7 @@ import FilterIcon from '../../../assets/Images/Filter.svg';
 import InputPlaceholder, {
   showsPlaceholderOverlay,
 } from '../../../components/atoms/InputPlaceholder';
+import {reusable_component_test_ids} from '../../../utils/AutomationTestId';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const Search = ({
@@ -110,7 +111,13 @@ const Search = ({
         />
       )}
       {onFilterPress ? (
-        <Pressable onPress={onFilterPress} style={styles.filterSlot} hitSlop={8}>
+        <Pressable
+          testID={reusable_component_test_ids.search_filter_button}
+          accessible={true}
+          accessibilityLabel={reusable_component_test_ids.search_filter_button}
+          onPress={onFilterPress}
+          style={styles.filterSlot}
+          hitSlop={8}>
           <View style={[styles.filterDivider]} />
           <FilterIcon
             width={theme.iconSize.sm}

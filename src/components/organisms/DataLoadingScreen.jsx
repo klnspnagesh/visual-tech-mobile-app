@@ -9,6 +9,7 @@ import { loadingMessages } from '../../utils/constants'
 import {theme} from '../../theme';
 import { getCurrentLogs, useApiLogStore } from '../../store/ApiLogStore'
 import { generateApiLogsPdf } from './generateApiLogsPdf'
+import { data_loading_screen_test_ids } from '../../utils/AutomationTestId'
 
 const VIEW_MODES = { LIST: 'list', TABLE: 'table' };
 
@@ -18,8 +19,14 @@ const statusStyle = (status) => {
     return styles.statusOk;
 };
 
-const RadioOption = ({ label, selected, onPress }) => (
-    <Pressable style={styles.radioRow} onPress={onPress} hitSlop={8}>
+const RadioOption = ({ label, selected, onPress, testID }) => (
+    <Pressable
+        testID={testID}
+        accessible={true}
+        accessibilityLabel={testID}
+        style={styles.radioRow}
+        onPress={onPress}
+        hitSlop={8}>
         <View style={[styles.radioOuter, selected && styles.radioOuterSelected]}>
             {selected && <View style={styles.radioInner} />}
         </View>
@@ -111,12 +118,20 @@ const DataLoadingScreen = ({ isLoading, title }) => {
             {logs.length > 0 && (
                 <View style={styles.logsSection}>
                     <View style={styles.logsHeaderRow}>
-                        <Pressable onPress={() => setShowLogs(prev => !prev)} hitSlop={8}>
+                        <Pressable
+                            testID={data_loading_screen_test_ids.toggle_logs}
+                            accessible={true}
+                            accessibilityLabel={data_loading_screen_test_ids.toggle_logs}
+                            onPress={() => setShowLogs(prev => !prev)}
+                            hitSlop={8}>
                             <Text style={styles.toggleText}>
                                 {showLogs ? 'Hide Logs ▲' : 'Show Logs ▼'}
                             </Text>
                         </Pressable>
                         <Pressable
+                            testID={data_loading_screen_test_ids.download_logs}
+                            accessible={true}
+                            accessibilityLabel={data_loading_screen_test_ids.download_logs}
                             onPress={handleDownloadLogs}
                             disabled={isExportingLogs}
                             style={({ pressed }) => [
@@ -140,11 +155,13 @@ const DataLoadingScreen = ({ isLoading, title }) => {
                             <View style={styles.viewModeRow}>
                                 <RadioOption
                                     label="List"
+                                    testID={data_loading_screen_test_ids.view_mode(VIEW_MODES.LIST)}
                                     selected={viewMode === VIEW_MODES.LIST}
                                     onPress={() => setViewMode(VIEW_MODES.LIST)}
                                 />
                                 <RadioOption
                                     label="Table"
+                                    testID={data_loading_screen_test_ids.view_mode(VIEW_MODES.TABLE)}
                                     selected={viewMode === VIEW_MODES.TABLE}
                                     onPress={() => setViewMode(VIEW_MODES.TABLE)}
                                 />

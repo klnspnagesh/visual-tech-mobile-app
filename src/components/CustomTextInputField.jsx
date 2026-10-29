@@ -2,6 +2,7 @@ import { StyleSheet, Text, View, TextInput, Platform, Pressable } from 'react-na
 import React, { forwardRef, useState } from 'react'
 import Colors from '../utils/Colors';
 import {theme} from '../theme';
+import InputPlaceholder, { showsPlaceholderOverlay } from './atoms/InputPlaceholder';
 const CustomTextInputField = forwardRef((
     {
         placeholder,
@@ -31,8 +32,16 @@ const CustomTextInputField = forwardRef((
     }, ref) => {
 
     const [hasTyped, setHasTyped] = useState(false);
+    const [typedEmpty, setTypedEmpty] = useState(true);
 
     if (!preferancesVisibilty) return null;
+
+    // See atoms/InputPlaceholder: Android wraps and clips a long single-line
+    // placeholder at a large text size.
+    const isEmpty = value === undefined || value === null ? typedEmpty : value === '';
+    const showPlaceholderOverlay = showsPlaceholderOverlay({ placeholder, isEmpty, multiline });
+    const placeholderColor = WorkFlowCustomTextInput ? '#CCCCCC' : Colors.black;
+    const inputStyle = [styles.inputText, WorkFlowCustomTextInput && styles.workflowInputText];
 
 const currentLength = value?.length > 0 ? value.length : 0;
 
@@ -66,11 +75,11 @@ const counterText =
                         ref={ref}
                         multiline={multiline}
                         value={value}
-                        placeholder={placeholder}
-                        onChangeText={(text) => { setHasTyped(true); onChangeText(text); }}
-                        style={[styles.inputText, WorkFlowCustomTextInput && styles.workflowInputText]}
+                        placeholder={showPlaceholderOverlay ? undefined : placeholder}
+                        onChangeText={(text) => { setHasTyped(true); setTypedEmpty(!text); onChangeText(text); }}
+                        style={inputStyle}
                         editable={editable}
-                        placeholderTextColor={WorkFlowCustomTextInput ? '#CCCCCC' : Colors.black}
+                        placeholderTextColor={placeholderColor}
                         maxLength={maxLength}
                         // returnKeyType='done'
                         keyboardType={keyboardType}
@@ -80,6 +89,13 @@ const counterText =
                         onFocus={onFocus}
                         onBlur={onBlur}
                     />
+                    {showPlaceholderOverlay && (
+                        <InputPlaceholder
+                            text={placeholder}
+                            style={inputStyle}
+                            color={placeholderColor}
+                        />
+                    )}
                 </View>
                 {rightIconRequire && LogoComponent &&
                     <View style={styles.rightIconView}>

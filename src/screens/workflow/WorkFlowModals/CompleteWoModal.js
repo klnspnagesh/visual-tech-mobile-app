@@ -65,6 +65,7 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
                       onClick={handleCompleteWoModal}
                     />
                     <CustomButton
+                      testID={workflow_modal_test_ids.workflow_complete_wo_required}
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.REQUIRED}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}

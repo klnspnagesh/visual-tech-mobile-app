@@ -1177,6 +1177,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     return (
       <Pressable
+        testID={workflows_test_ids.workflow_row_drag(itemKey)}
         onLongPress={drag}
         disabled={isActive}
         style={{ backgroundColor: isActive ? 'gray' : 'white' }}

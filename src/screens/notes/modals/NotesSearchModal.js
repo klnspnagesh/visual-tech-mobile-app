@@ -92,7 +92,10 @@ const NotesSearchModal = ({
                   />
                 </View>
                 <View style={NoteDelete2Styles.buttonsMainView5}>
-                  <Pressable>
+                  <Pressable
+                    testID={notes_test_ids.notes_search_modal_save}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.notes_search_modal_save}>
                     <View style={NoteDelete2Styles.button2View5}>
                       <Text style={NoteDelete2Styles.button2Text(fontSize)}>
                         SAVE

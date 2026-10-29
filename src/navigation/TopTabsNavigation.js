@@ -20,6 +20,7 @@ import { saveUserInLocalStorageAsync } from '../services/LocalStorage';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
 import CustomTabBar from './TopTabsTabBar';
+import { top_tabs_test_ids } from '../utils/AutomationTestId';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
 import { fetchLabourTimeSheetFromdb, resolveLabourUiStatus } from '../services/StatusChangeService';
 import useRegistryStore from '../store/RegistryStore';
@@ -804,6 +805,7 @@ const renderScene = useCallback(
                 jumpTo={guardedJumpTo}
                 iconProps={tabIconDimensions}
                 isLargeScreen={IS_LARGE_SCREEN}
+                tabTestID={top_tabs_test_ids.work_order_top_tab}
               />
             </View>
             )}
@@ -821,7 +823,13 @@ const renderScene = useCallback(
                   />
                 </View>
                 {!isPreviewPending && !isWoCompleted && hasRequiredSignature == null && (
-                  <Pressable onPress={handleReadOnlyHalt} style={StyleSheet.absoluteFillObject} />
+                  <Pressable
+                    testID={top_tabs_test_ids.work_order_labor_status_signature_guard}
+                    accessible={true}
+                    accessibilityLabel={top_tabs_test_ids.work_order_labor_status_signature_guard}
+                    onPress={handleReadOnlyHalt}
+                    style={StyleSheet.absoluteFillObject}
+                  />
                 )}
               </View>
             )}
