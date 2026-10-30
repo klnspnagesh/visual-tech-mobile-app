@@ -2,6 +2,7 @@
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment, updateSignatureAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
+import { waitForQueuedWrites } from '../sqlDatabase/DbWriteQueue';
 import db from '../sqlDatabase/SqliteMainDb';
 import {notesTagsTypes, PREFERENCES, tableName as TABLE_NAMES} from '../utils/constants';
 import Strings from '../utils/Strings';
@@ -22,24 +23,73 @@ import {
   linkIdKey,
 } from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
-const isWorkOrderOnDevice = workOrderId =>
-  new Promise(resolve =>
-    db.transaction(tx =>
-      tx.executeSql(
-        'SELECT 1 FROM work_order WHERE work_order_id IN (?, ?) LIMIT 1',
-        [Number(normalizeId(workOrderId)), String(normalizeId(workOrderId))],
-        (_, rs) => resolve(rs.rows.length > 0),
-        () => { resolve(true); return true; },
-      )
-    )
-  );
+const WO_SIGNATURE_REFERENCE_TYPES = [
+  notesTagsTypes.work_order_pre_signature,
+  notesTagsTypes.work_order_post_signature,
+];
 
-const shouldCacheSocketAttachment = async attachment => {
-  const referenceType = Number(attachment?.reference_type);
-  if (referenceType !== notesTagsTypes.work_order && referenceType !== notesTagsTypes.work_order_step) return true;
-  const workOrderKey = normalizeId(attachment?.work_order_id);
-  if (workOrderKey == null || workOrderKey === '' || workOrderKey === '0') return true;
-  return isWorkOrderOnDevice(workOrderKey);
+// Reference types whose reference_id is the work order itself.
+const WORK_ORDER_REFERENCE_TYPES = [notesTagsTypes.work_order, ...WO_SIGNATURE_REFERENCE_TYPES];
+
+const WORK_ORDER_QUERY = 'SELECT 1 FROM work_order WHERE work_order_id IN (?, ?) LIMIT 1';
+const STEP_QUERY =
+  'SELECT 1 FROM work_order_workflow_step WHERE work_order_workflow_step_id IN (?, ?) LIMIT 1';
+
+// A failed lookup keeps the event: dropping it would lose a real change.
+const hasLocalRow = (query, id) =>
+  new Promise(resolve => {
+    try {
+      db.transaction(tx =>
+        tx.executeSql(
+          query,
+          [Number(id), String(id)],
+          (_, rs) => resolve(rs.rows.length > 0),
+          () => { resolve(true); return true; },
+        )
+      );
+    } catch (err) {
+      resolve(true);
+    }
+  });
+
+const isRealId = key => key != null && key !== '' && key !== '0';
+
+// The server sends attachment events for work orders outside this device's synced
+// scope (e.g. ones the technician only has history on). Work order and step rows
+// for those must not be written at all: they would show in the stores, and a row
+// without a work_order_id is never removed by pruneWorkOrders. If the work order
+// is assigned later, a reconnect, refresh or login sync brings its attachments down.
+//
+// One checker per push, so an attachment and its links share lookups. Pushes are
+// queued in arrival order, so a work order pushed just before its attachment can
+// still be waiting in the write queue: a miss waits for the queue once and looks again.
+const createScopeCheck = () => {
+  const lookups = new Map();
+  let queuedWrites = null;
+
+  const hasRow = (query, id) => {
+    const key = `${query}|${id}`;
+    if (!lookups.has(key)) {
+      lookups.set(key, (async () => {
+        if (await hasLocalRow(query, id)) return true;
+        queuedWrites = queuedWrites || waitForQueuedWrites();
+        await queuedWrites;
+        return hasLocalRow(query, id);
+      })());
+    }
+    return lookups.get(key);
+  };
+
+  return async (referenceType, referenceId, workOrderId) => {
+    const type = Number(referenceType);
+    const isWorkOrderType = WORK_ORDER_REFERENCE_TYPES.includes(type);
+    if (!isWorkOrderType && type !== notesTagsTypes.work_order_step) return true;
+    const workOrderKey = normalizeId(workOrderId);
+    if (isRealId(workOrderKey)) return hasRow(WORK_ORDER_QUERY, workOrderKey);
+    const referenceKey = normalizeId(referenceId);
+    if (!isRealId(referenceKey)) return true;
+    return hasRow(isWorkOrderType ? WORK_ORDER_QUERY : STEP_QUERY, referenceKey);
+  };
 };
 
 // Session-scoped tombstone of attachment ids this device has seen deleted via
@@ -119,8 +169,19 @@ const removeAttachmentFromWorkflowStore = (referenceType, referenceId, attachmen
 // element that rides along inside a combined `[attachment, attachment_link]` array — a new
 // attachment upload that fans out to multiple references (e.g. work order + step + customer)
 // arrives as ONE array with both elements, not as two separate socket pushes.
-const insertAttachmentLinkRecords = async (linkObjects) => {
+// A link follows its attachment when that arrived in the same push; on its own, its
+// reference decides. Returns the links that belong on this device.
+const insertAttachmentLinkRecords = async (linkObjects, inScope, attachmentInScope) => {
+  const kept = [];
   for (const link of linkObjects) {
+    if (!link) continue;
+    const attachmentKey = normalizeId(link?.attachment_id);
+    const decided = isRealId(attachmentKey) ? attachmentInScope?.get(attachmentKey) : undefined;
+    const belongs = decided ?? (await inScope(link?.reference_type, link?.reference_id, link?.work_order_id));
+    if (!belongs) {
+      continue;
+    }
+    kept.push(link);
     if (wasAttachmentLinkRecentlyDeleted(link?.attachment_link_id)) {
       continue;
     }
@@ -154,6 +215,7 @@ const insertAttachmentLinkRecords = async (linkObjects) => {
       // Error inserting attachment_link
     }
   }
+  return kept;
 };
 
 // attachment and attachment_link rows arrive with server field names (attachment_id,
@@ -162,20 +224,28 @@ const insertAttachmentLinkRecords = async (linkObjects) => {
 // which builds its column list from the raw object keys and fails the whole table.
 const ATTACHMENT_TABLES = ['attachment', 'attachment_link'];
 
-const WO_SIGNATURE_REFERENCE_TYPES = [
-  notesTagsTypes.work_order_pre_signature,
-  notesTagsTypes.work_order_post_signature,
-];
-
-const applyAttachmentEntry = async (entry) => {
-    const attachments = entry?.objects ?? [];
+// Records each attachment's scope decision in attachmentInScope for its links.
+// Returns the attachments that belong on this device.
+const applyAttachmentEntry = async (entry, inScope, attachmentInScope) => {
+    const attachments = Array.isArray(entry?.objects) ? entry.objects : [];
+    const kept = [];
 
     for (let rawAttachment of attachments) {
+      if (!rawAttachment) continue;
       const attachment = {
         ...rawAttachment,
         id: rawAttachment.id ?? rawAttachment.attachment_id,
         file_name: rawAttachment.file_name ?? rawAttachment.filename,
       };
+      const belongs = await inScope(attachment?.reference_type, attachment?.reference_id, attachment?.work_order_id);
+      const attachmentKey = normalizeId(attachment?.id);
+      if (isRealId(attachmentKey)) {
+        attachmentInScope?.set(attachmentKey, belongs);
+      }
+      if (!belongs) {
+        continue;
+      }
+      kept.push(rawAttachment);
       const thumbnailUrl = attachment?.thumbnail_url ?? null;
       const originalUrl = unwrapDoubleEncodedSasUrl(attachment?.attachmentsas ?? attachment?.original_path_url ?? null);
 
@@ -293,14 +363,12 @@ const applyAttachmentEntry = async (entry) => {
         // file (if this device already had one from before) sits at the exact same
         // path, since the id/filename don't change on edit. forceRefresh:true so the
         // exists-check doesn't mistake that stale pre-edit copy for "already have it."
-        const cacheRequest = (await shouldCacheSocketAttachment(attachment))
-          ? queueAttachmentsForDownload(
-              [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
-              { forceRefresh: entry?.operation === 'UPDATE' && !renamedFromFileName && !isRecentLocalEdit(attachment?.id) },
-            ).catch(err =>
-              console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
-            )
-          : Promise.resolve();
+        const cacheRequest = queueAttachmentsForDownload(
+          [{ ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl }],
+          { forceRefresh: entry?.operation === 'UPDATE' && !renamedFromFileName && !isRecentLocalEdit(attachment?.id) },
+        ).catch(err =>
+          console.warn('[AttachmentDownload] socket-sync cache request failed', err?.message || String(err)),
+        );
         if (renamedFromFileName) {
           cacheRequest.then(() => notifyLocalAttachmentCached(attachment, attachment.id));
         }
@@ -388,6 +456,7 @@ const applyAttachmentEntry = async (entry) => {
         EventRegister.emit('WO_SIGNATURE_UPDATED', { sono: attachment?.reference_id });
       }
     }
+    return kept;
 };
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
@@ -419,16 +488,31 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
     committed = await socketInsertBulkObjects(otherEntries);
   }
 
+  const inScope = createScopeCheck();
+  const attachmentInScope = new Map();
+  const keptObjects = new Map();
   for (const attachmentEntry of attachmentEntries) {
-    await applyAttachmentEntry(attachmentEntry);
+    keptObjects.set(attachmentEntry, await applyAttachmentEntry(attachmentEntry, inScope, attachmentInScope));
   }
   for (const linkEntry of linkEntries) {
-    await insertAttachmentLinkRecords(linkEntry.objects);
+    keptObjects.set(linkEntry, await insertAttachmentLinkRecords(linkEntry.objects, inScope, attachmentInScope));
+  }
+
+  // Screens listening on the socket flag read the raw payload (WoResetHost,
+  // Mediacenter, TopSocketSyncHandler), so pass on only the rows that were applied:
+  // anything else would have them act on a work order this device doesn't hold.
+  const scopedEntries = entries.flatMap(entry => {
+    const kept = keptObjects.get(entry);
+    if (!kept) return [entry];
+    return kept.length > 0 ? [{...entry, objects: kept}] : [];
+  });
+  if (scopedEntries.length === 0 || typeof saveFlagForSocketRender !== 'function') {
+    return committed;
   }
 
   await saveFlagForSocketRender({
     flag: true,
-    data: data,
+    data: Array.isArray(data) ? scopedEntries : scopedEntries[0],
   });
   return committed;
 };

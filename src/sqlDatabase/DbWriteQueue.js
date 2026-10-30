@@ -309,4 +309,10 @@ export const waitForCriticalWrites = () => {
   });
 };
 
+/**
+ * Resolves once every write queued before this call has committed. Must not be
+ * awaited from inside a queued write, which would wait on itself.
+ */
+export const waitForQueuedWrites = () => enqueue(async () => true, WritePriority.NORMAL);
+
 export default enqueueBulkUpsert;
