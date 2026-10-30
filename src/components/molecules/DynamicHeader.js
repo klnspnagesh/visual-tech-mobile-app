@@ -845,10 +845,12 @@ const closeSyncErrorModal = () => {
         <View
           style={[
             styles.titileView,
-            { paddingHorizontal: Math.max(BACK_BUTTON_WIDTH, rightZoneWidth) },
+            hideRightIcons
+              ? { paddingHorizontal: BACK_BUTTON_WIDTH }
+              : { paddingLeft: BACK_BUTTON_WIDTH, paddingRight: rightZoneWidth },
           ]}
-          pointerEvents={isReadOnly ? 'none' : 'auto'}> 
-         
+          pointerEvents={isReadOnly ? 'none' : 'auto'}>
+
    {config && (
   <Pressable
     testID={work_order_test_ids.work_order_name_on_header}
@@ -856,7 +858,14 @@ const closeSyncErrorModal = () => {
     accessibilityLabel={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
     onLongPress={showFullTitle}
-    style={[styles.mainNameView, config.fullWidth && { maxWidth: '80%' }, orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' }]}
+    style={[
+      styles.mainNameView,
+      orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' },
+      // Left/right zones differ in width (back button vs icon cluster); the
+      // padding above is sized to each side rather than the larger of the
+      // two, so recentre the rendered title by the difference.
+      !hideRightIcons && { transform: [{translateX: (rightZoneWidth - BACK_BUTTON_WIDTH) / 2}] },
+    ]}
   >
     <View
       style={[styles.prefixView, orientation === Strings.LANDSCAPE && { width: '100%', justifyContent: 'center' }]}

@@ -70,12 +70,16 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
 
   const handleCollectPayments = useCallback(() => {
     navigation.navigate(APPLY_COLLECT_PAYMENTS, {
-      woObject: route?.params?.woObject,
+      woObject: {
+        ...route?.params?.woObject,
+        id: route?.params?.woObject?.id ?? sono,
+        assignmentId: route?.params?.woObject?.assignmentId ?? assignmentId,
+      },
       customerName: route?.params?.customerName,
       custNo: route?.params?.custNo,
       interfacenumber: route?.params?.interfacenumber ?? route?.params?.woObject?.interfacenumber,
     });
-  }, [navigation, route?.params]);
+  }, [navigation, route?.params, sono, assignmentId]);
 
   const handleGeneratePdf = useCallback(async () => {
     if (generatingPdf) return;
