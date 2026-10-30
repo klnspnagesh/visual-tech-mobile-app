@@ -1433,12 +1433,16 @@ MathTruncHandler(inputitem?.workorder_step_id),
  }
 
  const handleShare = async () => {
-   const newPath = await copyPdfToCacheForShare();
-   await Share.open({
-     url: `file://${newPath}`,
-     type: 'application/pdf',
-     failOnCancel: false,
-   });
+   try {
+     const newPath = await copyPdfToCacheForShare();
+     await Share.open({
+       url: `file://${newPath}`,
+       type: 'application/pdf',
+       failOnCancel: false,
+     });
+   } catch (error) {
+     Alert.alert('Error', 'Failed to share the document.');
+   }
  }
 
  // Estimate proposal PDFs email a link through /maintenance/estimate/email

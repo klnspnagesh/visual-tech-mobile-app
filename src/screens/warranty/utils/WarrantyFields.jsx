@@ -9,6 +9,17 @@ export const formatDateDisplay = value => {
   return `${month}/${day}/${year}`;
 };
 
+// Stored/submitted time values stay 24h HH:mm (API contract); this only formats for display.
+export const formatTimeDisplay = value => {
+  const match = /^(\d{2}):(\d{2})/.exec(value || '');
+  if (!match) return value || '';
+  const [, hourStr, minute] = match;
+  const hour24 = parseInt(hourStr, 10);
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 % 12 || 12;
+  return `${hour12}:${minute} ${period}`;
+};
+
 // Names must match the CPS claim-schema `chargeType` enum exactly — the
 // backend rejects the claim (ajv validation) if these drift from it.
 export const CHARGE_TYPE_OPTIONS = [
@@ -68,17 +79,30 @@ const WELBILT_INFO_FIELDS = [
   { key: 'modelNumber', label: 'Model Number', required: true },
   { key: 'claimType', label: 'Claim Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
   { key: 'chargeType', label: 'Charge Type', required: true, type: 'dropdown', data: CHARGE_TYPE_OPTIONS },
-  { key: 'installDate', label: 'Install Date', required: true, placeholder: 'Select Date', type: 'date' },
   { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'authorizationNumber', label: 'Authorization Number', required: true },
+  { key: 'installDate', label: 'Install Date', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'authorizationNumber', label: 'Authorization Number' },
   { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Select Date', type: 'date' },
   { key: 'repairCompleted', label: 'Repair Completed', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'failureTime', label: 'Failure Time', placeholder: 'Select Time', type: 'time' },
+  { key: 'repairCompleteTime', label: 'Repair Complete Time', placeholder: 'Select Time', type: 'time' },
+  { key: 'phoneCallMadeToServicer', label: 'Phone Call Made to Servicer', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'phoneCallMadeToServicerTime', label: 'Phone Call Made to Servicer Time', placeholder: 'Select Time', type: 'time' },
+  { key: 'phoneCallReceivedReturned', label: 'Phone Call Received/Returned', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'timeCallReceivedReturned', label: 'Time Call Received/Returned', placeholder: 'Select Time', type: 'time' },
+  { key: 'dateServiceRequested', label: 'Date Service Requested', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'timeServiceRequested', label: 'Time Service Requested', placeholder: 'Select Time', type: 'time' },
+  { key: 'servicerArrivedOnSite', label: 'Servicer Arrived on Site', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'servicerArrivedOnSiteTime', label: 'Servicer Arrived on Site Time', placeholder: 'Select Time', type: 'time' },
+  { key: 'noOfTripsToJobSite', label: 'No. of Trips to Job Site', required: true, keyboardType: 'number-pad' },
+  { key: 'technicianName', label: 'Technician Name' },
+  { key: 'technicianId', label: 'Technician ID' },
   { key: 'invoiceDate', label: 'Invoice Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'phoneNumber', label: 'Phone Number', required: true },
-  { key: 'email', label: 'Email', required: true },
+  { key: 'phoneNumber', label: 'Phone', required: true, keyboardType: 'phone-pad' },
+  { key: 'email', label: 'Email', required: true, keyboardType: 'email-address' },
   { key: 'invoiceNumber', label: 'Invoice Number', required: true },
   { key: 'storeNumber', label: 'Store Number', required: true },
-  { key: 'serviceCallCompleted', label: 'Did Your company complete the service call?', required: true, placeholder: 'Select Yes/No', type: 'dropdown', data: YES_NO_OPTIONS },
+  { key: 'serviceCallCompleted', label: 'Did Your company complete the service call?', placeholder: 'Select Yes/No', type: 'dropdown', data: YES_NO_OPTIONS },
   { key: 'serviceIncidentSummary', label: 'Service Incident Summary', required: true },
   { key: 'referenceInformation', label: 'Reference Information', required: true },
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },

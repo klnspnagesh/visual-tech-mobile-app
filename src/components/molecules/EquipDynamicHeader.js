@@ -68,9 +68,9 @@ const EquipDynamicHeader = ({
   const iconSizeValue = theme.iconSize.px26;
   // Icon scale inside the limited header bar (see HEADER_SCALE_LIMIT).
   const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
-  const [cameraLoading, setcameraLoading] = React.useState(false);
   const [titleBoxWidth, setTitleBoxWidth] = React.useState(0);
   const [titleContentWidth, setTitleContentWidth] = React.useState(0);
+  const [cameraLoading, setcameraLoading] = React.useState(false);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
@@ -509,14 +509,39 @@ const handleimgChange = async (
 
   // Sized at the bar's limited icon scale, like the icons they hold.
   const backButtonWidth = barIconBox(iconSizeValue, barIconScale) + 8; // iconBg padding (4 each side)
-  const rightIconZoneWidth = barIconBox(theme.iconSize.px26 + 8, barIconScale) * 2 + 10;
+  // Details (scrName) and the add pages have two right icons. Library's one icon
+  // is the back button's size, so its zone mirrors the back button and the
+  // title needs no measured shift (which visibly jumped, worst in landscape).
+  // Work Orders has none: no zone, and the shift below clamps to 0.
+  // Landscape: one fixed layout on every tab (two-icon zone, balanced by left
+  // padding on the title) so the title never moves between tabs or after layout.
+  const isLandscape = orientation === Strings.LANDSCAPE;
+  const hasTwoRightIcons =
+    isLandscape || scrName || route?.pageName === 'equipmentList' || route?.pageName === 'equipment';
+  const rightIconZoneWidth = hasTwoRightIcons
+    ? barIconBox(theme.iconSize.px26 + 8, barIconScale) * 2 + 10
+    : libraryProp
+      ? backButtonWidth
+      : 0;
   // Recentre the title on the screen, but only by the room it has: a long
   // (truncated) title shifted the full amount ran under the right icons.
   const titleCenterOffset = (rightIconZoneWidth - backButtonWidth) / 2;
-  const titleShift = Math.max(
-    0,
-    Math.min(titleCenterOffset, (titleBoxWidth - 16 - titleContentWidth) / 2),
-  );
+  // Never in landscape: the shift is applied only after onLayout measures the
+  // title, so it jumped on every rotation/tab switch, and the wide bar doesn't
+  // need it to look centred.
+  const landscapeTitleBalance = isLandscape
+    ? Math.max(0, rightIconZoneWidth - backButtonWidth)
+    : 0;
+  // Portrait: shift towards the screen centre in either direction (left too, when
+  // the right zone is narrower than the back button), so a short title sits at
+  // the same screen spot on every tab; a long title has no room and fills the box.
+  const titleRoom = Math.max(0, (titleBoxWidth - 16 - titleContentWidth) / 2);
+  const titleShift = isLandscape
+    ? 0
+    : Math.sign(titleCenterOffset) * Math.min(Math.abs(titleCenterOffset), titleRoom);
+  // Until both widths are measured the shift is unknown; hide the title for that
+  // first frame instead of drawing it off-centre and then jumping.
+  const titleMeasured = titleBoxWidth > 0 && titleContentWidth > 0;
 
   return (
     <View style={{width: '100%', position: 'relative'}}>
@@ -548,6 +573,7 @@ const handleimgChange = async (
                 flexDirection: 'row',
                 width: '100%',
                 paddingHorizontal: 8,
+                paddingLeft: 8 + landscapeTitleBalance,
                 justifyContent: 'center',
                 alignItems: 'center',
                 flexShrink:1,
@@ -556,6 +582,7 @@ const handleimgChange = async (
                 // own; shift the rendered text by the difference to visually recenter it
                 // without shrinking the box the ellipsis truncation measures against.
                 transform: [{translateX: titleShift}],
+                opacity: titleMeasured ? 1 : 0,
               }}
               onLayout={e => setTitleBoxWidth(e.nativeEvent.layout.width)}>
               <View

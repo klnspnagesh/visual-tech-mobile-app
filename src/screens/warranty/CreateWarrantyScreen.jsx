@@ -81,6 +81,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [activeDateField, setActiveDateField] = useState(null);
+  const [activeDateFieldMode, setActiveDateFieldMode] = useState('date');
   const [submittingClaim, setSubmittingClaim] = useState(false);
 
   const [customerExpanded, setCustomerExpanded] = useState(true);
@@ -330,17 +331,20 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
   const handleDateConfirm = useCallback(date => {
     const d = new Date(date);
-    const formatted = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const formatted = activeDateFieldMode === 'time'
+      ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+      : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     setActiveDateField(current => {
       if (current) handleChange(current, formatted);
       return current;
     });
     setDatePickerVisible(false);
     setActiveDateField(null);
-  }, [handleChange]);
+  }, [handleChange, activeDateFieldMode]);
 
-  const handleDatePress = useCallback(key => {
+  const handleDatePress = useCallback((key, mode = 'date') => {
     setActiveDateField(key);
+    setActiveDateFieldMode(mode);
     setDatePickerVisible(true);
   }, []);
 
@@ -642,7 +646,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
       <DateTimePickerModal
         isVisible={datePickerVisible}
-        mode="date"
+        mode={activeDateFieldMode}
         onConfirm={handleDateConfirm}
         onCancel={handleDatePickerCancel}
       />

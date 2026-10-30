@@ -10,6 +10,7 @@ import NoteIcon from '../../../assets/Images/Note.svg';
 import RegistryIcon from '../../../assets/Images/CartFilled.svg';
 import LockIcon from '../../../assets/Images/lock_main.svg';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
+import ClockIcon from '../../../assets/Images/clock.svg';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import { dynamic_screen_header_test_ids, warranty_info_test_ids } from '../../../utils/AutomationTestId';
@@ -22,13 +23,14 @@ import EquipmentCard from '../../equipment/components/EquipmentCard';
 import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
-import { getInfoFields, formatDateDisplay } from '../utils/WarrantyFields';
+import { getInfoFields, formatDateDisplay, formatTimeDisplay } from '../utils/WarrantyFields';
 
 const getInfoDisplayFields = warrantyName =>
   getInfoFields(warrantyName).map(field => ({
     key: field.key,
     label: field.label,
     isDate: field.type === 'date',
+    isTime: field.type === 'time',
   }));
 
 const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
@@ -50,18 +52,24 @@ const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
   </Pressable>
 );
 
-const InfoRow = ({ label, value, isDate }) => {
+const InfoRow = ({ label, value, isDate, isTime }) => {
   if (!value) return null;
   return (
     <View style={styles.infoRow}>
       <Text style={styles.infoText}>
         <Text style={styles.infoLabel}>{label}: </Text>
-        {!isDate && value}
+        {!isDate && !isTime && value}
       </Text>
       {isDate && (
         <>
           <CalendarIcon width={theme.iconSize.px14} height={theme.iconSize.px14} style={styles.infoDateIcon} />
           <Text style={styles.infoText}>{formatDateDisplay(value)}</Text>
+        </>
+      )}
+      {isTime && (
+        <>
+          <ClockIcon width={theme.iconSize.px14} height={theme.iconSize.px14} style={styles.infoDateIcon} />
+          <Text style={styles.infoText}>{formatTimeDisplay(value)}</Text>
         </>
       )}
     </View>
@@ -284,6 +292,7 @@ const WarrantyInfo = ({ route, navigation }) => {
                 label={field.label}
                 value={formValues[field.key]}
                 isDate={field.isDate}
+                isTime={field.isTime}
               />
             ))}
           </View>

@@ -31,8 +31,8 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave, onSha
       <View style={styles.titileView}>
         <Text
           numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
+          ellipsizeMode="tail"
+          maxFontSizeMultiplier={1.2}
           style={styles.titleColor(fontSize)}>
           {title}
         </Text>
