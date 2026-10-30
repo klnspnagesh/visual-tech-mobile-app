@@ -43,8 +43,9 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
   }, [interfacenumber]);
 
   const updateAmount = (id, value) => {
+    const amount = String(value ?? '').replace(/[^0-9.]/g, '');
     setCharges(prev => {
-      const next = prev.map(c => (c.id === id ? { ...c, amount: value } : c));
+      const next = prev.map(c => (c.id === id ? { ...c, amount } : c));
       onChargesChange?.(next);
       return next;
     });

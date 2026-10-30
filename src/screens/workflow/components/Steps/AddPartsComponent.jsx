@@ -175,8 +175,10 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
           : addedParts
       ));
       const hasParts = addedParts.length > 0;
+      const requirementErrors = itemValidation(item, true, true);
+      const stepValid = hasParts && requirementErrors.length === 0;
 
-      if (hasParts && item.step_complete != 1) {
+      if (stepValid && item.step_complete != 1) {
         await forciblyCompletes(item);
       } else if (!hasParts && item.step_complete == 1) {
         await forciblyIncomplete(item);

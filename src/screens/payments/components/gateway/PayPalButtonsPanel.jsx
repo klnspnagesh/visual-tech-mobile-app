@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -12,6 +6,7 @@ import {
   Modal,
   Pressable,
   Linking,
+  ActivityIndicator,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -33,8 +28,7 @@ const formatUsd = n => `$ ${(Number(n) || 0).toFixed(2)}`;
 // rendering PayPal's JS SDK buttons (which mirrors visual-tech-web's paypal_buttons.js but can never
 // receive onApprove here), mobile drives the same /Payments/paypal/orders create+capture endpoints the
 // web buttons use, but opens PayPal's hosted approval page (checkoutnow, with the order id as its
-// `token` query param) as a plain navigation in a modal WebView — no SDK, no popup — and the technician
-// confirms once the buyer has approved on that page, which triggers the capture call ourselves.
+// `token` query param) as a plain navigation in a modal WebView — no SDK, no popup.
 //
 // The hosted page also accepts a `fundingSource` param (the same value PayPal's own SDK posts to its
 // internal UpdateClientConfig call when one of its branded buttons is tapped: "paypal", "venmo",
@@ -85,11 +79,15 @@ const approvalUrl = (orderId, environment, fundingSource) =>
     orderId,
   )}&fundingSource=${encodeURIComponent(fundingSource)}`;
 
-// Tapping PayPal's own "Pay" button inside the hosted page already redirects the WebView with
-// PayerID, which handleNavigationStateChange below watches for to auto-capture — the technician
-// should not normally need to confirm manually at all. This is just how long to wait after login
-// before showing a manual "Pay" fallback, for the rare case that redirect never arrives.
-const MANUAL_CONFIRM_FALLBACK_MS = 20000;
+const startsWithUrl = (url, prefix) =>
+  !!prefix && typeof url === 'string' && url.startsWith(prefix);
+
+const isPayerReturnUrl = (url, orderId) =>
+  typeof url === 'string' &&
+  /^https?:\/\//i.test(url) &&
+  !/^https?:\/\/([^/?#]+\.)?paypal\.com([/?#:]|$)/i.test(url) &&
+  /[?&]PayerID=/.test(url) &&
+  new RegExp(`[?&]token=${orderId}(&|#|$)`).test(url);
 
 const PayPalButtonsPanel = ({
   clientId,
@@ -103,20 +101,8 @@ const PayPalButtonsPanel = ({
   const [state, setState] = useState('idle');
   const [message, setMessage] = useState('');
   const [order, setOrder] = useState(null);
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [manualFallbackReady, setManualFallbackReady] = useState(false);
   const webViewRef = useRef(null);
-
-  // Give the auto-capture-on-redirect path a window to fire before revealing the manual fallback
-  // button — otherwise the technician would see two ways to finish the same payment at once.
-  useEffect(() => {
-    if (!loggedIn || state !== 'approving') return undefined;
-    const timer = setTimeout(
-      () => setManualFallbackReady(true),
-      MANUAL_CONFIRM_FALLBACK_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [loggedIn, state]);
+  const captureStartedRef = useRef(false);
 
   const webViewSource = useMemo(
     () =>
@@ -134,8 +120,7 @@ const PayPalButtonsPanel = ({
     }
     setState('starting');
     setMessage('');
-    setLoggedIn(false);
-    setManualFallbackReady(false);
+    captureStartedRef.current = false;
     const res = await createPayPalOrder({ workOrderId, amount });
     if (!res.ok || !res.data?.order_id) {
       setState('idle');
@@ -148,23 +133,63 @@ const PayPalButtonsPanel = ({
     setState('approving');
   };
 
-  const cancel = () => {
+  const cancel = useCallback(() => {
+    if (state === 'capturing') return;
     setState('idle');
     setOrder(null);
     setMessage('');
-    setLoggedIn(false);
-    setManualFallbackReady(false);
-  };
+    captureStartedRef.current = false;
+  }, [state]);
+
+  const confirm = useCallback(
+    async orderId => {
+      if (!orderId || captureStartedRef.current) return;
+      captureStartedRef.current = true;
+      setState('capturing');
+      setMessage('');
+      const res = await capturePayPalOrder(orderId);
+      if (!res.ok) {
+        captureStartedRef.current = false;
+        setState('failed');
+        setMessage(res.reason || 'Could not complete the PayPal payment.');
+        return;
+      }
+      setState('captured');
+      setMessage('Payment captured.');
+      onDone?.(res.data);
+    },
+    [onDone],
+  );
+
+  const handleRedirect = useCallback(
+    url => {
+      if (!order?.order_id) return false;
+      if (startsWithUrl(url, order.return_url) || isPayerReturnUrl(url, order.order_id)) {
+        confirm(order.order_id);
+        return true;
+      }
+      if (startsWithUrl(url, order.cancel_url)) {
+        cancel();
+        return true;
+      }
+      return false;
+    },
+    [order?.order_id, order?.return_url, order?.cancel_url, confirm, cancel],
+  );
 
   // When fundingSource=venmo, PayPal's hosted page hands the buyer off to the native Venmo app via
   // a non-http(s) URL (venmo://, or an Android app-link/intent) instead of a normal page navigation.
   // RN WebView has no app it can hand that off to by itself and silently drops the request, which
   // looks like "tapping Venmo does nothing" — so open those URLs through the OS instead of the WebView.
-  const handleShouldStartLoad = useCallback(({ url }) => {
-    if (/^https?:\/\//i.test(url)) return true;
-    Linking.openURL(url).catch(() => {});
-    return false;
-  }, []);
+  const handleShouldStartLoad = useCallback(
+    ({ url }) => {
+      if (handleRedirect(url)) return false;
+      if (/^https?:\/\//i.test(url)) return true;
+      Linking.openURL(url).catch(() => {});
+      return false;
+    },
+    [handleRedirect],
+  );
 
   // Some PayPal checkout steps (e.g. the bank-account funding source's verification step) open
   // via window.open() rather than a normal navigation. react-native-webview drops that call by
@@ -184,45 +209,9 @@ const PayPalButtonsPanel = ({
   // Diagnostics only: surfaces whatever is actually stalling the "Review Order" step (a JS error
   // on PayPal's page, a blocked/failed network call, or a window.open() we aren't catching) in the
   // Metro/logcat console, since the WebView's own stuck spinner gives no visibility on its own.
-  // The same channel also carries the structured `authState` messages the login-detector script
-  // (below) posts, which drive whether the "Pay $X.XX" confirm button is shown.
   const handleWebViewMessage = useCallback(event => {
-    const data = event?.nativeEvent?.data;
-    try {
-      const parsed = JSON.parse(data);
-      if (parsed?.type === 'authState') {
-        setLoggedIn(!!parsed.loggedIn);
-        return;
-      }
-    } catch (e) {
-      // not a structured message — fall through to the console forwarder log below
-    }
-    console.log('[PayPalButtonsPanel][page]', data);
+    console.log('[PayPalButtonsPanel][page]', event?.nativeEvent?.data);
   }, []);
-
-  // The technician must not be able to tap "Pay" before the customer has actually logged into
-  // PayPal on the hosted page — doing so would let the technician trigger a capture against an
-  // order the customer never approved. PayPal's hosted checkout is a single-page app that never
-  // re-navigates between its login and review steps, so onNavigationStateChange can't tell them
-  // apart; instead this watches the DOM for a password field (present only on the login/signup
-  // step) and reports its absence as "logged in" via postMessage, re-checked on every DOM change.
-  const authStateDetectorScript = `
-    (function () {
-      var post = function (loggedIn) {
-        try {
-          window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'authState', loggedIn: loggedIn }));
-        } catch (e) {}
-      };
-      var check = function () {
-        var hasPasswordField = !!document.querySelector('input[type="password"]');
-        post(!hasPasswordField);
-      };
-      check();
-      var observer = new MutationObserver(check);
-      observer.observe(document.documentElement, { childList: true, subtree: true });
-      true;
-    })();
-  `;
 
   const consoleForwarderScript = `
     (function () {
@@ -255,34 +244,15 @@ const PayPalButtonsPanel = ({
     })();
   `;
 
-  const confirm = useCallback(
-    async orderId => {
-      setState('capturing');
-      const res = await capturePayPalOrder(orderId);
-      if (!res.ok) {
-        setState('approving');
-        setMessage(res.reason || 'Could not complete the PayPal payment.');
-        return;
-      }
-      setState('captured');
-      setMessage('Payment captured.');
-      onDone?.(res.data);
-    },
-    [onDone],
-  );
-
   // Once the buyer approves on PayPal's hosted page, it redirects the WebView to the order's
   // return URL with the buyer's PayerID appended (`...?token=<order id>&PayerID=<id>`) — the
-  // same signal PayPal's own JS SDK reads to fire onApprove. We watch for that navigation instead
-  // of asking the technician to confirm manually.
+  // same signal PayPal's own JS SDK reads to fire onApprove. handleShouldStartLoad normally
+  // catches it first; this covers navigations that skip that hook.
   const handleNavigationStateChange = useCallback(
     navState => {
-      if (state !== 'approving' || !order?.order_id) return;
-      if (/[?&]PayerID=/i.test(navState.url)) {
-        confirm(order.order_id);
-      }
+      handleRedirect(navState?.url);
     },
-    [state, order?.order_id, confirm],
+    [handleRedirect],
   );
 
   if (!clientId) return null;
@@ -327,7 +297,7 @@ const PayPalButtonsPanel = ({
       {state === 'starting' && (
         <Text style={styles.statusText}>Starting checkout…</Text>
       )}
-      {!!message && (
+      {!!message && state !== 'failed' && (
         <Text
           style={
             state === 'idle' || state === 'approving'
@@ -342,7 +312,10 @@ const PayPalButtonsPanel = ({
 
       <Modal
         visible={
-          state === 'approving' || state === 'capturing' || state === 'captured'
+          state === 'approving' ||
+          state === 'capturing' ||
+          state === 'failed' ||
+          state === 'captured'
         }
         transparent
         animationType="slide"
@@ -354,6 +327,7 @@ const PayPalButtonsPanel = ({
               <Text style={styles.modalTitle}>PayPal Checkout</Text>
               <Pressable
                 onPress={cancel}
+                disabled={state === 'capturing'}
                 hitSlop={8}
                 testID={payments_test_ids.paypal_cancel_button}
                 accessible
@@ -375,14 +349,12 @@ const PayPalButtonsPanel = ({
                 javaScriptCanOpenWindowsAutomatically
                 onOpenWindow={handleOpenWindow}
                 injectedJavaScriptBeforeContentLoaded={consoleForwarderScript}
-                injectedJavaScript={authStateDetectorScript}
-                onLoadEnd={e => {
+                onLoadEnd={e =>
                   console.log(
                     '[PayPalButtonsPanel] onLoadEnd:',
                     e?.nativeEvent?.url,
-                  );
-                  webViewRef.current?.injectJavaScript(authStateDetectorScript);
-                }}
+                  )
+                }
                 onMessage={handleWebViewMessage}
                 onError={e =>
                   console.log('[PayPalButtonsPanel] onError:', e?.nativeEvent)
@@ -412,31 +384,34 @@ const PayPalButtonsPanel = ({
                 onNavigationStateChange={handleNavigationStateChange}
               />
             )}
-            {((loggedIn && state === 'approving') || state === 'capturing') && (
-              <View style={styles.modalFooter}>
-                <Text style={styles.footerHint}>
-                  {state === 'capturing'
-                    ? 'Confirming payment…'
-                    : manualFallbackReady
-                    ? `Pay ${formatUsd(
-                        amount,
-                      )} once the customer has approved on PayPal.`
-                    : 'Waiting for the customer to approve on PayPal…'}
+            {state === 'capturing' && (
+              <View style={[styles.modalFooter, styles.capturingRow]}>
+                <ActivityIndicator size="small" color={Colors.black3} />
+                <Text
+                  style={styles.footerHint}
+                  testID={payments_test_ids.paypal_capturing_status}
+                  accessibilityLabel={payments_test_ids.paypal_capturing_status}
+                >
+                  Confirming payment…
                 </Text>
-                {(manualFallbackReady || state === 'capturing') && (
-                  <DynamicButton
-                    title={
-                      state === 'capturing'
-                        ? 'Confirming…'
-                        : `Pay ${formatUsd(amount)}`
-                    }
-                    onPress={() => confirm(order?.order_id)}
-                    disabled={state === 'capturing' || !order?.order_id}
-                    loading={state === 'capturing'}
-                    testID={payments_test_ids.paypal_confirm_button}
-                    style={styles.confirmBtn}
-                  />
-                )}
+              </View>
+            )}
+            {state === 'failed' && (
+              <View style={styles.modalFooter}>
+                <Text
+                  style={styles.errorText}
+                  testID={`${itemId}_message`}
+                  accessibilityLabel={`${itemId}_message`}
+                >
+                  {message}
+                </Text>
+                <DynamicButton
+                  title="Retry"
+                  onPress={() => confirm(order?.order_id)}
+                  disabled={!order?.order_id}
+                  testID={payments_test_ids.paypal_retry_capture_button}
+                  style={styles.confirmBtn}
+                />
               </View>
             )}
           </View>
@@ -533,6 +508,10 @@ const styles = StyleSheet.create({
     gap: 8,
     borderTopWidth: 1,
     borderTopColor: Colors.gray5,
+  },
+  capturingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   footerHint: {
     fontFamily: theme.fontFamily.regular,

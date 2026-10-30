@@ -204,6 +204,9 @@ export const createPayPalOrder = ({ workOrderId, amount }) =>
 export const capturePayPalOrder = orderId =>
   call('post', `/Payments/paypal/orders/${encodeURIComponent(orderId)}/capture`);
 
+export const markPayPalOrderRecorded = orderId =>
+  call('post', `/Payments/paypal/orders/${encodeURIComponent(orderId)}/recorded`);
+
 // Payra hosted checkout: the middleware opens a checkout session with the sponsor's Payra secret key,
 // the customer pays on Payra's page, and the session is read back until it is complete.
 export const getPayraConfig = () => call('get', '/Payments/payra/config');
@@ -220,3 +223,6 @@ export const getPayraCheckout = sessionId =>
 
 export const expirePayraCheckout = sessionId =>
   call('post', `/Payments/payra/checkout/${encodeURIComponent(sessionId)}/expire`);
+
+export const markPayraCheckoutRecorded = sessionId =>
+  call('post', `/Payments/payra/checkout/${encodeURIComponent(sessionId)}/recorded`);

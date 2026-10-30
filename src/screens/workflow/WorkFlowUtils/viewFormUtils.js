@@ -962,7 +962,8 @@ export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName,
     // Delete existing PDF for this step before uploading new one to prevent DB duplication
     const existingPdfAtt = matchedWorkflowStep?.attachment_list?.find(a => a?.file_type?.includes('application/pdf'));
     const pdf_exists = !!existingPdfAtt;
-    const existingPdfName = existingPdfAtt?.attachment_name || existingPdfAtt?.file_name || existingPdfAtt?.filename;
+    const existingPdfId = existingPdfAtt?.attachment_id ?? existingPdfAtt?.id;
+    const serverPdfId = /^\d+(\.0+)?$/.test(String(existingPdfId ?? '')) ? String(MathTruncStringHandler(existingPdfId)) : null;
     const uuid = await generateUuiduuidv4();
     const meta = {
       work_order_id: sono,
@@ -970,7 +971,8 @@ export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName,
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid,
       file_name: fileName,
-      pdf_exists: pdf_exists
+      pdf_exists: pdf_exists,
+      ...(serverPdfId ? { attachment_id: serverPdfId, existing_attachment_id: serverPdfId } : {}),
     };
 
     const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);

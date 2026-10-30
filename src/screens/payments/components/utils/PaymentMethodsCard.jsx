@@ -22,6 +22,8 @@ import {
   chargeStoredCard,
   recordCardTransaction,
   saveContactCard,
+  markPayPalOrderRecorded,
+  markPayraCheckoutRecorded,
 } from '../../../../services/PaymentGatewayService';
 
 const COLLECTABLE_CATEGORIES = ['card', 'cash', 'check'];
@@ -33,13 +35,18 @@ const HOSTED_CHECKOUT = {
 
 const METHOD_TYPE_LABELS = { card: 'Credit Card', cash: 'Cash', check: 'Check' };
 
+const labelForCategory = (types, category) =>
+  types.find(type => type.category === category)?.name ?? METHOD_TYPE_LABELS[category] ?? category;
+
 const methodOptionsFrom = types =>
   COLLECTABLE_CATEGORIES.filter(category => types.some(type => type.category === category)).map(
     category => ({
       key: category,
-      label: types.find(type => type.category === category)?.name ?? METHOD_TYPE_LABELS[category] ?? category,
+      label: labelForCategory(types, category),
     }),
   );
+
+const withCardNo = (label, cardNo) => (cardNo ? `${label} ${cardNo}` : label);
 
 const codeForCategory = (types, category) => types.find(type => type.category === category)?.code ?? null;
 
@@ -73,6 +80,8 @@ const PaymentMethodsCard = ({
   workOrderId,
   orderNumber,
   currentAmount,
+  amountError = '',
+  checkError = '',
   disabled = false,
   onCashCheckDetailsChange,
   onGatewayPaymentComplete,
@@ -94,7 +103,6 @@ const PaymentMethodsCard = ({
   const [selectedCardId, setSelectedCardId] = useState(null);
   const [checkNo, setCheckNo] = useState('');
   const [checkDate, setCheckDate] = useState(moment().format('MM/DD/YYYY'));
-  const [checkError, setCheckError] = useState('');
   const [storeNewCard, setStoreNewCard] = useState(false);
   const [addCardOpen, setAddCardOpen] = useState(false);
   const [cardChargeOpen, setCardChargeOpen] = useState(false);
@@ -198,6 +206,7 @@ const PaymentMethodsCard = ({
       onCashCheckDetailsChange?.({
         methodType: 'check',
         payMethodCode: codeForCategory(methodTypes, 'check'),
+        methodLabel: labelForCategory(methodTypes, 'check'),
         checkNo,
         checkDate,
       });
@@ -205,6 +214,7 @@ const PaymentMethodsCard = ({
       onCashCheckDetailsChange?.({
         methodType: 'cash',
         payMethodCode: codeForCategory(methodTypes, 'cash'),
+        methodLabel: labelForCategory(methodTypes, 'cash'),
       });
     }
   }, [selectedMethodType, checkNo, checkDate, methodTypes, onCashCheckDetailsChange]);
@@ -241,7 +251,9 @@ const PaymentMethodsCard = ({
       ApprovalDate: moment().format('MM/DD/YYYY'),
     };
     setPaymentDone(true);
-    onGatewayPaymentComplete?.(fields, chargeAmount);
+    onGatewayPaymentComplete?.(fields, chargeAmount, {
+      methodLabel: withCardNo(transaction.account_type || labelForCategory(methodTypes, 'card'), fields.CardNo),
+    });
   };
 
   const handleCardCharged = async result => {
@@ -274,7 +286,7 @@ const PaymentMethodsCard = ({
   };
 
   const handleStoredCharge = async () => {
-    if (!savedMethod || storedCharging || paymentDone) return;
+    if (!savedMethod || storedCharging || paymentDone || amountBlocked) return;
     setCardError('');
     setStoredCharging(true);
     const res = await chargeStoredCard({
@@ -295,37 +307,59 @@ const PaymentMethodsCard = ({
 
   const handlePayPalDone = capture => {
     setPaymentDone(true);
+    const cardNo = capture?.last_four ? `****${capture.last_four}` : '';
+    const fundingSource = capture?.funding_source && capture.funding_source !== 'paypal' ? capture.funding_source : '';
     onGatewayPaymentComplete?.(
       {
         PayMethod: String(codeForCategory(methodTypes, 'card') ?? ''),
         CCName: capture?.payer_name ?? '',
-        CardNo: capture?.last_four ? `****${capture.last_four}` : '',
+        CardNo: cardNo,
         CCAcctType: capture?.card_brand || capture?.funding_source || '',
         AuthNo: capture?.capture_id ?? '',
         CCOriginalTransID: capture?.order_id ?? '',
         ApprovalDate: moment().format('MM/DD/YYYY'),
       },
       Number(capture?.amount) || amount,
+      {
+        methodLabel: withCardNo(
+          [HOSTED_CHECKOUT.paypal.title, capture?.card_brand || fundingSource].filter(Boolean).join(' · '),
+          cardNo,
+        ),
+        payerEmail: capture?.payer_email ?? '',
+        markRecorded: capture?.order_id ? () => markPayPalOrderRecorded(capture.order_id) : null,
+      },
     );
   };
 
   const handlePayraDone = checkout => {
     setPaymentDone(true);
+    const cardNo = checkout?.last_four ? `****${checkout.last_four}` : '';
     onGatewayPaymentComplete?.(
       {
         PayMethod: String(codeForCard(methodTypes, checkout?.card_brand)),
-        CardNo: checkout?.last_four ? `****${checkout.last_four}` : '',
+        CardNo: cardNo,
         CCAcctType: checkout?.card_brand ?? '',
         AuthNo: checkout?.payment_id ?? '',
         CCOriginalTransID: checkout?.session_id ?? '',
         ApprovalDate: moment().format('MM/DD/YYYY'),
       },
       Number(checkout?.amount) || amount,
+      {
+        methodLabel: withCardNo(
+          [HOSTED_CHECKOUT.payra.title, checkout?.card_brand].filter(Boolean).join(' · '),
+          cardNo,
+        ),
+        markRecorded: checkout?.session_id ? () => markPayraCheckoutRecorded(checkout.session_id) : null,
+      },
     );
   };
 
-  const amountExceeded = amount <= 0;
-  const blockedReason = paymentDone ? 'Payment already recorded.' : amountExceeded ? 'Enter a deposit amount first.' : null;
+  const amountBlocked = !!amountError || amount <= 0;
+  const blockedReason = paymentDone
+    ? 'Payment already taken. Do not collect it again.'
+    : amountBlocked
+      ? amountError || 'Enter a deposit amount first.'
+      : null;
 
   const renderGatewayPicker = () =>
     paymentIntegrations.length > 1 && (
@@ -436,7 +470,7 @@ const PaymentMethodsCard = ({
           <DynamicButton
             title={storedCharging ? 'Charging…' : `Charge ${formatAmount(amount)}`}
             onPress={handleStoredCharge}
-            disabled={storedCharging || paymentDone || amountExceeded}
+            disabled={storedCharging || paymentDone || amountBlocked}
             testID={payments_test_ids.payment_charge_saved_card_button}
             style={styles.actionBtn}
           />
@@ -503,7 +537,7 @@ const PaymentMethodsCard = ({
                 setCardError('');
                 setCardChargeOpen(true);
               }}
-              disabled={paymentDone || amountExceeded}
+              disabled={paymentDone || amountBlocked}
               style={styles.actionBtn}
               testID={payments_test_ids.payment_card_charge_button}
             />
@@ -534,17 +568,22 @@ const PaymentMethodsCard = ({
         placeholder="Input Value"
         placeholderTextColor={Colors.gray6}
         value={checkNo}
-        onChangeText={value => {
-          setCheckError('');
-          setCheckNo(value);
-        }}
+        onChangeText={setCheckNo}
         onFocus={() => Platform.OS === 'ios' && showKeyboardDone()}
         onBlur={() => Platform.OS === 'ios' && hideKeyboardDone()}
         testID={payments_test_ids.payment_check_number_input}
         accessible
         accessibilityLabel={payments_test_ids.payment_check_number_input}
       />
-      {!!checkError && <Text style={styles.errorText}>{checkError}</Text>}
+      {!!checkError && (
+        <Text
+          style={styles.errorText}
+          testID={payments_test_ids.payment_check_number_error}
+          accessibilityLabel={payments_test_ids.payment_check_number_error}
+        >
+          {checkError}
+        </Text>
+      )}
       <Text style={styles.fieldLabel}>Check Date</Text>
       <TextInput
         style={styles.fieldInput}

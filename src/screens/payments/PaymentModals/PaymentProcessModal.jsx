@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -17,7 +17,13 @@ import CreditCardIcon from '../../../assets/Images/Creditcard.svg';
 import { PAYMENT_PROCESS_SCREEN, getRoundedDate } from '../../../utils/constants';
 import { postAdditionalChargeFields } from '../../../services/PaymentService';
 import { payments_test_ids } from '../../../utils/AutomationTestId';
+import { useRolePermission, useRolePermissionsReady } from '../../../utils/rolePermissions';
 import PaymentMethodsCard from '../components/utils/PaymentMethodsCard';
+import PaymentReceiptView from '../components/sections/PaymentReceiptView';
+import {
+  generatePaymentReceiptPdf,
+  attachPaymentReceiptToWorkOrder,
+} from '../components/utils/PaymentReceiptPdf';
 import KeyboardDoneOverlay from '../../../components/KeyboardDoneOverlay';
 
 const EMPTY_WORK_ORDER_PAYMENT = {
@@ -65,16 +71,35 @@ const PaymentProcessModal = ({
   assignmentId,
   interfacenumber,
   currentAmount,
+  remainingAmount,
+  amountError = '',
   charges = [],
   onPaymentComplete,
+  onViewReceipt,
 }) => {
+  const permissionsReady = useRolePermissionsReady();
+  const collectPermission = useRolePermission('workOrders.details.paymentCollection.collect');
+  const canCollectPayment = permissionsReady && collectPermission;
+
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [cashCheckDetails, setCashCheckDetails] = useState(null);
   const [activeMethodType, setActiveMethodType] = useState(null);
+  const [saveError, setSaveError] = useState('');
+  const [checkNoError, setCheckNoError] = useState('');
+  const [recordFailed, setRecordFailed] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [attachStatus, setAttachStatus] = useState(null);
 
   const parseAmount = val => parseFloat(String(val).replace(/[$,]/g, '')) || 0;
 
-  const buildPayload = (fields = {}) => {
+  const handleCashCheckDetailsChange = useCallback(details => {
+    setCashCheckDetails(details);
+    setCheckNoError('');
+  }, []);
+
+  const buildPayload = (fields = {}, depositAmount) => {
     const extraCharges = {};
     charges.forEach(c => {
       const n = Number(c.id);
@@ -84,7 +109,7 @@ const PaymentProcessModal = ({
     return {
       WoNo: String(interfacenumber ?? ''),
       UserId: 'root',
-      Deposit3: parseAmount(currentAmount) || 0,
+      Deposit3: parseAmount(depositAmount ?? currentAmount) || 0,
       CheckDate: getRoundedDate(),
       ...EMPTY_WORK_ORDER_PAYMENT,
       ...extraCharges,
@@ -92,48 +117,128 @@ const PaymentProcessModal = ({
     };
   };
 
-  const finishPayment = async fields => {
-    if (saving) return;
-    setSaving(true);
+  const showReceipt = async (fields, details) => {
+    const data = {
+      amount: details.amount ?? parseAmount(currentAmount),
+      methodLabel: details.methodLabel ?? '',
+      transactionId: fields.AuthNo ?? '',
+      referenceId: fields.CCOriginalTransID ?? '',
+      payerName: fields.CCName ?? '',
+      payerEmail: details.payerEmail ?? '',
+      workOrderNumber: String(interfacenumber ?? sono ?? ''),
+      customerName: customerName ?? '',
+      remainingAmount: remainingAmount != null ? parseAmount(remainingAmount) : null,
+      paidAt: new Date().toISOString(),
+    };
+    setReceipt(data);
+    setReceiptFile(null);
+    setAttachStatus('generating');
+    let file = null;
     try {
-      await postAdditionalChargeFields(buildPayload(fields));
-      onPaymentComplete?.();
+      file = await generatePaymentReceiptPdf(data);
+      setReceiptFile(file);
+    } catch {
+      setAttachStatus('failed');
+      return;
+    }
+    setAttachStatus('saving');
+    try {
+      const res = await attachPaymentReceiptToWorkOrder({ filePath: file.path, fileName: file.fileName, sono });
+      setAttachStatus(res?.isPending ? 'pending' : res?.attachmentRecord ? 'saved' : 'failed');
+    } catch {
+      setAttachStatus('failed');
+    }
+  };
+
+  const finishPayment = async (fields, details = {}) => {
+    if (savingRef.current || recordFailed) return;
+    savingRef.current = true;
+    setSaving(true);
+    setSaveError('');
+    try {
+      const res = await postAdditionalChargeFields(buildPayload(fields, details.amount));
+      if (res?.success === false) throw new Error(res?.reason || 'WorkOrderPayment failed');
+    } catch (err) {
+      const chargeRef = fields.AuthNo || fields.CCOriginalTransID;
+      if (chargeRef) {
+        setRecordFailed(true);
+        setSaveError(
+          `The payment was taken (transaction ${chargeRef}) but could not be recorded on the work order. Do not collect it again.`,
+        );
+      } else {
+        setSaveError('Could not record the payment. Please try again.');
+      }
+      return;
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
+    details.markRecorded?.();
+    showReceipt(fields, details);
+  };
+
+  const resetReceipt = () => {
+    setReceipt(null);
+    setReceiptFile(null);
+    setAttachStatus(null);
+  };
+
+  const handleReceiptDone = () => {
+    resetReceipt();
+    onPaymentComplete?.();
+  };
+
+  const handleViewReceipt = () => {
+    if (!receiptFile) return;
+    const file = receiptFile;
+    resetReceipt();
+    onViewReceipt?.(file);
+  };
+
+  const handleClose = () => {
+    if (receipt) {
+      handleReceiptDone();
+      return;
+    }
+    onClose?.();
   };
 
   // Cash/check still goes through this screen's own "Collect Payment" button — a card/PayPal/Payra
   // charge happens inline inside PaymentMethodsCard (each gateway drives its own charge button), which
   // calls handleGatewayPaymentComplete directly once the charge is captured and recorded.
   const handleCollectPayment = async () => {
-    if (!cashCheckDetails) return;
+    if (!canCollect) return;
     const isCheck = cashCheckDetails.methodType === 'check';
-    if (isCheck && !cashCheckDetails.checkNo?.trim()) return;
-    await finishPayment({
-      PayMethod: String(cashCheckDetails.payMethodCode ?? ''),
-      ...(isCheck
-        ? { CheckNo: cashCheckDetails.checkNo.trim(), CheckDate: cashCheckDetails.checkDate || getRoundedDate() }
-        : {}),
-    });
+    if (isCheck && !cashCheckDetails.checkNo?.trim()) {
+      setCheckNoError('Enter the check number.');
+      return;
+    }
+    const checkNo = cashCheckDetails.checkNo?.trim();
+    await finishPayment(
+      {
+        PayMethod: String(cashCheckDetails.payMethodCode ?? ''),
+        ...(isCheck
+          ? { CheckNo: checkNo, CheckDate: cashCheckDetails.checkDate || getRoundedDate() }
+          : {}),
+      },
+      { methodLabel: isCheck ? `${cashCheckDetails.methodLabel} #${checkNo}` : cashCheckDetails.methodLabel },
+    );
   };
 
-  const handleGatewayPaymentComplete = fields => {
-    finishPayment(fields);
+  const handleGatewayPaymentComplete = (fields, chargeAmount, details = {}) => {
+    finishPayment(fields, { amount: chargeAmount, ...details });
   };
 
   const isCashOrCheck = activeMethodType === 'cash' || activeMethodType === 'check';
   const canCollect =
-    isCashOrCheck &&
-    !!parseAmount(currentAmount) &&
-    (activeMethodType !== 'check' || !!cashCheckDetails?.checkNo?.trim());
+    isCashOrCheck && canCollectPayment && !recordFailed && !amountError && !!cashCheckDetails?.payMethodCode;
 
   return (
     <Modal
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
       <KeyboardAvoidingView
         style={styles.keyboardView}
@@ -142,7 +247,7 @@ const PaymentProcessModal = ({
         <View style={styles.overlay}>
           <Pressable
             style={styles.backdrop}
-            onPress={onClose}
+            onPress={handleClose}
             testID={payments_test_ids.payment_process_modal_backdrop}
             accessible={true}
             accessibilityLabel={payments_test_ids.payment_process_modal_backdrop}
@@ -153,7 +258,7 @@ const PaymentProcessModal = ({
             <View style={styles.header}>
               <Text style={styles.title}>{PAYMENT_PROCESS_SCREEN}</Text>
               <Pressable
-                onPress={onClose}
+                onPress={handleClose}
                 hitSlop={8}
                 testID={payments_test_ids.payment_process_modal_close}
                 accessible={true}
@@ -164,18 +269,40 @@ const PaymentProcessModal = ({
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
-              <PaymentMethodsCard
-                workOrderId={sono}
-                orderNumber={interfacenumber}
-                currentAmount={currentAmount}
-                disabled={saving}
-                onCashCheckDetailsChange={setCashCheckDetails}
-                onGatewayPaymentComplete={handleGatewayPaymentComplete}
-                onMethodTypeChange={setActiveMethodType}
-              />
+              {receipt ? (
+                <PaymentReceiptView
+                  receipt={receipt}
+                  receiptFile={receiptFile}
+                  attachStatus={attachStatus}
+                  onViewReceipt={handleViewReceipt}
+                  onDone={handleReceiptDone}
+                />
+              ) : (
+                <PaymentMethodsCard
+                  workOrderId={sono}
+                  orderNumber={interfacenumber}
+                  currentAmount={currentAmount}
+                  amountError={amountError}
+                  checkError={checkNoError}
+                  disabled={saving || recordFailed}
+                  onCashCheckDetailsChange={handleCashCheckDetailsChange}
+                  onGatewayPaymentComplete={handleGatewayPaymentComplete}
+                  onMethodTypeChange={setActiveMethodType}
+                />
+              )}
             </ScrollView>
 
-            {isCashOrCheck && (
+            {!!saveError && !receipt && (
+              <Text
+                style={styles.errorText}
+                testID={payments_test_ids.payment_save_error}
+                accessibilityLabel={payments_test_ids.payment_save_error}
+              >
+                {saveError}
+              </Text>
+            )}
+
+            {isCashOrCheck && canCollectPayment && !receipt && (
               <View style={styles.footer}>
                 <DynamicButton
                   title="Collect Payment"
@@ -248,5 +375,12 @@ const styles = StyleSheet.create({
   },
   collectBtn: {
     width: '100%',
+  },
+  errorText: {
+    paddingHorizontal: 14,
+    paddingTop: 8,
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
+    color: Colors.red,
   },
 });

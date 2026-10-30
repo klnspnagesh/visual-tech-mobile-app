@@ -12,7 +12,8 @@ import { theme } from '../../theme';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
 import CreditCardIcon from '../../assets/Images/Creditcard.svg';
-import { APPLY_COLLECT_PAYMENTS } from '../../utils/constants';
+import { APPLY_COLLECT_PAYMENTS, PDFCOMVIEW } from '../../utils/constants';
+import { replaceNavigation } from '../../navigation/SubNavigation';
 import InvoiceCardData, { INVOICE_LINE_KEYS } from './components/sections/InvoiceCardData';
 import AdditionalChargesTable from './components/sections/AdditionalChargesTable';
 import BalanceChargeTable from './components/sections/BalanceChargeTable';
@@ -97,26 +98,35 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     parseAmount(taxAmt)
   ).toFixed(2);
 
+  const toCents = val => Math.round(parseAmount(val) * 100);
+
+  const balanceDue = Math.max(parseFloat(computedTotalDeposits) - parseAmount(previousAmount), 0).toFixed(2);
+
   useEffect(() => {
     if (!currentAmountEdited) {
-      setCurrentAmount(computedTotalDeposits);
+      setCurrentAmount(balanceDue);
     }
-  }, [computedTotalDeposits, currentAmountEdited]);
+  }, [balanceDue, currentAmountEdited]);
 
   const handleCurrentAmountChange = value => {
     setCurrentAmountEdited(true);
-    setCurrentAmount(value);
+    setCurrentAmount(String(value ?? '').replace(/[^0-9.]/g, ''));
   };
 
-  const remainingAmount = (
-    parseFloat(computedTotalDeposits) -
-    parseAmount(previousAmount) -
-    parseAmount(currentAmount)
-  ).toFixed(2);
+  const remainingAmount = (parseAmount(balanceDue) - parseAmount(currentAmount)).toFixed(2);
+
+  const amountError =
+    toCents(currentAmount) > toCents(balanceDue)
+      ? `Amount cannot exceed $ ${balanceDue}`
+      : toCents(currentAmount) > 0
+        ? ''
+        : toCents(balanceDue) <= 0
+          ? 'There is no remaining balance to collect.'
+          : 'Current Amount must be greater than $ 0.00.';
 
   const handleCollectPayment = () => {
-    if (!parseAmount(currentAmount)) {
-      setShowMessage('Please enter current amount');
+    if (amountError) {
+      setShowMessage(amountError);
       setMessageModalVisible(true);
       return;
     }
@@ -227,10 +237,20 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         assignmentId={assignmentId}
         interfacenumber={interfacenumber}
         currentAmount={currentAmount}
+        remainingAmount={remainingAmount}
+        amountError={amountError}
         charges={charges}
         onPaymentComplete={() => {
           setPaymentModalVisible(false);
           navigation.pop(1);
+        }}
+        onViewReceipt={file => {
+          setPaymentModalVisible(false);
+          replaceNavigation({
+            to: PDFCOMVIEW,
+            navigation,
+            params: { fileName: file.fileName, filePath: file.path, title: 'Payment Receipt', action: 'view' },
+          });
         }}
       />
 
