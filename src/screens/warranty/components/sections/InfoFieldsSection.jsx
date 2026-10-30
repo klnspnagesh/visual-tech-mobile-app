@@ -56,7 +56,12 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
             }
             dropdownNameLabel="name"
             dropdownIdLabel="id"
-            dropDownDescription={field.key === 'warrantyType' ? 'description' : undefined}
+            dropDownDescription={
+              ['warrantyType', 'AccountNumber', 'manufactureCode'].includes(field.key) ? 'description' : undefined
+            }
+            getDisplayValue={
+              field.key === 'AccountNumber' || field.key === 'manufactureCode' ? item => item.name : undefined
+            }
             value={infoValues[field.key] ?? ''}
             onItemSelect={
               field.key === 'manufactureCode'

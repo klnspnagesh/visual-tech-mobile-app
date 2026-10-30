@@ -145,7 +145,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         (async () => {
           const { manufacturers } = await getManfAndEquipTypesFromDb();
           setManufacturerOptions(
-            (manufacturers || []).map(m => ({ id: String(m.manufacturer_id), name: m.manufacturer_code }))
+            (manufacturers || []).map(m => ({
+              id: String(m.manufacturer_id),
+              name: m.manufacturer_code,
+              description: m.manufacturer_description || undefined,
+            }))
           );
         })();
       }
@@ -244,7 +248,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         try {
           const accounts = await getWarrantyAccounts(warrantyVendor, item.name);
           setAccountOptions(
-            accounts.map(acc => ({ id: acc.loginName || acc.accountNumber, name: acc.accountNumber }))
+            accounts.map(acc => ({
+              id: acc.accountNumber,
+              name: acc.accountNumber,
+              description: acc.description || undefined,
+            }))
           );
         } catch (_) {}
       })(),
