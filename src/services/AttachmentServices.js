@@ -1886,8 +1886,8 @@ const _buildPendingRecord = async (localUri, meta) => {
     sponsor_id:     meta.sponsor_id ?? null,
     created_by:     meta.created_by ?? null,
     created_date:   `${new Date()}`,
-    signature_exists: meta?.signature_exists,
-    pdf_exists: meta?.pdf_exists,
+    signature_exists: meta?.signature_exists && !meta.existing_attachment_id,
+    pdf_exists: meta?.pdf_exists && !meta.existing_attachment_id,
   }).catch(error => {
     console.error('[AttachmentServices] _buildPendingRecord insertAttachmentLinksfirsttime failed:', error);
   });
@@ -1971,7 +1971,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     while (true) {
       try {
         console.log('[sync] uploading:', currentFileName, '(attempt', silentRetries, ')');
-        sasData = await postMediaAttachByUrl(currentFileName, uuid, meta.reference_type, MathTruncStringHandler(meta.reference_id), 0);
+        sasData = await postMediaAttachByUrl(currentFileName, uuid, meta.reference_type, MathTruncStringHandler(meta.reference_id), meta?.existing_attachment_id ?? 0);
         console.log('[sync] success:', currentFileName);
         break;
       } catch (err) {
