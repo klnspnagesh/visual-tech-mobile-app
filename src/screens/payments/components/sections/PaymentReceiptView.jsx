@@ -32,6 +32,8 @@ const PaymentReceiptView = ({ receipt, receiptFile, attachStatus, onViewReceipt,
     <View
       style={styles.container}
       testID={payments_test_ids.payment_receipt_view}
+      // Wraps the View Receipt / Done buttons, so it must not be one accessibility element.
+      accessible={false}
       accessibilityLabel={payments_test_ids.payment_receipt_view}
     >
       <Icon name="checkmark-circle" size={theme.iconSize.xxl} color={Colors.green} />
@@ -93,11 +95,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   title: {
+    textAlign: 'center',
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
     color: Colors.black3,
   },
   amount: {
+    textAlign: 'center',
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.xxl,
     color: Colors.black3,
@@ -119,6 +123,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.gray5,
   },
   label: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.gray6,

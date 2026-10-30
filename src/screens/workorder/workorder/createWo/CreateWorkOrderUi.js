@@ -127,7 +127,8 @@ import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/C
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString from 'libphonenumber-js';
-import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
+import { getAiNotesApiHandler } from '../../../../services/AuthService';
+import { downloadWorkOrderWorkflows } from '../../../../services/WorkOrderService';
 import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds, hasEmptyNoteContent } from '../../../../services/NotesService';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
@@ -448,9 +449,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
         const responseData = await CreateWoDuplicate(data);
 
-        // const duplicateRes = await workorderListAsync(newInterfaceNumber);
-
-        // await insertOrReplaceBulkObjects(duplicateRes?.data);
+        // Only the copied workflows + steps are needed, not the whole GetTechData payload.
+        await downloadWorkOrderWorkflows(newInterfaceNumber, newWoId).catch(error =>
+          console.error('[CreateWorkOrderUi] duplicate workflow download error:', error),
+        );
 
         if (responseData?.success) {
           const woTagData = await getTagsByReferenceId(String(route?.params?.sono));
@@ -533,11 +535,12 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         }
       }
 
-    //  if(creationType !== creationTypes.DUPLICATE && isConnected && res?.success){
-    //     const duplicateRes = await workorderListAsync(res?.data?.workOrderResponse?.data?.interface_number);
- 
-    //     await insertOrReplaceBulkObjects(duplicateRes?.data);
-    //   }
+      if (creationType !== creationTypes.DUPLICATE && isConnected && res?.success) {
+        await downloadWorkOrderWorkflows(
+          res?.data?.workOrderResponse?.data?.interface_number,
+          res?.data?.workOrderResponse?.data?.work_order_id,
+        ).catch(error => console.error('[CreateWorkOrderUi] workflow download error:', error));
+      }
 
       return res;
     } catch (error) {
