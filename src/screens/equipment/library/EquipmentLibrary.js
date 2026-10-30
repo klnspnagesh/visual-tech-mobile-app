@@ -178,6 +178,9 @@ const EquipmentLibrary = ({ route, navigation }) => {
     };
   }, [showEquipLibraryHandle]);
 
+  const isCertificateError = error =>
+    /CertPathValidator|Trust anchor|SSLHandshake|certificate/i.test(String(error?.message ?? error ?? ''));
+
   const openManuals = async (manual) => {
     try {
       let manualBase64;
@@ -260,6 +263,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
       hideManualDownload();
       if (error?.cancelled) return;
       console.error('[EquipmentLibrary] openManuals failed:', error?.message ?? error);
+      // AI manuals link to third-party sites. Some serve an incomplete TLS chain
+      // (no intermediate certificate), which Android's downloader rejects but a
+      // browser completes on its own, so hand the link to the browser instead.
+      const url = manual?.manual_url;
+      if (!manual?.manual_link && url && isCertificateError(error)) {
+        const opened = await Linking.openURL(url).then(() => true, () => false);
+        if (opened) return;
+      }
       Alert.alert('Error', 'Failed to fetch manual.');
     }
   };
