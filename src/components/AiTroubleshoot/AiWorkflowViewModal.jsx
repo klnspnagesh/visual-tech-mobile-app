@@ -22,36 +22,25 @@ import WrenchIcon from '../../assets/Images/WrenchOutline.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
+import { buildTree } from './workflowTree';
+import AiWorkflowEditor from './AiWorkflowEditor';
 
 const ICON_SIZE = 24;
 
-const byLine = (a, b) =>
-  (Number(a?.line_number) || 0) - (Number(b?.line_number) || 0) ||
-  (Number(a?.workflow_step_id) || 0) - (Number(b?.workflow_step_id) || 0);
-
-// parent step id -> answer -> [child steps]; and the steps nothing opens.
-const buildTree = steps => {
-  const list = Array.isArray(steps) ? [...steps].sort(byLine) : [];
-  const ids = new Set(list.map(s => Number(s?.workflow_step_id)));
-  const children = new Map();
-  const top = [];
-  for (const step of list) {
-    const parentId = Number(step?.opened_by?.workflow_step_id);
-    if (step?.opened_by && ids.has(parentId) && parentId !== Number(step?.workflow_step_id)) {
-      const answer = String(step.opened_by.answer ?? '');
-      if (!children.has(parentId)) children.set(parentId, new Map());
-      const byAnswer = children.get(parentId);
-      if (!byAnswer.has(answer)) byAnswer.set(answer, []);
-      byAnswer.get(answer).push(step);
-    } else {
-      top.push(step);
-    }
-  }
-  return { top, children };
-};
-
-const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow }) => {
+// The view, or the editor in its place (onSaveEdit, for a user who may edit
+// it: canEdit).
+const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow, canEdit, onSaveEdit }) => {
   const { top, children } = React.useMemo(() => buildTree(workflow?.steps), [workflow]);
+  const [editing, setEditing] = React.useState(false);
+  // Closed or reloaded (a save reloads it): back to the view.
+  React.useEffect(() => {
+    if (!visible || !workflow) setEditing(false);
+  }, [visible, workflow]);
+  const saveEdit = async edited => {
+    const result = await onSaveEdit?.(edited);
+    if (result?.ok || result?.saved) setEditing(false);
+    return result;
+  };
 
   const renderStep = (step, number, depth, seen) => {
     const id = Number(step?.workflow_step_id);
@@ -113,15 +102,30 @@ const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow }) => 
       statusBarTranslucent
       navigationBarTranslucent
       supportedOrientations={['portrait', 'landscape']}
-      onRequestClose={onClose}
+      onRequestClose={editing ? () => setEditing(false) : onClose}
     >
       <SafeAreaProvider>
         <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
+          {editing && workflow ? (
+            <AiWorkflowEditor workflow={workflow} onCancel={() => setEditing(false)} onSave={saveEdit} />
+          ) : (
+          <>
           <View style={styles.header}>
             <WrenchIcon width={ICON_SIZE} height={ICON_SIZE} />
             <Text style={styles.title} numberOfLines={1}>
               {workflow?.name || 'AI workflow'}
             </Text>
+            {canEdit && workflow && !loading ? (
+              <Pressable
+                testID={ai_troubleshoot_test_ids.workflow_edit}
+                accessible={true}
+                accessibilityLabel={ai_troubleshoot_test_ids.workflow_edit}
+                onPress={() => setEditing(true)}
+                hitSlop={10}
+              >
+                <Text style={styles.headerAction}>Edit</Text>
+              </Pressable>
+            ) : null}
             <Pressable
               testID={ai_troubleshoot_test_ids.workflow_view_close}
               accessible={true}
@@ -144,7 +148,9 @@ const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow }) => 
               <>
                 <Text style={styles.hint}>
                   {workflow?.on_work_order
-                    ? 'Read only. This workflow is on the work order; work it from the Workflows tab.'
+                    ? canEdit
+                      ? 'This workflow is on the work order; work it from the Workflows tab, or tap Edit to change it.'
+                      : 'Read only. This workflow is on the work order; work it from the Workflows tab.'
                     : 'Read only. This workflow is not on the work order.'}
                 </Text>
                 {top.length === 0 ? (
@@ -155,6 +161,8 @@ const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow }) => 
               </>
             )}
           </ScrollView>
+          </>
+          )}
         </SafeAreaView>
       </SafeAreaProvider>
     </Modal>
@@ -182,6 +190,11 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     color: Colors.black,
     fontFamily: theme.fontFamily.black,
+  },
+  headerAction: {
+    fontSize: theme.fontSize.md,
+    color: Colors.blue7,
+    fontFamily: theme.fontFamily.medium,
   },
   body: {
     padding: 16,

@@ -18,6 +18,7 @@ import {
   sendTroubleshootChat,
   getTroubleshootChat,
   getConversationWorkflow,
+  editConversationWorkflow,
   recordTroubleshootFiles,
   getTroubleshootSessions,
   startTroubleshootSession,
@@ -1224,6 +1225,77 @@ const useAiTroubleshoot = ({
     [],
   );
 
+  // Edit the conversation's workflow by hand (AiWorkflowEditor), for users
+  // with the key; the server checks it too and says whether this workflow
+  // can be edited (still on the work order, an AI workflow of its own).
+  const canEditWorkflow =
+    !!workflowView?.workflow?.editable &&
+    getRolePermission('workOrders.details.tabs.workflows.aiEdit');
+  // Saves the edit, then brings this device in line the way a refine does
+  // (commit): drop the steps the server removed and download the work
+  // order's workflows again. Returns { ok, error }.
+  const saveWorkflowEdit = useCallback(
+    async edited => {
+      if (!sessionId) return { ok: false, error: 'This conversation has no workflow yet.' };
+      // What the technician recorded on this device goes up first, so the
+      // server keeps those steps as they are.
+      await uploadTransactions();
+      const pending = await getTransactions();
+      if (pending?.length) {
+        return {
+          ok: false,
+          error:
+            'Some results recorded on this device have not uploaded yet. Connect to the internet and try again, so none of them are lost.',
+        };
+      }
+      const result = await editConversationWorkflow(sessionId, edited);
+      if (!result.success) return { ok: false, error: result.error };
+
+      const data = result.data || {};
+      const woId =
+        sessionRecord?.workOrderId ?? data.workflowData?.[0]?.WoWorkflow?.work_order_id ?? workOrderId;
+      try {
+        if (Array.isArray(data.template_steps) && data.template_steps.length > 0)
+          await localdbStepSummary(data.template_steps);
+        if (Array.isArray(data.template_choices) && data.template_choices.length > 0)
+          await localdbStepChoice(data.template_choices);
+        await removeRefinedSteps(data.removed_work_order_workflow_step_ids, data.removed_workflow_step_ids);
+        if (woId) {
+          // The AI form is rebuilt with the steps; its file comes down as on
+          // login, for the form step to open.
+          if ((data.template_steps || []).some(s => s?.step_type === 'Complete Form')) {
+            localdbMultiplePdfs().catch(err => console.error('[AI] form download failed:', err));
+            downloadFormAttributeByWorkOrder(String(Math.trunc(Number(woId)))).catch(err =>
+              console.error('[AI] form step download failed:', err?.message),
+            );
+          }
+          const downloaded = await downloadWorkOrderWorkflows(await interfaceNumberOf(woId), woId);
+          if (!downloaded) throw new Error('Could not download the updated workflow.');
+        }
+      } catch (err) {
+        // Saved on the server: say so, rather than invite a second save.
+        console.error('[AI] loading the edited workflow failed:', err);
+        setChatReload(n => n + 1);
+        return {
+          ok: false,
+          saved: true,
+          error: 'The workflow was saved but could not be loaded on this device. Refresh the work order.',
+        };
+      }
+      if (woId) {
+        useWorkOrderListStore
+          .getState()
+          .getWoStatsBasedOnId?.(String(Math.trunc(Number(woId))), { workflow: true });
+        EventRegister.emit(AI_WORKFLOW_ADDED_EVENT, { workOrderId: woId });
+      }
+      // The conversation's "Updated the workflow" message, and the view as saved.
+      setChatReload(n => n + 1);
+      viewWorkflow();
+      return { ok: true };
+    },
+    [sessionId, sessionRecord, workOrderId, viewWorkflow],
+  );
+
   // Rename a workflow this conversation added: on the server, then on this
   // device's copy so the Workflows tab shows it straight away.
   const renameWorkflow = useCallback(async (workOrderWorkflowId, name) => {
@@ -1319,6 +1391,8 @@ const useAiTroubleshoot = ({
     workflowView,
     viewWorkflow,
     closeWorkflowView,
+    canEditWorkflow,
+    saveWorkflowEdit,
     renameWorkflow,
     sessionWorkOrderId: generateTarget.workOrderId,
     historySessions,
