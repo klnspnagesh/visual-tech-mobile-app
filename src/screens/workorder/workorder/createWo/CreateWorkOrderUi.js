@@ -396,8 +396,10 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         zip_code: String(workOrderData?.zip_code || customerDefaultValue?.zip_code || ''),
         country: workOrderData?.country || customerDefaultValue?.country || '',
         reason: workOrderData?.reason?.length > 0 ? workOrderData?.reason : '',
+        work_order_date: formattedscheduledDate,
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
+        created_date: moment().format('YYYY-MM-DD'),
         description: workOrderData.description,
         contact_id: String(MathTruncStringHandler(customerContact?.contact_id)) ?? 0,
         uuid_id: newWorkorder
@@ -421,7 +423,13 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         });
         return sanitized;
       };
-      const sanitizedInpObj = sanitizeInput(createWorkOrderData);
+      const sanitizedInpObj = {
+        ...sanitizeInput(createWorkOrderData),
+        // The API reads these as nullable numbers, so keep them null rather
+        // than the '' sanitizeInput would turn them into.
+        latitude: workOrderData?.latitude || null,
+        longitude: workOrderData?.longitude || null,
+      };
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
@@ -440,9 +448,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
         const responseData = await CreateWoDuplicate(data);
 
-        const duplicateRes = await workorderListAsync(newInterfaceNumber);
+        // const duplicateRes = await workorderListAsync(newInterfaceNumber);
 
-        await insertOrReplaceBulkObjects(duplicateRes?.data);
+        // await insertOrReplaceBulkObjects(duplicateRes?.data);
 
         if (responseData?.success) {
           const woTagData = await getTagsByReferenceId(String(route?.params?.sono));
@@ -525,11 +533,11 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         }
       }
 
-     if(creationType !== creationTypes.DUPLICATE && isConnected && res?.success){
-        const duplicateRes = await workorderListAsync(res?.data?.workOrderResponse?.data?.interface_number);
+    //  if(creationType !== creationTypes.DUPLICATE && isConnected && res?.success){
+    //     const duplicateRes = await workorderListAsync(res?.data?.workOrderResponse?.data?.interface_number);
  
-        await insertOrReplaceBulkObjects(duplicateRes?.data);
-      }
+    //     await insertOrReplaceBulkObjects(duplicateRes?.data);
+    //   }
 
       return res;
     } catch (error) {
