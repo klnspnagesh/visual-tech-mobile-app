@@ -77,7 +77,11 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
               {/* Buttons */}
               <View style={styles.buttons}>
                 {/* Left Button */}
-                <Pressable style={styles.leftButton}>
+                <Pressable
+                  testID={message_dialog_test_ids.message_dialog_more_info}
+                  accessible={true}
+                  accessibilityLabel={message_dialog_test_ids.message_dialog_more_info}
+                  style={styles.leftButton}>
                   <View style={styles.focusBorder} />
                   <View style={styles.buttonBackground}>
                     <Text style={styles.buttonText(fontSize)}>More info</Text>

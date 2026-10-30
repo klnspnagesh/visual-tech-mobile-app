@@ -520,6 +520,9 @@ logout()
               <Text style={{ textAlign: 'center' }}>Powered By</Text>
               <View style={LoginStyles.imageStyles}>
                 <Pressable
+                  testID={reset_password_test_ids.nine_pack_logo_link}
+                  accessible={true}
+                  accessibilityLabel={reset_password_test_ids.nine_pack_logo_link}
                   onPress={() => Linking.openURL('https://www.9packsoftware.com')}
                 >
                   <Image

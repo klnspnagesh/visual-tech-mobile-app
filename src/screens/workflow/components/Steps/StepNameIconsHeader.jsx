@@ -53,7 +53,7 @@ const StepNameIconsHeader = ({
       <View style={[styles.stepRightSideIcons, (isCollectPayment || isAddWarranty) && styles.stepRightSideIconsWide]}>
         {isCollectPayment && canCollectPayment && statusData?.complete_status !== 1 && (
           <>
-            <Pressable onPress={onCollectPayment} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="collect-payment" style={styles.paymentIcon}>
+            <Pressable testID={workflows_test_ids.workflow_step_header_collect_payment(item?.workorder_step_id)} onPress={onCollectPayment} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="collect-payment" style={styles.paymentIcon}>
               <CollectIcon width={theme.iconSize.base} height={theme.iconSize.base} />
             </Pressable>
           </>
@@ -70,7 +70,7 @@ const StepNameIconsHeader = ({
           ) : (
             <Pressable
               onPress={onAddWarranty}
-              testID={workflows_test_ids.workflow_add_warranty}
+              testID={workflows_test_ids.workflow_step_header_add_warranty(item?.workorder_step_id)}
               accessible={true}
               accessibilityLabel="Add Warranty"
               style={styles.paymentIcon}

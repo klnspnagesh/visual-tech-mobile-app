@@ -69,6 +69,7 @@ const AnchoredPopover = ({
   anchorContent,
   style,
   children,
+  testID,
 }) => {
   const {width: windowWidth, height: windowHeight} = useResponsive();
   const keyboardHeight = useKeyboardHeight(!!anchor);
@@ -110,7 +111,15 @@ const AnchoredPopover = ({
       animationType="fade"
       supportedOrientations={['portrait', 'landscape']}
       onRequestClose={onClose}>
-      <Pressable style={[styles.backdrop, dimmed && styles.backdropDimmed]} onPress={onClose}>
+      <Pressable
+        testID={testID ? `${testID}_backdrop` : undefined}
+        // Not accessible: the backdrop wraps the panel, and an accessible
+        // container hides the menu items (and their testIDs) from VoiceOver
+        // and iOS automation. Pressable is accessible by default.
+        accessible={false}
+        accessibilityLabel={testID ? `${testID}_backdrop` : undefined}
+        style={[styles.backdrop, dimmed && styles.backdropDimmed]}
+        onPress={onClose}>
         {anchorContent ? (
           <View
             style={[

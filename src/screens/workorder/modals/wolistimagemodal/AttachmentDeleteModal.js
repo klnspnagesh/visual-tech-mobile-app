@@ -12,7 +12,7 @@ import {
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import {alignProps, attachDeleteProp, ModalPositions} from '../../../../utils/Values';
+import {alignProps, attachDeleteProp, ModalPositions, scaleIconBox} from '../../../../utils/Values';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
@@ -272,6 +272,7 @@ else {
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
+                      testID={wo_list_image_test_ids.wo_image_delete_modal_cancel}
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
                       )}
@@ -279,9 +280,10 @@ else {
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={AttachmentCloseModal}
                       imageUrl={require('../../../../assets/Images/AddMain.png')}
-                      imageStyle={ErrorModalStyles.cancelimageStyle(20)}
+                      imageStyle={ErrorModalStyles.cancelimageStyle(scaleIconBox(20))}
                     />
                     <CustomButton
+                      testID={wo_list_image_test_ids.wo_image_delete_modal_confirm}
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
                       )}
@@ -299,7 +301,7 @@ else {
                           ? null
                           : require('../../../../assets/Images/trash.png')
                       }
-                      imageStyle={ErrorModalStyles.deleteimageStyle(20)}
+                      imageStyle={ErrorModalStyles.deleteimageStyle(scaleIconBox(20))}
                     />
                   </View>
                 </View>

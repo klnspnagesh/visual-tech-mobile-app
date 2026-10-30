@@ -23,6 +23,7 @@ import { hasPassCodePin, setPassCodePin, getPassCodePin } from './pinStore';
 import Strings from '../../utils/Strings';
 import { useGlobalSessionStore } from '../../store/globalStore';
 import PasscodeKeypad from './PasscodeKeypad';
+import { passcode_test_ids } from '../../utils/AutomationTestId';
 
 const codeLength = 4;
 
@@ -208,13 +209,23 @@ const PinLogin = () => {
             <View style={styles.footerContainer(orientation)}>
               <View style={styles.actionStart}>
                 {showNewPinMessage && (
-                  <Pressable onPress={handleSetNewPin} style={styles.actionTouch}>
+                  <Pressable
+                    testID={passcode_test_ids.pin_login_new_passcode}
+                    accessible={true}
+                    accessibilityLabel={passcode_test_ids.pin_login_new_passcode}
+                    onPress={handleSetNewPin}
+                    style={styles.actionTouch}>
                     <Text style={{ color: Colors.black }}>Input new passcode</Text>
                   </Pressable>
                 )}
               </View>
               <View style={styles.actionEnd}>
-                <Pressable onPress={handleDelete} style={styles.actionTouch}>
+                <Pressable
+                  testID={passcode_test_ids.pin_login_delete}
+                  accessible={true}
+                  accessibilityLabel={passcode_test_ids.pin_login_delete}
+                  onPress={handleDelete}
+                  style={styles.actionTouch}>
                   <Text style={{ color: Colors.black }}>Delete</Text>
                 </Pressable>
               </View>

@@ -26,7 +26,7 @@ const ICONS = {
   registry: [RegistryActive, RegistryInActive],
 };
 
-const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen }) => {
+const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTestID }) => {
 
   const translateX = useRef(new Animated.Value(0)).current;
   const [tabWidth, setTabWidth] = useState(0);
@@ -73,6 +73,7 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen }) => 
         return (
           <Pressable
             key={route.key}
+            testID={tabTestID?.(route.key)}
             onPress={() => jumpTo(route.key)}
             style={[
               styles.item,

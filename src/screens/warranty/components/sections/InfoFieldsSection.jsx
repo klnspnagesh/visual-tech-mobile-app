@@ -8,6 +8,7 @@ import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import SectionHeader from './SectionHeader';
 import { styles } from '../../WarrantyStyles';
 import { formatDateDisplay } from '../../utils/WarrantyFields';
+import { create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
 
 const InfoFieldsSection = React.memo(function InfoFieldsSection({
   infoFields,
@@ -76,6 +77,9 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
         ) : field.type === 'date' ? (
           <Pressable
             key={field.key}
+            testID={create_warranty_screen_test_ids.field(field.key)}
+            accessible={true}
+            accessibilityLabel={create_warranty_screen_test_ids.field(field.key)}
             onPress={() => {
               if (!canEditWarrantyInfo) return;
               onDatePress(field.key);
@@ -106,6 +110,7 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
             multiline={false}
             editable={canEditWarrantyInfo && !activeDropdownId}
             errorBorder={highlightedFields.includes(field.key)}
+            testID={create_warranty_screen_test_ids.field(field.key)}
           />
         )
       )}

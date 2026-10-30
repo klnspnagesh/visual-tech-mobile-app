@@ -51,6 +51,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray3,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   radioOn: {
     borderColor: Colors.blue7,
@@ -62,7 +63,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.blue7,
   },
   textWrap: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   title: {
     fontSize: theme.fontSize.sm,

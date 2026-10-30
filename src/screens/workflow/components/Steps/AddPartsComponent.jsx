@@ -383,6 +383,7 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
           <>
             <View style={styles.addPartsButtonRow}>
               <DynamicButton
+                testID={workflows_test_ids.workflow_step_add_parts(item.workorder_step_id)}
                 title="Add Part(s)"
                 Icon={PartsIcon}
                 onPress={handleAddParts}

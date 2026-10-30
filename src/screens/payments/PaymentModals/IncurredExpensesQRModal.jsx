@@ -12,6 +12,7 @@ import RNQRGenerator from 'rn-qr-generator';
 import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
+import { payments_test_ids } from '../../../utils/AutomationTestId';
 
 const InfoRow = ({ label, value }) => (
   <View style={styles.infoRow}>
@@ -47,7 +48,15 @@ const IncurredExpensesQRModal = ({
       animationType="slide"
       onRequestClose={onClose}
     >
-      <Pressable style={styles.overlay} onPress={onClose}>
+      <Pressable
+        style={styles.overlay}
+        onPress={onClose}
+        testID={payments_test_ids.incurred_expenses_qr_modal_backdrop}
+        // Not accessible: it wraps the menu's own controls, and an accessible
+        // container hides its children (and their testIDs) from iOS automation.
+        accessible={false}
+        accessibilityLabel={payments_test_ids.incurred_expenses_qr_modal_backdrop}
+      >
         <Pressable style={styles.sheet}>
           {/* Drag handle */}
           <View style={styles.handle} />
@@ -55,7 +64,13 @@ const IncurredExpensesQRModal = ({
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>Incurred Expensed QR Code</Text>
-            <Pressable onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+            <Pressable
+              onPress={onClose}
+              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              testID={payments_test_ids.incurred_expenses_qr_modal_close}
+              accessible={true}
+              accessibilityLabel={payments_test_ids.incurred_expenses_qr_modal_close}
+            >
               <CloseOverlay width={theme.iconSize.base} height={theme.iconSize.base} />
             </Pressable>
           </View>

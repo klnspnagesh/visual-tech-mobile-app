@@ -525,6 +525,12 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         }
       }
 
+     if(creationType !== creationTypes.DUPLICATE && isConnected && res?.success){
+        const duplicateRes = await workorderListAsync(res?.data?.workOrderResponse?.data?.interface_number);
+ 
+        await insertOrReplaceBulkObjects(duplicateRes?.data);
+      }
+
       return res;
     } catch (error) {
       setSpinnerSave(false);
@@ -2422,6 +2428,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
 
     const renderTextInput = () => (
       <CustomTextInputField
+        testID={work_order_test_ids.create_work_order_additional_field_input(item?.field_id)}
         placeholder={placeholder}
         value={item?.value}
         editable={!Boolean(activeDropdownId)}

@@ -13,6 +13,7 @@ import Colors from '../../utils/Colors';
 import { appLoginMode } from '../../utils/constants';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { reset_password_test_ids } from '../../utils/AutomationTestId';
 
 const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
   const [selectedOption, setSelectedOption] = useState(appLoginMode.both);
@@ -33,7 +34,13 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
       animationType="fade"
       onRequestClose={onClose}
     >
-       <TouchableWithoutFeedback onPress={onClose}>
+       <TouchableWithoutFeedback
+         testID={reset_password_test_ids.password_sync_backdrop}
+         // Not accessible: it wraps the whole dialog, and an accessible
+         // container hides the options and buttons from iOS automation.
+         accessible={false}
+         accessibilityLabel={reset_password_test_ids.password_sync_backdrop}
+         onPress={onClose}>
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           {/* Title */}
@@ -47,6 +54,9 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
 
               {/* BOTH OPTION */}
               <Pressable
+                testID={reset_password_test_ids.password_sync_option(appLoginMode.both)}
+                accessible={true}
+                accessibilityLabel={reset_password_test_ids.password_sync_option(appLoginMode.both)}
                 style={styles.optionRow}
                 onPress={() => handleSelectedOption(appLoginMode.both)}
               >
@@ -65,6 +75,9 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
 
               {/* SECOND OPTION: LIVE or TRAINING */}
               <Pressable
+                testID={reset_password_test_ids.password_sync_option(secondOptionMode)}
+                accessible={true}
+                accessibilityLabel={reset_password_test_ids.password_sync_option(secondOptionMode)}
                 style={styles.optionRow}
                 onPress={() => handleSelectedOption(secondOptionMode)}
               >
@@ -95,6 +108,9 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
               ) :
               (
                 <Pressable
+                  testID={reset_password_test_ids.password_sync_confirm}
+                  accessible={true}
+                  accessibilityLabel={reset_password_test_ids.password_sync_confirm}
                   style={styles.button}
                   onPress={() => onConfirm(selectedOption)}
                 >

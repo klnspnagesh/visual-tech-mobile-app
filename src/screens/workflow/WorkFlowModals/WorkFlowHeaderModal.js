@@ -275,10 +275,10 @@ const WorkFlowHeaderModal = ({
                   testID={workflows_test_ids.workflow_menu_icon}
                   accessible={true}
                   accessibilityLabel={workflows_test_ids.workflow_menu_icon}
-                    style={ToggleSwitchStyles.headerModal}
+                    style={[ToggleSwitchStyles.headerModal, styles.menuRowShrink]}
                     onPress={() => handleShowInst()}>
                     <MenuIcon width={iconSizeValue} height={iconSizeValue} />
-                    <View style={{justifyContent:'center',alignItems:'center'}}>
+                    <View style={styles.menuLabelWrap}>
                     <Text
                       style={[
                         styles.shareText(fontSize),
@@ -299,7 +299,7 @@ const WorkFlowHeaderModal = ({
                     testID={workflows_test_ids.workflow_step_mode}
                     accessible={true}
                     accessibilityLabel={workflows_test_ids.workflow_step_mode}
-                    style={ToggleSwitchStyles.headerModal}
+                    style={[ToggleSwitchStyles.headerModal, styles.menuRowShrink]}
                     onPress={handleCycleStepMode}>
 
                     {/* Dynamic Icon */}
@@ -320,7 +320,7 @@ const WorkFlowHeaderModal = ({
                       />
                     )}
 
-                    <View style={{justifyContent:'center',alignItems:'center'}}>
+                    <View style={styles.menuLabelWrap}>
                     {/* Dynamic Text */}
                     <Text  style={[
                         styles.shareText(fontSize),
@@ -425,8 +425,15 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
-    color:Colors.black
+    color:Colors.black,
+    // Wraps beside its icon at a large text size instead of running off
+    // the right edge of the popover.
+    flexShrink: 1,
   }),
+  // The labelled rows sit inside another row, so each level has to be
+  // allowed to shrink for the label to wrap.
+  menuRowShrink: {flexShrink: 1},
+  menuLabelWrap: {justifyContent: 'center', alignItems: 'center', flexShrink: 1},
     openText: fontSize => ({
     fontSize: theme.fontSize.base,
     marginLeft: 10,

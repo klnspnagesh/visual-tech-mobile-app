@@ -91,6 +91,9 @@ const NoteCannotBeSavedModal = ({...props}) => {
                   <View style={NoteCannotBeSavedModalStyles.iconTop}>
                     <View style={NoteCannotBeSavedModalStyles.button1}>
                       <Pressable
+                        testID={notes_test_ids.note_cannot_saved_discard}
+                        accessible={true}
+                        accessibilityLabel={notes_test_ids.note_cannot_saved_discard}
                       >
                         <View
                           style={NoteCannotBeSavedModalStyles.buttonDiscard}>

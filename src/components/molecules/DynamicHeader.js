@@ -6,9 +6,11 @@ import {
   Pressable,
   Alert,
   Platform,
+  PixelRatio,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {theme} from '../../theme';
+import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   paddingValues,
   alignProps,
@@ -102,7 +104,9 @@ const DynamicHeader = ({
   hideRightIcons,
   onClose,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
+  // Icon scale inside the limited header bar (see HEADER_SCALE_LIMIT).
+  const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
   const woStatus = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId]?.status,
     shallow
@@ -170,10 +174,11 @@ const DynamicHeader = ({
   const orientation = HandleModeChange();
 
   // Fixed reservation for the right-hand icon zone (context action icon +
-  // ellipsis menu, the max the row ever shows), recomputed with iconSize so
+  // ellipsis menu, the max the row ever shows), recomputed with the icon scale so
   // the title's padding never depends on a post-mount measurement and stays
-  // put when a screen shows fewer icons.
-  const rightZoneWidth = scaleIconBox(theme.iconSize.px25 + 8) * 2 + 10;
+  // put when a screen shows fewer icons. Held to the bar's limit, like the
+  // icons it reserves room for.
+  const rightZoneWidth = barIconBox(theme.iconSize.px25 + 8, barIconScale) * 2 + 10;
 
   useEffect(() => {
     if (!showTitleTooltip) {
@@ -740,7 +745,7 @@ const navigateToCustomerScreen = () => {
                   height={theme.iconSize.px25}
                   color={Colors.shadow}
                   style={styles.filterMain(
-                    iconSize,
+                    barIconScale,
                     statusData?.complete_status == 1
                   )}
                 />
@@ -809,6 +814,10 @@ const closeSyncErrorModal = () => {
   return (
     <>
     <View>
+      {/* Chrome, not content: the bar grows a little with the text and icon
+          settings and then stops, so its title and every action keep their
+          place at any size (theme/ScaleLimit). */}
+      <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
             <Pressable
@@ -908,6 +917,7 @@ const closeSyncErrorModal = () => {
           </Pressable>
         </View>}
       </View>
+      </ScaleLimit>
 
       <View style={styles.woView}>
         <View style={styles.direction}>
@@ -1090,6 +1100,9 @@ const closeSyncErrorModal = () => {
 export default React.memo(DynamicHeader);
 
 const BACK_BUTTON_WIDTH = 50;
+// scaleIconBox() at the bar's limited icon scale (scaleIconBox is not limited).
+const barIconBox = (size, iconScale) =>
+  PixelRatio.roundToNearestPixel(size * iconScale);
 
 const styles = StyleSheet.create({
   ellipsStyle: iconSize => ({
@@ -1134,11 +1147,11 @@ const styles = StyleSheet.create({
   width: '100%',
   justifyContent: 'space-between', // important
 }),
-  filterMain: (iconSize, flag) => ({
+  filterMain: (iconScale, flag) => ({
     marginRight: scale(3),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    width: scaleIconBox(theme.iconSize.px15),
-    height: scaleIconBox(theme.iconSize.px15),
+    width: barIconBox(theme.iconSize.px15, iconScale),
+    height: barIconBox(theme.iconSize.px15, iconScale),
     tintColor: flag && Colors.G979797,
   }),
 filterMainTop: {

@@ -38,6 +38,7 @@ import Strings from '../../../../utils/Strings';
 import {theme} from '../../../../theme';
 import {SearchDimensions} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
+import {communication_test_ids} from '../../../../utils/AutomationTestId';
 import {
   getContactsAsync,
   getDeviceDetailsList,
@@ -345,6 +346,7 @@ const ChatScreen = ({route, navigation}) => {
               imageUrl={require('../../../../assets/Images/Attach.png')}
               imageStyle={ChatScreenStyle.attachImage}
               onClick={attachmentFun}
+              testID={communication_test_ids.chat_attach_button}
             />
           ) : (
             <AttachLoader />
@@ -356,6 +358,9 @@ const ChatScreen = ({route, navigation}) => {
             inputStyle={ChatScreenStyle.textInput}
             value={message}
             onChangeText={text => setMessage(text)}
+            testID={communication_test_ids.chat_message_input}
+            accessible={true}
+            accessibilityLabel={communication_test_ids.chat_message_input}
           />
           {!msgLoading ? (
             <CustomButton
@@ -363,6 +368,7 @@ const ChatScreen = ({route, navigation}) => {
               imageUrl={require('../../../../assets/Images/Send_main.png')}
               imageStyle={ChatScreenStyle.sendImage}
               onClick={onSend}
+              testID={communication_test_ids.chat_send_button}
               msgLoading={msgLoading}
             />
           ) : (
