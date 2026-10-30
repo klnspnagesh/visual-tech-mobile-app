@@ -1,9 +1,10 @@
 // The assistant's floating button. It can be dragged anywhere and settles on
 // the nearer side edge; let go right at an edge and it tucks half off the
-// screen, leaving a tab that slides it back out when tapped. While it is being
-// dragged an X appears near the bottom: dropped there, the button hides until
-// the next launch (or until it is switched back on in Settings). Where it was
-// left is remembered per user (useAiFabStore).
+// screen, leaving a tab that slides it back out when tapped. Dragged on down
+// past its lowest resting place (onto the tab bar), an X appears there:
+// dropped on it, the button hides until the next launch or until it is
+// switched back on in Settings. Where it was left is not kept: it starts in
+// its default corner each launch (useAiFabStore).
 
 import React from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -12,13 +13,11 @@ import CloseXIcon from '../../assets/Images/CloseX.svg';
 import Colors from '../../utils/Colors';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import { useAiFabStore } from '../../store/AiAssistantStore';
-import { useLoginDetailsStore } from '../../store/globalStore';
-import Strings from '../../utils/Strings';
 
 const FAB_SIZE = 56;
 const ICON_SIZE = 26;
 const EDGE_MARGIN = 12;
-// Just above the bottom tab bar (49 high): the lowest it goes, and where it
+// Just above the bottom tab bar (49 high): the lowest it rests, and where it
 // starts.
 const MIN_BOTTOM = 60;
 // Kept clear of the screen header.
@@ -29,26 +28,24 @@ const TUCK_VISIBLE = 22;
 const TUCK_ZONE = 28;
 // Movement before a touch becomes a drag rather than a tap.
 const DRAG_SLOP = 6;
-const TARGET_SIZE = 64;
-const TARGET_BOTTOM = 120;
-// How near the X the finger must be to hide the button.
-const TARGET_RADIUS = 56;
+// The X sits on the tab bar, below every place the button can rest, so
+// parking the button low never hides it by accident.
+const TARGET_SIZE = 56;
+const TARGET_BOTTOM = 0;
+// The X shows once the button is dragged below its lowest resting place.
+const REVEAL_BOTTOM = MIN_BOTTOM - 12;
+// How near the X the button's centre must be to hide it.
+const HIDE_DISTANCE = 48;
 
 const DEFAULT_POSITION = { side: 'right', fromBottom: MIN_BOTTOM, tucked: false };
 
 const AiAssistantFab = ({ onPress }) => {
   const { width, height } = useWindowDimensions();
-  const user = useLoginDetailsStore(state => state?.[Strings.EMPID]);
-  const stored = useAiFabStore(state => state.position);
+  const moved = useAiFabStore(state => state.position);
   const fabHidden = useAiFabStore(state => state.fabHidden);
-  const loadPosition = useAiFabStore(state => state.loadPosition);
-  const savePosition = useAiFabStore(state => state.savePosition);
+  const setPosition = useAiFabStore(state => state.setPosition);
   const setFabHidden = useAiFabStore(state => state.setFabHidden);
-  const position = stored ?? DEFAULT_POSITION;
-
-  React.useEffect(() => {
-    loadPosition();
-  }, [loadPosition, user]);
+  const position = moved ?? DEFAULT_POSITION;
 
   // Anchored at the bottom left corner; `translate` moves it from there.
   const clampBottom = React.useCallback(
@@ -71,11 +68,8 @@ const AiAssistantFab = ({ onPress }) => {
   );
 
   const translate = React.useRef(new Animated.ValueXY(restingPoint(position))).current;
-  const [dragging, setDragging] = React.useState(false);
+  const [targetShown, setTargetShown] = React.useState(false);
   const [overTarget, setOverTarget] = React.useState(false);
-  // Where the X is on the page, in the coordinates touches report.
-  const targetRef = React.useRef(null);
-  const targetCenter = React.useRef(null);
 
   // To a new resting place (after a drag, an untuck, a rotation).
   React.useEffect(() => {
@@ -88,28 +82,39 @@ const AiAssistantFab = ({ onPress }) => {
 
   // The responder is made once; it reads the current values from here.
   const latest = React.useRef({});
-  latest.current = { position, width, restingPoint, clampBottom, savePosition, setFabHidden };
+  latest.current = { position, width, restingPoint, clampBottom, setPosition, setFabHidden };
 
-  const nearTarget = (x, y) => {
-    const center = targetCenter.current;
-    return !!center && Math.hypot(x - center.x, y - center.y) <= TARGET_RADIUS;
+  // Where a drag has the button now: its centre across, its bottom edge up
+  // from the bottom, and whether that is low enough to show the X and on it.
+  const dragState = g => {
+    const { position: from, width: screenWidth, restingPoint: rest } = latest.current;
+    const start = rest(from);
+    const centerX = start.x + g.dx + FAB_SIZE / 2;
+    const bottom = -start.y - g.dy;
+    const reveal = bottom < REVEAL_BOTTOM;
+    const over =
+      reveal &&
+      Math.hypot(centerX - screenWidth / 2, bottom + FAB_SIZE / 2 - (TARGET_BOTTOM + TARGET_SIZE / 2)) <=
+        HIDE_DISTANCE;
+    return { bottom, reveal, over };
   };
 
-  const finishDrag = (gesture, allowHide) => {
-    const { position: from, width: screenWidth, restingPoint: rest, clampBottom: clamp } = latest.current;
+  const finishDrag = (g, allowHide) => {
+    const { width: screenWidth, restingPoint: rest, clampBottom: clamp } = latest.current;
+    const { bottom, over } = dragState(g);
     translate.flattenOffset();
-    setDragging(false);
+    setTargetShown(false);
     setOverTarget(false);
-    if (allowHide && nearTarget(gesture.moveX, gesture.moveY)) {
-      // Back in its old place for when it is shown again.
-      translate.setValue(rest(from));
+    if (allowHide && over) {
+      // In the default corner for when it is shown again.
+      translate.setValue(rest(DEFAULT_POSITION));
       latest.current.setFabHidden(true);
       return;
     }
-    const x = gesture.moveX;
-    latest.current.savePosition({
+    const x = g.moveX;
+    latest.current.setPosition({
       side: x < screenWidth / 2 ? 'left' : 'right',
-      fromBottom: clamp(from.fromBottom - gesture.dy),
+      fromBottom: clamp(bottom),
       tucked: x < TUCK_ZONE || x > screenWidth - TUCK_ZONE,
     });
   };
@@ -121,11 +126,11 @@ const AiAssistantFab = ({ onPress }) => {
       onPanResponderGrant: () => {
         translate.stopAnimation();
         translate.extractOffset();
-        setDragging(true);
       },
       onPanResponderMove: (_, g) => {
         translate.setValue({ x: g.dx, y: g.dy });
-        const over = nearTarget(g.moveX, g.moveY);
+        const { reveal, over } = dragState(g);
+        setTargetShown(prev => (prev === reveal ? prev : reveal));
         setOverTarget(prev => (prev === over ? prev : over));
       },
       onPanResponderTerminationRequest: () => false,
@@ -134,56 +139,45 @@ const AiAssistantFab = ({ onPress }) => {
     }),
   ).current;
 
-  const measureTarget = () =>
-    targetRef.current?.measure((x, y, w, h, pageX, pageY) => {
-      targetCenter.current = { x: pageX + w / 2, y: pageY + h / 2 };
-    });
-
-  if (fabHidden) return null;
-
   // A tucked button's tap brings it back out; otherwise it opens the assistant.
   const press = () => {
-    if (position.tucked) savePosition({ ...position, tucked: false });
+    if (position.tucked) setPosition({ ...position, tucked: false });
     else onPress?.();
   };
 
   return (
     <>
-      {dragging ? (
+      {targetShown && !fabHidden ? (
         <View
-          ref={targetRef}
-          onLayout={measureTarget}
           pointerEvents="none"
           testID={ai_troubleshoot_test_ids.fab_hide_target}
           accessible={true}
           accessibilityLabel={ai_troubleshoot_test_ids.fab_hide_target}
-          style={[
-            styles.target,
-            { left: width / 2 - TARGET_SIZE / 2 },
-            overTarget && styles.targetOn,
-          ]}
+          style={[styles.target, { left: width / 2 - TARGET_SIZE / 2 }, overTarget && styles.targetOn]}
         >
-          <CloseXIcon width={28} height={28} />
+          <CloseXIcon width={24} height={24} />
         </View>
       ) : null}
-      <Animated.View
-        {...responder.panHandlers}
-        style={[styles.fab, { transform: translate.getTranslateTransform() }]}
-      >
-        <Pressable
-          testID={position.tucked ? ai_troubleshoot_test_ids.fab_tucked : ai_troubleshoot_test_ids.fab}
-          accessible={true}
-          accessibilityLabel={position.tucked ? ai_troubleshoot_test_ids.fab_tucked : ai_troubleshoot_test_ids.fab}
-          onPress={press}
-          style={[
-            styles.fabButton,
-            position.tucked && (position.side === 'left' ? styles.tuckedLeft : styles.tuckedRight),
-          ]}
-          hitSlop={6}
+      {fabHidden ? null : (
+        <Animated.View
+          {...responder.panHandlers}
+          style={[styles.fab, { transform: translate.getTranslateTransform() }]}
         >
-          <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
-        </Pressable>
-      </Animated.View>
+          <Pressable
+            testID={position.tucked ? ai_troubleshoot_test_ids.fab_tucked : ai_troubleshoot_test_ids.fab}
+            accessible={true}
+            accessibilityLabel={position.tucked ? ai_troubleshoot_test_ids.fab_tucked : ai_troubleshoot_test_ids.fab}
+            onPress={press}
+            style={[
+              styles.fabButton,
+              position.tucked && (position.side === 'left' ? styles.tuckedLeft : styles.tuckedRight),
+            ]}
+            hitSlop={6}
+          >
+            <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
+          </Pressable>
+        </Animated.View>
+      )}
     </>
   );
 };

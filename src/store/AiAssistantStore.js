@@ -6,49 +6,17 @@
 import { useCallback } from 'react';
 import { create } from 'zustand';
 import { useFocusEffect } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useLoginDetailsStore } from './globalStore';
-import Strings from '../utils/Strings';
-
-const currentUser = () => String(useLoginDetailsStore.getState()?.[Strings.EMPID] ?? '');
-
-// Where this user left the assistant's button: the screen edge it sits on,
-// its height above the bottom, and whether it is tucked half off the edge.
-const FAB_POSITION_KEY = 'AI_FAB_POSITION';
-
-const readFabPositions = async () => {
-  try {
-    const stored = JSON.parse((await AsyncStorage.getItem(FAB_POSITION_KEY)) || '{}');
-    return stored && typeof stored === 'object' ? stored : {};
-  } catch {
-    return {};
-  }
-};
 
 // The button's place and visibility, shared by the button and the Settings
-// switch. `fabHidden` is not stored: a button dragged away comes back on the
-// next launch, so nobody loses the assistant for good.
-export const useAiFabStore = create((set, get) => ({
-  // { side: 'left' | 'right', fromBottom: number, tucked: boolean } or null
-  // (the default corner) - for `positionUser`.
+// switch. Neither is stored: each launch starts with the button shown in its
+// default corner, and so does showing it again after it was hidden.
+export const useAiFabStore = create(set => ({
+  // { side: 'left' | 'right', fromBottom: number, tucked: boolean }, or null
+  // for the default corner.
   position: null,
-  positionUser: null,
   fabHidden: false,
-  setFabHidden: fabHidden => set({ fabHidden }),
-  loadPosition: async () => {
-    const user = currentUser();
-    if (get().positionUser === user) return;
-    const stored = (await readFabPositions())[user] ?? null;
-    set({ position: stored, positionUser: user });
-  },
-  savePosition: async position => {
-    const user = currentUser();
-    set({ position, positionUser: user });
-    const all = await readFabPositions();
-    try {
-      await AsyncStorage.setItem(FAB_POSITION_KEY, JSON.stringify({ ...all, [user]: position }));
-    } catch {}
-  },
+  setFabHidden: fabHidden => set({ fabHidden, position: null }),
+  setPosition: position => set({ position }),
 }));
 
 export const useAiAssistantStore = create(set => ({
