@@ -212,6 +212,20 @@ export const signatureWebStyle = `
       // existing strokes at the new size instead of remounting the whole
       // canvas on rotation (which was wiping out unsaved signatures).
       window.addEventListener('resize', handleResize);
+      // The pad sizes the canvas once, at page load. If the WebView has no size
+      // yet at that moment (opening the modal right after closing it can do
+      // this), the canvas stays 0x0: the pad looks normal but takes no strokes,
+      // and no window resize follows to fix it. Resize whenever the canvas'
+      // on-screen size stops matching its pixel size.
+      if (canvas && window.ResizeObserver) {
+        new ResizeObserver(function () {
+          var ratio = Math.max(window.devicePixelRatio || 1, 1);
+          if (canvas.width !== Math.floor(canvas.clientWidth * ratio) ||
+              canvas.height !== Math.floor(canvas.clientHeight * ratio)) {
+            handleResize();
+          }
+        }).observe(canvas);
+      }
     }
   }, 50);
 })();
@@ -239,7 +253,13 @@ const SignatureScreen = ({
     useEffect(() => {
         if (!isVisible) {
             setCanvasReady(false);
+            return;
         }
+        // onShow is not guaranteed to fire (e.g. when this opens while another
+        // Modal is still dismissing), and without it the canvas never mounts and
+        // the pad takes no input. Mount it anyway once the fade-in has finished.
+        const fallback = setTimeout(() => setCanvasReady(true), 500);
+        return () => clearTimeout(fallback);
     }, [isVisible]);
  
     // useWindowDimensions does NOT update inside a Modal on iOS when the device

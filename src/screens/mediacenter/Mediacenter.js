@@ -212,7 +212,7 @@ const Mediacenter = ({ navigation }) => {
       const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-      const today = new Date().toISOString().split('T')[0];
+      const today = getDateRange('today').startDate; // local date, as the work order list uses
       db.transaction(tx => {
         tx.executeSql(
           `SELECT DISTINCT rv.*
@@ -267,7 +267,7 @@ const Mediacenter = ({ navigation }) => {
     const network = await InternetConnectionCheck();
     const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-    const today = new Date().toISOString().split('T')[0];
+    const today = getDateRange('today').startDate; // local date, as the work order list uses
      let payload = {}
           payload = {
             TechnicianCode: String(Tech_Id),
