@@ -118,6 +118,9 @@ const DynamicHeader = ({
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
+  // Measured for the title recentring below (title row width, title width).
+  const [titleRowWidth, setTitleRowWidth] = useState(0);
+  const [titleWidth, setTitleWidth] = useState(0);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   // Width of the icons on the right; the centred title is inset by it so it
   // never runs underneath them - they grow with the device font size.
@@ -179,6 +182,13 @@ const DynamicHeader = ({
   // put when a screen shows fewer icons. Held to the bar's limit, like the
   // icons it reserves room for.
   const rightZoneWidth = barIconBox(theme.iconSize.px25 + 8, barIconScale) * 2 + 10;
+  // Shift that centres the title on the screen, capped at the free space on
+  // its right inside the padded row, so a long title never moves under the
+  // right-hand icons.
+  const titleCenterOffset = (rightZoneWidth - BACK_BUTTON_WIDTH) / 2;
+  const titleFreeRight =
+    (titleRowWidth - BACK_BUTTON_WIDTH - rightZoneWidth - titleWidth) / 2;
+  const titleShift = Math.max(0, Math.min(titleCenterOffset, titleFreeRight));
 
   useEffect(() => {
     if (!showTitleTooltip) {
@@ -845,10 +855,13 @@ const closeSyncErrorModal = () => {
         <View
           style={[
             styles.titileView,
-            { paddingHorizontal: Math.max(BACK_BUTTON_WIDTH, rightZoneWidth) },
+            hideRightIcons
+              ? { paddingHorizontal: BACK_BUTTON_WIDTH }
+              : { paddingLeft: BACK_BUTTON_WIDTH, paddingRight: rightZoneWidth },
           ]}
-          pointerEvents={isReadOnly ? 'none' : 'auto'}> 
-         
+          pointerEvents={isReadOnly ? 'none' : 'auto'}
+          onLayout={e => setTitleRowWidth(e.nativeEvent.layout.width)}>
+
    {config && (
   <Pressable
     testID={work_order_test_ids.work_order_name_on_header}
@@ -856,7 +869,17 @@ const closeSyncErrorModal = () => {
     accessibilityLabel={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
     onLongPress={showFullTitle}
-    style={[styles.mainNameView, config.fullWidth && { maxWidth: '80%' }, orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' }]}
+    onLayout={e => setTitleWidth(e.nativeEvent.layout.width)}
+    style={[
+      styles.mainNameView,
+      orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' },
+      // Left/right zones differ in width (back button vs icon cluster); the
+      // padding above is sized to each side rather than the larger of the
+      // two, so recentre the rendered title by the difference - but only by
+      // the room beside it: a long title shifted the full amount ran under
+      // the right-hand icons.
+      !hideRightIcons && { transform: [{translateX: titleShift}] },
+    ]}
   >
     <View
       style={[styles.prefixView, orientation === Strings.LANDSCAPE && { width: '100%', justifyContent: 'center' }]}

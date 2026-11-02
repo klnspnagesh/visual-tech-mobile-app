@@ -1602,7 +1602,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
     <View
       testID={pdf_view_test_ids.pdf_view_screen}
       accessibilityLabel={pdf_view_test_ids.pdf_view_screen}
-      accessible={true}
+      // Not accessible: it wraps the whole screen, and an accessible container
+      // hides the header's back / share buttons (and their testIDs) from iOS
+      // automation.
+      accessible={false}
       style={{flex: 1}}
       pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}
