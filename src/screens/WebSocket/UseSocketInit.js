@@ -101,7 +101,7 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
 
   const routeUpdateEvent = useCallback(
     async data => {
-      console.log('Received updateEvent:', data);
+
       const shouldProcessEvent = (eventData) => {
         const table = eventData?.[0]?.tableName;
         const obj = eventData?.[0]?.objects?.[0];
