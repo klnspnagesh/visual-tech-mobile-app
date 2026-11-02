@@ -381,7 +381,7 @@ const PaymentMethodsCard = ({
               accessibilityLabel={payments_test_ids.payment_gateway_option(integration.provider)}
             >
               <PaymentGatewayLogo provider={integration.provider} />
-              <Text style={styles.gatewayOptionText} numberOfLines={1}>
+              <Text style={styles.gatewayOptionText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
                 {integration.name}
               </Text>
               {isSelected && <Icon name="checkmark-circle" size={theme.iconSize.sm} color={Colors.blue7} />}
@@ -424,7 +424,7 @@ const PaymentMethodsCard = ({
     if (hostedConfig === null) return <Text style={styles.statusText}>Loading…</Text>;
     if (!hostedConfig.configured)
       return (
-        <Text style={styles.errorText} testID={`${selectedProvider}NotConfigured`}>
+        <Text style={styles.errorText} testID={payments_test_ids.payment_gateway_not_configured(selectedProvider)}>
           {hostedConfig.message || `${HOSTED_CHECKOUT[selectedProvider]?.title} is not configured for this account.`}
         </Text>
       );
@@ -485,12 +485,17 @@ const PaymentMethodsCard = ({
         {addCardOpen ? (
           <>
             <Text style={styles.cardFormTitle}>Add New Card</Text>
-            <FortisCardForm provider={selectedProvider} loadIntention={loadSaveCardIntention} onDone={handleCardSaved} />
+            <FortisCardForm
+              provider={selectedProvider}
+              loadIntention={loadSaveCardIntention}
+              onDone={handleCardSaved}
+              itemId={payments_test_ids.fortis_add_card_webview}
+            />
             <DynamicButton
               title="Cancel"
               onPress={() => setAddCardOpen(false)}
               style={styles.actionBtn}
-              testID={payments_test_ids.payment_card_cancel_button}
+              testID={payments_test_ids.payment_add_card_cancel_button}
             />
           </>
         ) : (
@@ -522,7 +527,13 @@ const PaymentMethodsCard = ({
         canChargeCard && (
           <>
             {canStoreCard && (
-              <Pressable style={styles.checkboxRow} onPress={() => setStoreNewCard(p => !p)}>
+              <Pressable
+                style={styles.checkboxRow}
+                onPress={() => setStoreNewCard(p => !p)}
+                testID={payments_test_ids.payment_save_card_checkbox}
+                accessible
+                accessibilityLabel={payments_test_ids.payment_save_card_checkbox}
+              >
                 <Icon
                   name={storeNewCard ? 'checkbox' : 'square-outline'}
                   size={theme.iconSize.px18}
@@ -693,6 +704,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.blue7,
   },
   gatewayOptionText: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
@@ -704,11 +716,13 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   typeOption: {
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
   typeOptionLabel: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
@@ -730,7 +744,10 @@ const styles = StyleSheet.create({
     borderColor: Colors.blue7,
   },
   savedCardTextWrap: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   savedCardText: {
     fontFamily: theme.fontFamily.regular,
@@ -756,6 +773,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   checkboxLabel: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,

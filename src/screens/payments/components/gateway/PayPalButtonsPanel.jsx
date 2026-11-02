@@ -258,9 +258,11 @@ const PayPalButtonsPanel = ({
   if (!clientId) return null;
 
   return (
+    // Not an accessibility element: it wraps the funding buttons, which iOS automation would
+    // otherwise not see.
     <View
       testID={itemId}
-      accessible
+      accessible={false}
       accessibilityLabel={itemId}
       style={styles.container}
     >
@@ -324,7 +326,14 @@ const PayPalButtonsPanel = ({
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>PayPal Checkout</Text>
+              <Text
+                style={styles.modalTitle}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
+              >
+                PayPal Checkout
+              </Text>
               <Pressable
                 onPress={cancel}
                 disabled={state === 'capturing'}
@@ -440,8 +449,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 10,
+    // Room for the label to wrap inside the pill at a large text size.
+    paddingHorizontal: 12,
   },
   fundingBtnIcon: {
+    flexShrink: 0,
     marginRight: 8,
   },
   fundingBtn_paypal: {
@@ -454,6 +466,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#2C2E2F',
   },
   fundingBtnText: {
+    flexShrink: 1,
+    textAlign: 'center',
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.sm,
     letterSpacing: theme.letterSpacing.wider,
@@ -496,6 +510,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   modalTitle: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black3,
@@ -514,6 +529,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   footerHint: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.xs,
     color: Colors.gray6,
