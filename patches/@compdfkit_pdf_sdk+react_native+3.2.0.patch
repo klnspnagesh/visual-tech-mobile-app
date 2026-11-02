@@ -1,0 +1,34 @@
+diff --git a/node_modules/@compdfkit_pdf_sdk/react_native/ios/RCTCPDFView.swift b/node_modules/@compdfkit_pdf_sdk/react_native/ios/RCTCPDFView.swift
+index ef9d26e..4f6babb 100644
+--- a/node_modules/@compdfkit_pdf_sdk/react_native/ios/RCTCPDFView.swift
++++ b/node_modules/@compdfkit_pdf_sdk/react_native/ios/RCTCPDFView.swift
+@@ -101,10 +101,29 @@ class RCTCPDFView: UIView, CPDFViewBaseControllerDelete {
+     super.didMoveToWindow()
+ 
+     if window != nil {
++      attachAnnotationBarPresenter()
+       notifyCPDFViewAttachedIfReady()
+     }
+   }
+ 
++  // CPDFViewController.viewDidLoad points annotationBar.parentVC (weak) at the
++  // topmost presented view controller. When the reader mounts while a React
++  // Native Modal is still dismissing, that is the modal's controller; once it is
++  // released parentVC is nil and the annotation toolbar's Setting button
++  // silently presents nothing. Point it at the controller hosting this view.
++  private func attachAnnotationBarPresenter() {
++    guard window != nil, let pdfViewController = pdfViewController else { return }
++    pdfViewController.loadViewIfNeeded()
++    var responder: UIResponder? = next
++    while let current = responder {
++      if let host = current as? UIViewController {
++        pdfViewController.annotationBar?.parentVC = host
++        return
++      }
++      responder = current.next
++    }
++  }
++
+   // MARK: - Private Methods
+ 
+   private func registerNotificationObservers() {
