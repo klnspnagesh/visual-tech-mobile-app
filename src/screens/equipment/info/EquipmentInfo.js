@@ -770,6 +770,24 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   };
 
+  // Opens a saved claim read-only on CreateWarrantyScreen (Edit from there).
+  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
+  const handleOpenWarrantyClaim = claim => {
+    SubNavigation({
+      to: CREATEWARRANTY,
+      navigation,
+      params: {
+        sono,
+        warrantyName: claim?.warranty_type || '',
+        assignmentId: 0,
+        workorder_step_id: 0,
+        work_order_workflow_id: 0,
+        linkedEquipment: equiObject,
+        viewWarranty: claim,
+      },
+    });
+  };
+
   const canChangeLinks = canEditLinkedEquipments && statusData?.complete_status != 1;
 
   const addTagButton = (
@@ -1100,6 +1118,7 @@ const EquipmentInfo = ({route, navigation}) => {
               fontSize={fontSize}
               canAddClaim={canAddWarrantyClaim && statusData?.complete_status != 1}
               onAddClaim={handleAddWarrantyClaim}
+              onPressClaim={canViewWarrantyDetails ? handleOpenWarrantyClaim : undefined}
             />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>

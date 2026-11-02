@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { View, Pressable, Text } from 'react-native';
 import EqptInfoIcon from '../../../../assets/Images/EqptInfo.svg';
 import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
 import ClockIcon from '../../../../assets/Images/clock.svg';
@@ -27,6 +27,8 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
   loadingManufacturerData,
   onManufacturerSelect,
   onDatePress,
+  // { [dateFieldKey]: message } shown under that date (Welbilt date rules).
+  fieldErrors,
 }) {
   return (
     <View style={styles.section}>
@@ -102,8 +104,17 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
               editable={false}
               rightIconRequire
               LogoComponent={() => <CalendarIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
-              errorBorder={highlightedFields.includes(field.key)}
+              errorBorder={highlightedFields.includes(field.key) || Boolean(fieldErrors?.[field.key])}
             />
+            {fieldErrors?.[field.key] ? (
+              <Text
+                style={styles.fieldErrorText}
+                testID={create_warranty_screen_test_ids.field_error(field.key)}
+                accessibilityLabel={create_warranty_screen_test_ids.field_error(field.key)}
+              >
+                {fieldErrors[field.key]}
+              </Text>
+            ) : null}
           </Pressable>
         ) : field.type === 'time' ? (
           <Pressable

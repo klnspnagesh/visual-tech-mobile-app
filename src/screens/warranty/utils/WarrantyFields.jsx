@@ -67,6 +67,23 @@ export const WARRANTY_TYPES = {
   PANASONIC: 'panasonic',
 };
 
+export const isWelbiltWarranty = warrantyName =>
+  String(warrantyName || '').trim().toLowerCase().includes(WARRANTY_TYPES.WELBILT);
+
+// Welbilt "Reason for Delay of Service" prompt (see WelbiltDateRules.js).
+// NONE / NONE_TEXT go out as reasonForDelay / reasonForDelayOther when the
+// service was on time.
+export const REASON_FOR_DELAY = {
+  TITLE: 'Reason for Delay of Service',
+  HINT: 'The service dates show a delay. Welbilt needs a reason for the delay before the claim can be created.',
+  LABEL: 'Reason for Delay of Service',
+  PLACEHOLDER: 'e.g. Parts on order',
+  REQUIRED: 'Please enter a reason for the delay.',
+  CONTINUE: 'Continue',
+  NONE: 'Other',
+  NONE_TEXT: 'No delay',
+};
+
 // These vendors don't support claim submission (post claims) in the ERP yet.
 export const POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES = [
   WARRANTY_TYPES.RATIONAL,
@@ -97,6 +114,8 @@ const WELBILT_INFO_FIELDS = [
   { key: 'noOfTripsToJobSite', label: 'No. of Trips to Job Site', required: true, keyboardType: 'number-pad' },
   { key: 'technicianName', label: 'Technician Name' },
   { key: 'technicianId', label: 'Technician ID' },
+  // Comma-separated; sent to Welbilt as an array.
+  { key: 'failureCategories', label: 'Failure Categories', placeholder: 'e.g. Controller, Compressor' },
   { key: 'invoiceDate', label: 'Invoice Date', required: true, placeholder: 'Select Date', type: 'date' },
   { key: 'phoneNumber', label: 'Phone', required: true, keyboardType: 'phone-pad' },
   { key: 'email', label: 'Email', required: true, keyboardType: 'email-address' },
@@ -107,6 +126,28 @@ const WELBILT_INFO_FIELDS = [
   { key: 'referenceInformation', label: 'Reference Information', required: true },
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
+
+// Welbilt portal's Service Details step only (see WarrantyPayloads.js).
+const WELBILT_ONLY_KEYS = new Set([
+  'failureTime',
+  'repairCompleteTime',
+  'phoneCallMadeToServicer',
+  'phoneCallMadeToServicerTime',
+  'phoneCallReceivedReturned',
+  'timeCallReceivedReturned',
+  'dateServiceRequested',
+  'timeServiceRequested',
+  'servicerArrivedOnSite',
+  'servicerArrivedOnSiteTime',
+  'noOfTripsToJobSite',
+  'technicianName',
+  'technicianId',
+  'failureCategories',
+]);
+
+// Vendors with no field list of their own (A.O. Smith, Rinnai, ...) keep the
+// Welbilt-shaped form they had before its Service Details fields were added.
+const DEFAULT_INFO_FIELDS = WELBILT_INFO_FIELDS.filter(field => !WELBILT_ONLY_KEYS.has(field.key));
 
 // TODO: fill in Hoshizaki-specific fields
 const HOSHIZAKI_INFO_FIELDS = [
@@ -158,7 +199,10 @@ export const getInfoFields = warrantyName => {
   if (normalized.includes(WARRANTY_TYPES.HATCO)) {
     return HATCO_INFO_FIELDS;
   }
-  return WELBILT_INFO_FIELDS;
+  if (normalized.includes(WARRANTY_TYPES.WELBILT)) {
+    return WELBILT_INFO_FIELDS;
+  }
+  return DEFAULT_INFO_FIELDS;
 };
 
 export const CONTACT_FIELDS = [

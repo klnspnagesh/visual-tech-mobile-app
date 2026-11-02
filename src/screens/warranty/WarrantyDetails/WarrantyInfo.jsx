@@ -18,20 +18,23 @@ import PartsCatalogCard from '../../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../../utils/constants';
 import { openMapWithDestination } from '../../../components/molecules/MapUtil';
-import { pollWarrantyClaimJob } from '../../../services/WarrantyService';
+import { pollWarrantyClaimJob, updateWarrantyClaimId } from '../../../services/WarrantyService';
 import EquipmentCard from '../../equipment/components/EquipmentCard';
 import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
-import { getInfoFields, formatDateDisplay, formatTimeDisplay } from '../utils/WarrantyFields';
+import { getInfoFields, formatDateDisplay, formatTimeDisplay, isWelbiltWarranty, REASON_FOR_DELAY } from '../utils/WarrantyFields';
 
-const getInfoDisplayFields = warrantyName =>
-  getInfoFields(warrantyName).map(field => ({
+const getInfoDisplayFields = warrantyName => [
+  ...getInfoFields(warrantyName).map(field => ({
     key: field.key,
     label: field.label,
     isDate: field.type === 'date',
     isTime: field.type === 'time',
-  }));
+  })),
+  // Asked for in a prompt rather than a form field; shown when given.
+  ...(isWelbiltWarranty(warrantyName) ? [{ key: 'reasonForDelay', label: REASON_FOR_DELAY.LABEL }] : []),
+];
 
 const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
   <Pressable
@@ -90,6 +93,7 @@ const WarrantyInfo = ({ route, navigation }) => {
     interfacenumber,
     customerDesc,
     WoData,
+    warrantyId,
   } = route?.params ?? {};
 
   const uId = useLoginDetailsStore.getState()?.[Strings.EMPID];
@@ -133,6 +137,14 @@ const WarrantyInfo = ({ route, navigation }) => {
     let cancelled = false;
     pollWarrantyClaimJob(initialClaimResult.jobId, warrantyName)
       .then(job => {
+        // Link the portal's claim number to the saved warranty row. Runs even
+        // after leaving the screen; a draft can finish with no number yet.
+        const result = job?.result;
+        const resultData = result?.data ?? result;
+        const claimId = resultData?.claimNumber || resultData?.tempClaimNumber || '';
+        if (warrantyId && result?.success === true) {
+          updateWarrantyClaimId({ warranty_id: warrantyId, claim_id: claimId }).catch(() => {});
+        }
         if (!cancelled) setClaimResult(job);
       })
       .catch(pollError => {

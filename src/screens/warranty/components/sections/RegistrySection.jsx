@@ -17,6 +17,7 @@ const RegistryRowSection = React.memo(function RegistryRowSection({
   navigation,
   onDelete,
   onToggleSerial,
+  readOnly,
 }) {
   return (
     <View style={styles.dimWrapper}>
@@ -30,7 +31,7 @@ const RegistryRowSection = React.memo(function RegistryRowSection({
         handleIncrement={() => {}}
         handleManualChange={() => {}}
         onDeletePress={() => onDelete(part.line_item_id)}
-        showDeleteWhenReadOnly
+        showDeleteWhenReadOnly={!readOnly}
         navigateToPartsDetails={p => SubNavigation({ to: PARTSDETAILS, params: { ...p, partslogo }, navigation })}
         handleBarcodeScan={() => {}}
         onToggleSerialParts={() => onToggleSerial(part.line_item_id)}
@@ -62,13 +63,15 @@ const RegistrySection = React.memo(function RegistrySection({
   onAddParts,
   onDelete,
   onToggleSerial,
+  // Saved claim in view mode: no add / delete.
+  readOnly = false,
 }) {
   return (
     <View style={styles.section}>
       <SectionHeader
         Icon={RegistryIcon}
         title="Registry"
-        showAdd={true}
+        showAdd={!readOnly}
         onAddPress={onAddParts}
         expanded={partsExpanded}
         onToggle={onToggleExpand}
@@ -94,6 +97,7 @@ const RegistrySection = React.memo(function RegistrySection({
               isSerialOpen={!!registryOpenSerialParts[part.line_item_id]}
               onDelete={onDelete}
               onToggleSerial={onToggleSerial}
+              readOnly={readOnly}
             />
           ))
         )

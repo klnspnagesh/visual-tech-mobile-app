@@ -59,8 +59,16 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   const isConnected = useIsConnected();
   const statusData = useLabourStore(state => state.statusData);
 
+  // When neither the step nor the item carries the provider, an "Add Warranty"
+  // step's own name is the provider key (e.g. name: "welbilt") - without this
+  // the claim went out with no vendor. `||` so an empty string falls through.
+  const stepWarranty =
+    item?.step?.warranty ||
+    item?.warranty ||
+    (item?.type === ContentTypes.ADDWARRENTY ? item?.name : undefined);
+
   // A.O. Smith warranties don't have claims in the ERP — skip the claims fetch/display entirely.
-  const isAoSmith = normalizeWarrantyName(item?.warranty) === 'aosmith';
+  const isAoSmith = normalizeWarrantyName(stepWarranty) === 'aosmith';
 
   // ── Warranty claims for the linked equipment ──────────────────────────────
   const [claimsData, setClaimsData] = useState(null);
@@ -239,7 +247,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
     if (!canViewWarranty) return;
-    const normalizedWarranty = String(item?.warranty || '').trim().toLowerCase();
+    const normalizedWarranty = String(stepWarranty || '').trim().toLowerCase();
     if (POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES.some(v => normalizedWarranty.includes(v))) {
       setClaimNotAllowedVisible(true);
       return;
@@ -260,11 +268,30 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         workorder_step_id: item.workorder_step_id,
         work_order_workflow_id: effectiveWoWfId,
         assignmentId,
-        warrantyName: item?.warranty,
+        warrantyName: stepWarranty,
         linkedEquipment,
       },
     });
-  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarranty, isAoSmith, isConnected, handleGenerateAoSmithPdf]);
+  }, [navigation, route, sono, item, stepWarranty, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarranty, isAoSmith, isConnected, handleGenerateAoSmithPdf]);
+
+  // Opens a saved claim read-only on CreateWarrantyScreen (Edit from there).
+  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
+  const handleOpenClaim = useCallback(claim => {
+    if (!canViewWarrantyDetails) return;
+    SubNavigation({
+      to: CREATEWARRANTY,
+      navigation,
+      params: {
+        sono: route?.params?.sono ?? sono,
+        workorder_step_id: item.workorder_step_id,
+        work_order_workflow_id: effectiveWoWfId,
+        assignmentId,
+        warrantyName: claim?.warranty_type || stepWarranty,
+        linkedEquipment,
+        viewWarranty: claim,
+      },
+    });
+  }, [canViewWarrantyDetails, navigation, route, sono, item, assignmentId, effectiveWoWfId, stepWarranty, linkedEquipment]);
 
   const handleOpenAttachPicker = useCallback(() => {
     const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
@@ -321,6 +348,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
           isLoading={claimsLoading}
           fontSize={fontSize}
           hideHeader
+          onPressClaim={canViewWarrantyDetails ? handleOpenClaim : undefined}
         />
       )}
 
@@ -377,7 +405,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
       <ClaimNotAllowedModal
         visible={claimNotAllowedVisible}
-        vendorName={item?.warranty}
+        vendorName={stepWarranty}
         onClose={() => setClaimNotAllowedVisible(false)}
       />
     </View>
