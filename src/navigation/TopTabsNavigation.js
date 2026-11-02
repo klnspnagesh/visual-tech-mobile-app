@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Toast from '../utils/Toast';
-import { PanResponder, View, StyleSheet, useWindowDimensions, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { PanResponder, View, StyleSheet, useWindowDimensions, Pressable, Platform, ActivityIndicator, Alert } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import { TabView } from 'react-native-tab-view';
 
@@ -96,6 +96,7 @@ const resolveSignatureDataUrl = async attachment => {
 };
 
 const IOS_MODAL_HANDOFF_DELAY = 650;
+const PREVIEW_DOWNLOAD_TIMEOUT_MS = 15000;
 
 // --------------------------------------------------
 
@@ -223,16 +224,39 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // running. When it lands, the real ids go into the route params once; the tabs stay mounted
   // (see tabViewKey) and the store-backed sections pick up the real assignment in place.
   // If the download fails, go back to the list.
+  // While the download runs the screen can't be left (see the beforeRemove guard); this lets the
+  // failure / timeout paths through.
+  const canLeavePreviewRef = useRef(false);
+
   useEffect(() => {
     if (!isRemotePreviewKey(initialAssignmentId)) return;
     let active = true;
     // Keeps the preview in the store until the real ids are in, so Info never blanks mid-swap.
     holdRemotePreview(initialAssignmentId);
 
+    const leavePreview = () => {
+      canLeavePreviewRef.current = true;
+      navigation.goBack();
+    };
+
+    // The download keeps running in the background; if it lands later it is in the list.
+    const timeoutId = setTimeout(() => {
+      if (!active) return;
+      active = false;
+      Alert.alert(
+        'Download is taking too long',
+        'This work order could not be downloaded in time. Please check your connection and try again.',
+        [{ text: 'OK', onPress: leavePreview }],
+        { cancelable: false },
+      );
+    }, PREVIEW_DOWNLOAD_TIMEOUT_MS);
+
     const applyDownloaded = async assignmentKey => {
       if (!active) return;
+      clearTimeout(timeoutId);
       if (!assignmentKey) {
-        navigation.goBack();
+        // downloadRemoteWorkOrder has already alerted why.
+        leavePreview();
         return;
       }
       const { workOrdersById, assignments, customersById } = useWorkOrderListStore.getState();
@@ -272,6 +296,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
 
     return () => {
       active = false;
+      clearTimeout(timeoutId);
       releaseRemotePreview(initialAssignmentId);
     };
   }, [initialAssignmentId, navigation, subscribedPackages]);
@@ -379,6 +404,14 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // Still on a preview while its download finishes: Details shows its Info from the preview, read-only;
   // everything else waits for the real ids.
   const isPreviewPending = isRemotePreviewKey(currentAssignmentId);
+
+  // Header back arrow, Android back and the swipe-back gesture all wait for the download.
+  useEffect(() => {
+    if (!isPreviewPending) return undefined;
+    return navigation.addListener('beforeRemove', event => {
+      if (!canLeavePreviewRef.current) event.preventDefault();
+    });
+  }, [navigation, isPreviewPending]);
   // The preview this screen opened on. The tabs keep its key once the downloaded ids are swapped in,
   // so the swap fills the open Details screen instead of remounting (and reloading) it.
   const [openedOnPreview] = useState(() => (isRemotePreviewKey(initialAssignmentId) ? initialAssignmentId : null));
@@ -899,6 +932,17 @@ const renderScene = useCallback(
       />)}
 
       <Toast visible={toastVisible} message={toastMessage} duration={30000} />
+
+      {/* Transparent: Info still shows the preview and the details spinner, but nothing on the
+          screen (header included) takes a tap until the download lands. */}
+      {isPreviewPending && (
+        <View
+          testID={top_tabs_test_ids.work_order_preview_download_blocker}
+          accessibilityLabel={top_tabs_test_ids.work_order_preview_download_blocker}
+          style={StyleSheet.absoluteFillObject}
+          onStartShouldSetResponder={() => true}
+        />
+      )}
     </View>
   );
 };

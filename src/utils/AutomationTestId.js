@@ -1357,6 +1357,7 @@ export const top_tabs_test_ids = {
   customer_top_tab: (key) => `customer_top_tab_${key}`,
   equipment_top_tab: (key) => `equipment_top_tab_${key}`,
   work_order_labor_status_signature_guard: 'work_order_labor_status_signature_guard',
+  work_order_preview_download_blocker: 'work_order_preview_download_blocker',
 };
 
 export const pdf_view_test_ids = {
