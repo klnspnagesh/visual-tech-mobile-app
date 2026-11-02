@@ -36,6 +36,13 @@ const getInfoDisplayFields = warrantyName => [
   ...(isWelbiltWarranty(warrantyName) ? [{ key: 'reasonForDelay', label: REASON_FOR_DELAY.LABEL }] : []),
 ];
 
+// The portal's claim number on a finished job; a draft can finish with none yet.
+const getJobClaimNumber = job => {
+  const result = job?.result;
+  const resultData = result?.data ?? result;
+  return resultData?.claimNumber || resultData?.tempClaimNumber || '';
+};
+
 const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
   <Pressable
     onPress={onToggle}
@@ -94,6 +101,7 @@ const WarrantyInfo = ({ route, navigation }) => {
     customerDesc,
     WoData,
     warrantyId,
+    onEditSavedClaim,
   } = route?.params ?? {};
 
   const uId = useLoginDetailsStore.getState()?.[Strings.EMPID];
@@ -139,10 +147,8 @@ const WarrantyInfo = ({ route, navigation }) => {
       .then(job => {
         // Link the portal's claim number to the saved warranty row. Runs even
         // after leaving the screen; a draft can finish with no number yet.
-        const result = job?.result;
-        const resultData = result?.data ?? result;
-        const claimId = resultData?.claimNumber || resultData?.tempClaimNumber || '';
-        if (warrantyId && result?.success === true) {
+        const claimId = getJobClaimNumber(job);
+        if (warrantyId && job?.result?.success === true) {
           updateWarrantyClaimId({ warranty_id: warrantyId, claim_id: claimId }).catch(() => {});
         }
         if (!cancelled) setClaimResult(job);
@@ -162,6 +168,13 @@ const WarrantyInfo = ({ route, navigation }) => {
       navigation.goBack();
     }
   }, [canViewWarrantyDetails]);
+
+  // Back to the form it was submitted from. Welbilt (onEditSavedClaim) edits
+  // this claim there, so Save updates its row and portal claim.
+  const handleEditPress = () => {
+    onEditSavedClaim?.({ warrantyId, claimId: getJobClaimNumber(claimResult), claimResult });
+    navigation.goBack();
+  };
 
   const hasEquipment = Object.keys(selectedEquipment || {}).length > 0;
   const infoDisplayFields = getInfoDisplayFields(warrantyName);
@@ -188,7 +201,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         </Text>
         {canEditWarranty ? (
           <Pressable
-            onPress={() => navigation.goBack()}
+            onPress={handleEditPress}
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
             testID={dynamic_screen_header_test_ids.edit_button}

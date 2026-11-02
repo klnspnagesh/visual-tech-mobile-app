@@ -75,8 +75,12 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   // row and that portal claim instead of creating new ones.
   const viewWarranty = route?.params?.viewWarranty ?? null;
   const viewData = React.useMemo(() => parseWarrantyDetails(viewWarranty)?.view_data ?? null, [viewWarranty]);
-  const savedWarrantyId = Number(viewWarranty?.warranty_id) || 0;
-  const existingClaimNumber = viewWarranty?.claim_id || '';
+  // A claim just submitted from here, sent back by WarrantyInfo's Edit
+  // (Welbilt only): { warrantyId, claimId, claimResult }. Save then updates
+  // that row and portal claim, same as one opened from its card.
+  const [editingSavedClaim, setEditingSavedClaim] = useState(null);
+  const savedWarrantyId = Number(viewWarranty?.warranty_id) || Number(editingSavedClaim?.warrantyId) || 0;
+  const existingClaimNumber = viewWarranty?.claim_id || editingSavedClaim?.claimId || '';
   const initialViewValues = React.useMemo(
     () => (viewData?.form ? viewFormToValues(viewData.form, infoFields) : null),
     [viewData, infoFields],
@@ -178,6 +182,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     linksClaimNumber,
     savedWarrantyId,
     existingClaimNumber,
+    editingSavedClaim,
   };
 
   useEffect(() => {
@@ -522,10 +527,18 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     };
   }, []);
 
+  // Edit from WarrantyInfo: remember the claim as it is, then edit it here.
+  const handleEditSavedClaim = useCallback(savedClaim => {
+    const { customerValues, infoValues, customerRaw, customerId, selectedEquipment, registryParts, laborLines } = latestRef.current;
+    editSnapshotRef.current = { customerValues, infoValues, customerRaw, customerId, selectedEquipment, registryParts, laborLines };
+    setEditingSavedClaim(savedClaim);
+  }, []);
+
   const navigateToWarrantyInfo = useCallback((result, warrantyId) => {
     const {
       warrantyName, customerValues, infoValues, selectedEquipment, registryParts,
       partslogo, sono, customerId, interfacenumber, workOrdersById, assignmentId, assignmentIdParam,
+      isWelbilt,
     } = latestRef.current;
     navigation.navigate(WARRANTYINFO, {
       warrantyName,
@@ -543,8 +556,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       WoData: workOrdersById[assignmentId],
       // The saved warranty row, so WarrantyInfo can link the finished job's claim number to it.
       warrantyId: warrantyId ?? null,
+      // Edit updates the Welbilt portal claim (see existingClaimNumber);
+      // other vendors' Edit just comes back to this form.
+      onEditSavedClaim: isWelbilt ? handleEditSavedClaim : undefined,
     });
-  }, [navigation]);
+  }, [navigation, handleEditSavedClaim]);
 
   // A.O. Smith has no ERP claim to fetch, so AddWarrantyComponent's hasWarrantyClaim
   // auto-check never fires for it - mark the workflow step complete here instead,
@@ -567,7 +583,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       submittingClaim, canSaveWarranty, warrantyName, infoValues,
       customerValues, primaryContact, workOrdersById, assignmentId,
       workorder_step_id, sono, isWelbilt, linksClaimNumber, savedWarrantyId,
-      existingClaimNumber,
+      existingClaimNumber, editingSavedClaim,
     } = latestRef.current;
     if (submittingClaim || !canSaveWarranty) return;
 
@@ -673,7 +689,14 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       } catch (saveError) {
       }
 
-      if (savedWarrantyId) {
+      // Edited from WarrantyInfo: same row, shown there again like a new claim.
+      const infoWarrantyId = editingSavedClaim ? (newWarrantyId || savedWarrantyId || null) : newWarrantyId;
+      if (editingSavedClaim) {
+        editSnapshotRef.current = null;
+        setEditingSavedClaim(prev => ({ ...prev, warrantyId: infoWarrantyId, claimResult: response }));
+      }
+
+      if (savedWarrantyId && !editingSavedClaim) {
         // Edited saved claim: it already has its claim number, so there's
         // nothing to link - stay here and show it read-only again.
         editSnapshotRef.current = null;
@@ -682,10 +705,10 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         setClaimSubmittedModal(true);
       } else if (response?.jobId && String(response?.status).toLowerCase() === 'pending') {
         pendingClaimResultRef.current = response;
-        pendingWarrantyIdRef.current = newWarrantyId;
+        pendingWarrantyIdRef.current = infoWarrantyId;
         setClaimSubmittedModal(true);
       } else {
-        navigateToWarrantyInfo(response, newWarrantyId);
+        navigateToWarrantyInfo(response, infoWarrantyId);
       }
     } catch (error) {
     } finally {
@@ -711,10 +734,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     setIsViewMode(false);
   }, []);
 
-  // Back while editing a saved claim drops the edits and returns to its view.
-  const handleDiscardEdit = useCallback(() => {
-    const snapshot = editSnapshotRef.current;
-    if (!snapshot) return;
+  const restoreEditSnapshot = useCallback(snapshot => {
     setCustomerValues(snapshot.customerValues);
     setInfoValues(snapshot.infoValues);
     setCustomerRaw(snapshot.customerRaw);
@@ -724,8 +744,22 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     setLaborLines(snapshot.laborLines);
     setHighlightedFields([]);
     editSnapshotRef.current = null;
-    setIsViewMode(true);
   }, []);
+
+  // Back while editing a saved claim drops the edits and returns to its view.
+  const handleDiscardEdit = useCallback(() => {
+    const snapshot = editSnapshotRef.current;
+    if (!snapshot) return;
+    restoreEditSnapshot(snapshot);
+    setIsViewMode(true);
+  }, [restoreEditSnapshot]);
+
+  // Same for a claim edited from WarrantyInfo: its view is that screen.
+  const handleDiscardSavedClaimEdit = useCallback(() => {
+    const { editingSavedClaim } = latestRef.current;
+    if (editSnapshotRef.current) restoreEditSnapshot(editSnapshotRef.current);
+    navigateToWarrantyInfo(editingSavedClaim?.claimResult ?? null, editingSavedClaim?.warrantyId ?? null);
+  }, [restoreEditSnapshot, navigateToWarrantyInfo]);
 
   // Re-run the submit once the reason is in infoValues (latestRef has it after this render).
   useEffect(() => {
@@ -764,7 +798,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         // Edit updates the Welbilt portal claim (see existingClaimNumber).
         canEditWarranty={canEditWarranty && isWelbilt}
         onEditPress={handleStartEdit}
-        onBackPress={viewWarranty && !isViewMode ? handleDiscardEdit : undefined}
+        onBackPress={
+          viewWarranty && !isViewMode
+            ? handleDiscardEdit
+            : editingSavedClaim ? handleDiscardSavedClaimEdit : undefined
+        }
       />
 
       <KeyboardAwareScrollView
