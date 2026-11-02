@@ -86,6 +86,9 @@ const EquipmentWarrantyClaims = ({
             alignItems: alignProps.ITEMSCENTER,
           }}>
           <Pressable
+            testID={equipment_test_ids.equipment_warranty_section_toggle}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_warranty_section_toggle}
             style={styles.addViewStyle}
             onPress={() => {
               setCollapseState('warranty', !collapseStates.warranty);

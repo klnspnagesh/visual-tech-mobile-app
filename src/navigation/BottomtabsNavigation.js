@@ -98,6 +98,7 @@ const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
           btnStyle={styles.returnLoginButton}
           textStyle={styles.returnLoginButtonText}
           onClick={onReturnToLogin}
+          testID={reusable_component_test_ids.bottomtab_no_access_return_login}
           SvgIcon={LogOutIcon}
           iconStyle={styles.returnLoginIcon}
         />
@@ -433,6 +434,7 @@ useEffect(() => {
         name={Strings.WORKORDERS}
         component={Workorder}
         options={{
+          tabBarButtonTestID: reusable_component_test_ids.bottomtab_work_orders,
           tabBarIcon: ({focused}) => focused ? <ClipBoardIcon {...iconSizeValue} /> : <ClipBoardOutlineIcon {...iconSizeValue} />,
         }}
       />)}
@@ -440,6 +442,7 @@ useEffect(() => {
             name={Strings.COMMUNICATION}
             component={Communication}
             options={{
+              tabBarButtonTestID: reusable_component_test_ids.bottomtab_communication,
               tabBarIcon: ({focused}) => focused ? <ChatIcon {...iconSizeValue} /> : <ChatOutlineIcon {...iconSizeValue} />,
             }}
           />
@@ -449,6 +452,7 @@ useEffect(() => {
           name={Strings.MEDIACENTER}
           component={Mediacenter}
           options={{
+            tabBarButtonTestID: reusable_component_test_ids.bottomtab_media_center,
             tabBarIcon: ({focused}) => focused ? <FileIcon {...iconSizeValue} /> : <FileOutlineIcon {...iconSizeValue} />,
           }}
         />
@@ -471,10 +475,20 @@ useEffect(() => {
         <View style={styles.clockInToast} pointerEvents="box-none">
           <Image source={VtLogo} style={styles.clockInToastLogo} resizeMode="contain" />
           <Text style={styles.clockInToastText}>Clock in time has been recorded.</Text>
-          <Pressable onPress={dismissClockInToast} style={styles.clockInToastUndo}>
+          <Pressable
+            testID={reusable_component_test_ids.bottomtab_clock_in_toast_undo}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.bottomtab_clock_in_toast_undo}
+            onPress={dismissClockInToast}
+            style={styles.clockInToastUndo}>
             <Text style={styles.clockInToastUndoText}>Undo</Text>
           </Pressable>
-          <Pressable onPress={closeClockInToast} style={styles.clockInToastClose}>
+          <Pressable
+            testID={reusable_component_test_ids.bottomtab_clock_in_toast_close}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.bottomtab_clock_in_toast_close}
+            onPress={closeClockInToast}
+            style={styles.clockInToastClose}>
             <Text style={styles.clockInToastCloseText}>✕</Text>
           </Pressable>
         </View>

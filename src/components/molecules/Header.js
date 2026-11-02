@@ -8,7 +8,7 @@ import {
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {theme} from '../../theme';
-import {ScaleLimit} from '../../theme/ScaleLimit';
+import {ScaleLimit, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   AttachmentDimensions,
   alignProps,
@@ -49,10 +49,6 @@ import { moderateScale, scale } from '../../utils/Responsive';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { hasAnyAssignmentsForTech } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-
-// How far the header bar follows the text and icon settings: 30% larger at
-// most, the way iOS and Android grow their own navigation bars.
-const HEADER_SCALE_LIMIT = 1.3;
 
 const Header = ({
   IconWidth,

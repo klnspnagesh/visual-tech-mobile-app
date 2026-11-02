@@ -38,8 +38,11 @@ import {
 } from '../../utils/constants';
 import { useIsFocused } from '@react-navigation/native';
 import {
+  getModifiedWoByDate,
   workorderListAsync,
 } from '../../services/AuthService';
+import { applyAttachmentSyncEvents } from '../../services/ModifiedWoSync';
+import { SocketChangesFunction } from '../../components/SocketChanges';
 import { canSyncFromErp, fetchUpdatedDataFromErp } from './DetailAsyncServices';
 import { useWebSocket } from '../WebSocket/WebSocketContext';import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
@@ -127,11 +130,22 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       if (await canSyncFromErp()) {
         await fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
       }
+      const modifiedResPromise = sono
+        ? getModifiedWoByDate(MathTruncHandler(sono), moment().startOf('day').format('YYYY-MM-DD HH:mm:ssZ')).catch(error => {
+          console.warn('[WorkOrderDetails] attachment sync failed', error?.message);
+          return null;
+        })
+        : null;
       const woRes = await workorderListAsync(interfacenumber);
       await deleteWoRecordsMissingFromServer(sono, woRes?.data).catch(error => {
         console.error('Error removing records deleted on server:', error);
       });
       await insertOrReplaceBulkObjects(woRes?.data);
+      const modifiedRes = await modifiedResPromise;
+      if (modifiedRes) {
+        await applyAttachmentSyncEvents(modifiedRes, event => SocketChangesFunction(event, saveFlagForSocketRender))
+          .catch(error => console.warn('[WorkOrderDetails] attachment sync failed', error?.message));
+      }
       // Read the status the sync just wrote; woObject is the stale navigation param,
       // and fetchDetails stores whatever status it is given as assignStatus.
       const latestAssignStatus = await getAssignmentStatus(MathTruncHandler(sono), assignmentId);

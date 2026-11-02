@@ -319,7 +319,8 @@ const getCachedSplitFields = async () => {
           <View
             style={{
               position: 'absolute',
-              top: iconPosition.y + 30,
+              // Below the icon, which grows with the icon size setting.
+              top: iconPosition.y + Math.max(30, iconPosition.height + 3),
               left: iconPosition.x - 20,
               width: orientation === 'LANDSCAPE' ?DROPDOWN_WIDTH : DROPDOWN_WIDTH - 20,
               maxHeight: SCROLL_MAX_HEIGHT,

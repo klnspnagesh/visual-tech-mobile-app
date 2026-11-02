@@ -1,5 +1,6 @@
 import React, {useRef} from 'react';
 import {Text, Animated, StyleSheet, Dimensions, Image, View, Platform, TouchableOpacity} from 'react-native';
+import {utils_shared_test_ids} from './AutomationTestId';
 
 const Toast = ({visible, message, duration = 2000, showLogo = true, onPress}) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -29,10 +30,17 @@ const Toast = ({visible, message, duration = 2000, showLogo = true, onPress}) =>
   const fontSize = Math.max(10, Math.min(15, width * 0.032));
 
   const Wrapper = onPress ? TouchableOpacity : View;
+  const actionProps = onPress
+    ? {
+        testID: utils_shared_test_ids.toast_action,
+        accessible: true,
+        accessibilityLabel: utils_shared_test_ids.toast_action,
+      }
+    : null;
 
   return (
     <Animated.View style={[styles.toastContainer, {opacity: fadeAnim, transform: [{translateY: slideAnim}]}]}>
-      <Wrapper style={[styles.toastRow, showLogo ? styles.toastRowFull : styles.toastRowTight]} onPress={onPress} activeOpacity={0.7}>
+      <Wrapper {...actionProps} style={[styles.toastRow, showLogo ? styles.toastRowFull : styles.toastRowTight]} onPress={onPress} activeOpacity={0.7}>
         {showLogo && <Image source={require('../assets/Images/vtLogo.png')} style={styles.vtLogo} resizeMode="contain" />}
         <Text style={[styles.toastText, {fontSize}]}>{message}</Text>
       </Wrapper>

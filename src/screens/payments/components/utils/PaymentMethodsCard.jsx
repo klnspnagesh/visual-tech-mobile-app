@@ -1,320 +1,602 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-  TextInput,
-  Modal,
-  Platform,
-} from 'react-native';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { View, Text, StyleSheet, Pressable, TextInput, Platform } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import moment from 'moment';
 import Colors from '../../../../utils/Colors';
-import {theme} from '../../../../theme';
+import { theme } from '../../../../theme';
 import DynamicButton from '../../../../components/DynamicButton';
-import SaveIcon from '../../../../assets/Images/save.svg';
-import CloseIcon from '../../../../assets/Images/CloseMain.svg';
 import { payments_test_ids } from '../../../../utils/AutomationTestId';
-import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
-import Strings from '../../../../utils/Strings';
 import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+import { useRolePermission, useRolePermissionsReady } from '../../../../utils/rolePermissions';
+import FortisCardForm from '../gateway/FortisCardForm';
+import PayPalButtonsPanel from '../gateway/PayPalButtonsPanel';
+import PayraCheckoutPanel from '../gateway/PayraCheckoutPanel';
+import PaymentGatewayLogo from '../gateway/PaymentGatewayLogo';
+import {
+  getWorkOrderPaymentContext,
+  getPaymentIntegrations,
+  getPayPalConfig,
+  getPayraConfig,
+  createTransactionIntention,
+  createCardIntention,
+  chargeStoredCard,
+  recordCardTransaction,
+  saveContactCard,
+  markPayPalOrderRecorded,
+  markPayraCheckoutRecorded,
+} from '../../../../services/PaymentGatewayService';
 
-const PAYMENT_OPTIONS = ['Credit Card', 'Cash', 'Check', 'On Account'];
-const DEFAULT_CARD = 'Card ****2345';
+const COLLECTABLE_CATEGORIES = ['card', 'cash', 'check'];
 
-const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
+const HOSTED_CHECKOUT = {
+  paypal: { loadConfig: getPayPalConfig, title: 'PayPal' },
+  payra: { loadConfig: getPayraConfig, title: 'Payra' },
+};
+
+const METHOD_TYPE_LABELS = { card: 'Credit Card', cash: 'Cash', check: 'Check' };
+
+const labelForCategory = (types, category) =>
+  types.find(type => type.category === category)?.name ?? METHOD_TYPE_LABELS[category] ?? category;
+
+const methodOptionsFrom = types =>
+  COLLECTABLE_CATEGORIES.filter(category => types.some(type => type.category === category)).map(
+    category => ({
+      key: category,
+      label: labelForCategory(types, category),
+    }),
+  );
+
+const withCardNo = (label, cardNo) => (cardNo ? `${label} ${cardNo}` : label);
+
+const codeForCategory = (types, category) => types.find(type => type.category === category)?.code ?? null;
+
+const codeForCard = (types, accountType) => {
+  const brand = String(accountType ?? '').toLowerCase();
+  const match =
+    types.find(type => brand && type.gateway_account_type === brand) ??
+    types.find(type => type.category === 'card');
+  return match?.code ?? '';
+};
+
+const fortisRecord = result => result?.data ?? result ?? {};
+
+const cardLabel = card => `${card?.card_type || 'Card'} ****${card?.last_four ?? ''}`;
+
+const toSavedMethod = card => ({
+  id: card.token_id,
+  tokenId: card.token_id,
+  label: card.nickname ? `${cardLabel(card)} (${card.nickname})` : cardLabel(card),
+  holderName: card.name_on_card || card.contact_name || '',
+});
+
+const formatAmount = n => `$ ${(Number(n) || 0).toFixed(2)}`;
+const toAmount = value => parseFloat(String(value).replace(/[$,]/g, '')) || 0;
+
+const PaymentMethodsCard = ({
+  // The ERP's internal work order id — used for the payment context lookup and PayPal/Payra order
+  // creation. Distinct from orderNumber (the human-facing "Work Order #", i.e. the interface number)
+  // used to tag Fortis card transactions, same split as visual-tech-web's workOrderId/
+  // workOrderInterfaceNumber.
+  workOrderId,
+  orderNumber,
+  currentAmount,
+  amountError = '',
+  checkError = '',
+  disabled = false,
+  onCashCheckDetailsChange,
+  onGatewayPaymentComplete,
+  onMethodTypeChange,
+}) => {
+  const permissionsReady = useRolePermissionsReady();
+  const chargeCardPermission = useRolePermission('workOrders.details.paymentCollection.collect');
+  const saveCardPermission = useRolePermission('customers.details.creditCard.create');
+  const canChargeCard = permissionsReady && chargeCardPermission;
+  const canSaveCard = permissionsReady && saveCardPermission;
+
   const [expanded, setExpanded] = useState(true);
-  const [applyMultiple, setApplyMultiple] = useState(false);
-  const [showChange, setShowChange] = useState(true);
-  const [selectedMethod, setSelectedMethod] = useState('Cash');
-  const [savedCard] = useState(DEFAULT_CARD);
-  const [paymentMethods, setPaymentMethods] = useState([{ method: 'Cash', amount: '' }]);
-  const [pickerIndex, setPickerIndex] = useState(null);
-  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [contextLoading, setContextLoading] = useState(false);
+  const [contextError, setContextError] = useState('');
+  const [paymentContext, setPaymentContext] = useState(null);
+  const [paymentIntegrations, setPaymentIntegrations] = useState([]);
+  const [selectedProvider, setSelectedProvider] = useState(null);
+  const [selectedMethodType, setSelectedMethodType] = useState(null);
+  const [selectedCardId, setSelectedCardId] = useState(null);
+  const [checkNo, setCheckNo] = useState('');
+  const [checkDate, setCheckDate] = useState(moment().format('MM/DD/YYYY'));
+  const [storeNewCard, setStoreNewCard] = useState(false);
+  const [addCardOpen, setAddCardOpen] = useState(false);
+  const [cardChargeOpen, setCardChargeOpen] = useState(false);
+  const [cardError, setCardError] = useState('');
+  const [storedCharging, setStoredCharging] = useState(false);
+  const [paymentDone, setPaymentDone] = useState(false);
+  const [hostedConfig, setHostedConfig] = useState(null);
 
-  // Card form state
-  const [showCardForm, setShowCardForm] = useState(false);
-  const [setAsDefault, setSetAsDefault] = useState(false);
-  const [nameOnCard, setNameOnCard] = useState('');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cvc, setCvc] = useState('');
-  const [expiration, setExpiration] = useState('');
-  const [billingAddress, setBillingAddress] = useState('');
+  const amount = toAmount(currentAmount);
+
+  const methodTypes = useMemo(() => paymentContext?.method_types ?? [], [paymentContext]);
+  const methodOptions = useMemo(() => methodOptionsFrom(methodTypes), [methodTypes]);
+  const savedMethods = useMemo(
+    () => (paymentContext?.cards ?? []).map(toSavedMethod),
+    [paymentContext],
+  );
+  const savedMethod = savedMethods.find(m => m.id === selectedCardId) ?? savedMethods[0] ?? null;
+  const contactInterfaceNumber =
+    paymentContext?.work_order?.contact_interface_number ??
+    paymentContext?.customer?.contact_interface_number ??
+    null;
+  const customerInterfaceNumber = paymentContext?.customer?.interface_number ?? null;
+  const canStoreCard = canSaveCard && !!contactInterfaceNumber;
+
+  const refreshPaymentContext = useCallback(async () => {
+    const res = await getWorkOrderPaymentContext(workOrderId);
+    if (res.ok) setPaymentContext(res.data);
+    return res;
+  }, [workOrderId]);
 
   useEffect(() => {
-    if (!onPaymentDetailsChange) return;
-    onPaymentDetailsChange({
-      applyMultiple,
-      method: selectedMethod,
-      savedCard,
-      isNewCard: showCardForm,
-      setAsDefault,
-      nameOnCard,
-      cardNumber,
-      cvc,
-      expiration,
-      billingAddress,
-      paymentMethods,
+    if (!workOrderId) {
+      setPaymentContext(null);
+      setContextError('No work order reference — cannot load payment details.');
+      return;
+    }
+    let cancelled = false;
+    setContextLoading(true);
+    setContextError('');
+    setSelectedMethodType(null);
+    setSelectedCardId(null);
+    setPaymentDone(false);
+    (async () => {
+      const [res, integrations] = await Promise.all([
+        getWorkOrderPaymentContext(workOrderId),
+        getPaymentIntegrations(),
+      ]);
+      if (cancelled) return;
+      const connected = integrations.ok ? integrations.data?.integrations ?? [] : [];
+      setPaymentIntegrations(connected);
+      setSelectedProvider(
+        connected.find(integration => integration.provider === 'paypal')?.provider ??
+          connected[0]?.provider ??
+          null,
+      );
+      setContextLoading(false);
+      setPaymentContext(res.ok ? res.data : null);
+      setContextError(res.ok ? '' : res.reason);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [workOrderId]);
+
+  useEffect(() => {
+    if (contextLoading || contextError || selectedMethodType) return;
+    if (methodOptions.length > 0) {
+      setSelectedMethodType(methodOptions.some(option => option.key === 'card') ? 'card' : methodOptions[0].key);
+      return;
+    }
+    // The ERP didn't return its own cash/check/card method-type codes (or none of them matched the
+    // categories mobile expects) — a connected gateway integration is still enough to drive a
+    // card/PayPal/Payra charge, so don't block the whole panel on that list being empty.
+    if (paymentIntegrations.length > 0) setSelectedMethodType('card');
+  }, [contextLoading, contextError, selectedMethodType, methodOptions, paymentIntegrations]);
+
+  useEffect(() => {
+    onMethodTypeChange?.(selectedMethodType);
+  }, [selectedMethodType, onMethodTypeChange]);
+
+  useEffect(() => {
+    const loader = HOSTED_CHECKOUT[selectedProvider];
+    if (!canChargeCard || !loader) {
+      setHostedConfig(null);
+      return undefined;
+    }
+    let cancelled = false;
+    setHostedConfig(null);
+    (async () => {
+      const res = await loader.loadConfig();
+      if (cancelled) return;
+      setHostedConfig(res.ok ? res.data : { configured: false, message: res.reason });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [canChargeCard, selectedProvider]);
+
+  useEffect(() => {
+    if (selectedMethodType === 'check') {
+      onCashCheckDetailsChange?.({
+        methodType: 'check',
+        payMethodCode: codeForCategory(methodTypes, 'check'),
+        methodLabel: labelForCategory(methodTypes, 'check'),
+        checkNo,
+        checkDate,
+      });
+    } else if (selectedMethodType === 'cash') {
+      onCashCheckDetailsChange?.({
+        methodType: 'cash',
+        payMethodCode: codeForCategory(methodTypes, 'cash'),
+        methodLabel: labelForCategory(methodTypes, 'cash'),
+      });
+    }
+  }, [selectedMethodType, checkNo, checkDate, methodTypes, onCashCheckDetailsChange]);
+
+  const loadChargeIntention = useCallback(
+    () => createTransactionIntention({ action: 'sale', amount, saveAccount: storeNewCard, provider: selectedProvider }),
+    [amount, storeNewCard, selectedProvider],
+  );
+  const loadSaveCardIntention = useCallback(
+    () => createCardIntention(selectedProvider),
+    [selectedProvider],
+  );
+
+  const storeCardOnContact = async tokenId => {
+    const res = await saveContactCard(contactInterfaceNumber, { token_id: tokenId }, selectedProvider);
+    if (res.ok) {
+      await refreshPaymentContext();
+      setSelectedCardId(tokenId);
+    }
+    return res;
+  };
+
+  const recordCardPayment = async (result, chargeAmount, tokenId = null) => {
+    const transaction = fortisRecord(result);
+    const fields = {
+      PayMethod: String(codeForCard(methodTypes, transaction.account_type)),
+      CCName: transaction.account_holder_name ?? '',
+      CardNo: transaction.last_four ? `****${transaction.last_four}` : '',
+      CCAcctType: transaction.account_type ?? '',
+      CCZip: transaction.billing_address?.postal_code ?? '',
+      AuthNo: transaction.auth_code ?? '',
+      CCOriginalTransID: transaction.id ?? '',
+      CCCustNum: transaction.saved_account?.id ?? tokenId ?? '',
+      ApprovalDate: moment().format('MM/DD/YYYY'),
+    };
+    setPaymentDone(true);
+    onGatewayPaymentComplete?.(fields, chargeAmount, {
+      methodLabel: withCardNo(transaction.account_type || labelForCategory(methodTypes, 'card'), fields.CardNo),
     });
-  }, [
-    onPaymentDetailsChange,
-    applyMultiple,
-    selectedMethod,
-    savedCard,
-    showCardForm,
-    setAsDefault,
-    nameOnCard,
-    cardNumber,
-    cvc,
-    expiration,
-    billingAddress,
-    paymentMethods,
-  ]);
+  };
 
-  const addPaymentMethod = () =>
-    setPaymentMethods(prev => [...prev, { method: '', amount: '' }]);
+  const handleCardCharged = async result => {
+    const transactionId = fortisRecord(result)?.id;
+    if (transactionId)
+      await recordCardTransaction({
+        transactionId,
+        orderNumber: orderNumber ?? null,
+        contactInterfaceNumber,
+        customerInterfaceNumber,
+        provider: selectedProvider,
+      });
+    const newTokenId = fortisRecord(result)?.saved_account?.id;
+    if (storeNewCard && newTokenId && contactInterfaceNumber) {
+      const stored = await storeCardOnContact(newTokenId);
+      if (!stored.ok) {
+        setCardError(`Charged, but the card could not be stored: ${stored.reason}`);
+      }
+    }
+    setCardChargeOpen(false);
+    await recordCardPayment(result, amount);
+  };
 
-  const removePaymentMethod = index =>
-    setPaymentMethods(prev => prev.filter((_, i) => i !== index));
+  const handleCardSaved = async result => {
+    const saved = fortisRecord(result)?.saved_account;
+    setAddCardOpen(false);
+    if (!saved?.id || !contactInterfaceNumber) return;
+    const res = await storeCardOnContact(saved.id);
+    if (!res.ok) setCardError(res.reason);
+  };
 
-  const updatePaymentMethod = (index, field, value) =>
-    setPaymentMethods(prev =>
-      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+  const handleStoredCharge = async () => {
+    if (!savedMethod || storedCharging || paymentDone || amountBlocked) return;
+    setCardError('');
+    setStoredCharging(true);
+    const res = await chargeStoredCard({
+      tokenId: savedMethod.tokenId,
+      amount,
+      orderNumber: orderNumber ?? null,
+      contactInterfaceNumber,
+      customerInterfaceNumber,
+      provider: selectedProvider,
+    });
+    setStoredCharging(false);
+    if (!res.ok) {
+      setCardError(res.reason);
+      return;
+    }
+    await recordCardPayment(res.data, amount, savedMethod.tokenId);
+  };
+
+  const handlePayPalDone = capture => {
+    setPaymentDone(true);
+    const cardNo = capture?.last_four ? `****${capture.last_four}` : '';
+    const fundingSource = capture?.funding_source && capture.funding_source !== 'paypal' ? capture.funding_source : '';
+    onGatewayPaymentComplete?.(
+      {
+        PayMethod: String(codeForCategory(methodTypes, 'card') ?? ''),
+        CCName: capture?.payer_name ?? '',
+        CardNo: cardNo,
+        CCAcctType: capture?.card_brand || capture?.funding_source || '',
+        AuthNo: capture?.capture_id ?? '',
+        CCOriginalTransID: capture?.order_id ?? '',
+        ApprovalDate: moment().format('MM/DD/YYYY'),
+      },
+      Number(capture?.amount) || amount,
+      {
+        methodLabel: withCardNo(
+          [HOSTED_CHECKOUT.paypal.title, capture?.card_brand || fundingSource].filter(Boolean).join(' · '),
+          cardNo,
+        ),
+        payerEmail: capture?.payer_email ?? '',
+        markRecorded: capture?.order_id ? () => markPayPalOrderRecorded(capture.order_id) : null,
+      },
+    );
+  };
+
+  const handlePayraDone = checkout => {
+    setPaymentDone(true);
+    const cardNo = checkout?.last_four ? `****${checkout.last_four}` : '';
+    onGatewayPaymentComplete?.(
+      {
+        PayMethod: String(codeForCard(methodTypes, checkout?.card_brand)),
+        CardNo: cardNo,
+        CCAcctType: checkout?.card_brand ?? '',
+        AuthNo: checkout?.payment_id ?? '',
+        CCOriginalTransID: checkout?.session_id ?? '',
+        ApprovalDate: moment().format('MM/DD/YYYY'),
+      },
+      Number(checkout?.amount) || amount,
+      {
+        methodLabel: withCardNo(
+          [HOSTED_CHECKOUT.payra.title, checkout?.card_brand].filter(Boolean).join(' · '),
+          cardNo,
+        ),
+        markRecorded: checkout?.session_id ? () => markPayraCheckoutRecorded(checkout.session_id) : null,
+      },
+    );
+  };
+
+  const amountBlocked = !!amountError || amount <= 0;
+  const blockedReason = paymentDone
+    ? 'Payment already taken. Do not collect it again.'
+    : amountBlocked
+      ? amountError || 'Enter a deposit amount first.'
+      : null;
+
+  const renderGatewayPicker = () =>
+    paymentIntegrations.length > 1 && (
+      <View style={styles.gatewayRow}>
+        {paymentIntegrations.map(integration => {
+          const isSelected = selectedProvider === integration.provider;
+          return (
+            <Pressable
+              key={integration.third_party_id ?? integration.provider}
+              style={[styles.gatewayOption, isSelected && styles.gatewayOptionSelected]}
+              onPress={() => {
+                setSelectedProvider(integration.provider);
+                setCardError('');
+                setCardChargeOpen(false);
+                setAddCardOpen(false);
+              }}
+              testID={payments_test_ids.payment_gateway_option(integration.provider)}
+              accessible
+              accessibilityLabel={payments_test_ids.payment_gateway_option(integration.provider)}
+            >
+              <PaymentGatewayLogo provider={integration.provider} />
+              <Text style={styles.gatewayOptionText} numberOfLines={1}>
+                {integration.name}
+              </Text>
+              {isSelected && <Icon name="checkmark-circle" size={theme.iconSize.sm} color={Colors.blue7} />}
+            </Pressable>
+          );
+        })}
+      </View>
     );
 
-  const renderCardForm = () => (
-    <View style={styles.cardForm}>
-      {/* Card Details header */}
-      <View style={styles.cardFormHeader}>
-        <Text style={styles.cardFormTitle}>Card Details</Text>
+  const renderMethodTypePicker = () => (
+    <View style={styles.typeGrid}>
+      {methodOptions.map(option => (
         <Pressable
-          style={styles.setDefaultRow}
-          onPress={() => setSetAsDefault(p => !p)}
-          testID={payments_test_ids.payment_methods_set_default_toggle}
-          accessible={true}
-          accessibilityLabel={payments_test_ids.payment_methods_set_default_toggle}
+          key={option.key}
+          style={styles.typeOption}
+          onPress={() => {
+            setSelectedMethodType(option.key);
+            setCardError('');
+            setCardChargeOpen(false);
+            setAddCardOpen(false);
+          }}
+          testID={payments_test_ids.payment_method_type_option(option.key)}
+          accessible
+          accessibilityLabel={payments_test_ids.payment_method_type_option(option.key)}
         >
           <Icon
-            name={setAsDefault ? 'checkbox' : 'square-outline'}
-            size={theme.iconSize.px18}
-            color={Colors.black3}
+            name={selectedMethodType === option.key ? 'radio-button-on' : 'radio-button-off'}
+            size={theme.iconSize.sm}
+            color={selectedMethodType === option.key ? Colors.blue7 : Colors.gray6}
           />
-          <Text style={styles.setDefaultText}>Set as default</Text>
+          <Text style={styles.typeOptionLabel}>{option.label}</Text>
         </Pressable>
-      </View>
-
-      {/* Name on card + Card Number */}
-      <View style={styles.formRow}>
-        <View style={styles.formField}>
-          <Text style={styles.fieldLabel}>Name on card:</Text>
-          <TextInput
-            style={styles.fieldInput}
-            placeholder="Input Value"
-            placeholderTextColor={Colors.gray6}
-            value={nameOnCard}
-            onChangeText={setNameOnCard}
-            testID={payments_test_ids.payment_methods_name_on_card_input}
-            accessible={true}
-            accessibilityLabel={payments_test_ids.payment_methods_name_on_card_input}
-          />
-        </View>
-        <View style={styles.formField}>
-          <Text style={styles.fieldLabel}>Card Number:</Text>
-          <TextInput
-            style={styles.fieldInput}
-            placeholder="4000056655662345"
-            placeholderTextColor={Colors.gray6}
-            keyboardType="number-pad"
-            value={cardNumber}
-            onChangeText={setCardNumber}
-            onFocus={() => {
-              if (Platform.OS === 'ios') showKeyboardDone();
-            }}
-            onBlur={() => {
-              if (Platform.OS === 'ios') hideKeyboardDone();
-            }}
-            maxLength={16}
-            testID={payments_test_ids.payment_methods_card_number_input}
-            accessible={true}
-            accessibilityLabel={payments_test_ids.payment_methods_card_number_input}
-          />
-        </View>
-      </View>
-
-      {/* CVC + Expiration Date */}
-      <View style={styles.formRow}>
-        <View style={styles.formField}>
-          <Text style={styles.fieldLabel}>CVC / CVV:</Text>
-          <TextInput
-            style={styles.fieldInput}
-            placeholder="Input Value"
-            placeholderTextColor={Colors.gray6}
-            keyboardType="number-pad"
-            value={cvc}
-            onChangeText={setCvc}
-            onFocus={() => {
-              if (Platform.OS === 'ios') showKeyboardDone();
-            }}
-            onBlur={() => {
-              if (Platform.OS === 'ios') hideKeyboardDone();
-            }}
-            maxLength={4}
-            testID={payments_test_ids.payment_methods_cvc_input}
-            accessible={true}
-            accessibilityLabel={payments_test_ids.payment_methods_cvc_input}
-          />
-        </View>
-        <View style={styles.formField}>
-          <Text style={styles.fieldLabel}>Expiration Date:</Text>
-          <View style={styles.expiryInput}>
-            <Icon name="calendar-outline" size={theme.iconSize.xs} color={Colors.gray6} />
-            <TextInput
-              style={styles.expiryTextInput}
-              placeholder="MM / YYYY"
-              placeholderTextColor={Colors.gray6}
-              value={expiration}
-              onChangeText={setExpiration}
-              maxLength={7}
-              testID={payments_test_ids.payment_methods_expiration_input}
-              accessible={true}
-              accessibilityLabel={payments_test_ids.payment_methods_expiration_input}
-            />
-          </View>
-        </View>
-      </View>
-
-      {/* Billing Address */}
-      <Text style={styles.fieldLabel}>Billing Address (Optional) :</Text>
-      <TextInput
-        style={[styles.fieldInput, styles.fullWidth]}
-        placeholder="Input Value"
-        placeholderTextColor={Colors.gray6}
-        value={billingAddress}
-        onChangeText={setBillingAddress}
-        testID={payments_test_ids.payment_methods_billing_address_input}
-        accessible={true}
-        accessibilityLabel={payments_test_ids.payment_methods_billing_address_input}
-      />
-
-      {/* Cancel + Save */}
-      <View style={styles.formActions}>
-        <DynamicButton
-          title="Cancel"
-          Icon={CloseIcon}
-          onPress={() => setShowCardForm(false)}
-          style={styles.actionBtn}
-          testID={payments_test_ids.payment_methods_card_form_cancel_button}
-        />
-        <DynamicButton
-          title="Save"
-          Icon={SaveIcon}
-          onPress={() => setShowCardForm(false)}
-          style={styles.actionBtn}
-          testID={payments_test_ids.payment_methods_card_form_save_button}
-        />
-      </View>
-    </View>
-  );
-
-  const renderDefaultCard = () => (
-    <View style={styles.savedCardRow}>
-      <Icon name="card-outline" size={theme.iconSize.px22} color={Colors.black3} />
-      <Text style={styles.savedCardText}>
-        {selectedMethod === 'Credit Card' ? `Credit ${savedCard}` : selectedMethod}
-      </Text>
-      <Pressable
-        style={styles.changeBtn}
-        onPress={() => setShowChange(true)}
-        testID={payments_test_ids.payment_methods_change_button}
-        accessible={true}
-        accessibilityLabel={payments_test_ids.payment_methods_change_button}
-      >
-        <Icon name="swap-horizontal" size={theme.iconSize.xs} color={Colors.black3} />
-        <Text style={styles.changeBtnText}>Change</Text>
-      </Pressable>
-    </View>
-  );
-
-  const renderChangeUI = () => (
-    <View style={styles.changeContainer}>
-      {PAYMENT_OPTIONS.map(option => (
-        <View key={option}>
-          <Pressable
-            style={styles.radioRow}
-            onPress={() => {
-              if (option !== 'Cash') {
-                setMessageModalVisible(true);
-                return;
-              }
-              setSelectedMethod(option);
-              setShowCardForm(false);
-            }}
-            testID={payments_test_ids.payment_methods_radio_option(option)}
-            accessible={true}
-            accessibilityLabel={payments_test_ids.payment_methods_radio_option(option)}
-          >
-            <Icon
-              name={selectedMethod === option ? 'radio-button-on' : 'radio-button-off'}
-              size={theme.iconSize.sm}
-              color={selectedMethod === option ? Colors.blue7 : Colors.gray6}
-            />
-            <Text style={styles.radioLabel}>{option}</Text>
-          </Pressable>
-
-          {option === 'Credit Card' && selectedMethod === 'Credit Card' && (
-            showCardForm ? renderCardForm() : (
-              <View style={styles.cardRow}>
-                <View style={styles.cardRowInner}>
-                  <Icon name="card-outline" size={theme.iconSize.px18} color={Colors.black3} style={{ marginLeft: 10 }} />
-                  <Text style={styles.cardRowText}>{savedCard}</Text>
-                </View>
-                <Pressable
-                  hitSlop={8}
-                  onPress={() => setShowCardForm(true)}
-                  testID={payments_test_ids.payment_methods_card_edit_icon}
-                  accessible={true}
-                  accessibilityLabel={payments_test_ids.payment_methods_card_edit_icon}
-                >
-                  <Icon name="pencil" size={theme.iconSize.xs} color={Colors.gray6} />
-                </Pressable>
-                <Pressable
-                  style={styles.addCardBtn}
-                  hitSlop={8}
-                  onPress={() => {}}
-                  testID={payments_test_ids.payment_methods_card_add_icon}
-                  accessible={true}
-                  accessibilityLabel={payments_test_ids.payment_methods_card_add_icon}
-                >
-                  <Icon name="add" size={theme.iconSize.sm} color={Colors.black3} />
-                </Pressable>
-              </View>
-            )
-          )}
-
-          {option === 'Cash' && selectedMethod === 'Cash' && (
-            <View style={styles.noDetailsBox}>
-              <Text style={styles.noDetailsText}>No additional details needed for cash</Text>
-            </View>
-          )}
-        </View>
       ))}
+    </View>
+  );
 
-      {/* {!showCardForm && (
-        <View style={styles.formActions}>
+  const renderHostedCheckout = () => {
+    if (!canChargeCard)
+      return <Text style={styles.noteText}>You don't have permission to collect card payments.</Text>;
+    if (hostedConfig === null) return <Text style={styles.statusText}>Loading…</Text>;
+    if (!hostedConfig.configured)
+      return (
+        <Text style={styles.errorText} testID={`${selectedProvider}NotConfigured`}>
+          {hostedConfig.message || `${HOSTED_CHECKOUT[selectedProvider]?.title} is not configured for this account.`}
+        </Text>
+      );
+    return selectedProvider === 'payra' ? (
+      <PayraCheckoutPanel workOrderId={workOrderId} amount={amount} blockedReason={blockedReason} onDone={handlePayraDone} />
+    ) : (
+      <PayPalButtonsPanel
+        clientId={hostedConfig.client_id}
+        environment={hostedConfig.environment}
+        workOrderId={workOrderId}
+        amount={amount}
+        blockedReason={blockedReason}
+        onDone={handlePayPalDone}
+      />
+    );
+  };
+
+  const renderSavedCards = () => (
+    <View style={styles.savedCardsBox}>
+      {savedMethods.length === 0 ? (
+        <Text style={styles.noteText}>No saved cards for this customer yet.</Text>
+      ) : (
+        savedMethods.map(method => (
+          <Pressable
+            key={method.id}
+            style={[styles.savedCardRowItem, method.id === savedMethod?.id && styles.savedCardRowSelected]}
+            onPress={() => setSelectedCardId(method.id)}
+            testID={payments_test_ids.payment_saved_card_row(method.id)}
+            accessible
+            accessibilityLabel={payments_test_ids.payment_saved_card_row(method.id)}
+          >
+            <Icon name="card-outline" size={theme.iconSize.px18} color={Colors.black3} />
+            <View style={styles.savedCardTextWrap}>
+              <Text style={styles.savedCardText}>{method.label}</Text>
+              {!!method.holderName && <Text style={styles.savedCardSubText}>{method.holderName}</Text>}
+            </View>
+          </Pressable>
+        ))
+      )}
+      {canChargeCard && savedMethod && (
+        <>
+          {!!cardError && <Text style={styles.errorText}>{cardError}</Text>}
+          <DynamicButton
+            title={storedCharging ? 'Charging…' : `Charge ${formatAmount(amount)}`}
+            onPress={handleStoredCharge}
+            disabled={storedCharging || paymentDone || amountBlocked}
+            testID={payments_test_ids.payment_charge_saved_card_button}
+            style={styles.actionBtn}
+          />
+        </>
+      )}
+    </View>
+  );
+
+  const renderAddCard = () =>
+    canStoreCard && (
+      <View style={styles.cardActionBox}>
+        {addCardOpen ? (
+          <>
+            <Text style={styles.cardFormTitle}>Add New Card</Text>
+            <FortisCardForm provider={selectedProvider} loadIntention={loadSaveCardIntention} onDone={handleCardSaved} />
+            <DynamicButton
+              title="Cancel"
+              onPress={() => setAddCardOpen(false)}
+              style={styles.actionBtn}
+              testID={payments_test_ids.payment_card_cancel_button}
+            />
+          </>
+        ) : (
+          <DynamicButton
+            title="Add New Card"
+            onPress={() => setAddCardOpen(true)}
+            style={styles.actionBtn}
+            testID={payments_test_ids.payment_add_new_card_button}
+          />
+        )}
+      </View>
+    );
+
+  const renderCardChargePanel = () => (
+    <View style={styles.cardActionBox}>
+      {cardChargeOpen ? (
+        <>
+          <Text style={styles.cardFormTitle}>{`Charging ${formatAmount(amount)}`}</Text>
+          <FortisCardForm provider={selectedProvider} loadIntention={loadChargeIntention} onDone={handleCardCharged} onError={() => {}} />
+          {!!cardError && <Text style={styles.errorText}>{cardError}</Text>}
           <DynamicButton
             title="Cancel"
-            Icon={CloseIcon}
-            onPress={() => setShowChange(false)}
+            onPress={() => setCardChargeOpen(false)}
             style={styles.actionBtn}
+            testID={payments_test_ids.payment_card_cancel_button}
           />
-          <DynamicButton
-            title="Save"
-            Icon={SaveIcon}
-            onPress={() => setShowChange(false)}
-            style={styles.actionBtn}
-          />
-        </View>
-      )} */}
+        </>
+      ) : (
+        canChargeCard && (
+          <>
+            {canStoreCard && (
+              <Pressable style={styles.checkboxRow} onPress={() => setStoreNewCard(p => !p)}>
+                <Icon
+                  name={storeNewCard ? 'checkbox' : 'square-outline'}
+                  size={theme.iconSize.px18}
+                  color={Colors.black3}
+                />
+                <Text style={styles.checkboxLabel}>Save this card for future payments</Text>
+              </Pressable>
+            )}
+            <DynamicButton
+              title={`Charge ${formatAmount(amount)} with a new card`}
+              onPress={() => {
+                setCardError('');
+                setCardChargeOpen(true);
+              }}
+              disabled={paymentDone || amountBlocked}
+              style={styles.actionBtn}
+              testID={payments_test_ids.payment_card_charge_button}
+            />
+          </>
+        )
+      )}
+    </View>
+  );
+
+  const renderCardSection = () => {
+    if (HOSTED_CHECKOUT[selectedProvider]) return renderHostedCheckout();
+    if (paymentIntegrations.length === 0)
+      return <Text style={styles.noteText}>No payment integration is connected for this account.</Text>;
+    return (
+      <>
+        {renderSavedCards()}
+        {renderAddCard()}
+        {renderCardChargePanel()}
+      </>
+    );
+  };
+
+  const renderCheckSection = () => (
+    <View style={styles.cardActionBox}>
+      <Text style={styles.fieldLabel}>Check Number</Text>
+      <TextInput
+        style={styles.fieldInput}
+        placeholder="Input Value"
+        placeholderTextColor={Colors.gray6}
+        value={checkNo}
+        onChangeText={setCheckNo}
+        onFocus={() => Platform.OS === 'ios' && showKeyboardDone()}
+        onBlur={() => Platform.OS === 'ios' && hideKeyboardDone()}
+        testID={payments_test_ids.payment_check_number_input}
+        accessible
+        accessibilityLabel={payments_test_ids.payment_check_number_input}
+      />
+      {!!checkError && (
+        <Text
+          style={styles.errorText}
+          testID={payments_test_ids.payment_check_number_error}
+          accessibilityLabel={payments_test_ids.payment_check_number_error}
+        >
+          {checkError}
+        </Text>
+      )}
+      <Text style={styles.fieldLabel}>Check Date</Text>
+      <TextInput
+        style={styles.fieldInput}
+        placeholder="MM/DD/YYYY"
+        placeholderTextColor={Colors.gray6}
+        value={checkDate}
+        onChangeText={setCheckDate}
+        onFocus={() => Platform.OS === 'ios' && showKeyboardDone()}
+        onBlur={() => Platform.OS === 'ios' && hideKeyboardDone()}
+        testID={payments_test_ids.payment_check_date_input}
+        accessible
+        accessibilityLabel={payments_test_ids.payment_check_date_input}
+      />
     </View>
   );
 
@@ -324,148 +606,37 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
         style={styles.header}
         onPress={() => setExpanded(p => !p)}
         testID={payments_test_ids.payment_methods_header_toggle}
-        accessible={true}
+        accessible
         accessibilityLabel={payments_test_ids.payment_methods_header_toggle}
       >
         <Text style={styles.headerTitle}>Payment Details</Text>
-        <Icon
-          name={expanded ? 'chevron-up' : 'chevron-down'}
-          size={theme.iconSize.sm}
-          color={Colors.black3}
-        />
+        <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={theme.iconSize.sm} color={Colors.black3} />
       </Pressable>
 
       {expanded && (
-        <View style={styles.savedMethodsBox}>
-          <View style={styles.pmHeaderRow}>
-            <Text style={styles.pmHeaderLabel}>Saved Methods</Text>
-            <Pressable
-              style={styles.applyMultipleRow}
-              onPress={() => setApplyMultiple(p => !p)}
-              testID={payments_test_ids.payment_methods_apply_multiple_toggle}
-              accessible={true}
-              accessibilityLabel={payments_test_ids.payment_methods_apply_multiple_toggle}
-            >
-              <Text style={styles.applyMultipleLabel}>Apply Multiple</Text>
-              <Icon
-                name={applyMultiple ? 'checkbox' : 'square-outline'}
-                size={theme.iconSize.sm}
-                color={Colors.blue7}
-                testID={payments_test_ids.payment_methods_apply_multiple_icon}
-                accessible={true}
-                accessibilityLabel={payments_test_ids.payment_methods_apply_multiple_icon}
-              />
-            </Pressable>
-          </View>
-
-          {!applyMultiple ? (
-            showChange ? renderChangeUI() : renderDefaultCard()
-          ) : (
+        <View style={styles.savedMethodsBox} pointerEvents={disabled ? 'none' : 'auto'}>
+          {renderGatewayPicker()}
+          {contextLoading && <Text style={styles.statusText}>Loading payment details…</Text>}
+          {!contextLoading && !!contextError && <Text style={styles.errorText}>{contextError}</Text>}
+          {!contextLoading && !contextError && !permissionsReady && (
+            <Text style={styles.statusText}>Loading permissions…</Text>
+          )}
+          {!contextLoading && !contextError && permissionsReady && (
             <>
-              {paymentMethods.map((item, index) => (
-                <View key={index} style={styles.pmRow}>
-                  <Pressable
-                    style={styles.pmDropdown}
-                    onPress={() => setPickerIndex(index)}
-                    testID={payments_test_ids.payment_methods_pm_dropdown(index)}
-                    accessible={true}
-                    accessibilityLabel={payments_test_ids.payment_methods_pm_dropdown(index)}
-                  >
-                    <Text style={styles.pmDropdownText} numberOfLines={1}>
-                      {item.method || 'Select method'}
-                    </Text>
-                    <Icon name="chevron-down" size={theme.iconSize.xs} color={Colors.gray6} />
-                  </Pressable>
-
-                  <TextInput
-                    style={styles.pmAmountInput}
-                    placeholder="Enter amount"
-                    placeholderTextColor={Colors.gray6}
-                    keyboardType="decimal-pad"
-                    value={item.amount}
-                    onChangeText={val => updatePaymentMethod(index, 'amount', val)}
-                    onFocus={() => {
-                      if (Platform.OS === 'ios') showKeyboardDone();
-                    }}
-                    onBlur={() => {
-                      if (Platform.OS === 'ios') hideKeyboardDone();
-                    }}
-                    testID={payments_test_ids.payment_methods_pm_amount_input(index)}
-                    accessible={true}
-                    accessibilityLabel={payments_test_ids.payment_methods_pm_amount_input(index)}
-                  />
-
-                  {paymentMethods.length > 1 && (
-                    <Pressable
-                      onPress={() => removePaymentMethod(index)}
-                      hitSlop={8}
-                      testID={payments_test_ids.payment_methods_pm_remove(index)}
-                      accessible={true}
-                      accessibilityLabel={payments_test_ids.payment_methods_pm_remove(index)}
-                    >
-                      <Icon name="close" size={theme.iconSize.px18} color={Colors.gray6} />
-                    </Pressable>
-                  )}
+              {methodOptions.length > 0 && renderMethodTypePicker()}
+              {selectedMethodType === 'card' && renderCardSection()}
+              {selectedMethodType === 'cash' && (
+                <View style={styles.noDetailsBox}>
+                  <Text style={styles.noDetailsText}>No additional details needed for cash.</Text>
                 </View>
-              ))}
-
-              <Pressable
-                style={styles.addMethodRow}
-                onPress={addPaymentMethod}
-                testID={payments_test_ids.payment_methods_add_method_button}
-                accessible={true}
-                accessibilityLabel={payments_test_ids.payment_methods_add_method_button}
-              >
-                <Icon name="add" size={theme.iconSize.px18} color={Colors.blue7} />
-                <Text style={styles.addMethodText}>Add Method</Text>
-              </Pressable>
+              )}
+              {selectedMethodType === 'check' && renderCheckSection()}
+              {!selectedMethodType && (
+                <Text style={styles.noteText}>No payment methods are configured for this work order.</Text>
+              )}
             </>
           )}
         </View>
-      )}
-
-      <Modal
-        transparent
-        visible={pickerIndex !== null}
-        animationType="fade"
-        onRequestClose={() => setPickerIndex(null)}
-      >
-        <Pressable
-          style={styles.pickerOverlay}
-          onPress={() => setPickerIndex(null)}
-          testID={payments_test_ids.payment_methods_picker_overlay}
-          accessible={true}
-          accessibilityLabel={payments_test_ids.payment_methods_picker_overlay}
-        >
-          <View style={styles.pickerSheet}>
-            <Text style={styles.pickerTitle}>Select Payment Method</Text>
-            {PAYMENT_OPTIONS.map(option => (
-              <Pressable
-                key={option}
-                style={styles.pickerOption}
-                onPress={() => {
-                  updatePaymentMethod(pickerIndex, 'method', option);
-                  setPickerIndex(null);
-                }}
-                testID={payments_test_ids.payment_methods_picker_option(option)}
-                accessible={true}
-                accessibilityLabel={payments_test_ids.payment_methods_picker_option(option)}
-              >
-                <Text style={styles.pickerOptionText}>{option}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </Pressable>
-      </Modal>
-
-      {messageModalVisible && (
-        <ShowMessageModal
-          handleMessageModal={() => setMessageModalVisible(false)}
-          messageModalVisible={messageModalVisible}
-          showMessage="Only Cash is allowed for this transaction."
-          closeModal={() => setMessageModalVisible(false)}
-          primaryResponseButton={Strings.BTNPOSITIVE}
-        />
       )}
     </View>
   );
@@ -489,6 +660,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingTop: 8,
     paddingBottom: 10,
+    gap: 10,
   },
   header: {
     flexDirection: 'row',
@@ -502,71 +674,94 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.base,
     color: Colors.black3,
   },
-  pmHeaderRow: {
+  gatewayRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  gatewayOption: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    rowGap: 6,
-    columnGap: 8,
-    marginBottom: 12,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
-  pmHeaderLabel: {
-    flexShrink: 1,
-    fontFamily: theme.fontFamily.medium,
-    fontSize: theme.fontSize.md,
+  gatewayOptionSelected: {
+    borderColor: Colors.blue7,
+  },
+  gatewayOptionText: {
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
     color: Colors.black3,
+    maxWidth: 140,
   },
-  applyMultipleRow: {
+  typeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 14,
+  },
+  typeOption: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  applyMultipleLabel: {
+  typeOptionLabel: {
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
-  savedCardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+  savedCardsBox: {
+    gap: 8,
   },
-  savedCardText: {
-    flex: 1,
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.md,
-    color: Colors.black3,
-  },
-  changeBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-  },
-  changeBtnText: {
-    fontFamily: theme.fontFamily.medium,
-    fontSize: theme.fontSize.sm,
-    color: Colors.black3,
-  },
-  changeContainer: {
-    gap: 2,
-  },
-  radioRow: {
+  savedCardRowItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
-  radioLabel: {
-    flexShrink: 1,
+  savedCardRowSelected: {
+    borderColor: Colors.blue7,
+  },
+  savedCardTextWrap: {
+    flex: 1,
+  },
+  savedCardText: {
     fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
+    color: Colors.black3,
+  },
+  savedCardSubText: {
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.xs,
+    color: Colors.gray6,
+  },
+  cardActionBox: {
+    gap: 8,
+  },
+  cardFormTitle: {
+    fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.md,
     color: Colors.black3,
+  },
+  checkboxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  checkboxLabel: {
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
+    color: Colors.black3,
+  },
+  actionBtn: {
+    width: '100%',
   },
   noDetailsBox: {
     borderWidth: 1,
@@ -574,95 +769,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    marginLeft: 28,
-    marginBottom: 4,
   },
   noDetailsText: {
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.gray6,
   },
-  cardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    borderRadius: 8,
-    paddingLeft: 0,
-    paddingRight: 8,
-    paddingVertical: 8,
-    marginBottom: 4,
-    marginLeft: 28,
-  },
-  cardRowInner: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  cardRowText: {
-    flexShrink: 1,
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-    color: Colors.black3,
-  },
-  addCardBtn: {
-    width: 28,
-    height: 28,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // Card form
-  cardForm: {
-    // marginLeft: 28,
-    marginTop: 4,
-    marginBottom: 4,
-    gap: 8,
-  },
-  cardFormHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    rowGap: 4,
-    columnGap: 8,
-    marginBottom: 2,
-    
-    
-  },
-  cardFormTitle: {
-    flexShrink: 1,
-    fontFamily: theme.fontFamily.bold,
-    fontSize: theme.fontSize.md,
-    color: Colors.black3,
-  },
-  setDefaultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  setDefaultText: {
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.sm,
-    color: Colors.black3,
-  },
-  formRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  formField: {
-    flex: 1,
-    gap: 4,
-  },
   fieldLabel: {
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
-    marginBottom: 2,
   },
   fieldInput: {
     borderWidth: 1,
@@ -675,110 +791,19 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     backgroundColor: Colors.white,
   },
-  fullWidth: {
-    width: '100%',
-  },
-  expiryInput: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    minHeight: 38,
-    gap: 6,
-    backgroundColor: Colors.white,
-  },
-  expiryTextInput: {
-    flex: 1,
+  statusText: {
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
-    color: Colors.black3,
+    color: Colors.gray6,
   },
-  formActions: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 4,
-  },
-  actionBtn: {
-    flex: 1,
-    width: undefined,
-  },
-  pmRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 10,
-  },
-  pmDropdown: {
-    flex: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    minHeight: 40,
-    backgroundColor: Colors.white,
-  },
-  pmDropdownText: {
-    flex: 1,
+  noteText: {
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
-    color: Colors.black3,
-    marginRight: 4,
+    color: Colors.gray6,
   },
-  pmAmountInput: {
-    flex: 2,
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    height: 40,
+  errorText: {
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
-    color: Colors.black3,
-    backgroundColor: Colors.white,
-  },
-  addMethodRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingVertical: 6,
-  },
-  addMethodText: {
-    fontFamily: theme.fontFamily.medium,
-    fontSize: theme.fontSize.md,
-    color: Colors.blue7,
-  },
-  pickerOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-    justifyContent: 'flex-end',
-  },
-  pickerSheet: {
-    backgroundColor: Colors.white,
-    borderTopLeftRadius: 14,
-    borderTopRightRadius: 14,
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 32,
-  },
-  pickerTitle: {
-    fontFamily: theme.fontFamily.bold,
-    fontSize: theme.fontSize.md,
-    color: Colors.black3,
-    marginBottom: 12,
-  },
-  pickerOption: {
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.gray5,
-  },
-  pickerOptionText: {
-    fontFamily: theme.fontFamily.regular,
-    fontSize: theme.fontSize.md,
-    color: Colors.black3,
+    color: Colors.red ?? '#d32f2f',
   },
 });

@@ -6,8 +6,10 @@ import {
   Alert,
   Pressable,
   Platform,
+  PixelRatio,
 } from 'react-native';
 import {theme} from '../../theme';
+import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   FlexProps,
   SearchDimensions,
@@ -64,6 +66,8 @@ const EquipDynamicHeader = ({
 
   const {fontSize} = useFontSize();
   const iconSizeValue = theme.iconSize.px26;
+  // Icon scale inside the limited header bar (see HEADER_SCALE_LIMIT).
+  const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [titleBoxWidth, setTitleBoxWidth] = React.useState(0);
   const [titleContentWidth, setTitleContentWidth] = React.useState(0);
@@ -503,8 +507,9 @@ const handleimgChange = async (
     setShowTitleTooltip(true);
   };
 
-  const backButtonWidth = scaleIconBox(iconSizeValue) + 8; // iconBg padding (4 each side)
-  const rightIconZoneWidth = scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10;
+  // Sized at the bar's limited icon scale, like the icons they hold.
+  const backButtonWidth = barIconBox(iconSizeValue, barIconScale) + 8; // iconBg padding (4 each side)
+  const rightIconZoneWidth = barIconBox(theme.iconSize.px26 + 8, barIconScale) * 2 + 10;
   // Recentre the title on the screen, but only by the room it has: a long
   // (truncated) title shifted the full amount ran under the right icons.
   const titleCenterOffset = (rightIconZoneWidth - backButtonWidth) / 2;
@@ -516,6 +521,10 @@ const handleimgChange = async (
   return (
     <View style={{width: '100%', position: 'relative'}}>
       <View style={{width: '100%'}}>
+        {/* Chrome, not content: the bar grows a little with the text and icon
+            settings and then stops, so its title and every action keep their
+            place at any size (theme/ScaleLimit). */}
+        <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <Pressable
@@ -672,6 +681,7 @@ const handleimgChange = async (
             </View>
           </View>
         </View>
+        </ScaleLimit>
 
         <View style={styles.eqinfoDetails}>
           <Pressable
@@ -796,6 +806,10 @@ const handleimgChange = async (
   );
 };
 export default EquipDynamicHeader;
+
+// scaleIconBox() at the bar's limited icon scale (scaleIconBox is not limited).
+const barIconBox = (size, iconScale) =>
+  PixelRatio.roundToNearestPixel(size * iconScale);
 
 const styles = StyleSheet.create({
   bottomLine: {

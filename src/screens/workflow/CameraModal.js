@@ -28,7 +28,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
 import ImageResizer from 'react-native-image-resizer';
-import {ModalPositions} from '../../utils/Values';
+import {ModalPositions, scaleIconBox} from '../../utils/Values';
+import {useFontSize} from '../../components/FontSizeContext';
 import {scale, scaleControl} from '../../utils/Responsive';
 import { openPhotoEditor as openNativeEditor } from '../../utils/PhotoEditor';
 import { buildCacheBustedUri } from '../../components/molecules/AttachmentUtils';
@@ -86,6 +87,8 @@ const CameraModal = ({
   showZoomPresets = false,
   autoCapture = false,
 }) => {
+  // Re-renders on an icon size change so the edited badge (scaleIconBox) follows it.
+  const {iconSize} = useFontSize();
   const cameraRef = useRef(null);
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
@@ -577,6 +580,9 @@ const CameraModal = ({
           {liveDetectionEnabled && (
             <View style={styles.liveStatusRow} pointerEvents="box-none">
               <Pressable
+                testID={workflows_test_ids.workflow_camera_auto_toggle}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_camera_auto_toggle}
                 style={[styles.autoChip, autoOn && styles.autoChipOn]}
                 onPress={() => setAutoOn(prev => !prev)}>
                 <Text style={[styles.autoChipText, autoOn && styles.autoChipTextOn]}>
@@ -630,12 +636,12 @@ const CameraModal = ({
                         defaultSource={null}
                       />
                       {photo.hasMarkup && (
-                        <View style={styles.editedBadge}>
+                        <View style={styles.editedBadge(iconSize)}>
                           <Icon name="checkmark" size={scale(12)} color={Colors.white} />
                         </View>
                       )}
                       {photo.edited && !photo.hasMarkup && (
-                        <View style={styles.editedBadge}>
+                        <View style={styles.editedBadge(iconSize)}>
                           <Icon name="checkmark" size={scale(12)} color={Colors.white} />
                         </View>
                       )}
@@ -661,6 +667,9 @@ const CameraModal = ({
                   return (
                     <Pressable
                       key={preset.factor}
+                      testID={workflows_test_ids.workflow_camera_zoom_preset(preset.factor)}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_camera_zoom_preset(preset.factor)}
                       style={[styles.zoomChip, selected && styles.zoomChipSelected]}
                       onPress={() => {
                         setSelectedFactor(preset.factor);
@@ -707,7 +716,7 @@ const CameraModal = ({
                     accessible={true}
                     accessibilityLabel={workflows_test_ids.workflow_camera_done}
                     style={styles.doneButton} onPress={handleDone}>
-                    <Text style={styles.doneText} numberOfLines={1}>
+                    <Text style={styles.doneText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
                       Done ({capturedPhotos.length})
                     </Text>
                   </Pressable>
@@ -807,17 +816,18 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: Colors.white,
   },
-  editedBadge: {
+  // Circle around the checkmark glyph, which grows with the icon setting.
+  editedBadge: iconSize => ({
     position: 'absolute',
     bottom: scale(2),
     right: scale(2),
     backgroundColor: Colors.green,
-    borderRadius: scale(10),
-    width: scale(18),
-    height: scale(18),
+    borderRadius: scaleIconBox(scale(10)),
+    width: scaleIconBox(scale(18)),
+    height: scaleIconBox(scale(18)),
     justifyContent: 'center',
     alignItems: 'center',
-  },
+  }),
   // Badge stays inside the thumbnail so the ScrollView never clips it
   removeButton: {
     position: 'absolute',

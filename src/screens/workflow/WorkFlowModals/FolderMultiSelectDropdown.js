@@ -79,7 +79,8 @@ const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder, workflo
       ? <SubfolderFillIcon width={iconSize(16)} height={iconSize(16)} style={styles.rowIcon} />
       : <Icon name="folder-outline" size={iconSize(16)} color={Colors.black} style={styles.rowIcon} />
     }
-    <View style={{ flex: 1 }}>
+    {/* Shrinks so the workflow count beside it keeps its place at large text. */}
+    <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 }}>
       <Text style={styles.folderName}>{item.name}</Text>
       {!!item.description && (
         <Text style={styles.folderDesc}>{item.description}</Text>
@@ -136,6 +137,9 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
           <View style={styles.counterRow}>
             <View style={styles.qtyBox}>
               <TextInput
+                testID={workflow_modal_test_ids.workflow_folder_file_qty_input(wfKey)}
+                accessible={true}
+                accessibilityLabel={workflow_modal_test_ids.workflow_folder_file_qty_input(wfKey)}
                 style={styles.qtyText}
                 value={String(count)}
                 keyboardType="numeric"

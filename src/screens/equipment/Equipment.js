@@ -527,6 +527,9 @@ const closeSyncErrorModal = () => {
   const RenderRefreshIcon = () =>
     (refreshCustomerEquipments && isConnected && erpSearch) ? (
       <Pressable
+        testID={equipment_test_ids.equipment_customer_equipments_refresh}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_customer_equipments_refresh}
         onPress={refreshCustomerEquipments}
         disabled={isCustEquipRefreshing}
         hitSlop={10}

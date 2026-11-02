@@ -9,6 +9,7 @@ import {
 } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {communication_test_ids} from '../../../../utils/AutomationTestId';
 
 const TopTabs = ({
   addMemembers,
@@ -27,12 +28,14 @@ const TopTabs = ({
         }
         textStyle={TopTabsStyles.recenttextStyle(recentCalls, fontSize)}
         onClick={onClickRecentCalls}
+        testID={communication_test_ids.communication_top_tab_recent}
       />
       <CustomButton
         btnStyle={TopTabsStyles.addbtnStyle(addMemembers)}
         text={ADD_MEMBERS}
         textStyle={TopTabsStyles.addtextStyle(addMemembers, fontSize)}
         onClick={onClickAddMembers}
+        testID={communication_test_ids.communication_top_tab_add_members}
       />
     </View>
   );

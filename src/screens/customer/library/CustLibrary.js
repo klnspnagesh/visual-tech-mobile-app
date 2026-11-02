@@ -9,6 +9,7 @@ import {
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
 import {theme} from '../../../theme';
+import { scaleIconBox } from '../../../utils/Values';
 import {notesTagsTypes, PDF, PDFCOMVIEW} from '../../../utils/constants';
 import {dedupeAttachmentList} from '../../../utils/attachmentIdentity';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -581,7 +582,8 @@ const CustLibrary = ({ route, navigation }) => {
         <Image
           source={DocFilled}
           resizeMode="contain"
-          style={{ width: 25, height: 25 }}
+          // A PNG icon: sized like the gallery header's .svg icon beside it.
+          style={{ width: scaleIconBox(theme.iconSize.px25), height: scaleIconBox(theme.iconSize.px25) }}
         />
       )}
       gridItemWidth={GRID_ITEM_WIDTH}

@@ -7,6 +7,7 @@ import Colors from '../../../../utils/Colors';
 import { theme } from '../../../../theme';
 import SectionHeader from './SectionHeader';
 import { styles } from '../../WarrantyStyles';
+import { create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
 
 const EquipmentSection = React.memo(function EquipmentSection({
   selectedEquipment,
@@ -52,6 +53,9 @@ const EquipmentSection = React.memo(function EquipmentSection({
             </View>
             {canRemoveWarrantyEquipment && (
               <Pressable
+                testID={create_warranty_screen_test_ids.equipment_remove_button}
+                accessible={true}
+                accessibilityLabel={create_warranty_screen_test_ids.equipment_remove_button}
                 style={styles.equipCardRemove}
                 onPress={onRemoveEquipment}
                 disabled={Boolean(activeDropdownId)}

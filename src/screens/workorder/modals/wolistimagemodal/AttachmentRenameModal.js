@@ -101,7 +101,12 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         {/* accessible={false}: otherwise iOS folds the whole card into this one
             backdrop element and the input/Save/Cancel testIDs can't be found. */}
-        <Pressable accessible={false} onPress={handleClose} style={WorkFlowModalStyles.modalfirst}>
+        <Pressable
+          testID={wo_list_image_test_ids.wo_image_rename_backdrop}
+          accessible={false}
+          accessibilityLabel={wo_list_image_test_ids.wo_image_rename_backdrop}
+          onPress={handleClose}
+          style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
             <TouchableWithoutFeedback accessible={false}>
               <View style={[WorkFlowModalStyles.DelEqptmodalView(orientation), styles.card]}>
@@ -208,7 +213,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 8,
-    fontSize: 14,
+    fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black,
     minHeight: 40,
@@ -219,7 +224,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: Colors.red,
-    fontSize: 12,
+    fontSize: theme.fontSize.xs,
     marginTop: 4,
     fontFamily: theme.fontFamily.medium,
   },

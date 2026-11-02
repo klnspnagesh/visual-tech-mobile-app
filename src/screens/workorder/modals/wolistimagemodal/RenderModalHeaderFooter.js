@@ -59,7 +59,7 @@ export const RenderModalHeaderFooter = React.memo(
                 accessibilityLabel={wo_list_image_test_ids.wo_image_header_edit}
                 style={styles.iconPadding}
                 onPress={onEdit}>
-                <EditPencilIcon width={20} height={20} />
+                <EditPencilIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
             )}
             {screenName !== 'FileRoom' && screenName !== 'PartsCatalog' && (
@@ -215,7 +215,8 @@ return (
         // flex: 1,
         width: '30%'
       }}>
-        <Text style={styles.uploadedText}>Uploaded by :</Text>
+        {/* Label in the same fixed 30% column: shrink rather than split "Uploaded" mid-word. */}
+        <Text style={styles.uploadedText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Uploaded by :</Text>
         <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
         {/* Fixed-format value in a 30% column: shrink rather than break mid-date. */}
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>

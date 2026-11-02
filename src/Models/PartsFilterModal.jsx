@@ -205,6 +205,7 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
               value={partNumber}
               onChangeText={setPartNumber}
               multiline={false}
+              testID={parts_test_ids.parts_filter_modal_part_number}
             />
 
             <View style={{ height: scale(5) }} />

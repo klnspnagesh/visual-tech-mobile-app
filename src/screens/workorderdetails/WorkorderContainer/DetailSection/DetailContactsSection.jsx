@@ -242,6 +242,9 @@ const searchFilterFunction = (text) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.iconTxtView}>
                     <Pressable
+                      testID={work_order_test_ids.work_order_details_contacts_icon}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_details_contacts_icon}
                       onPress={addContactHandler}
                       style={WoDetailsStyles.mainSub}>
                     <PersonsIcon

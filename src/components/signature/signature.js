@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert } from 'react-native';
+import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert, ScrollView } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
@@ -212,6 +212,20 @@ export const signatureWebStyle = `
       // existing strokes at the new size instead of remounting the whole
       // canvas on rotation (which was wiping out unsaved signatures).
       window.addEventListener('resize', handleResize);
+      // The pad sizes the canvas once, at page load. If the WebView has no size
+      // yet at that moment (opening the modal right after closing it can do
+      // this), the canvas stays 0x0: the pad looks normal but takes no strokes,
+      // and no window resize follows to fix it. Resize whenever the canvas'
+      // on-screen size stops matching its pixel size.
+      if (canvas && window.ResizeObserver) {
+        new ResizeObserver(function () {
+          var ratio = Math.max(window.devicePixelRatio || 1, 1);
+          if (canvas.width !== Math.floor(canvas.clientWidth * ratio) ||
+              canvas.height !== Math.floor(canvas.clientHeight * ratio)) {
+            handleResize();
+          }
+        }).observe(canvas);
+      }
     }
   }, 50);
 })();
@@ -239,7 +253,13 @@ const SignatureScreen = ({
     useEffect(() => {
         if (!isVisible) {
             setCanvasReady(false);
+            return;
         }
+        // onShow is not guaranteed to fire (e.g. when this opens while another
+        // Modal is still dismissing), and without it the canvas never mounts and
+        // the pad takes no input. Mount it anyway once the fade-in has finished.
+        const fallback = setTimeout(() => setCanvasReady(true), 500);
+        return () => clearTimeout(fallback);
     }, [isVisible]);
  
     // useWindowDimensions does NOT update inside a Modal on iOS when the device
@@ -321,14 +341,18 @@ const SignatureScreen = ({
                         </Pressable>
                     </View>
  
-                    <View>
-                        <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.name}</Text></Text>
-                    </View>
+                    {/* Capped and scrollable: a long instruction at a large text size
+                        otherwise pushed the pad and its Save button out of the card. */}
+                    <ScrollView style={styles.stepInfo}>
+                        <View>
+                            <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.name}</Text></Text>
+                        </View>
                
-                    <View>
-                        {signatureData?.step_instructions.length > 0 &&
-                            <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.step_instructions}</Text></Text>}
-                    </View>
+                        <View>
+                            {signatureData?.step_instructions.length > 0 &&
+                                <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.step_instructions}</Text></Text>}
+                        </View>
+                    </ScrollView>
                     <View style={styles.container}>
                         <View style={styles.preview}>
                             {signature && (
@@ -386,6 +410,7 @@ const SignatureScreen = ({
                             <DynamicButton
                                 title={'Clear'}
                                 Icon={CloseMainIcon}
+                                testID={reusable_component_test_ids.signature_clear_button}
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleGoBack}
                                 disabled={isLoading}
@@ -394,6 +419,7 @@ const SignatureScreen = ({
                             <DynamicButton
                                 title="Save"
                                 Icon={SaveIcon}
+                                testID={reusable_component_test_ids.signature_save_button}
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleSave}
                                 loading={isLoading}
@@ -471,6 +497,10 @@ const styles = StyleSheet.create({
         fontSize: theme.fontSize.lg,
         fontWeight: 'bold',
         color: '#080808',
+    },
+    stepInfo: {
+        flexGrow: 0,
+        maxHeight: '30%',
     },
     stepName: {
         // fontSize: theme.fontSize.xs,

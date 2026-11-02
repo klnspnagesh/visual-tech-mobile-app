@@ -152,13 +152,55 @@ export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3
 
 
 
+const ACCOUNT_NUMBER_KEYS = ['accountNumber', 'AccountNumber', 'accountNo', 'AccountNo', 'account', 'Account', 'value'];
+const ACCOUNT_NAME_KEYS = ['serviceAgentName', 'ServiceAgentName', 'accountName', 'AccountName', 'SAName', 'loginName', 'LoginName', 'name', 'Name'];
+const ACCOUNT_MFG_KEYS = ['manufacturerCode', 'ManufacturerCode', 'mfgCodeName', 'MfgCodeName', 'mfgCode'];
+
+const firstValue = (item, keys) => {
+  const key = keys.find(k => item?.[k] != null && item[k] !== '');
+  return key ? String(item[key]).trim() : '';
+};
+
+const normalizeMfgCode = value => String(value ?? '').trim().replace(/^\*+/, '').toLowerCase();
+
+const toWarrantyAccount = item => {
+  if (typeof item === 'string' || typeof item === 'number') {
+    return { accountNumber: String(item).trim(), description: '', manufacturerCode: '', isActive: true };
+  }
+  const manufacturerCode = firstValue(item, ACCOUNT_MFG_KEYS);
+  return {
+    accountNumber: firstValue(item, ACCOUNT_NUMBER_KEYS),
+    description: [manufacturerCode, firstValue(item, ACCOUNT_NAME_KEYS), firstValue(item, ['city', 'City'])]
+      .filter(Boolean)
+      .join(' · '),
+    manufacturerCode,
+    isActive: item?.active !== false,
+  };
+};
+
+const accountsFromResponse = body => {
+  if (Array.isArray(body)) return body;
+  if (Array.isArray(body?.accounts)) return body.accounts;
+  if (Array.isArray(body?.data)) return body.data;
+  const entities = body?.data?.payLoad?.entities ?? body?.payLoad?.entities;
+  return Array.isArray(entities) ? entities.flatMap(entity => entity?.lstLoginManufacturer || []) : [];
+};
+
 export const getWarrantyAccounts = async (vendor, mfgCode) => {
   const url = getWarrantyAccountsUrl(vendor, mfgCode);
   try {
     const response = await middlewareApi.get(url);
-    const entities = response.data?.data?.payLoad?.entities || [];
-    const accounts = entities.flatMap(entity => entity?.lstLoginManufacturer || []);
-    return accounts.filter(acc => acc?.manufacturerCode === mfgCode);
+    const target = normalizeMfgCode(mfgCode);
+    if (!target) return [];
+    const seen = new Set();
+    return accountsFromResponse(response.data)
+      .map(toWarrantyAccount)
+      .filter(acc => {
+        if (!acc.accountNumber || !acc.isActive || normalizeMfgCode(acc.manufacturerCode) !== target) return false;
+        if (seen.has(acc.accountNumber)) return false;
+        seen.add(acc.accountNumber);
+        return true;
+      });
   } catch (err) {
     if (err.response) {
       const error = new Error(err.response.data?.message || `Failed to fetch warranty accounts (${err.response.status})`);
