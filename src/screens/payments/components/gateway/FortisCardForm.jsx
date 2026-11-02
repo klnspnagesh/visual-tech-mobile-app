@@ -111,7 +111,9 @@ const FortisCardForm = ({
   };
 
   return (
-    <View testID={itemId} accessible accessibilityLabel={itemId} style={styles.container}>
+    // Not an accessibility element: it wraps the card form WebView, which iOS automation would
+    // otherwise see as one opaque element.
+    <View testID={itemId} accessible={false} accessibilityLabel={itemId} style={styles.container}>
       {status === 'loading' && (
         <ActivityIndicator style={styles.loader} size="small" color={Colors.blue7} />
       )}

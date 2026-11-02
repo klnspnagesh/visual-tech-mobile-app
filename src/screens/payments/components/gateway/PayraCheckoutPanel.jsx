@@ -99,7 +99,9 @@ const PayraCheckoutPanel = ({
   };
 
   return (
-    <View testID={itemId} accessible accessibilityLabel={itemId} style={styles.container}>
+    // Not an accessibility element: it wraps the Pay button, which iOS automation would otherwise
+    // not see.
+    <View testID={itemId} accessible={false} accessibilityLabel={itemId} style={styles.container}>
       {state === 'idle' && (
         <DynamicButton
           title={`Pay ${formatUsd(amount)}`}
@@ -126,7 +128,9 @@ const PayraCheckoutPanel = ({
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Payra Checkout</Text>
+              <Text style={styles.modalTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+                Payra Checkout
+              </Text>
               <Pressable
                 onPress={cancel}
                 hitSlop={8}
@@ -182,6 +186,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   modalTitle: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black3,

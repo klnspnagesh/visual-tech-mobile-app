@@ -256,7 +256,9 @@ const PaymentProcessModal = ({
             <View style={styles.dragHandle} />
 
             <View style={styles.header}>
-              <Text style={styles.title}>{PAYMENT_PROCESS_SCREEN}</Text>
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+                {PAYMENT_PROCESS_SCREEN}
+              </Text>
               <Pressable
                 onPress={handleClose}
                 hitSlop={8}
@@ -368,6 +370,9 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flexGrow: 0,
+    // Shrinks to the sheet's maxHeight so the error and the Collect Payment footer below it stay
+    // on screen when the content is taller than the sheet (large text sizes).
+    flexShrink: 1,
   },
   footer: {
     paddingHorizontal: 14,
