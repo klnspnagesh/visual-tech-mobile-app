@@ -313,9 +313,13 @@ export async function fetchWorkOrderWorkflowDetails(workorderId) {
       workflowDb(db).transaction(
         tx => {
           tx.executeSql(
+            // LEFT JOIN: a workflow on the work order counts even when its
+            // template is not in the local workflow list - an AI-generated
+            // workflow's template is inactive and never is - as the Workflows
+            // tab shows it either way.
             `SELECT wo_wf.*, wf.*
              FROM work_order_workflow wo_wf
-             INNER JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
+             LEFT JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
              WHERE wo_wf.work_order_id = ? AND wo_wf.sponsor_id = ?`,
             [MathTruncStringHandler(workorderId), loggedInSponsor],
             async (_, res) => {

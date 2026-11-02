@@ -59,7 +59,7 @@ const DEFAULT_SUMMARY = {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 // React Native/Hermes has no global btoa, so encode manually.
-function uint8ToBase64(bytes) {
+export function uint8ToBase64(bytes) {
   let result = '';
   for (let i = 0; i < bytes.length; i += 3) {
     const b0 = bytes[i];

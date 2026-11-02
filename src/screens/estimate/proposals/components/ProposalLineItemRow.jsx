@@ -63,6 +63,8 @@ const ProposalLineItemRow = ({
   onChange,
   onRemove,
   onViewDetails,
+  canEdit = true,
+  canDelete = true,
 }) => {
   // Typed-in flat rate / misc; a misc line picked from the Miscellaneous Catalog
   // (catalogId set) shows like a labor line.
@@ -103,10 +105,11 @@ const ProposalLineItemRow = ({
         key: 'customer-view',
         label: isCustomerVisible ? 'Remove Customer View' : 'Add Customer View',
         Icon: isCustomerVisible ? EyeClosedIcon : EyeIcon,
+        visible: canEdit,
         onPress: () => onChange({ isCustomerVisible: !isCustomerVisible }),
       },
     ],
-    [isCustomerVisible, onChange, onViewDetails],
+    [isCustomerVisible, onChange, onViewDetails, canEdit],
   );
 
   return (
@@ -122,9 +125,13 @@ const ProposalLineItemRow = ({
               <TextInput
                 value={lineItem.name}
                 onChangeText={name => onChange({ name })}
+                editable={canEdit}
                 placeholder={showNameOverlay ? undefined : namePlaceholder}
                 placeholderTextColor={formColors.placeholder}
                 style={[formStyles.valueText, styles.input, styles.nameInput]}
+                testID={estimate_edit_sections_test_ids.line_item_name_input(lineItem.key)}
+                accessible={true}
+                accessibilityLabel={estimate_edit_sections_test_ids.line_item_name_input(lineItem.key)}
               />
               {showNameOverlay && (
                 <InputPlaceholder
@@ -150,9 +157,13 @@ const ProposalLineItemRow = ({
                 setPriceText(text);
                 onChange({ unitPrice: toPrice(text) });
               }}
+              editable={canEdit}
               placeholder="0"
               placeholderTextColor={formColors.placeholder}
               keyboardType="decimal-pad"
+              testID={estimate_edit_sections_test_ids.line_item_price_input(lineItem.key)}
+              accessible={true}
+              accessibilityLabel={estimate_edit_sections_test_ids.line_item_price_input(lineItem.key)}
               style={[
                 textStyles.secondaryText,
                 textStyles.boldText,
@@ -176,10 +187,17 @@ const ProposalLineItemRow = ({
           <CatalogQuantityCounter
             quantity={lineItem.quantity}
             onIncrement={() => onChange({ quantity: lineItem.quantity + 1 })}
-            // Trash takes one off; at 1 it removes the line (deleted on the server on Save).
-            onRemove={() =>
-              lineItem.quantity > 1 ? onChange({ quantity: lineItem.quantity - 1 }) : onRemove()
-            }
+            // Trash takes one off when quantity edits are allowed; otherwise, if
+            // deletion is allowed, it drops the whole line regardless of quantity.
+            onRemove={() => {
+              if (lineItem.quantity > 1 && canEdit) {
+                onChange({ quantity: lineItem.quantity - 1 });
+              } else if (canDelete) {
+                onRemove();
+              }
+            }}
+            showIncrement={canEdit}
+            showRemove={canEdit || canDelete}
             iconSize={theme.iconSize.base}
             style={styles.counter}
             testID={testID}

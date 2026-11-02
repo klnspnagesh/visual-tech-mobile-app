@@ -20,7 +20,7 @@ import {
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../../../../utils/Strings';
 
-import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload } from '../../WorkFlowUtils/viewFormUtils';
+import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload, NO_MASTER_FORM_MESSAGE, NO_MASTER_FORM_REASON } from '../../WorkFlowUtils/viewFormUtils';
 import { tryOpenMappedFormPdf } from '../../WorkFlowUtils/checkoutForm/generateCheckoutFormPdf';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { gateStepAction, autoStartNextWorkflow } from '../utils/CompletionUtils/wfCompleteEvaluation';
@@ -651,8 +651,14 @@ const getCachedSplitFields = async () => {
         signaturePdfFileName
       );
     }
+    if (pdfResponse?.reason === NO_MASTER_FORM_REASON) {
+      setShowMessage(NO_MASTER_FORM_MESSAGE);
+      setMessageModalVisible(true);
+      return;
+    }
     if (!pdfResponse?.success) {
-      throw new Error('PDF generation failed');
+      // The builder's own reason, so the log says what went wrong.
+      throw new Error(pdfResponse?.reason || 'PDF generation failed');
     }
     // Navigation to PdfComView has already happened above / inside getPdfmapping_fields.
     // Release the loading state immediately so iOS can fully dismiss the modal

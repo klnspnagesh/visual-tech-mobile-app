@@ -4,6 +4,7 @@ import {
   Dimensions,
   FlatList,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,6 +13,7 @@ import {
 import EquipmentInfoStyles from './EquipmentInfoStyles';
 import {
   ADDEQUIPMENT,
+  CREATEWARRANTY,
   LINKED_EQUIPMENT,
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
@@ -50,12 +52,13 @@ import ListIcon from '../../../assets/Images/list.svg';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import EquipIcon from '../../../assets/Images/equipment.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import {MathTruncHandler, idVariants} from '../../../components/MathTruncHandler';
+import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getEquipmentClaimsBySerialNumber, getWorkordersByEquipment, linkAndUnlinkEquipment, syncLinkedEquipmentsFromServer } from '../../../services/EquipmentServices';
+import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getEquipmentClaimsBySerialNumber, getWorkordersByEquipment, linkAndUnlinkEquipment, syncEquipmentDetailsFromServer } from '../../../services/EquipmentServices';
 import { getEquipmentManuals } from '../../../services/AIServices';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { generateUuidGlobal } from '../../../services/Uuid';
@@ -70,14 +73,21 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
 import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import { useRegisterAiContext } from '../../../store/AiAssistantStore';
+import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EquipmentWarrantyClaims from '../components/EquipmentWarrantyClaims';
+import WarrantyRecordsListModal from '../../warranty/modals/WarrantyRecordsListModal';
 import EquipmentCard from '../components/EquipmentCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
-import { getLinkedEquipmentsBySource } from '../../../sqlDatabase/LocalDbComponents/DbLinkRelation';
+import {
+  getLinkedEquipmentsBySource,
+  LINK_RELATION_UPDATED_EVENT,
+  linkIdKey,
+} from '../../../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
 const EquipmentInfo = ({route, navigation}) => {
   const canViewNoteField = getRolePermission('equipment.details.fields.note.view');
@@ -94,6 +104,8 @@ const EquipmentInfo = ({route, navigation}) => {
   // OLD (keys never registered): equipment.details.sections.linked_equipments.{view,add}
   const canViewLinkedEquipments = getRolePermission('equipment.details.tabs.linkedEquipment');
   const canEditLinkedEquipments = getRolePermission('equipment.details.edit');
+  // Same key AddWarrantyComponent gates its "Add Warranty" action with.
+  const canAddWarrantyClaim = getRolePermission('warranty.view');
   // Maps master_field name -> role permission, so the visibleFields memo below can
   // AND the role check onto each field without repeating getRolePermission per-field.
   const fieldViewPermissionsByMasterField = {
@@ -114,10 +126,13 @@ const EquipmentInfo = ({route, navigation}) => {
   const setAllCollapsesFalse = useEquipInfoStore(state => state.setAllCollapsesFalse);
   const equipmentPreferences = useAuthStore.getState().preferences.equipment;
   const [ColorModalVisible, setColorModalVisible] = useState(false);
+  const [warrantyRecordsListModalVisible, setWarrantyRecordsListModalVisible] = useState(false);
   const [additionalFields, setAdditionalFields] = useState([]);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
+  const [memoryBoardSyncKey, setMemoryBoardSyncKey] = useState(0);
+  const {getFlagForSocketRender} = useWebSocket();
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     useState(false);
   const [TagNameModalVisible, setTagNameModalVisible] = useState(false);
@@ -145,6 +160,9 @@ const EquipmentInfo = ({route, navigation}) => {
   const isFocused = useIsFocused();
   const {sono} = route?.params;
     const isConnected = useIsConnected();
+  const [refreshing, setRefreshing] = useState(false);
+  // Bumped after a pull to refresh so the local-DB readers below run again.
+  const [refreshKey, setRefreshKey] = useState(0);
   const [data, setData] = useState(
     route?.params?.params
       ? route?.params?.params?.equipObj
@@ -172,6 +190,26 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const equiObject = CommonEquipObj(data);
   const iconSizeValue = 24;
+  const { subscribedPackages } = UseAppContext();
+
+  // Only this one piece of equipment is in scope here, so there is nothing to
+  // choose. The work order fields are read server side from sono - this screen
+  // holds the work order number but not the record itself.
+  const canUseAi = isConnected && subscribedPackages?.hasAI && !!equiObject;
+  // The floating AI assistant reads this equipment while this page is open;
+  // conversations belong to the equipment record.
+  useRegisterAiContext(
+    {
+      key: `equipment_${equiObject?.equipment_id}`,
+      scope: 'equipment',
+      label: equiObject?.equipment_type || equiObject?.name,
+      equipmentList: equiObject ? [equiObject] : [],
+      workOrderId: sono,
+      customerNumber: route?.params?.custNo,
+      workOrderName: route?.params?.woName,
+    },
+    canUseAi,
+  );
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
@@ -201,7 +239,7 @@ const EquipmentInfo = ({route, navigation}) => {
       });
     }, 100);
     gettagDetails();
-  }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
+  }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible, refreshKey]);
 
   useEffect(() => {
     setAllCollapsesFalse();
@@ -250,7 +288,7 @@ const EquipmentInfo = ({route, navigation}) => {
   } catch (err) {
     console.error(err);
   }
-}, [data?.equipment_type, equipmentPreferences]);
+}, [data, equipmentPreferences]);
 
   const getManufacturerName = async () => {
     const manfItem = await getManufacturerItem(data?.manufacturer_code);
@@ -281,45 +319,77 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   }, []);
 
+  // data only changes after a pull to refresh re-reads the equipment row.
   useEffect(() => {
     getAdditionalFieldsFun();
     getManufacturerName();
-  }, []);
+  }, [data]);
 
   useEffect(() => {
     getMemoryInfo();
   }, [getMemoryInfo]);
 
-  // Local rows first (works offline), then - when online - refresh them from the server
-  // so links made on the web or another device show up too.
+  // A link made or removed on another device arrives over the socket; reload the list when
+  // it touches this equipment's links.
+  const [linkSyncKey, setLinkSyncKey] = useState(0);
+  useEffect(() => {
+    const sourceId = data?.equipment_id ?? route?.params?.equipmentId;
+    if (!canViewLinkedEquipments || sourceId == null) return;
+    const listener = EventRegister.addEventListener(
+      LINK_RELATION_UPDATED_EVENT,
+      ({sourceIds} = {}) => {
+        if (!sourceIds?.length || sourceIds.some(id => linkIdKey(id) === linkIdKey(sourceId))) {
+          setLinkSyncKey(key => key + 1);
+        }
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(listener);
+    };
+  }, [canViewLinkedEquipments, data?.equipment_id, route?.params?.equipmentId]);
+
+  // Linked equipment comes from the local DB only; pull to refresh downloads it.
   useEffect(() => {
     if (!isFocused || !canViewLinkedEquipments) return;
     const sourceId = data?.equipment_id ?? route?.params?.equipmentId;
+    
     if (!sourceId) return;
     let cancelled = false;
-    const loadLocal = () =>
-      getLinkedEquipmentsBySource(sourceId).then(rows => {
-        if (!cancelled) setLinkedEquipments(rows);
-      });
-    loadLocal().then(async () => {
-      if (cancelled || !isConnected) return;
-      const refreshed = await syncLinkedEquipmentsFromServer(
-        sourceId,
-        route?.params?.custNo ?? data?.customer_id,
-      );
-      if (refreshed && !cancelled) await loadLocal();
+    getLinkedEquipmentsBySource(sourceId).then(rows => {
+      if (!cancelled) setLinkedEquipments(rows);
     });
     return () => {
       cancelled = true;
     };
-  }, [isFocused, isConnected, canViewLinkedEquipments, data?.equipment_id, data?.customer_id, route?.params?.equipmentId, route?.params?.custNo]);
+  }, [isFocused, canViewLinkedEquipments, data?.equipment_id, route?.params?.equipmentId, refreshKey, linkSyncKey]);
+
+  const handlePullToRefresh = useCallback(async () => {
+    if (!isConnected) return;
+    const equipmentId = data?.equipment_id ?? route?.params?.equipmentId;
+    setRefreshing(true);
+    try {
+      const applied = await syncEquipmentDetailsFromServer(equipmentId);
+      if (applied) {
+        const freshRow = await getEquipInterfaceNumber(MathTruncHandler(equipmentId));
+        if (freshRow?.equipment_id != null) {
+          setData(prev => ({...prev, ...freshRow}));
+        }
+      }
+      getMemoryInfo();
+      setRefreshKey(key => key + 1);
+    } catch (error) {
+      console.error('EquipmentInfo pull to refresh error:', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isConnected, data?.equipment_id, route?.params?.equipmentId, getMemoryInfo]);
 
   const getWorkorders = async () => {
     const equipId = route?.params?.equipmentId;
     if (!isConnected) return;
     try {
       const specificEquipment = await getEquipInterfaceNumber(equipId);
-      const res = await getWorkordersByEquipment(specificEquipment?.interface_number);
+      const res = await getWorkordersByEquipment({value: specificEquipment?.interface_number});
       setWorkordersData(res);
     } catch (err) {
       console.error('getWorkorders error', err);
@@ -453,7 +523,23 @@ const EquipmentInfo = ({route, navigation}) => {
 
     checkMemoryBoard();
     // getWorkorders();
-  }, [route?.params?.equipmentId, sono]);
+  }, [route?.params?.equipmentId, sono, refreshKey, memoryBoardSyncKey]);
+
+  // A memory board change for this equipment made on another device (socket) re-checks the
+  // Info header icon.
+  useEffect(() => {
+    const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    if (!fetchFlag || !workOrderData) return;
+    const socketData = Array.isArray(workOrderData) ? workOrderData[0] : workOrderData;
+    const obj = socketData?.objects?.[0];
+    if (
+      socketData?.tableName === 'recent_view' &&
+      Number(obj?.reference_type) === notesTagsTypes.equipment &&
+      idVariants(obj?.reference_id)[0] === idVariants(route?.params?.equipmentId)[0]
+    ) {
+      setMemoryBoardSyncKey(key => key + 1);
+    }
+  }, [getFlagForSocketRender, route?.params?.equipmentId]);
 
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
@@ -657,6 +743,33 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   };
 
+  // Equipment Info is not inside a workflow step, so there is no
+  // workorder_step_id / work_order_workflow_id to pass through; CreateWarrantyScreen
+  // only needs sono to look up the customer and equiObject to prefill the equipment.
+  const handleAddWarrantyClaim = () => {
+    if (!isConnected) {
+      Alert.alert('Network unavailable', 'Please check your internet connection to add a warranty claim.');
+      return;
+    }
+    setWarrantyRecordsListModalVisible(true);
+  };
+
+  const handleSelectWarrantyName = warrantyName => {
+    setWarrantyRecordsListModalVisible(false);
+    SubNavigation({
+      to: CREATEWARRANTY,
+      navigation,
+      params: {
+        sono,
+        warrantyName,
+        assignmentId: 0,
+        workorder_step_id: 0,
+        work_order_workflow_id: 0,
+        linkedEquipment: equiObject,
+      },
+    });
+  };
+
   const canChangeLinks = canEditLinkedEquipments && statusData?.complete_status != 1;
 
   const addTagButton = (
@@ -685,7 +798,14 @@ const EquipmentInfo = ({route, navigation}) => {
   return (
     <View style={EquipmentInfoStyles.topMainView}>
       <View style={EquipmentInfoStyles.container}>
-        <ScrollView>
+        <ScrollView
+          testID={equipment_test_ids.equipment_info_refresh}
+          accessibilityLabel={equipment_test_ids.equipment_info_refresh}
+          refreshControl={
+            isConnected ? (
+              <RefreshControl refreshing={refreshing} onRefresh={handlePullToRefresh} />
+            ) : undefined
+          }>
           <View>
             <Pressable
               testID={equipment_test_ids.equipment_info_section_toggle}
@@ -978,11 +1098,20 @@ const EquipmentInfo = ({route, navigation}) => {
               setCollapseState={setCollapseState}
               iconSizeValue={iconSizeValue}
               fontSize={fontSize}
+              canAddClaim={canAddWarrantyClaim && statusData?.complete_status != 1}
+              onAddClaim={handleAddWarrantyClaim}
             />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>
       </View>
+      <WarrantyRecordsListModal
+        visible={warrantyRecordsListModalVisible}
+        onClose={() => setWarrantyRecordsListModalVisible(false)}
+        fontSize={fontSize}
+        iconSizeValue={iconSizeValue}
+        onSelectWarranty={handleSelectWarrantyName}
+      />
       <ColorModal
         handlecolorModal={() => setColorModalVisible(false)}
         handleCloseModal={ColorModalVisible}

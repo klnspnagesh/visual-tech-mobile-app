@@ -14,7 +14,7 @@ import {scale} from '../../../utils/Responsive';
 import {scaleIconBox} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {estimate_edit_sections_test_ids} from '../../../utils/AutomationTestId';
-import useProposalStore from '../store/useProposalStore';
+import useProposalStore, {toId as toProposalStoreId} from '../store/useProposalStore';
 import useEstimateStore from '../store/useEstimateStore';
 import {LINE_ITEMS_FROM_CATALOG, lineItemsChanged, needsProposalSave} from '../store/proposalModel';
 import {
@@ -22,8 +22,10 @@ import {
   loadEstimateLineItems,
   saveProposalSection,
 } from '../data/proposalData';
-import {PARTSSCREEN} from '../../../utils/constants';
+import {PARTSSCREEN, PDFCOMVIEW} from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 import {useRolePermission} from '../../../utils/rolePermissions';
+import {generateEstimateProposalsPdf} from './EstimateProposalsPdf';
 import useProposalDraft from './useProposalDraft';
 import {PROPOSAL_ITEM_TYPE, PROPOSAL_ITEM_TYPES} from './proposalItemTypes';
 import {estimateTotal, groupLineItemsByType, sectionTotal, totalsBreakdown} from './proposalTotals';
@@ -38,7 +40,7 @@ import ProposalMediaStrip from './components/ProposalMediaStrip';
 import ProposalMediaPicker from './components/ProposalMediaPicker';
 import useProposalMedia from './useProposalMedia';
 import menuStyles from './components/proposalMenu.styles';
-import AiChipIcon from '../../../assets/Images/AiChip.svg';
+// import AiChipIcon from '../../../assets/Images/AiChip.svg';
 import FilterIcon from '../../../assets/Images/FilterAlt.svg';
 import PlusIcon from '../../../assets/Images/PlusMain.svg';
 import MediaIcon from '../../../assets/Images/BookFilled.svg';
@@ -79,7 +81,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
   const {estimateId, sectionKey, catalogSelection} = route?.params ?? {};
   const {iconSize} = useFontSize();
   const saved = useMemo(
-    () => useProposalStore.getState().proposalsByEstimateId[String(estimateId)],
+    () => useProposalStore.getState().proposalsByEstimateId[toProposalStoreId(estimateId)],
     [estimateId],
   );
   const {
@@ -109,6 +111,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
   const [blockedAction, setBlockedAction] = useState(null);
   const [leaveReason, setLeaveReason] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   // Section that opened a catalog; its picks come back via route params.
   const catalogTargetKeyRef = useRef(null);
@@ -155,6 +158,9 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
   // PartsScreen closes itself without this permission, so the entry is hidden
   // (as in the work order AddCartModal).
   const canViewParts = useRolePermission('parts.list.view');
+  const canCreateProposalSection = useRolePermission('estimates.proposals.create');
+  const canEditProposal = useRolePermission('estimates.proposals.edit');
+  const canDeleteProposal = useRolePermission('estimates.proposals.delete');
 
   // Section media: attachments of the saved proposal (reference_type 111),
   // added through the shared attachment picker (ProposalMediaPicker).
@@ -241,6 +247,36 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
     ]);
   }, [selectedSection, removeSection]);
 
+  // Figma "PDF" action: the full estimate (every proposal section) as a PDF.
+  const handleGeneratePdf = useCallback(async () => {
+    if (isGeneratingPdf) return;
+    setIsGeneratingPdf(true);
+    try {
+      const result = await generateEstimateProposalsPdf({
+        estimateId,
+        sections: draft.sections,
+        groupByCategory: lineView === LINE_VIEW.CATEGORIES,
+      });
+      if (!result?.success) {
+        Alert.alert('Error', result?.reason || 'Failed to generate the estimate PDF.');
+        return;
+      }
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation,
+        params: {
+          fileName: result.data.name,
+          filePath: result.data.path,
+          title: 'Estimate Proposals',
+          action: 'view',
+          estimateId,
+        },
+      });
+    } finally {
+      setIsGeneratingPdf(false);
+    }
+  }, [isGeneratingPdf, estimateId, draft.sections, lineView, navigation]);
+
   // Unsaved changes: confirm before close / back / swipe discards them.
   usePreventRemove(draft.isDirty && !leaveReason, ({data}) => setBlockedAction(data.action));
 
@@ -309,6 +345,12 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
 
   const total = useMemo(() => estimateTotal(draft.sections), [draft.sections]);
   const breakdown = useMemo(() => totalsBreakdown(draft.sections), [draft.sections]);
+  // PDF icon: nothing to put in the PDF when Parts, Flat Rate, Labor and
+  // Miscellaneous are all zero.
+  const hasAnyLineItems = useMemo(
+    () => breakdown.byType.some(({total: typeTotal}) => typeTotal !== 0),
+    [breakdown],
+  );
   const groups = useMemo(
     () => groupLineItemsByType(selectedSection?.lineItems),
     [selectedSection?.lineItems],
@@ -328,6 +370,8 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
       onChange={changes => updateLineItem(selectedSection.key, lineItem.key, changes)}
       onRemove={() => removeLineItem(selectedSection.key, lineItem.key)}
       onViewDetails={lineItem.source ? () => openLineDetails(lineItem) : undefined}
+      canEdit={canEditProposal}
+      canDelete={canDeleteProposal}
     />
   );
 
@@ -340,7 +384,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
         saveDisabled={!draft.isDirty || isSaving}
         isSaving={isSaving}
         // Figma "AiChipIcon" - no AI action yet, shown as in the design.
-        leadingActions={<AiChipIcon width={theme.iconSize.base} height={theme.iconSize.base} />}
+        // leadingActions={<AiChipIcon width={theme.iconSize.base} height={theme.iconSize.base} />}
         actions={
           <ActionMenu
             items={viewMenuItems}
@@ -368,7 +412,7 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
           sections={draft.sections}
           selectedKey={draft.selectedKey}
           onSelect={selectSection}
-          onAdd={() => addSection()}
+          onAdd={canCreateProposalSection ? () => addSection() : undefined}
         />
 
         {selectedSection ? (
@@ -376,15 +420,20 @@ const EstimateEditSectionsScreen = ({navigation, route}) => {
             <ProposalSectionHeader
               name={selectedSection.name}
               onNameChange={name => renameSection(selectedSection.key, name)}
+              canEdit={canEditProposal}
+              canDelete={canDeleteProposal}
               isCustomerVisible={selectedSection.isCustomerVisible !== false}
               onToggleCustomerView={() => toggleCustomerView(selectedSection.key)}
               addItemsMenu={addItemsMenu}
               onDelete={confirmRemoveSection}
+              onGeneratePdf={handleGeneratePdf}
+              showPdfAction={hasAnyLineItems}
             />
             <ProposalSectionSummary
               total={sectionTotal(selectedSection)}
               isOptional={selectedSection.isOptional}
               onToggleOptional={() => toggleOptional(selectedSection.key)}
+              canEdit={canEditProposal}
             />
             {lineView === LINE_VIEW.CATEGORIES
               ? groups.map(group => (

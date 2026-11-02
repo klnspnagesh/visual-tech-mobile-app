@@ -32,6 +32,8 @@ import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListSto
 import { workflowReferenceTypes } from '../../WorkflowParent';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import ClaimNotAllowedModal from '../../../warranty/modals/ClaimNotAllowedModal';
+import { POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES } from '../../../warranty/utils/WarrantyFields';
 
 const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -52,6 +54,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     visible: false,
     message: [],
   });
+  const [claimNotAllowedVisible, setClaimNotAllowedVisible] = useState(false);
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const isConnected = useIsConnected();
   const statusData = useLabourStore(state => state.statusData);
@@ -224,13 +227,27 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     }
   }, []);
 
+  // The equipment already has a warranty claim — nothing left to add, so the
+  // step is auto-checked off instead of waiting on a manual tap.
+  useEffect(() => {
+    if (!hasWarrantyClaim || item.step_complete === 1) return;
+    const specificStep = { ...item, step_complete: 1 };
+    updateStepComplete(item.workorder_step_id, false);
+    completeStepLevel(specificStep);
+  }, [hasWarrantyClaim, item, completeStepLevel]);
+
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleAddWarranty = useCallback(() => {
     if (!canViewWarranty) return;
-    if (isAoSmith) {
-      handleGenerateAoSmithPdf();
+    const normalizedWarranty = String(item?.warranty || '').trim().toLowerCase();
+    if (POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES.some(v => normalizedWarranty.includes(v))) {
+      setClaimNotAllowedVisible(true);
       return;
     }
+    // if (isAoSmith) {
+    //   handleGenerateAoSmithPdf();
+    //   return;
+    // }
     if (!isConnected) {
       Alert.alert('Network unavailable', 'Please check your internet connection to add a warranty claim.');
       return;
@@ -297,7 +314,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
       <StepInstruction item={item} />
 
-      {!isAoSmith && (
+      {!isAoSmith && (hasWarrantyClaim || claimsLoading) && (
         <EquipmentWarrantyClaims
           claimsList={claimsList}
           claimsNotFound={claimsNotFound}
@@ -330,68 +347,8 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         </View>
       )}
 
-      {/* <View>
-        <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
-          Content :
-        </Text>
-      </View>
-
-        <View style={warrantyCardStyles.card}>
-          <View style={warrantyCardStyles.headerRow}>
-            <Text style={warrantyCardStyles.warrantyId}>pmmohan2029_07102607WEA</Text>
-
-            <View style={warrantyCardStyles.statusBadge}>
-              <Text style={warrantyCardStyles.statusText}>status</Text>
-            </View>
-
-          </View>
-          <Text style={warrantyCardStyles.row}>
-            <Text style={warrantyCardStyles.label}>Serial Master: </Text>
-            D10041A
-          </Text>
-          <Text style={warrantyCardStyles.row}>
-            <Text style={warrantyCardStyles.label}>Vendor: </Text>
-            Advance Commercial Equipment
-          </Text>
-          <Text style={warrantyCardStyles.row}>
-            <Text style={warrantyCardStyles.label}>Location: </Text>
-            Hyderabad
-          </Text>
-          <View style={[warrantyCardStyles.twoCol, { justifyContent: 'space-between' }]}>
-            <Text style={warrantyCardStyles.row}>
-              <Text style={warrantyCardStyles.label}>Failed: </Text>
-              13-09-2026
-            </Text>
-            <Text style={warrantyCardStyles.row}>
-              <Text style={warrantyCardStyles.label}>Repaired: </Text>
-              13-09-2027
-            </Text>
-          </View>
-          <View style={[warrantyCardStyles.twoCol, { justifyContent: 'space-between' }]}>
-            <Text style={warrantyCardStyles.row}>
-              <Text style={warrantyCardStyles.label}>Signature: </Text>
-              Yes
-            </Text>
-            <Text style={warrantyCardStyles.row}>
-              <Text style={warrantyCardStyles.label}>Claimed: </Text>
-              $ 1300
-            </Text>
-          </View>
-          <Text style={warrantyCardStyles.row}>
-            <Text style={warrantyCardStyles.remedyLabel}>Remedy: </Text>
-           Door was looser than the left oven. All brackets were the same and the adjustment screws were at the same tightness on both ovens. Called factory, spoke to jeff, adjusted per spec. Instructions: MC User Name (You) 10/24/20 - 8:15 AM Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Attach Content
-          </Text>
-        </View> */}
     
 
-      {/* <ViewFormButtonComponent
-        interfacenumber={route?.params?.interfacenumber}
-        navigation={navigation}
-        item={item}
-        sono={sono}
-        completeStepLevel={completeStepLevel}
-        isCompleteFormComponent={false}
-      /> */}
 </>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
@@ -417,6 +374,12 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
           woId={sono}
         />
       )}
+
+      <ClaimNotAllowedModal
+        visible={claimNotAllowedVisible}
+        vendorName={item?.warranty}
+        onClose={() => setClaimNotAllowedVisible(false)}
+      />
     </View>
   );
 };
@@ -428,61 +391,6 @@ const styles = StyleSheet.create({
     color: 'black',
     letterSpacing: 0.5,
     fontSize: theme.fontSize.sm,
-  },
-});
-
-const warrantyCardStyles = StyleSheet.create({
-  card: {
-    borderWidth: 1,
-    borderColor: '#CCCCCC',
-    borderRadius: 6,
-    padding: 8,
-    marginVertical: 6,
-    backgroundColor: '#FFFFFF',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 3,
-  },
-  warrantyId: {
-    fontSize: theme.fontSize.sm,
-    fontFamily: theme.fontFamily.bold,
-    color: '#050709',
-    flex: 1,
-  },
-  statusBadge: {
-    borderWidth: 1,
-    borderColor: '#BDBDBD',
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    backgroundColor: '#FFFFFF',
-  },
-  statusText: {
-    fontSize: theme.fontSize.sm,
-    color: '#747A81',
-    fontFamily: theme.fontFamily.regular,
-  },
-  row: {
-    fontSize:theme.fontSize.sm,
-    fontFamily: theme.fontFamily.regular,
-    color: '#050709',
-    marginTop: 2,
-  },
-  label: {
-    fontFamily: theme.fontFamily.bold,
-  },
-  twoCol: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 2,
-  },
-  remedyLabel: {
-    fontFamily: theme.fontFamily.bold,
-    textDecorationLine: 'underline',
-    
   },
 });
 

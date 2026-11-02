@@ -26,7 +26,7 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 const SaveImg = require('../../assets/Images/save.png');
 import CustomIcon from '../../components/atoms/CustomIcon';
 import {useFontSize} from '../FontSizeContext';
-import {paraphraseFields} from '../../services/AIService';
+import {paraphraseFields} from '../../services/AIServices';
 import {ai_modal_test_ids} from '../../utils/AutomationTestId';
 
 const AIModal = ({
@@ -277,7 +277,11 @@ const AIModal = ({
             <Text style={styles.title}>Error</Text>
             <Text style={styles.message}>Error. Please try again later.</Text>
             {/* <TouchableOpacity onPress={handleClose} style={styles.closeButton}> */}
-            <Pressable style={styles.closeButton}>
+            <Pressable
+              testID={ai_modal_test_ids.ai_modal_error_close}
+              accessible={true}
+              accessibilityLabel={ai_modal_test_ids.ai_modal_error_close}
+              style={styles.closeButton}>
               <Text style={styles.closeButtonText}>Cerrar</Text>
             </Pressable>
           </View>

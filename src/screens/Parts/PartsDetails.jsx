@@ -42,7 +42,7 @@ const PartsDetails = ({ navigation, route }) => {
   const isSmallScreen = width < 375;
   const isLandscape = width > height;
 
-  const { cartCounter, setCartCounter, lineStatusByKey, setLineStatus } = usePartsStore();
+  const { cartCounter, setCartCounter, lineStatusByKey, setLineStatus, isSavingCart } = usePartsStore();
   const { RegistrycartCounter, RegistrySetCartCounter } = useRegistryStore();
   const [editingPartNumber, setEditingPartNumber] = useState(null);
   const [statusModalVisible, setStatusModalVisible] = useState(false);
@@ -65,6 +65,7 @@ const PartsDetails = ({ navigation, route }) => {
   const isCostMethod = partsCostMethod.includes(String(partDetails?.cost_method));
 
   const openStatusDropdown = () => {
+    if (isSavingCart) return;
     statusPillRef.current?.measureInWindow((x, y, pillWidth, pillHeight) => {
       setStatusAnchor({
         x,
@@ -335,6 +336,7 @@ const PartsDetails = ({ navigation, route }) => {
                   testID={parts_test_ids.parts_catalog_card_status(partDetails?.part_number)}
                   accessible={true}
                   accessibilityLabel={parts_test_ids.parts_catalog_card_status(partDetails?.part_number)}
+                  disabled={isSavingCart}
                   style={[styles.statusPill, statusModalVisible && styles.statusPillActive]}
                   onPress={openStatusDropdown}
                 >
@@ -378,6 +380,11 @@ const PartsDetails = ({ navigation, route }) => {
           <Pressable
             style={styles.statusModalBackdrop}
             onPress={() => setStatusModalVisible(false)}
+            testID={parts_test_ids.parts_catalog_card_status_backdrop(partDetails?.part_number)}
+            // Not accessible: it wraps the menu's own controls, and an accessible
+            // container hides its children (and their testIDs) from iOS automation.
+            accessible={false}
+            accessibilityLabel={parts_test_ids.parts_catalog_card_status_backdrop(partDetails?.part_number)}
           >
             {statusAnchor && (
               <View

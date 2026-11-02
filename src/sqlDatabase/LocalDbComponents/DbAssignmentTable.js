@@ -301,6 +301,21 @@ export const deleteWoAssignment = async (technician, woId) => {
   });
 };
 
+export const getAssignmentById = assignmentId =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM assignment WHERE assignment_id = ?',
+        [MathTruncStringHandler(assignmentId)],
+        (_, results) => resolve(results.rows.length > 0 ? results.rows.item(0) : null),
+        (_, error) => {
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
+
 export const insertAssignments = async asigData => {
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
@@ -395,7 +410,14 @@ export const updateAssignments = async (asigData, client_id) => {
                work_order_id = ?,
                assignment_id = ?
              WHERE
-               work_order_id = ? AND technician_code = ?`,
+               work_order_id = ? AND technician_code = ?
+               -- Skip offline placeholder assignments (Suspend follow-up / lunch task): their id
+               -- is a still-pending labor call's client_id, and that call's own sync re-keys them.
+               -- Matching them too gives two rows the same assignment_id and the UPDATE fails.
+               AND assignment_id NOT IN (
+                 SELECT client_id FROM Transactions
+                 WHERE server_sync = 0 AND table_name = 'labor_status_change'
+               )`,
             [
               assignment.sponsor_id,
               assignment.status,

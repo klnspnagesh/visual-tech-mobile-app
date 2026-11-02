@@ -4,6 +4,7 @@ import {action, notesTagsTypes, referenceType} from '../utils/constants';
 import Strings from '../utils/Strings';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import {getToken, useLoginDetailsStore} from '../store/globalStore';
+import {ninePackApi} from './ApiClient';
 
 export const ESTIMATE_SAVE_FAILED_MESSAGE = 'Unable to save the estimate. Please try again.';
 export const ESTIMATE_OFFLINE_MESSAGE =
@@ -219,5 +220,45 @@ export const saveEstimate = async ({data, uuid}) => {
   } catch (error) {
     console.error('Estimate save request error:', error);
     return {success: false, message: ESTIMATE_SAVE_FAILED_MESSAGE};
+  }
+};
+
+export const ESTIMATE_EMAIL_FAILED_MESSAGE = 'Unable to send the estimate email. Please try again.';
+export const ESTIMATE_EMAIL_OFFLINE_MESSAGE =
+  'You are offline. Connect to the internet to email the estimate.';
+
+/**
+ * Email an estimate proposal to a customer - POST /maintenance/estimate/email
+ * (Environment.ninePackUrl). Resolves { success: true } or
+ * { success: false, message }; never throws.
+ */
+export const sendEstimateProposalEmailAsync = async ({
+  estimateId,
+  divisionId,
+  showAs,
+  showItems,
+  singleLine,
+  acceptInFull,
+}) => {
+  const {isConnected} = await NetInfo.fetch();
+  if (!isConnected) {
+    return {success: false, message: ESTIMATE_EMAIL_OFFLINE_MESSAGE};
+  }
+  try {
+    const response = await ninePackApi.post('/maintenance/estimate/email', {
+      estimate_id: estimateId,
+      division_id: divisionId,
+      show_as: showAs,
+      show_items: showItems,
+      single_line: singleLine,
+      accept_in_full: acceptInFull,
+    });
+    if (!response.data?.success) {
+      return {success: false, message: response.data?.message || ESTIMATE_EMAIL_FAILED_MESSAGE};
+    }
+    return {success: true};
+  } catch (error) {
+    console.error('Error sending estimate email:', error);
+    return {success: false, message: ESTIMATE_EMAIL_FAILED_MESSAGE};
   }
 };

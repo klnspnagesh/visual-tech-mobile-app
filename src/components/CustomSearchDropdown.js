@@ -283,6 +283,9 @@ const CustomSearchDropdown = forwardRef(
           ) : (
           <View style={styles.inputWrap}>
           <TextInput
+            testID={reusable_component_test_ids.custom_dropdown_input(dropDownLabel)}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.custom_dropdown_input(dropDownLabel)}
             onLayout={onLayout}
             value={textInput}
             onChangeText={textInputHandler}

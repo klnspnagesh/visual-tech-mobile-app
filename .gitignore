@@ -76,3 +76,6 @@ yarn-error.log
 # Scratch/debug docs (AI-assisted troubleshooting write-ups) — not project docs
 *.md
 !README.md
+
+# Attachment thumbnail test files: a .md sample and its README are fixtures, not docs.
+!__tests__/fixtures/attachment_thumbnails/*.md

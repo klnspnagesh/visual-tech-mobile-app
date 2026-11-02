@@ -626,6 +626,9 @@ const AddEditNote = ({navigation, route}) => {
             ) : (
               <View style={NotesStyles.titleMargin}>
                 <TextInput
+                  testID={notes_test_ids.add_edit_note_title_input}
+                  accessible={true}
+                  accessibilityLabel={notes_test_ids.add_edit_note_title_input}
                   placeholder={Strings.NOTETITLE}
                   value={title}
                   onChangeText={setTitle}
@@ -648,6 +651,9 @@ const AddEditNote = ({navigation, route}) => {
           ) : (
             <View style={NotesStyles.titleMargin}>
               <TextInput
+                testID={notes_test_ids.add_edit_note_title_input}
+                accessible={true}
+                accessibilityLabel={notes_test_ids.add_edit_note_title_input}
                 placeholder={Strings.NOTETITLE}
                 value={title}
                 onChangeText={setTitle}
@@ -962,6 +968,9 @@ const AddEditNote = ({navigation, route}) => {
 
       <View style={NotesStyles.descriptionView2}>
         <TextInput
+          testID={notes_test_ids.add_edit_note_description_input}
+          accessible={true}
+          accessibilityLabel={notes_test_ids.add_edit_note_description_input}
           multiline={true}
           placeholder={Strings.NOTEDESCDETAIL}
           value={discription}

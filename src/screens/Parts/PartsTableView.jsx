@@ -20,6 +20,7 @@ import Colors from '../../utils/Colors';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 import EmptyListView from '../../components/molecules/EmptyListView';
 import Strings from '../../utils/Strings';
+import usePartsStore from '../../store/PartsStore';
 
 const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
@@ -131,6 +132,11 @@ const StatusCell = memo(({ partNumber, status, onStatusChange, disabled }) => {
         <Pressable
           style={styles.statusModalBackdrop}
           onPress={() => setStatusModalVisible(false)}
+          testID={parts_test_ids.parts_table_status_backdrop(partNumber)}
+          // Not accessible: it wraps the menu's own controls, and an accessible
+          // container hides its children (and their testIDs) from iOS automation.
+          accessible={false}
+          accessibilityLabel={parts_test_ids.parts_table_status_backdrop(partNumber)}
         >
           {statusAnchor && (
             <View
@@ -204,7 +210,8 @@ const PartsTableView = ({
   getStatus,
   onStatusChange,
 }) => {
-  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
+  const isSavingCart = usePartsStore((state) => state.isSavingCart);
+  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted && !isSavingCart;
   // Reactive - this view is memoized, so a getState() read would hold the
   // pre-fetch value for the life of the mount. See PartsCatalogCard.
   const canViewPartsDetails = useRolePermission('parts.details.view');

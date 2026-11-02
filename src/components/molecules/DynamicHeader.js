@@ -6,9 +6,11 @@ import {
   Pressable,
   Alert,
   Platform,
+  PixelRatio,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {theme} from '../../theme';
+import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   paddingValues,
   alignProps,
@@ -77,8 +79,10 @@ import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles'
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscardModal';
 import { MathTruncStringHandler } from '../MathTruncHandler';
+import AttachmentRenameModal from '../../screens/workorder/modals/wolistimagemodal/AttachmentRenameModal';
 import { getRolePermission } from '../../utils/rolePermissions';
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
+import TitleTooltipModal from './TitleTooltipModal';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -94,12 +98,15 @@ const DynamicHeader = ({
   assignmentId,
   customerNameField,
   isReadOnly,
+  isWorkflowLocked,
   onReadOnlyPress,
   onGoToWorkflow,
   hideRightIcons,
   onClose,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
+  // Icon scale inside the limited header bar (see HEADER_SCALE_LIMIT).
+  const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
   const woStatus = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId]?.status,
     shallow
@@ -111,10 +118,12 @@ const DynamicHeader = ({
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
+  // Measured for the title recentring below (title row width, title width).
+  const [titleRowWidth, setTitleRowWidth] = useState(0);
+  const [titleWidth, setTitleWidth] = useState(0);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   // Width of the icons on the right; the centred title is inset by it so it
   // never runs underneath them - they grow with the device font size.
-  const [rightActionsWidth, setRightActionsWidth] = useState(0);
   const [workFlowsHeaderModalVisable, setWorkFlowsHeaderModalVisable] = useState(false);
   const [custAttachmentsModal, setCustAttachmentsModal] = useState('');
   const [CustomerModalVisible, setCustomerModalVisible] = useState(false);
@@ -132,9 +141,17 @@ const DynamicHeader = ({
   const [uploadMediaLabel, setUploadMediaLabel] = useState('video');
   const [workOrderName, setWorkOrderName] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [showTitleTooltip, setShowTitleTooltip] = useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
   const pendingNavRef = useRef(null);
+  const [filenameConflict, setFilenameConflict] = useState({ visible: false, name: '' });
+  const filenameConflictCallbackRef = useRef(null);
+
+  const promptFilenameConflict = (attemptedName) => new Promise((resolve, reject) => {
+    filenameConflictCallbackRef.current = { resolve, reject };
+    setFilenameConflict({ visible: true, name: attemptedName });
+  });
   const RegistrycartCounter = useRegistryStore(state => state.RegistrycartCounter);
   const RegistryHandleBulkDataCartCounter = useRegistryStore(state => state.RegistryHandleBulkDataCartCounter);
   const { handleBulkDataCartCounter } = usePartsStore();
@@ -158,6 +175,32 @@ const DynamicHeader = ({
 
  
   const orientation = HandleModeChange();
+
+  // Fixed reservation for the right-hand icon zone (context action icon +
+  // ellipsis menu, the max the row ever shows), recomputed with the icon scale so
+  // the title's padding never depends on a post-mount measurement and stays
+  // put when a screen shows fewer icons. Held to the bar's limit, like the
+  // icons it reserves room for.
+  const rightZoneWidth = barIconBox(theme.iconSize.px25 + 8, barIconScale) * 2 + 10;
+  // Shift that centres the title on the screen, capped at the free space on
+  // its right inside the padded row, so a long title never moves under the
+  // right-hand icons.
+  const titleCenterOffset = (rightZoneWidth - BACK_BUTTON_WIDTH) / 2;
+  const titleFreeRight =
+    (titleRowWidth - BACK_BUTTON_WIDTH - rightZoneWidth - titleWidth) / 2;
+  const titleShift = Math.max(0, Math.min(titleCenterOffset, titleFreeRight));
+
+  useEffect(() => {
+    if (!showTitleTooltip) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setShowTitleTooltip(false), 2500);
+    return () => clearTimeout(timer);
+  }, [showTitleTooltip]);
+
+  const showFullTitle = () => {
+    setShowTitleTooltip(true);
+  };
 
   const handleNewStatusPush = newStatus => {
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
@@ -273,22 +316,51 @@ const DynamicHeader = ({
     setIsVideoUploading(true);
     setUploadProgress(0);
     const woOrRefId = route.sono || route?.wonum || route?.custItem;
+    let batchSuffix = 0;
     for (let i = 0; i < photoArray.length; i++) {
       const photo = photoArray[i];
       const batchBase = (i / photoArray.length) * 100;
       const batchShare = 1 / photoArray.length;
       setUploadProgress(batchBase);
+      batchSuffix++;
       try {
-        const result = await uploadMediaToBlob(
-          photo.path,
-          {
-            reference_id: woOrRefId,
-            reference_type: route?.custItem ? 10 : 100,
-            work_order_id: woOrRefId,
-            display_name: route?.woName,
-          },
-          p => setUploadProgress(batchBase + batchShare * p),
-        );
+        const uploadPath = photo.uploadPath || photo.path;
+        let uploadMeta = {
+          reference_id: woOrRefId,
+          reference_type: route?.custItem ? 10 : 100,
+          work_order_id: woOrRefId,
+          display_name: route?.woName,
+          starting_suffix: batchSuffix,
+        };
+        let result;
+        let silentRetries = 0;
+        while (true) {
+          try {
+            result = await uploadMediaToBlob(uploadPath, uploadMeta, p => setUploadProgress(batchBase + batchShare * p));
+            break;
+          } catch (uploadErr) {
+            if (uploadErr.code !== 'FILENAME_EXISTS') throw uploadErr;
+            if (silentRetries < 20) {
+              // Silently keep incrementing suffix until a free slot is found
+              silentRetries++;
+              const attempted = uploadErr.attemptedFileName || '';
+              const dotIdx = attempted.lastIndexOf('.');
+              const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+              const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+              const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+              const autoName = suffixMatch
+                ? `${suffixMatch[1]}_${parseInt(suffixMatch[2]) + 1}${fileExt}`
+                : `${nameNoExt}_2${fileExt}`;
+              batchSuffix++;
+              uploadMeta = { ...uploadMeta, file_name: autoName, starting_suffix: undefined };
+            } else {
+              // 20 silent attempts exhausted — ask user to rename
+              silentRetries = 0;
+              const newName = await promptFilenameConflict(uploadErr.attemptedFileName || uploadMeta.file_name || '');
+              uploadMeta = { ...uploadMeta, file_name: newName, starting_suffix: undefined };
+            }
+          }
+        }
         if (result?.attachmentRecord) {
           const {attachmentRecord, sasUrl, localPath} = result;
           EventRegister.emit('EventListener for Library add', {
@@ -306,7 +378,11 @@ const DynamicHeader = ({
           }
         }
       } catch (photoError) {
-        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        if (photoError?.message === 'cancelled') {
+          // User dismissed the rename modal — skip this photo silently
+        } else {
+          console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        }
       }
     }
     resetLoadingStates();
@@ -596,7 +672,7 @@ const config = getTitleConfig();
 
   const navigateToAddWorkflowScreen = () => {
     if (!canCreateWorkflow) return;
-    if (isReadOnly) { onReadOnlyPress?.(); return; }
+    if (isReadOnly || isWorkflowLocked) { onReadOnlyPress?.(); return; }
     SubNavigation({
       to: ADD_WORKFLOW_PAGE,
       params: route,
@@ -679,7 +755,7 @@ const navigateToCustomerScreen = () => {
                   height={theme.iconSize.px25}
                   color={Colors.shadow}
                   style={styles.filterMain(
-                    iconSize,
+                    barIconScale,
                     statusData?.complete_status == 1
                   )}
                 />
@@ -748,6 +824,10 @@ const closeSyncErrorModal = () => {
   return (
     <>
     <View>
+      {/* Chrome, not content: the bar grows a little with the text and icon
+          settings and then stops, so its title and every action keep their
+          place at any size (theme/ScaleLimit). */}
+      <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
             <Pressable
@@ -775,17 +855,31 @@ const closeSyncErrorModal = () => {
         <View
           style={[
             styles.titileView,
-            { paddingHorizontal: Math.max(BACK_BUTTON_WIDTH, rightActionsWidth) },
+            hideRightIcons
+              ? { paddingHorizontal: BACK_BUTTON_WIDTH }
+              : { paddingLeft: BACK_BUTTON_WIDTH, paddingRight: rightZoneWidth },
           ]}
-          pointerEvents={isReadOnly ? 'none' : 'auto'}> 
-         
+          pointerEvents={isReadOnly ? 'none' : 'auto'}
+          onLayout={e => setTitleRowWidth(e.nativeEvent.layout.width)}>
+
    {config && (
   <Pressable
     testID={work_order_test_ids.work_order_name_on_header}
     accessible={true}
     accessibilityLabel={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
-    style={[styles.mainNameView, config.fullWidth && { maxWidth: '80%' }, orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' }]}
+    onLongPress={showFullTitle}
+    onLayout={e => setTitleWidth(e.nativeEvent.layout.width)}
+    style={[
+      styles.mainNameView,
+      orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' },
+      // Left/right zones differ in width (back button vs icon cluster); the
+      // padding above is sized to each side rather than the larger of the
+      // two, so recentre the rendered title by the difference - but only by
+      // the room beside it: a long title shifted the full amount ran under
+      // the right-hand icons.
+      !hideRightIcons && { transform: [{translateX: titleShift}] },
+    ]}
   >
     <View
       style={[styles.prefixView, orientation === Strings.LANDSCAPE && { width: '100%', justifyContent: 'center' }]}
@@ -828,10 +922,10 @@ const closeSyncErrorModal = () => {
         </View>
         
         {!isLunchTask && !hideRightIcons && <View
-          style={styles.filterMainTop}
-          onLayout={e => setRightActionsWidth(Math.ceil(e.nativeEvent.layout.width))}
-          pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
-        {RenderTitleAction()}
+          style={styles.filterMainTop}>
+        <View pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
+          {RenderTitleAction()}
+        </View>
           <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
           onPress={getActionOnHeader}
@@ -846,6 +940,7 @@ const closeSyncErrorModal = () => {
           </Pressable>
         </View>}
       </View>
+      </ScaleLimit>
 
       <View style={styles.woView}>
         <View style={styles.direction}>
@@ -877,6 +972,17 @@ const closeSyncErrorModal = () => {
       </View>
       <View style={[styles.bottomLine(orientation,statusData?.color)]} />
       </View>
+      {config && (() => {
+        const titleTooltipText = isLunchTask
+          ? Strings.LUNCH
+          : `${config.labelPrefix ?? ''} ${config.labelSuffix ?? ''}`.trim();
+        return (
+          <TitleTooltipModal
+            visible={showTitleTooltip && titleTooltipText.length > 0}
+            text={titleTooltipText}
+          />
+        );
+      })()}
       {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
@@ -990,6 +1096,21 @@ const closeSyncErrorModal = () => {
   mediaLabel={uploadMediaLabel}
   compressionProgress={compressionProgress}
 />
+      <AttachmentRenameModal
+        visible={filenameConflict.visible}
+        currentName={filenameConflict.name}
+        isNameConflict
+        onClose={() => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.reject?.(new Error('cancelled'));
+          filenameConflictCallbackRef.current = null;
+        }}
+        onSave={(newName) => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.resolve?.(newName);
+          filenameConflictCallbackRef.current = null;
+        }}
+      />
  {messageModalVisible &&
              <PartsCancelDiscardModal
             visible={messageModalVisible}
@@ -1002,6 +1123,9 @@ const closeSyncErrorModal = () => {
 export default React.memo(DynamicHeader);
 
 const BACK_BUTTON_WIDTH = 50;
+// scaleIconBox() at the bar's limited icon scale (scaleIconBox is not limited).
+const barIconBox = (size, iconScale) =>
+  PixelRatio.roundToNearestPixel(size * iconScale);
 
 const styles = StyleSheet.create({
   ellipsStyle: iconSize => ({
@@ -1046,11 +1170,11 @@ const styles = StyleSheet.create({
   width: '100%',
   justifyContent: 'space-between', // important
 }),
-  filterMain: (iconSize, flag) => ({
+  filterMain: (iconScale, flag) => ({
     marginRight: scale(3),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    width: scaleIconBox(theme.iconSize.px15),
-    height: scaleIconBox(theme.iconSize.px15),
+    width: barIconBox(theme.iconSize.px15, iconScale),
+    height: barIconBox(theme.iconSize.px15, iconScale),
     tintColor: flag && Colors.G979797,
   }),
 filterMainTop: {

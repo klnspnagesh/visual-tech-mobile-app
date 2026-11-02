@@ -10,6 +10,7 @@ import PartsCatalogCard from '../../../Parts/PartsCatalogCard';
 import PartsOutlineIcon from '../../../../assets/Images/parts_Outline.svg';
 import TechnicianIcon from '../../../../assets/Images/Technician.svg';
 import MiscOutlineIcon from '../../../../assets/Images/miscoutline.svg';
+import { payments_test_ids } from '../../../../utils/AutomationTestId';
 
 export const INVOICE_LINE_KEYS = ['parts', 'labor', 'misc'];
 
@@ -86,7 +87,13 @@ const InvoiceCardData = ({
     <View style={styles.invoiceCard}>
 
       {!hideTitle && (
-        <Pressable style={styles.woTitleRow} onPress={toggleAllLines}>
+        <Pressable
+          style={styles.woTitleRow}
+          onPress={toggleAllLines}
+          testID={payments_test_ids.invoice_card_title_toggle(interfacenumber ?? sono)}
+          accessible={true}
+          accessibilityLabel={payments_test_ids.invoice_card_title_toggle(interfacenumber ?? sono)}
+        >
           <Text style={styles.woName}>
             Work Order# {interfacenumber ?? sono}
           </Text>
@@ -103,10 +110,22 @@ const InvoiceCardData = ({
         {LINE_ITEMS?.map(item => (
           <View key={item?.key}>
             <View style={styles.lineRow}>
-              <Pressable style={styles.lineIconCircle} onPress={() => toggleLineExpand(item?.key)}>
+              <Pressable
+                style={styles.lineIconCircle}
+                onPress={() => toggleLineExpand(item?.key)}
+                testID={payments_test_ids.invoice_card_line_icon_toggle(interfacenumber ?? sono, item?.key)}
+                accessible={true}
+                accessibilityLabel={payments_test_ids.invoice_card_line_icon_toggle(interfacenumber ?? sono, item?.key)}
+              >
                 <item.SvgIcon width={theme.iconSize.px14} height={theme.iconSize.px14} />
               </Pressable>
-              <Pressable style={styles.lineTypePressable} onPress={() => toggleLineExpand(item?.key)}>
+              <Pressable
+                style={styles.lineTypePressable}
+                onPress={() => toggleLineExpand(item?.key)}
+                testID={payments_test_ids.invoice_card_line_toggle(interfacenumber ?? sono, item?.key)}
+                accessible={true}
+                accessibilityLabel={payments_test_ids.invoice_card_line_toggle(interfacenumber ?? sono, item?.key)}
+              >
                 <Text style={styles.lineType}>
                   {item?.label} ({item.count}){'  '}
                   <Text style={styles.lineSubtotal}>Subtotal {item?.subtotal}</Text>

@@ -21,7 +21,7 @@
 const React = require('react');
 const RealSvgModule = require('react-native-svg');
 const { MAX_SCALED_SVG_PX } = require('./scaleConfig');
-const { selectIconScale, useAppScaleStore } = require('./scaleStore');
+const { useLimitedIconScale } = require('./ScaleLimit');
 
 const RealSvg = RealSvgModule.default;
 
@@ -48,7 +48,8 @@ const scaleDimension = (value, scale) => {
 };
 
 const ScaledSvg = props => {
-  const iconScale = useAppScaleStore(selectIconScale);
+  // The store's icon scale, held to the nearest ScaleLimit.
+  const iconScale = useLimitedIconScale();
 
   if (iconScale === 1) {
     return React.createElement(RealSvg, props);

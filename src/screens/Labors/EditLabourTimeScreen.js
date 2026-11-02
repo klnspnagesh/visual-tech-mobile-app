@@ -80,7 +80,11 @@ export default function EditLabourTimeScreen({ route, navigation }) {
 
         <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Edit Time Log</Text>
 
-        <Pressable style={styles.headerSide}>
+        <Pressable
+          testID={labor_test_ids.labor_edit_time_save}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_edit_time_save}
+          style={styles.headerSide}>
           <MaterialIcon name="save" size={theme.iconSize.px26} color={Colors.black} />
         </Pressable>
       </View>
@@ -93,7 +97,11 @@ export default function EditLabourTimeScreen({ route, navigation }) {
         showsVerticalScrollIndicator={false}
       >
         {/* Workflow Dropdown */}
-        <Pressable style={styles.dropdown}>
+        <Pressable
+          testID={labor_test_ids.labor_edit_time_workflow_dropdown}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_edit_time_workflow_dropdown}
+          style={styles.dropdown}>
           <Text style={styles.dropdownText}>
             {selectedWorkflow ?? "Select a workflow"}
           </Text>
@@ -101,7 +109,11 @@ export default function EditLabourTimeScreen({ route, navigation }) {
         </Pressable>
 
         {/* Activity Dropdown */}
-        <Pressable style={[styles.dropdown, { marginTop: 12 }]}>
+        <Pressable
+          testID={labor_test_ids.labor_edit_time_activity_dropdown}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_edit_time_activity_dropdown}
+          style={[styles.dropdown, { marginTop: 12 }]}>
           <Text style={styles.dropdownText}>
             {selectedActivity ?? "Select an activity"}
           </Text>
@@ -157,6 +169,9 @@ export default function EditLabourTimeScreen({ route, navigation }) {
 
         {/* Reason Input */}
         <TextInput
+          testID={labor_test_ids.labor_edit_time_reason_input}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_edit_time_reason_input}
           style={styles.reasonInput}
           placeholder="Share why you are making this change (optional)"
           placeholderTextColor="#aaa"
@@ -168,7 +183,11 @@ export default function EditLabourTimeScreen({ route, navigation }) {
 
         {/* Change Another Button */}
         <View style={styles.buttonRow}>
-          <Pressable style={styles.changeBtn}>
+          <Pressable
+            testID={labor_test_ids.labor_edit_time_change_another}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_edit_time_change_another}
+            style={styles.changeBtn}>
             <Text style={styles.changeBtnText}>Change another</Text>
           </Pressable>
         </View>

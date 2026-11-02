@@ -3,7 +3,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native';
 import {theme} from '../../theme';
 import { getFileCategory } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import AttachmentThumbnail from './AttachmentThumbnail';
-import AttachmentDownloadBadge from './AttachmentDownloadBadge';
+import { PICK_MEDIA } from '../../utils/constants';
 
 const formatAttachmentDate = (dateStr) => {
   if (!dateStr) return '';
@@ -19,10 +19,15 @@ const formatAttachmentDate = (dateStr) => {
 
 export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logTag, testID }) => {
   if (!item) return null;
-  // getFileCategory returns the raw (possibly empty) file_type when it doesn't
-  // recognize it — still render the row with the generic file icon rather than
-  // hiding the attachment entirely.
-  const fileType = getFileCategory(item?.file_type);
+  // A freshly live-synced attachment (socket echo, arrives mid-session while this
+  // screen is open) can land here before its file_type is populated/recognized.
+  // Returning null for that row still leaves its FlashList-reserved height in
+  // place (overrideItemLayout sizes every row the same regardless of content),
+  // which is what showed up as a blank white gap. Falling back to IMAGE keeps
+  // the row rendering — resolveImageSource's IMAGE branch already tries every
+  // available thumbnail/local-path field, so this degrades gracefully instead
+  // of vanishing.
+  const fileType = getFileCategory(item?.file_type) || PICK_MEDIA.IMAGE;
 
   const isSignature = item?.file_type?.toLowerCase() === 'signature';
 
@@ -40,10 +45,8 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
             resizeMode={isSignature ? 'contain' : 'cover'}
             style={[styles.listThumb, { height: thumbSize, width: thumbSize }]}
             containerStyle={{ height: thumbSize, width: thumbSize }}
-            shadowStyle={styles.imageShadow}>
-            {/* Background download progress; renders nothing when idle. */}
-            <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
-          </AttachmentThumbnail>
+            shadowStyle={styles.imageShadow}
+          />
           <View style={styles.listInfo}>
             <Text style={styles.listFileName} numberOfLines={2}>
               {item?.attachment_name || item?.file_name}
@@ -70,7 +73,10 @@ export const AttachmentGridThumb = ({
   testID,
 }) => {
   if (!item) return null;
-  const fileType = getFileCategory(item?.file_type);
+  // See AttachmentListItem above for why this falls back to IMAGE instead of
+  // bailing out — an unrecognized/missing file_type must never make the row
+  // disappear while its grid cell space stays reserved.
+  const fileType = getFileCategory(item?.file_type) || PICK_MEDIA.IMAGE;
 
   const isSignature = item?.file_type?.toLowerCase() === 'signature';
 
@@ -90,10 +96,8 @@ export const AttachmentGridThumb = ({
           resizeMode={isSignature ? 'contain' : 'cover'}
           style={[styles.thumb, { height: itemSize, width: itemSize }]}
           containerStyle={{ height: itemSize, width: itemSize }}
-          shadowStyle={styles.imageShadow}>
-          {/* Background download progress; renders nothing when idle. */}
-          <AttachmentDownloadBadge attachmentId={item?.id ?? item?.attachment_id} />
-        </AttachmentThumbnail>
+          shadowStyle={styles.imageShadow}
+        />
         {showFileName && (
           <Text numberOfLines={1} style={[styles.fileName, { width: itemSize }]}>
             {item.attachment_name || item.file_name}

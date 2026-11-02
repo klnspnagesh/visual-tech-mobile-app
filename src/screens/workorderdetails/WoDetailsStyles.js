@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import {
@@ -121,6 +121,8 @@ export const WoDetailsStyles = StyleSheet.create({
   iconStyle: { marginTop: 2, marginLeft: 4 },
   DetailIconStyle: { marginTop: 4, height: 20, width: 20 },
   headerTextStyle: fontSize => ({
+    // Section titles sit in rows beside icons; let them give way at large text.
+    flexShrink: 1,
     fontFamily: theme.fontFamily.black,
     fontSize: theme.fontSize.lg,
     color: Colors.shadow,

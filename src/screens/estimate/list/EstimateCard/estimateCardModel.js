@@ -1,4 +1,5 @@
 import moment from 'moment';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 
 /**
  * Values the estimate card shows that have no data source yet. Replace each
@@ -39,7 +40,7 @@ const formatDate = value => {
 /** estimate table row (+ its child-table values) -> what the card renders. */
 export const toEstimateCardModel = (row, children = EMPTY_ESTIMATE_CARD_CHILDREN) => ({
   id: row?.estimate_id,
-  title: `Estimate #${row?.interface_number || row?.estimate_id || ''}`,
+  title: `Estimate #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
   status: row?.status || '',
   customerName: row?.customer_name || '',
   date: formatDate(row?.estimate_date),

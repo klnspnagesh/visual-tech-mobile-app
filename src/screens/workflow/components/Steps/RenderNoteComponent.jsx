@@ -104,7 +104,6 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel }) => {
       await completeStepLevel(stepUpdate);
     }
     noteDataSetHandler(afterDeleteNote);
-    emitStepNotesUpdated(sonoRef.current);
   }, []);
 
   const addNoteForStepSoftReload = useCallback(async (res) => {

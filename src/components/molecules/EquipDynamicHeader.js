@@ -6,8 +6,10 @@ import {
   Alert,
   Pressable,
   Platform,
+  PixelRatio,
 } from 'react-native';
 import {theme} from '../../theme';
+import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   FlexProps,
   SearchDimensions,
@@ -26,7 +28,9 @@ import {useFontSize} from '../FontSizeContext';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
+import TitleTooltipModal from './TitleTooltipModal';
 import {uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
+import AttachmentRenameModal from '../../screens/workorder/modals/wolistimagemodal/AttachmentRenameModal';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import useEquipmentAttachmentStore from '../../screens/equipment/library/EquipmentAttachmentStore';
@@ -62,6 +66,8 @@ const EquipDynamicHeader = ({
 
   const {fontSize} = useFontSize();
   const iconSizeValue = theme.iconSize.px26;
+  // Icon scale inside the limited header bar (see HEADER_SCALE_LIMIT).
+  const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [titleBoxWidth, setTitleBoxWidth] = React.useState(0);
   const [titleContentWidth, setTitleContentWidth] = React.useState(0);
@@ -87,6 +93,12 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
+  const [filenameConflict, setFilenameConflict] = React.useState({ visible: false, name: '' });
+  const filenameConflictCallbackRef = useRef(null);
+  const promptFilenameConflict = (attemptedName) => new Promise((resolve, reject) => {
+    filenameConflictCallbackRef.current = { resolve, reject };
+    setFilenameConflict({ visible: true, name: attemptedName });
+  });
 
   const isConnected = useIsConnected();
 
@@ -379,22 +391,46 @@ const handleimgChange = async (
     setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
     setIsVideoUploading(true);
     setUploadProgress(0);
+    let batchSuffix = 0;
     for (let i = 0; i < photoArray.length; i++) {
       const photo = photoArray[i];
       const batchBase = (i / photoArray.length) * 100;
       const batchShare = 1 / photoArray.length;
       setUploadProgress(batchBase);
+      batchSuffix++;
       try {
-        const result = await uploadMediaToBlob(
-          photo.path,
-          {
-            reference_id: route?.params?.equipmentId,
-            reference_type: notesTagsTypes.equipment,
-            work_order_id: route?.params?.sono,
-            display_name: route?.params?.equipObj?.note,
-          },
-          p => setUploadProgress(batchBase + batchShare * p),
-        );
+        let uploadMeta = {
+          reference_id: route?.params?.equipmentId,
+          reference_type: notesTagsTypes.equipment,
+          work_order_id: route?.params?.sono,
+          display_name: route?.params?.equipObj?.note,
+          starting_suffix: batchSuffix,
+        };
+        let result;
+        let silentRetries = 0;
+        while (true) {
+          try {
+            result = await uploadMediaToBlob(photo.path, uploadMeta, p => setUploadProgress(batchBase + batchShare * p));
+            break;
+          } catch (uploadErr) {
+            if (uploadErr.code !== 'FILENAME_EXISTS') throw uploadErr;
+            if (silentRetries < 20) {
+              silentRetries++;
+              const attempted = uploadErr.attemptedFileName || uploadMeta.file_name || '';
+              const dotIdx = attempted.lastIndexOf('.');
+              const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+              const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+              const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+              const autoName = suffixMatch ? `${suffixMatch[1]}_${parseInt(suffixMatch[2]) + 1}${fileExt}` : `${nameNoExt}_2${fileExt}`;
+              batchSuffix++;
+              uploadMeta = { ...uploadMeta, file_name: autoName, starting_suffix: undefined };
+            } else {
+              silentRetries = 0;
+              const newName = await promptFilenameConflict(uploadErr.attemptedFileName || uploadMeta.file_name || '');
+              uploadMeta = { ...uploadMeta, file_name: newName, starting_suffix: undefined };
+            }
+          }
+        }
         if (result?.attachmentRecord) {
           const {attachmentRecord, sasUrl} = result;
           const local_id = Date.now().toString();
@@ -408,7 +444,9 @@ const handleimgChange = async (
           });
         }
       } catch (photoError) {
-        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        if (photoError?.message !== 'cancelled') {
+          console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+        }
       }
     }
     resetLoadingStates();
@@ -450,8 +488,28 @@ const handleimgChange = async (
   };
   const equipmentReference = getEquipmentReference(headerEquipObj);
 
-  const backButtonWidth = scaleIconBox(iconSizeValue) + 8; // iconBg padding (4 each side)
-  const rightIconZoneWidth = scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10;
+  const equipmentTitleText = route?.params?.equipObj?.note || Strings.EQUIPMENTINFO;
+  const fullEquipmentTitle = isValidReference(equipmentReference)
+    ? `${equipmentTitleText} #${String(MathTruncStringHandler(equipmentReference))}`
+    : equipmentTitleText;
+
+  const [showTitleTooltip, setShowTitleTooltip] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!showTitleTooltip) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setShowTitleTooltip(false), 2500);
+    return () => clearTimeout(timer);
+  }, [showTitleTooltip]);
+
+  const showFullEquipmentTitle = () => {
+    setShowTitleTooltip(true);
+  };
+
+  // Sized at the bar's limited icon scale, like the icons they hold.
+  const backButtonWidth = barIconBox(iconSizeValue, barIconScale) + 8; // iconBg padding (4 each side)
+  const rightIconZoneWidth = barIconBox(theme.iconSize.px26 + 8, barIconScale) * 2 + 10;
   // Recentre the title on the screen, but only by the room it has: a long
   // (truncated) title shifted the full amount ran under the right icons.
   const titleCenterOffset = (rightIconZoneWidth - backButtonWidth) / 2;
@@ -461,8 +519,12 @@ const handleimgChange = async (
   );
 
   return (
-    <View style={{width: '100%'}}>
+    <View style={{width: '100%', position: 'relative'}}>
       <View style={{width: '100%'}}>
+        {/* Chrome, not content: the bar grows a little with the text and icon
+            settings and then stops, so its title and every action keep their
+            place at any size (theme/ScaleLimit). */}
+        <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
             <Pressable
@@ -479,7 +541,8 @@ const handleimgChange = async (
             accessible={true}
             accessibilityLabel={equipment_test_ids.equipment_header_title_toggle}
             style={styles.titleViewFull}
-            onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}>
+            onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}
+            onLongPress={showFullEquipmentTitle}>
             <View
               style={{
                 flexDirection: 'row',
@@ -500,7 +563,7 @@ const handleimgChange = async (
                 onLayout={e => setTitleContentWidth(e.nativeEvent.layout.width)}>
               <View style={{flexShrink: isValidReference(equipmentReference) ? 1 : 1}}>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                   {route?.params?.equipObj?.note || Strings.EQUIPMENTINFO}
+                   {equipmentTitleText}
                 </Text>
               </View>
               <View style={{marginTop: 1, flexShrink: 0}}>
@@ -618,6 +681,7 @@ const handleimgChange = async (
             </View>
           </View>
         </View>
+        </ScaleLimit>
 
         <View style={styles.eqinfoDetails}>
           <Pressable
@@ -648,6 +712,7 @@ const handleimgChange = async (
 
         <View style={[styles.bottomLine]} />
       </View>
+      <TitleTooltipModal visible={showTitleTooltip} text={fullEquipmentTitle} />
         {videoModalVisible && (<VideoModal
           handleVideoModal={() => {
             setvideoModalVisible(false);
@@ -722,10 +787,29 @@ const handleimgChange = async (
   mediaLabel={uploadMediaLabel}
   compressionProgress={compressionProgress}
 />
+      <AttachmentRenameModal
+        visible={filenameConflict.visible}
+        currentName={filenameConflict.name}
+        isNameConflict
+        onClose={() => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.reject?.(new Error('cancelled'));
+          filenameConflictCallbackRef.current = null;
+        }}
+        onSave={(newName) => {
+          setFilenameConflict({ visible: false, name: '' });
+          filenameConflictCallbackRef.current?.resolve?.(newName);
+          filenameConflictCallbackRef.current = null;
+        }}
+      />
     </View>
   );
 };
 export default EquipDynamicHeader;
+
+// scaleIconBox() at the bar's limited icon scale (scaleIconBox is not limited).
+const barIconBox = (size, iconScale) =>
+  PixelRatio.roundToNearestPixel(size * iconScale);
 
 const styles = StyleSheet.create({
   bottomLine: {
@@ -747,6 +831,8 @@ const styles = StyleSheet.create({
   titleViewFull: {
     flex: 1,
     alignItems: 'center',
+    position: 'relative',
+    zIndex: 10,
   },
   // fixed width (icon + background padding) so the title doesn't shift when tabs show a different number of icons
   cameraIcon: width => ({

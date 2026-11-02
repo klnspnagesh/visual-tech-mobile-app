@@ -491,7 +491,11 @@ useEffect(() => {
                 onPress={() => {
                   if (isReadOnly) return onReadOnlyPress?.();
                   navigation.navigate(APPLY_COLLECT_PAYMENTS, {
-                    woObject: route?.params?.woObject,
+                    woObject: {
+                      ...route?.params?.woObject,
+                      id: route?.params?.woObject?.id ?? route?.params?.sono,
+                      assignmentId: route?.params?.woObject?.assignmentId ?? route?.params?.assignmentId,
+                    },
                     customerName: route?.params?.customerName,
                     custNo: route?.params?.custNo,
                     interfacenumber: route?.params?.interfacenumber ?? route?.params?.woObject?.interfacenumber,

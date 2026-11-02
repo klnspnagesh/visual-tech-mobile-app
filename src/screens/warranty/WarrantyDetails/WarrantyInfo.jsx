@@ -12,7 +12,7 @@ import LockIcon from '../../../assets/Images/lock_main.svg';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
-import { dynamic_screen_header_test_ids } from '../../../utils/AutomationTestId';
+import { dynamic_screen_header_test_ids, warranty_info_test_ids } from '../../../utils/AutomationTestId';
 import PartsCatalogCard from '../../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../../utils/constants';
@@ -35,6 +35,9 @@ const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
   <Pressable
     onPress={onToggle}
     style={({ pressed }) => [styles.sectionTitleRow, pressed && styles.pressed]}
+    testID={warranty_info_test_ids.section_title(title)}
+    accessible={true}
+    accessibilityLabel={warranty_info_test_ids.section_title(title)}
   >
     <SectionIcon width={theme.iconSize.px22} height={theme.iconSize.px22} style={{ color: Colors.black2 }} />
     <Text style={styles.sectionTitleText}>{title}</Text>
@@ -200,17 +203,32 @@ const WarrantyInfo = ({ route, navigation }) => {
                   <Text style={styles.customerName}>{formValues.customerName}</Text>
                 ) : null}
                 {formValues.customerPhone ? (
-                  <Pressable onPress={() => Linking.openURL(`tel:${formValues.customerPhone}`)}>
+                  <Pressable
+                    onPress={() => Linking.openURL(`tel:${formValues.customerPhone}`)}
+                    testID={warranty_info_test_ids.customer_phone}
+                    accessible={true}
+                    accessibilityLabel={warranty_info_test_ids.customer_phone}
+                  >
                     <Text style={styles.linkText}>{formValues.customerPhone}</Text>
                   </Pressable>
                 ) : null}
                 {formValues.customerEmail ? (
-                  <Pressable onPress={() => Linking.openURL(`mailto:${formValues.customerEmail}`)}>
+                  <Pressable
+                    onPress={() => Linking.openURL(`mailto:${formValues.customerEmail}`)}
+                    testID={warranty_info_test_ids.customer_email}
+                    accessible={true}
+                    accessibilityLabel={warranty_info_test_ids.customer_email}
+                  >
                     <Text style={styles.linkText}>{formValues.customerEmail}</Text>
                   </Pressable>
                 ) : null}
                 {formValues.address ? (
-                  <Pressable onPress={() => openMapWithDestination(formValues.address)}>
+                  <Pressable
+                    onPress={() => openMapWithDestination(formValues.address)}
+                    testID={warranty_info_test_ids.customer_address}
+                    accessible={true}
+                    accessibilityLabel={warranty_info_test_ids.customer_address}
+                  >
                     <Text style={styles.linkText}>{formValues.address}</Text>
                   </Pressable>
                 ) : null}

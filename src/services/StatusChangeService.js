@@ -1,5 +1,5 @@
 import moment from "moment";
-import { MathTruncHandler } from "../components/MathTruncHandler";
+import { MathTruncHandler, MathTruncStringHandler, numericIdOrRaw } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
@@ -160,7 +160,7 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
               `SELECT is_started_workflow, status
                FROM activity_line
                WHERE work_order_id = ? and assignment_id = ?
-               ORDER BY workflow_activity_id DESC
+               ORDER BY local_seq DESC
                LIMIT 1`,
               [isLunchTaskLocal ? 0 : sono, assignmentId],
               (__, activityResults) => {
@@ -259,7 +259,7 @@ export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId
       tx.executeSql(
         `SELECT is_started_workflow
           FROM activity_line
-          WHERE work_order_workflow_id = ? AND assignment_id = ? AND work_order_id = ? ORDER BY workflow_activity_id DESC LIMIT 1`,
+          WHERE work_order_workflow_id = ? AND assignment_id = ? AND work_order_id = ? ORDER BY local_seq DESC LIMIT 1`,
         [woWfId, assignmentId, work_order_id],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -297,7 +297,7 @@ export const updateStatusForWorkOrderAndAssignment = (
           `UPDATE work_order
            SET status = ?
            WHERE work_order_id = ?`,
-          [woStatus, Number(workOrderId)],
+          [woStatus, numericIdOrRaw(workOrderId)],
           () => {
             updateWorkOrderField(assignmentId, 'status', woStatus);
           },
@@ -312,7 +312,7 @@ export const updateStatusForWorkOrderAndAssignment = (
           `UPDATE assignment
            SET status = ?
            WHERE work_order_id = ? AND assignment_id = ?`,
-          [assignStatus, Number(workOrderId), Number(assignmentId)],
+          [assignStatus, numericIdOrRaw(workOrderId), MathTruncStringHandler(assignmentId)],
           () => {
             updateWorkOrderField(assignmentId, 'assignStatus', assignStatus);
           },
@@ -363,7 +363,7 @@ export const getActivityLineStatus = async (workOrderId, assignmentId) => {
         `SELECT status
          FROM activity_line
          WHERE work_order_id = ? AND assignment_id = ?
-         ORDER BY workflow_activity_id DESC
+         ORDER BY local_seq DESC
          LIMIT 1`,
         [workOrderId, assignmentId],
         (_, results) => {
@@ -445,7 +445,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
         FROM activity_line
         WHERE assignment_id = ?
           AND work_order_id = ?
-        ORDER BY workflow_activity_id DESC
+        ORDER BY local_seq DESC
         LIMIT 1
         `,
         [assignmentId, workOrderId],
@@ -484,15 +484,15 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
              AND a.work_order_id = t.work_order_id
             LEFT JOIN work_order wo
               ON wo.work_order_id = t.work_order_id
-            WHERE t.workflow_activity_id = (
-                SELECT MAX(t2.workflow_activity_id)
+            WHERE t.local_seq = (
+                SELECT MAX(t2.local_seq)
                 FROM activity_line t2
                 WHERE t2.assignment_id = t.assignment_id
                   AND t2.work_order_id = t.work_order_id
               )
               AND UPPER(t.status) = 'STARTED'
               AND t.technician_code = ?
-            ORDER BY t.workflow_activity_id DESC
+            ORDER BY t.local_seq DESC
             LIMIT 1
             `,
             [currentTechCode],
@@ -550,19 +550,10 @@ export const getTimeSheetServiceBySponser = async (item) => {
 export const getWorkOrderTimeSheetAsync = async workOrderId => {
   const network = await InternetConnectionCheck();
   if (!network) return [];
-  const response = await fetch(
-    Environment.middleWareUrl + `/Maintenance/TimeSheet?work_order_id=${workOrderId}`,
-    {
-      method: APIMETHODS.GET,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`,
-      },
-    },
-  );
-  if (!response.ok) {
+  try {
+    const response = await middlewareApi.get(`/Maintenance/TimeSheet?work_order_id=${workOrderId}`);
+    return response.data;
+  } catch (error) {
     throw new Error('Failed to fetch timesheet');
   }
-  return response.json();
 };

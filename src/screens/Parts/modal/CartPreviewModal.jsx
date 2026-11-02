@@ -31,7 +31,7 @@ import EmptyListView from '../../../components/molecules/EmptyListView';
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   const route = useRoute();
   const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
-  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck } = usePartsStore();
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck, lineStatusByKey } = usePartsStore();
   const canEditCart = getRolePermission('parts.cart.edit');
   const canRemoveFromCart = canEditCart && getRolePermission('parts.cart.remove');
   const canSaveCart = getRolePermission('parts.cart.save');
@@ -46,13 +46,17 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   }, [visible]);
 
   const cartData = useMemo(() =>
-    Object.values(cartCounter)
+    Object.entries(cartCounter)
+      .map(([compositeKey, item]) => ({
+        ...item,
+        lineStatus: lineStatusByKey[compositeKey] ?? item.lineStatus,
+      }))
       .filter(item =>
         !search.trim() ||
         (item.part_number || '').toLowerCase().includes(search.toLowerCase()) ||
         (item.description || '').toLowerCase().includes(search.toLowerCase())
       ),
-    [cartCounter, search]
+    [cartCounter, lineStatusByKey, search]
   );
 
   const totalCount = useMemo(

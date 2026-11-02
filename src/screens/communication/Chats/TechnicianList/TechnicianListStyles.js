@@ -53,11 +53,15 @@ export const TechnicianListStyles = StyleSheet.create({
     width: scaleIconBox(40),
     height: scaleIconBox(40),
   }),
-  avatarView: {
+  // The avatar grows with the icon setting; once it is wider than this
+  // column it would sit under the name, so the column grows with it (and the
+  // content column beside it shrinks). Unchanged at the default size.
+  avatarView: iconSize => ({
     flexDirection: 'row',
     alignItems: 'center',
     width: '10%',
-  },
+    minWidth: scaleIconBox(40) > 40 ? scaleIconBox(40) : undefined,
+  }),
   secondView: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -68,6 +72,7 @@ export const TechnicianListStyles = StyleSheet.create({
   },
   contentView: {
     width: '90%',
+    flexShrink: 1,
   },
   bottomLine: {
     width: '95%',

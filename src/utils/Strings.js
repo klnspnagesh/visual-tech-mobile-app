@@ -221,6 +221,7 @@ export default {
   WODETAILSNOTES: 'Notes',
   WODETAILSCONTACTS: 'Contacts',
   WODETAILSEQUIPMENTS: 'Equipments',
+  WODETAILSAITROUBLESHOOT: 'AiTroubleshoot',
   WODETAILSADDITIONALFIELDS: 'AdditionalFields',
   WODETAILSCOMMUNICATIONS: 'Communications',
   WODETAILSTECHNICIANS: 'Technicians',
@@ -337,6 +338,9 @@ export default {
   FILTERREQUIRED2: 'REQUIRED',
 
   WODETAIL: 'Details',
+  AI_FINDING_WORK_ORDER: 'Finding the work order...',
+  AI_DOWNLOADING_WORK_ORDER: 'Downloading the work order...',
+  AI_WORKFLOW_DELETED: 'This workflow was deleted from the work order.',
   WOWORKFLOW: 'Workflow',
   WOLIBRARY: 'Library',
 
@@ -441,6 +445,7 @@ export default {
   TAGSEARCHEMPTYMSG: 'Search for messages, people, files and more',
   UNSUPPORTED_FILE_TYPE_MSG: 'This file type is not supported on mobile',
   FILE_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this file right now. Please try again.',
+  NO_APP_TO_OPEN_FILE_MSG: 'No app on this device can open this file.',
   FILE_DOWNLOADING_MSG: 'Downloading file, please wait...',
   COMING_SOON_MSG: 'Coming Soon',
   EMAIL_PREVIEW_UNAVAILABLE_MSG: 'Unable to load this email right now. Please try again.',
@@ -534,6 +539,7 @@ export default {
   DESC: 'desc',
   MANUALSERROR:'Internal manuals failed to load. Use the AI manuals icon to auto-generate. Please note: This is not a guaranteed solution.',
   AI_MANUALS_ERROR: 'AI manuals failed to load. Please try again later.',
+  AI_MANUALS_NONE: 'No AI manuals were found for this equipment.',
   INTERNAL_MANUALS: 'Internal manuals',
   AI_MANUALS: 'Ai manuals',
 
@@ -654,6 +660,7 @@ export default {
   NO_LABOR_ENTRIES: 'No Labor Entries',
   LABOR_ENTRIES_SUBTITLE: 'Time sheet entries for this work order will appear here.',
   CLAIMS_NOT_FOUND: 'Claims Not Found',
+  WARRANTY_LIST_NOT_FOUND: 'Warranty List Not Found',
   ADD_EQUIPMENT_WARRANTY_PROMPT: 'Add equipment to enter warranty details.',
   EQUIPMENT_WARRANTY_SUBTITLE: 'Serial Number and vendor auto-fill from the linked equipment.',
   NO_ADDITIONAL_CHARGES: 'No additional charges configured.',

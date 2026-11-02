@@ -30,7 +30,7 @@ import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext
 import {
   handleBulkEquipmentSaveDelete,
   handleBulkEquipmentSaveDeleteOfline,
-  linkAndUnlinkEquipment,
+  bulkLinkAndUnlinkEquipment,
 } from '../../../services/EquipmentServices';
 import { getRolePermission } from '../../../utils/rolePermissions';
 // import { getEquipmentsAndCustomersOnSearch } from '../../../services/CustomerService';
@@ -488,7 +488,7 @@ const isLandscape = width > height;
   };
 
   // Compares the working list with the one loaded on open: new ones are linked ('A'),
-  // missing ones unlinked ('D'), one call each. Works offline too (the service queues them).
+  // missing ones unlinked ('D'), all in one bulk call. Works offline too (the service queues them).
   // Equipment Info reloads its list from link_relation on focus, so it shows what was saved.
   const handleLinkedEquipmentSave = async () => {
     if (!getRolePermission('equipment.details.edit')) return;
@@ -500,27 +500,29 @@ const isLandscape = width > height;
     const removed = initialLinkedEquipList.filter(it => !currentIds.has(String(it?.equipment_id)));
 
     setBulkSave(true);
-    const failed = [];
+    let failed = [];
     const changes = [
       ...removed.map(item => ({item, action: 'D'})),
       ...added.map(item => ({item, action: 'A'})),
     ];
-    for (const {item, action} of changes) {
+    if (changes.length) {
       try {
-        const res = await linkAndUnlinkEquipment({
-          action,
-          link_type: notesTagsTypes.equipment,
-          source_id: sourceId,
-          related_id: item?.equipment_id,
-          link_relation_id: action === 'D' ? item?.link_relation_id : null,
-          new_related_id: null,
-        });
-        if (action === 'A' ? res?.success === false : !res?.success) {
-          failed.push({item, action});
-        }
+        const results = await bulkLinkAndUnlinkEquipment(
+          changes.map(({item, action}) => ({
+            action,
+            link_type: notesTagsTypes.equipment,
+            source_id: sourceId,
+            related_id: item?.equipment_id,
+            link_relation_id: action === 'D' ? item?.link_relation_id : null,
+            new_related_id: null,
+          })),
+        );
+        failed = changes.filter(({action}, i) =>
+          action === 'A' ? results[i]?.success === false : !results[i]?.success,
+        );
       } catch (err) {
-        console.error('linkAndUnlinkEquipment save error', err);
-        failed.push({item, action});
+        console.error('bulkLinkAndUnlinkEquipment save error', err);
+        failed = changes;
       }
     }
     setBulkSave(false);
@@ -985,6 +987,9 @@ const RenderCurrentEquipment = () => {
 const RenderRefreshIcon = () =>
   (isConnected && erpSearch) ? (
     <Pressable
+      testID={equipment_test_ids.add_equipment_customer_equipments_refresh}
+      accessible={true}
+      accessibilityLabel={equipment_test_ids.add_equipment_customer_equipments_refresh}
       onPress={refreshCustomerEquipments}
       disabled={isCustEquipRefreshing}
       hitSlop={10}

@@ -1,6 +1,7 @@
 import {create} from 'zustand';
 
-const toId = id => String(id);
+// '65.0' (iOS SQLite) and 65 (API) are the same proposal / estimate.
+export const toId = id => String(id).replace(/\.0+$/, '');
 
 /**
  * Proposal sections per estimate, in the Edit Proposals draft shape

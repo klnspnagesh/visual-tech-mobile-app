@@ -1,7 +1,7 @@
 import React from 'react';
 import moment from 'moment';
 import {theme} from '../../../theme';
-import {View, Text, Pressable, ActivityIndicator} from 'react-native';
+import {View, Text, Pressable, ActivityIndicator, StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
 import DownloadIcon from '../../../assets/Images/download.svg';
 import HighlightText from './HighlightText';
@@ -27,7 +27,7 @@ const GlobalSearchResultItem = React.memo(
           testID={global_search_test_ids.global_search_section_header(item._sectionKey)}
           accessible={true}
           accessibilityLabel={`${item.label} section, ${item.isCollapsed ? 'collapsed' : 'expanded'}`}
-          style={styles.sectionHeader}
+          style={[styles.sectionHeader, localStyles.sectionHeaderWrap]}
           onPress={onToggleSection}>
           <View style={styles.sectionHeaderLeft}>
             {HeaderIcon && <HeaderIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
@@ -96,7 +96,7 @@ const GlobalSearchResultItem = React.memo(
                       ellipsizeMode="tail"
                     />
                   </View>
-                  <Text style={Workorderstyles.woNameTextname(fontSize)}>
+                  <Text style={[Workorderstyles.woNameTextname(fontSize), localStyles.woNumber]}>
                     #{item.interface_number || item.work_order_id}
                   </Text>
                 </View>
@@ -206,5 +206,17 @@ const GlobalSearchResultItem = React.memo(
     );
   },
 );
+
+// Large text size: the section count drops below the label rather than
+// running off the row, and a long work order number wraps within its share of
+// the title row instead of pushing past the card's clipped edge.
+const localStyles = StyleSheet.create({
+  sectionHeaderWrap: {
+    flexWrap: 'wrap',
+  },
+  woNumber: {
+    maxWidth: '60%',
+  },
+});
 
 export default GlobalSearchResultItem;

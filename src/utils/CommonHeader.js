@@ -8,17 +8,20 @@ import {WINDOWWIDTH} from './constants';
 import {useFontSize} from '../components/FontSizeContext';
 import Colors from './Colors';
 import SaveIcon from '../../src/assets/Images/save.svg';
+import KebabIcon from '../../src/assets/Images/HeaderKebab.svg';
 import Shareicon from '../../src/assets/Images/share.svg';
 import {utils_shared_test_ids} from './AutomationTestId';
 
-const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handleShare}) => {
+const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave, onSharePress, handleShare, showShareOptionsMenu}) => {
   const {fontSize, iconSize} = useFontSize();
   const BACK_ICON = require('../assets/Images/Backimg.png');
   const iconSizeValue = 24;
   const isViewMode = action === 'view';
   return (
     <View style={styles.container}>
-      <View style={styles.backButtonView}>
+      {/* Side columns grow with their icons (scaleIconBox), so a large back
+          arrow or share icon never runs into the title. */}
+      <View style={[styles.backButtonView, {minWidth: scaleIconBox(theme.iconSize.px32)}]}>
         <Pressable
           testID={utils_shared_test_ids.common_header_back}
           accessible={true}
@@ -28,23 +31,28 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handle
         </Pressable>
       </View>
       <View style={styles.titileView}>
+        {/* Trimmed with an ellipsis, not shrunk to fit: a long file name
+            shrunk to fit came out far smaller than the rest of the screen. */}
         <Text
           numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
+          ellipsizeMode="tail"
           style={styles.titleColor(fontSize)}>
           {title}
         </Text>
       </View>
-      <View style={styles.saveButton}>
+      <View style={[styles.saveButton, {minWidth: scaleIconBox(iconSizeValue)}]}>
   {!loading ? (
     <Pressable
       testID={utils_shared_test_ids.common_header_action}
       accessible={true}
       accessibilityLabel={utils_shared_test_ids.common_header_action}
-      onPress={isViewMode ? handleShare : handlePdfSave}>
+      onPress={isViewMode ? (showShareOptionsMenu ? onSharePress : handleShare) : handlePdfSave}>
       {isViewMode ? (
-        <Shareicon width={iconSizeValue} height={iconSizeValue} />
+        showShareOptionsMenu ? (
+          <KebabIcon width={iconSizeValue} height={iconSizeValue} />
+        ) : (
+          <Shareicon width={iconSizeValue} height={iconSizeValue} />
+        )
       ) : (
         <SaveIcon width={iconSizeValue} height={iconSizeValue} />
       )}
@@ -70,7 +78,9 @@ const styles = StyleSheet.create({
     height: scaleIconBox(theme.iconSize.px32),
   }),
   backButtonView: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: 0,
     alignItems: 'flex-start',
   },
   loaderView: {
@@ -91,7 +101,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   titileView: {
-    flex: 7,
+    flexGrow: 7,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -101,8 +114,10 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
   }),
   saveButton: {
-    flex: 1,
-    height: 38,
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: 0,
+    minHeight: 38,
     alignItems: 'flex-end',
     justifyContent: 'center',
   },

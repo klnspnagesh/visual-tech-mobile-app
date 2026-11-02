@@ -88,15 +88,40 @@ export const storeLocalDeviceAttachments = async (
   }
 };
  
-export const downloadThumbnailAttachmentToCache = async (thumbSasUrl, fileName) => {
+// Two attachments on different work orders (or a work order + its customer) can
+// legitimately share the same file_name — plain-filename keys collided and one
+// attachment's cached bytes silently stood in for another's. attachment_id is
+// unique per physical file, so it's included in the key whenever the caller has
+// it (matching the same convention queueAttachmentsForDownload/AttachmentServices
+// already use for the same reason). Callers that don't pass one keep the old,
+// collision-prone behavior rather than breaking outright.
+const cacheKeyFor = (attachmentId, fileName) =>
+  attachmentId && (typeof attachmentId === 'string' || typeof attachmentId === 'number')
+    ? `${attachmentId}_${fileName}`
+    : fileName;
+
+export const clearAttachmentCache = async (fileName, attachmentId = null) => {
+  if (!fileName) return;
+  const baseDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
+  const ninepackDir = `${baseDir}/ninepack`;
+  const key = cacheKeyFor(attachmentId, fileName);
+  await RNFS.unlink(`${ninepackDir}/${key}`).catch(() => {});
+  await RNFS.unlink(`${ninepackDir}/thumb_${key}`).catch(() => {});
+};
+
+// forceRefresh: an existing file at this path means "already cached" for a
+// brand-new attachment, but the path doesn't change when only an existing
+// attachment's content is edited — without this, a pull-to-refresh after
+// someone else's edit would see the stale file and never re-fetch it.
+export const downloadThumbnailAttachmentToCache = async (thumbSasUrl, fileName, attachmentId = null, forceRefresh = false) => {
   const baseDir =
     Platform.OS === 'android'
       ? RNFS.ExternalDirectoryPath
       : RNFS.DocumentDirectoryPath;
   const folderPath = `${baseDir}/ninepack`;
   await RNFS.mkdir(folderPath);
-  const filePath = `${folderPath}/${fileName}`;
-  const exists = await RNFS.exists(filePath);
+  const filePath = `${folderPath}/${cacheKeyFor(attachmentId, fileName)}`;
+  const exists = !forceRefresh && await RNFS.exists(filePath);
   if (!exists) {
     // Encode literal spaces so iOS NSURLSession doesn't reject the URL
     const safeUrl = thumbSasUrl.replace(/ /g, '%20');
@@ -105,9 +130,6 @@ export const downloadThumbnailAttachmentToCache = async (thumbSasUrl, fileName) 
   return filePath;
 };
 
-// RNFS defaults (5s connect, 15s read) abort large files on slow hosts or
-// patchy mobile data — a 38 MB manual takes minutes and any 15s stall killed
-// it. readTimeout is an idle timeout (no bytes for that long), not a total cap.
 const DOWNLOAD_TIMEOUTS = {
   connectionTimeout: 30000,
   readTimeout: 60000,
@@ -116,8 +138,8 @@ const DOWNLOAD_TIMEOUTS = {
 const MAX_DOWNLOAD_RESUMES = 3;
 
 // A cached file is reused only if it's non-empty and, for PDFs, ends with the
-// %%EOF trailer — an interrupted Android download used to leave a truncated
-// file at the final path that every later open then reused.
+// %%EOF trailer — an interrupted download or an HTTP error body (e.g. an
+// expired SAS link) saved at the final path would otherwise be reused forever.
 const isUsableCachedFile = async filePath => {
   try {
     const size = Number((await RNFS.stat(filePath)).size);
@@ -136,11 +158,8 @@ const isUsableCachedFile = async filePath => {
  *
  * On iOS, when a download times out or loses the connection and the server
  * supports range requests, RNFS only fires its `resumable` callback and never
- * settles the promise — without a handler the caller waited forever. Resume a
- * few times, then fail. Cancelling via `stopDownload` takes the same iOS path,
- * so a cancelled job rejects instead of resuming.
- *
- * @returns {{ jobId: number, cancel: () => void, promise: Promise<object> }}
+ * settles the promise — without a handler the caller waits forever. Resume a
+ * few times, then fail.
  */
 const startDownload = (fromUrl, toFile, { onProgress } = {}) => {
   let resumes = 0;
@@ -154,7 +173,6 @@ const startDownload = (fromUrl, toFile, { onProgress } = {}) => {
     toFile,
     ...DOWNLOAD_TIMEOUTS,
     progressInterval: 500,
-    // iOS only emits progress once begin has recorded the status code.
     begin: () => {},
     progress: onProgress
       ? ({ bytesWritten, contentLength }) => onProgress({ bytesWritten, contentLength })
@@ -183,29 +201,17 @@ const startDownload = (fromUrl, toFile, { onProgress } = {}) => {
   };
 };
 
-/**
- * Downloads a file into the app's ninepack folder (or reuses a valid cached
- * copy) and resolves with its local path. Downloads to a temporary file and
- * only moves it into place after a 2xx response with data, so a failed or
- * partial download never masquerades as the cached file.
- *
- * @param {string} sasUrl
- * @param {string} fileName
- * @param {{ onProgress?: (p: { bytesWritten: number, contentLength: number }) => void,
- *           onStart?: (job: { cancel: () => void }) => void }} [options]
- */
-export const downloadAttachmentToCache = async (sasUrl, fileName, { onProgress, onStart } = {}) => {
-  const baseDir =
-    Platform.OS === 'android'
-      ? RNFS.ExternalDirectoryPath
-      : RNFS.DocumentDirectoryPath;
-  const folderPath = `${baseDir}/ninepack`;
-  await RNFS.mkdir(folderPath);
-  const filePath = `${folderPath}/${fileName}`;
-  if (await RNFS.exists(filePath)) {
-    if (await isUsableCachedFile(filePath)) return filePath;
-    await RNFS.unlink(filePath).catch(() => {});
+// Downloads in flight, keyed by destination path. Callers asking for the same
+// file share one download instead of racing on the same temporary file.
+const inFlightDownloads = new Map();
+
+const downloadToPath = async (sasUrl, filePath, forceRefresh = false, { onProgress, onStart } = {}) => {
+  if (!forceRefresh && await RNFS.exists(filePath) && await isUsableCachedFile(filePath)) {
+    return filePath;
   }
+  // Download to a temporary file and only move it into place after a 2xx
+  // response with data, so a failed or partial download never becomes the
+  // cached file.
   const tempPath = `${filePath}.download`;
   await RNFS.unlink(tempPath).catch(() => {});
   const safeUrl = sasUrl.replace(/ /g, '%20');
@@ -219,12 +225,35 @@ export const downloadAttachmentToCache = async (sasUrl, fileName, { onProgress, 
     if (!(Number((await RNFS.stat(tempPath)).size) > 0)) {
       throw new Error('Download failed (empty file)');
     }
+    await RNFS.unlink(filePath).catch(() => {});
     await RNFS.moveFile(tempPath, filePath);
   } catch (error) {
     await RNFS.unlink(tempPath).catch(() => {});
     throw error;
   }
   return filePath;
+};
+
+// A form or attachment name can hold a path separator (AI-generated forms like
+// "Low Production/Freeze-up"); used as-is it points into a folder that doesn't
+// exist and the download fails.
+export const toLocalFileName = fileName => String(fileName ?? '').replace(/[/\\]/g, '_');
+
+export const downloadAttachmentToCache = async (sasUrl, fileName, attachmentId = null, forceRefresh = false, callbacks = {}) => {
+  const baseDir =
+    Platform.OS === 'android'
+      ? RNFS.ExternalDirectoryPath
+      : RNFS.DocumentDirectoryPath;
+  const folderPath = `${baseDir}/ninepack`;
+  await RNFS.mkdir(folderPath);
+  const filePath = `${folderPath}/${cacheKeyFor(attachmentId, toLocalFileName(fileName))}`;
+  if (!inFlightDownloads.has(filePath)) {
+    inFlightDownloads.set(
+      filePath,
+      downloadToPath(sasUrl, filePath, forceRefresh, callbacks).finally(() => inFlightDownloads.delete(filePath)),
+    );
+  }
+  return inFlightDownloads.get(filePath);
 };
 
 export const downloadMasterForms = async (sasUrl, fileName) => {
@@ -234,7 +263,7 @@ export const downloadMasterForms = async (sasUrl, fileName) => {
       : RNFS.DocumentDirectoryPath;
   const folderPath = `${baseDir}/ninepack`;
   await RNFS.mkdir(folderPath);
-  const filePath = `${folderPath}/${fileName}`;
+  const filePath = `${folderPath}/${toLocalFileName(fileName)}`;
   const safeUrl = sasUrl.replace(/ /g, '%20');
   await RNFS.downloadFile({ fromUrl: safeUrl, toFile: filePath }).promise;
   return filePath;

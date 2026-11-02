@@ -23,7 +23,7 @@ import useWorkflowParentClaim from '../../workflow/useWorkflowParentClaim';
 import {ESTIMATE_PARENT} from '../../workflow/WorkflowParent';
 import ProposalMediaPicker from '../proposals/components/ProposalMediaPicker';
 import {ADD_WORKFLOW_PAGE, BOTTOM_TAB_NAVIGATION, notesTagsTypes} from '../../../utils/constants';
-import {estimate_details_test_ids} from '../../../utils/AutomationTestId';
+import {estimate_details_test_ids, top_tabs_test_ids} from '../../../utils/AutomationTestId';
 import GalleryAddIcon from '../../../assets/Images/GalleryAdd.svg';
 import EyeIcon from '../../../assets/Images/Eye.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
@@ -91,9 +91,9 @@ const EstimateDetailsScreen = ({route, navigation}) => {
   const routes = useMemo(
     () => [
       DETAILS_ROUTE,
-      REGISTRY_ROUTE,
       ...(canViewWorkflows ? [WORKFLOW_ROUTE] : []),
       ...(canViewMedia ? [MEDIA_ROUTE] : []),
+      REGISTRY_ROUTE,
     ],
     [canViewWorkflows, canViewMedia],
   );
@@ -265,6 +265,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
           {...props}
           iconProps={TAB_ICON_PROPS}
           isLargeScreen={layout.width > LARGE_SCREEN_WIDTH}
+          tabTestID={top_tabs_test_ids.estimate_details_top_tab}
         />
       </View>
     ),

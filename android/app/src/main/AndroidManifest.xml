@@ -69,6 +69,14 @@
         android:value="true" />
 
 </activity>
+
+        <!-- Photo Editor Activity -->
+        <activity
+            android:name="com.vtmobile.imageeditor.PhotoEditorActivity"
+            android:theme="@style/AppTheme"
+            android:screenOrientation="portrait"
+            android:exported="false" />
+
         <!-- <meta-data  android:name="com.dieam.reactnativepushnotification.notification_foreground"
                     android:value="false"/>
         <receiver android:name="com.dieam.reactnativepushnotification.modules.RNPushNotificationActions" android:exported="false"/>

@@ -7,7 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0BE7D6CB4F3640F88FC001D7 /* PhotoEditorModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84A2595DBDF38A103DFCE30E /* PhotoEditorModule.swift */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		17485404249B51AC7C44688C /* PhotoEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123F01E153572DE43038983F /* PhotoEditorViewController.swift */; };
 		4139F1C52FB1DAB800343203 /* pdf_share.png in Resources */ = {isa = PBXBuildFile; fileRef = 4139F1C42FB1DAB800343203 /* pdf_share.png */; };
 		41C8414C30810699000E134B /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41C8414B30810699000E134B /* SceneDelegate.swift */; };
 		4A0C1D0100000000000000B1 /* DataplateOcrModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A1 /* DataplateOcrModule.swift */; };
@@ -18,6 +20,7 @@
 		4A0C1D0100000000000000B6 /* ImagePreprocessorModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A6 /* ImagePreprocessorModule.m */; };
 		4A0C1D0100000000000000B8 /* PdfThumbnailModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A8 /* PdfThumbnailModule.swift */; };
 		4A0C1D0100000000000000B9 /* PdfThumbnailModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 4A0C1D0100000000000000A9 /* PdfThumbnailModule.m */; };
+		6355A14C3E747E30C11F7EE2 /* PhotoEditorModule.m in Sources */ = {isa = PBXBuildFile; fileRef = E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */; };
 		74005B3D52DFFE2949A51023 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -35,6 +38,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		123F01E153572DE43038983F /* PhotoEditorViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PhotoEditorViewController.swift; path = VTMAPP/PhotoEditorViewController.swift; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* VTMAPP.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VTMAPP.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = VTMAPP/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = VTMAPP/Info.plist; sourceTree = "<group>"; };
@@ -55,6 +59,7 @@
 		6B2B3590DF78CBFAC59B3C23 /* Pods-VTMAPP.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.release.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.release.xcconfig"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = VTMAPP/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = VTMAPP/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		84A2595DBDF38A103DFCE30E /* PhotoEditorModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PhotoEditorModule.swift; path = VTMAPP/PhotoEditorModule.swift; sourceTree = "<group>"; };
 		C82DB4A42E44C8560062CFF1 /* Roboto.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Roboto.ttf; path = ../src/assets/fonts/Roboto.ttf; sourceTree = "<group>"; };
 		C82DB4A62E44C8760062CFF1 /* RobotoMedium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = RobotoMedium.ttf; path = ../src/assets/fonts/RobotoMedium.ttf; sourceTree = "<group>"; };
 		C82DB4A72E44C8760062CFF1 /* RobotoBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = RobotoBold.ttf; path = ../src/assets/fonts/RobotoBold.ttf; sourceTree = "<group>"; };
@@ -66,6 +71,7 @@
 		C88845993054420400DC4515 /* ShareOverlayModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ShareOverlayModule.m; sourceTree = "<group>"; };
 		C888459A3054420400DC4515 /* ShareOverlayModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareOverlayModule.swift; sourceTree = "<group>"; };
 		CA6045C1982EC9393BAD79F8 /* libPods-VTMAPP.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VTMAPP.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = PhotoEditorModule.m; path = VTMAPP/PhotoEditorModule.m; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -99,6 +105,9 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				84A2595DBDF38A103DFCE30E /* PhotoEditorModule.swift */,
+				E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */,
+				123F01E153572DE43038983F /* PhotoEditorViewController.swift */,
 				41C8414B30810699000E134B /* SceneDelegate.swift */,
 			);
 			name = VTMAPP;
@@ -265,9 +274,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -319,9 +332,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -338,6 +355,9 @@
 				C888459B3054420400DC4515 /* ShareOverlayModule.m in Sources */,
 				C888459C3054420400DC4515 /* ShareOverlayModule.swift in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
+				0BE7D6CB4F3640F88FC001D7 /* PhotoEditorModule.swift in Sources */,
+				6355A14C3E747E30C11F7EE2 /* PhotoEditorModule.m in Sources */,
+				17485404249B51AC7C44688C /* PhotoEditorViewController.swift in Sources */,
 				4A0C1D0100000000000000B1 /* DataplateOcrModule.swift in Sources */,
 				4A0C1D0100000000000000B2 /* DataplateOcrModule.m in Sources */,
 				4A0C1D0100000000000000B3 /* DocumentEdgeDetectorModule.swift in Sources */,
@@ -362,7 +382,7 @@
 				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = VTMAPP/Info.plist;
@@ -398,7 +418,7 @@
 				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				INFOPLIST_FILE = VTMAPP/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
@@ -507,10 +527,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -528,7 +545,7 @@
 				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
@@ -871,10 +888,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -943,10 +957,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

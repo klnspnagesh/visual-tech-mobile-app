@@ -28,14 +28,13 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
 import ImageResizer from 'react-native-image-resizer';
-import {ModalPositions} from '../../utils/Values';
-import {isTablet} from 'react-native-device-info';
+import {ModalPositions, scaleIconBox} from '../../utils/Values';
+import {useFontSize} from '../../components/FontSizeContext';
 import {scale, scaleControl} from '../../utils/Responsive';
+import { openPhotoEditor as openNativeEditor } from '../../utils/PhotoEditor';
+import { buildCacheBustedUri } from '../../components/molecules/AttachmentUtils';
 import {theme} from '../../theme';
-import {
-  update_modal_test_ids,
-  workflows_test_ids,
-} from '../../utils/AutomationTestId';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const MAX_PHOTOS = 10;
 const LIVE_DETECT_INTERVAL_MS = 450;
@@ -88,12 +87,15 @@ const CameraModal = ({
   showZoomPresets = false,
   autoCapture = false,
 }) => {
+  // Re-renders on an icon size change so the edited badge (scaleIconBox) follows it.
+  const {iconSize} = useFontSize();
   const cameraRef = useRef(null);
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
   const [capturedPhotos, setCapturedPhotos] = useState([]);
   const [isCapturing, setIsCapturing] = useState(false);
   const flashOpacity = useRef(new Animated.Value(0)).current;
+  const [editingPhotoIndex, setEditingPhotoIndex] = useState(null);
 
   const getCameraByPosition = position => {
     if (!devices) return null;
@@ -321,22 +323,25 @@ const CameraModal = ({
     triggerFlash();
 
     try {
-      // Android: takeSnapshot grabs the live preview frame instantly (zero
-      // sensor-pipeline delay). iOS: takeSnapshot is unsupported, so we fall
-      // back to takePhoto with 'balanced' priority to reduce latency.
-      const photo = Platform.OS === 'android' && !fullResolution
-        ? await cameraRef.current.takeSnapshot({quality: 85})
-        : await cameraRef.current.takePhoto({
-            qualityPrioritization: fullResolution ? 'quality' : 'balanced',
-            flash: 'off',
-            enableShutterSound: true,
-          });
+      // Use takePhoto on both platforms to capture at full sensor resolution
+      // Important for marked images: ensures high quality capture for annotations
+      const photo = await cameraRef.current.takePhoto({
+        qualityPrioritization: 'quality',
+        flash: 'off',
+        enableShutterSound: true,
+      });
+
+      // Store original path for high-quality capture in editor.
+      // vision-camera's photo.path may already be a file:// URI on iOS, so guard
+      // against double-prefixing (`file://file:///...`).
+      const originalPhotoUri = photo.path.startsWith('file://')
+        ? photo.path
+        : `file://${photo.path}`;
 
       if (fullResolution) {
-        const fullPath = photo.path.startsWith('file://') ? photo.path : `file://${photo.path}`;
         setcameraSwitch(false);
         takePicture({
-          path: fullPath,
+          path: originalPhotoUri,
           width: photo.width,
           height: photo.height,
           quad: quadForCrop,
@@ -345,18 +350,40 @@ const CameraModal = ({
         return;
       }
 
+      // Canvas has max texture limit (~2048 safe max to avoid crashes)
+      const MAX_SAFE_CANVAS = 2048;
+
+      let displayWidth = photo.width;
+      let displayHeight = photo.height;
+
+      if (photo.width > MAX_SAFE_CANVAS || photo.height > MAX_SAFE_CANVAS) {
+        const aspectRatio = photo.width / photo.height;
+        if (photo.width >= photo.height) {
+          displayWidth = MAX_SAFE_CANVAS;
+          displayHeight = Math.round(MAX_SAFE_CANVAS / aspectRatio);
+        } else {
+          displayHeight = MAX_SAFE_CANVAS;
+          displayWidth = Math.round(MAX_SAFE_CANVAS * aspectRatio);
+        }
+      }
+
+      // Create scaled display version for canvas safety, keep original for editing
       const resized = await ImageResizer.createResizedImage(
         photo.path,
-        photo.width  || 4000,
-        photo.height || 3000,
+        displayWidth,
+        displayHeight,
         'JPEG',
-        85,
-        // outputOrientation="preview" on <Camera> corrects iOS orientation.
-        // Android front camera still needs the -90 mirror fix.
-        cameraFlip && Platform.OS === 'android' && !isTablet() ? -90 : 0,
+        98,
+        0,
       );
 
-      const captured = {path: resized.uri, name: resized.name, size: resized.size};
+      const displayUri = `file://${resized.path}`;
+      const captured = {
+        path: displayUri,
+        originalPath: originalPhotoUri,
+        name: `${Date.now()}.jpg`,
+        size: 0,
+      };
 
 
       if (singleCapture) {
@@ -374,14 +401,89 @@ const CameraModal = ({
   };
   captureRef.current = capturePhoto;
 
+  const openPhotoEditor = async index => {
+    try {
+      const photo = capturedPhotos[index];
+      // Re-edit from current PNG if already edited, otherwise use original high-res
+      const photoPath = photo.edited
+        ? photo.path
+        : (photo.originalPath || photo.path);
+
+      const result = await openNativeEditor(photoPath);
+
+      // Handle the result - pass index directly to avoid state timing issues
+      handlePhotoEdit(index, {
+        imagePath: result.imagePath,
+        strokes: result.strokes || [],
+        hasMarkup: result.strokes && result.strokes.length > 0,
+        isCropped: result.isCropped || false,
+        cropWidth: result.cropWidth || 0,
+        cropHeight: result.cropHeight || 0,
+        imageSize: { width: 600, height: 900 },
+        scaleFactors: { scaleX: 1, scaleY: 1 },
+      });
+    } catch (error) {
+      // User closed the editor — not an error, just ignore it
+      if (error?.message?.toLowerCase().includes('cancel')) return;
+      console.error('Error opening photo editor:', error);
+      Alert.alert('Error', 'Failed to open photo editor: ' + error.message);
+    }
+  };
+
+  const handlePhotoEdit = async (photoIndex, result) => {
+    if (photoIndex === null || photoIndex === undefined) return;
+
+    try {
+      const editedImagePath = `file://${result.imagePath}`;
+
+      const editedPhoto = {
+        ...capturedPhotos[photoIndex],
+        path: editedImagePath,
+        edited: result.hasMarkup || result.isCropped ? true : false,
+        strokes: result.strokes || [],
+        hasMarkup: result.hasMarkup || false,
+        isCropped: result.isCropped || false,
+        cropWidth: result.cropWidth || 0,
+        cropHeight: result.cropHeight || 0,
+        editTime: Date.now().toString(),
+      };
+
+      // Replace photo in list
+      setCapturedPhotos(prev => {
+        const updated = [...prev];
+        updated[photoIndex] = editedPhoto;
+        return updated;
+      });
+
+    } catch (error) {
+      console.error('Error saving edited photo:', error);
+      Alert.alert('Error', 'Failed to save edited photo');
+    }
+  };
+
   const removePhoto = index => {
     setCapturedPhotos(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleDone = () => {
+  const handleDone = async () => {
     if (capturedPhotos.length === 0) return;
     setcameraSwitch(false);
-    takePicture(capturedPhotos);
+
+    const photosWithMarkup = await Promise.all(
+      capturedPhotos.map(async (photo) => {
+        let uploadPath = (photo.hasMarkup || photo.isCropped)
+          ? photo.path
+          : (photo.originalPath || photo.path);
+
+        return {
+          ...photo,
+          markup: photo.hasMarkup ? { strokes: photo.strokes, hasMarkup: true } : null,
+          uploadPath,
+        };
+      })
+    );
+
+    takePicture(photosWithMarkup);
   };
 
   const handleClose = () => {
@@ -478,6 +580,9 @@ const CameraModal = ({
           {liveDetectionEnabled && (
             <View style={styles.liveStatusRow} pointerEvents="box-none">
               <Pressable
+                testID={workflows_test_ids.workflow_camera_auto_toggle}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_camera_auto_toggle}
                 style={[styles.autoChip, autoOn && styles.autoChipOn]}
                 onPress={() => setAutoOn(prev => !prev)}>
                 <Text style={[styles.autoChipText, autoOn && styles.autoChipTextOn]}>
@@ -498,9 +603,9 @@ const CameraModal = ({
 
           {/* Close button */}
           <Pressable
-            testID={update_modal_test_ids.cancel}
+            testID={workflows_test_ids.workflow_camera_close}
             accessible={true}
-            accessibilityLabel={update_modal_test_ids.cancel}
+            accessibilityLabel={workflows_test_ids.workflow_camera_close}
             style={styles.closeButton}
             onPress={handleClose}>
             <Icon name="close" size={theme.iconSize.lg} color={Colors.white} />
@@ -516,11 +621,31 @@ const CameraModal = ({
                 style={styles.thumbnailStrip}
                 contentContainerStyle={styles.thumbnailContent}>
                 {capturedPhotos.map((photo, index) => (
-                  <View key={index} style={styles.thumbnailWrapper}>
-                    <Image
-                      source={{uri: photo.path}}
-                      style={styles.thumbnail}
-                    />
+                  <View key={`thumb-${index}-${photo.editTime}`} style={styles.thumbnailWrapper}>
+                    <Pressable
+                      testID={workflows_test_ids.workflow_camera_edit_photo(index)}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_camera_edit_photo(index)}
+                      onPress={() => openPhotoEditor(index)}
+                      style={styles.thumbnailButton}>
+                      <Image
+                        key={`img-${photo.path}-${photo.editTime}`}
+                        source={{uri: buildCacheBustedUri(photo.path, photo.editTime)}}
+                        style={styles.thumbnail}
+                        onError={(e) => console.log('Image load error:', e)}
+                        defaultSource={null}
+                      />
+                      {photo.hasMarkup && (
+                        <View style={styles.editedBadge(iconSize)}>
+                          <Icon name="checkmark" size={scale(12)} color={Colors.white} />
+                        </View>
+                      )}
+                      {photo.edited && !photo.hasMarkup && (
+                        <View style={styles.editedBadge(iconSize)}>
+                          <Icon name="checkmark" size={scale(12)} color={Colors.white} />
+                        </View>
+                      )}
+                    </Pressable>
                     <Pressable
                       testID={workflows_test_ids.workflow_camera_remove_photo(index)}
                       accessible={true}
@@ -542,6 +667,9 @@ const CameraModal = ({
                   return (
                     <Pressable
                       key={preset.factor}
+                      testID={workflows_test_ids.workflow_camera_zoom_preset(preset.factor)}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_camera_zoom_preset(preset.factor)}
                       style={[styles.zoomChip, selected && styles.zoomChipSelected]}
                       onPress={() => {
                         setSelectedFactor(preset.factor);
@@ -588,7 +716,7 @@ const CameraModal = ({
                     accessible={true}
                     accessibilityLabel={workflows_test_ids.workflow_camera_done}
                     style={styles.doneButton} onPress={handleDone}>
-                    <Text style={styles.doneText} numberOfLines={1}>
+                    <Text style={styles.doneText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
                       Done ({capturedPhotos.length})
                     </Text>
                   </Pressable>
@@ -603,6 +731,8 @@ const CameraModal = ({
             </View>
           )}
         </View>
+
+        {/* Using native photo editor - no modal needed */}
       </Modal>
     </View>
   );
@@ -674,6 +804,11 @@ const styles = StyleSheet.create({
     width: THUMB,
     height: THUMB,
   },
+  thumbnailButton: {
+    width: THUMB,
+    height: THUMB,
+    position: 'relative',
+  },
   thumbnail: {
     width: THUMB,
     height: THUMB,
@@ -681,6 +816,18 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: Colors.white,
   },
+  // Circle around the checkmark glyph, which grows with the icon setting.
+  editedBadge: iconSize => ({
+    position: 'absolute',
+    bottom: scale(2),
+    right: scale(2),
+    backgroundColor: Colors.green,
+    borderRadius: scaleIconBox(scale(10)),
+    width: scaleIconBox(scale(18)),
+    height: scaleIconBox(scale(18)),
+    justifyContent: 'center',
+    alignItems: 'center',
+  }),
   // Badge stays inside the thumbnail so the ScrollView never clips it
   removeButton: {
     position: 'absolute',

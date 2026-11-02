@@ -18,6 +18,8 @@ import { MathTruncStringHandler } from '../components/MathTruncHandler';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { insertOneCustomerOnSelect } from '../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import { deleteCustomerRecordsMissingFromServer } from '../sqlDatabase/LocalDbComponents/DbSyncMaintenance';
 
 
 export const getCustomersOnlineAsync = async () => {
@@ -169,21 +171,79 @@ export const refreshWorkOrderContactsIfMissing = async (workOrderId, customerId,
   await refreshWorkOrderContacts(workOrderId, customerId);
 };
 
-export const syncCustomerTagsNotesFromServer = async customerId => {
+// removeMissing: also delete this customer's local tags/notes/recent views that the
+// server no longer returns (deleted elsewhere). Used by the Customer Info refresh only.
+export const syncCustomerTagsNotesFromServer = async (customerId, { removeMissing = false } = {}) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   if (!isConnected) {
     return null;
   }
   const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(customerId);
-  const bulkInserts = [
+  const serverData = [
     { tableName: 'tag', objects: tagNoteMemoryData?.tags },
     { tableName: 'note', objects: tagNoteMemoryData?.notes },
     { tableName: 'recent_view', objects: tagNoteMemoryData?.recent_views },
-  ].filter(item => item.objects?.length);
+  ];
+  if (removeMissing) {
+    await deleteCustomerRecordsMissingFromServer(customerId, notesTagsTypes.customer, serverData)
+      .catch(error => console.error('Error removing customer records deleted on server:', error));
+  }
+  const bulkInserts = serverData.filter(item => item.objects?.length);
   if (bulkInserts.length > 0) {
     await insertOrReplaceBulkObjects(bulkInserts);
   }
   return tagNoteMemoryData;
+};
+
+export const getCustomerOnlineAsync = async customerId => {
+  try {
+    if (!customerId) {
+      throw new Error('Customer ID is required');
+    }
+    const response = await middlewareApi.get(`/VTSCustomer/GetCustomer?customer_id=${customerId}`);
+    return response.data;
+  } catch (error) {
+    console.error('getCustomerOnlineAsync error:', error);
+    throw error;
+  }
+};
+
+// Downloads the customer record and upserts it into the local customer table.
+// The server row is laid over the existing local row so columns the API does not
+// return keep their local values instead of being blanked by the upsert.
+export const syncCustomerRecordFromServer = async customerId => {
+  try {
+    const custId = Number(customerId);
+    if (!custId) {
+      return null;
+    }
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      return null;
+    }
+    const response = await getCustomerOnlineAsync(custId);
+    const payload = response?.data ?? response;
+    const serverCustomer = Array.isArray(payload) ? payload[0] : payload;
+    if (!serverCustomer || Number(serverCustomer.customer_id) !== custId) {
+      return null;
+    }
+    const definedFields = Object.fromEntries(
+      Object.entries(serverCustomer).filter(([, value]) => value !== undefined && value !== null),
+    );
+    const [localCustomer] = await readRows('SELECT * FROM customer WHERE customer_id = ?', [custId]);
+    const merged = {
+      ...localCustomer,
+      ...definedFields,
+      name: definedFields.name ?? definedFields.customer_name ?? localCustomer?.name,
+      customer_id: custId,
+      sponsor_id: localCustomer?.sponsor_id || useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+    };
+    await insertOneCustomerOnSelect(merged);
+    return merged;
+  } catch (error) {
+    console.error('syncCustomerRecordFromServer error:', error);
+    return null;
+  }
 };
 
 export const getTagsNotesRecentViewsByReferenceId = async referenceId => {
@@ -729,84 +789,39 @@ export const getEquipmentsAndCustomersOnSearch = async (searchTerm, interfaceNum
       SearchType: searchType,
       SearchText: searchTerm,
     };
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonIntegrations/SearchCustomerData`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(apiObj),
-      },
-    );
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch: ${response.status} ${errorText}`,
-      );
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/CommonIntegrations/SearchCustomerData', apiObj);
+    return response.data;
   } catch (error) {
     console.error('getEquipmentsOnSearch error:', error);
+    if (error?.response) {
+      throw new Error(`Failed to fetch: ${error.response.status} ${JSON.stringify(error.response.data ?? '')}`);
+    }
     throw error;
   }
 };
 
 export const getExactContactItemFromSearch = async (contactItem) => {
   try {
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonData/SaveContactofCustomer`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(contactItem),
-      },
-    );
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch contact: ${response.status} ${errorText}`,
-      );
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/CommonData/SaveContactofCustomer', contactItem);
+    return response.data;
   } catch (error) {
     console.error('getEquipmentsOnSearch error:', error);
+    if (error?.response) {
+      throw new Error(`Failed to fetch contact: ${error.response.status} ${JSON.stringify(error.response.data ?? '')}`);
+    }
     throw error;
   }
 };
 
 export const getExactEquipmentFromSearch = async (equipItem) => {
   try {
-    const response = await fetch(
-      `${Environment.middleWareUrl}/CommonData/SaveEquipmentofCustomer`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify(equipItem),
-      },
-    );
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(
-        `Failed to fetch equipment: ${response.status} ${errorText}`,
-      );
-    }
-    const resJson = await response.json();
-    return resJson;
+    const response = await middlewareApi.post('/CommonData/SaveEquipmentofCustomer', equipItem);
+    return response.data;
   } catch (error) {
     console.error('getEquipmentsOnSearch error:', error);
+    if (error?.response) {
+      throw new Error(`Failed to fetch equipment: ${error.response.status} ${JSON.stringify(error.response.data ?? '')}`);
+    }
     throw error;
   }
 };

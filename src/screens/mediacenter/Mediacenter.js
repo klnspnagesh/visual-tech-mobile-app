@@ -26,7 +26,7 @@ import FileIcon from '../../assets/Images/File.svg';
 import TimeLogSvg from '../../assets/Images/TimeLog.svg';
 import { buildWorkOrderSections, buildActivitySections } from './TimeLogGroupUtils';
 import { TimeLogCards } from '../Labors/DailyTimeLog';
-import { isPdf, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isInAppPreviewFile, isPdf, isViewableDocument } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -39,7 +39,7 @@ import { FlashList } from '@shopify/flash-list';
 import AttachmentSectionHeader from '../../components/molecules/AttachmentSectionHeader';
 import ViewToggle from '../../components/molecules/ViewToggle';
 import { AttachmentListItem, AttachmentGridThumb } from '../../components/molecules/AttachmentListGridView';
-import { getFilePreviewErrorMessage, openDocumentAttachment, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { getActivityLines } from '../../services/StatusChangeService';
@@ -212,7 +212,7 @@ const Mediacenter = ({ navigation }) => {
       const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-      const today = new Date().toISOString().split('T')[0];
+      const today = getDateRange('today').startDate; // local date, as the work order list uses
       db.transaction(tx => {
         tx.executeSql(
           `SELECT DISTINCT rv.*
@@ -267,7 +267,7 @@ const Mediacenter = ({ navigation }) => {
     const network = await InternetConnectionCheck();
     const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-    const today = new Date().toISOString().split('T')[0];
+    const today = getDateRange('today').startDate; // local date, as the work order list uses
      let payload = {}
           payload = {
             TechnicianCode: String(Tech_Id),
@@ -376,6 +376,9 @@ const Mediacenter = ({ navigation }) => {
 
     if (isPdf(it.file_type)) {
       showPdfFun(it);
+    }
+    else if (isInAppPreviewFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
+      openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
     }
     else if (isViewableDocument(it?.file_type)) {
       openDocumentAttachment(it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));

@@ -91,6 +91,9 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                   <View style={styles.InputView}>
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
+                        testID={work_order_test_ids.work_order_tag_modal_input}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_tag_modal_input}
                         style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
                         multiline={true}
                         placeholder={'Input Tag Name'}

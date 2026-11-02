@@ -12,7 +12,7 @@ import {
 import CustomButton from '../../../../components/atoms/CustomButton';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import {alignProps, attachDeleteProp, ModalPositions} from '../../../../utils/Values';
+import {alignProps, attachDeleteProp, ModalPositions, scaleIconBox} from '../../../../utils/Values';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {
@@ -60,6 +60,7 @@ const AttachmentDeleteModal = ({
   attachType,
   contactProfileDelete,
   FromLibrary,
+  isStepOriginView,
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
     const [messageModalVisible, setMessageModalVisible] = React.useState(false);
@@ -98,8 +99,17 @@ const AttachmentDeleteModal = ({
         getAttachmentReferenceTypeById(attachId, referenceType, referenceId),
         'getAttachmentReferenceTypeById'
       );
+      // Step attachments must only be deletable from the workflow step page, never
+      // from Library — check this directly instead of relying on is_primary alone,
+      // since Library's copy now carries the attachment's TRUE reference_type.
+      // `FromLibrary` is hardcoded true by every screen that renders this modal
+      // (Library, CustLibrary, EquipmentLibrary, and the step's own attachment view),
+      // so it can't distinguish "opened from Library" from "opened from the step
+      // page" — only `isStepOriginView` (set solely by the step's own view) can.
+      const isStepAttachment = referenceType === notesTagsTypes.work_order_step;
+      const blockAsStepAttachment = isStepAttachment && !isStepOriginView;
 
-      if (FromLibrary && !isPrimary) {
+      if (FromLibrary && (!isPrimary || blockAsStepAttachment)) {
         showingMessage = true;
         setMessageModalVisible(true);
         // Alert.alert("This file can only be deleted from its original location.");
@@ -262,6 +272,7 @@ else {
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
+                      testID={wo_list_image_test_ids.wo_image_delete_modal_cancel}
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
                       )}
@@ -269,9 +280,10 @@ else {
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
                       onClick={AttachmentCloseModal}
                       imageUrl={require('../../../../assets/Images/AddMain.png')}
-                      imageStyle={ErrorModalStyles.cancelimageStyle(20)}
+                      imageStyle={ErrorModalStyles.cancelimageStyle(scaleIconBox(20))}
                     />
                     <CustomButton
+                      testID={wo_list_image_test_ids.wo_image_delete_modal_confirm}
                       btnStyle={WorkFlowModalStyles.customButtonEqpt(
                         orientation,
                       )}
@@ -289,7 +301,7 @@ else {
                           ? null
                           : require('../../../../assets/Images/trash.png')
                       }
-                      imageStyle={ErrorModalStyles.deleteimageStyle(20)}
+                      imageStyle={ErrorModalStyles.deleteimageStyle(scaleIconBox(20))}
                     />
                   </View>
                 </View>

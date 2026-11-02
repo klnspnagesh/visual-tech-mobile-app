@@ -485,6 +485,9 @@ useEffect(() => {
                       },
                     ]}>
                     <TextInput
+                      testID={memory_board_test_ids.memory_board_preview_input(previewId)}
+                      accessible={true}
+                      accessibilityLabel={memory_board_test_ids.memory_board_preview_input(previewId)}
                       multiline
                       placeholder="Please enter description."
                       placeholderTextColor={Colors.gray3}
@@ -677,6 +680,9 @@ useEffect(() => {
                       },
                     ]}>
                     <TextInput
+                      testID={memory_board_test_ids.memory_board_preview_input(previewId)}
+                      accessible={true}
+                      accessibilityLabel={memory_board_test_ids.memory_board_preview_input(previewId)}
                       multiline
                       placeholder="Please enter description."
                       placeholderTextColor={Colors.gray3}
@@ -876,6 +882,9 @@ useEffect(() => {
                       },
                     ]}>
                     <TextInput
+                      testID={memory_board_test_ids.memory_board_preview_input(previewId)}
+                      accessible={true}
+                      accessibilityLabel={memory_board_test_ids.memory_board_preview_input(previewId)}
                       multiline
                       placeholder="Please enter description."
                       placeholderTextColor={Colors.gray3}
@@ -1083,6 +1092,9 @@ useEffect(() => {
                       },
                     ]}>
                     <TextInput
+                      testID={memory_board_test_ids.memory_board_preview_input(previewId)}
+                      accessible={true}
+                      accessibilityLabel={memory_board_test_ids.memory_board_preview_input(previewId)}
                       multiline
                       placeholder="Please enter description."
                       placeholderTextColor={Colors.gray3}

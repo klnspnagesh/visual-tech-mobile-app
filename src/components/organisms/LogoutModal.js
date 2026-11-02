@@ -139,6 +139,9 @@ const LogoutModal = ({
                     text={Strings.LOGOUT}
                   />
                   <Pressable
+                    testID={settings_modal_test_ids.logout_modal_close}
+                    accessible={true}
+                    accessibilityLabel={settings_modal_test_ids.logout_modal_close}
                     onPress={handlePswdModal}
                     disabled={clockOutLoading}
                     hitSlop={styles.closeHitSlop}

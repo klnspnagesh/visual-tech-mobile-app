@@ -12,6 +12,21 @@ import { processmultiplePdfs, upsertMasterForm } from '../../sqlDatabase/LocalDb
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useLoginDetailsStore, getToken } from '../../store/globalStore';
 import { downloadMasterForms } from '../../services/LocalDeviceStorage';
+import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import { localdbStepChoice } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
+
+// Maintenance pushes (a workflow, its steps, their choices created or changed
+// on the server, the AI's included) saved the way the login sync saves them:
+// each maps the server's fields onto the local columns.
+const MAINTENANCE_UPSERTS = {
+  work_Flows: objects =>
+    insertWorkFlowlistFn(
+      objects.map(o => ({ ...o, workflow_name: o?.workflow_name ?? o?.name ?? '' })),
+    ),
+  workflow_step: objects => localdbStepSummary(objects),
+  workflow_step_choice: objects => localdbStepChoice(objects),
+};
 
 /** Device's IANA zone, or null — the server falls back rather than guessing. */
 const getDeviceTimezone = () => {
@@ -86,6 +101,7 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
 
   const routeUpdateEvent = useCallback(
     async data => {
+
       const shouldProcessEvent = (eventData) => {
         const table = eventData?.[0]?.tableName;
         const obj = eventData?.[0]?.objects?.[0];
@@ -300,6 +316,11 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
             }
           } else {
           }
+        }else if (record.operation !== 'DELETE' && MAINTENANCE_UPSERTS[mappedTableName]) {
+          // The server's rows carry its own column names (a workflow's
+          // `name`, a choice's `reference_object`), which a raw insert into
+          // the local table rejects. The login sync's own upserts map them.
+          await MAINTENANCE_UPSERTS[mappedTableName](objects);
         }else{
           await insertOrReplaceBulkObjects(bulkData);
         }

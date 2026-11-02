@@ -27,6 +27,7 @@ import EmptyListView from '../../components/molecules/EmptyListView';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
+import usePartsStore from '../../store/PartsStore';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
 
@@ -67,8 +68,10 @@ const PartsCatalogCard = ({
   const [statusAnchor, setStatusAnchor] = useState(null);
   const statusPillRef = useRef(null);
   const partImage = usePartImage(product?.image_url);
+  const isSavingCart = usePartsStore((state) => state.isSavingCart);
 
   const openStatusDropdown = () => {
+    if (isSavingCart) return;
     statusPillRef.current?.measureInWindow((x, y, width, height) => {
       setStatusAnchor({
         x,
@@ -204,6 +207,11 @@ const PartsCatalogCard = ({
         <Pressable
           style={styles.statusModalBackdrop}
           onPress={() => setStatusModalVisible(false)}
+          testID={parts_test_ids.parts_catalog_card_status_backdrop(itemType)}
+          // Not accessible: it wraps the menu's own controls, and an accessible
+          // container hides its children (and their testIDs) from iOS automation.
+          accessible={false}
+          accessibilityLabel={parts_test_ids.parts_catalog_card_status_backdrop(itemType)}
         >
           {statusAnchor && (
             <View
@@ -260,7 +268,7 @@ const PartsCatalogCard = ({
    
  
         {/*  CAMERA ICON TOP RIGHT */}
-        {(!readOnly || screenName === 'Invoice') && (
+        {(!readOnly || screenName === 'Invoice' || screenName === 'Registry') && (
           <View style={styles.cameraIconWrapper}>
             {!readOnly && (
               <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4,justifyContent:'flex-end' }}>
@@ -362,6 +370,7 @@ const PartsCatalogCard = ({
                   testID={parts_test_ids.parts_catalog_card_status(itemType)}
                   accessible={true}
                   accessibilityLabel={parts_test_ids.parts_catalog_card_status(itemType)}
+                  disabled={isSavingCart}
                   style={[styles.statusPill, statusModalVisible && styles.statusPillActive]}
                   onPress={openStatusDropdown}
                 >

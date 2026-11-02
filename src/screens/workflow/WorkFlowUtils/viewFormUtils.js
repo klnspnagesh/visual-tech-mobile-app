@@ -15,8 +15,10 @@ import { generateUuiduuidv4 } from "../../../services/Uuid";
 import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from "../../../services/AttachmentServices";
 import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { downloadFormAttribute } from "../../../services/WorkFlowService";
+import { toLocalFileName } from "../../../services/LocalDeviceStorage";
 import NetInfo from '@react-native-community/netinfo';
 import Environment from "../../../config/Environment";
+import { ensureFieldAppearances, findStepForField, isFormMarkerField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -112,7 +114,8 @@ export const resolvePdfFileName = (selectedstep, signaturePdfFileName) => {
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
   }
-  return newFileName;
+  // A reused attachment name can carry a "/" from the form name
+  return toLocalFileName(newFileName);
 };
 
 export const getPdfFolderPath = () =>
@@ -132,19 +135,38 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
   );
 
   const { isConnected }  = await NetInfo.fetch();
+  // The sponsor's copy of the form, downloaded with the forms list.
+  const masterFormPath = `${folderPath}/${toLocalFileName(mappings?.name)}`;
   let originalPath;
-  if(workflowStepRow.original_path_url){
-    originalPath = workflowStepRow.original_path_url
-  } else if (!workflowStepRow.original_path_url && isConnected) {
-    originalPath = await downloadFormAttribute(selectedstep?.workorder_step_id, workorderId)
+  if (workflowStepRow?.original_path_url) {
+    originalPath = workflowStepRow.original_path_url;
+  } else if (isConnected) {
+    originalPath = await downloadFormAttribute(selectedstep?.workorder_step_id, workorderId).catch(() => null);
+    // The server has no per-step file for some steps (an AI-generated form,
+    // one not generated yet): the form's own copy is the blank to fill then,
+    // when it is on the device.
+    if (!originalPath && mappings && (await RNFS.exists(masterFormPath))) {
+      originalPath = masterFormPath;
+    }
+    if (!originalPath) {
+      // No PDF for this step's form at all (null form_attribute_url, no copy here)
+      return { success: false, data: [], reason: NO_MASTER_FORM_REASON };
+    }
   } else {
-    originalPath = `${folderPath}/${mappings?.name}`;
+    if (!mappings) {
+      // Master form isn't on the device: same message as a step with no form linked
+      return { success: false, data: [], reason: NO_MASTER_FORM_REASON };
+    }
+    originalPath = masterFormPath;
   }
-  
+
   const newFileName = resolvePdfFileName(selectedstep, signaturePdfFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   if (!(await RNFS.exists(newFilePath))) {
+    if (!originalPath || !(await RNFS.exists(originalPath))) {
+      throw new Error(`The form "${mappings?.name || ''}" is not on this device yet.`);
+    }
     await RNFS.copyFile(originalPath, newFilePath);
   }
 
@@ -159,15 +181,25 @@ const fillSimpleFields = ({
   dataSources,
   masterData,
   caliculation_data,
+  markers,
 }) => {
   for (const field of form.getFields()) {
     const name = field.getName();
-    if (!name || name.includes('.')) continue;
+    if (!name || name.includes('.') || isFormMarkerField(name)) continue;
 
-    const tf = form.getTextField(name);
+    // Unbound checkboxes, radios, etc. from the Form Builder have no dot either;
+    // getTextField throws on them, which used to abort every field after it.
+    let tf;
+    try {
+      tf = form.getTextField(name);
+    } catch {
+      continue;
+    }
     if (!tf) continue;
 
     tf.enableReadOnly();
+    // An image/attachment/barcode slot is not a text value.
+    if (markers?.nonTextFields.has(name)) continue;
     tf.setFontSize(10);
     const key = name.toLowerCase();
 
@@ -202,28 +234,32 @@ const fillStepFields = async ({
   woStepMap,
   choiceMap,
   noteSummary,
+  markers,
 }) => {
   for (const field of form.getFields()) {
     const actual = field.getName();
-    if (!actual || !actual.includes('.')) continue;
-
+    if (!actual || !actual.includes('.') || isFormMarkerField(actual)) continue;
     const dot = actual.lastIndexOf('.');
     const base = actual.substring(0, dot);
     const type = actual.substring(dot + 1);
 
-    const matchedStep = workflowSteps.find(
-      s =>
-        s.master_form_field?.trim().toLowerCase() ===
-        base.trim().toLowerCase(),
-    );
+    const matchedStep = findStepForField(workflowSteps, markers, actual, base);
     if (!matchedStep) continue;
 
     const woStep = woStepMap.get(matchedStep.workflow_step_id);
     if (!woStep) continue;
 
     if (field.constructor.name === 'PDFTextField') {
+      const textField = form.getTextField(actual);
+      // The Form Builder registers signature and image/attachment/barcode slots
+      // as text fields. They take no typed text: the signature is drawn over
+      // the field, so lock them rather than fill them with the step's note.
+      if (type === 'Signature' || markers?.nonTextFields.has(actual)) {
+        textField.enableReadOnly();
+        continue;
+      }
       await HandleUpdateFields(
-        form.getTextField(actual),
+        textField,
         woStep,
         type,
         noteSummary,
@@ -264,6 +300,11 @@ const fillStepFields = async ({
     }
   }
 };
+
+// getPdfmapping_fields failure reason when the step has no master form linked
+export const NO_MASTER_FORM_REASON = 'no_master_form';
+export const NO_MASTER_FORM_MESSAGE =
+  'No form is linked to this step. Please contact your administrator or check the workflow in Maintenance.';
 
 const replaceSpacesWithUnderscore = (fileName) => {   return fileName.replace(/ /g, '_'); };
 
@@ -382,6 +423,13 @@ export const getPdfmapping_fields = async (
     if(typeof masterformArr === 'string'){
       masterformArr = JSON.parse(masterformArr);
     }
+    if (!Array.isArray(masterformArr) || masterformArr.length === 0) {
+      // No form linked to this step: report it instead of returning an empty success
+      console.warn(
+        `Complete Form step has no master form linked (work order ${workorderId}, workflow step ${step})`,
+      );
+      return { success: false, data: [], reason: NO_MASTER_FORM_REASON };
+    }
     let result;
 
     for (const mf of masterformArr) {
@@ -389,19 +437,27 @@ export const getPdfmapping_fields = async (
         'SELECT pdf_mapping_fields, name FROM master_form WHERE master_form_id = ?',
         [mf.master_form_id],
       );
-      const { newFileName, newFilePath } = await preparePdfFile(
+      const preparedFile = await preparePdfFile(
         mappings,
         wostepid,
         selectedstep,
         signaturePdfFileName,
         workorderId
       );
+      if (preparedFile?.reason === NO_MASTER_FORM_REASON) {
+        return preparedFile;
+      }
+      const { newFileName, newFilePath } = preparedFile;
 
       const pdfDoc = await PDFDocument.load(
         await RNFS.readFile(newFilePath, 'base64'),
       );
 
       const form = pdfDoc.getForm();
+      // AI-generated forms arrive without field appearances; nothing below
+      // (filling, marker removal, saving) works on a field without one.
+      await ensureFieldAppearances(pdfDoc, form);
+      const markers = readFormMarkers(form);
 
       try {
         fillSimpleFields({
@@ -412,6 +468,7 @@ export const getPdfmapping_fields = async (
           dataSources,
           masterData,
           caliculation_data,
+          markers,
         });
       } catch (err) {
       }
@@ -422,9 +479,12 @@ export const getPdfmapping_fields = async (
         woStepMap,
         choiceMap,
         noteSummary,
+        markers,
       });
       } catch (err) {
       }
+
+      removeFormMarkerFields(form);
 
       const bytes = await pdfDoc.save({
         useObjectStreams: false,
@@ -561,6 +621,7 @@ export const getSignFormMappings = async (
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
   }
+  newFileName = toLocalFileName(newFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   // const originalExists = await RNFS.exists(originalFilePath);
@@ -584,7 +645,7 @@ export const getSignFormMappings = async (
   const form = existingPdfDoc.getForm();
   form
     .getFields()
-    .filter(field => field.getName()?.includes('.'))
+    .filter(field => field.getName()?.includes('.') && !isFormMarkerField(field.getName()))
     .forEach(async field => {
 
       let fieldName = field.getName();
@@ -901,7 +962,8 @@ export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName,
     // Delete existing PDF for this step before uploading new one to prevent DB duplication
     const existingPdfAtt = matchedWorkflowStep?.attachment_list?.find(a => a?.file_type?.includes('application/pdf'));
     const pdf_exists = !!existingPdfAtt;
-    const existingPdfName = existingPdfAtt?.attachment_name || existingPdfAtt?.file_name || existingPdfAtt?.filename;
+    const existingPdfId = existingPdfAtt?.attachment_id ?? existingPdfAtt?.id;
+    const serverPdfId = /^\d+(\.0+)?$/.test(String(existingPdfId ?? '')) ? String(MathTruncStringHandler(existingPdfId)) : null;
     const uuid = await generateUuiduuidv4();
     const meta = {
       work_order_id: sono,
@@ -909,7 +971,8 @@ export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName,
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid,
       file_name: fileName,
-      pdf_exists: pdf_exists
+      pdf_exists: pdf_exists,
+      ...(serverPdfId ? { attachment_id: serverPdfId, existing_attachment_id: serverPdfId } : {}),
     };
 
     const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
@@ -1005,6 +1068,7 @@ export const removeSignatureFromThegeneratedPdf = async (
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
   }
+  newFileName = toLocalFileName(newFileName);
   const newFilePath = `${folderPath}/${newFileName}`;
 
   const fileExists = await RNFS.exists(newFilePath);
@@ -1018,7 +1082,7 @@ export const removeSignatureFromThegeneratedPdf = async (
   
   form
     .getFields()
-    .filter(field => field.getName()?.includes('.'))
+    .filter(field => field.getName()?.includes('.') && !isFormMarkerField(field.getName()))
     .forEach(async field => {
 
       let fieldName = field.getName();

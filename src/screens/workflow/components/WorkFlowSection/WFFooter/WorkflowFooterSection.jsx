@@ -64,7 +64,13 @@ function WorkflowFooterSection({
     </View>
     }
     {isReadOnly && statusPreference?.view && (
-      <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+      <Pressable
+        testID={workflows_test_ids.workflow_footer_readonly_overlay}
+        accessible={true}
+        accessibilityLabel={workflows_test_ids.workflow_footer_readonly_overlay}
+        style={StyleSheet.absoluteFillObject}
+        onPress={onReadOnlyPress}
+      />
     )}
      {workFlowStatusModalVisible && (
           <WoStatusUpdateModal2

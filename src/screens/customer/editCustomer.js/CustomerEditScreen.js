@@ -419,6 +419,7 @@ const renderItemFun = ({ item, index }) => {
       keyboardType={keyboardType}
       isDisabled={isDisabled}
       maxLength={item?.characterlength ? Number(item.characterlength) : 100}
+      testID={customer_test_ids.customer_edit_additional_text_field(item?.field_id)}
     />
   );
 
@@ -434,6 +435,7 @@ const renderItemFun = ({ item, index }) => {
       disabled={Boolean(activeDropdownId)}
     >
       <CustomTextInputField
+        testID={customer_test_ids.customer_edit_additional_date_input(item?.field_id)}
         placeholder="Select Date"
         value={
           item?.value
@@ -1095,6 +1097,7 @@ const fetchFormattedPhone = async (contactList) => {
               ]}>
               {isCustomerNameFieldVisible && (                
                         <CustomTextInputField  
+                          testID={customer_test_ids.customer_edit_name_input}
                           placeholder={'Please enter customer name'}
                           placeholderTextColor={Colors.black}
                           editable={customerData?.name !== 'COD' && !activeDropdownId}
@@ -1115,6 +1118,7 @@ const fetchFormattedPhone = async (contactList) => {
                 {isPhoneNumFieldVisible && (
                   
                    <CustomTextInputField 
+                          testID={customer_test_ids.customer_edit_phone_input}
                           placeholder={'Please enter phone number'}
                             placeholderTextColor={Colors.black}
                             keyboardType="phone-pad"
@@ -1140,6 +1144,7 @@ const fetchFormattedPhone = async (contactList) => {
                 {/* Email */}
                 {isEmailFieldVisible && (
                   <CustomTextInputField  
+                          testID={customer_test_ids.customer_edit_email_input}
                           placeholder={'Please enter email'}
                             placeholderTextColor={Colors.black}
                             // keyboardType="phone-pad"
@@ -1169,6 +1174,7 @@ const fetchFormattedPhone = async (contactList) => {
                     disabled={Boolean(activeDropdownId) || !canEditAddressField}
                   >
                    <CustomTextInputField
+                          testID={customer_test_ids.customer_edit_address_input}
                           placeholder={'Please enter address'}
                           placeholderTextColor={Colors.black}
                           editable={false}

@@ -39,7 +39,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter } = usePartsStore();
+  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter, lineStatusByKey, setIsSavingCart } = usePartsStore();
   const { RegistrycartCounter, RegistryHandleBulkDataCartCounter } = useRegistryStore();
   const canSaveCart = getRolePermission('parts.cart.save');
   const [loading, setLoading] = useState(false);
@@ -150,6 +150,7 @@ const handleSerialPartdata = (partNumber, item) => {
           quantity_on_hand: item.quantity_on_hand,
           cost_method: item.costMethod,
           WhsCode: item.whscode,
+          LineStatus: item.lineStatus,
           data,
         };
       });
@@ -209,12 +210,12 @@ const handleSerialPartdata = (partNumber, item) => {
       // ✅ Build array
       const payload = Object.entries(cartCounter)
       .filter(([_, item]) => item?.isChange)
-      .map(([part_number, item]) => ({
+      .map(([compositeKey, item]) => ({
         itemno: item?.part_number,
         description: item.description,
         whscode: item?.whscode,
         cost_method: item?.costMethod,
-        ...(!partsCostMethod.includes(String(item.costMethod)) && { lineStatus: item?.lineStatus }),
+        ...(!partsCostMethod.includes(String(item.costMethod)) && { lineStatus: lineStatusByKey[compositeKey] ?? item?.lineStatus }),
         ...handleSerialPartdata(item.part_number, item),
         ...apiCommonData,
       }));
@@ -248,6 +249,7 @@ const handleSerialPartdata = (partNumber, item) => {
     // shadow or get shadowed by the Registry screen's own snapshot cache.
     if (combinedPayload.length > 0) {
       setLoading(true);
+      setIsSavingCart(true);
       const [catalogResponse, registryResponse] = await Promise.all([
         payload.length > 0
           ? savePartsToCartAsync(payload, await generateUuiduuidv4())
@@ -272,6 +274,7 @@ const handleSerialPartdata = (partNumber, item) => {
   } catch (err) {
   } finally {
     setLoading(false);
+    setIsSavingCart(false);
   }
 };
 
