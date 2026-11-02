@@ -104,7 +104,7 @@ const ActionMenu = ({
         {children}
       </Pressable>
 
-      <AnchoredPopover anchor={anchor} onClose={close} align={align}>
+      <AnchoredPopover testID={triggerTestID} anchor={anchor} onClose={close} align={align}>
         {/* Scrolls once large text makes the menu taller than the room left. */}
         <ScrollView alwaysBounceVertical={false} keyboardShouldPersistTaps="handled">
           {visibleItems.map(item => {

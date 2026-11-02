@@ -102,12 +102,24 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
       ) {
 
         const workflowUpdates = [];
+        // An UPDATE can arrive for a workflow whose INSERT never reached this
+        // screen (the AI assistant adds one, then sets its equipment, while its
+        // modal is open). Load those in full instead of merging a partial row.
+        const unknownWorkflowRecords = [];
+        const knownIds = new Set(
+          Object.keys(useWorkflowDataStore.getState().workflowsById || {}).map(id => String(MathTruncStringHandler(id))),
+        );
         for (const eventArray of workOrderData) {
           const record1 = eventArray[0];
           if (!record1) continue;
 
           const obj = record1.objects?.[0];
           if (!obj) continue;
+
+          if (!knownIds.has(String(MathTruncStringHandler(obj.work_order_workflow_id)))) {
+            unknownWorkflowRecords.push(record1);
+            continue;
+          }
 
           workflowUpdates.push({
             work_order_workflow_id: obj.work_order_workflow_id,
@@ -121,7 +133,10 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
           });
         }
         // FINAL: SINGLE ZUSTAND UPDATE
-        addOrUpdateWorkflows(workflowUpdates);
+        if (workflowUpdates.length > 0) addOrUpdateWorkflows(workflowUpdates);
+        if (unknownWorkflowRecords.length > 0) {
+          await handleWorkflowSocket([], unknownWorkflowRecords, sono, workflows, assignmentId);
+        }
       } else if (workOrderId !== '') {
         await handleWorkOrderOperation(
           workOrderData,

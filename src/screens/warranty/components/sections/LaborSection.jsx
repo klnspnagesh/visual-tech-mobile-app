@@ -5,14 +5,28 @@ import LaborIcon from '../../../../assets/Images/Technician.svg';
 import LockIcon from '../../../../assets/Images/lock_main.svg';
 import Colors from '../../../../utils/Colors';
 import { theme } from '../../../../theme';
+import { scaleIconBox } from '../../../../utils/Values';
+import { useFontSize } from '../../../../components/FontSizeContext';
+import { create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
 import SectionHeader from './SectionHeader';
 import { styles } from '../../WarrantyStyles';
 
+// 26 at the default size, growing by as much as the clock icon inside it.
+const iconCircleSize = () => {
+  const size = 26 + scaleIconBox(theme.iconSize.xs) - theme.iconSize.xs;
+  return { width: size, height: size, borderRadius: size / 2 };
+};
+
 const LaborLineSection = React.memo(function LaborLineSection({ line, activeDropdownId, onRemove }) {
+  // Re-renders on an icon size change so the circle keeps fitting its icon.
+  useFontSize();
+  const removeTestID = create_warranty_screen_test_ids.labor_remove_button(
+    line.work_order_timesheet_id ?? line.interface_number,
+  );
   return (
     <View style={styles.dimWrapper}>
       <View style={styles.laborCard}>
-        <View style={styles.laborIconCircle}>
+        <View style={[styles.laborIconCircle, iconCircleSize()]}>
           <Icon name="time-outline" size={theme.iconSize.xs} color={Colors.black3} />
         </View>
         <Text style={styles.laborInterfaceNumber} numberOfLines={1}>
@@ -27,6 +41,9 @@ const LaborLineSection = React.memo(function LaborLineSection({ line, activeDrop
           </Text>
         </View>
         <Pressable
+          testID={removeTestID}
+          accessible={true}
+          accessibilityLabel={removeTestID}
           style={styles.laborDeleteButton}
           onPress={() => onRemove(line.work_order_timesheet_id)}
           disabled={Boolean(activeDropdownId)}

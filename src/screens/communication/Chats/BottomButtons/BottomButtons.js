@@ -10,6 +10,7 @@ import {
 } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {communication_test_ids} from '../../../../utils/AutomationTestId';
 
 const BottomButtons = ({
   cancelButtonFun,
@@ -26,6 +27,7 @@ const BottomButtons = ({
         text={CANCEL}
         textStyle={BottomButtonsStyles.canceltextStyle(fontSize)}
         onClick={cancelButtonFun}
+        testID={communication_test_ids.communication_bottom_cancel_button}
       />
       {addMemembers && (
         <CustomButton
@@ -39,6 +41,7 @@ const BottomButtons = ({
           }
           textStyle={BottomButtonsStyles.beginChattextStyle(fontSize)}
           onClick={beginChatFun}
+          testID={communication_test_ids.communication_bottom_begin_button}
         />
       )}
     </View>

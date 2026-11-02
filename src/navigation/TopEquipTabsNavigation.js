@@ -27,6 +27,7 @@ import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
 import { getRolePermission } from '../utils/rolePermissions';
+import { top_tabs_test_ids } from '../utils/AutomationTestId';
 
 // --------------------------------------------------
 // Custom Tab Bar (converted from MyTabBar)
@@ -84,6 +85,7 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
         return (
           <Pressable
             key={route.key}
+            testID={top_tabs_test_ids.equipment_top_tab(route.key)}
             onPress={() => jumpTo(route.key)}
             style={[
               styles.tabContainer,

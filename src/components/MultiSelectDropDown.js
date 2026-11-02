@@ -218,6 +218,9 @@ const MultiSelectDropDown = forwardRef(
 
         >
           <TextInput
+            testID={reusable_component_test_ids.multi_select_dropdown_input(dropDownLabel)}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_input(dropDownLabel)}
             onLayout={onLayout}
             value={textInput}
             onChangeText={textInputHandler}

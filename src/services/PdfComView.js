@@ -1,5 +1,5 @@
 ﻿import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
+import {StyleSheet, Text, Alert, View, Platform, BackHandler, PermissionsAndroid} from 'react-native';
 import {ComPDFKit, CPDFAnnotationType, CPDFConfigTool, CPDFReaderView, CPDFThemeMode, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {PDFDocument} from 'pdf-lib';
@@ -28,7 +28,7 @@ import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRep
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler, idVariants } from '../components/MathTruncHandler';
 import Colors from '../utils/Colors';
 import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
@@ -42,7 +42,9 @@ import { useFontSize } from '../components/FontSizeContext';
 import { setPdfViewerOpen } from './PdfViewFlag';
 import { initComPDF, isComPDFInitialized } from '../utils/ComPDFService';
 import { pdf_view_test_ids } from '../utils/AutomationTestId';
+import PdfShareOptionsModal from '../components/organisms/PdfShareOptionsModal';
 import { findStepForField, isFormMarkerField, readFormMarkers } from '../utils/pdfFormMarkers';
+import { sendEstimateProposalEmailAsync } from './EstimateService';
 
 // Above this size, view mode opens the PDF as-is instead of flattening it
 // with pdf-lib in JS (see preparePdf).
@@ -55,7 +57,8 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
-    assignmentId
+    assignmentId,
+    estimateId,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
@@ -73,6 +76,7 @@ const PdfComView = ({route, navigation}) => {
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
+  const [shareOptionsModalVisible, setShareOptionsModalVisible] = useState(false);
 
   useEffect(() => {
     setPdfViewerOpen(true);
@@ -1075,10 +1079,44 @@ const PdfComView = ({route, navigation}) => {
         // Step 5: Return the extracted field values as an array
         return {success: true, data: mappingsFields};
       } catch (error) {
-        // Handle errors and return an empty array with the error reason
+        // Handle errors and return an empty array with the error reason.
+        // Validation failures show their own message; this path didn't, so the
+        // save silently stayed on the screen.
+        console.error('[PdfComView] extractFieldsFromPdfBase64 failed:', error);
+        setShowMessage(`Failed to read the PDF form: ${error?.message || 'Unknown error'}`);
+        setMessageModalVisible(true);
         return {success: false, data: [], reason: error.message};
       }
     } catch (err) {}
+  };
+
+  // Server id of the PDF already attached to this step, so a re-save updates it
+  // in place. Pending (not yet synced) uploads carry a uuid, not a server id.
+  const findExistingPdfAttachmentId = async fileName => {
+    const isServerId = id => Number.isFinite(Number(id)) && Number(id) > 0;
+    const stepId = selectedStep?.workorder_step_id;
+    const attachments =
+      useWorkflowDataStore.getState().stepsById?.[stepId]?.attachment_list ??
+      selectedStep?.attachment_list ??
+      [];
+    const pdfs = attachments.filter(att => att?.file_type?.includes('application/pdf'));
+    const existing =
+      pdfs.find(att => [att?.attachment_name, att?.file_name, att?.filename].includes(fileName)) ??
+      pdfs[0];
+    const listId = existing?.attachment_id ?? existing?.id;
+    if (isServerId(listId)) return String(MathTruncStringHandler(listId));
+
+    // The step snapshot can predate an earlier save in this session; fall back
+    // to the local attachment table, matching what the server checks.
+    try {
+      const row = await getOne(
+        'SELECT id FROM attachment WHERE file_name = ? AND reference_type = ? AND reference_id IN (?, ?)',
+        [fileName, notesTagsTypes.work_order_step, ...idVariants(stepId)],
+      );
+      return isServerId(row?.id) ? String(MathTruncStringHandler(row.id)) : null;
+    } catch (e) {
+      return null;
+    }
   };
 
   const updateDatabaseFields = async () => {
@@ -1102,15 +1140,23 @@ const PdfComView = ({route, navigation}) => {
         const fileName = `${pdfData?.name}`;
         const _pdfContent = pdfData?.pdf || '';
 
+        const existingPdfId = await findExistingPdfAttachmentId(fileName);
         const meta = {
           work_order_id:  MathTruncHandler(workorder),
           reference_id:   MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      uuid,
           file_name: fileName,
-          pdf_exists: selectedStep?.attachment_list?.some(item =>
+          pdf_exists: !!existingPdfId || selectedStep?.attachment_list?.some(item =>
             item.file_type?.includes('application/pdf'),
           ),
+          // Re-saving a form re-uploads the same file name, which the server
+          // rejects as "Filename already exists" unless it is told to update the
+          // existing attachment. attachment_id drives the online upload,
+          // existing_attachment_id the offline queue.
+          ...(existingPdfId
+            ? { attachment_id: existingPdfId, existing_attachment_id: existingPdfId }
+            : {}),
         };
         await uploadMediaToBlob(`file://${filedPath}`, meta, null);
         fetchWorkflows(MathTruncHandler(workorder), assignmentId);
@@ -1119,6 +1165,9 @@ const PdfComView = ({route, navigation}) => {
         navigation.goBack();
       }
     } catch (error) {
+      console.error('[PdfComView] updateDatabaseFields failed:', error);
+      setShowMessage(`The PDF was saved but could not be uploaded: ${error?.message || 'Unknown error'}`);
+      setMessageModalVisible(true);
     } finally {
       setLoading(false);
     //   navigation.setOptions({
@@ -1389,6 +1438,8 @@ MathTruncHandler(inputitem?.workorder_step_id),
      const action = pendingNavigationRef.current;
     pendingNavigationRef.current = null;
     navigation.dispatch(action);
+    } else if (route?.params?.popCount > 1) {
+      navigation.pop(route.params.popCount);
     } else {
       navigation.goBack();
     }
@@ -1410,21 +1461,116 @@ MathTruncHandler(inputitem?.workorder_step_id),
     await readerRef.current?.save();
     saveDocument();
   }
- const handleShare = async () => {
+ const shareFileName = () => {
    const rawFileName = route?.params?.fileName || 'Sample';
-   const shareFileName = rawFileName.toLowerCase().endsWith('.pdf') ? rawFileName : `${rawFileName}.pdf`;
-   const newPath = `${RNFS.CachesDirectoryPath}/${shareFileName}`;
-          const exists = await RNFS.exists(newPath);
-          if (exists) {
-            await RNFS.unlink(newPath);
-          }
-          await RNFS.copyFile(filedPath, newPath);
-          const options = {
-            url: `file://${newPath}`,
-            type: 'application/pdf',
-            failOnCancel: false,
-          };
-          await Share.open(options);
+   return rawFileName.toLowerCase().endsWith('.pdf') ? rawFileName : `${rawFileName}.pdf`;
+ }
+
+ // Copies the viewed PDF into the cache dir under its display name, so
+ // Share / Send Email see a sensible filename instead of the generated one.
+ const copyPdfToCacheForShare = async () => {
+   const newPath = `${RNFS.CachesDirectoryPath}/${shareFileName()}`;
+   if (await RNFS.exists(newPath)) {
+     await RNFS.unlink(newPath);
+   }
+   await RNFS.copyFile(filedPath, newPath);
+   return newPath;
+ }
+
+ const handleShare = async () => {
+   const newPath = await copyPdfToCacheForShare();
+   await Share.open({
+     url: `file://${newPath}`,
+     type: 'application/pdf',
+     failOnCancel: false,
+   });
+ }
+
+ // Estimate proposal PDFs email a link through /maintenance/estimate/email
+ // instead of attaching the file via the device's own email app. The server
+ // builds the link/subject/body itself from estimate_id + division_id; the
+ // display options here match what the estimate proposal page itself used
+ // to receive via its showAs/showItems/singleLine/acceptInFull link params.
+ const handleSendEstimateEmail = async () => {
+   setLoading(true);
+   try {
+     const estimate = await getOne('SELECT * FROM estimate WHERE estimate_id IN (?, ?)', idVariants(estimateId));
+     const recipient = estimate?.email_id?.trim();
+     if (!recipient) {
+       setShowMessage('This estimate does not have an email address on file.');
+       setMessageModalVisible(true);
+       return;
+     }
+     const divisionId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+     const result = await sendEstimateProposalEmailAsync({
+       estimateId,
+       divisionId,
+       showAs: 'mixed',
+       showItems: true,
+       singleLine: false,
+       acceptInFull: true,
+     });
+     if (!result.success) {
+       setShowMessage(result.message);
+       setMessageModalVisible(true);
+       return;
+     }
+     setShowMessage(`The estimate was emailed to ${recipient}.`);
+     setMessageModalVisible(true);
+   } catch (error) {
+     setShowMessage('Failed to send the estimate email.');
+     setMessageModalVisible(true);
+   } finally {
+     setLoading(false);
+   }
+ }
+
+ const handleSendEmail = async () => {
+   if (estimateId) {
+     return handleSendEstimateEmail();
+   }
+   try {
+     const newPath = await copyPdfToCacheForShare();
+     await Share.shareSingle({
+       social: Share.Social.Email,
+       url: `file://${newPath}`,
+       type: 'application/pdf',
+       filename: shareFileName(),
+       failOnCancel: false,
+     });
+   } catch (error) {
+     Alert.alert('Error', 'No email app is available on this device.');
+   }
+ }
+
+ // API 30+ scoped storage blocks direct writes to the public Downloads
+ // folder, so those builds save to the app's own Documents folder instead
+ // (matches TransactionList.handleExportCSV's Android version split).
+ const handleDownload = async () => {
+   try {
+     if (Platform.OS === 'android' && Platform.Version < 30) {
+       const granted = await PermissionsAndroid.request(
+         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+       );
+       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+         Alert.alert('Permission Denied', 'Storage permission is required to save the file.');
+         return;
+       }
+     }
+     const toDownloads = Platform.OS === 'android' && Platform.Version < 30;
+     const destDir = toDownloads ? RNFS.DownloadDirectoryPath : RNFS.DocumentDirectoryPath;
+     const destPath = `${destDir}/${shareFileName()}`;
+     if (await RNFS.exists(destPath)) {
+       await RNFS.unlink(destPath);
+     }
+     await RNFS.copyFile(filedPath, destPath);
+     Alert.alert(
+       'Downloaded',
+       toDownloads ? `Saved to Downloads:\n${shareFileName()}` : `Saved in app Documents folder:\n${shareFileName()}`,
+     );
+   } catch (error) {
+     Alert.alert('Error', 'Failed to download the document.');
+   }
  }
   const onCustomToolbarItemTapped = async (identifier) => {
     switch (identifier) {
@@ -1452,7 +1598,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
     <View
       testID={pdf_view_test_ids.pdf_view_screen}
       accessibilityLabel={pdf_view_test_ids.pdf_view_screen}
-      accessible={true}
+      // Not accessible: it wraps the whole screen, and an accessible container
+      // hides the header's back / share buttons (and their testIDs) from iOS
+      // automation.
+      accessible={false}
       style={{flex: 1}}
       pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}
@@ -1465,7 +1614,9 @@ MathTruncHandler(inputitem?.workorder_step_id),
         loading={loading}
         action={route?.params?.action}
         handlePdfSave={handlePdfSave}
+        onSharePress={() => setShareOptionsModalVisible(true)}
         handleShare={handleShare}
+        showShareOptionsMenu={!!estimateId}
       />
       <CPDFReaderView
         ref={readerRef}
@@ -1494,6 +1645,14 @@ MathTruncHandler(inputitem?.workorder_step_id),
           discardText={'There are unsaved changes within the PDF. Would you like to discard them?'}
         />
       )}
+      <PdfShareOptionsModal
+        visible={shareOptionsModalVisible}
+        onClose={() => setShareOptionsModalVisible(false)}
+        onShare={handleShare}
+        onSendEmail={handleSendEmail}
+        onDownload={handleDownload}
+        isConnected={isConnected}
+      />
     </View>
   );
 };

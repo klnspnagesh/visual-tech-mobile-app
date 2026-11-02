@@ -380,6 +380,11 @@ const PartsDetails = ({ navigation, route }) => {
           <Pressable
             style={styles.statusModalBackdrop}
             onPress={() => setStatusModalVisible(false)}
+            testID={parts_test_ids.parts_catalog_card_status_backdrop(partDetails?.part_number)}
+            // Not accessible: it wraps the menu's own controls, and an accessible
+            // container hides its children (and their testIDs) from iOS automation.
+            accessible={false}
+            accessibilityLabel={parts_test_ids.parts_catalog_card_status_backdrop(partDetails?.part_number)}
           >
             {statusAnchor && (
               <View

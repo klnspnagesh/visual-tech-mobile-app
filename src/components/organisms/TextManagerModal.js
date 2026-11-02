@@ -16,6 +16,8 @@ import {
   alignProps,
 } from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
+import {ScaleLimit, ScaleLimitReset} from '../../theme/ScaleLimit';
+import {useAppScaleStore} from '../../theme/scaleStore';
 import {textManagerModalValues} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import {isTablet, moderateScale, scale} from '../../utils/Responsive';
@@ -32,21 +34,25 @@ import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 /**
  * Adjust Icon/Text - the app-wide size setting.
  *
- * The device's own text size sets the big jumps; this fine-tunes on top of
- * it. Each press moves the reference size by STEP_PX - half a pixel on a
- * phone, a whole one on a tablet - and everything else in the app moves by
- * the same ratio, so the layout keeps its proportions (src/theme/scaleConfig.js).
+ * The device's own text size is the starting point; this moves the app up or
+ * down from it, whatever the device is set to. Each press moves the reference
+ * size by STEP_PX - half a pixel on a phone, a whole one on a tablet - up to
+ * STEP_RANGE_PX either way, and everything else in the app moves by the same
+ * ratio, so the layout keeps its proportions (src/theme/scaleConfig.js).
  *
  * Each section shows the size actually drawn as a percentage of the default,
- * device included, and says why: that it includes the device setting, or that
- * it is at the ceiling the app supports (MAX_TEXT_SCALE / MAX_ICON_SCALE),
- * where "Larger" is disabled rather than doing nothing.
+ * device included, and says why: that it starts from the device setting, or
+ * that it is at the ceiling the app supports (MAX_TEXT_SCALE /
+ * MAX_ICON_SCALE), where "Larger" is disabled rather than doing nothing.
  *
  * The change applies live and is written to storage immediately, so it
  * survives a restart or a crash; Cancel puts back whatever was set when the
  * modal opened. Note that this modal's own text and icons are scaled by the
  * same global wrappers as the rest of the app, which is what makes the "A"
- * and the logo below an accurate preview rather than a mock-up.
+ * and the logo below an accurate preview rather than a mock-up. The rest of
+ * the modal holds still at the device size (ScaleLimit exact), so the buttons
+ * do not move under a finger while the setting changes - only the questions,
+ * the previews and the at-the-largest note follow it.
  */
 const TextManagerModal = ({handlePswdModal, handleModal}) => {
   const {
@@ -65,15 +71,19 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
     textPercent,
     iconPercent,
     deviceTextPercent,
+    deviceIconPercent,
     textAtMax,
     iconAtMax,
   } = useFontSize();
 
-  const sizeNote = atMax =>
-    atMax
-      ? null
-      : deviceTextPercent !== 100
-      ? textManagerModalValues.DeviceSizeNote(deviceTextPercent)
+  // The device's own sizes: the modal is drawn at these whatever the in-app
+  // step, so it holds still while the user presses Larger / Smaller.
+  const deviceTextScale = useAppScaleStore(state => state.osTextScale);
+  const deviceIconScale = useAppScaleStore(state => state.osIconScale);
+
+  const sizeNote = devicePercent =>
+    devicePercent !== 100
+      ? textManagerModalValues.DeviceSizeNote(devicePercent)
       : null;
 
   // What to fall back to if the user cancels. Captured on open, not on mount:
@@ -113,9 +123,14 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
 
   const renderStepper = ({
     label,
+    labelTestID,
     valuePercent,
+    valueTestID,
     note,
+    noteTestID,
+    noteFollowsSize,
     preview,
+    previewTestID,
     onIncrease,
     onDecrease,
     canIncrease,
@@ -125,8 +140,19 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
   }) => (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <Text style={styles.sectionLabel}>{label}</Text>
-        <Text style={styles.valueText}>{`${valuePercent}%`}</Text>
+        {/* The question shows the text size live, like the previews. */}
+        <View style={styles.sectionLabelBox}>
+          <ScaleLimitReset>
+            <Text testID={labelTestID} style={styles.sectionLabel}>
+              {label}
+            </Text>
+          </ScaleLimitReset>
+        </View>
+        {/* testID without a matching accessibilityLabel on these display
+            texts: a screen reader should read the value, not the id. */}
+        <Text testID={valueTestID} style={styles.valueText}>
+          {`${valuePercent}%`}
+        </Text>
       </View>
 
       <View style={styles.stepperRow}>
@@ -152,7 +178,9 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
           <ArrowUpIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
         </Pressable>
 
-        <View style={styles.previewBox}>{preview}</View>
+        <View testID={previewTestID} style={styles.previewBox}>
+          <ScaleLimitReset>{preview}</ScaleLimitReset>
+        </View>
 
         <Pressable
           testID={decreaseTestID}
@@ -174,7 +202,18 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
           <ArrowDownIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
         </Pressable>
       </View>
-      {!!note && <Text style={styles.noteText}>{note}</Text>}
+      {!!note &&
+        (noteFollowsSize ? (
+          <ScaleLimitReset>
+            <Text testID={noteTestID} style={styles.noteText}>
+              {note}
+            </Text>
+          </ScaleLimitReset>
+        ) : (
+          <Text testID={noteTestID} style={styles.noteText}>
+            {note}
+          </Text>
+        ))}
     </View>
   );
 
@@ -192,12 +231,20 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
         accessibilityLabel={settings_modal_test_ids.text_manager_modal_backdrop}
         onPress={handleCancel}
         style={styles.backdrop}>
+        <ScaleLimit text={deviceTextScale} icon={deviceIconScale} exact>
         <Pressable
-          // Swallows taps inside the card so they do not dismiss the modal.
+          testID={settings_modal_test_ids.text_manager_modal_card}
+          // Not accessible itself: it only swallows taps inside the card so
+          // they do not dismiss the modal. Accessible, it grouped the whole
+          // card into one screen-reader element and hid the controls inside
+          // from iOS automation.
+          accessible={false}
           onPress={() => {}}
           style={[styles.card, {width: containerWidth}]}>
           <View style={styles.headerView}>
-            <Text style={styles.headerText}>
+            <Text
+              testID={settings_modal_test_ids.text_manager_title}
+              style={styles.headerText}>
               {textManagerModalValues.HeaderText}
             </Text>
             <Pressable
@@ -213,14 +260,21 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
 
           <ScrollView
             contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
+            // Visible, so a section scrolled out of view reads as more to see.
+            showsVerticalScrollIndicator={true}
+            persistentScrollbar={true}
             bounces={false}>
             {renderStepper({
               label: textManagerModalValues.SubTextHeader,
+              labelTestID: settings_modal_test_ids.text_manager_text_label,
               valuePercent: textPercent,
+              valueTestID: settings_modal_test_ids.text_manager_text_value,
+              noteTestID: settings_modal_test_ids.text_manager_text_note,
+              previewTestID: settings_modal_test_ids.text_manager_text_preview,
               note: textAtMax
                 ? textManagerModalValues.TextAtMaxNote
-                : sizeNote(textAtMax),
+                : sizeNote(deviceTextPercent),
+              noteFollowsSize: textAtMax,
               preview: <Text style={styles.previewLetter}>A</Text>,
               onIncrease: increaseFont,
               onDecrease: decreaseFont,
@@ -232,10 +286,17 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
 
             {renderStepper({
               label: textManagerModalValues.SubIconHeader,
+              labelTestID: settings_modal_test_ids.text_manager_icon_label,
               valuePercent: iconPercent,
+              valueTestID: settings_modal_test_ids.text_manager_icon_value,
+              noteTestID: settings_modal_test_ids.text_manager_icon_note,
+              previewTestID: settings_modal_test_ids.text_manager_icon_preview,
               note: iconAtMax
                 ? textManagerModalValues.IconAtMaxNote
-                : sizeNote(iconAtMax),
+                : deviceIconPercent !== 100
+                ? textManagerModalValues.DeviceIconSizeNote(deviceIconPercent)
+                : null,
+              noteFollowsSize: iconAtMax,
               preview: (
                 <LogoIcon
                   width={theme.iconSize.base}
@@ -250,17 +311,21 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
               decreaseTestID: settings_modal_test_ids.text_manager_decrease_icon,
             })}
 
-            <Pressable
-              testID={settings_modal_test_ids.text_manager_reset}
-              accessible={true}
-              accessibilityLabel={settings_modal_test_ids.text_manager_reset}
-              accessibilityRole="button"
-              style={styles.resetView}
-              hitSlop={styles.hitSlop}
-              onPress={resetSizes}>
-              <Text style={styles.resetText}>{textManagerModalValues.Reset}</Text>
-            </Pressable>
           </ScrollView>
+
+          {/* Outside the scroll view: at a large device text size the sections
+              above fill the card, and a Reset at the end of the scroll was out
+              of sight. */}
+          <Pressable
+            testID={settings_modal_test_ids.text_manager_reset}
+            accessible={true}
+            accessibilityLabel={settings_modal_test_ids.text_manager_reset}
+            accessibilityRole="button"
+            style={styles.resetView}
+            hitSlop={styles.hitSlop}
+            onPress={resetSizes}>
+            <Text style={styles.resetText}>{textManagerModalValues.Reset}</Text>
+          </Pressable>
 
           <View style={styles.footerView}>
             <DynamicButton
@@ -279,6 +344,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
             />
           </View>
         </Pressable>
+        </ScaleLimit>
       </Pressable>
     </Modal>
   );
@@ -324,8 +390,13 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
   },
+  sectionLabelBox: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+  },
   sectionLabel: {
-    flex: 1,
     fontFamily: theme.fontFamily.medium,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.gray9,

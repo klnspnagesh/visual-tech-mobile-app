@@ -168,7 +168,12 @@ woNameMainView: {
 
 namenumView: {
   flexDirection: 'row',
-  flex: 1,              // ✅ dynamic width
+  // ✅ dynamic width; may shrink below its content so the memory board icon
+  // stays on screen at a large text size.
+  flexGrow: 1,
+  flexShrink: 1,
+  flexBasis: 0,
+  minWidth: 0,
   alignItems: 'center',
   marginRight: scale(8),
 },
@@ -187,6 +192,9 @@ namenumView: {
     marginLeft: 4,
     fontFamily: theme.fontFamily.bold,
     flexShrink: 0,
+    // Never shrinks, so at a large text size a long number pushed the row
+    // past the screen edge; capped, it ellipsizes instead.
+    maxWidth: '60%',
   }),
 mBordView: {
   flexDirection: 'row',

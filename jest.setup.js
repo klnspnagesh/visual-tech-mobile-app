@@ -209,5 +209,15 @@ const noOpModule = () =>
   'react-native-video',
   'react-native-webview',
   'react-native-email-link',
-  '@d11/react-native-fast-image',
 ].forEach(name => jest.mock(name, noOpModule));
+
+jest.mock('@d11/react-native-fast-image', () => {
+  const FastImage = jest.fn(() => null);
+  FastImage.resizeMode = { contain: 'contain', cover: 'cover', stretch: 'stretch', center: 'center' };
+  FastImage.priority = { low: 'low', normal: 'normal', high: 'high' };
+  FastImage.cacheControl = { immutable: 'immutable', web: 'web', cacheOnly: 'cacheOnly' };
+  FastImage.preload = jest.fn();
+  FastImage.clearMemoryCache = jest.fn(() => Promise.resolve());
+  FastImage.clearDiskCache = jest.fn(() => Promise.resolve());
+  return { __esModule: true, default: FastImage };
+});

@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {Keyboard, Modal, Pressable, View} from 'react-native';
 import {useResponsive} from '../../../utils/Responsive';
+import {ScaleLimitReset} from '../../../theme/ScaleLimit';
 import styles, {POPOVER_ANCHOR_GAP, POPOVER_SCREEN_GUTTER} from './AnchoredPopover.styles';
 
 /**
@@ -68,6 +69,7 @@ const AnchoredPopover = ({
   anchorContent,
   style,
   children,
+  testID,
 }) => {
   const {width: windowWidth, height: windowHeight} = useResponsive();
   const keyboardHeight = useKeyboardHeight(!!anchor);
@@ -109,7 +111,15 @@ const AnchoredPopover = ({
       animationType="fade"
       supportedOrientations={['portrait', 'landscape']}
       onRequestClose={onClose}>
-      <Pressable style={[styles.backdrop, dimmed && styles.backdropDimmed]} onPress={onClose}>
+      <Pressable
+        testID={testID ? `${testID}_backdrop` : undefined}
+        // Not accessible: the backdrop wraps the panel, and an accessible
+        // container hides the menu items (and their testIDs) from VoiceOver
+        // and iOS automation. Pressable is accessible by default.
+        accessible={false}
+        accessibilityLabel={testID ? `${testID}_backdrop` : undefined}
+        style={[styles.backdrop, dimmed && styles.backdropDimmed]}
+        onPress={onClose}>
         {anchorContent ? (
           <View
             style={[
@@ -130,7 +140,9 @@ const AnchoredPopover = ({
             },
             style,
           ]}>
-          {children}
+          {/* The panel is content: it grows fully even when its trigger sits
+              in size-limited chrome (theme/ScaleLimit). */}
+          <ScaleLimitReset>{children}</ScaleLimitReset>
         </View>
       </Pressable>
     </Modal>

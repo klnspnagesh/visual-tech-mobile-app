@@ -32,10 +32,14 @@ const SCAN_RESULT_KEYS = [
   'Note',
   'Location',
   'Warranty Date',
+  'Volts',
+  'Amps',
+  'Capacity',
 ];
 
 const hasScanResult = resultObject =>
-  SCAN_RESULT_KEYS.some(key => String(resultObject?.[key] ?? '').trim());
+  SCAN_RESULT_KEYS.some(key => String(resultObject?.[key] ?? '').trim()) ||
+  Object.keys(resultObject?.additionalFields ?? {}).length > 0;
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
@@ -109,10 +113,11 @@ import { equipment_test_ids } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField, getFileCategory } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 import { uploadDataplate, uploadDataplateOcr, syncDataplateAliases, pushDataplateAliases } from '../../services/AIServices';
-import { analyzeDataplate, analyzeDataplateBestEffort, deriveFieldAliases, inferEquipmentTypeFromText, inferManufacturerFromText, detectEquipmentCategory, UNKNOWN_PLACEHOLDER } from '../../utils/DataplateAnalyzer';
+import { analyzeDataplate, analyzeDataplateBestEffort, deriveFieldAliases, extractAdditionalFields, inferEquipmentTypeFromText, inferManufacturerFromText, detectEquipmentCategory, UNKNOWN_PLACEHOLDER } from '../../utils/DataplateAnalyzer';
 import { findClosestDataplateMatch, findEquipmentTypeForModel, findHistoryByModelInText } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
 import { saveDerivedAliases, getAiAliasesByField } from '../../sqlDatabase/LocalDbComponents/DbAiAlias';
 import useDataplateScanStore from './DataplateScanStore';
+import { fillScannedAdditionalFields } from '../../utils/fillScannedAdditionalFields';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
@@ -967,11 +972,15 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         keyboardType={keyboardType}
         isDisabled={isDisabled}
         maxLength={item?.characterlength ? parseInt(item?.characterlength) : 100}
+        testID={equipment_test_ids.equipment_additional_text_field(item?.field_id)}
       />
     );
 
     const renderDate = () => (
       <Pressable
+        testID={equipment_test_ids.equipment_additional_date_field(item?.field_id)}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_additional_date_field(item?.field_id)}
         onPress={() => {
           showDatePicker(index, item.field_id, item);
           Keyboard.dismiss();
@@ -1358,6 +1367,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     if (!fields['Note'] && fields.manufactureDate) {
       fields['Note'] = `MFR DATE ${fields.manufactureDate}`;
     }
+    // Same shape as the AI response: every other spec on the plate, bound to the
+    // equipment type's additional fields by applyOcrResult.
+    fields.additionalFields = extractAdditionalFields(ocrText, fields);
     return fields;
   };
 
@@ -1567,6 +1579,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         scanManufacturerCode = value?.manufacturer_code ?? null;
       };
 
+      // The additional fields on screen; replaced when the scan loads a new equipment type.
+      let scanAdditionalFields = addtionalFields;
+
       const keysToRemove = [];
       if (noteVal?.length > 0) keysToRemove.push(equipementUI_keys.Note);
       if (locationVal?.length > 0) keysToRemove.push(equipementUI_keys.Equipment_Loacation);
@@ -1635,7 +1650,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           applyScanEquipType(matchedEquipType);
           aiEquipmentTypeMatched = true;
           setScannedNote(matchedEquipType?.equipment_description)
-          await setAddFieldsDynamic(matchedEquipType?.equipment_code);
+          scanAdditionalFields = await setAddFieldsDynamic(matchedEquipType?.equipment_code);
         } else {
           const matchedEquipTypes = backupEquipTypeArr?.filter(eqType =>
             matchWithIncludes(aiEquipmentType, eqType?.equipment_description)
@@ -1644,7 +1659,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             applyScanEquipType(matchedEquipTypes[0]);
             aiEquipmentTypeMatched = true;
             setScannedNote(matchedEquipTypes[0]?.equipment_description)
-            await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
+            scanAdditionalFields = await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
           }
         }
       }
@@ -1667,7 +1682,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
                 applyScanEquipType(equiTypeFromModel);
                 aiEquipmentTypeMatched = true;
                 setScannedNote(equiTypeFromModel?.equipment_description || modalsResponse[0]?.equip_type_desc)
-                await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
+                scanAdditionalFields = await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
               }
             }
             if (canSetManufacturer && modalsResponse[0]?.brand) {
@@ -1731,6 +1746,22 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       }
       scannedEquipTypeRef.current = scanEquipTypeCode;
       scannedManufacturerRef.current = scanManufacturerCode;
+
+      // Fill Volts / Amps / Capacity into the additional fields (of the scanned
+      // equipment type, when one was matched above) whose label names them.
+      const isAddMode = params?.type === 'Add' || params?.screen === 'Duplicate_Equipment';
+      const canFillAdditional = field =>
+        (isAddMode ? field?.create : field?.edit || field?.view) &&
+        !handleDisabledAdditionalField(field);
+      const { fields: filledAdditionalFields, filledIds } = fillScannedAdditionalFields(
+        scanAdditionalFields,
+        resultObject,
+        canFillAdditional,
+      );
+      if (filledIds.length > 0) {
+        setAdditionalFields(filledAdditionalFields);
+        setEmptyRequiredFields(emptyRequiredFields.filter(id => !filledIds.includes(id)));
+      }
 
       await saveOcrAttachment(base64Image, _uri);
     } catch (error) {
@@ -2133,7 +2164,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
       : additionalfields;
 
     setAdditionalFields(fieldsToShow);
-    return;
+    return fieldsToShow;
   }
 
   const onSelectEquipTypeOrManufacturer = async (item, type) => {
@@ -2757,6 +2788,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
               {/* ........................warrentydate........... */}
               <Pressable
+                testID={equipment_test_ids.equipment_warranty_date_field}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_warranty_date_field}
                 onPress={() => {
                   handleDatePickerModalWarranty();
                   Keyboard.dismiss();
@@ -2796,6 +2830,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
               {/* ......................installdate............. */}
               <Pressable
+                testID={equipment_test_ids.equipment_install_date_field}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_install_date_field}
                 onPress={() => {
                   handleDatePickerModal();
                   Keyboard.dismiss();

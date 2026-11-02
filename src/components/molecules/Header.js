@@ -8,6 +8,7 @@ import {
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {theme} from '../../theme';
+import {ScaleLimit, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   AttachmentDimensions,
   alignProps,
@@ -113,10 +114,6 @@ const Header = ({
     setIsFilterLoading(false);
   }
 };
-
-  const closeSettingsModal = () => {
-    setSettingsModalVisible(false);
-  };
 
   // const closeSettingsModal = () => {
   //   setSettingsModalVisible(false);
@@ -237,6 +234,10 @@ const closeSyncErrorModal = () => {
 
   return (
     <View>
+      {/* Chrome, not content: the bar grows a little with the text and icon
+          settings and then stops, so its title and every action keep their
+          place at any size (theme/ScaleLimit). */}
+      <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
       <View style={headerStyle}>
         <View style={styles.backbtnIconStyle}>
             <View style={styles.mainView}>
@@ -309,6 +310,7 @@ const closeSyncErrorModal = () => {
         </View>
         <View style={styles.iconStyle}>{renderSearchIcon()}</View>
       </View>
+      </ScaleLimit>
       <View style={styles.borderLine} />
 
       {/* {SettingsModalVisible && <SettingsModal

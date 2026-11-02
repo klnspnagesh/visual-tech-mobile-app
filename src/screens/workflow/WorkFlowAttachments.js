@@ -152,7 +152,7 @@ const WorkFlowAttachments = ({
       navigation.navigate("WoListImageScreen", {
         activeObject: it,
         workOrderAttachments: galleryAttachments?.data,
-        Index: index,                         
+        Index: index,
         handleImageIndex: handleImageIndex,
         // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
         // AttachmentCloseModal: AttachmentCloseModal,
@@ -167,7 +167,8 @@ const WorkFlowAttachments = ({
         customerNum: { CustNo },
         handleImage: { isWfModalOpen },
         ImageModal: { closeModal },
-        FromLibrary : true
+        FromLibrary : true,
+        isStepOriginView: true
       });
         }
    
@@ -195,6 +196,13 @@ const WorkFlowAttachments = ({
 
   const HandleAttachmentDeleteModal = async item => {
     if (!canDeleteWorkflowAttachments) return;
+    // Work order attachments shown outside a workflow (AI troubleshooting) have
+    // no step, so there is no workflow status to gate on.
+    if (!specificStep) {
+      setDeleteModal(true);
+      setAttachmentItem(item);
+      return;
+    }
     await gateStepAction({
       specificStep,
       sono,
@@ -398,6 +406,7 @@ const WorkFlowAttachments = ({
           }
           deleteAttachment={deleteAttachment}
           FromLibrary = {true}
+          isStepOriginView
         />
       )}
 

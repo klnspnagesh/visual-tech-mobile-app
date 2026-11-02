@@ -52,6 +52,8 @@ import { WORK_ORDER_PARENT } from './WorkflowParent';
 import useWorkflowParentClaim from './useWorkflowParentClaim';
 import { localdbEstimates } from '../../sqlDatabase/LocalDbComponents/DbEstimate';
 import {refreshEstimateChildren} from '../estimate/data/estimateChildren';
+import { EventRegister } from 'react-native-event-listeners';
+import { AI_WORKFLOW_ADDED_EVENT } from '../../components/AiTroubleshoot/useAiTroubleshoot';
 
 // Which work order / estimate the shared workflow store currently holds (kind:id),
 // so returning to a different one reloads instead of showing the other's workflows.
@@ -148,6 +150,16 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
 
 
+
+  // A workflow the AI assistant just added to this work order shows up without
+  // leaving and re-opening the tab.
+  useEffect(() => {
+    const listener = EventRegister.addEventListener(AI_WORKFLOW_ADDED_EVENT, event => {
+      if (MathTruncStringHandler(event?.workOrderId) !== MathTruncStringHandler(sono)) return;
+      fetchWorkflows(sono, assignmentId);
+    });
+    return () => EventRegister.removeEventListener(listener);
+  }, [sono, assignmentId, fetchWorkflows]);
 
   useEffect(() => {
     if (!isFocused) return;

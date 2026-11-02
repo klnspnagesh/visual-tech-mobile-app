@@ -28,6 +28,8 @@ const CatalogQuantityCounter = ({
   onAdd,
   onIncrement,
   onRemove,
+  showIncrement = true,
+  showRemove = true,
   iconSize = theme.iconSize.sm,
   style,
   testID,
@@ -53,23 +55,27 @@ const CatalogQuantityCounter = ({
 
   return (
     <View style={[styles.counter, style]} testID={testID}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={testID ? `${testID}_remove` : undefined}
-        hitSlop={HIT_SLOP}
-        onPress={onRemove}>
-        <TrashIcon width={iconSize} height={iconSize} />
-      </Pressable>
+      {showRemove && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={testID ? `${testID}_remove` : undefined}
+          hitSlop={HIT_SLOP}
+          onPress={onRemove}>
+          <TrashIcon width={iconSize} height={iconSize} />
+        </Pressable>
+      )}
       <Text style={styles.quantity} numberOfLines={1}>
         {quantity}
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={testID ? `${testID}_increment` : undefined}
-        hitSlop={HIT_SLOP}
-        onPress={onIncrement}>
-        <PlusIcon width={iconSize} height={iconSize} />
-      </Pressable>
+      {showIncrement && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={testID ? `${testID}_increment` : undefined}
+          hitSlop={HIT_SLOP}
+          onPress={onIncrement}>
+          <PlusIcon width={iconSize} height={iconSize} />
+        </Pressable>
+      )}
     </View>
   );
 };

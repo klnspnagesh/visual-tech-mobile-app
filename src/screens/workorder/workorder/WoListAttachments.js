@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   AppState,
 } from 'react-native';
+import { EventRegister } from 'react-native-event-listeners';
 import {theme} from '../../../theme';
 import { scaleIconBox } from '../../../utils/Values';
 import Workorderstyles from './WorkorderStyles';
@@ -32,13 +33,12 @@ import { showGlobalToast } from '../../../utils/GlobalToast';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getFilePreviewErrorMessage, getThumbnailSource, mergeAttachmentsById, normalizeId, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
 import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbnail';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
-import AttachmentDownloadBadge from '../../../components/molecules/AttachmentDownloadBadge';
 import { scale } from '../../../utils/Responsive';
 
 const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
@@ -343,6 +343,40 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
     setGalleryAttachments(deduped);
   }
 }, [wolistImages]);
+
+  // Immediately reflect attachment edits (local or WebSocket-triggered) without
+  // waiting for the flag+refetch cycle.
+  React.useEffect(() => {
+    const listener = EventRegister.addEventListener(
+      'EventListener for Library add',
+      (updated) => {
+        if (!updated) return;
+        const updatedId   = updated?.attachment_id ?? updated?.id;
+        const updatedName = updated?.attachment_name ?? updated?.file_name ?? updated?.filename;
+        if (!updatedId && !updatedName) return;
+        setwolistImages(prev => {
+          if (!prev?.data?.length) return prev;
+          const idx = prev.data.findIndex(item => {
+            const itemId   = item?.attachment_id ?? item?.id;
+            const itemName = item?.attachment_name ?? item?.file_name ?? item?.filename;
+            const sameReference =
+              normalizeId(item?.reference_id) === normalizeId(updated?.reference_id) &&
+              normalizeId(item?.reference_type) === normalizeId(updated?.reference_type);
+            return (
+              (updatedId   && itemId   && String(itemId)   === String(updatedId)) ||
+              (updatedName && itemName && itemName          === updatedName && sameReference)
+            );
+          });
+          if (idx < 0) return prev;
+          const newData = [...prev.data];
+          const merged = { ...newData[idx], ...updated };
+          newData[idx] = merged;
+          return { ...prev, data: newData };
+        });
+      }
+    );
+    return () => EventRegister.removeEventListener(listener);
+  }, []);
 
 const getIndexFromMaster = (attachment) => {
   return galleryAttachments.findIndex(a => 
@@ -658,9 +692,6 @@ const numRows = Math.ceil(
             <ActivityIndicator size="small" color="#ffffff" />
           </View>
         )}
-        {/* Shows the background download that makes this attachment available
-            offline. Renders nothing unless a download for it is in flight. */}
-        <AttachmentDownloadBadge attachmentId={it?.id ?? it?.attachment_id} />
       </Pressable>
     );
   };

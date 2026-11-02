@@ -1,12 +1,12 @@
 import React, {useCallback, useMemo, useRef, useState} from 'react';
-import {StyleSheet, TextInput, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
-import {FormSection, FormSectionAddButton, formColors, formStyles} from '../../../../components/form';
+import {FormSection, FormSectionAddButton} from '../../../../components/form';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import EmptyListView from '../../../../components/molecules/EmptyListView';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../../../utils/constants';
-import {equipmentDeleteProp} from '../../../../utils/Values';
+import {equipmentDeleteProp, SearchDimensions} from '../../../../utils/Values';
 import Strings from '../../../../utils/Strings';
 import {useRolePermission} from '../../../../utils/rolePermissions';
 import {useLoginDetailsStore} from '../../../../store/globalStore';
@@ -16,9 +16,9 @@ import {refreshEstimateChildren, useEstimateChildren} from '../../data/estimateC
 import {ESTIMATE_PARENT} from '../../../workflow/WorkflowParent';
 import {estimate_details_test_ids} from '../../../../utils/AutomationTestId';
 import {theme} from '../../../../theme';
-import {scale} from '../../../../utils/Responsive';
+import Colors from '../../../../utils/Colors';
+import Search from '../../../workorder/search/Search';
 import EquipIcon from '../../../../assets/Images/equipment.svg';
-import SearchIcon from '../../../../assets/Images/SearchMain.svg';
 
 const SEARCH_FIELDS = ['equipment_type', 'equipment_name', 'name', 'serial_number', 'model_number', 'note'];
 
@@ -127,17 +127,27 @@ const EstimateDetailEquipmentSection = ({row, navigation}) => {
           />
         ) : null
       }>
-      <View style={[formStyles.fieldBox, styles.search]}>
-        <SearchIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-        <TextInput
+      <View style={styles.search}>
+        <Search
           value={query}
           onChangeText={setQuery}
-          placeholder="Search"
-          placeholderTextColor={formColors.placeholder}
-          testID={estimate_details_test_ids.equipment_search}
-          accessible={true}
-          accessibilityLabel={estimate_details_test_ids.equipment_search}
-          style={[formStyles.valueText, styles.searchInput]}
+          placeholder={Strings.SEARCHEQUIPMENT}
+          automationTestId={estimate_details_test_ids.equipment_search}
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          elevation={5}
+          width={SearchDimensions.WIDTH98}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.white}
+          inputStyle={{
+            fontFamily: theme.fontFamily.medium,
+            fontSize: theme.fontSize.md,
+            height: 42,
+            marginTop: 2,
+          }}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
         />
       </View>
 
@@ -170,11 +180,6 @@ export default React.memo(EstimateDetailEquipmentSection);
 
 const styles = StyleSheet.create({
   search: {
-    paddingHorizontal: scale(theme.spacing.xs),
-  },
-  searchInput: {
-    padding: 0,
-    margin: 0,
-    includeFontPadding: false,
+    marginTop: 6,
   },
 });

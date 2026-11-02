@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import EquipmentLibraryStyles from './EquipmentLibraryStyles';
 import Strings from '../../../utils/Strings';
+import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import {theme} from '../../../theme';
 
 import Loader from '../../../utils/Loader';
@@ -177,6 +178,9 @@ const EquipmentLibrary = ({ route, navigation }) => {
     };
   }, [showEquipLibraryHandle]);
 
+  const isCertificateError = error =>
+    /CertPathValidator|Trust anchor|SSLHandshake|certificate/i.test(String(error?.message ?? error ?? ''));
+
   const openManuals = async (manual) => {
     try {
       let manualBase64;
@@ -221,7 +225,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
         if (isDirectFileLink) {
           setManualPressed(true);
           // onStart/onProgress only fire when the file isn't already cached.
-          const localFilePath = await downloadAttachmentToCache(url, finalFileName, {
+          const localFilePath = await downloadAttachmentToCache(url, finalFileName, null, false, {
             onStart: job => {
               cancelManualDownloadRef.current = job.cancel;
               overlayTimerRef.current = setTimeout(() => {
@@ -259,6 +263,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
       hideManualDownload();
       if (error?.cancelled) return;
       console.error('[EquipmentLibrary] openManuals failed:', error?.message ?? error);
+      // AI manuals link to third-party sites. Some serve an incomplete TLS chain
+      // (no intermediate certificate), which Android's downloader rejects but a
+      // browser completes on its own, so hand the link to the browser instead.
+      const url = manual?.manual_url;
+      if (!manual?.manual_link && url && isCertificateError(error)) {
+        const opened = await Linking.openURL(url).then(() => true, () => false);
+        if (opened) return;
+      }
       Alert.alert('Error', 'Failed to fetch manual.');
     }
   };
@@ -350,6 +362,30 @@ const EquipmentLibrary = ({ route, navigation }) => {
     getWoEquipmentAttachments();
   }, [syncTrigger]);
 
+  // Immediately reflect a local photo edit (editTime, updated path) without waiting
+  // for the next syncTrigger-driven DB refetch — same mechanism Library.js uses.
+  // useEquipmentAttachmentStore's galleryAttachments is persistent across this
+  // screen's remounts, so patching editTime in here (rather than only a one-shot
+  // local state update) lets buildEditedImageSource (in AttachmentListGridView, via
+  // AttachmentRenderItem) keep cache-busting past Android's stale native image
+  // cache even after navigating away and back.
+  React.useEffect(() => {
+    const listener = EventRegister.addEventListener(
+      'EventListener for Library add',
+      updated => {
+        if (!updated) return;
+        const updatedId = updated?.attachment_id ?? updated?.id;
+        if (updatedId == null) return;
+        const current = useEquipmentAttachmentStore.getState().galleryAttachments;
+        const idx = current.findIndex(a => String(a?.attachment_id ?? a?.id) === String(updatedId));
+        if (idx < 0) return;
+        const next = [...current];
+        next[idx] = { ...next[idx], ...updated };
+        setGalleryAttachments(next);
+      },
+    );
+    return () => EventRegister.removeEventListener(listener);
+  }, []);
   // Pull to refresh: attachments only, manuals keep their own cache.
   const onRefreshAttachments = useCallback(async () => {
     if (!isNetworkConnected) return;
@@ -456,7 +492,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
     try {
       setAiManualsLoading(true);
       setAiManualsError(false);
-      const aiManualsResponse = await getEquipmentManuals(manufacturecode, modalnumber);
+      // The search takes the manufacturer's name; the equipment holds its code
+      // ("AAG"), which the search cannot match.
+      const manufacturerRow = manufacturecode
+        ? await getManufacturerItem(manufacturecode).catch(() => null)
+        : null;
+      const manufacturerName =
+        manufacturerRow?.manufacturer_name || manufacturerRow?.manufacturer_description || manufacturecode;
+      const aiManualsResponse = await getEquipmentManuals(manufacturerName, modalnumber);
       // The screen moved to another equipment while this was loading.
       if (manualsKeyRef.current !== requestKey) return;
       if (aiManualsResponse?.success && aiManualsResponse?.manuals?.length > 0) {
@@ -478,7 +521,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
           }
         }
       } else {
-        setAiManualsError(true);
+        // A search that ran and found nothing is not a failure.
+        setAiManualsError(aiManualsResponse?.success ? 'none' : true);
       }
     } catch (error) {
       setAiManualsError(true);
@@ -686,9 +730,35 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const internalManualItems = internalManuals?.manuals || [];
   const aiManualItems = aiManuals;
 
-  const renderManualGroup = (label, items, labelStyle) => (
+  const renderManualGroup = (label, items, viewMode = 'grid') => (
     <>
-      {label ? <Text style={[styles.manualTypeText(fontSize), labelStyle]}>{label}</Text> : null}
+      {label ? <Text style={styles.manualTypeText(fontSize)}>{label}</Text> : null}
+      {viewMode === 'list' ? (
+        <View>
+          {items.map((item, index) => (
+            <Pressable
+              key={`${item?.source}_${manualKey(item) ?? index}`}
+              testID={manualOpenTestId(item, index)}
+              accessible={true}
+              accessibilityLabel={manualOpenTestId(item, index)}
+              onPress={() => openManuals(item)}
+              style={({ pressed }) => [styles.manualListRow, { opacity: pressed ? 0.5 : 1 }]}
+            >
+              <Image
+                source={require('../../../assets/Images/pdfimg.jpg')}
+                style={styles.manualListThumb}
+              />
+              <Text
+                style={styles.manualListName}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
+                {item?.manual_name}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         {items.map((item, index) => (
           <Pressable
@@ -719,6 +789,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           </Pressable>
         ))}
       </View>
+     )}
     </>
   );
   // Same message as before: an empty internal list points the user at the AI icon.
@@ -738,7 +809,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
       {ManualsExpanded && (
         <View style={{ padding: scale(4) }}>
-          {internalManualItems.length > 0 && renderManualGroup(null, internalManualItems)}
+          {internalManualItems.length > 0 && renderManualGroup(null, internalManualItems, galleryViewMode)}
           {manualsLoading && (
             <View style={styles.aiManualsLoadingContainer}>
               <ActivityIndicator size="small" color={Colors.blue7} />
@@ -758,7 +829,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       )}
       <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
-  ), [ManualsExpanded, internalManuals, manualsLoading, manualsError, internalManualItems, fontSize, iconSize]);
+  ), [ManualsExpanded, internalManuals, manualsLoading, manualsError, internalManualItems, fontSize, iconSize, galleryViewMode]);
 
   const AiManualsFooter = useMemo(() => (
     <View>
@@ -788,7 +859,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
       {AiManualsExpanded && (
         <View style={{ padding: scale(4) }}>
-          {aiManualItems.length > 0 && renderManualGroup(null, aiManualItems)}
+          {aiManualItems.length > 0 && renderManualGroup(null, aiManualItems, galleryViewMode)}
           {aiManualsLoading && (
             <View style={styles.aiManualsLoadingContainer}>
               <ActivityIndicator size="small" color={Colors.blue7} />
@@ -800,7 +871,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           {!aiManualsLoading && aiManualsError && (
             <View style={styles.retryContainer}>
               <Text style={styles.retryText(fontSize)}>
-                {Strings.AI_MANUALS_ERROR}
+                {aiManualsError === 'none' ? Strings.AI_MANUALS_NONE : Strings.AI_MANUALS_ERROR}
               </Text>
             </View>
           )}
@@ -808,7 +879,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       )}
       <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
-  ), [AiManualsExpanded, aiManualItems, aiManualsLoading, aiManualsError, aiSearchDone, fontSize, iconSize, manualPressed]);
+  ), [AiManualsExpanded, aiManualItems, aiManualsLoading, aiManualsError, aiSearchDone, fontSize, iconSize, manualPressed, galleryViewMode]);
 
   return (
     <View
@@ -998,6 +1069,28 @@ const styles = StyleSheet.create({
     width: 60,
     textAlign: 'center',
     fontSize: theme.fontSize.xxs,
+    color: 'blue',
+    textDecorationLine: 'underline',
+  },
+  manualListRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+  },
+  manualListThumb: {
+    height: 40,
+    width: 40,
+    flexShrink: 0,
+  },
+  // flex: 1 alone does not reliably shrink a Text in a row at large sizes.
+  manualListName: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    marginLeft: 12,
+    fontSize: theme.fontSize.px13,
     color: 'blue',
     textDecorationLine: 'underline',
   },

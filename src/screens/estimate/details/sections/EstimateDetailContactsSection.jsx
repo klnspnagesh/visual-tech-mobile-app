@@ -1,6 +1,6 @@
 import React, {useCallback, useState} from 'react';
-import {Alert, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
-import {FormSection, formColors, formStyles} from '../../../../components/form';
+import {Alert, Pressable, StyleSheet, Text, View} from 'react-native';
+import {FormSection} from '../../../../components/form';
 import {saveEstimateContactAsync} from '../../../../services/EstimateService';
 import {storeServerEstimate} from '../../data/estimateLocalData';
 import {refreshEstimateChildren, useEstimateChildren} from '../../data/estimateChildren';
@@ -9,12 +9,14 @@ import {CUSTOMERCONTACTS} from '../../../../utils/constants';
 import {useRolePermission} from '../../../../utils/rolePermissions';
 import {estimate_details_test_ids} from '../../../../utils/AutomationTestId';
 import {theme} from '../../../../theme';
-import {scale} from '../../../../utils/Responsive';
+import Colors from '../../../../utils/Colors';
+import Strings from '../../../../utils/Strings';
+import {SearchDimensions} from '../../../../utils/Values';
+import Search from '../../../workorder/search/Search';
 import textStyles from '../estimateDetails.styles';
 import EstimateContactCard, {getContactName} from './EstimateContactCard';
 import PersonsIcon from '../../../../assets/Images/PersonsMain.svg';
 import PlusIcon from '../../../../assets/Images/PlusMain.svg';
-import SearchIcon from '../../../../assets/Images/SearchMain.svg';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
 
@@ -102,17 +104,27 @@ const EstimateDetailContactsSection = ({row, navigation}) => {
           </Pressable>
         ) : null
       }>
-      <View style={[formStyles.fieldBox, styles.search]}>
-        <SearchIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-        <TextInput
+      <View style={styles.search}>
+        <Search
           value={query}
           onChangeText={setQuery}
-          placeholder="Search"
-          placeholderTextColor={formColors.placeholder}
-          testID={estimate_details_test_ids.contacts_search}
-          accessible={true}
-          accessibilityLabel={estimate_details_test_ids.contacts_search}
-          style={[formStyles.valueText, styles.searchInput]}
+          placeholder={Strings.ContactsSearch}
+          automationTestId={estimate_details_test_ids.contacts_search}
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          elevation={5}
+          width={SearchDimensions.WIDTH98}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.white}
+          inputStyle={{
+            fontFamily: theme.fontFamily.medium,
+            fontSize: theme.fontSize.md,
+            height: 42,
+            marginTop: 2,
+          }}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
         />
       </View>
 
@@ -141,11 +153,6 @@ export default React.memo(EstimateDetailContactsSection);
 
 const styles = StyleSheet.create({
   search: {
-    paddingHorizontal: scale(theme.spacing.xs),
-  },
-  searchInput: {
-    padding: 0,
-    margin: 0,
-    includeFontPadding: false,
+    marginTop: 6,
   },
 });

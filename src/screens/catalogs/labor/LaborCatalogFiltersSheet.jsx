@@ -57,7 +57,13 @@ const LaborCatalogFiltersSheet = ({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close filters" />
+      <Pressable
+        style={styles.backdrop}
+        onPress={onClose}
+        testID={labor_catalog_test_ids.filters_backdrop}
+        accessible={true}
+        accessibilityLabel={labor_catalog_test_ids.filters_backdrop}
+      />
       <SafeAreaView edges={['bottom']} style={styles.sheet}>
         <View style={styles.grabber} />
         <View style={styles.titleRow}>

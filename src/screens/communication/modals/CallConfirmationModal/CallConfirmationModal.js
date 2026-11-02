@@ -5,6 +5,7 @@ import CustomText from '../../../../components/atoms/CustomText';
 import CustomButton from '../../../../components/atoms/CustomButton';
 import {COFIRMATION_COMMUNICATION_TYPE} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {communication_test_ids} from '../../../../utils/AutomationTestId';
 
 const VOICE_CALL = require('../../../../assets/Images/Call.png');
 const VIDEO_CALL = require('../../../../assets/Images/videocam.png');
@@ -36,6 +37,7 @@ const CallConfirmationModal = ({Visible, closeModal, addTechnicianCallFun}) => {
                 imageUrl={VOICE_CALL}
                 imageStyle={CallConfirmationModalStyle.callIcon}
                 preffix={true}
+                testID={communication_test_ids.call_confirmation_voice_call}
               />
               <CustomButton
                 text="Video Call"
@@ -45,6 +47,7 @@ const CallConfirmationModal = ({Visible, closeModal, addTechnicianCallFun}) => {
                 imageStyle={CallConfirmationModalStyle.callIcon}
                 preffix={true}
                 onClick={addTechnicianCallFun}
+                testID={communication_test_ids.call_confirmation_video_call}
               />
             </View>
           </View>

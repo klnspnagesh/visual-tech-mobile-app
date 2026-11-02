@@ -6,6 +6,12 @@ import { scale } from "../../utils/Responsive";
 import { parts_test_ids } from "../../utils/AutomationTestId";
 import { getRolePermission } from "../../utils/rolePermissions";
 import {theme} from '../../theme';
+import { scaleIconBox } from "../../utils/Values";
+import { useFontSize } from "../../components/FontSizeContext";
+import InputPlaceholder, { showsPlaceholderOverlay } from "../../components/atoms/InputPlaceholder";
+
+const COST_PLACEHOLDER = "Enter Cost";
+const COST_PLACEHOLDER_COLOR = "#ccc";
 
 export default function SerialCatalogCard({
   serialNo,
@@ -22,6 +28,16 @@ export default function SerialCatalogCard({
 }) {
   const isChecked = checked || (costMethod === "7" && !!editCost);
   const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
+  // Re-renders on an icon size change so the checkbox grows with its tick.
+  useFontSize();
+  // See atoms/InputPlaceholder: the 100-wide cost field clipped "Enter Cost"
+  // on Android at a large text size.
+  const showCostPlaceholder = showsPlaceholderOverlay({
+    placeholder: COST_PLACEHOLDER,
+    // Mirrors what the field shows (its value is String(editCost)).
+    isEmpty: String(editCost) === "",
+    multiline: false,
+  });
 
   return (
     <View style={[!isLastItem && styles.bottomBorder]}>
@@ -38,7 +54,7 @@ export default function SerialCatalogCard({
             onPress={onPress}
             disabled={!canEditCart}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
+            <View style={[styles.checkboxBox, styles.checkboxBoxSize(), isChecked && styles.checkboxBoxChecked]}>
               {isChecked && <Icon name="checkmark" size={theme.iconSize.px12} color="#fff" />}
             </View>
           </Pressable>
@@ -47,16 +63,28 @@ export default function SerialCatalogCard({
       {costMethod === "7" && (
         <>
         <View style={styles.textInputContainer}>
+          <View>
           <TextInput
             value={String(editCost)}
             maxLength={10}
             onChangeText={onChangeText}
-            placeholder="Enter Cost"
+            placeholder={showCostPlaceholder ? undefined : COST_PLACEHOLDER}
             style={styles.textInput}
-            placeholderTextColor={"#ccc"}
+            placeholderTextColor={COST_PLACEHOLDER_COLOR}
             keyboardType={"decimal-pad"}
             editable={canEditCart}
+            testID={parts_test_ids.parts_serial_card_cost_input(serialNo)}
+            accessible={true}
+            accessibilityLabel={parts_test_ids.parts_serial_card_cost_input(serialNo)}
           />
+          {showCostPlaceholder && (
+            <InputPlaceholder
+              text={COST_PLACEHOLDER}
+              style={[styles.textInput, styles.costPlaceholderInset]}
+              color={COST_PLACEHOLDER_COLOR}
+            />
+          )}
+          </View>
           <Text style={styles.cost}> / {cost}</Text>
         </View>
         {costErrorMsg && <Text style={styles.error}>{costErrorMsg}</Text>}
@@ -115,17 +143,26 @@ const styles = StyleSheet.create({
      marginRight: 10,
   },
   checkboxBox: {
-    width: 18,
-    height: 18,
     borderWidth: 1,
     borderRadius: 2,
     borderColor: '#dcdcdc',
     justifyContent: 'center',
     alignItems: 'center',
   },
+  // 18 at the default size, growing by as much as the tick inside it.
+  checkboxBoxSize: () => ({
+    width: 18 + scaleIconBox(theme.iconSize.px12) - theme.iconSize.px12,
+    height: 18 + scaleIconBox(theme.iconSize.px12) - theme.iconSize.px12,
+  }),
   checkboxBoxChecked: {
     borderColor: Colors.blue7,
     backgroundColor: Colors.blue7,
+  },
+  // The input's border (1) + padding (6), drawn without a second border.
+  costPlaceholderInset: {
+    borderWidth: 0,
+    paddingLeft: 7,
+    paddingRight: 7,
   },
   error:{
     color: "red",

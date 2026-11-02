@@ -34,6 +34,8 @@ import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
+import { useRegisterAiContext } from '../../../../store/AiAssistantStore';
+import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
   const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
@@ -55,6 +57,28 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onIn
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   const erpSearch = useLoginDetailsStore(state => state.erp_search);
   const isConnected = useIsConnected();
+  const { subscribedPackages } = UseAppContext();
+
+  // Needs the network for the AI call, and the sponsor has to be on the AI
+  // package - same gate every other AI entry point in the app uses.
+  // Equipment is not required: without it the assistant still keeps this work
+  // order's conversations (diagnosing needs a piece of equipment).
+  const canUseAi = isConnected && subscribedPackages?.hasAI && !!route?.params?.sono;
+  // The floating AI assistant reads this work order and the equipment on it
+  // while this page is open; conversations belong to the work order.
+  useRegisterAiContext(
+    {
+      key: `work_order_${route?.params?.sono}`,
+      scope: 'workOrder',
+      label: route?.params?.woName,
+      workOrder: woDetails,
+      equipmentList: equipmentList || [],
+      workOrderId: route?.params?.sono,
+      customerNumber: route?.params?.custNo,
+      workOrderName: route?.params?.woName,
+    },
+    canUseAi,
+  );
 
   // const getData = useCallback(() => {
   //   getCustomerEquipmentList()

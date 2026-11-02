@@ -11,6 +11,7 @@ import {
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import { useGlobalSessionStore } from '../../store/globalStore';
+import { forgot_password_test_ids } from '../../utils/AutomationTestId';
 
 const PasswordResetModal = ({visible, closeModal}) => {
     const logout = useGlobalSessionStore((state)=>state.logout)
@@ -38,7 +39,12 @@ const PasswordResetModal = ({visible, closeModal}) => {
             your password. Please check your Spam or Junk folder if it doesn't
             appear in your inbox.
           </Text>
-          <Pressable style={styles.button} onPress={handleLogout}>
+          <Pressable
+            testID={forgot_password_test_ids.return_to_login}
+            accessible={true}
+            accessibilityLabel={forgot_password_test_ids.return_to_login}
+            style={styles.button}
+            onPress={handleLogout}>
             <Text style={styles.buttonText}>Return to Login Screen</Text>
             <Image
               source={require('../../assets/Images/Sign_in_circle.png')}
