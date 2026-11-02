@@ -183,6 +183,13 @@ export const buildWarrantyViewForm = formValues => ({
   servicerArrivedOnSiteTime: toPortalTime(formValues.servicerArrivedOnSiteTime),
 });
 
+// The portal's claim number on a finished job; a draft can finish with none yet.
+export const getJobClaimNumber = job => {
+  const result = job?.result;
+  const resultData = result?.data ?? result;
+  return resultData?.claimNumber || resultData?.tempClaimNumber || '';
+};
+
 // A Records/Fetch row's warranty_details as an object - it can come back as
 // an object or as a JSON string (sometimes encoded twice).
 export const parseWarrantyDetails = record => {

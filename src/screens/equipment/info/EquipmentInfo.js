@@ -402,23 +402,29 @@ const EquipmentInfo = ({route, navigation}) => {
   useEffect(() => {
     const serialNumber = equiObject?.serial_number;
     if (!isFocused || !isConnected || !serialNumber) return;
+    let cancelled = false;
     const fetchEquipmentClaims = async () => {
       if (!claimsLoadedRef.current) setClaimsLoading(true);
       try {
         const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber);
+        if (cancelled) return;
         const claimsArray = Array.isArray(claimsRes?.data) ? claimsRes.data : [];
         claimsLoadedRef.current = true;
         setClaimsData(claimsArray);
         setClaimsNotFound(claimsArray.length === 0);
       } catch (err) {
+        if (cancelled) return;
         console.error('getEquipmentClaims error', err);
+        // A failed refetch keeps the claims already shown.
+        if (claimsLoadedRef.current) return;
         setClaimsData([]);
         setClaimsNotFound(true);
       } finally {
-        setClaimsLoading(false);
+        if (!cancelled) setClaimsLoading(false);
       }
     };
     fetchEquipmentClaims();
+    return () => { cancelled = true; };
   }, [equiObject?.serial_number, isConnected, isFocused]);
 
   const removeItem = (woId, recentViewId) => {

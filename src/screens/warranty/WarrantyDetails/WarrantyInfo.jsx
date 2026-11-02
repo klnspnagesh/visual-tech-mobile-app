@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Linking } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -24,6 +24,7 @@ import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import { getInfoFields, formatDateDisplay, formatTimeDisplay, isWelbiltWarranty, REASON_FOR_DELAY } from '../utils/WarrantyFields';
+import { getJobClaimNumber } from '../utils/WarrantyPayloads';
 
 const getInfoDisplayFields = warrantyName => [
   ...getInfoFields(warrantyName).map(field => ({
@@ -35,13 +36,6 @@ const getInfoDisplayFields = warrantyName => [
   // Asked for in a prompt rather than a form field; shown when given.
   ...(isWelbiltWarranty(warrantyName) ? [{ key: 'reasonForDelay', label: REASON_FOR_DELAY.LABEL }] : []),
 ];
-
-// The portal's claim number on a finished job; a draft can finish with none yet.
-const getJobClaimNumber = job => {
-  const result = job?.result;
-  const resultData = result?.data ?? result;
-  return resultData?.claimNumber || resultData?.tempClaimNumber || '';
-};
 
 const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
   <Pressable
@@ -136,6 +130,9 @@ const WarrantyInfo = ({ route, navigation }) => {
   const [equipmentExpanded, setEquipmentExpanded] = useState(true);
   const [infoExpanded, setInfoExpanded] = useState(true);
   const [registryExpanded, setRegistryExpanded] = useState(true);
+  // The poll below, settling to the last job seen (or null). Edit hands it to
+  // the form, which takes the claim number from it once it lands.
+  const pendingJobRef = useRef(null);
 
   useEffect(() => {
     if (!initialClaimResult?.jobId || String(initialClaimResult?.status).toLowerCase() !== 'pending') {
@@ -143,18 +140,21 @@ const WarrantyInfo = ({ route, navigation }) => {
     }
 
     let cancelled = false;
-    pollWarrantyClaimJob(initialClaimResult.jobId, warrantyName)
+    pendingJobRef.current = pollWarrantyClaimJob(initialClaimResult.jobId, warrantyName)
       .then(job => {
         // Link the portal's claim number to the saved warranty row. Runs even
-        // after leaving the screen; a draft can finish with no number yet.
+        // after leaving the screen. A draft can finish with no number yet, and
+        // an update's result may carry none - keep the row's number then.
         const claimId = getJobClaimNumber(job);
-        if (warrantyId && job?.result?.success === true) {
+        if (warrantyId && claimId && job?.result?.success === true) {
           updateWarrantyClaimId({ warranty_id: warrantyId, claim_id: claimId }).catch(() => {});
         }
         if (!cancelled) setClaimResult(job);
+        return job;
       })
       .catch(pollError => {
         if (!cancelled && pollError?.lastJob) setClaimResult(pollError.lastJob);
+        return pollError?.lastJob ?? null;
       });
 
     return () => {
@@ -172,7 +172,14 @@ const WarrantyInfo = ({ route, navigation }) => {
   // Back to the form it was submitted from. Welbilt (onEditSavedClaim) edits
   // this claim there, so Save updates its row and portal claim.
   const handleEditPress = () => {
-    onEditSavedClaim?.({ warrantyId, claimId: getJobClaimNumber(claimResult), claimResult });
+    const claimId = getJobClaimNumber(claimResult);
+    onEditSavedClaim?.({
+      warrantyId,
+      claimId,
+      claimResult,
+      // Still polling: leaving here stops this screen's update, not the poll.
+      pendingJob: claimId ? null : pendingJobRef.current,
+    });
     navigation.goBack();
   };
 

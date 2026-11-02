@@ -97,6 +97,8 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
       } catch (err) {
         if (cancelled) return;
         console.error('AddWarrantyComponent getEquipmentClaims error', err);
+        // A failed refetch keeps the claims already shown.
+        if (claimsLoadedRef.current) return;
         setClaimsData([]);
         setClaimsNotFound(true);
       } finally {

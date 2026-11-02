@@ -29,6 +29,7 @@ import {
 import {
   buildWarrantyClaimPayload as buildWarrantyClaimPayloadForForm,
   buildWarrantyViewForm,
+  getJobClaimNumber,
   parseWarrantyDetails,
   viewFormToValues,
 } from './utils/WarrantyPayloads';
@@ -531,15 +532,32 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const handleEditSavedClaim = useCallback(savedClaim => {
     const { customerValues, infoValues, customerRaw, customerId, selectedEquipment, registryParts, laborLines } = latestRef.current;
     editSnapshotRef.current = { customerValues, infoValues, customerRaw, customerId, selectedEquipment, registryParts, laborLines };
-    setEditingSavedClaim(savedClaim);
+    // An update's result may carry no claim number or row id: keep the ones
+    // this claim already has.
+    setEditingSavedClaim(prev => ({
+      ...savedClaim,
+      warrantyId: savedClaim.warrantyId || prev?.warrantyId || null,
+      claimId: savedClaim.claimId || prev?.claimId || '',
+    }));
+    // Still running when Edit was tapped: take its claim number once it lands.
+    const { pendingJob } = savedClaim;
+    pendingJob?.then(job => {
+      const claimId = getJobClaimNumber(job);
+      if (!claimId) return;
+      setEditingSavedClaim(prev => (
+        prev?.pendingJob === pendingJob && !prev.claimId ? { ...prev, claimId, claimResult: job } : prev
+      ));
+    });
   }, []);
 
-  const navigateToWarrantyInfo = useCallback((result, warrantyId) => {
+  // formState: values to show instead of the current ones (a discarded edit's
+  // snapshot, whose restore hasn't rendered yet).
+  const navigateToWarrantyInfo = useCallback((result, warrantyId, formState) => {
     const {
-      warrantyName, customerValues, infoValues, selectedEquipment, registryParts,
-      partslogo, sono, customerId, interfacenumber, workOrdersById, assignmentId, assignmentIdParam,
+      warrantyName, partslogo, sono, interfacenumber, workOrdersById, assignmentId, assignmentIdParam,
       isWelbilt,
     } = latestRef.current;
+    const { customerValues, infoValues, selectedEquipment, registryParts, customerId } = formState ?? latestRef.current;
     navigation.navigate(WARRANTYINFO, {
       warrantyName,
       formValues: { ...customerValues, ...infoValues },
@@ -590,7 +608,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     // A saved Welbilt claim with no portal claim number (its first run never
     // read one back): posting would run the create wizard again and leave a
     // second claim on the portal instead of updating this one.
-    if (isWelbilt && savedWarrantyId && !existingClaimNumber) {
+    // Same for one edited from WarrantyInfo, even if its row never saved.
+    if (isWelbilt && (savedWarrantyId || editingSavedClaim) && !existingClaimNumber) {
       setModalErrors([NO_CLAIM_NUMBER_MESSAGE]);
       setErrorModal(true);
       return;
@@ -693,7 +712,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       const infoWarrantyId = editingSavedClaim ? (newWarrantyId || savedWarrantyId || null) : newWarrantyId;
       if (editingSavedClaim) {
         editSnapshotRef.current = null;
-        setEditingSavedClaim(prev => ({ ...prev, warrantyId: infoWarrantyId, claimResult: response }));
+        setEditingSavedClaim(prev => ({ ...prev, warrantyId: infoWarrantyId, claimResult: response, pendingJob: null }));
       }
 
       if (savedWarrantyId && !editingSavedClaim) {
@@ -760,8 +779,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   // Same for a claim edited from WarrantyInfo: its view is that screen.
   const handleDiscardSavedClaimEdit = useCallback(() => {
     const { editingSavedClaim } = latestRef.current;
-    if (editSnapshotRef.current) restoreEditSnapshot(editSnapshotRef.current);
-    navigateToWarrantyInfo(editingSavedClaim?.claimResult ?? null, editingSavedClaim?.warrantyId ?? null);
+    const snapshot = editSnapshotRef.current;
+    if (snapshot) restoreEditSnapshot(snapshot);
+    navigateToWarrantyInfo(editingSavedClaim?.claimResult ?? null, editingSavedClaim?.warrantyId ?? null, snapshot ?? undefined);
   }, [restoreEditSnapshot, navigateToWarrantyInfo]);
 
   // Re-run the submit once the reason is in infoValues (latestRef has it after this render).
