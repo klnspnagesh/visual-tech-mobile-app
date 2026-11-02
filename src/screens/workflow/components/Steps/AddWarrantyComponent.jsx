@@ -1,5 +1,6 @@
 import { View, Text, Pressable, StyleSheet, Alert } from 'react-native'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useIsFocused } from '@react-navigation/native';
 import { ContentTypes, CREATEWARRANTY, PDFCOMVIEW, notesTagsTypes } from '../../../../utils/constants';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
@@ -74,18 +75,23 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
   const [claimsData, setClaimsData] = useState(null);
   const [claimsNotFound, setClaimsNotFound] = useState(false);
   const [claimsLoading, setClaimsLoading] = useState(false);
+  // Refetched on focus, so a claim edited on CreateWarrantyScreen shows its
+  // saved values here; the loader only shows before the first load.
+  const isFocused = useIsFocused();
+  const claimsLoadedRef = useRef(false);
 
   useEffect(() => {
     const serialNumber = linkedEquipment?.serial_number;
-    if (!isConnected || !serialNumber || isAoSmith) return;
+    if (!isFocused || !isConnected || !serialNumber || isAoSmith) return;
     let cancelled = false;
 
     const fetchEquipmentClaims = async () => {
-      setClaimsLoading(true);
+      if (!claimsLoadedRef.current) setClaimsLoading(true);
       try {
         const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber);
         if (cancelled) return;
         const claimsArray = Array.isArray(claimsRes?.data) ? claimsRes.data : [];
+        claimsLoadedRef.current = true;
         setClaimsData(claimsArray);
         setClaimsNotFound(claimsArray.length === 0);
       } catch (err) {
@@ -100,7 +106,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     fetchEquipmentClaims();
 
     return () => { cancelled = true; };
-  }, [linkedEquipment?.serial_number, isConnected, isAoSmith]);
+  }, [linkedEquipment?.serial_number, isConnected, isAoSmith, isFocused]);
 
   const claimsList = useMemo(() => {
     if (!claimsData) return [];

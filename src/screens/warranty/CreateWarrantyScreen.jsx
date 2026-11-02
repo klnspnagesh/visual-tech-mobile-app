@@ -145,8 +145,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [postAfterReason, setPostAfterReason] = useState(false);
   const pendingClaimResultRef = useRef(null);
   const pendingWarrantyIdRef = useRef(null);
-  // An edited saved claim stays on this screen after its save (back to view).
-  const stayAfterSubmitRef = useRef(false);
+  // An edited saved claim goes back to where it was opened from after its save.
+  const goBackAfterSubmitRef = useRef(false);
 
   // Worked out on every change so fixing one date clears the messages of the
   // dates that depend on it straight away. Other vendors get none.
@@ -698,10 +698,10 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
       if (savedWarrantyId && !editingSavedClaim) {
         // Edited saved claim: it already has its claim number, so there's
-        // nothing to link - stay here and show it read-only again.
+        // nothing to link - go back to where it was opened from.
         editSnapshotRef.current = null;
         setIsViewMode(true);
-        stayAfterSubmitRef.current = true;
+        goBackAfterSubmitRef.current = true;
         setClaimSubmittedModal(true);
       } else if (response?.jobId && String(response?.status).toLowerCase() === 'pending') {
         pendingClaimResultRef.current = response;
@@ -718,14 +718,17 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
   const handleClaimSubmittedOk = useCallback(() => {
     setClaimSubmittedModal(false);
-    if (stayAfterSubmitRef.current) {
-      stayAfterSubmitRef.current = false;
+    if (goBackAfterSubmitRef.current) {
+      goBackAfterSubmitRef.current = false;
+      navigation.goBack();
       return;
     }
+    // A second tap on OK before the modal hides: already handled above.
+    if (!pendingClaimResultRef.current) return;
     navigateToWarrantyInfo(pendingClaimResultRef.current, pendingWarrantyIdRef.current);
     pendingClaimResultRef.current = null;
     pendingWarrantyIdRef.current = null;
-  }, [navigateToWarrantyInfo]);
+  }, [navigateToWarrantyInfo, navigation]);
 
   // Edit (from the view): remember the claim as it is, then make it editable.
   const handleStartEdit = useCallback(() => {

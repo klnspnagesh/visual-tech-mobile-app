@@ -150,6 +150,9 @@ const EquipmentInfo = ({route, navigation}) => {
   const [claimsData, setClaimsData] = useState(null);
   const [claimsNotFound, setClaimsNotFound] = useState(false);
   const [claimsLoading, setClaimsLoading] = useState(false);
+  // Claims refetch on focus (a claim edited on CreateWarrantyScreen shows its
+  // saved values); the loader only shows before the first load.
+  const claimsLoadedRef = useRef(false);
   // Equipment linked to this one, loaded from the local link_relation table.
   const [linkedEquipments, setLinkedEquipments] = useState([]);
   // Linked card waiting for unlink confirmation (drives ShowMessageModal).
@@ -398,12 +401,13 @@ const EquipmentInfo = ({route, navigation}) => {
 
   useEffect(() => {
     const serialNumber = equiObject?.serial_number;
-    if (!isConnected || !serialNumber) return;
+    if (!isFocused || !isConnected || !serialNumber) return;
     const fetchEquipmentClaims = async () => {
-      setClaimsLoading(true);
+      if (!claimsLoadedRef.current) setClaimsLoading(true);
       try {
         const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber);
         const claimsArray = Array.isArray(claimsRes?.data) ? claimsRes.data : [];
+        claimsLoadedRef.current = true;
         setClaimsData(claimsArray);
         setClaimsNotFound(claimsArray.length === 0);
       } catch (err) {
@@ -415,7 +419,7 @@ const EquipmentInfo = ({route, navigation}) => {
       }
     };
     fetchEquipmentClaims();
-  }, [equiObject?.serial_number, isConnected]);
+  }, [equiObject?.serial_number, isConnected, isFocused]);
 
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
