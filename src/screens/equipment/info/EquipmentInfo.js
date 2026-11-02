@@ -245,6 +245,18 @@ const EquipmentInfo = ({route, navigation}) => {
     setAllCollapsesFalse();
   }, [route?.params?.equipObj, setAllCollapsesFalse]);
 
+  const routeEquipObj = route?.params?.params
+    ? route?.params?.params?.equipObj
+    : route?.params?.equipObj;
+  useEffect(() => {
+    if (
+      routeEquipObj?.equipment_id != null &&
+      String(routeEquipObj.equipment_id) !== String(data?.equipment_id)
+    ) {
+      setData(routeEquipObj);
+    }
+  }, [routeEquipObj, data?.equipment_id]);
+
   useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_EQUIPMENT_DETAILS',
