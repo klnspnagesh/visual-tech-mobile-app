@@ -1,13 +1,14 @@
 import React from 'react';
-import { View, Pressable } from 'react-native';
+import { View, Pressable, Text } from 'react-native';
 import EqptInfoIcon from '../../../../assets/Images/EqptInfo.svg';
 import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
+import ClockIcon from '../../../../assets/Images/clock.svg';
 import { theme } from '../../../../theme';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import SectionHeader from './SectionHeader';
 import { styles } from '../../WarrantyStyles';
-import { formatDateDisplay } from '../../utils/WarrantyFields';
+import { formatDateDisplay, formatTimeDisplay } from '../../utils/WarrantyFields';
 import { create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
 
 const InfoFieldsSection = React.memo(function InfoFieldsSection({
@@ -26,6 +27,8 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
   loadingManufacturerData,
   onManufacturerSelect,
   onDatePress,
+  // { [dateFieldKey]: message } shown under that date (Welbilt date rules).
+  fieldErrors,
 }) {
   return (
     <View style={styles.section}>
@@ -87,7 +90,7 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
             accessibilityLabel={create_warranty_screen_test_ids.field(field.key)}
             onPress={() => {
               if (!canEditWarrantyInfo) return;
-              onDatePress(field.key);
+              onDatePress(field.key, 'date');
             }}
             disabled={Boolean(activeDropdownId)}
           >
@@ -101,6 +104,40 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
               editable={false}
               rightIconRequire
               LogoComponent={() => <CalendarIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
+              errorBorder={highlightedFields.includes(field.key) || Boolean(fieldErrors?.[field.key])}
+            />
+            {fieldErrors?.[field.key] ? (
+              <Text
+                style={styles.fieldErrorText}
+                testID={create_warranty_screen_test_ids.field_error(field.key)}
+                accessibilityLabel={create_warranty_screen_test_ids.field_error(field.key)}
+              >
+                {fieldErrors[field.key]}
+              </Text>
+            ) : null}
+          </Pressable>
+        ) : field.type === 'time' ? (
+          <Pressable
+            key={field.key}
+            testID={create_warranty_screen_test_ids.field(field.key)}
+            accessible={true}
+            accessibilityLabel={create_warranty_screen_test_ids.field(field.key)}
+            onPress={() => {
+              if (!canEditWarrantyInfo) return;
+              onDatePress(field.key, 'time');
+            }}
+            disabled={Boolean(activeDropdownId)}
+          >
+            <CustomTextInputField
+              label={field.label}
+              required={field.required}
+              placeholder={field.placeholder ?? 'Select Time'}
+              value={formatTimeDisplay(infoValues[field.key])}
+              onChangeText={() => {}}
+              multiline={false}
+              editable={false}
+              rightIconRequire
+              LogoComponent={() => <ClockIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
               errorBorder={highlightedFields.includes(field.key)}
             />
           </Pressable>
@@ -114,6 +151,7 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
             onChangeText={val => onChange(field.key, val)}
             multiline={false}
             editable={canEditWarrantyInfo && !activeDropdownId}
+            keyboardType={field.keyboardType}
             errorBorder={highlightedFields.includes(field.key)}
             testID={create_warranty_screen_test_ids.field(field.key)}
           />

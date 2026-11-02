@@ -17,7 +17,7 @@ const iconCircleSize = () => {
   return { width: size, height: size, borderRadius: size / 2 };
 };
 
-const LaborLineSection = React.memo(function LaborLineSection({ line, activeDropdownId, onRemove }) {
+const LaborLineSection = React.memo(function LaborLineSection({ line, activeDropdownId, onRemove, readOnly }) {
   // Re-renders on an icon size change so the circle keeps fitting its icon.
   useFontSize();
   const removeTestID = create_warranty_screen_test_ids.labor_remove_button(
@@ -40,17 +40,19 @@ const LaborLineSection = React.memo(function LaborLineSection({ line, activeDrop
             {Number(line.work_hours || 0).toFixed(2)} hrs
           </Text>
         </View>
-        <Pressable
-          testID={removeTestID}
-          accessible={true}
-          accessibilityLabel={removeTestID}
-          style={styles.laborDeleteButton}
-          onPress={() => onRemove(line.work_order_timesheet_id)}
-          disabled={Boolean(activeDropdownId)}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
-        </Pressable>
+        {!readOnly && (
+          <Pressable
+            testID={removeTestID}
+            accessible={true}
+            accessibilityLabel={removeTestID}
+            style={styles.laborDeleteButton}
+            onPress={() => onRemove(line.work_order_timesheet_id)}
+            disabled={Boolean(activeDropdownId)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Icon name="trash-outline" size={theme.iconSize.sm} color={Colors.black} />
+          </Pressable>
+        )}
       </View>
       {activeDropdownId && <View style={styles.dimOverlay} pointerEvents="auto" />}
     </View>
@@ -65,6 +67,8 @@ const LaborSection = React.memo(function LaborSection({
   canEditWarrantyInfo,
   onAddLabor,
   onRemove,
+  // Saved claim in view mode: no remove.
+  readOnly = false,
 }) {
   return (
     <View style={styles.section}>
@@ -93,6 +97,7 @@ const LaborSection = React.memo(function LaborSection({
               line={line}
               activeDropdownId={activeDropdownId}
               onRemove={onRemove}
+              readOnly={readOnly}
             />
           ))
         )

@@ -24,6 +24,26 @@ const getWarrantyTypesUrl = (vendor, mfgCode) =>
   `/warranty/types?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
 
 const getAddAndUpdateWarrantyUrl = () => `/WorkOrder/AddAndUpdateWarranty`;
+const getUpdateWarrantyUrl = () => `/Maintenance/warranty/update`;
+
+// The new row's id from AddAndUpdateWarranty's response. The shape isn't
+// confirmed, so this accepts the likely wrappers (same as VTWeb's extractWarrantyId).
+export const extractWarrantyId = res => {
+  const id =
+    res?.warranty_id ??
+    res?.data?.warranty_id ??
+    res?.id ??
+    res?.data?.id ??
+    (typeof res?.data === 'number' || typeof res?.data === 'string' ? res.data : null);
+  return id === undefined || id === null || id === '' || id === 0 ? null : id;
+};
+
+// PUT /Maintenance/warranty/update - links the finished vendor job's claim
+// number to the warranty row AddAndUpdateWarranty created.
+export const updateWarrantyClaimId = async ({ warranty_id, claim_id }) => {
+  const response = await middlewareApi.put(getUpdateWarrantyUrl(), { warranty_id, claim_id });
+  return response.data;
+};
 
 
 
