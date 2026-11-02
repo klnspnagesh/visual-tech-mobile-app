@@ -1434,6 +1434,17 @@ export const ai_troubleshoot_test_ids = {
   action_status: id => `ai_troubleshoot_action_status_${id}`,
   work_order_choice: id => `ai_troubleshoot_work_order_choice_${id}`,
   work_order_choice_cancel: 'ai_troubleshoot_work_order_choice_cancel',
+  // Search results the AI listed, and the parts card it offers.
+  chat_found_record: (messageId, index) => `ai_troubleshoot_chat_found_${messageId}_${index}`,
+  parts_card: 'ai_troubleshoot_parts_card',
+  parts_item: (partNumber) => `ai_troubleshoot_parts_item_${partNumber}`,
+  parts_item_toggle: (partNumber) => `ai_troubleshoot_parts_item_toggle_${partNumber}`,
+  parts_item_minus: (partNumber) => `ai_troubleshoot_parts_item_minus_${partNumber}`,
+  parts_item_plus: (partNumber) => `ai_troubleshoot_parts_item_plus_${partNumber}`,
+  parts_item_quantity: (partNumber) => `ai_troubleshoot_parts_item_quantity_${partNumber}`,
+  parts_add: 'ai_troubleshoot_parts_add',
+  parts_dismiss: 'ai_troubleshoot_parts_dismiss',
+  parts_status: 'ai_troubleshoot_parts_status',
   work_order_choice_search: 'ai_troubleshoot_work_order_choice_search',
   equipment_pick: id => `ai_troubleshoot_equipment_pick_${id}`,
 };

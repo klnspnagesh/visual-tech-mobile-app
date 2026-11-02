@@ -32,6 +32,7 @@ import { theme } from '../../theme';
 import Strings from '../../utils/Strings';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import AiActionCard from './AiActionCard';
+import AiPartsCard from './AiPartsCard';
 import { aiWorkflowName } from './AiWorkflowMark';
 
 const ICON_SIZE = 24;
@@ -83,6 +84,10 @@ const visibleLinks = (message, canView) =>
     if (link.type === 'rename_workflow' && message.workflow_deleted) return [];
     return [link];
   });
+
+// More than two records under a message are search results: listed one per
+// line with their details, rather than as "Open …" buttons.
+const SEARCH_RESULT_MIN = 3;
 
 // The workflow this conversation put on the work order, for the header: the
 // link that opens it and its latest name (from "Added the workflow "…"" and any
@@ -165,6 +170,12 @@ const AiTroubleshootChatModal = ({
   onRenameWorkflow,
   // Approve or reject a change the AI proposed: (action, approve).
   onDecideAction,
+  // The parts the AI picked for the work order (see AiPartsCard), and how to
+  // change a pick, add the kept ones or dismiss them.
+  partsSuggestion,
+  onChangeSuggestedPart,
+  onAddSuggestedParts,
+  onDismissPartsSuggestion,
   // The assistant's panel, rendered in this modal's window instead of the
   // conversation while panelOpen and the conversation is closed.
   panelOpen = false,
@@ -399,7 +410,25 @@ const AiTroubleshootChatModal = ({
                   {Strings.AI_WORKFLOW_DELETED}
                 </Text>
               ) : null}
-              {onOpenLink && visibleLinks(message, !!onViewWorkflow).length > 0 ? (
+              {onOpenLink && visibleLinks(message, !!onViewWorkflow).length >= SEARCH_RESULT_MIN ? (
+                <View style={styles.resultList}>
+                  {visibleLinks(message, !!onViewWorkflow).map((link, index) => (
+                    <Pressable
+                      key={`${link.type}_${index}`}
+                      testID={ai_troubleshoot_test_ids.chat_found_record(message.message_id, index)}
+                      accessible={true}
+                      accessibilityLabel={ai_troubleshoot_test_ids.chat_found_record(message.message_id, index)}
+                      onPress={() => handleLink(link)}
+                      disabled={busy}
+                      style={[styles.linkBtn, styles.resultBtn]}
+                    >
+                      <Text style={styles.linkText} numberOfLines={2}>
+                        {link.label}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : onOpenLink && visibleLinks(message, !!onViewWorkflow).length > 0 ? (
                 <View style={styles.linkRow}>
                   {visibleLinks(message, !!onViewWorkflow).map((link, index) => (
                     <Pressable
@@ -437,6 +466,15 @@ const AiTroubleshootChatModal = ({
               <ActivityIndicator size="small" color={Colors.blue7} />
               <Text style={styles.busyText}>{busyLabel}</Text>
             </View>
+          ) : null}
+          {partsSuggestion && onAddSuggestedParts ? (
+            <AiPartsCard
+              suggestion={partsSuggestion}
+              onChange={onChangeSuggestedPart}
+              onAdd={onAddSuggestedParts}
+              onDismiss={onDismissPartsSuggestion}
+              disabled={busy}
+            />
           ) : null}
           {workOrderChoice && onPickWorkOrder ? (
             <View style={styles.choiceCard}>
@@ -708,6 +746,14 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 10,
     maxWidth: '100%',
+  },
+  resultList: {
+    gap: 6,
+    marginTop: 8,
+  },
+  resultBtn: {
+    borderRadius: 8,
+    paddingVertical: 6,
   },
   deletedText: {
     marginTop: 6,

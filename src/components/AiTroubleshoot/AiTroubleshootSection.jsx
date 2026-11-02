@@ -153,6 +153,10 @@ const AiTroubleshootSection = ({
     chatError,
     sendChat,
     decideAiAction,
+    partsSuggestion,
+    updateSuggestedPart,
+    saveSuggestedParts,
+    dismissPartsSuggestion,
     workOrderChoice,
     pickWorkOrder,
     searchServerForWorkOrder,
@@ -654,6 +658,10 @@ const AiTroubleshootSection = ({
       recordLinks={recordLinks}
       onRenameWorkflow={onRenameWorkflow}
       onDecideAction={decideAiAction}
+      partsSuggestion={partsSuggestion}
+      onChangeSuggestedPart={updateSuggestedPart}
+      onAddSuggestedParts={saveSuggestedParts}
+      onDismissPartsSuggestion={dismissPartsSuggestion}
       // Only users who may add workflows get to pick where one goes.
       workOrderChoice={workOrderChoice}
       onPickWorkOrder={onGenerateWorkflow ? pickWorkOrder : undefined}
