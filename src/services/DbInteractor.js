@@ -13,6 +13,7 @@ import {useWorkOrderListStore} from '../screens/workorder/Store/WorkOrderListSto
 import usePartsStore from '../store/PartsStore';
 import { clearRegistryCartByClientId } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import {
+  EQUIPMENT_SYNCED_EVENT,
   updateEquipmentAfterSync,
   updateEquipmentAfterSyncEdit,
   updateWorkorderEquipment,
@@ -389,55 +390,63 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.data?.interface_number,
       );
       await UpdateTransactionInUUID(data, transID, clientId);
-      await updateEquipmentAfterSync(data?.data, clientId);
-      await updateWorkorderEquipment(data?.data, transID);
-      await updateWorkorderWorkFlowEquipment(
-        data?.data?.equipment_id,
-        clientId,
-      );
-      await EditTransactionFun(
-        clientId,
-        tableName,
-        data?.data?.equipment_id,
-      );
-      await updateDependcyEndPointsEquipment(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await getUnsyncTagDataEquipment(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await updateDependcyEndPointsMemoryBoard(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await updateReferenceIdWithServerIdInAttachmentLink(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      // Links made to/from this equipment while it only had its offline uuid.
-      await updateLinkRelationEquipmentId(clientId, data?.data?.equipment_id);
+      const syncedEquipment = await updateEquipmentAfterSync(data?.data, clientId);
 
       const parsedTransaction = JSON.parse(transactionData);
       const woId = parsedTransaction?.work_order_id;
       if (woId) {
         const { upsertEquipmentById } = useWorkOrderListStore.getState();
-        upsertEquipmentById(data?.data, woId);
+        upsertEquipmentById(data?.data, woId, clientId);
+      }
+
+      try {
+        await updateWorkorderEquipment(data?.data, transID);
+        await updateWorkorderWorkFlowEquipment(
+          data?.data?.equipment_id,
+          clientId,
+        );
+        await EditTransactionFun(
+          clientId,
+          tableName,
+          data?.data?.equipment_id,
+        );
+        await updateDependcyEndPointsEquipment(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await getUnsyncTagDataEquipment(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await updateDependcyEndPointsMemoryBoard(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await updateReferenceIdWithServerIdInAttachmentLink(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        // Links made to/from this equipment while it only had its offline uuid.
+        await updateLinkRelationEquipmentId(clientId, data?.data?.equipment_id);
+      } finally {
+        EventRegister.emit(EQUIPMENT_SYNCED_EVENT, {
+          clientId,
+          equipment: {...data?.data, ...syncedEquipment?.data},
+        });
       }
 
       break;

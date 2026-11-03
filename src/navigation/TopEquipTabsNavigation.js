@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { TabView } from 'react-native-tab-view';
+import { EventRegister } from 'react-native-event-listeners';
 
 import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
 import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
@@ -28,6 +29,7 @@ import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
 import { getRolePermission } from '../utils/rolePermissions';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
+import { EQUIPMENT_SYNCED_EVENT } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 // --------------------------------------------------
 // Custom Tab Bar (converted from MyTabBar)
@@ -159,6 +161,26 @@ const TopEquipTabsNavigation = ({ route, navigation }) => {
       navigation.goBack();
     }
   }, [canViewEquipmentDetails]);
+
+  useEffect(() => {
+    const listener = EventRegister.addEventListener(
+      EQUIPMENT_SYNCED_EVENT,
+      ({ clientId, equipment } = {}) => {
+        const current = route?.params?.params ?? route?.params;
+        const currentId = current?.equipObj?.equipment_id ?? current?.equipmentId;
+        if (!clientId || equipment?.equipment_id == null || String(currentId) !== String(clientId)) return;
+        const next = {
+          ...current,
+          equipmentId: equipment.equipment_id,
+          equipObj: { ...current?.equipObj, ...equipment },
+        };
+        navigation.setParams(route?.params?.params ? { params: next } : next);
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(listener);
+    };
+  }, [navigation, route?.params]);
 
   // replaces `listeners`
   useEffect(() => {
