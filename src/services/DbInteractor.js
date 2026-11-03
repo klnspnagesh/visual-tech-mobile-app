@@ -25,7 +25,7 @@ import {
   upDateNotesAfterAsyn,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
-import {editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline, workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {WORKFLOW_SYNCED_EVENT, editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline, workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {bulkUpdateUsers} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import db from '../sqlDatabase/SqliteMainDb';
 import {deleteLinkRelation, saveLinkRelation, updateLinkRelationEquipmentId} from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
@@ -688,6 +688,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateWorkorderWorkflowCompleteInOffline(clientId, serverWfId);
       const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
       getWoStatsBasedOnId(MathTruncStringHandler(workflowData[0]?.WoWorkflow?.work_order_id), { workflow: true });
+      if (workflowData[0]?.WoWorkflow?.work_order_id != null) {
+        EventRegister.emit(WORKFLOW_SYNCED_EVENT, {
+          workOrderId: workflowData[0].WoWorkflow.work_order_id,
+        });
+      }
       break;
     }
 
