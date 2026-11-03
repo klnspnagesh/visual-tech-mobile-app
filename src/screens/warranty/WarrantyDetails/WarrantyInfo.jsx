@@ -16,9 +16,10 @@ import {theme} from '../../../theme';
 import { dynamic_screen_header_test_ids, warranty_info_test_ids } from '../../../utils/AutomationTestId';
 import PartsCatalogCard from '../../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../../navigation/SubNavigation';
-import { PARTSDETAILS } from '../../../utils/constants';
+import { PARTSDETAILS, CREATEWARRANTY } from '../../../utils/constants';
 import { openMapWithDestination } from '../../../components/molecules/MapUtil';
 import { pollWarrantyClaimJob, updateWarrantyClaimId } from '../../../services/WarrantyService';
+import { getCompanyLogoSource } from '../../../services/LocalDeviceStorage';
 import EquipmentCard from '../../equipment/components/EquipmentCard';
 import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -86,7 +87,7 @@ const WarrantyInfo = ({ route, navigation }) => {
     formValues = {},
     selectedEquipment = {},
     registryParts = [],
-    partslogo = null,
+    partslogo: partslogoParam = null,
     claimResult: initialClaimResult = null,
     sono,
     custNo,
@@ -96,13 +97,18 @@ const WarrantyInfo = ({ route, navigation }) => {
     WoData,
     warrantyId,
     onEditSavedClaim,
+    // A saved claim opened from its card (Records/Fetch row). Edit opens it on
+    // CreateWarrantyScreen, whose Save comes back here with these params updated.
+    viewWarranty = null,
   } = route?.params ?? {};
 
   const uId = useLoginDetailsStore.getState()?.[Strings.EMPID];
   const canViewWarrantyDetails = getRolePermission('warranty.details.view');
   const canViewWarrantyInfo = getRolePermission('warranty.details.warrantyInfo.view');
   const canViewWarrantyCustomer = getRolePermission('warranty.details.customer.view');
-  const canEditWarranty = getRolePermission('warranty.details.edit');
+  // A saved claim's Edit updates its Welbilt portal claim (see CreateWarrantyScreen's existingClaimNumber).
+  const canEditWarranty = getRolePermission('warranty.details.edit')
+    && (!viewWarranty || isWelbiltWarranty(warrantyName));
 
   const equipmentRoute = {
     ...route,
@@ -126,6 +132,7 @@ const WarrantyInfo = ({ route, navigation }) => {
   };
 
   const [claimResult, setClaimResult] = useState(initialClaimResult);
+  const [partslogo, setPartslogo] = useState(partslogoParam);
   const [customerExpanded, setCustomerExpanded] = useState(true);
   const [equipmentExpanded, setEquipmentExpanded] = useState(true);
   const [infoExpanded, setInfoExpanded] = useState(true);
@@ -134,7 +141,25 @@ const WarrantyInfo = ({ route, navigation }) => {
   // the form, which takes the claim number from it once it lands.
   const pendingJobRef = useRef(null);
 
+  // Opened from a card, nothing passes the logo in.
   useEffect(() => {
+    if (partslogo) return;
+    let cancelled = false;
+    getCompanyLogoSource()
+      .then(logo => {
+        if (!cancelled) setPartslogo(logo);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Re-runs when a saved claim's Edit comes back with the Save's result.
+  useEffect(() => {
+    setClaimResult(initialClaimResult);
+    pendingJobRef.current = null;
     if (!initialClaimResult?.jobId || String(initialClaimResult?.status).toLowerCase() !== 'pending') {
       return;
     }
@@ -161,7 +186,7 @@ const WarrantyInfo = ({ route, navigation }) => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialClaimResult]);
 
   useEffect(() => {
     if (!canViewWarrantyDetails) {
@@ -169,9 +194,28 @@ const WarrantyInfo = ({ route, navigation }) => {
     }
   }, [canViewWarrantyDetails]);
 
-  // Back to the form it was submitted from. Welbilt (onEditSavedClaim) edits
-  // this claim there, so Save updates its row and portal claim.
+  // A saved claim: open it for editing on CreateWarrantyScreen, filled from the row.
+  // Otherwise back to the form it was submitted from. Welbilt (onEditSavedClaim)
+  // edits this claim there, so Save updates its row and portal claim.
   const handleEditPress = () => {
+    if (viewWarranty) {
+      const { sono: woId, assignmentId, workorder_step_id, work_order_workflow_id, linkedEquipment } = route?.params ?? {};
+      SubNavigation({
+        to: CREATEWARRANTY,
+        navigation,
+        params: {
+          sono: woId,
+          assignmentId,
+          workorder_step_id,
+          work_order_workflow_id,
+          warrantyName,
+          linkedEquipment,
+          viewWarranty,
+          editFromInfo: true,
+        },
+      });
+      return;
+    }
     const claimId = getJobClaimNumber(claimResult);
     onEditSavedClaim?.({
       warrantyId,
@@ -194,7 +238,8 @@ const WarrantyInfo = ({ route, navigation }) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Pressable
-          onPress={() => navigation.pop(2)}
+          // A new claim sits on its form; a saved one was opened from its card.
+          onPress={() => (viewWarranty ? navigation.goBack() : navigation.pop(2))}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
           testID={dynamic_screen_header_test_ids.back_button}
