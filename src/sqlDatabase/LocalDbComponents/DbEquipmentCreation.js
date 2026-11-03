@@ -11,6 +11,8 @@ const db = workflowDb(sqliteDb);
 // Called by the transaction uploader (background): always the work order tables
 const workOrderDb = workflowDb(sqliteDb, WORK_ORDER_PARENT);
 
+export const EQUIPMENT_SYNCED_EVENT = 'EQUIPMENT_SYNCED';
+
 export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
   const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
@@ -512,7 +514,7 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
               equipment_id, uuid_id, location, customer_id, equipment_type,
               install_date, note, warranty_date, manufacturer_code, model_number,
               serial_number, created_by, modified_by, created_date, modified_date,
-              sequence_id, sponsor_id, unit_reference,
+              sequence_id, sponsor_id, unit_reference, interface_number,
               extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5,
               extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10,
               extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15,
@@ -521,7 +523,7 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
               extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30
             ) VALUES (
               ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             )
             ON CONFLICT(equipment_id) DO UPDATE SET
               uuid_id = excluded.uuid_id,
@@ -541,6 +543,7 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
               sequence_id = excluded.sequence_id,
               sponsor_id = excluded.sponsor_id,
               unit_reference = excluded.unit_reference,
+              interface_number = COALESCE(excluded.interface_number, equipment.interface_number),
               extra_field_1 = excluded.extra_field_1, extra_field_2 = excluded.extra_field_2,
               extra_field_3 = excluded.extra_field_3, extra_field_4 = excluded.extra_field_4,
               extra_field_5 = excluded.extra_field_5, extra_field_6 = excluded.extra_field_6,
@@ -575,6 +578,7 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
               item.sequence_id || 0,
               sponcer_id || 0,
               item?.unit_reference || 0,
+              item?.interface_number || null,
               ...extraFields,
             ],
             (_tx, res) => {

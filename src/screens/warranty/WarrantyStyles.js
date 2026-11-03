@@ -46,6 +46,12 @@ export const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 8,
   },
+  fieldErrorText: {
+    color: Colors.red,
+    fontSize: theme.fontSize.px13,
+    marginTop: 2,
+    marginLeft: 4,
+  },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',

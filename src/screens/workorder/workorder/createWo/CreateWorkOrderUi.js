@@ -78,6 +78,7 @@ import {
   FIELD_TYPE_CONFIG,
 } from './WorkOrderFields';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
+import { CommonActions } from '@react-navigation/native';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import moment from 'moment';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
@@ -1432,7 +1433,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         const res = await CreateWoFun();
         await insertSingleAssignmentWithDetails(res?.data);
         if (res.success) {
-          enableBackButton(navigation)
           if (isWoEdit) {
             await syncNotesFromWoColumnsEdit(route?.params?.sono, previousWoColumns, {
               description: workOrderData.description,
@@ -1471,12 +1471,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
           }
           const readOnlyParams = await getReadOnlyParams(subscribedPackages, obj?.assignmentId, obj?.sono);
 
-          SubNavigation({
-            to: TOP_TABS_NAVIGATION,
-            screen: Strings.DETAILS,
-            params: { ...obj, ...readOnlyParams },
-            navigation: navigation,
-          });
+          enableBackButton(navigation)
+          navigation.dispatch(state =>
+            CommonActions.reset({
+              index: 1,
+              routes: [
+                state.routes[0],
+                { name: TOP_TABS_NAVIGATION, params: { ...obj, ...readOnlyParams } },
+              ],
+            }),
+          );
 
           setSpinnerSave(false);
           setdataChanged(false);

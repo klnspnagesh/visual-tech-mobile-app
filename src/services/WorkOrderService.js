@@ -25,7 +25,7 @@ import { setPrefrences, useLoginDetailsStore, getToken } from '../store/globalSt
 import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { generateUuiduuidv4 } from './Uuid';
 import Strings from '../utils/Strings';
-import { getSharePin } from '../screens/login/pinStore';
+import { getSharePin, initLicenseCache } from '../screens/login/pinStore';
 import { ninePackApi, middlewareApi } from './ApiClient';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 
@@ -79,9 +79,16 @@ export const shareFun = async (item, custId, equipObj = null) => {
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
   const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
-  const secretKeyforPin = getSharePin();
+  let secretKeyforPin = getSharePin();
+  if (!secretKeyforPin) {
+    // License cache may still be loading (e.g. right after login); give it
+    // one chance to finish instead of failing silently.
+    await initLicenseCache();
+    secretKeyforPin = getSharePin();
+  }
   if (!secretKeyforPin) {
     console.error('Secret key missing');
+    Alert.alert('Unable to Share', 'Please try again in a moment.');
     return;
   }
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
@@ -98,7 +105,10 @@ export const shareFun = async (item, custId, equipObj = null) => {
     const message =
       Environment.shareUrl +
       `#/AddEquipments/${MathTruncStringHandler(equipmentId)}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`;
-    Share.share({ message }).catch();
+    Share.share({ message }).catch((error) => {
+      console.error('[WorkOrderService] shareFun Share.share failed:', error);
+      Alert.alert('Unable to Share', 'Please try again.');
+    });
     return;
   }
 
@@ -116,7 +126,10 @@ export const shareFun = async (item, custId, equipObj = null) => {
     Environment.shareUrl +
     `#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
 
-  Share.share({ message }).catch();
+  Share.share({ message }).catch((error) => {
+    console.error('[WorkOrderService] shareFun Share.share failed:', error);
+    Alert.alert('Unable to Share', 'Please try again.');
+  });
 };
 
 

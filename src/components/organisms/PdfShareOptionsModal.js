@@ -65,7 +65,7 @@ const PdfShareOptionsModal = ({visible, onClose, onShare, onSendEmail, onDownloa
                 accessible={true}
                 accessibilityLabel={pdf_share_options_modal_test_ids.download}
                 style={styles.headerModal}
-                onPress={() => select(onDownload)}>
+                onPress={() => select(onDownload, true)}>
                 <DownloadIcon width={ICON_SIZE} height={ICON_SIZE} />
                 <Text style={styles.sharetxt(fontSize)}>Download</Text>
               </Pressable>
