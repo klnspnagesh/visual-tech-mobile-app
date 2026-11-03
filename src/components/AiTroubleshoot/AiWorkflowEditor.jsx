@@ -20,12 +20,10 @@ import {
   Text,
   TextInput,
   Pressable,
-  ScrollView,
   ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import CloseXIcon from '../../assets/Images/CloseX.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
@@ -559,7 +557,7 @@ const AiWorkflowEditor = ({ workflow, onCancel, onSave }) => {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={styles.flex}>
       <View style={styles.header}>
         <Pressable
           testID={ids.workflow_edit_cancel}
@@ -588,7 +586,13 @@ const AiWorkflowEditor = ({ workflow, onCancel, onSave }) => {
           </Pressable>
         )}
       </View>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      {/* Scrolls the focused field above the keyboard on both platforms, in
+          the Modal's own window too, where Android's adjustResize does not. */}
+      <KeyboardAwareScrollView
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={24}
+      >
         <Text style={styles.hint}>
           Changes apply to this workflow and to its steps on the work order. Steps with results recorded on them are
           kept as they are.
@@ -617,8 +621,8 @@ const AiWorkflowEditor = ({ workflow, onCancel, onSave }) => {
         {problem?.key === 'top' ? <Text style={styles.error}>{problem.message}</Text> : null}
         {!saving ? renderAdd(null, undefined) : null}
         {problem?.key === 'save' ? <Text style={[styles.error, styles.saveError]}>{problem.message}</Text> : null}
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 };
 

@@ -35,7 +35,13 @@ import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFl
 import { localdbStepChoice } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import useAiToolLoop from './useAiToolLoop';
 import { readDataplatePhoto } from './tools/readDataplatePhoto';
-import { addSuggestedParts, findDeviceParts, withDeviceStock } from './tools/suggestedParts';
+import {
+  addSuggestedParts,
+  findDeviceParts,
+  withDeviceStock,
+  loadAiAddedParts,
+} from './tools/suggestedParts';
+import usePartsStore from '../../store/PartsStore';
 import { getRecentRecords } from '../../store/AiAssistantStore';
 import {
   findConversationWorkOrders,
@@ -391,17 +397,34 @@ const useAiTroubleshoot = ({
     const current = partsSuggestion;
     if (!current || current.status !== 'ready') return false;
     setPartsSuggestion({ ...current, status: 'saving', error: '' });
-    const outcome = await addSuggestedParts(current.workOrderId, current.parts);
+    const outcome = await addSuggestedParts(current.workOrderId, current.parts, sessionId);
     setPartsSuggestion(
       outcome.ok
         ? { ...current, status: 'saved', result: outcome }
         : { ...current, status: 'ready', error: outcome.error },
     );
     return outcome.ok;
-  }, [partsSuggestion]);
+  }, [partsSuggestion, sessionId]);
   const dismissPartsSuggestion = useCallback(() => setPartsSuggestion(null), []);
   // Picks belong to one conversation.
   useEffect(() => setPartsSuggestion(null), [sessionId]);
+
+  // The parts the AI added in this conversation still on the work order (see
+  // loadAiAddedParts), reloaded when the conversation changes and whenever
+  // parts change on a work order (an add from here, the Registry tab, ...).
+  const [aiAddedParts, setAiAddedParts] = useState([]);
+  const partsChangeSignal = usePartsStore(state => state.partsChangeSignal);
+  useEffect(() => setAiAddedParts([]), [sessionId]);
+  useEffect(() => {
+    if (!sessionId || !canSuggestParts) return undefined;
+    let current = true;
+    loadAiAddedParts(sessionId, interfaceNumberOf).then(list => {
+      if (current) setAiAddedParts(list);
+    });
+    return () => {
+      current = false;
+    };
+  }, [sessionId, canSuggestParts, partsChangeSignal]);
 
   // Every AI answer, from a message or from tool results.
   const onAiReply = useCallback(data => {
@@ -1449,6 +1472,7 @@ const useAiTroubleshoot = ({
     updateSuggestedPart,
     saveSuggestedParts,
     dismissPartsSuggestion,
+    aiAddedParts,
     toolStatus: toolLoop.toolStatus,
     sessionCost,
     pendingPhotos,

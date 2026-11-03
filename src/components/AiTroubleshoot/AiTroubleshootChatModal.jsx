@@ -33,6 +33,7 @@ import Strings from '../../utils/Strings';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import AiActionCard from './AiActionCard';
 import AiPartsCard from './AiPartsCard';
+import AiAddedPartsCard from './AiAddedPartsCard';
 import { aiWorkflowName } from './AiWorkflowMark';
 
 const ICON_SIZE = 24;
@@ -176,6 +177,8 @@ const AiTroubleshootChatModal = ({
   onChangeSuggestedPart,
   onAddSuggestedParts,
   onDismissPartsSuggestion,
+  // The parts the AI added in this conversation still on the work order.
+  aiAddedParts = [],
   // The assistant's panel, rendered in this modal's window instead of the
   // conversation while panelOpen and the conversation is closed.
   panelOpen = false,
@@ -467,6 +470,7 @@ const AiTroubleshootChatModal = ({
               <Text style={styles.busyText}>{busyLabel}</Text>
             </View>
           ) : null}
+          {aiAddedParts.length ? <AiAddedPartsCard parts={aiAddedParts} /> : null}
           {partsSuggestion && onAddSuggestedParts ? (
             <AiPartsCard
               suggestion={partsSuggestion}

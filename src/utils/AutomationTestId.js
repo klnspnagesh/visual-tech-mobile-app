@@ -1457,6 +1457,8 @@ export const ai_troubleshoot_test_ids = {
   parts_add: 'ai_troubleshoot_parts_add',
   parts_dismiss: 'ai_troubleshoot_parts_dismiss',
   parts_status: 'ai_troubleshoot_parts_status',
+  added_parts_card: 'ai_troubleshoot_added_parts_card',
+  added_parts_item: (partNumber) => `ai_troubleshoot_added_parts_item_${partNumber}`,
   work_order_choice_search: 'ai_troubleshoot_work_order_choice_search',
   equipment_pick: id => `ai_troubleshoot_equipment_pick_${id}`,
 };

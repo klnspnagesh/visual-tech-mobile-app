@@ -157,6 +157,7 @@ const AiTroubleshootSection = ({
     updateSuggestedPart,
     saveSuggestedParts,
     dismissPartsSuggestion,
+    aiAddedParts,
     workOrderChoice,
     pickWorkOrder,
     searchServerForWorkOrder,
@@ -662,6 +663,7 @@ const AiTroubleshootSection = ({
       onChangeSuggestedPart={updateSuggestedPart}
       onAddSuggestedParts={saveSuggestedParts}
       onDismissPartsSuggestion={dismissPartsSuggestion}
+      aiAddedParts={aiAddedParts}
       // Only users who may add workflows get to pick where one goes.
       workOrderChoice={workOrderChoice}
       onPickWorkOrder={onGenerateWorkflow ? pickWorkOrder : undefined}

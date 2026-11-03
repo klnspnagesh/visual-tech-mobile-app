@@ -9,8 +9,18 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 import usePartsStore from '../../../store/PartsStore';
 import Strings from '../../../utils/Strings';
 import { notesTagsTypes, partsCostMethod } from '../../../utils/constants';
-import { savePartsToCartAsync } from '../../../services/PartsService';
+import { savePartsToCartAsync, getRegistryDataAync } from '../../../services/PartsService';
 import { generateUuiduuidv4 } from '../../../services/Uuid';
+import {
+  getRegistryCartSnapshot,
+  getRegistryCartItems,
+} from '../../../sqlDatabase/LocalDbComponents/DbRegistryCart';
+import {
+  recordAiAddedParts,
+  getAiAddedParts,
+  setAiAddedPartLineId,
+} from '../../../sqlDatabase/LocalDbComponents/DbAiAddedParts';
+import InternetConnectionCheck from '../../molecules/InternetConnectionCheck';
 
 const CANDIDATES_PER_TERM = 15;
 
@@ -111,9 +121,22 @@ export const withDeviceStock = async parts => {
   });
 };
 
-// Saves the kept parts to the work order, as the Parts screen's Save does.
+// The cart lines PartsCreate made, from each item's vt_response (a JSON string).
+const createdLines = response =>
+  (Array.isArray(response?.data) ? response.data : [])
+    .map(item => {
+      try {
+        return JSON.parse(item?.vt_response || 'null')?.data;
+      } catch (e) {
+        return null;
+      }
+    })
+    .filter(line => line?.part_number);
+
+// Saves the kept parts to the work order, as the Parts screen's Save does, and
+// records them as the conversation's (see loadAiAddedParts).
 // Returns { ok, offline, count, error }.
-export const addSuggestedParts = async (workOrderId, parts) => {
+export const addSuggestedParts = async (workOrderId, parts, sessionId) => {
   const keep = (parts || []).filter(p => p.selected && !p.serialized && Number(p.quantity) > 0);
   if (!workOrderId || keep.length === 0) return { ok: false, count: 0, error: 'Pick at least one part.' };
   const payload = keep.map(part => ({
@@ -134,6 +157,77 @@ export const addSuggestedParts = async (workOrderId, parts) => {
   if (response?.success === false) {
     return { ok: false, count: 0, error: response?.message || 'The parts could not be added.' };
   }
+  // Queued offline there is no line id yet; it is filled in once the cart is
+  // read with the part in it.
+  const lines = createdLines(response);
+  await recordAiAddedParts(
+    sessionId,
+    workOrderId,
+    keep.map(part => {
+      const line = lines.find(l => String(l.part_number).trim() === String(part.part_number).trim());
+      return {
+        part_number: part.part_number,
+        line_item_id: line?.line_item_id ?? null,
+        description: part.description,
+      };
+    }),
+  );
   usePartsStore.getState().notifyPartsChanged(workOrderId);
   return { ok: true, offline: !!response?.offline, count: keep.length };
+};
+
+// The parts the AI added in this conversation that are still on their work
+// order, with the quantity the work order has now: the work order's cart (the
+// Registry tab's own read, or its cached copy offline, plus parts still
+// queued) narrowed to the lines recorded at add time. A line removed from the
+// work order drops out. interfaceNumberOf resolves a work order id to the
+// number the cart is read by.
+export const loadAiAddedParts = async (sessionId, interfaceNumberOf) => {
+  const added = await getAiAddedParts(sessionId);
+  if (added.length === 0) return [];
+  const out = [];
+  for (const wono of [...new Set(added.map(a => a.wono))]) {
+    let cart = null;
+    if (await InternetConnectionCheck()) {
+      try {
+        const number = await interfaceNumberOf(wono);
+        if (number) cart = await getRegistryDataAync(number);
+      } catch (e) {
+        cart = null;
+      }
+    }
+    if (!Array.isArray(cart)) cart = await getRegistryCartSnapshot(wono);
+    const synced = cart.filter(
+      item => partsCostMethod.includes(String(item?.cost_method ?? '')) || Number(item?.line_item_count || 0) > 0,
+    );
+    const pending = await getRegistryCartItems(wono);
+    for (const row of added.filter(a => a.wono === wono)) {
+      const samePart = item => String(item.part_number).trim() === String(row.part_number).trim();
+      const line =
+        (row.line_item_id && synced.find(item => String(item.line_item_id) === String(row.line_item_id))) ||
+        synced.find(samePart);
+      if (line) {
+        if (!row.line_item_id && line.line_item_id != null) {
+          setAiAddedPartLineId(sessionId, wono, row.part_number, line.line_item_id);
+        }
+        out.push({
+          part_number: row.part_number,
+          description: line.description || row.description,
+          quantity: Number(line.line_item_count || 0),
+          pending: false,
+        });
+        continue;
+      }
+      const queued = pending.find(samePart);
+      if (queued) {
+        out.push({
+          part_number: row.part_number,
+          description: queued.description || row.description,
+          quantity: Number(queued.line_item_count || 0),
+          pending: true,
+        });
+      }
+    }
+  }
+  return out;
 };
