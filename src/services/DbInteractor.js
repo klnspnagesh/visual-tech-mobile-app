@@ -1,7 +1,7 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
 import {getAssignmentById, updateAssignments, updateAssignmentWorkorderIdOfflineDbInteractor} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import {remapContactAttachmentReference, updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {remapAttachmentWorkOrderIds, remapContactAttachmentReference, updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {notifyAvatarChanged} from './AvatarAttachmentService';
 import {
   createandUpdateWoFn,
@@ -336,6 +336,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
 
       await updateReferenceIdWithServerIdInAttachmentLink(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+      await remapAttachmentWorkOrderIds(
         clientId,
         data?.workOrderResponse?.data?.work_order_id,
       );
@@ -2807,9 +2811,24 @@ const UpdateWorkFlowFunction = data => {
 
         const result = await new Promise((res, rej) => {
           db.transaction(tx => {
+            if (workflowData?.work_order_workflow_id != null) {
+              tx.executeSql(
+                `DELETE FROM work_order_workflow
+                 WHERE work_order_workflow_id = ?
+                   AND EXISTS (
+                     SELECT 1 FROM work_order_workflow
+                     WHERE exchangeId = 0 AND uuid_id = ? AND work_order_workflow_id != ?
+                   )`,
+                [
+                  workflowData.work_order_workflow_id,
+                  workflowData?.uuid_id,
+                  workflowData.work_order_workflow_id,
+                ],
+              );
+            }
             tx.executeSql(
-              `UPDATE work_order_workflow 
-               SET work_order_workflow_id = ?, 
+              `UPDATE work_order_workflow
+               SET work_order_workflow_id = ?,
                    created_by = ?, 
                    created_date = ?, 
                    exchangeId = ?, 
@@ -2865,9 +2884,24 @@ const UpdateWorkFlowStepsFunction = data => {
       tx => {
         // Process each item in a single transaction
         flattenedData.forEach(workflowData => {
+          if (workflowData?.work_order_workflow_step_id != null) {
+            tx.executeSql(
+              `DELETE FROM work_order_workflow_step
+               WHERE work_order_workflow_step_id = ?
+                 AND EXISTS (
+                   SELECT 1 FROM work_order_workflow_step
+                   WHERE exchangeId = 0 AND uuid_id = ? AND work_order_workflow_step_id != ?
+                 )`,
+              [
+                workflowData.work_order_workflow_step_id,
+                workflowData?.uuid_id,
+                workflowData.work_order_workflow_step_id,
+              ],
+            );
+          }
           tx.executeSql(
-            `UPDATE work_order_workflow_step 
-               SET work_order_workflow_step_id = ?, 
+            `UPDATE work_order_workflow_step
+               SET work_order_workflow_step_id = ?,
                    sponsor_id = ?, 
                    work_order_id = ?, 
                    workflow_step_id = ?, 

@@ -36,6 +36,43 @@ apiClient.interceptors.request.use(config => {
   return config;
 });
 
+const WRITE_METHODS = ['post', 'put', 'patch', 'delete'];
+
+apiClient.interceptors.request.use(async config => {
+  const method = String(config?.method || 'get').toLowerCase();
+  const url = String(config?.url || '');
+  if (
+    !WRITE_METHODS.includes(method) ||
+    config._offlineResolved ||
+    url.includes('/auth/') ||
+    config.data instanceof FormData
+  ) {
+    return config;
+  }
+  const { resolveOfflineIds, PARENT_NOT_SYNCED } = require('./OfflineIdResolver');
+  const isObjectBody = config.data !== null && typeof config.data === 'object';
+  let resolved;
+  try {
+    resolved = await resolveOfflineIds(
+      { request_uri: url, transaction_id: Number.MAX_SAFE_INTEGER },
+      isObjectBody ? JSON.stringify(config.data) : config.data,
+    );
+  } catch {
+    return config;
+  }
+  if (resolved.held) {
+    const error = new Error(`Parent not synced yet: ${resolved.heldOn}`);
+    error.code = PARENT_NOT_SYNCED;
+    error.heldOn = resolved.heldOn;
+    throw error;
+  }
+  if (resolved.replaced.length) {
+    config.url = resolved.url;
+    config.data = isObjectBody ? JSON.parse(resolved.body) : resolved.body;
+  }
+  return config;
+});
+
 // ─── Token refresh ───────────────────────────────────────────────────────────
 // A 401 means the token this client attached has expired. Rather than every
 // caller handling that, the response interceptor renews the token once and

@@ -44,7 +44,7 @@ import CustomerSignatureModal from '../components/signature/CustomerSignatureMod
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import SignatureIcon from '../assets/Images/signature.svg';
 import RNFS from 'react-native-fs';
-import { getStatusSignatureSettings } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getStatusSignatureSettings, getUUidBasedOnId } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { MODAL_HANDOFF_DELAY, REQUEST_STATUS_SIGNATURE } from '../services/StatusSignatureGate';
 
 // Mirrors ViewFormButtonComponent's resolveSignatureDataUrl: the pad only accepts a
@@ -436,7 +436,11 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
 
         const referenceType = stage === 'pre' ? notesTagsTypes.work_order_pre_signature : notesTagsTypes.work_order_post_signature;
         const woId = MathTruncStringHandler(params.sono);
-        const attachments = await getAttachmentsByReferenceIdAndType(woId, referenceType);
+        const woUuid = await getUUidBasedOnId('work_order', 'work_order_id', woId).catch(() => '');
+        let attachments = await getAttachmentsByReferenceIdAndType(woId, referenceType);
+        if (!attachments?.length && woUuid && String(woUuid) !== String(woId)) {
+          attachments = await getAttachmentsByReferenceIdAndType(woUuid, referenceType);
+        }
         const latest = [...(attachments || [])].sort(
           (a, b) => new Date(b.created_date) - new Date(a.created_date)
         )[0];
@@ -447,7 +451,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
         // signature is required and missing — jump straight into the signature
         // pad instead of waiting for a tap. If the user closes it without
         // signing, the passive tap-anywhere gate (handleReadOnlyHalt) takes over below.
-        const autoPromptKey = `${params.sono}:${stage}`;
+        const autoPromptKey = `${woUuid || params.sono}:${stage}`;
         if (!hasSignature && autoPromptedSonoRef.current !== autoPromptKey) {
           autoPromptedSonoRef.current = autoPromptKey;
           // Lists that open this screen (Customer/Equipment → Workorders) keep their

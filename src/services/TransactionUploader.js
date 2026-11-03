@@ -32,6 +32,7 @@ import {
   isLinkPayloadReady,
 } from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
+import { resolveOfflineIds } from './OfflineIdResolver';
 const isNetworkError = err => {
   const msg = String(err?.message || err || '');
   return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
@@ -172,6 +173,8 @@ const runUploadTransactions = async () => {
     // Set when the server refuses a multi-change link request; the rest of this run's
     // link changes then go one per request, so only the bad one is dropped.
     let linkBulkRefused = false;
+    let heldInRun = false;
+    let syncedInRun = 0;
     const laborTimelineWorkOrderIds = new Set();
     while (true) {
       let transaction = await getTransactions(failedTransactionIds);
@@ -237,6 +240,25 @@ const runUploadTransactions = async () => {
           }
         }
 
+        if (transaction.table_name === tableName?.workflow_complete) {
+          let woWorkflowid;
+          try {
+            woWorkflowid = JSON.parse(transaction.transaction_data || '{}')?.woWorkflowid;
+          } catch {}
+          if (
+            woWorkflowid === null ||
+            woWorkflowid === undefined ||
+            String(woWorkflowid).trim() === '' ||
+            String(woWorkflowid) === '0'
+          ) {
+            await UpdateTransactionFunOfflineDelete(
+              transaction.transaction_id,
+              transaction.transaction_data,
+            );
+            continue;
+          }
+        }
+
         const {
           bodyData,
           transType,
@@ -247,13 +269,21 @@ const runUploadTransactions = async () => {
         // console.log(transType,
         //   clientUuid,
         //   fetchOptions,`process 2 ${transaction.transaction_id}`)
+        const resolved = await resolveOfflineIds(transaction, fetchOptions.body);
+        if (resolved.held) {
+          heldInRun = true;
+          failedTransactionIds.push(transaction.transaction_id);
+          continue;
+        }
         let response;
         try {
           response = await apiClient({
-            url: transaction.request_uri,
+            url: resolved.url,
             method: fetchOptions.method,
-            data: fetchOptions.body,
+            data: resolved.body,
+            _offlineResolved: true,
           });
+          syncedInRun++;
         } catch (err) {
           if (err.response) {
             if (transaction.table_name === tableName?.attachment) {
@@ -278,6 +308,15 @@ const runUploadTransactions = async () => {
           throw err;
         }
         const result = response.data;
+        const notesResponse = result?.data?.notesResponse;
+        if (
+          transaction.table_name === tableName?.Notes &&
+          (!notesResponse || typeof notesResponse !== 'object')
+        ) {
+          throw new Error(
+            `Note rejected for ${transaction.transaction_id}: ${notesResponse}`,
+          );
+        }
         const timelineWoId = await laborTimelineWorkOrderId(transaction).catch(() => null);
         if (timelineWoId != null) {
           laborTimelineWorkOrderIds.add(String(timelineWoId));
@@ -342,6 +381,10 @@ const runUploadTransactions = async () => {
           laborLaneBlocked = true;
         }
       }
+    }
+
+    if (heldInRun && syncedInRun > 0) {
+      uploadRequestedAgain = true;
     }
 
     // Some of BE's timeline writes only arrive over the socket; pull them in case it was down.
