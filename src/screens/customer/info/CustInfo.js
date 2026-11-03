@@ -5,7 +5,6 @@ import {
   ScrollView,
   Linking,
   StyleSheet,
-  FlatList,
   Pressable,
   RefreshControl,
 } from 'react-native';
@@ -735,7 +734,7 @@ const fetchFormattedPhone = async (contactList) => {
 
   const RenderContactItem = ({ item, size, primaryContact }) => {
     return (
-      <View>
+      <View key={item?.contact_id}>
       <ContactCard
         item={item}
         size={size}
@@ -1006,6 +1005,10 @@ const navigateToCommuncation = useCallback(() => {
   });
 };
 
+  const additionalContacts = customerAllContactsList
+    ?.filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))
+    .slice(0, 3);
+
   return (
     <ScrollView
       // style={WoDetailsStyles.mainView}
@@ -1021,7 +1024,7 @@ const navigateToCommuncation = useCallback(() => {
     >
       <View>
       {loading ? (
-        <WorkOrderSkeleton />
+        <WorkOrderSkeleton scrollEnabled={false} />
       ) : (
         <View style={{ paddingHorizontal: scale(4) }}>
 
@@ -1140,27 +1143,19 @@ const navigateToCommuncation = useCallback(() => {
                     Additional Contacts ({customerAllContactsList?.length})
                   </Text>
 
-                  <FlatList
-                    data={customerAllContactsList
-                      ?.filter(item =>
-                        ContactDisplayFields.some(key =>
-                          item?.[key]?.trim(),
-                        ),
-                      )
-                      .slice(0, 3)}
-                    keyExtractor={item => item.contact_id}
-                    // contentContainerStyle={{backgroundColor:'red' }}
-                    renderItem={({ item }) =>
+                  {/* Plain map, not a FlatList: this sits inside the screen's
+                      ScrollView, and nesting a VirtualizedList there warns. */}
+                  {additionalContacts?.length > 0 ? (
+                    additionalContacts.map(item =>
                       RenderContactItem({
                         item,
                         size: { avatar: 30, icon: 22 },
                         primaryContact: false,
-                      })
-                    }
-                    ListEmptyComponent={
-                      <EmptyListView message={Strings.NO_CONTACTS_FOUND} />
-                    }
-                  />
+                      }),
+                    )
+                  ) : (
+                    <EmptyListView message={Strings.NO_CONTACTS_FOUND} />
+                  )}
                 </>
               )}
             </View>
@@ -1205,20 +1200,15 @@ const navigateToCommuncation = useCallback(() => {
                   </View>
             </Pressable>
 
-            {!collapseStates.notes && (
-              <FlatList
-                data={customerNotesData
-                  ?.sort(
-                    (a, b) =>
-                      MathTruncHandler(b.note_id) -
-                      MathTruncHandler(a.note_id),
-                  )
-                  }
-                keyExtractor={item => MathTruncHandler(item.note_id)}
-                keyboardShouldPersistTaps="always"
-                // contentContainerStyle={{ gap: 10, marginTop: 10 }}
-                renderItem={({ item }) => (
+            {!collapseStates.notes &&
+              [...(customerNotesData || [])]
+                .sort(
+                  (a, b) =>
+                    MathTruncHandler(b.note_id) - MathTruncHandler(a.note_id),
+                )
+                .map(item => (
                   <NotesItem
+                    key={MathTruncHandler(item.note_id)}
                     item={item}
                     params={route.params}
                     action={false}
@@ -1234,9 +1224,7 @@ const navigateToCommuncation = useCallback(() => {
                     }
                     noteIdUrl={route?.params?.custItem}
                   />
-                )}
-              />
-            )}
+                ))}
           </View>
           )}
           {/* ================= EXTRA SPACE ================= */}

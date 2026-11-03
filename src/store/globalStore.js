@@ -15,6 +15,7 @@ import useEquipmentManualsStore from '../screens/equipment/library/EquipmentManu
 import { clearLicenseCache, removeAllLicenseKeys } from '../screens/login/pinStore';
 import { clockInOut } from '../services/StatusChangeService';
 import { setPendingClockOut } from './TimesheetClockInStore';
+import { useWoSignatureStore } from './WoSignatureStore';
 
 export const useAuthStore = create((set) => ({
   token: null,
@@ -253,6 +254,7 @@ export const useGlobalSessionStore = create(
           // Optional: leave isSetPasscode true so they don't recreate it on re-login
         })
         useWorkOrderListStore.getState().resetAllWorkOrdersFromStore();
+        useWoSignatureStore.getState().resetWoSignatures();
         useEstimateStore.getState().resetEstimates();
         useProposalStore.getState().resetProposals();
         useEstimateCartStore.getState().resetEstimateCarts();
