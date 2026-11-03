@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View } from 'react-native';
+import { View, InteractionManager } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../utils/Colors';
@@ -132,6 +132,20 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [customerRaw, setCustomerRaw] = useState(() => viewData?.customerRecord ?? {});
   const [selectedEquipment, setSelectedEquipment] = useState(() => viewData?.selectedEquipment || linkedEquipment || {});
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const scrollRef = useRef(null);
+
+  // Page scroll is locked while a dropdown is open, so bring the field to the
+  // top first; otherwise a list opened near the bottom runs off-screen.
+  const scrollToDropdown = useCallback(node => {
+    if (!node || !scrollRef.current) return;
+    InteractionManager.runAfterInteractions(() => {
+      node.measureLayout?.(
+        scrollRef.current,
+        (x, y) => scrollRef.current?.scrollTo({ y, animated: true }),
+        err => console.warn('measureLayout error', err),
+      );
+    });
+  }, []);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [activeDateField, setActiveDateField] = useState(null);
   const [activeDateFieldMode, setActiveDateFieldMode] = useState('date');
@@ -879,9 +893,14 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       />
 
       <KeyboardAwareScrollView
+        ref={scrollRef}
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        // CustomSearchDropdown's list has nestedScrollEnabled={false}, so on
+        // Android the page would take every drag while a list is open.
+        scrollEnabled={!activeDropdownId}
+        nestedScrollEnabled={!activeDropdownId}
       >
         <WarrantyCustomerSection
           canAddWarrantyCustomer={canAddWarrantyCustomer && !isViewMode}
@@ -912,6 +931,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           onToggleExpand={toggleInfoExpanded}
           activeDropdownId={activeDropdownId}
           setActiveDropdownId={setActiveDropdownId}
+          onDropdownOpen={scrollToDropdown}
           infoValues={infoValues}
           onChange={handleChange}
           highlightedFields={highlightedFields}
