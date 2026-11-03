@@ -48,6 +48,12 @@ import { processWorkflowCompletion } from '../workflow/components/utils/Completi
 
 const CUSTOMER_KEY_SET = new Set(CUSTOMER_FIELDS.map(f => f.key));
 const NO_FIELD_ERRORS = {};
+// Hoshizaki's Distributor / Vendor, filled from the equipment's manufacturer
+// like VTWeb's HandleSelectEquipment.
+const getEquipmentVendor = equipment => {
+  const vendor = equipment?.manufacturer_id || equipment?.manufacturer_code;
+  return vendor ? String(vendor) : '';
+};
 const NO_CLAIM_NUMBER_MESSAGE =
   "This claim has no Welbilt claim number yet, so it can't be updated on the portal. Saving again would create a duplicate claim.";
 
@@ -65,10 +71,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const infoFields = React.useMemo(() => getInfoFields(warrantyName), [warrantyName]);
   const isWelbilt = isWelbiltWarranty(warrantyName);
   const normalizedName = String(warrantyName || '').trim().toLowerCase();
+  const isHoshizaki = normalizedName.includes(WARRANTY_TYPES.HOSHIZAKI);
   // Vendors whose saved row gets the portal's claim number once the job
   // finishes (and customer/view_data in warranty_details), same as VTWeb.
   const linksClaimNumber = isWelbilt
-    || normalizedName.includes(WARRANTY_TYPES.HOSHIZAKI)
+    || isHoshizaki
     || normalizedName.includes(WARRANTY_TYPES.GLOBAL);
 
   // A saved claim opened from its card (Records/Fetch row): shown read-only,
@@ -93,6 +100,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const interfacenumber = workOrdersById[assignmentId]?.interfacenumber;
   const workComment = workOrdersById[assignmentId]?.work_comment;
   const billComment = workOrdersById[assignmentId]?.bill_comment;
+  // The work order's Reason (as shown on its details) - Hoshizaki's Problem.
+  const woReason = workOrdersById[assignmentId]?.reason;
 
   const primaryContact = React.useMemo(() => {
     const assignment = Object.values(assignments).find(a => String(a.woId) === String(sono));
@@ -116,6 +125,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       serialNumber: linkedEquipment.serial_number || '',
       modelNumber: linkedEquipment.model_number || '',
       installDate: linkedEquipment.install_date || '',
+      ...(isHoshizaki ? { vendor: getEquipmentVendor(linkedEquipment) } : {}),
     } : {};
   });
   const [customerId, setCustomerId] = useState(() => viewData?.selectedCustomerId ?? null);
@@ -223,11 +233,13 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     // A saved claim keeps what it was saved with - no work order prefill.
     if (viewWarranty) return;
 
-    if (workComment || billComment) {
+    const prefillProblem = isHoshizaki && woReason;
+    if (workComment || billComment || prefillProblem) {
       setInfoValues(prev => ({
         ...prev,
         ...(workComment ? { serviceIncidentSummary: workComment } : {}),
         ...(billComment ? { referenceInformation: billComment } : {}),
+        ...(prefillProblem ? { problem: woReason } : {}),
       }));
     }
 
@@ -284,7 +296,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         } catch (_) {}
       })();
     }
-  }, [sono, interfacenumber, workComment, billComment, warrantyName, viewWarranty]);
+  }, [sono, interfacenumber, workComment, billComment, woReason, isHoshizaki, warrantyName, viewWarranty]);
 
   useEffect(() => {
     if (!canViewWarranty) {
@@ -344,8 +356,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       serialNumber: equipment?.serial_number || '',
       modelNumber: equipment?.model_number || '',
       installDate: equipment?.install_date || prev.installDate,
+      ...(isHoshizaki ? { vendor: getEquipmentVendor(equipment) || prev.vendor } : {}),
     }));
-  }, []);
+  }, [isHoshizaki]);
 
   const handleRemoveEquipment = useCallback(() => {
     if (!canRemoveWarrantyEquipment) return;
@@ -355,8 +368,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       serialNumber: '',
       modelNumber: '',
       installDate: '',
+      ...(isHoshizaki ? { vendor: '' } : {}),
     }));
-  }, [canRemoveWarrantyEquipment]);
+  }, [canRemoveWarrantyEquipment, isHoshizaki]);
 
   const handleRemoveRegistryPart = useCallback(lineItemId => {
     setRegistryParts(prev => prev.filter(part => part.line_item_id !== lineItemId));
