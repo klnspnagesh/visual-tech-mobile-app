@@ -2,7 +2,7 @@ import { use, useEffect, useMemo } from "react";
 import { useWebSocket } from "../../screens/WebSocket/WebSocketContext";
 import { useTabData } from "../CreateTopTabContext/TabDataContext";
 import { processSocketWorkOrderData } from "../../screens/workflow/SocketWorkflows/handleSocketWorkflows";
-import { BACKEND_TO_UI, notesTagsTypes } from "../../utils/constants";
+import { notesTagsTypes } from "../../utils/constants";
 import { EventRegister } from "react-native-event-listeners";
 import { fetchLabourTimeSheetFromdb, resolveLabourUiStatus } from "../../services/StatusChangeService";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
@@ -105,7 +105,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       if (Number(uniqueAssignId) === Number(assignmentId)) {
         if( Number(RefFromPayload) === Number(sono)) {
             const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono, assignmentId);
-            setLabourStatus({currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status] || 'Open', isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1});
+            setLabourStatus({currentLabourStatus: resolveLabourUiStatus(dbLabourTimeSheet[0]), isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1});
         } else {
 
           const { workflowsById, updateWorkflow } = useWorkflowDataStore.getState();
