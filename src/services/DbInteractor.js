@@ -1108,7 +1108,7 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
     if (!realWfId || !workflowId || !workOrderId) continue;
 
     const uuidWfRows = await dbQuery(
-      'SELECT work_order_workflow_id FROM work_order_workflow WHERE CAST(work_order_id AS TEXT) = CAST(? AS TEXT) AND CAST(workflow_id AS TEXT) = CAST(? AS TEXT) AND exchangeId = 0 ORDER BY rowid ASC LIMIT 1',
+      'SELECT work_order_workflow_id FROM work_order_workflow WHERE work_order_id = ? AND workflow_id = ? AND exchangeId = 0 AND work_order_workflow_id = uuid_id ORDER BY rowid ASC LIMIT 1',
       [workOrderId, workflowId],
     );
     const uuidWfId = String(uuidWfRows[0]?.work_order_workflow_id ?? '');
@@ -1163,7 +1163,7 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
   // value happens to contain an old ID as a substring.
   for (const {uuidWfId, realWfId, stepUuidMap} of replacements) {
     const pending = await dbQuery(
-      "SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete')",
+      "SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete', 'workflow_complete')",
       [],
     );
     for (const row of pending) {
@@ -1270,7 +1270,7 @@ const reconcileOfflineNestedSteps = async (serverSteps, workOrderId) => {
 
     const localRows = await dbQuery(
       `SELECT work_order_workflow_step_id, uuid_id FROM work_order_workflow_step
-       WHERE work_order_workflow_id = 0 AND exchangeId = 0 AND workflow_step_id = ? AND work_order_id = ?`,
+       WHERE work_order_workflow_id IN ('0', '0.0') AND work_order_workflow_step_id = uuid_id AND exchangeId = 0 AND workflow_step_id = ? AND work_order_id = ?`,
       [realStep.workflow_step_id, workOrderId],
     );
     const localRow = localRows[0];
@@ -2697,6 +2697,7 @@ const UpdateWorkFlowAfterServerDataSync = async workflowData => {
   for (const workflow of workflowData) {
     const unsyncedData = await getWorkFlowUnsyncData(
       workflow?.WoWorkflow?.workflow_id,
+      workflow?.WoWorkflow?.work_order_id,
     );
 
     for (const item of unsyncedData) {
@@ -2730,7 +2731,7 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
 
   for (const data of workflowData) {
     for (const stepData of data?.Steps || []) {
-      const [localRow] = await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id);
+      const [localRow] = await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id, stepData?.work_order_id);
       if (!localRow || uniqueIds.has(localRow.work_order_workflow_step_id)) continue;
       uniqueIds.add(localRow.work_order_workflow_step_id);
 
@@ -2764,12 +2765,12 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
   await UpdateWorkFlowStepsFunction(updates);
 };
 
-const getWorkFlowUnsyncData = workflowId => {
+const getWorkFlowUnsyncData = (workflowId, workOrderId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ?',
-        [workflowId],
+        'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ? AND work_order_id = ? AND work_order_workflow_id = uuid_id',
+        [workflowId, workOrderId],
         (_, {rows}) => {
           const data = rows._array || rows.raw();
           resolve(data);
@@ -2782,13 +2783,13 @@ const getWorkFlowUnsyncData = workflowId => {
   });
 };
 
-const getWorkFlowStepsUnsyncData = workflowStepsId => {
+const getWorkFlowStepsUnsyncData = (workflowStepsId, workOrderId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
 
       tx.executeSql(
-        `SELECT * FROM work_order_workflow_step WHERE exchangeId = 0 AND workflow_step_id = ? AND CAST(work_order_workflow_id AS TEXT) != '0' LIMIT 1`,
-        [workflowStepsId],
+        `SELECT * FROM work_order_workflow_step WHERE exchangeId = 0 AND workflow_step_id = ? AND CAST(work_order_workflow_id AS TEXT) != '0' AND work_order_id = ? AND work_order_workflow_step_id = uuid_id LIMIT 1`,
+        [workflowStepsId, workOrderId],
         (_, {rows}) => {
           const data = rows.raw();
           resolve(data);

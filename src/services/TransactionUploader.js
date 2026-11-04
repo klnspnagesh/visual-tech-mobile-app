@@ -249,7 +249,7 @@ const runUploadTransactions = async () => {
             woWorkflowid === null ||
             woWorkflowid === undefined ||
             String(woWorkflowid).trim() === '' ||
-            String(woWorkflowid) === '0'
+            String(MathTruncStringHandler(String(woWorkflowid).trim())) === '0'
           ) {
             await UpdateTransactionFunOfflineDelete(
               transaction.transaction_id,

@@ -1,5 +1,6 @@
 import db from '../sqlDatabase/SqliteMainDb';
 import { tableName } from '../utils/constants';
+import { MathTruncStringHandler } from '../components/MathTruncHandler';
 
 export const PARENT_NOT_SYNCED = 'PARENT_NOT_SYNCED';
 
@@ -34,8 +35,10 @@ const queryFirst = (sql, params) =>
     });
   });
 
-const isNumericId = value =>
-  value !== null && value !== undefined && /^\d+$/.test(String(value));
+const toServerId = value =>
+  value !== null && value !== undefined && /^\d+(\.0+)?$/.test(String(value))
+    ? String(MathTruncStringHandler(String(value)))
+    : null;
 
 const serverIdCache = new Map();
 
@@ -55,16 +58,18 @@ const lookupServerIdFromDb = async token => {
     'SELECT server_id FROM Transactions WHERE client_id = ? AND server_sync = 1 AND server_id IS NOT NULL ORDER BY transaction_id ASC LIMIT 1',
     [token],
   );
-  if (isNumericId(synced?.server_id)) {
-    return String(synced.server_id);
+  const syncedId = toServerId(synced?.server_id);
+  if (syncedId) {
+    return syncedId;
   }
   for (const { table, idColumn } of ENTITY_TABLES) {
     const row = await queryFirst(
       `SELECT ${idColumn} AS id FROM ${table} WHERE uuid_id = ? AND CAST(${idColumn} AS TEXT) != uuid_id LIMIT 1`,
       [token],
     );
-    if (isNumericId(row?.id)) {
-      return String(row.id);
+    const rowId = toServerId(row?.id);
+    if (rowId) {
+      return rowId;
     }
   }
   return null;

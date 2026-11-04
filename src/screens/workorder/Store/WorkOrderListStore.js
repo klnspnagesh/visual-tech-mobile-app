@@ -393,19 +393,16 @@ export const useWorkOrderListStore = create(
           state.equipmentsById[MathTruncStringHandler(equipment.equipment_id)] = equipment;
         });
 
-        const assignmentEntry = Object.entries(state.assignments).find(
-          ([_, assignment]) => String(assignment.woId) === String(woId)
-        );
-
-        if (assignmentEntry) {
-          const [assignmentId, assignment] = assignmentEntry;
-          const existingIds = new Set((assignment.equipmentIds || []).map(String));
-          incoming.forEach(e => existingIds.add(String(MathTruncStringHandler(e.equipment_id))));
-          state.assignments[assignmentId] = {
-            ...assignment,
-            equipmentIds: Array.from(existingIds),
-          };
-        }
+        Object.entries(state.assignments)
+          .filter(([_, assignment]) => String(assignment.woId) === String(woId))
+          .forEach(([assignmentId, assignment]) => {
+            const existingIds = new Set((assignment.equipmentIds || []).map(String));
+            incoming.forEach(e => existingIds.add(String(MathTruncStringHandler(e.equipment_id))));
+            state.assignments[assignmentId] = {
+              ...assignment,
+              equipmentIds: Array.from(existingIds),
+            };
+          });
       }),
 
     upsertEquipmentById: (equipment, woId, previousId) =>
@@ -425,26 +422,27 @@ export const useWorkOrderListStore = create(
         state.equipmentsById[id] = equipment;
 
         // After upserting equipment, ensure the assignment's equipmentIds are in sync
-        const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
+        const assignmentEntries = Object.entries(state.assignments).filter(([_, assignment]) => {
           return String(assignment.woId) === String(woId);
         });
 
-        if (assignmentEntry) {
-          const [assignmentId, assignment] = assignmentEntry;
-          const existingEquipmentIds = new Set((assignment.equipmentIds || []).map(String));
-          if (hasOldKey) {
-            existingEquipmentIds.delete(oldKey);
-          }
-          existingEquipmentIds.add(id);
-          const updatedIds = Array.from(existingEquipmentIds);
-          state.assignments[assignmentId] = {
-            ...assignment,
-            equipmentIds: updatedIds,
-          };
-          state.workOrdersById[assignmentId] = {
-            ...state.workOrdersById[assignmentId],
-            equipmentCount: updatedIds.length,
-          };
+        if (assignmentEntries.length) {
+          assignmentEntries.forEach(([assignmentId, assignment]) => {
+            const existingEquipmentIds = new Set((assignment.equipmentIds || []).map(String));
+            if (hasOldKey) {
+              existingEquipmentIds.delete(oldKey);
+            }
+            existingEquipmentIds.add(id);
+            const updatedIds = Array.from(existingEquipmentIds);
+            state.assignments[assignmentId] = {
+              ...assignment,
+              equipmentIds: updatedIds,
+            };
+            state.workOrdersById[assignmentId] = {
+              ...state.workOrdersById[assignmentId],
+              equipmentCount: updatedIds.length,
+            };
+          });
         } else {
           console.warn(`No assignment found for woId ${woId} when upserting equipment.`);
         }

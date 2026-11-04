@@ -119,7 +119,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       }
       if (isSyncApi && !stepUpdate.automation_work_flow_ids?.length && !skipStep) {
         const stepWorkflowId = MathTruncStringHandler(stepUpdate.work_order_workflow_id);
-        const resolvedStepWorkflowId = stepWorkflowId === '0'
+        const resolvedStepWorkflowId = Number(stepWorkflowId) === 0
           ? MathTruncStringHandler(stepUpdate.parent_work_order_workflow_id)
           : stepWorkflowId;
 
@@ -285,7 +285,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const uuidNo = await generateUuiduuidv4();
 
     const stepWorkflowId = MathTruncHandler(stepItem?.work_order_workflow_id);
-    const resolvedStepWorkflowId = stepWorkflowId === 0
+    const resolvedStepWorkflowId = Number(stepWorkflowId) === 0
       ? MathTruncHandler(stepItem?.parent_work_order_workflow_id)
       : stepWorkflowId;
     return UpdateWorkorderstep({
@@ -491,7 +491,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     });
 
     const stepWorkflowId = MathTruncStringHandler(choiceStepItem.work_order_workflow_id);
-    const resolvedStepWorkflowId = stepWorkflowId === '0'
+    const resolvedStepWorkflowId = Number(stepWorkflowId) === 0
       ? MathTruncStringHandler(item.parent_work_order_workflow_id)
       : stepWorkflowId;
 
