@@ -60,7 +60,9 @@ const WoSignatureThumbnails = memo(({ sono, signedByName, isWoCompleted }) => {
         return (
           <View key={stage.key} style={styles.signatureColumn}>
             <View style={styles.signatureLabelRow}>
-              <Text style={styles.signatureLabel} numberOfLines={1}>
+              {/* Two lines, not one: each column is under half the screen, and
+                  at a large text size one line cut the label to "Pre-…". */}
+              <Text style={styles.signatureLabel} numberOfLines={2}>
                 {stage.label} <Text style={styles.signatureRequired}>*</Text>
               </Text>
               {canResign && (
@@ -83,7 +85,7 @@ const WoSignatureThumbnails = memo(({ sono, signedByName, isWoCompleted }) => {
               style={styles.signatureThumb}>
               <SignatureImage uris={entry.signatures[stage.key].uris} />
             </Pressable>
-            <Text style={styles.signedByText} numberOfLines={1}>
+            <Text style={styles.signedByText} numberOfLines={2}>
               Signed By: <Text style={styles.signedByValue}>{signedByName || ''}</Text>
             </Text>
           </View>
