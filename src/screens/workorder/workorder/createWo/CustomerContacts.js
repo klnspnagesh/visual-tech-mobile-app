@@ -370,8 +370,8 @@ const fetchFormattedPhone = async (contactList) => {
           value={searchQuery}
           placeholder={Strings.SEARCHCONTACT}
           width={'98%'}
-          height={SearchDimensions.HEIGHT}
-          inputStyle={{ fontFamily: theme.fontFamily.medium,paddingVertical:0 }}
+          height={SearchDimensions.HEIGHT2}
+          inputStyle={styles.searchInputStyle}
           borderBottomWidth={4}
           borderWidth={1}
           borderBottomColor={Colors.gray4}
@@ -418,6 +418,13 @@ const fetchFormattedPhone = async (contactList) => {
 export default CustomerContacts;
 
 const styles = StyleSheet.create({
+  // No fixed height or Android font padding, so the text centres in the box.
+  searchInputStyle: {
+    fontFamily: theme.fontFamily.medium,
+    paddingVertical: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
   secondView: {
     display: 'flex',
     flexDirection: FlexProps.DIRECTIONROW,

@@ -827,7 +827,6 @@ const EquipmentLibrary = ({ route, navigation }) => {
           )}
         </View>
       )}
-      <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
   ), [ManualsExpanded, internalManuals, manualsLoading, manualsError, internalManualItems, fontSize, iconSize, galleryViewMode]);
 
@@ -903,7 +902,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           getItemType={getItemType}
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
-          contentContainerStyle={{ paddingLeft: 2 }}
+          contentContainerStyle={{ paddingLeft: 0 }}
           testID={equipment_test_ids.equipment_library_refresh}
           accessibilityLabel={equipment_test_ids.equipment_library_refresh}
           refreshControl={
