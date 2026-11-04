@@ -181,14 +181,16 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     if (generatingAoSmithPdf) return;
     setGeneratingAoSmithPdf(true);
     try {
+      const owner = {
+        name: aoSmithForm.ownerName,
+        phone: aoSmithForm.ownerPhone,
+        email: aoSmithForm.ownerEmail,
+        address: aoSmithForm.ownerAddress,
+      };
       const filePath = await generateAoSmithWarrantyPdf({
+        customer: owner,
         unit: { serial: aoSmithForm.serial, model: aoSmithForm.model },
-        owner: {
-          name: aoSmithForm.ownerName,
-          phone: aoSmithForm.ownerPhone,
-          email: aoSmithForm.ownerEmail,
-          address: aoSmithForm.ownerAddress,
-        },
+        owner,
         service: {
           failureDate: aoSmithForm.failureDate,
           reason: aoSmithReason || '',
@@ -196,6 +198,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         },
         servicer: {
           name: primaryContact.name || `${primaryContact.first_name ?? ''} ${primaryContact.last_name ?? ''}`.trim() || '',
+          phone: primaryContact.telephone || '',
           email: primaryContact.email || '',
         },
       });

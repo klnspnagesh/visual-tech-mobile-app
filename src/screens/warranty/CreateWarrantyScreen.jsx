@@ -653,6 +653,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       customerValues, primaryContact, workOrdersById, assignmentId,
       workorder_step_id, sono, isWelbilt, linksClaimNumber, savedWarrantyId,
       existingClaimNumber, editingSavedClaim, viewWarranty, editFromInfo,
+      registryParts, laborLines,
     } = latestRef.current;
     if (submittingClaim || !canSaveWarranty) return;
 
@@ -695,21 +696,35 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     if (normalizedWarrantyName === 'aosmith') {
       setSubmittingClaim(true);
       try {
+        // The form has no separate owner, so the customer is the install location.
+        const customer = {
+          name: customerValues.customerName,
+          phone: customerValues.customerPhone,
+          email: customerValues.customerEmail,
+          address: customerValues.address,
+        };
+        const claimedAmount = registryParts.reduce(
+          (sum, part) => sum + Number(part?.net_price ?? part?.unit_price ?? 0) * Number(part?.line_item_count ?? 1), 0,
+        ) + laborLines.reduce((sum, line) => sum + Number(line?.charge_amount ?? 0), 0);
         const filePath = await generateAoSmithWarrantyPdf({
+          customer,
           unit: { serial: infoValues.serialNumber, model: infoValues.modelNumber },
-          owner: {
-            name: customerValues.customerName,
-            phone: customerValues.customerPhone,
-            email: customerValues.customerEmail,
-            address: customerValues.address,
-          },
+          owner: customer,
           service: {
             failureDate: infoValues.failureDate,
+            repairDate: infoValues.repairCompleted,
             reason: workOrdersById[assignmentId]?.description || '',
             correctiveAction: workOrdersById[assignmentId]?.bill_comment || '',
+            invoiceNumber: infoValues.invoiceNumber,
+            claimedAmount: claimedAmount > 0 ? String(Math.round(claimedAmount * 100) / 100) : '',
           },
+          parts: registryParts.map(part => ({
+            partNumber: part?.part_number != null ? String(part.part_number) : '',
+            description: part?.description || '',
+          })),
           servicer: {
             name: primaryContact.name || `${primaryContact.first_name ?? ''} ${primaryContact.last_name ?? ''}`.trim() || '',
+            phone: primaryContact.telephone || '',
             email: primaryContact.email || '',
           },
         });
