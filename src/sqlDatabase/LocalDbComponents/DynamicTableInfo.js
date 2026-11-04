@@ -1,23 +1,18 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect, useMemo} from 'react';
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
   Alert,
-  Pressable
+  Pressable,
+  ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import ShareIcon from '../../assets/Images/share.svg';
 import {theme} from '../../theme';
-import {
-  alignProps,
-  FlexProps,
-  JustifyContentProps,
-  SearchDimensions,
-} from '../../utils/Values';
+import {SearchDimensions} from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import {useFontSize} from '../../components/FontSizeContext';
 import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
@@ -26,15 +21,41 @@ import RNFS from 'react-native-fs';
 import RNShare from 'react-native-share';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
 import EmptyListView from '../../components/molecules/EmptyListView';
+import { findLocalDbTable, fetchLocalTableRows } from './LocalDbTables';
+
+// A search matching more rows than this filters the list without expanding them all.
+const AUTO_EXPAND_LIMIT = 20;
+// Longer values (parts `data`, workflow_folder_data) are cut in the expanded row; Share has the full row.
+const LONG_VALUE_LIMIT = 1000;
 
 const DynamicTableInfo = ({ route }) => {
   const navigation = useNavigation();
 
-  const {fontSize} = useFontSize();
-  const totalObj = route?.params?.info;
+  const tableInfo = route?.params?.info;
 
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [expandedItems, setExpandedItems] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    const table = findLocalDbTable(tableInfo?.id);
+    if (!table) {
+      setLoading(false);
+      return undefined;
+    }
+    fetchLocalTableRows(table).then(result => {
+      if (cancelled) return;
+      setRows(result);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [tableInfo?.id]);
+
+  const totalObj = useMemo(() => ({ title: tableInfo?.title, content: rows }), [tableInfo?.title, rows]);
 
   const toggleExpand = index => {
     setExpandedItems(prev =>
@@ -76,35 +97,59 @@ const DynamicTableInfo = ({ route }) => {
       user: `${item?.user_name} (${MathTruncHandler(item?.user_id)})`,
         'Recent View': `Recent View Id : (${MathTruncHandler(item?.recent_view_id)})`,
       'AI Alias': `${item?.field_key} - ${item?.alias_count} aliases`,
+      Estimate: `${item?.name ?? '-'} (${MathTruncHandler(item?.estimate_id) ?? '-'})`,
+      'Estimate Equipment': `Estimate Id : ${MathTruncHandler(item?.work_order_id) ?? '-'} - equipment_id : ${MathTruncHandler(item?.equipment_id) ?? '-'}`,
+      'Estimate Workflow': `Estimate Workflow Id : ${MathTruncHandler(item?.work_order_workflow_id) ?? '-'}`,
+      'Estimate Workflow Step': `Estimate WorkflowStepId : ${MathTruncHandler(item?.work_order_workflow_step_id) ?? '-'}`,
+      Proposal: `${item?.proposal_name ?? '-'} (${MathTruncHandler(item?.proposal_id) ?? '-'})`,
+      'Activity Line': `${item?.technician_code ?? '-'} - ${item?.status ?? '-'} (WO ${MathTruncHandler(item?.work_order_id) ?? '-'})`,
+      Timesheet: `Timesheet Id : ${MathTruncHandler(item?.work_order_timesheet_id) ?? '-'}`,
+      'Attachment Link': `Attachment Link Id : ${MathTruncHandler(item?.attachment_link_id) ?? '-'}`,
+      'Link Relation': `${item?.link_type ?? '-'} (${MathTruncHandler(item?.link_relation_id) ?? '-'})`,
+      'Workflow Folder': `Sponsor Id : ${MathTruncHandler(item?.sponsor_id) ?? '-'}`,
+      'Tag Maintenance': `${item?.tag_data ?? '-'} (${item?.color ?? '-'})`,
+      Parts: `${item?.part_number ?? '-'} (${item?.whs_code ?? '-'})`,
     };
     const textValue = mapping[title];
     if (!textValue) return null;
 
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text style={[styles.itemName(fontSize)]}>
+        <Text style={styles.itemName}>
           {textValue}
         </Text>
       </View>
     );
   };
 
-  React.useEffect(() => {
-    if (!searchQuery) {
+  // Each row's values lowercased once per load, so typing doesn't re-stringify every row.
+  const searchableRows = useMemo(
+    () =>
+      rows.map(item => ({
+        item,
+        text: Object.values(item)
+          .filter(value => value !== null && value !== undefined)
+          // If value is object (like pdf_mapping_fields), convert to string
+          .map(value => (typeof value === 'object' ? JSON.stringify(value) : String(value)))
+          .join('\n')
+          .toLowerCase(),
+      })),
+    [rows],
+  );
+
+  const filteredData = useMemo(() => {
+    const query = searchQuery.toLowerCase();
+    if (!query) return rows; // show all if search is empty
+    return searchableRows.filter(row => row.text.includes(query)).map(row => row.item);
+  }, [rows, searchableRows, searchQuery]);
+
+  // Expand the matches only when there are few enough to render.
+  useEffect(() => {
+    if (!searchQuery || filteredData.length > AUTO_EXPAND_LIMIT) {
       setExpandedItems([]);
       return;
     }
-
-    const matchedIndexes = filteredData.map((item, index) => {
-      const isMatch = Object.values(item).some(value => {
-        if (!value) return false;
-        const stringValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
-        return stringValue.toLowerCase().includes(searchQuery.toLowerCase());
-      });
-      return isMatch ? index : null;
-    }).filter(i => i !== null);
-
-    setExpandedItems(matchedIndexes);
+    setExpandedItems(filteredData.map((_, index) => index));
   }, [searchQuery, filteredData]);
 
 const sortObjectKeys = (obj) => {
@@ -158,20 +203,6 @@ const handleShare = async (item) => {
   }
 };
 
-  const filteredData = Array.isArray(totalObj?.content)
-    ? totalObj?.content?.filter(item => {
-      if (!searchQuery) return true; // show all if search is empty
-      // Loop through all keys in item
-      return Object.values(item).some(value => {
-        if (value === null || value === undefined) return false;
-        // If value is object (like pdf_mapping_fields), convert to string
-        const stringValue =
-          typeof value === 'object' ? JSON.stringify(value) : String(value);
-        return stringValue.toLowerCase().includes(searchQuery.toLowerCase());
-      });
-    })
-    : [];
-
   const formatTitle = (title) => {
     if (!title) return '';
 
@@ -211,7 +242,7 @@ const handleShare = async (item) => {
           borderColor={Colors.gray4}
           elevation={5}
           width={SearchDimensions.WIDTH98}
-          height={SearchDimensions.HEIGHT}
+          height={SearchDimensions.HEIGHT2}
           backgroundColor={Colors.white}
           inputStyle={styles.subinputStyle}
           borderBottomWidth={4}
@@ -220,13 +251,16 @@ const handleShare = async (item) => {
         />
         </View>
 
+      {loading ? (
+        <ActivityIndicator style={styles.loader} size="large" color={Colors.blue7} />
+      ) : (
       <FlatList
         data={filteredData}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({ item, index }) => {
-          const masterData = Object.hasOwn(item, 'pdf_mapping_fields')
-            ? { ...item, pdf_mapping_fields: JSON.parse(item?.pdf_mapping_fields) }
-            : item;
+          // Values (pdf_mapping_fields too) are shown as stored: parsing them here could
+          // throw on a bad value, and String() of the parsed object read "[object Object]".
+          const masterData = item;
           return (
             <Pressable
               testID={local_db_test_ids.dynamic_table_item(index)}
@@ -254,11 +288,14 @@ const handleShare = async (item) => {
                     .sort((a, b) => a.localeCompare(b))
                     .map((key) => {
                       const displayKey = key.replace(/_/g, ' ');
-                      const value = String(masterData[key]);
+                      const fullValue = String(masterData[key]);
+                      const value = fullValue.length > LONG_VALUE_LIMIT
+                        ? `${fullValue.slice(0, LONG_VALUE_LIMIT)}… (+${fullValue.length - LONG_VALUE_LIMIT} chars, share to see all)`
+                        : fullValue;
                       return (
                         <Text
                           key={key}
-                          style={[styles.itemDetails(fontSize)]}
+                          style={styles.itemDetails}
                         >
                           {displayKey}: {value}
                         </Text>
@@ -274,33 +311,12 @@ const handleShare = async (item) => {
         }
         contentContainerStyle={{ paddingHorizontal: 8 }}
       />
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  itemContainer: {
-    marginBottom: 10,
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-    backgroundColor: '#fff',
-    elevation: 2,
-    overflow: 'hidden',
-    marginTop: 5,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    borderWidth: 1,
-    borderColor: '#CCCCCC',
-    width: '100%',
-  },
-  row: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  backButton: {
-    padding: 10,
-    zIndex: 10,
-  },
   itemContainer: {
     marginBottom: 10,
     borderRadius: 8,
@@ -324,25 +340,25 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     marginRight: 10,
   },
-  itemName: fontSize => ({
+  itemName: {
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color: Colors.black,
     width: '90%',
-  }),
-  itemDetails: fontSize => ({
+  },
+  itemDetails: {
     letterSpacing: 0.5,
     width: '100%',
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.md,
-  }),
-  headerTextStyle: fontSize => ({
+  },
+  headerTextStyle: {
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.px19,
     color: Colors.blue7,
     paddingLeft: 10,
     marginTop: 1,
-  }),
+  },
   backButton: {
     padding: 10,
     zIndex: 10,
@@ -354,21 +370,23 @@ const styles = StyleSheet.create({
     marginTop: 9,
     alignItems: 'center',
   },
-  title: fontSize => ({
+  title: {
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color: Colors.black,
-  }),
+  },
   mainView: { flex: 1, backgroundColor: 'white' },
   subMainView: {
     width: '100%',
     flexDirection: 'row',
   },
+  // No fixed height or Android font padding, so the text centres in the box.
   subinputStyle: {
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.md,
-    height: 42,
-    marginTop: 2,
+    paddingVertical: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   mainStyle: {
     fontSize: theme.fontSize.lg,
@@ -376,6 +394,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
   },
   hitSlopStyle:{ top: 10, bottom: 10, left: 10, right: 10 },
+  loader: { marginTop: 40 },
   submaskView:{borderBottomColor: Colors.blue7, borderBottomWidth: 2 },
   flatListSubView:{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
 });

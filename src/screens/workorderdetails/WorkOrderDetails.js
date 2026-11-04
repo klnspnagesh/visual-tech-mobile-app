@@ -81,7 +81,7 @@ import { getAssignmentStatus } from '../workflow/WorkFlowUtils/WorkFlowTimerUtil
 // isPreviewPending: opened on a date-filter / search preview whose download is still running. Only
 // the Info section renders (from the preview's store entry, read-only); the sections that read
 // SQLite wait until TopTabsNavigation swaps in the downloaded ids and this screen remounts.
-const WorkOrderDetails = ({ route, navigation, isPreviewPending = false, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing, canResignPre, canResignPost }) => {
+const WorkOrderDetails = ({ route, navigation, isPreviewPending = false, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress }) => {
   const {
     sono,
     custNo,
@@ -291,7 +291,7 @@ style={{flex:1}}
           {/* Rendered outside the blocked/overlaid region below: its own signature
               pencil + memory-board icons stay tappable even while the rest of the
               Details page is gated behind the pre-work signature requirement. */}
-          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} signatureApplies={signatureApplies} signatureMissing={signatureMissing} canResignPre={canResignPre} canResignPost={canResignPost} isWoCompleted={statusData?.complete_status == 1 || isWoCompleted} />}
+          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} isWoCompleted={statusData?.complete_status == 1 || isWoCompleted} />}
 
           {isPreviewPending ? (
             <View style={styles.previewSectionsLoader}>

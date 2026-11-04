@@ -335,7 +335,9 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       //   }) || []
       // );
       // const Wores = await fetchWoList(TechId, loggedInSponsor);
-      await getAssaignmentViaOpen(true);
+      // Reload the list the user is on: "all" (fetchWoList) keeps DEPARTED assignments.
+      const assignmentFilterMode = useWorkOrderListStore.getState().assignmentFilterMode;
+      await getAssaignmentViaOpen(assignmentFilterMode !== 'all');
     } catch (error) {
     } finally {
       setisRefreshing(false);

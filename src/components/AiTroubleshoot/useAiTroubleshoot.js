@@ -18,11 +18,13 @@ import {
   sendTroubleshootChat,
   getTroubleshootChat,
   getConversationWorkflow,
+  editConversationWorkflow,
   recordTroubleshootFiles,
   getTroubleshootSessions,
   startTroubleshootSession,
   renameAiWorkflow,
   saveTroubleshootingWorkflowTemplate,
+  suggestConversationParts,
 } from '../../services/AIServices';
 import { getStepsByIds } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { insertWorkflowData, downloadFormAttributeByWorkOrder } from '../../services/WorkFlowService';
@@ -33,6 +35,14 @@ import { localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFl
 import { localdbStepChoice } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowStepChoice';
 import useAiToolLoop from './useAiToolLoop';
 import { readDataplatePhoto } from './tools/readDataplatePhoto';
+import {
+  addSuggestedParts,
+  findDeviceParts,
+  withDeviceStock,
+  loadAiAddedParts,
+} from './tools/suggestedParts';
+import usePartsStore from '../../store/PartsStore';
+import { getRecentRecords } from '../../store/AiAssistantStore';
 import {
   findConversationWorkOrders,
   searchServerWorkOrders,
@@ -225,6 +235,8 @@ const useAiTroubleshoot = ({
   // 'none' (away from any record). Defaults to the work order when there is one.
   scope,
   customerId,
+  // The sponsor has the Parts package: the AI may offer parts to add.
+  partsEnabled = false,
 }) => {
   const onCustomer = scope === 'customer';
   const onNoRecord = scope === 'none';
@@ -339,6 +351,81 @@ const useAiTroubleshoot = ({
     customerId,
   };
   const getToolContext = useCallback(() => toolContext.current, []);
+
+  // Parts the AI picked for the work order, shown as a card for the
+  // technician to confirm: { status: 'loading' | 'ready' | 'saving' | 'saved',
+  // workOrderId, parts, note, error, result }. Nothing is added until they do.
+  const [partsSuggestion, setPartsSuggestion] = useState(null);
+  const canSuggestParts =
+    partsEnabled &&
+    getRolePermission('aiAssistant.parts.suggest') &&
+    getRolePermission('parts.cart.add') &&
+    getRolePermission('parts.cart.save');
+  const suggestPartsRef = useRef(null);
+  suggestPartsRef.current = async terms => {
+    const { sessionId: activeSession, workOrderId: targetWorkOrderId } = toolContext.current;
+    if (!canSuggestParts || !activeSession) return;
+    setPartsSuggestion({ status: 'loading', parts: [], terms });
+    const deviceCandidates = await findDeviceParts(terms);
+    const result = await suggestConversationParts(activeSession, {
+      workOrderId: targetWorkOrderId,
+      terms,
+      deviceCandidates,
+    });
+    if (!result.success) {
+      setPartsSuggestion({ status: 'ready', parts: [], terms, error: result.error });
+      return;
+    }
+    const parts = await withDeviceStock(result.data?.parts || []);
+    setPartsSuggestion({
+      status: 'ready',
+      workOrderId: result.data?.work_order_id ?? targetWorkOrderId,
+      parts,
+      terms,
+      note: result.data?.note || '',
+    });
+  };
+  // Tick a part on or off, or change its quantity.
+  const updateSuggestedPart = useCallback((partNumber, patch) => {
+    setPartsSuggestion(prev =>
+      prev
+        ? { ...prev, parts: prev.parts.map(p => (p.part_number === partNumber ? { ...p, ...patch } : p)) }
+        : prev,
+    );
+  }, []);
+  const saveSuggestedParts = useCallback(async () => {
+    const current = partsSuggestion;
+    if (!current || current.status !== 'ready') return false;
+    setPartsSuggestion({ ...current, status: 'saving', error: '' });
+    const outcome = await addSuggestedParts(current.workOrderId, current.parts, sessionId);
+    setPartsSuggestion(
+      outcome.ok
+        ? { ...current, status: 'saved', result: outcome }
+        : { ...current, status: 'ready', error: outcome.error },
+    );
+    return outcome.ok;
+  }, [partsSuggestion, sessionId]);
+  const dismissPartsSuggestion = useCallback(() => setPartsSuggestion(null), []);
+  // Picks belong to one conversation.
+  useEffect(() => setPartsSuggestion(null), [sessionId]);
+
+  // The parts the AI added in this conversation still on the work order (see
+  // loadAiAddedParts), reloaded when the conversation changes and whenever
+  // parts change on a work order (an add from here, the Registry tab, ...).
+  const [aiAddedParts, setAiAddedParts] = useState([]);
+  const partsChangeSignal = usePartsStore(state => state.partsChangeSignal);
+  useEffect(() => setAiAddedParts([]), [sessionId]);
+  useEffect(() => {
+    if (!sessionId || !canSuggestParts) return undefined;
+    let current = true;
+    loadAiAddedParts(sessionId, interfaceNumberOf).then(list => {
+      if (current) setAiAddedParts(list);
+    });
+    return () => {
+      current = false;
+    };
+  }, [sessionId, canSuggestParts, partsChangeSignal]);
+
   // Every AI answer, from a message or from tool results.
   const onAiReply = useCallback(data => {
     setSessionCost(data?.session_cost_usd ?? null);
@@ -349,6 +436,10 @@ const useAiTroubleshoot = ({
       getRolePermission('aiAssistant.generateWorkflow')
     ) {
       generateRef.current?.();
+    }
+    // The AI named the parts needed: look them up and show the picks.
+    if (Array.isArray(data?.suggest_parts?.terms) && data.suggest_parts.terms.length > 0) {
+      suggestPartsRef.current?.(data.suggest_parts.terms);
     }
   }, []);
   const toolLoop = useAiToolLoop({
@@ -1014,12 +1105,19 @@ const useAiTroubleshoot = ({
           photos.filter(isImage).slice(0, AI_IMAGE_LIMIT).map(toBase64ForAi),
         )
       ).filter(Boolean);
+      const now = new Date();
       const result = await sendTroubleshootChat({
         troubleshootSessionId: activeSession,
         message,
         base64Images: images,
         tools: toolLoop.toolSpecs(),
         toolResults: toolLoop.expirePending(),
+        recentRecords: await getRecentRecords(),
+        clientDate: [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, '0'),
+          String(now.getDate()).padStart(2, '0'),
+        ].join('-'),
       });
       setChatBusy(false);
       if (!result.success) {
@@ -1224,6 +1322,76 @@ const useAiTroubleshoot = ({
     [],
   );
 
+  // Edit the conversation's workflow by hand (AiWorkflowEditor), for users
+  // with the key; the server checks it too and says whether this workflow
+  // can be edited (still on the work order, an AI workflow of its own).
+  const canEditWorkflow =
+    !!workflowView?.workflow?.editable && getRolePermission('aiAssistant.workflows.edit');
+  // Saves the edit, then brings this device in line the way a refine does
+  // (commit): drop the steps the server removed and download the work
+  // order's workflows again. Returns { ok, error }.
+  const saveWorkflowEdit = useCallback(
+    async edited => {
+      if (!sessionId) return { ok: false, error: 'This conversation has no workflow yet.' };
+      // What the technician recorded on this device goes up first, so the
+      // server keeps those steps as they are.
+      await uploadTransactions();
+      const pending = await getTransactions();
+      if (pending?.length) {
+        return {
+          ok: false,
+          error:
+            'Some results recorded on this device have not uploaded yet. Connect to the internet and try again, so none of them are lost.',
+        };
+      }
+      const result = await editConversationWorkflow(sessionId, edited);
+      if (!result.success) return { ok: false, error: result.error };
+
+      const data = result.data || {};
+      const woId =
+        sessionRecord?.workOrderId ?? data.workflowData?.[0]?.WoWorkflow?.work_order_id ?? workOrderId;
+      try {
+        if (Array.isArray(data.template_steps) && data.template_steps.length > 0)
+          await localdbStepSummary(data.template_steps);
+        if (Array.isArray(data.template_choices) && data.template_choices.length > 0)
+          await localdbStepChoice(data.template_choices);
+        await removeRefinedSteps(data.removed_work_order_workflow_step_ids, data.removed_workflow_step_ids);
+        if (woId) {
+          // The AI form is rebuilt with the steps; its file comes down as on
+          // login, for the form step to open.
+          if ((data.template_steps || []).some(s => s?.step_type === 'Complete Form')) {
+            localdbMultiplePdfs().catch(err => console.error('[AI] form download failed:', err));
+            downloadFormAttributeByWorkOrder(String(Math.trunc(Number(woId)))).catch(err =>
+              console.error('[AI] form step download failed:', err?.message),
+            );
+          }
+          const downloaded = await downloadWorkOrderWorkflows(await interfaceNumberOf(woId), woId);
+          if (!downloaded) throw new Error('Could not download the updated workflow.');
+        }
+      } catch (err) {
+        // Saved on the server: say so, rather than invite a second save.
+        console.error('[AI] loading the edited workflow failed:', err);
+        setChatReload(n => n + 1);
+        return {
+          ok: false,
+          saved: true,
+          error: 'The workflow was saved but could not be loaded on this device. Refresh the work order.',
+        };
+      }
+      if (woId) {
+        useWorkOrderListStore
+          .getState()
+          .getWoStatsBasedOnId?.(String(Math.trunc(Number(woId))), { workflow: true });
+        EventRegister.emit(AI_WORKFLOW_ADDED_EVENT, { workOrderId: woId });
+      }
+      // The conversation's "Updated the workflow" message, and the view as saved.
+      setChatReload(n => n + 1);
+      viewWorkflow();
+      return { ok: true };
+    },
+    [sessionId, sessionRecord, workOrderId, viewWorkflow],
+  );
+
   // Rename a workflow this conversation added: on the server, then on this
   // device's copy so the Workflows tab shows it straight away.
   const renameWorkflow = useCallback(async (workOrderWorkflowId, name) => {
@@ -1300,6 +1468,11 @@ const useAiTroubleshoot = ({
     searchServerForWorkOrder,
     cancelWorkOrderChoice,
     decideAiAction: toolLoop.decideAction,
+    partsSuggestion,
+    updateSuggestedPart,
+    saveSuggestedParts,
+    dismissPartsSuggestion,
+    aiAddedParts,
     toolStatus: toolLoop.toolStatus,
     sessionCost,
     pendingPhotos,
@@ -1319,6 +1492,8 @@ const useAiTroubleshoot = ({
     workflowView,
     viewWorkflow,
     closeWorkflowView,
+    canEditWorkflow,
+    saveWorkflowEdit,
     renameWorkflow,
     sessionWorkOrderId: generateTarget.workOrderId,
     historySessions,

@@ -150,6 +150,9 @@ const EquipmentInfo = ({route, navigation}) => {
   const [claimsData, setClaimsData] = useState(null);
   const [claimsNotFound, setClaimsNotFound] = useState(false);
   const [claimsLoading, setClaimsLoading] = useState(false);
+  // Claims refetch on focus (a claim edited on CreateWarrantyScreen shows its
+  // saved values); the loader only shows before the first load.
+  const claimsLoadedRef = useRef(false);
   // Equipment linked to this one, loaded from the local link_relation table.
   const [linkedEquipments, setLinkedEquipments] = useState([]);
   // Linked card waiting for unlink confirmation (drives ShowMessageModal).
@@ -410,24 +413,31 @@ const EquipmentInfo = ({route, navigation}) => {
 
   useEffect(() => {
     const serialNumber = equiObject?.serial_number;
-    if (!isConnected || !serialNumber) return;
+    if (!isFocused || !isConnected || !serialNumber) return;
+    let cancelled = false;
     const fetchEquipmentClaims = async () => {
-      setClaimsLoading(true);
+      if (!claimsLoadedRef.current) setClaimsLoading(true);
       try {
         const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber);
+        if (cancelled) return;
         const claimsArray = Array.isArray(claimsRes?.data) ? claimsRes.data : [];
+        claimsLoadedRef.current = true;
         setClaimsData(claimsArray);
         setClaimsNotFound(claimsArray.length === 0);
       } catch (err) {
+        if (cancelled) return;
         console.error('getEquipmentClaims error', err);
+        // A failed refetch keeps the claims already shown.
+        if (claimsLoadedRef.current) return;
         setClaimsData([]);
         setClaimsNotFound(true);
       } finally {
-        setClaimsLoading(false);
+        if (!cancelled) setClaimsLoading(false);
       }
     };
     fetchEquipmentClaims();
-  }, [equiObject?.serial_number, isConnected]);
+    return () => { cancelled = true; };
+  }, [equiObject?.serial_number, isConnected, isFocused]);
 
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
@@ -782,6 +792,24 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   };
 
+  // Opens a saved claim read-only on CreateWarrantyScreen (Edit from there).
+  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
+  const handleOpenWarrantyClaim = claim => {
+    SubNavigation({
+      to: CREATEWARRANTY,
+      navigation,
+      params: {
+        sono,
+        warrantyName: claim?.warranty_type || '',
+        assignmentId: 0,
+        workorder_step_id: 0,
+        work_order_workflow_id: 0,
+        linkedEquipment: equiObject,
+        viewWarranty: claim,
+      },
+    });
+  };
+
   const canChangeLinks = canEditLinkedEquipments && statusData?.complete_status != 1;
 
   const addTagButton = (
@@ -1112,6 +1140,7 @@ const EquipmentInfo = ({route, navigation}) => {
               fontSize={fontSize}
               canAddClaim={canAddWarrantyClaim && statusData?.complete_status != 1}
               onAddClaim={handleAddWarrantyClaim}
+              onPressClaim={canViewWarrantyDetails ? handleOpenWarrantyClaim : undefined}
             />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
