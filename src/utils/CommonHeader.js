@@ -36,6 +36,7 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave, onSha
         <Text
           numberOfLines={1}
           ellipsizeMode="tail"
+          maxFontSizeMultiplier={1.2}
           style={styles.titleColor(fontSize)}>
           {title}
         </Text>

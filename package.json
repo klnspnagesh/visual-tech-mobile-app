@@ -12,7 +12,7 @@
     "release": "cd android && gradlew assembleRelease"
   },
   "dependencies": {
-    "@compdfkit_pdf_sdk/react_native": "^3.0.1",
+    "@compdfkit_pdf_sdk/react_native": "^3.2.0",
     "@d11/react-native-fast-image": "^8.13.0",
     "@kenjiuno/msgreader": "^1.28.0",
     "@kesha-antonov/react-native-background-downloader": "^4.6.2",

@@ -205,6 +205,7 @@ export const equipment_test_ids = {
   equipment_linked_equipments_toggle: 'equipment_linked_equipments_toggle',
   equipment_linked_equipments_add: 'equipment_linked_equipments_add',
   equipment_warranty_add: 'equipment_warranty_add',
+  equipment_warranty_claim_card: index => `equipment_warranty_claim_card_${index}`,
   equipment_linked_equipment_item: (id) => `equipment_linked_equipment_item_${id}`,
   add_equipment_linked_equipments_heading: 'add_equipment_linked_equipments_heading',
   equipment_gallery_toggle: 'equipment_gallery_toggle',
@@ -791,6 +792,8 @@ export const create_warranty_screen_test_ids = {
   section_header: title => `create_warranty_screen_section_header_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
   section_header_add_button: title => `create_warranty_screen_section_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
   field: key => `create_warranty_screen_field_${key}`,
+  field_error: key => `create_warranty_screen_field_error_${key}`,
+  edit_button: 'create_warranty_screen_edit_button',
   equipment_remove_button: 'create_warranty_screen_equipment_remove_button',
   labor_remove_button: id => `create_warranty_screen_labor_remove_button_${id}`,
 };
@@ -813,6 +816,15 @@ export const add_warranty_labor_modal_test_ids = {
   rate_input: 'add_warranty_labor_modal_rate_input',
   cancel_button: 'add_warranty_labor_modal_cancel_button',
   save_button: 'add_warranty_labor_modal_save_button',
+};
+
+export const reason_for_delay_modal_test_ids = {
+  close_button: 'reason_for_delay_modal_close_button',
+  delay_item: index => `reason_for_delay_modal_delay_item_${index}`,
+  reason_input: 'reason_for_delay_modal_reason_input',
+  reason_error: 'reason_for_delay_modal_reason_error',
+  cancel_button: 'reason_for_delay_modal_cancel_button',
+  continue_button: 'reason_for_delay_modal_continue_button',
 };
 
 export const workflow_modal_test_ids = {
@@ -1358,6 +1370,7 @@ export const top_tabs_test_ids = {
   customer_top_tab: (key) => `customer_top_tab_${key}`,
   equipment_top_tab: (key) => `equipment_top_tab_${key}`,
   work_order_labor_status_signature_guard: 'work_order_labor_status_signature_guard',
+  work_order_preview_download_blocker: 'work_order_preview_download_blocker',
 };
 
 export const pdf_view_test_ids = {

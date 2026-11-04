@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Linking } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -10,6 +10,7 @@ import NoteIcon from '../../../assets/Images/Note.svg';
 import RegistryIcon from '../../../assets/Images/CartFilled.svg';
 import LockIcon from '../../../assets/Images/lock_main.svg';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
+import ClockIcon from '../../../assets/Images/clock.svg';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import { dynamic_screen_header_test_ids, warranty_info_test_ids } from '../../../utils/AutomationTestId';
@@ -17,19 +18,24 @@ import PartsCatalogCard from '../../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../../utils/constants';
 import { openMapWithDestination } from '../../../components/molecules/MapUtil';
-import { pollWarrantyClaimJob } from '../../../services/WarrantyService';
+import { pollWarrantyClaimJob, updateWarrantyClaimId } from '../../../services/WarrantyService';
 import EquipmentCard from '../../equipment/components/EquipmentCard';
 import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
-import { getInfoFields, formatDateDisplay } from '../utils/WarrantyFields';
+import { getInfoFields, formatDateDisplay, formatTimeDisplay, isWelbiltWarranty, REASON_FOR_DELAY } from '../utils/WarrantyFields';
+import { getJobClaimNumber } from '../utils/WarrantyPayloads';
 
-const getInfoDisplayFields = warrantyName =>
-  getInfoFields(warrantyName).map(field => ({
+const getInfoDisplayFields = warrantyName => [
+  ...getInfoFields(warrantyName).map(field => ({
     key: field.key,
     label: field.label,
     isDate: field.type === 'date',
-  }));
+    isTime: field.type === 'time',
+  })),
+  // Asked for in a prompt rather than a form field; shown when given.
+  ...(isWelbiltWarranty(warrantyName) ? [{ key: 'reasonForDelay', label: REASON_FOR_DELAY.LABEL }] : []),
+];
 
 const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
   <Pressable
@@ -50,18 +56,24 @@ const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
   </Pressable>
 );
 
-const InfoRow = ({ label, value, isDate }) => {
+const InfoRow = ({ label, value, isDate, isTime }) => {
   if (!value) return null;
   return (
     <View style={styles.infoRow}>
       <Text style={styles.infoText}>
         <Text style={styles.infoLabel}>{label}: </Text>
-        {!isDate && value}
+        {!isDate && !isTime && value}
       </Text>
       {isDate && (
         <>
           <CalendarIcon width={theme.iconSize.px14} height={theme.iconSize.px14} style={styles.infoDateIcon} />
           <Text style={styles.infoText}>{formatDateDisplay(value)}</Text>
+        </>
+      )}
+      {isTime && (
+        <>
+          <ClockIcon width={theme.iconSize.px14} height={theme.iconSize.px14} style={styles.infoDateIcon} />
+          <Text style={styles.infoText}>{formatTimeDisplay(value)}</Text>
         </>
       )}
     </View>
@@ -82,6 +94,8 @@ const WarrantyInfo = ({ route, navigation }) => {
     interfacenumber,
     customerDesc,
     WoData,
+    warrantyId,
+    onEditSavedClaim,
   } = route?.params ?? {};
 
   const uId = useLoginDetailsStore.getState()?.[Strings.EMPID];
@@ -116,6 +130,9 @@ const WarrantyInfo = ({ route, navigation }) => {
   const [equipmentExpanded, setEquipmentExpanded] = useState(true);
   const [infoExpanded, setInfoExpanded] = useState(true);
   const [registryExpanded, setRegistryExpanded] = useState(true);
+  // The poll below, settling to the last job seen (or null). Edit hands it to
+  // the form, which takes the claim number from it once it lands.
+  const pendingJobRef = useRef(null);
 
   useEffect(() => {
     if (!initialClaimResult?.jobId || String(initialClaimResult?.status).toLowerCase() !== 'pending') {
@@ -123,12 +140,21 @@ const WarrantyInfo = ({ route, navigation }) => {
     }
 
     let cancelled = false;
-    pollWarrantyClaimJob(initialClaimResult.jobId, warrantyName)
+    pendingJobRef.current = pollWarrantyClaimJob(initialClaimResult.jobId, warrantyName)
       .then(job => {
+        // Link the portal's claim number to the saved warranty row. Runs even
+        // after leaving the screen. A draft can finish with no number yet, and
+        // an update's result may carry none - keep the row's number then.
+        const claimId = getJobClaimNumber(job);
+        if (warrantyId && claimId && job?.result?.success === true) {
+          updateWarrantyClaimId({ warranty_id: warrantyId, claim_id: claimId }).catch(() => {});
+        }
         if (!cancelled) setClaimResult(job);
+        return job;
       })
       .catch(pollError => {
         if (!cancelled && pollError?.lastJob) setClaimResult(pollError.lastJob);
+        return pollError?.lastJob ?? null;
       });
 
     return () => {
@@ -142,6 +168,20 @@ const WarrantyInfo = ({ route, navigation }) => {
       navigation.goBack();
     }
   }, [canViewWarrantyDetails]);
+
+  // Back to the form it was submitted from. Welbilt (onEditSavedClaim) edits
+  // this claim there, so Save updates its row and portal claim.
+  const handleEditPress = () => {
+    const claimId = getJobClaimNumber(claimResult);
+    onEditSavedClaim?.({
+      warrantyId,
+      claimId,
+      claimResult,
+      // Still polling: leaving here stops this screen's update, not the poll.
+      pendingJob: claimId ? null : pendingJobRef.current,
+    });
+    navigation.goBack();
+  };
 
   const hasEquipment = Object.keys(selectedEquipment || {}).length > 0;
   const infoDisplayFields = getInfoDisplayFields(warrantyName);
@@ -168,7 +208,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         </Text>
         {canEditWarranty ? (
           <Pressable
-            onPress={() => navigation.goBack()}
+            onPress={handleEditPress}
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
             testID={dynamic_screen_header_test_ids.edit_button}
@@ -284,6 +324,7 @@ const WarrantyInfo = ({ route, navigation }) => {
                 label={field.label}
                 value={formValues[field.key]}
                 isDate={field.isDate}
+                isTime={field.isTime}
               />
             ))}
           </View>

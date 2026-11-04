@@ -1,6 +1,6 @@
 import { MathTruncHandler, MathTruncStringHandler, idVariants } from '../../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../../store/globalStore';
-import {equipement_type, notesTagsTypes} from '../../utils/constants';
+import {equipement_type, notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 import {isEstimateParent} from '../../screens/workflow/WorkflowParent';
@@ -8,6 +8,22 @@ import {isEstimateParent} from '../../screens/workflow/WorkflowParent';
 // ======================================================
 // FETCH MEMORY BOARD DETAILS
 // ======================================================
+
+// The logged-in technician's assignment on a work order (`woIdColumn`). A work
+// order can carry several (e.g. a suspended visit and a new open one), so an
+// active assignment wins over a SUSPENDED / DEPARTED / DONE one, then the most
+// recent. Binds one parameter: the technician code.
+const preferredAssignmentIdSql = woIdColumn => `(
+  SELECT a.assignment_id
+  FROM assignment a
+  WHERE a.work_order_id = ${woIdColumn}
+    AND a.technician_code = ?
+  ORDER BY
+    CASE WHEN UPPER(a.status) IN (${TERMINAL_ASSIGNMENT_STATUSES.map(s => `'${s}'`).join(', ')}) THEN 1 ELSE 0 END,
+    date(a.scheduled) DESC,
+    CAST(a.assignment_id AS INTEGER) DESC
+  LIMIT 1
+)`;
 
 const fetchSingeResultSet = request => {
 
@@ -45,10 +61,12 @@ const fetchSingeResultSet = request => {
 
         let query = '';
         let params =referenceType === 'WORKFLOW' ? [MathTruncStringHandler(cleanId)] : [cleanId];
+        const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
         // ---------------- WORKFLOW ----------------
         if (referenceType === 'WORKFLOW') {
-          query = 'SELECT wow.work_order_id, wow.label_workflow AS workflow_label, wow.note AS workflow_note, wo.customer_id, wo.status, wo.interface_number, c.name AS customer_name, a.assignment_id FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id LEFT JOIN assignment a ON a.work_order_id = wow.work_order_id WHERE wow.work_order_workflow_id = ?';
+          query = `SELECT wow.work_order_id, wow.label_workflow AS workflow_label, wow.note AS workflow_note, wo.customer_id, wo.status, wo.interface_number, c.name AS customer_name, ${preferredAssignmentIdSql('wow.work_order_id')} AS assignment_id FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?`;
+          params = [techId, ...params];
         }
 
         // ---------------- EQUIPMENT ----------------
@@ -76,14 +94,13 @@ const fetchSingeResultSet = request => {
               wo.customer_id,
               wo.name,
               c.name AS customer_name,
-              a.assignment_id
+              ${preferredAssignmentIdSql('wo.work_order_id')} AS assignment_id
             FROM work_order wo
             LEFT JOIN customer c
               ON wo.customer_id = c.customer_id
-            LEFT JOIN assignment a
-              ON a.work_order_id = wo.work_order_id
             WHERE wo.work_order_id = ?
           `;
+          params = [techId, ...params];
         }
 
         // ---------------- CUSTOMER ----------------

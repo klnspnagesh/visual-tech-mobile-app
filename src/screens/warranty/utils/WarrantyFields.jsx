@@ -9,6 +9,17 @@ export const formatDateDisplay = value => {
   return `${month}/${day}/${year}`;
 };
 
+// Stored/submitted time values stay 24h HH:mm (API contract); this only formats for display.
+export const formatTimeDisplay = value => {
+  const match = /^(\d{2}):(\d{2})/.exec(value || '');
+  if (!match) return value || '';
+  const [, hourStr, minute] = match;
+  const hour24 = parseInt(hourStr, 10);
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 % 12 || 12;
+  return `${hour12}:${minute} ${period}`;
+};
+
 // Names must match the CPS claim-schema `chargeType` enum exactly — the
 // backend rejects the claim (ajv validation) if these drift from it.
 export const CHARGE_TYPE_OPTIONS = [
@@ -56,6 +67,23 @@ export const WARRANTY_TYPES = {
   PANASONIC: 'panasonic',
 };
 
+export const isWelbiltWarranty = warrantyName =>
+  String(warrantyName || '').trim().toLowerCase().includes(WARRANTY_TYPES.WELBILT);
+
+// Welbilt "Reason for Delay of Service" prompt (see WelbiltDateRules.js).
+// NONE / NONE_TEXT go out as reasonForDelay / reasonForDelayOther when the
+// service was on time.
+export const REASON_FOR_DELAY = {
+  TITLE: 'Reason for Delay of Service',
+  HINT: 'The service dates show a delay. Welbilt needs a reason for the delay before the claim can be created.',
+  LABEL: 'Reason for Delay of Service',
+  PLACEHOLDER: 'e.g. Parts on order',
+  REQUIRED: 'Please enter a reason for the delay.',
+  CONTINUE: 'Continue',
+  NONE: 'Other',
+  NONE_TEXT: 'No delay',
+};
+
 // These vendors don't support claim submission (post claims) in the ERP yet.
 export const POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES = [
   WARRANTY_TYPES.RATIONAL,
@@ -68,21 +96,58 @@ const WELBILT_INFO_FIELDS = [
   { key: 'modelNumber', label: 'Model Number', required: true },
   { key: 'claimType', label: 'Claim Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
   { key: 'chargeType', label: 'Charge Type', required: true, type: 'dropdown', data: CHARGE_TYPE_OPTIONS },
-  { key: 'installDate', label: 'Install Date', required: true, placeholder: 'Select Date', type: 'date' },
   { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'authorizationNumber', label: 'Authorization Number', required: true },
+  { key: 'installDate', label: 'Install Date', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'authorizationNumber', label: 'Authorization Number' },
   { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Select Date', type: 'date' },
   { key: 'repairCompleted', label: 'Repair Completed', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'failureTime', label: 'Failure Time', placeholder: 'Select Time', type: 'time' },
+  { key: 'repairCompleteTime', label: 'Repair Complete Time', placeholder: 'Select Time', type: 'time' },
+  { key: 'phoneCallMadeToServicer', label: 'Phone Call Made to Servicer', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'phoneCallMadeToServicerTime', label: 'Phone Call Made to Servicer Time', placeholder: 'Select Time', type: 'time' },
+  { key: 'phoneCallReceivedReturned', label: 'Phone Call Received/Returned', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'timeCallReceivedReturned', label: 'Time Call Received/Returned', placeholder: 'Select Time', type: 'time' },
+  { key: 'dateServiceRequested', label: 'Date Service Requested', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'timeServiceRequested', label: 'Time Service Requested', placeholder: 'Select Time', type: 'time' },
+  { key: 'servicerArrivedOnSite', label: 'Servicer Arrived on Site', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'servicerArrivedOnSiteTime', label: 'Servicer Arrived on Site Time', placeholder: 'Select Time', type: 'time' },
+  { key: 'noOfTripsToJobSite', label: 'No. of Trips to Job Site', required: true, keyboardType: 'number-pad' },
+  { key: 'technicianName', label: 'Technician Name' },
+  { key: 'technicianId', label: 'Technician ID' },
+  // Comma-separated; sent to Welbilt as an array.
+  { key: 'failureCategories', label: 'Failure Categories', placeholder: 'e.g. Controller, Compressor' },
   { key: 'invoiceDate', label: 'Invoice Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'phoneNumber', label: 'Phone Number', required: true },
-  { key: 'email', label: 'Email', required: true },
+  { key: 'phoneNumber', label: 'Phone', required: true, keyboardType: 'phone-pad' },
+  { key: 'email', label: 'Email', required: true, keyboardType: 'email-address' },
   { key: 'invoiceNumber', label: 'Invoice Number', required: true },
   { key: 'storeNumber', label: 'Store Number', required: true },
-  { key: 'serviceCallCompleted', label: 'Did Your company complete the service call?', required: true, placeholder: 'Select Yes/No', type: 'dropdown', data: YES_NO_OPTIONS },
+  { key: 'serviceCallCompleted', label: 'Did Your company complete the service call?', placeholder: 'Select Yes/No', type: 'dropdown', data: YES_NO_OPTIONS },
   { key: 'serviceIncidentSummary', label: 'Service Incident Summary', required: true },
   { key: 'referenceInformation', label: 'Reference Information', required: true },
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
+
+// Welbilt portal's Service Details step only (see WarrantyPayloads.js).
+const WELBILT_ONLY_KEYS = new Set([
+  'failureTime',
+  'repairCompleteTime',
+  'phoneCallMadeToServicer',
+  'phoneCallMadeToServicerTime',
+  'phoneCallReceivedReturned',
+  'timeCallReceivedReturned',
+  'dateServiceRequested',
+  'timeServiceRequested',
+  'servicerArrivedOnSite',
+  'servicerArrivedOnSiteTime',
+  'noOfTripsToJobSite',
+  'technicianName',
+  'technicianId',
+  'failureCategories',
+]);
+
+// Vendors with no field list of their own (A.O. Smith, Rinnai, ...) keep the
+// Welbilt-shaped form they had before its Service Details fields were added.
+const DEFAULT_INFO_FIELDS = WELBILT_INFO_FIELDS.filter(field => !WELBILT_ONLY_KEYS.has(field.key));
 
 // TODO: fill in Hoshizaki-specific fields
 const HOSHIZAKI_INFO_FIELDS = [
@@ -134,7 +199,10 @@ export const getInfoFields = warrantyName => {
   if (normalized.includes(WARRANTY_TYPES.HATCO)) {
     return HATCO_INFO_FIELDS;
   }
-  return WELBILT_INFO_FIELDS;
+  if (normalized.includes(WARRANTY_TYPES.WELBILT)) {
+    return WELBILT_INFO_FIELDS;
+  }
+  return DEFAULT_INFO_FIELDS;
 };
 
 export const CONTACT_FIELDS = [
