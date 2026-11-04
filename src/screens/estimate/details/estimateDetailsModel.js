@@ -1,3 +1,5 @@
+import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
+
 /**
  * Billing contact shown on Estimate Details. The estimate API / table has no
  * billing columns yet, so this is the Figma sample until it does.
@@ -18,10 +20,10 @@ const formatAddress = row =>
 /** estimate table row -> what Estimate Details renders. */
 export const toEstimateDetailsModel = row => ({
   id: row?.estimate_id,
-  title: `Estimate #${row?.interface_number || row?.estimate_id || ''}`,
+  title: `Estimate #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
   status: row?.status || '',
-  customerId: row?.customer_id,
-  primaryContactId: row?.contact_id,
+  customerId: MathTruncStringHandler(row?.customer_id),
+  primaryContactId: MathTruncStringHandler(row?.contact_id),
   name: row?.name || '',
   callType: row?.call_type_code || '',
   description: row?.description || '',
