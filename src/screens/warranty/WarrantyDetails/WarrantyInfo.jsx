@@ -67,13 +67,13 @@ const InfoRow = ({ label, value, isDate, isTime }) => {
       </Text>
       {isDate && (
         <>
-          <CalendarIcon width={theme.iconSize.px14} height={theme.iconSize.px14} style={styles.infoDateIcon} />
+          <CalendarIcon width={theme.iconSize.px18} height={theme.iconSize.px18} style={styles.infoDateIcon} />
           <Text style={styles.infoText}>{formatDateDisplay(value)}</Text>
         </>
       )}
       {isTime && (
         <>
-          <ClockIcon width={theme.iconSize.px14} height={theme.iconSize.px14} style={styles.infoDateIcon} />
+          <ClockIcon width={theme.iconSize.px18} height={theme.iconSize.px18} style={styles.infoDateIcon} />
           <Text style={styles.infoText}>{formatTimeDisplay(value)}</Text>
         </>
       )}
@@ -518,7 +518,7 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     marginTop: 8,
   },
   infoLabel: {
