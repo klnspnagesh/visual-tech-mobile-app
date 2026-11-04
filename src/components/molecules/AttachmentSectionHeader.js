@@ -77,7 +77,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
 
     overflow: 'hidden',
-    backgroundColor: 'red', // TEMP: debug icon bounds - remove before commit
   },
   title: {
     flexShrink: 1,
