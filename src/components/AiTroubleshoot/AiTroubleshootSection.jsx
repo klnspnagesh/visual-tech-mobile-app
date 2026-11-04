@@ -153,6 +153,11 @@ const AiTroubleshootSection = ({
     chatError,
     sendChat,
     decideAiAction,
+    partsSuggestion,
+    updateSuggestedPart,
+    saveSuggestedParts,
+    dismissPartsSuggestion,
+    aiAddedParts,
     workOrderChoice,
     pickWorkOrder,
     searchServerForWorkOrder,
@@ -183,6 +188,8 @@ const AiTroubleshootSection = ({
     workflowView,
     viewWorkflow,
     closeWorkflowView,
+    canEditWorkflow,
+    saveWorkflowEdit,
   } = controller;
 
   const busy =
@@ -652,6 +659,11 @@ const AiTroubleshootSection = ({
       recordLinks={recordLinks}
       onRenameWorkflow={onRenameWorkflow}
       onDecideAction={decideAiAction}
+      partsSuggestion={partsSuggestion}
+      onChangeSuggestedPart={updateSuggestedPart}
+      onAddSuggestedParts={saveSuggestedParts}
+      onDismissPartsSuggestion={dismissPartsSuggestion}
+      aiAddedParts={aiAddedParts}
       // Only users who may add workflows get to pick where one goes.
       workOrderChoice={workOrderChoice}
       onPickWorkOrder={onGenerateWorkflow ? pickWorkOrder : undefined}
@@ -720,6 +732,8 @@ const AiTroubleshootSection = ({
         loading={!!workflowView?.loading}
         error={workflowView?.error}
         workflow={workflowView?.workflow}
+        canEdit={canEditWorkflow}
+        onSaveEdit={saveWorkflowEdit}
       />
     </AiTroubleshootChatModal>
   );

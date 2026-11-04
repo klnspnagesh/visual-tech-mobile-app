@@ -20,7 +20,6 @@ const DbTransaction = ({navigation}) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [transactionData, setTransactionData] = useState([]);
   const [selectedOption, setSelectedOption] = useState(dropdownOptions[1]);
-  const [allTablesData, setAllTablesData] = useState({});
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
   const [sortOrder, setSortOrder] = useState('asc');
@@ -36,109 +35,29 @@ const DbTransaction = ({navigation}) => {
   }, [screenWidth, screenHeight, modalVisible]);
  
  
-  const fetchTableData = useCallback((query, key, processRow) => {
-    return new Promise(resolve => {
-      db.transaction(tx => {
-        tx.executeSql(
-          query,
-          [],
-          async (_tx, res) => {
-            const items = [];
-            for (let i = 0; i < res.rows.length; ++i) {
-              const item = res.rows.item(i);
-              items.push(processRow ? await processRow(item) : item);
-            }
-            setAllTablesData(prev => ({...prev, [key]: items}));
-            resolve();
-          },
-          () => {
-            setAllTablesData(prev => ({...prev, [key]: []}));
-            resolve();
-            return false;
-          },
-        );
-      });
+  // Only Transactions loads here; the All Tables tab reads each table when it's opened.
+  const getOfflineData = useCallback(() => {
+    setLoading(true);
+    db.transaction(tx => {
+      tx.executeSql(
+        TransactionTable_Values.SELECT_Transactions,
+        [],
+        (_tx, res) => {
+          const temp = [];
+          for (let i = 0; i < res.rows.length; ++i) {
+            temp.push(res.rows.item(i));
+          }
+          temp.sort((a, b) => Number(b.transaction_id) - Number(a.transaction_id));
+          setTransactionData(temp);
+          setLoading(false);
+        },
+        () => {
+          setLoading(false);
+          return false;
+        },
+      );
     });
   }, []);
-
-  const getOfflineData = useCallback(async () => {
-      setLoading(true); 
-    const queries = [
-      ['SELECT_Transactions', 'Transactions'],
-      ['SELECT_Work_order', 'Work_orders'],
-      ['SELECT_Tag', 'Tags'],
-      ['SELECT_Assignment', 'Assignment'],
-      ['SELECT_Notes', 'Notes'],
-      ['SELECT_Customer', 'Customers'],
-      ['SELECT_Equipment', 'Equipments'],
-      ['SELECT_AI_ALIAS', 'AI_Alias'],
-      ['SELECT_Technician', 'Technicians'],
-      ['SELECT_Work_order_workflow', 'Workorder_workflow'],
-      ['SELECT_Work_order_step', 'work_order_step'],
-      ['SELECT_Work_Flows', 'work_Flows'],
-      ['SELECT_Workflow_step_choice', 'workflow_step_choice'],
-      ['SELECT_Sponsor', 'sponsor'],
-      ['SELECT_Workflow_step', 'workflow_step'],
-      ['SELECT_Contact', 'Contact'],
-      ['SELECT_Work_order_equipment', 'Work_order_equipment'],
-      ['SELECT_UUID', 'UUID'],
-      ['SELECT_MASTER_FORM', 'master_form'],
-      ['SELECT_WORK_ORDER_TYPE', 'work_order_type'],
-      ['SELECT_STATUS', 'status'],
-      ['SELECT_CALLTYPE', 'calltype'],
-      ['SELECT_MANUFACTURER', 'manufacturer'],
-      ['SELECT_EQUIPMENT_TYPE', 'equipment_type'],
-      ['SELECT_DIVISION', 'division'],
-      ['SELECT_MASTERFIELD', 'master_field'],
-      ['SELECT_BROWSE', 'browse'],
-      ['SELECT_REASON', 'reason'],
-      ['SELECT_RECENTVIEW', 'recent_view'],
-      ['SELECT_SPONSORMAINTENANCE', 'sponsor_maintenance'],
-      ['SELECT_USER', 'user'],
-
-    ];
-
-    await Promise.all(
-      queries.map(([queryKey, stateKey]) =>
-        fetchTableData(TransactionTable_Values[queryKey], stateKey),
-      ),
-    );
-
-    await fetchTableData(
-      TransactionTable_Values.SELECT_Attachment,
-      'Attachments',
-      item => ({
-        ...item,
-        thumbnail: item.thumbnail_url || item.original_path_url || item.path_url,
-      }),
-    );
-
-    // Fetch transaction data separately for display
-    fetchTableData(
-      TransactionTable_Values.SELECT_Transactions,
-      'Transactions',
-    ).then(() => {
-      db.transaction(tx => {
-        tx.executeSql(
-          TransactionTable_Values.SELECT_Transactions,
-          [],
-          (_tx, res) => {
-            const temp = [];
-            for (let i = 0; i < res.rows.length; ++i) {
-              temp.push(res.rows.item(i));
-            }
-            temp.sort((a, b) => Number(b.transaction_id) - Number(a.transaction_id));
-            setTransactionData(temp);
-              setLoading(false);
-          },
-          () => {
-            setLoading(false);
-            return false;
-          },
-        );
-      });
-    });
-  }, [fetchTableData]);
 
   useEffect(() => {
     getOfflineData();
@@ -286,10 +205,7 @@ const filteredTransactionData = transactionData.filter(item => {
           <EmptyListView message={Strings.NO_DATA} />
         )
       ) : (
-        <DynamicAccordion
-          allTablesData={allTablesData}
-          navigation={navigation}
-        />
+        <DynamicAccordion navigation={navigation} />
       )}
     </View>
   );

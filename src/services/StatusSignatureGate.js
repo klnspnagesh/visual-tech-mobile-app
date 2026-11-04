@@ -1,26 +1,11 @@
 import { Platform } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
-import { completedStatus, notesTagsTypes } from '../utils/constants';
-import { getStatusSignatureSettings } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { getAttachmentsByReferenceIdAndType } from '../sqlDatabase/LocalDbComponents/DbAttachments';
-import { MathTruncStringHandler } from '../components/MathTruncHandler';
+import { getMissingSignatureStageForStatus } from './WoSignatureService';
 
 export const REQUEST_STATUS_SIGNATURE = 'REQUEST_STATUS_SIGNATURE';
 export const MODAL_HANDOFF_DELAY = Platform.OS === 'ios' ? 650 : 300;
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-export const getMissingSignatureStageForStatus = async (sono, targetStatus) => {
-  if (!completedStatus.includes(targetStatus)) return null;
-  const settings = await getStatusSignatureSettings(targetStatus);
-  const stage = settings?.pre_signature_required ? 'pre' : settings?.post_signature_required ? 'post' : null;
-  if (!stage) return null;
-  const referenceType = stage === 'pre'
-    ? notesTagsTypes.work_order_pre_signature
-    : notesTagsTypes.work_order_post_signature;
-  const attachments = await getAttachmentsByReferenceIdAndType(MathTruncStringHandler(sono), referenceType);
-  return attachments?.length ? null : stage;
-};
 
 export const ensureSignatureForStatus = async ({ sono, targetStatus, closeCurrentModal }) => {
   let stage;
@@ -35,6 +20,8 @@ export const ensureSignatureForStatus = async ({ sono, targetStatus, closeCurren
   closeCurrentModal?.();
   await wait(MODAL_HANDOFF_DELAY);
 
+  // WoSignatureHost (mounted with the work order's tabs) opens the pad; with no
+  // host for this work order there is nowhere to sign, so the move is refused.
   return new Promise(resolve => {
     let handled = false;
     EventRegister.emit(REQUEST_STATUS_SIGNATURE, {

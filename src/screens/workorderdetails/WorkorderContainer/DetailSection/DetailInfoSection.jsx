@@ -1,5 +1,5 @@
 import React, { memo, useLayoutEffect, useRef, useMemo, useState, useCallback, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView, Linking, Alert, Image } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView, Linking, Alert } from 'react-native';
 import {
     Collapse,
     CollapseHeader,
@@ -7,7 +7,6 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
-import RNFS from 'react-native-fs';
 import Avatar from '../../../../components/atoms/Avatar';
 import ClipBoardIcon from '../../../../assets/Images/list.svg';
 import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
@@ -55,11 +54,11 @@ import { pruneTechnicianCodesInPendingTransactions } from '../../../../sqlDataba
 import { generateUuidV32 } from '../../../../services/Uuid';
 import { useAuthStore } from '../../../../store/globalStore';
 import { getRolePermission } from '../../../../utils/rolePermissions';
-import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { EventRegister } from 'react-native-event-listeners';
-import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
+import WoSignatureThumbnails from '../../../../components/signature/WoSignatureThumbnails';
+import { SIGNATURE_STAGES, isStageRequired } from '../../../../services/WoSignatureService';
+import { selectSignatureMissing, useWoSignatureEntry, useWoSignatureStore } from '../../../../store/WoSignatureStore';
 
-const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, signatureApplies, signatureMissing, canResignPre, canResignPost }) => {
+const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress }) => {
   
   if(!assignmentId)return null;
   
@@ -72,69 +71,14 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     });
   }, []);
 
-  const [preWorkSignature, setPreWorkSignature] = useState(null);
-  const [postWorkSignature, setPostWorkSignature] = useState(null);
-
-  const loadWoSignatures = useCallback(async () => {
-    if (!sono) return;
-    const woId = MathTruncStringHandler(sono);
-
-    const loadLatest = async (referenceType, setter) => {
-      try {
-        const attachments = await getAttachmentsByReferenceIdAndType(woId, referenceType);
-        const latest = [...(attachments || [])].sort(
-          (a, b) => new Date(b.created_date) - new Date(a.created_date)
-        )[0];
-        // original_file_path holds the full signature; thumbnail_url is a small,
-        // separately-generated preview crop — not suitable for showing the whole sign.
-        const candidates = [
-          latest?.original_file_path,
-          latest?.file_path,
-          latest?.local_file_path,
-          latest?.thumbnail_url,
-        ]
-          .filter(Boolean)
-          // Local paths come back bare (e.g. "/data/user/0/..."); Android's Image
-          // loader needs an explicit scheme or it silently renders nothing.
-          .map(rawUri => (/^(https?:|file:|content:|data:)/.test(rawUri) ? rawUri : `file://${rawUri}`))
-          .filter((uri, index, list) => list.indexOf(uri) === index);
-        const versioned = await Promise.all(candidates.map(async uri => {
-          if (!uri.startsWith('file://')) return uri;
-          const stat = await RNFS.stat(uri.slice(7).split('?')[0]).catch(() => null);
-          return stat?.mtime ? `${uri}?v=${new Date(stat.mtime).getTime()}` : uri;
-        }));
-        setter(versioned.length ? { uri: versioned[0], fallbacks: versioned.slice(1) } : null);
-      } catch (error) {
-        console.error('Error loading work order signature:', error);
-      }
-    };
-
-    await Promise.all([
-      loadLatest(notesTagsTypes.work_order_pre_signature, setPreWorkSignature),
-      loadLatest(notesTagsTypes.work_order_post_signature, setPostWorkSignature),
-    ]);
-  }, [sono]);
-
-  useEffect(() => {
-    loadWoSignatures();
-  }, [loadWoSignatures]);
-
-  const advanceSignatureUri = setter => setter(current =>
-    current?.fallbacks?.length
-      ? { uri: current.fallbacks[0], fallbacks: current.fallbacks.slice(1) }
-      : current
-  );
-
-  // A signature saved from the gate flow (TopTabsNavigation) happens outside this
-  // component's tree — pick it up without needing to leave and re-enter the screen.
-  // Socket-synced signatures (SocketChanges.js) send the server's numeric
-  // reference_id, so normalize both sides ("6116.0" vs 6116).
-  useEffect(() => {
-    const listener = EventRegister.addEventListener('WO_SIGNATURE_UPDATED', payload => {
-      if (String(MathTruncStringHandler(payload?.sono)) === String(MathTruncStringHandler(sono))) loadWoSignatures();
-    });
-    return () => EventRegister.removeEventListener(listener);
-  }, [sono, loadWoSignatures]);
+  // Signatures come from WoSignatureStore (loaded by WoSignatureHost in the tabs).
+  const signatureEntry = useWoSignatureEntry(sono);
+  const signatureApplies = SIGNATURE_STAGES.some(stage => isStageRequired(signatureEntry?.settings, stage.key));
+  const signatureMissing = !isGeneralLockdown && selectSignatureMissing(signatureEntry) === true;
+  const openRequiredSignature = useCallback(() => {
+    const stage = signatureEntry?.requiredStage || SIGNATURE_STAGES[0].key;
+    useWoSignatureStore.getState().openWoSignature(sono, stage);
+  }, [sono, signatureEntry?.requiredStage]);
 
   const [WoTechinicians, setWoTechinicians,] = useState([]);
   const woDetails = useWorkOrderListStore(
@@ -689,7 +633,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       testID={work_order_test_ids.work_order_details_signature_icon}
                       accessible={true}
                       accessibilityLabel={work_order_test_ids.work_order_details_signature_icon}
-                      onPress={onSignaturePress}
+                      onPress={openRequiredSignature}
                       disabled={isGeneralLockdown}
                       style={WoDetailsStyles.touchWrapperIcons}
                       hitSlop={10}
@@ -927,79 +871,11 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
               </View>
             </View>
 
-            {(preWorkSignature || postWorkSignature) && (
-              <View style={[
-                styles.signaturesRow,
-                // Only one signature captured so far — space-around centers a
-                // lone item (equal space both sides), so pin it to the start
-                // instead. Once both exist, spread them apart as before.
-                { justifyContent: (preWorkSignature && postWorkSignature) ? JustifyContentProps.SPACEAROUND : JustifyContentProps.FLEXSTART },
-              ]}>
-                {preWorkSignature && (
-                  <View style={styles.signatureColumn}>
-                    <View style={styles.signatureLabelRow}>
-                      <Text style={styles.signatureLabel} numberOfLines={1}>
-                        Pre-work Signature <Text style={styles.signatureRequired}>*</Text>
-                      </Text>
-                      {!isWoCompleted && canResignPre && (
-                        <Pressable
-                          testID={work_order_test_ids.work_order_details_pre_work_signature_edit}
-                          accessible={true}
-                          accessibilityLabel={work_order_test_ids.work_order_details_pre_work_signature_edit}
-                          onPress={onEditPreWorkSignature}
-                          hitSlop={10}>
-                          <EditPencilIcon width={14} height={14} />
-                        </Pressable>
-                      )}
-                    </View>
-                    <Pressable
-                      testID={work_order_test_ids.work_order_details_pre_work_signature_thumb}
-                      accessible={true}
-                      accessibilityLabel={work_order_test_ids.work_order_details_pre_work_signature_thumb}
-                      onPress={onEditPreWorkSignature}
-                      disabled={isWoCompleted}
-                      style={styles.signatureThumb}>
-                      <Image source={{ uri: preWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" onError={() => advanceSignatureUri(setPreWorkSignature)} />
-                    </Pressable>
-                    <Text style={styles.signedByText} numberOfLines={1}>
-                      Signed By: <Text style={styles.signedByValue}>{customerName || customerData?.name || ''}</Text>
-                    </Text>
-                  </View>
-                )}
-
-                {postWorkSignature && (
-                  <View style={styles.signatureColumn}>
-                    <View style={styles.signatureLabelRow}>
-                      <Text style={styles.signatureLabel} numberOfLines={1}>
-                        Post work Signature <Text style={styles.signatureRequired}>*</Text>
-                      </Text>
-                      {!isWoCompleted && canResignPost && (
-                        <Pressable
-                          testID={work_order_test_ids.work_order_details_post_work_signature_edit}
-                          accessible={true}
-                          accessibilityLabel={work_order_test_ids.work_order_details_post_work_signature_edit}
-                          onPress={onEditPostWorkSignature}
-                          hitSlop={10}>
-                          <EditPencilIcon width={14} height={14} />
-                        </Pressable>
-                      )}
-                    </View>
-                    <Pressable
-                      testID={work_order_test_ids.work_order_details_post_work_signature_thumb}
-                      accessible={true}
-                      accessibilityLabel={work_order_test_ids.work_order_details_post_work_signature_thumb}
-                      onPress={onEditPostWorkSignature}
-                      disabled={isWoCompleted}
-                      style={styles.signatureThumb}>
-                      <Image source={{ uri: postWorkSignature.uri }} style={styles.signatureImage} resizeMode="contain" onError={() => advanceSignatureUri(setPostWorkSignature)} />
-                    </Pressable>
-                    <Text style={styles.signedByText} numberOfLines={1}>
-                      Signed By: <Text style={styles.signedByValue}>{customerName || customerData?.name || ''}</Text>
-                    </Text>
-                  </View>
-                )}
-              </View>
-            )}
+            <WoSignatureThumbnails
+              sono={sono}
+              signedByName={customerName || customerData?.name}
+              isWoCompleted={isWoCompleted}
+            />
 
             <View style={WoDetailsStyles.servicedateView}>
               <DynamicTagRow
@@ -1253,56 +1129,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 export default DetailInfoSection;
 
 const styles = StyleSheet.create({
-  signaturesRow: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    // justifyContent is applied inline at the call site — space-around
-    // centers a lone column when only one signature exists, so it's only
-    // used once both are present.
-    gap: scale(12),
-    marginTop: scale(8),
-    marginBottom: scale(4),
-    paddingHorizontal: scale(2),
-  },
-  signatureColumn: {
-    width: '46%',
-  },
-  signatureLabelRow: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginBottom: scale(4),
-  },
-  signatureLabel: {
-    fontFamily: theme.fontFamily.bold,
-    color: Colors.black3,
-    fontSize: theme.fontSize.md,
-    paddingHorizontal: scale(2),
-    flexShrink: 1,
-  },
-  signatureRequired: {
-    color: Colors.requiredRed,
-  },
-  signatureThumb: {
-    height: 60,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderRadius: theme.radius.sm,
-    backgroundColor: Colors.white,
-  },
-  signatureImage: {
-    width: '100%',
-    height: '100%',
-  },
-  signedByText: {
-    marginTop: scale(4),
-    fontFamily: theme.fontFamily.bold,
-    color: Colors.black3,
-    fontSize: theme.fontSize.md,
-    paddingHorizontal: scale(2),
-  },
-  signedByValue: {
-    fontFamily: theme.fontFamily.regular,
-  },
   // Floors: the avatar grows with the icon size; a fixed 40 box let it
   // spill over the technician's name.
   avatarMainView: {

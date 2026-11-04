@@ -21,7 +21,7 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPr
         borderWidth={1}
         borderColor={Colors.gray4}
         elevation={5}
-        height={SearchDimensions.HEIGHT}
+        height={SearchDimensions.HEIGHT2}
         backgroundColor={Colors.white}
         inputStyle={styles.searchInputStyle}
         containerStyle={styles.searchFlex}
@@ -57,11 +57,13 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPr
 export default React.memo(WoListSearchHeader);
 
 const styles = StyleSheet.create({
+  // No fixed height or Android font padding, so the text centres in the box.
   searchInputStyle: {
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.md,
-    height: 42,
-    marginTop: 2,
+    paddingVertical: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   listHeaderStyle: {marginTop: 6, marginHorizontal: scale(6)},
   searchRow: {
