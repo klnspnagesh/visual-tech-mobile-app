@@ -8,7 +8,7 @@ import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbCo
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
 import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
-import { createWarrantyClaim, addAndUpdateWarranty, extractWarrantyId, getWarrantyAccounts, getWarrantyTypes } from '../../services/WarrantyService';
+import { createWarrantyClaim, addAndUpdateWarranty, extractWarrantyId, getWarrantyAccounts, getWarrantyTypes, notifyWarrantyClaim } from '../../services/WarrantyService';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
 import { getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
@@ -728,6 +728,17 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             email: primaryContact.email || '',
           },
         });
+        // The PDF is already saved, so a failed notify shouldn't block the claim.
+        try {
+          await notifyWarrantyClaim({
+            erpName: 'A.O.Smith',
+            subject: 'Warranty Claim Received',
+            body: 'Vijay we have received the claim',
+            attachmentId: null,
+          });
+        } catch (notifyError) {
+          console.log('[WarrantyClaim] A.O.Smith notify failed:', notifyError?.response?.status, notifyError?.message);
+        }
         await completeWarrantyWorkflowStep(workorder_step_id, sono, assignmentId);
         SubNavigation({
           to: PDFCOMVIEW,
