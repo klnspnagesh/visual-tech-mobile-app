@@ -25,9 +25,16 @@ const isOnline = async () => {
   }
 };
 
+// Company-level switch from the login response (`is_payment`). Off → Done works as it
+// always did, with no payment step.
+const isPaymentEnabled = () => {
+  const value = useLoginDetailsStore.getState()?.is_payment;
+  return value === true || value === 1 || value === '1' || value === 'true';
+};
+
 // Entry point for every "Done" request (direct Done button and the
-// RequiredStepsExistAllModal Confirm). When the user may collect payments and the
-// device is online, the work order is only completed after a payment is recorded on
+// RequiredStepsExistAllModal Confirm). When payments are enabled for the company
+// (is_payment), the user may collect payments and the device is online, the work order is only completed after a payment is recorded on
 // Apply & Collect Payments (or the balance due is already $0) — that screen calls
 // completeWoDoneStatus itself. Lunch tasks, offline devices and users without the
 // collect permission complete immediately, as before.
@@ -38,7 +45,11 @@ export const requestWoDoneStatus = async (doneParams, payment = {}) => {
   const { sono, assignmentid, apiStatus, isManual, isLunchTask = false, navigation } = doneParams;
 
   const needsPayment =
-    !isLunchTask && !!navigation && !!getRolePermission(PAYMENT_COLLECT_PERMISSION) && (await isOnline());
+    !isLunchTask &&
+    isPaymentEnabled() &&
+    !!navigation &&
+    !!getRolePermission(PAYMENT_COLLECT_PERMISSION) &&
+    (await isOnline());
 
   if (!needsPayment) {
     const timeData = await completeWoDoneStatus(doneParams);
