@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -24,6 +24,7 @@ import Strings from '../../utils/Strings';
 import PaymentProcessModal from './PaymentModals/PaymentProcessModal';
 import { payments_test_ids } from '../../utils/AutomationTestId';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
+import { completeWoDoneStatus } from '../../services/WorkOrderDoneStatusService';
 
 const ApplyAndCollectPayments = ({ navigation, route }) => {
   const woObject = route?.params?.woObject;
@@ -34,6 +35,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const interfacenumber = route?.params?.interfacenumber ?? woObject?.interfacenumber ?? woObject?.interface_number;
   const type = woObject?.work_order_type;
   const location = woObject?.woAdress;
+  // Set when opened from the Done status (requestWoDoneStatus): the work order is
+  // marked Done only after a payment is recorded here, or when nothing is due.
+  const completeDoneOnPayment = route?.params?.completeDoneOnPayment;
 
   const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
 
@@ -48,6 +52,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const [showMessage, setShowMessage] = useState('');
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
   const [expandedLines, setExpandedLines] = useState({});
+  const [chargesLoaded, setChargesLoaded] = useState(false);
+  const [completingDone, setCompletingDone] = useState(false);
+  const completingDoneRef = useRef(false);
 
   const allInvoiceLinesExpanded = INVOICE_LINE_KEYS.every(key => expandedLines[key]);
 
@@ -70,6 +77,20 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     if (data?.TotalDeposit1 != null) {
       setPreviousAmount(Number(data?.TotalDeposit1).toFixed(2));
     }
+    setChargesLoaded(true);
+  };
+
+  // Runs the deferred Done status change once. Returns false if it was already running.
+  const completeDoneStatus = async () => {
+    if (!completeDoneOnPayment || completingDoneRef.current) return false;
+    completingDoneRef.current = true;
+    setCompletingDone(true);
+    try {
+      await completeWoDoneStatus({ ...completeDoneOnPayment, navigation });
+    } finally {
+      setCompletingDone(false);
+    }
+    return true;
   };
 
   const handleChargesChange = list => {
@@ -107,6 +128,16 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
       setCurrentAmount(balanceDue);
     }
   }, [balanceDue, currentAmountEdited]);
+
+  // Done with nothing left to collect (no charges, or already paid in full): complete
+  // straight away. Waits for the charges to load so a failed load never reads as $0.
+  useEffect(() => {
+    if (!completeDoneOnPayment || !chargesLoaded || toCents(balanceDue) > 0) return;
+    completeDoneStatus().then(ran => {
+      if (ran) navigation.goBack();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chargesLoaded, balanceDue]);
 
   const handleCurrentAmountChange = value => {
     setCurrentAmountEdited(true);
@@ -160,8 +191,16 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           <Text style={styles.woName}>
             Work Order# {interfacenumber ?? sono}
           </Text>
-          
+
         </View>
+        {completeDoneOnPayment && (
+          <Text
+            testID={payments_test_ids.done_payment_required_notice}
+            accessibilityLabel={payments_test_ids.done_payment_required_notice}
+            style={styles.doneNotice}>
+            {Strings.PAYMENT_REQUIRED_FOR_DONE}
+          </Text>
+        )}
 
         {/* Invoices */}
         <View style={styles.invoicesSection}>
@@ -214,6 +253,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           title="Go To Payment"
           Icon={CreditCardIcon}
           onPress={handleCollectPayment}
+          loading={completingDone}
           style={styles.collectBtn}
         />
       </View>
@@ -240,12 +280,15 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         remainingAmount={remainingAmount}
         amountError={amountError}
         charges={charges}
-        onPaymentComplete={() => {
+        onPaymentComplete={async () => {
           setPaymentModalVisible(false);
+          // Payment is recorded — now run the deferred Done status change.
+          if (completeDoneOnPayment && !(await completeDoneStatus())) return;
           navigation.pop(1);
         }}
-        onViewReceipt={file => {
+        onViewReceipt={async file => {
           setPaymentModalVisible(false);
+          if (completeDoneOnPayment && !(await completeDoneStatus())) return;
           replaceNavigation({
             to: PDFCOMVIEW,
             navigation,
@@ -277,6 +320,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     paddingHorizontal: 14,
     paddingVertical: 2,
+  },
+  doneNotice: {
+    paddingHorizontal: 14,
+    paddingBottom: 4,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
+    color: Colors.black3,
   },
   woName: {
     flexShrink: 1,

@@ -27,7 +27,7 @@ import CheckIcon from '../../../assets/Images/tick_fill.svg';
 import StepIcon from '../../../assets/Images/AllSteps.svg';
 import { EventRegister } from 'react-native-event-listeners';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { completeWoDoneStatus } from '../../../services/WorkOrderDoneStatusService';
+import { requestWoDoneStatus } from '../../../services/WorkOrderDoneStatusService';
 import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
@@ -35,7 +35,7 @@ import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { getIsManualWorkflow } from '../../../utils/rolePermissions';
 import { numericIdOrRaw } from '../../../components/MathTruncHandler';
 
-const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames }) => {
+const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames, customerId, interfacenumber }) => {
   const {fontSize} = useFontSize();
   const iconSizeValue = 24;
   const orientation = HandleModeChange();
@@ -47,13 +47,16 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     try{
     if (status == 'DONE') {
       const isManual = getIsManualWorkflow();
-      await completeWoDoneStatus({
-        sono: numericIdOrRaw(work_order_id),
-        assignmentid: assignmentId || '',
-        apiStatus: status,
-        isManual,
-        navigation,
-      });
+      await requestWoDoneStatus(
+        {
+          sono: numericIdOrRaw(work_order_id),
+          assignmentid: assignmentId || '',
+          apiStatus: status,
+          isManual,
+          navigation,
+        },
+        { custNo: customerId, interfacenumber },
+      );
       onClose(assignmentId);
     } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);

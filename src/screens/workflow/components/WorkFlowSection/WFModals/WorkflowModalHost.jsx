@@ -551,6 +551,8 @@ const handleLunchStatusPush = async (status) => {
             status={workFlowStatus}
             navigation={navigation}
             assignmentId={assignmentId}
+            customerId={customerId}
+            interfacenumber={interfacenumber}
             incompleteWorkflowNames={incompleteWorkflowNames}
           />
         )}
