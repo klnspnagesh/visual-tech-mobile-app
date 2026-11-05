@@ -42,6 +42,15 @@ export const CLAIM_TYPE_OPTIONS = [
   'Start Up',
 ].map((name, index) => ({ id: String(index + 1), name }));
 
+// Serial check messages name the serial that was checked.
+export const getInvalidSerialMessage = serial =>
+  `${serial} is not valid for the selected Manufacture Code.`;
+export const getCheckingSerialMessage = (serial, warrantyName) => {
+  const vendor = String(warrantyName || '').trim();
+  return vendor ? `Checking ${serial} on ${vendor}...` : `Checking ${serial}...`;
+};
+export const getValidSerialMessage = serial => `${serial} is valid.`;
+
 export const YES_NO_OPTIONS = [
   { id: '1', name: 'Yes' },
   { id: '2', name: 'No' },
@@ -166,7 +175,9 @@ const HOSHIZAKI_INFO_FIELDS = [
 // TODO: fill in Global Warranty-specific fields
 const GLOBAL_INFO_FIELDS = [
   { key: 'manufactureCode', label: 'Manufacture Code', required: true, type: 'dropdown' },
-  { key: 'serialNumber', label: 'Serial Number', required: true },
+  // dependsOn: input stays locked until that field has a value.
+  // validateWithVendor: checked against the vendor's serial/validate API as it's typed.
+  { key: 'serialNumber', label: 'Serial Number', required: true, dependsOn: 'manufactureCode', validateWithVendor: true },
   { key: 'modelNumber', label: 'Model Number', required: true },
   { key: 'LaborRateCode', label: 'Labor Rate Code', required: true },
 
