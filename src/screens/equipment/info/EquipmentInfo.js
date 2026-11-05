@@ -17,10 +17,12 @@ import {
   LINKED_EQUIPMENT,
   ORIGINALEQPTMASTERFIELDS,
   PREFERENCES,
+  WARRANTYINFO,
   WINDOWWIDTH,
   notesTagsTypes,
 } from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
+import {buildSavedClaimInfoParams} from '../../warranty/utils/WarrantyPayloads';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {theme} from '../../../theme';
@@ -792,20 +794,19 @@ const EquipmentInfo = ({route, navigation}) => {
     });
   };
 
-  // Opens a saved claim read-only on CreateWarrantyScreen (Edit from there).
+  // Opens a saved claim on WarrantyInfo (Edit there opens it on CreateWarrantyScreen).
   const canViewWarrantyDetails = getRolePermission('warranty.details.view');
   const handleOpenWarrantyClaim = claim => {
     SubNavigation({
-      to: CREATEWARRANTY,
+      to: WARRANTYINFO,
       navigation,
       params: {
+        ...buildSavedClaimInfoParams(claim, claim?.warranty_type || ''),
         sono,
-        warrantyName: claim?.warranty_type || '',
         assignmentId: 0,
         workorder_step_id: 0,
         work_order_workflow_id: 0,
         linkedEquipment: equiObject,
-        viewWarranty: claim,
       },
     });
   };

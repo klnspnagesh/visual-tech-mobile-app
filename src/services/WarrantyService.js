@@ -1,6 +1,6 @@
 //GET /CommonData/GetSponsorWarrantyErpNames    for showing in EquipmentInfo screen for selecting warranty name in case of multiple warranty names
 
-import { middlewareApi } from './ApiClient';
+import { ninePackApi, middlewareApi } from './ApiClient';
 
 export const getVendorPrefix = warrantyName => {
   const normalized = String(warrantyName || '').trim().toLowerCase();
@@ -28,6 +28,7 @@ const getValidateSerialUrl = (vendor, mfgCode, serial) =>
 
 const getAddAndUpdateWarrantyUrl = () => `/WorkOrder/AddAndUpdateWarranty`;
 const getUpdateWarrantyUrl = () => `/Maintenance/warranty/update`;
+const getWarrantyNotifyUrl = () => `/warranty/notify`;
 
 // The new row's id from AddAndUpdateWarranty's response. The shape isn't
 // confirmed, so this accepts the likely wrappers (same as VTWeb's extractWarrantyId).
@@ -45,6 +46,12 @@ export const extractWarrantyId = res => {
 // number to the warranty row AddAndUpdateWarranty created.
 export const updateWarrantyClaimId = async ({ warranty_id, claim_id }) => {
   const response = await middlewareApi.put(getUpdateWarrantyUrl(), { warranty_id, claim_id });
+  return response.data;
+};
+
+// POST /warranty/notify (ninePack API) - tells the vendor a claim was received.
+export const notifyWarrantyClaim = async ({ erpName, subject, body, attachmentId = null }) => {
+  const response = await ninePackApi.post(getWarrantyNotifyUrl(), { erpName, subject, body, attachmentId });
   return response.data;
 };
 

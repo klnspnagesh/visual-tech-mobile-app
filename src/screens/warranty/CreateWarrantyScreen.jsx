@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View } from 'react-native';
+import { View, InteractionManager } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../utils/Colors';
@@ -8,7 +8,7 @@ import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbCo
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
 import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
-import { createWarrantyClaim, addAndUpdateWarranty, extractWarrantyId, getWarrantyAccounts, getWarrantyTypes, validateWarrantySerial } from '../../services/WarrantyService';
+import { createWarrantyClaim, addAndUpdateWarranty, extractWarrantyId, getWarrantyAccounts, getWarrantyTypes, notifyWarrantyClaim, validateWarrantySerial } from '../../services/WarrantyService';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
 import { getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
@@ -53,6 +53,12 @@ const CUSTOMER_KEY_SET = new Set(CUSTOMER_FIELDS.map(f => f.key));
 const NO_FIELD_ERRORS = {};
 const NO_FIELD_STATUSES = {};
 const NO_SERIAL_CHECK = { status: 'idle', message: '' };
+// Hoshizaki's Distributor / Vendor, filled from the equipment's manufacturer
+// like VTWeb's HandleSelectEquipment.
+const getEquipmentVendor = equipment => {
+  const vendor = equipment?.manufacturer_id || equipment?.manufacturer_code;
+  return vendor ? String(vendor) : '';
+};
 const NO_CLAIM_NUMBER_MESSAGE =
   "This claim has no Welbilt claim number yet, so it can't be updated on the portal. Saving again would create a duplicate claim.";
 
@@ -70,10 +76,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const infoFields = React.useMemo(() => getInfoFields(warrantyName), [warrantyName]);
   const isWelbilt = isWelbiltWarranty(warrantyName);
   const normalizedName = String(warrantyName || '').trim().toLowerCase();
+  const isHoshizaki = normalizedName.includes(WARRANTY_TYPES.HOSHIZAKI);
   // Vendors whose saved row gets the portal's claim number once the job
   // finishes (and customer/view_data in warranty_details), same as VTWeb.
   const linksClaimNumber = isWelbilt
-    || normalizedName.includes(WARRANTY_TYPES.HOSHIZAKI)
+    || isHoshizaki
     || normalizedName.includes(WARRANTY_TYPES.GLOBAL);
 
   // A saved claim opened from its card (Records/Fetch row): shown read-only,
@@ -98,6 +105,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const interfacenumber = workOrdersById[assignmentId]?.interfacenumber;
   const workComment = workOrdersById[assignmentId]?.work_comment;
   const billComment = workOrdersById[assignmentId]?.bill_comment;
+  // The work order's Reason (as shown on its details) - Hoshizaki's Problem.
+  const woReason = workOrdersById[assignmentId]?.reason;
 
   const primaryContact = React.useMemo(() => {
     const assignment = Object.values(assignments).find(a => String(a.woId) === String(sono));
@@ -108,7 +117,10 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     ? route.params.linkedEquipment
     : null;
 
-  const [isViewMode, setIsViewMode] = useState(() => Boolean(viewWarranty));
+  // Opened by WarrantyInfo's Edit on a saved claim: straight into editing.
+  // Back returns to that view unchanged; Save shows it there updated.
+  const editFromInfo = Boolean(route?.params?.editFromInfo);
+  const [isViewMode, setIsViewMode] = useState(() => Boolean(viewWarranty) && !editFromInfo);
   // Values to go back to when an edit of a saved claim is discarded.
   const editSnapshotRef = useRef(null);
   const [customerValues, setCustomerValues] = useState(() => initialViewValues?.customerValues ?? {});
@@ -118,12 +130,27 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       serialNumber: linkedEquipment.serial_number || '',
       modelNumber: linkedEquipment.model_number || '',
       installDate: linkedEquipment.install_date || '',
+      ...(isHoshizaki ? { vendor: getEquipmentVendor(linkedEquipment) } : {}),
     } : {};
   });
   const [customerId, setCustomerId] = useState(() => viewData?.selectedCustomerId ?? null);
   const [customerRaw, setCustomerRaw] = useState(() => viewData?.customerRecord ?? {});
   const [selectedEquipment, setSelectedEquipment] = useState(() => viewData?.selectedEquipment || linkedEquipment || {});
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const scrollRef = useRef(null);
+
+  // Page scroll is locked while a dropdown is open, so bring the field to the
+  // top first; otherwise a list opened near the bottom runs off-screen.
+  const scrollToDropdown = useCallback(node => {
+    if (!node || !scrollRef.current) return;
+    InteractionManager.runAfterInteractions(() => {
+      node.measureLayout?.(
+        scrollRef.current,
+        (x, y) => scrollRef.current?.scrollTo({ y, animated: true }),
+        err => console.warn('measureLayout error', err),
+      );
+    });
+  }, []);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [activeDateField, setActiveDateField] = useState(null);
   const [activeDateFieldMode, setActiveDateFieldMode] = useState('date');
@@ -156,6 +183,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const pendingWarrantyIdRef = useRef(null);
   // An edited saved claim goes back to where it was opened from after its save.
   const goBackAfterSubmitRef = useRef(false);
+  // editFromInfo: the saved claim's result and updated row, for WarrantyInfo.
+  const savedClaimForInfoRef = useRef(null);
 
   // Worked out on every change so fixing one date clears the messages of the
   // dates that depend on it straight away. Other vendors get none.
@@ -196,6 +225,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     infoFields,
     assignmentIdParam: route?.params?.assignmentId ?? 0,
     workorder_step_id,
+    viewWarranty,
+    editFromInfo,
     isWelbilt,
     linksClaimNumber,
     savedWarrantyId,
@@ -234,11 +265,13 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     // A saved claim keeps what it was saved with - no work order prefill.
     if (viewWarranty) return;
 
-    if (workComment || billComment) {
+    const prefillProblem = isHoshizaki && woReason;
+    if (workComment || billComment || prefillProblem) {
       setInfoValues(prev => ({
         ...prev,
         ...(workComment ? { serviceIncidentSummary: workComment } : {}),
         ...(billComment ? { referenceInformation: billComment } : {}),
+        ...(prefillProblem ? { problem: woReason } : {}),
       }));
     }
 
@@ -295,7 +328,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         } catch (_) {}
       })();
     }
-  }, [sono, interfacenumber, workComment, billComment, warrantyName, viewWarranty]);
+  }, [sono, interfacenumber, workComment, billComment, woReason, isHoshizaki, warrantyName, viewWarranty]);
 
   useEffect(() => {
     if (!canViewWarranty) {
@@ -420,8 +453,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       serialNumber: equipment?.serial_number || '',
       modelNumber: equipment?.model_number || '',
       installDate: equipment?.install_date || prev.installDate,
+      ...(isHoshizaki ? { vendor: getEquipmentVendor(equipment) || prev.vendor } : {}),
     }));
-  }, []);
+  }, [isHoshizaki]);
 
   const handleRemoveEquipment = useCallback(() => {
     if (!canRemoveWarrantyEquipment) return;
@@ -431,8 +465,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       serialNumber: '',
       modelNumber: '',
       installDate: '',
+      ...(isHoshizaki ? { vendor: '' } : {}),
     }));
-  }, [canRemoveWarrantyEquipment]);
+  }, [canRemoveWarrantyEquipment, isHoshizaki]);
 
   const handleRemoveRegistryPart = useCallback(lineItemId => {
     setRegistryParts(prev => prev.filter(part => part.line_item_id !== lineItemId));
@@ -663,6 +698,22 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     });
   }, [navigation, handleEditSavedClaim]);
 
+  // editFromInfo: back to the WarrantyInfo it was opened from, showing the
+  // saved claim as just saved (and polling its job). Its other params stay.
+  const returnToWarrantyInfo = useCallback(({ result, savedClaim }) => {
+    const { customerValues, infoValues, selectedEquipment, registryParts, customerId, partslogo } = latestRef.current;
+    navigation.popTo(WARRANTYINFO, {
+      formValues: { ...customerValues, ...infoValues },
+      selectedEquipment,
+      registryParts,
+      partslogo,
+      claimResult: result,
+      custNo: customerId,
+      customerName: customerValues?.customerName,
+      viewWarranty: savedClaim,
+    }, { merge: true });
+  }, [navigation]);
+
   // A.O. Smith has no ERP claim to fetch, so AddWarrantyComponent's hasWarrantyClaim
   // auto-check never fires for it - mark the workflow step complete here instead,
   // once the claim summary PDF has actually been generated.
@@ -684,7 +735,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       submittingClaim, canSaveWarranty, warrantyName, infoValues,
       customerValues, primaryContact, workOrdersById, assignmentId,
       workorder_step_id, sono, isWelbilt, linksClaimNumber, savedWarrantyId,
-      existingClaimNumber, editingSavedClaim,
+      existingClaimNumber, editingSavedClaim, viewWarranty, editFromInfo,
+      registryParts, laborLines,
     } = latestRef.current;
     if (submittingClaim || !canSaveWarranty) return;
 
@@ -745,24 +797,49 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     if (normalizedWarrantyName === 'aosmith') {
       setSubmittingClaim(true);
       try {
+        // The form has no separate owner, so the customer is the install location.
+        const customer = {
+          name: customerValues.customerName,
+          phone: customerValues.customerPhone,
+          email: customerValues.customerEmail,
+          address: customerValues.address,
+        };
+        const claimedAmount = registryParts.reduce(
+          (sum, part) => sum + Number(part?.net_price ?? part?.unit_price ?? 0) * Number(part?.line_item_count ?? 1), 0,
+        ) + laborLines.reduce((sum, line) => sum + Number(line?.charge_amount ?? 0), 0);
         const filePath = await generateAoSmithWarrantyPdf({
+          customer,
           unit: { serial: infoValues.serialNumber, model: infoValues.modelNumber },
-          owner: {
-            name: customerValues.customerName,
-            phone: customerValues.customerPhone,
-            email: customerValues.customerEmail,
-            address: customerValues.address,
-          },
+          owner: customer,
           service: {
             failureDate: infoValues.failureDate,
+            repairDate: infoValues.repairCompleted,
             reason: workOrdersById[assignmentId]?.description || '',
             correctiveAction: workOrdersById[assignmentId]?.bill_comment || '',
+            invoiceNumber: infoValues.invoiceNumber,
+            claimedAmount: claimedAmount > 0 ? String(Math.round(claimedAmount * 100) / 100) : '',
           },
+          parts: registryParts.map(part => ({
+            partNumber: part?.part_number != null ? String(part.part_number) : '',
+            description: part?.description || '',
+          })),
           servicer: {
             name: primaryContact.name || `${primaryContact.first_name ?? ''} ${primaryContact.last_name ?? ''}`.trim() || '',
+            phone: primaryContact.telephone || '',
             email: primaryContact.email || '',
           },
         });
+        // The PDF is already saved, so a failed notify shouldn't block the claim.
+        try {
+          await notifyWarrantyClaim({
+            erpName: 'A.O.Smith',
+            subject: 'Warranty Claim Received',
+            body: 'Vijay we have received the claim',
+            attachmentId: null,
+          });
+        } catch (notifyError) {
+          console.log('[WarrantyClaim] A.O.Smith notify failed:', notifyError?.response?.status, notifyError?.message);
+        }
         await completeWarrantyWorkflowStep(workorder_step_id, sono, assignmentId);
         SubNavigation({
           to: PDFCOMVIEW,
@@ -782,6 +859,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     try {
       const payload = buildWarrantyClaimPayload();
       const response = await createWarrantyClaim(payload, warrantyName);
+      const warrantyDetails = linksClaimNumber ? buildSavedWarrantyDetails(payload, response) : payload;
 
       let newWarrantyId = null;
       try {
@@ -799,7 +877,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             : response?.jobId ? String(response.jobId) : '',
           is_submitted: infoValues.submitToPortal === 'Yes',
           pdf_url: '',
-          warranty_details: linksClaimNumber ? buildSavedWarrantyDetails(payload, response) : payload,
+          warranty_details: warrantyDetails,
           sponsor_id: useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? 0,
           created_by: userId,
           modified_by: userId,
@@ -820,7 +898,14 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         // Edited saved claim: it already has its claim number, so there's
         // nothing to link - go back to where it was opened from.
         editSnapshotRef.current = null;
-        setIsViewMode(true);
+        if (editFromInfo) {
+          savedClaimForInfoRef.current = {
+            result: response,
+            savedClaim: { ...viewWarranty, warranty_details: warrantyDetails },
+          };
+        } else {
+          setIsViewMode(true);
+        }
         goBackAfterSubmitRef.current = true;
         setClaimSubmittedModal(true);
       } else if (response?.jobId && String(response?.status).toLowerCase() === 'pending') {
@@ -852,6 +937,11 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     setClaimSubmittedModal(false);
     if (goBackAfterSubmitRef.current) {
       goBackAfterSubmitRef.current = false;
+      if (savedClaimForInfoRef.current) {
+        returnToWarrantyInfo(savedClaimForInfoRef.current);
+        savedClaimForInfoRef.current = null;
+        return;
+      }
       navigation.goBack();
       return;
     }
@@ -860,7 +950,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     navigateToWarrantyInfo(pendingClaimResultRef.current, pendingWarrantyIdRef.current);
     pendingClaimResultRef.current = null;
     pendingWarrantyIdRef.current = null;
-  }, [navigateToWarrantyInfo, navigation]);
+  }, [navigateToWarrantyInfo, returnToWarrantyInfo, navigation]);
 
   // Edit (from the view): remember the claim as it is, then make it editable.
   const handleStartEdit = useCallback(() => {
@@ -935,16 +1025,21 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         canEditWarranty={canEditWarranty && isWelbilt}
         onEditPress={handleStartEdit}
         onBackPress={
-          viewWarranty && !isViewMode
+          viewWarranty && !isViewMode && !editFromInfo
             ? handleDiscardEdit
             : editingSavedClaim ? handleDiscardSavedClaimEdit : undefined
         }
       />
 
       <KeyboardAwareScrollView
+        ref={scrollRef}
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        // CustomSearchDropdown's list has nestedScrollEnabled={false}, so on
+        // Android the page would take every drag while a list is open.
+        scrollEnabled={!activeDropdownId}
+        nestedScrollEnabled={!activeDropdownId}
       >
         <WarrantyCustomerSection
           canAddWarrantyCustomer={canAddWarrantyCustomer && !isViewMode}
@@ -975,6 +1070,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           onToggleExpand={toggleInfoExpanded}
           activeDropdownId={activeDropdownId}
           setActiveDropdownId={setActiveDropdownId}
+          onDropdownOpen={scrollToDropdown}
           infoValues={infoValues}
           onChange={handleChange}
           highlightedFields={highlightedFields}

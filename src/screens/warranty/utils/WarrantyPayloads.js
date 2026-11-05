@@ -1,4 +1,4 @@
-import { WARRANTY_TYPES, REASON_FOR_DELAY, CUSTOMER_FIELDS } from './WarrantyFields';
+import { WARRANTY_TYPES, REASON_FOR_DELAY, CUSTOMER_FIELDS, getInfoFields } from './WarrantyFields';
 import { isReplacementPartClaim, isWelbiltServiceDelayed } from './WelbiltDateRules';
 
 const buildClaimLines = registryParts => registryParts.map(part => ({
@@ -9,25 +9,30 @@ const buildClaimLines = registryParts => registryParts.map(part => ({
   requestedRate: Number(part.net_price ?? part.unit_price ?? 0),
 }));
 
+// POST /warranty/claims?vendor=hoshizaki body (matches VTWeb). Hoshizaki's
+// parts are just part number and quantity - no type, description or rate.
 const buildHoshizakiClaimPayload = ({ formValues, customerRaw, registryParts }) => ({
   submit: formValues.submitToPortal === 'Yes',
   details: {
     serialMaster: formValues.serialNumber || '',
     modelNumber: formValues.modelNumber || '',
-    distributorVendorNumber: formValues['Distributor/Vendor'] || '',
+    distributorVendorNumber: formValues.vendor || '',
     failDate: formValues.failureDate || '',
-    dateRepaired: formValues.RequiredDate || '',
+    dateRepaired: formValues.repairCompleted || '',
     customerPhone: customerRaw.phone || formValues.customerPhone || '',
-    signatureObtained: formValues.SignatureObtained || '',
+    signatureObtained: formValues.signatureObtained || '',
     customerName: customerRaw.name || formValues.customerName || '',
     address1: customerRaw.address1 || '',
     city: customerRaw.city || '',
     state: customerRaw.state || '',
     zip: customerRaw.zip || '',
-    problem: formValues.Problem || '',
-    remedy: formValues.Remedy || '',
+    problem: formValues.problem || '',
+    remedy: formValues.remedy || '',
   },
-  parts: buildClaimLines(registryParts),
+  parts: registryParts.map(part => ({
+    partNumber: part.part_number != null ? String(part.part_number) : '',
+    quantity: Number(part.line_item_count ?? 1),
+  })),
 });
 
 // Times are stored as 24h "HH:mm"; the Welbilt portal (and VTWeb) use "09:00 AM".
@@ -260,6 +265,26 @@ export const viewFormToValues = (form, infoFields) => {
   // starts it at "No" - same here, so an edit isn't stopped as a missing field.
   if ('submitToPortal' in infoValues && !infoValues.submitToPortal) infoValues.submitToPortal = 'No';
   return { customerValues, infoValues };
+};
+
+// WarrantyInfo's params for a saved claim (warranties row) opened from its
+// card, filled from warranty_details.view_data. viewWarranty is the row, which
+// WarrantyInfo's Edit hands to CreateWarrantyScreen to edit.
+export const buildSavedClaimInfoParams = (claim, warrantyName) => {
+  const viewData = parseWarrantyDetails(claim)?.view_data ?? null;
+  const { customerValues = {}, infoValues = {} } = viewData?.form
+    ? viewFormToValues(viewData.form, getInfoFields(warrantyName))
+    : {};
+  return {
+    warrantyName,
+    formValues: { ...customerValues, ...infoValues },
+    selectedEquipment: viewData?.selectedEquipment || {},
+    registryParts: Array.isArray(viewData?.parts) ? viewData.parts : [],
+    custNo: viewData?.selectedCustomerId ?? null,
+    customerName: customerValues.customerName,
+    warrantyId: Number(claim?.warranty_id) || null,
+    viewWarranty: claim,
+  };
 };
 
 const buildHatcoClaimPayload = ({ formValues, customerRaw, registryParts }) => ({

@@ -164,9 +164,11 @@ const EquipmentWarrantyClaims = ({
                       <View key={row[0].label} style={styles.claimDetailRow}>
                         {row.map(({label, getValue}) => (
                           <View key={label} style={styles.claimDetailPair}>
-                            <Text style={styles.claimDetailLabel(fontSize)}>{label} :</Text>
-                            <Text style={styles.claimDetailValue(fontSize)}>
-                              {String(getValue(claim))}
+                            <Text>
+                              <Text style={styles.claimDetailLabel(fontSize)}>{label} : </Text>
+                              <Text style={styles.claimDetailValue(fontSize)}>
+                                {String(getValue(claim))}
+                              </Text>
                             </Text>
                           </View>
                         ))}
@@ -265,29 +267,23 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   // Half width each at 1x; a pair whose label outgrows that at large text
-  // wraps onto its own line instead of squeezing its neighbour.
+  // wraps onto its own line instead of squeezing its neighbour. Label and
+  // value share one Text so a long value wraps under the label without
+  // reserving an empty second line.
   claimDetailPair: {
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: 'auto',
     minWidth: '45%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
   },
   claimDetailLabel: fontSize => ({
     fontSize: theme.fontSize.md,
-    textAlign: 'left',
-    paddingRight: 4,
     color: Colors.black3,
     fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.14,
   }),
   claimDetailValue: fontSize => ({
-    flex: 1,
-    minWidth: 60,
     fontSize: theme.fontSize.sm,
-    textAlign: 'left',
     color: Colors.black2,
     fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.14,
