@@ -74,6 +74,7 @@ const AiAssistantSession = ({
     workOrderId: context.workOrderId,
     scope: context.scope,
     customerId: context.customerId,
+    partsEnabled: !!subscribedPackages?.hasVisualTechParts,
   });
   // Moving to another view remembers the one left, and the device's Back
   // returns to it; Back from the first view closes the assistant (back to
