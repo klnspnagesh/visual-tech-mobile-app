@@ -793,6 +793,8 @@ export const create_warranty_screen_test_ids = {
   section_header_add_button: title => `create_warranty_screen_section_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
   field: key => `create_warranty_screen_field_${key}`,
   field_error: key => `create_warranty_screen_field_error_${key}`,
+  field_dependency_hint: key => `create_warranty_screen_field_dependency_hint_${key}`,
+  field_validation_status: key => `create_warranty_screen_field_validation_status_${key}`,
   edit_button: 'create_warranty_screen_edit_button',
   equipment_remove_button: 'create_warranty_screen_equipment_remove_button',
   labor_remove_button: id => `create_warranty_screen_labor_remove_button_${id}`,
