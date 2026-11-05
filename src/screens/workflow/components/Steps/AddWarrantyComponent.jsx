@@ -1,7 +1,7 @@
 import { View, Text, Pressable, StyleSheet, Alert } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIsFocused } from '@react-navigation/native';
-import { ContentTypes, CREATEWARRANTY, PDFCOMVIEW, notesTagsTypes } from '../../../../utils/constants';
+import { ContentTypes, CREATEWARRANTY, WARRANTYINFO, PDFCOMVIEW, notesTagsTypes } from '../../../../utils/constants';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
@@ -35,6 +35,7 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import ClaimNotAllowedModal from '../../../warranty/modals/ClaimNotAllowedModal';
 import { POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES } from '../../../warranty/utils/WarrantyFields';
+import { buildSavedClaimInfoParams } from '../../../warranty/utils/WarrantyPayloads';
 
 const normalizeWarrantyName = w => String(w || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -180,14 +181,16 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     if (generatingAoSmithPdf) return;
     setGeneratingAoSmithPdf(true);
     try {
+      const owner = {
+        name: aoSmithForm.ownerName,
+        phone: aoSmithForm.ownerPhone,
+        email: aoSmithForm.ownerEmail,
+        address: aoSmithForm.ownerAddress,
+      };
       const filePath = await generateAoSmithWarrantyPdf({
+        customer: owner,
         unit: { serial: aoSmithForm.serial, model: aoSmithForm.model },
-        owner: {
-          name: aoSmithForm.ownerName,
-          phone: aoSmithForm.ownerPhone,
-          email: aoSmithForm.ownerEmail,
-          address: aoSmithForm.ownerAddress,
-        },
+        owner,
         service: {
           failureDate: aoSmithForm.failureDate,
           reason: aoSmithReason || '',
@@ -195,6 +198,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         },
         servicer: {
           name: primaryContact.name || `${primaryContact.first_name ?? ''} ${primaryContact.last_name ?? ''}`.trim() || '',
+          phone: primaryContact.telephone || '',
           email: primaryContact.email || '',
         },
       });
@@ -282,21 +286,20 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     });
   }, [navigation, route, sono, item, stepWarranty, assignmentId, effectiveWoWfId, linkedEquipment, canViewWarranty, isAoSmith, isConnected, handleGenerateAoSmithPdf]);
 
-  // Opens a saved claim read-only on CreateWarrantyScreen (Edit from there).
+  // Opens a saved claim on WarrantyInfo (Edit there opens it on CreateWarrantyScreen).
   const canViewWarrantyDetails = getRolePermission('warranty.details.view');
   const handleOpenClaim = useCallback(claim => {
     if (!canViewWarrantyDetails) return;
     SubNavigation({
-      to: CREATEWARRANTY,
+      to: WARRANTYINFO,
       navigation,
       params: {
+        ...buildSavedClaimInfoParams(claim, claim?.warranty_type || stepWarranty),
         sono: route?.params?.sono ?? sono,
         workorder_step_id: item.workorder_step_id,
         work_order_workflow_id: effectiveWoWfId,
         assignmentId,
-        warrantyName: claim?.warranty_type || stepWarranty,
         linkedEquipment,
-        viewWarranty: claim,
       },
     });
   }, [canViewWarrantyDetails, navigation, route, sono, item, assignmentId, effectiveWoWfId, stepWarranty, linkedEquipment]);

@@ -238,6 +238,8 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         interfacenumber={interfacenumber}
         currentAmount={currentAmount}
         remainingAmount={remainingAmount}
+        totalAmount={computedTotalDeposits}
+        previousAmount={previousAmount}
         amountError={amountError}
         charges={charges}
         onPaymentComplete={() => {
