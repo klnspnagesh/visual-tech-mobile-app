@@ -504,7 +504,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
   // getAllTechnicians is recreated every render; listing it would refetch on every render.
   useEffect(() => {
     getAllTechnicians();
-  }, [assignmentId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [assignmentId]);
 
   const addTagButton = canCreateWoDetailsTag ? (
     <Pressable
