@@ -774,21 +774,16 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
             accessibilityLabel={`yesorno_button_${String(obj.choice_id)}`}
             >
             <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
-              <RadioButton labelVertical={true}>
-                <RadioButtonInput
-                  obj={obj}
-                  index={i}
-                  isSelected={obj.choice_id == selectedYesNoChoiceId}
-                  borderWidth={1}
-                  buttonInnerColor={Colors.black3}
-                  buttonOuterColor={Colors.black3}
-                  buttonSize={20}
-                  buttonOuterSize={23}
-                  buttonStyle={WorkFlowStyles.btnstyle}
-                  buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
-                />
-                <RadioButtonLabel obj={obj} index={i} labelStyle={WorkFlowStyles.yesnobtn} labelWrapStyle={{}} label="testing" />
-              </RadioButton>
+              <RadioButtonInput
+                obj={obj}
+                index={i}
+                isSelected={obj.choice_id == selectedYesNoChoiceId}
+                borderWidth={1}
+                buttonInnerColor={Colors.black3}
+                buttonOuterColor={Colors.black3}
+                buttonSize={20}
+                buttonOuterSize={23}
+              />
               <View style={styles.ml5}>
                 {orientation === Varaitions.LANDSCAPE ? (
                   <Text style={WorkFlowStyles.onelineText(fontSize)}>{obj.response}</Text>

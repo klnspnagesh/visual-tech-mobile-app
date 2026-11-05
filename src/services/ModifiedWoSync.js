@@ -210,6 +210,128 @@ const readLocalRows = async (table, objects) => {
   return rows;
 };
 
+const STEP_REFERENCE_TYPE = '102';
+
+const readIdSet = async (table, column, ids) => {
+  const values = [...new Set(ids.flatMap(lookupVariants))];
+  const found = new Set();
+  for (let i = 0; i < values.length; i += MAX_LOOKUP_VALUES) {
+    const chunk = values.slice(i, i + MAX_LOOKUP_VALUES);
+    const rows = await runSelect(
+      `SELECT ${column} AS id FROM ${table} WHERE ${column} IN (${chunk.map(() => '?').join(', ')})`,
+      chunk,
+    );
+    rows.forEach(row => found.add(normalizeId(row.id)));
+  }
+  return found;
+};
+
+const readPendingDeletes = async () => {
+  const rows = await runSelect(
+    "SELECT table_name, request_uri FROM Transactions WHERE server_sync = 0 AND table_name IN ('workorder_workflow Delete', 'Attachment Delete')",
+    [],
+  );
+  const workflowIds = new Set();
+  const attachmentIds = new Set();
+  rows.forEach(({ table_name, request_uri }) => {
+    const uri = String(request_uri ?? '');
+    if (table_name === 'Attachment Delete') {
+      const match = uri.match(/\/attachment\/attachment\/([^/?]+)\/delete/);
+      if (match) attachmentIds.add(normalizeId(match[1]));
+    } else {
+      const match = uri.match(/[?&]work_order_workflow_id=([^&]+)/);
+      if (match) workflowIds.add(normalizeId(decodeURIComponent(match[1])));
+    }
+  });
+  return { workflowIds, attachmentIds };
+};
+
+const responseRowsOf = (responseTables, tableName) =>
+  responseTables
+    .filter(table => table?.tableName === tableName && Array.isArray(table.objects))
+    .flatMap(table => table.objects);
+
+const dropDeletedAndOrphanRows = async (changes, responseTables) => {
+  const pending = await readPendingDeletes();
+  const filterChanged = (table, keep) => {
+    if (changes[table]) changes[table].changed = changes[table].changed.filter(item => keep(item.row));
+  };
+
+  const responseWorkflowIds = responseRowsOf(responseTables, 'work_order_workflow')
+    .map(row => normalizeId(row.work_order_workflow_id))
+    .filter(id => !pending.workflowIds.has(id));
+  filterChanged('work_order_workflow', row => !pending.workflowIds.has(normalizeId(row.work_order_workflow_id)));
+
+  const responseSteps = responseRowsOf(responseTables, 'work_order_workflow_step');
+  const stepParentIds = [...new Set(responseSteps.map(row => normalizeId(row.work_order_workflow_id)))];
+  const availableWorkflowIds = new Set([
+    ...responseWorkflowIds,
+    ...(await readIdSet('work_order_workflow', 'work_order_workflow_id', stepParentIds)),
+  ]);
+  pending.workflowIds.forEach(id => availableWorkflowIds.delete(id));
+  const hasParentWorkflow = row => availableWorkflowIds.has(normalizeId(row.work_order_workflow_id));
+  filterChanged('work_order_workflow_step', hasParentWorkflow);
+
+  const isStepReference = row => normalizeId(row.reference_type) === STEP_REFERENCE_TYPE;
+  const attachmentRows = responseRowsOf(responseTables, 'attachment');
+  const linkRows = responseRowsOf(responseTables, 'attachment_link');
+  const referencedStepIds = [...attachmentRows, ...linkRows]
+    .filter(isStepReference)
+    .map(row => normalizeId(row.reference_id));
+  if (!referencedStepIds.length && !linkRows.length) return;
+
+  const availableStepIds = new Set([
+    ...responseSteps.filter(hasParentWorkflow).map(row => normalizeId(row.work_order_workflow_step_id)),
+    ...(await readIdSet('work_order_workflow_step', 'work_order_workflow_step_id', referencedStepIds)),
+  ]);
+  const hasLiveReference = row =>
+    !isStepReference(row) || availableStepIds.has(normalizeId(row.reference_id));
+
+  const keepAttachment = row => !pending.attachmentIds.has(normalizeId(row.id)) && hasLiveReference(row);
+  filterChanged('attachment', keepAttachment);
+
+  const availableAttachmentIds = new Set([
+    ...attachmentRows.filter(keepAttachment).map(row => normalizeId(row.id)),
+    ...(await readIdSet('attachment', 'id', linkRows.map(row => normalizeId(row.attachment_id)))),
+  ]);
+  pending.attachmentIds.forEach(id => availableAttachmentIds.delete(id));
+  filterChanged(
+    'attachment_link',
+    row => availableAttachmentIds.has(normalizeId(row.attachment_id)) && hasLiveReference(row),
+  );
+};
+
+export const withoutDeletedWorkflowRows = async tables => {
+  if (!Array.isArray(tables)) return tables;
+  const workflowTable = 'work_order_workflow';
+  const stepTable = 'work_order_workflow_step';
+  if (!tables.some(table => [workflowTable, stepTable].includes(table?.tableName))) return tables;
+  const { workflowIds: pendingWorkflowIds } = await readPendingDeletes();
+  const isLiveWorkflow = row => !pendingWorkflowIds.has(normalizeId(row.work_order_workflow_id));
+  const responseWorkflowIds = responseRowsOf(tables, workflowTable)
+    .filter(isLiveWorkflow)
+    .map(row => normalizeId(row.work_order_workflow_id));
+  const stepParentIds = [
+    ...new Set(responseRowsOf(tables, stepTable).map(row => normalizeId(row.work_order_workflow_id))),
+  ];
+  const availableWorkflowIds = new Set([
+    ...responseWorkflowIds,
+    ...(await readIdSet(workflowTable, 'work_order_workflow_id', stepParentIds)),
+  ]);
+  pendingWorkflowIds.forEach(id => availableWorkflowIds.delete(id));
+  return tables.map(table => {
+    if (!Array.isArray(table?.objects)) return table;
+    if (table.tableName === workflowTable) return { ...table, objects: table.objects.filter(isLiveWorkflow) };
+    if (table.tableName === stepTable) {
+      return {
+        ...table,
+        objects: table.objects.filter(row => availableWorkflowIds.has(normalizeId(row.work_order_workflow_id))),
+      };
+    }
+    return table;
+  });
+};
+
 const entry = (tableName, operation, objects, extra = {}) => ({
   tableName,
   operation,
@@ -286,8 +408,14 @@ const buildActivityLineEvents = changes => {
 };
 
 const collectTables = async (response, tableNames) => {
-  const tables = normalizeResponseTables(response).filter(table => tableNames.includes(table?.tableName));
-  return tables.length ? collectChanges(tables) : {};
+  const responseTables = normalizeResponseTables(response);
+  const tables = responseTables.filter(table => tableNames.includes(table?.tableName));
+  if (!tables.length) return {};
+  const changes = await collectChanges(tables);
+  if (tableNames.some(name => ATTACHMENT_TABLES.includes(name))) {
+    await dropDeletedAndOrphanRows(changes, responseTables);
+  }
+  return changes;
 };
 
 export const applyAttachmentSyncEvents = async (response, handleEvent) => {
@@ -316,6 +444,7 @@ export const applyActivityLineSyncEvents = async (response, onApplied) => {
 export const buildSyncEventsFromModifiedWo = async response => {
   const responseTables = normalizeResponseTables(response);
   const changes = await collectChanges(responseTables);
+  await dropDeletedAndOrphanRows(changes, responseTables);
   const changedOf = table => changes[table]?.changed ?? [];
   const techId = normalizeId(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
 
