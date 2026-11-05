@@ -282,8 +282,28 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
+        if (data?.note_id != null && String(data.note_id) !== String(clientId)) {
+          tx.executeSql(
+            'DELETE FROM note WHERE note_id = ? AND EXISTS (SELECT 1 FROM note WHERE note_id = ?)',
+            [data.note_id, clientId],
+          );
+        }
+        const serverUser = data?.userDetails;
+        const serverUserJson =
+          serverUser && typeof serverUser === 'object'
+            ? JSON.stringify({
+                user_id: serverUser.user_id,
+                first_name: serverUser.first_name,
+                last_name: serverUser.last_name,
+                technician_code: serverUser.technician_code,
+                fullname: `${serverUser.first_name ?? ''} ${serverUser.last_name ?? ''}`.trim(),
+              })
+            : null;
         tx.executeSql(
-          'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?, sub_reference_id = ?  WHERE transaction_id=? OR note_id = ? OR uuid_id = ?',
+          `UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?, sub_reference_id = ?,
+             created_by = CASE WHEN created_by IS NULL OR created_by = '' THEN ? ELSE created_by END,
+             userDetails = CASE WHEN userDetails IS NULL OR userDetails = '' THEN ? ELSE userDetails END
+           WHERE transaction_id=? OR note_id = ? OR uuid_id = ?`,
           [
             data?.note_id,
             data?.work_order_id,
@@ -296,7 +316,10 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
             data?.transaction_id,
             data?.uuid_id,
             data?.sub_reference_id,
+            data?.created_by ?? null,
+            serverUserJson,
             transID,
+            clientId,
             clientId,
           ],
           async (_, results) => {

@@ -8,7 +8,7 @@ import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbCo
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
 import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
-import { createWarrantyClaim, addAndUpdateWarranty, extractWarrantyId, getWarrantyAccounts, getWarrantyTypes, notifyWarrantyClaim } from '../../services/WarrantyService';
+import { createWarrantyClaim, addAndUpdateWarranty, extractWarrantyId, getWarrantyAccounts, getWarrantyTypes, notifyWarrantyClaim, validateWarrantySerial } from '../../services/WarrantyService';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
 import { getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
@@ -23,7 +23,10 @@ import Strings from '../../utils/Strings';
 import {
   CUSTOMER_FIELDS,
   WARRANTY_TYPES,
+  getCheckingSerialMessage,
   getInfoFields,
+  getInvalidSerialMessage,
+  getValidSerialMessage,
   isWelbiltWarranty,
 } from './utils/WarrantyFields';
 import {
@@ -48,6 +51,8 @@ import { processWorkflowCompletion } from '../workflow/components/utils/Completi
 
 const CUSTOMER_KEY_SET = new Set(CUSTOMER_FIELDS.map(f => f.key));
 const NO_FIELD_ERRORS = {};
+const NO_FIELD_STATUSES = {};
+const NO_SERIAL_CHECK = { status: 'idle', message: '' };
 // Hoshizaki's Distributor / Vendor, filled from the equipment's manufacturer
 // like VTWeb's HandleSelectEquipment.
 const getEquipmentVendor = equipment => {
@@ -164,6 +169,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const [accountOptions, setAccountOptions] = useState([]);
   const [warrantyTypeOptions, setWarrantyTypeOptions] = useState([]);
   const [loadingManufacturerData, setLoadingManufacturerData] = useState(false);
+  // Result of the vendor's serial/validate API: idle | checking | valid | invalid.
+  const [serialCheck, setSerialCheck] = useState(NO_SERIAL_CHECK);
+  const serialError = serialCheck.status === 'invalid' ? serialCheck.message : '';
   const [laborLines, setLaborLines] = useState(() => (Array.isArray(viewData?.labor) ? viewData.labor : []));
   const [highlightedFields, setHighlightedFields] = useState([]);
   const [modalErrors, setModalErrors] = useState([]);
@@ -183,6 +191,15 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const welbiltDateErrors = React.useMemo(
     () => (isWelbilt && !isViewMode ? getWelbiltDateErrors(infoValues) : NO_FIELD_ERRORS),
     [isWelbilt, isViewMode, infoValues],
+  );
+  const infoFieldErrors = React.useMemo(
+    () => (serialError ? { ...welbiltDateErrors, serialNumber: serialError } : welbiltDateErrors),
+    [welbiltDateErrors, serialError],
+  );
+  // Non-error notes shown under a field ({ [fieldKey]: { status, message } }).
+  const infoFieldStatuses = React.useMemo(
+    () => (serialCheck.status === 'checking' || serialCheck.status === 'valid' ? { serialNumber: serialCheck } : NO_FIELD_STATUSES),
+    [serialCheck],
   );
   const customerNameRef = useRef('');
 
@@ -215,6 +232,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     savedWarrantyId,
     existingClaimNumber,
     editingSavedClaim,
+    isViewMode,
   };
 
   useEffect(() => {
@@ -331,8 +349,73 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
   const warrantyVendor = String(warrantyName || '').trim().toLowerCase().replace(/\s+/g, '');
 
+  const validatesSerial = infoFields.some(field => field.key === 'serialNumber' && field.validateWithVendor);
+  const serialToValidate = String(infoValues.serialNumber || '').trim();
+  const mfgCodeToValidate = infoValues.manufactureCode || '';
+  // Serial + code of the latest check and its request, so a slow reply for an
+  // older value is dropped and Post Claims can wait on one still running.
+  const serialCheckRef = useRef({ key: '', promise: null });
+  const postingRef = useRef(false);
+
+  // Runs when the serial field loses focus (keyboard Done blurs it too) and
+  // before Post Claims. Resolves to the check result. A failed request
+  // (offline, server error) leaves the field unmarked rather than blocking
+  // the claim.
+  const validateSerial = useCallback(() => {
+    const { infoValues: values, isViewMode: viewing } = latestRef.current;
+    const serial = String(values.serialNumber || '').trim();
+    const mfgCode = values.manufactureCode || '';
+    if (!validatesSerial || viewing || !serial || !mfgCode) return Promise.resolve(NO_SERIAL_CHECK);
+    const checkKey = `${mfgCode}|${serial}`;
+    if (serialCheckRef.current.key === checkKey) return serialCheckRef.current.promise;
+    setSerialCheck({ status: 'checking', message: getCheckingSerialMessage(serial, latestRef.current.warrantyName) });
+    const promise = (async () => {
+      let result = NO_SERIAL_CHECK;
+      let failed = false;
+      try {
+        const { isValid, message } = await validateWarrantySerial(warrantyVendor, mfgCode, serial);
+        result = isValid
+          ? { status: 'valid', message: getValidSerialMessage(serial) }
+          : { status: 'invalid', message: message || getInvalidSerialMessage(serial) };
+      } catch (_) {
+        failed = true;
+      }
+      if (serialCheckRef.current.key === checkKey) {
+        setSerialCheck(result);
+        // Forget a failed check so the next blur or Post Claims tries again.
+        if (failed) serialCheckRef.current = { key: '', promise: null };
+      }
+      return result;
+    })();
+    serialCheckRef.current = { key: checkKey, promise };
+    return promise;
+  }, [validatesSerial, warrantyVendor]);
+
+  // Editing the serial or picking another code makes the last result stale;
+  // a new code with a serial already typed is checked straight away, since
+  // there's no blur to trigger it.
+  useEffect(() => {
+    serialCheckRef.current = { key: '', promise: null };
+    setSerialCheck(NO_SERIAL_CHECK);
+  }, [serialToValidate]);
+  useEffect(() => {
+    serialCheckRef.current = { key: '', promise: null };
+    setSerialCheck(NO_SERIAL_CHECK);
+    validateSerial();
+  }, [mfgCodeToValidate]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleInfoFieldBlur = useCallback(key => {
+    if (key === 'serialNumber') validateSerial();
+  }, [validateSerial]);
+
   const handleManufacturerSelect = useCallback(async item => {
     handleChange('manufactureCode', item.name ?? '');
+    // Clearing the code locks its dependent fields again, so drop what was typed in them.
+    if (!item.name) {
+      infoFields
+        .filter(field => field.dependsOn === 'manufactureCode')
+        .forEach(field => handleChange(field.key, ''));
+    }
     handleChange('AccountNumber', '');
     handleChange('warrantyType', '');
     setAccountOptions([]);
@@ -361,7 +444,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       })(),
     ]);
     setLoadingManufacturerData(false);
-  }, [warrantyVendor, handleChange]);
+  }, [warrantyVendor, handleChange, infoFields]);
 
   const handleEquipSelection = useCallback(equipment => {
     setSelectedEquipment(equipment);
@@ -647,7 +730,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     } catch (_) {}
   }, []);
 
-  const handlePostClaims = useCallback(async () => {
+  const postClaims = useCallback(async () => {
     const {
       submittingClaim, canSaveWarranty, warrantyName, infoValues,
       customerValues, primaryContact, workOrdersById, assignmentId,
@@ -673,6 +756,24 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       setHighlightedFields(missing.map(field => field.key));
       setErrorModal(true);
       return;
+    }
+
+    if (validatesSerial) {
+      // Spinner while the check waits on the API; it also locks the info fields
+      // (see canEditWarrantyInfo below), so the serial checked is the one posted.
+      setSubmittingClaim(true);
+      let serialResult;
+      try {
+        serialResult = await validateSerial();
+      } finally {
+        setSubmittingClaim(false);
+      }
+      if (serialResult.status === 'invalid') {
+        setModalErrors([serialResult.message]);
+        setHighlightedFields(['serialNumber']);
+        setErrorModal(true);
+        return;
+      }
     }
 
     if (isWelbilt) {
@@ -818,7 +919,19 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     } finally {
       setSubmittingClaim(false);
     }
-  }, [getMissingRequiredFields, buildWarrantyClaimPayload, buildSavedWarrantyDetails, navigateToWarrantyInfo, navigation, completeWarrantyWorkflowStep]);
+  }, [getMissingRequiredFields, validatesSerial, validateSerial, buildWarrantyClaimPayload, buildSavedWarrantyDetails, navigateToWarrantyInfo, navigation, completeWarrantyWorkflowStep]);
+
+  // submittingClaim only stops a second tap once it has re-rendered; the ref
+  // covers that gap for the whole post, serial check included.
+  const handlePostClaims = useCallback(async () => {
+    if (postingRef.current) return;
+    postingRef.current = true;
+    try {
+      await postClaims();
+    } finally {
+      postingRef.current = false;
+    }
+  }, [postClaims]);
 
   const handleClaimSubmittedOk = useCallback(() => {
     setClaimSubmittedModal(false);
@@ -961,14 +1074,16 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           infoValues={infoValues}
           onChange={handleChange}
           highlightedFields={highlightedFields}
-          canEditWarrantyInfo={canEditWarrantyInfo && !isViewMode}
+          canEditWarrantyInfo={canEditWarrantyInfo && !isViewMode && !submittingClaim}
           manufacturerOptions={manufacturerOptions}
           accountOptions={accountOptions}
           warrantyTypeOptions={warrantyTypeOptions}
           loadingManufacturerData={loadingManufacturerData}
           onManufacturerSelect={handleManufacturerSelect}
           onDatePress={handleDatePress}
-          fieldErrors={welbiltDateErrors}
+          fieldErrors={infoFieldErrors}
+          fieldStatuses={infoFieldStatuses}
+          onFieldBlur={handleInfoFieldBlur}
         />
 
         <WarrantyRegistrySection

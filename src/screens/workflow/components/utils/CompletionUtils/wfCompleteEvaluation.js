@@ -23,6 +23,9 @@ const isIncomplete = (v) => !isComplete(v);
 const sameId = (a, b) => a != null && b != null && String(a) === String(b);
 
 // Scan stepsById for the step that owns stepId in its wostepsids
+const isValidWorkflowId = id =>
+  id !== null && id !== undefined && String(id).trim() !== '' && String(id) !== '0';
+
 const findParentStepOf = (stepId, stepsById) => {
   return Object.values(stepsById).find(s =>
     (s.wostepsids || []).some(id => sameId(id, stepId))
@@ -207,7 +210,11 @@ export const processWorkflowCompletion = async ({
   sono,
   assignmentId,
 }) => {
-  const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
+  const workflowId = MathTruncStringHandler(
+    String(specificStep.work_order_workflow_id) === '0'
+      ? specificStep.parent_work_order_workflow_id
+      : specificStep.work_order_workflow_id,
+  );
   const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
 
 
@@ -244,6 +251,10 @@ export const processWorkflowCompletion = async ({
     return;
   }
   // ───────────────────────────────────────────────────────────────────────
+
+  if (!isValidWorkflowId(workflowId)) {
+    return;
+  }
 
   // Load full workflow steps (parents + children attached under each parent)
   let WFStepData = await getWoFlowStepAndType(sono, workflowId);

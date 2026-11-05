@@ -33,6 +33,8 @@ import {
   deleteRecentViewOnWorkorderWFById,
 } from './DbWorkFlows';
 
+export const WORKFLOW_SYNCED_EVENT = 'WORKFLOW_SYNCED';
+
 
 const isPendingUploadId = id => !/^\d+$/.test(String(id ?? ''));
 
