@@ -16,9 +16,9 @@
 #   public *;
 #}
 
-# Disabling obfuscation is useful if you collect stack traces from production crashes
-# (unless you are using a system that supports de-obfuscate the stack traces).
--dontobfuscate
+-repackageclasses
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
 # React Native
 
@@ -58,8 +58,6 @@
 
 -keepattributes Signature
 -keepattributes *Annotation*
--keep class okhttp3.** { *; }
--keep interface okhttp3.** { *; }
 -dontwarn okhttp3.**
 
 # okio
@@ -69,8 +67,38 @@
 -dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
 -dontwarn okio.**
 
--keep class com.twilio.** { *; }
--keep class tvi.webrtc.** { *; }
+-keepclassmembers class com.eko.RNBGDTaskConfig,
+                        com.eko.RNBGDUploadTaskConfig,
+                        com.eko.utils.StorageManager$PausedDownloadInfoData {
+    <fields>;
+}
+
+-keep class android.print.** { *; }
+
+-keepclassmembers class com.facebook.react.views.view.ReactViewGroup {
+    void setPointerEvents(com.facebook.react.uimanager.PointerEvents);
+}
+
+-keep class com.mrousavy.camera.core.types.JSUnionValue { *; }
+-keep class com.mrousavy.camera.core.types.Orientation { *; }
+-keep class com.mrousavy.camera.core.types.PixelFormat { *; }
+
+-keep class com.facebook.react.devsupport.CxxInspectorPackagerConnection { *; }
+-keep class com.facebook.react.devsupport.CxxInspectorPackagerConnection$* { *; }
+-keep interface com.facebook.react.interfaces.TaskInterface { *; }
+-keep class com.facebook.react.runtime.cxxreactpackage.CxxReactPackage { *; }
+
+-keep class org.opencv.core.CvException { *; }
+-keep class org.opencv.core.MatOfInt { *; }
+
+-keep class com.android.installreferrer.api.** { *; }
+-keepclassmembers class com.google.android.gms.common.GoogleApiAvailability {
+    public static *** getInstance();
+    public int isGooglePlayServicesAvailable(android.content.Context);
+}
+-keepclassmembers class com.swmansion.rnscreens.ScreenFragment {
+    public *** getScreen();
+}
 
 # pdfbox-android (via react-native-html-to-pdf) references the optional
 # JPEG2000 decoder from com.gemalto.jp2:jp2-android, which isn't bundled.
