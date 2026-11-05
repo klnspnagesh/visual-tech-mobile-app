@@ -23,6 +23,9 @@ const getWarrantyAccountsUrl = (vendor, mfgCode) =>
 const getWarrantyTypesUrl = (vendor, mfgCode) =>
   `/warranty/types?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
 
+const getValidateSerialUrl = (vendor, mfgCode, serial) =>
+  `/warranty/serial/validate?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}&serial=${encodeURIComponent(serial)}`;
+
 const getAddAndUpdateWarrantyUrl = () => `/WorkOrder/AddAndUpdateWarranty`;
 const getUpdateWarrantyUrl = () => `/Maintenance/warranty/update`;
 
@@ -254,6 +257,55 @@ export const getWarrantyTypes = async (vendor, mfgCode) => {
 
 
 
+
+// The response shape isn't confirmed, so this reads the likely flags and
+// returns undefined when none is there - the caller treats that as an unknown
+// result, neither valid nor invalid.
+const VALID_FLAG_KEYS = ['isValid', 'valid', 'IsValid', 'Valid'];
+const readValidFlag = body => {
+  for (const source of [body, body?.data]) {
+    if (!source || typeof source !== 'object') continue;
+    for (const key of VALID_FLAG_KEYS) {
+      if (typeof source[key] === 'boolean') return source[key];
+    }
+  }
+  return typeof body?.data === 'boolean' ? body.data : undefined;
+};
+
+const readSerialMessage = body =>
+  body && typeof body === 'object' ? body.message || body.data?.message || body.errorMessage || '' : '';
+
+// Statuses the vendor may use to reject a serial. Only counted as invalid when
+// the body says so with an explicit false flag; a bare message (route not
+// found, a missing parameter) or an auth/server error is a failed check and
+// doesn't block the claim.
+const INVALID_SERIAL_STATUSES = [400, 404, 422];
+
+// Resolves to { isValid: true | false, message }. Throws when the check
+// failed or the reply has no valid flag, so the screen shows nothing and
+// checks again next time.
+export const validateWarrantySerial = async (vendor, mfgCode, serial) => {
+  const url = getValidateSerialUrl(vendor, mfgCode, serial);
+  try {
+    const response = await middlewareApi.get(url);
+    const body = response.data;
+    const isValid = readValidFlag(body);
+    if (isValid === undefined) throw new Error('Serial validation reply has no valid flag');
+    return { isValid, message: readSerialMessage(body) };
+  } catch (err) {
+    if (err.response) {
+      const { status, data } = err.response;
+      if (INVALID_SERIAL_STATUSES.includes(status) && readValidFlag(data) === false) {
+        return { isValid: false, message: readSerialMessage(data) };
+      }
+      const error = new Error(err.response.data?.message || `Failed to validate serial number (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
+  }
+};
 
 export const getSponsorWarrantyErpNames = async () => {
   const url = getSponsorWarrantyErpNamesUrl();
