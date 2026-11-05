@@ -11,6 +11,7 @@ import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 const AiAddedPartsCard = ({ parts }) => (
   <View
     testID={ai_troubleshoot_test_ids.added_parts_card}
+    accessible={false}
     accessibilityLabel={ai_troubleshoot_test_ids.added_parts_card}
     style={styles.card}
   >
@@ -61,7 +62,10 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.TXTINPT,
   },
   partName: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontSize: theme.fontSize.sm,
     color: Colors.black,
     fontFamily: theme.fontFamily.medium,
