@@ -3302,6 +3302,15 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       notifyAvatarChanged(meta.reference_type, result.attachmentRecord?.reference_id ?? meta.reference_id);
     }
 
+    if (
+      Number(meta.reference_type) === notesTagsTypes.work_order_pre_signature ||
+      Number(meta.reference_type) === notesTagsTypes.work_order_post_signature
+    ) {
+      EventRegister.emit('WO_SIGNATURE_UPDATED', {
+        sono: result.attachmentRecord?.reference_id ?? meta.reference_id,
+      });
+    }
+
     // Clean up the file we copied to DocumentDirectoryPath in _buildPendingRecord.
     try {
       const cleanPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;

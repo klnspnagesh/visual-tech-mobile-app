@@ -260,6 +260,12 @@ export const upDateRecentViewAfterAsyn = async (
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
+        if (data?.recent_view_id != null && String(data.recent_view_id) !== String(clientId)) {
+          tx.executeSql(
+            'DELETE FROM recent_view WHERE recent_view_id = ? AND EXISTS (SELECT 1 FROM recent_view WHERE recent_view_id = ?)',
+            [data.recent_view_id, clientId],
+          );
+        }
         tx.executeSql(
           'UPDATE recent_view SET view_type = ?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ?, recent_view_id   = ? WHERE recent_view_id = ?',
           [
