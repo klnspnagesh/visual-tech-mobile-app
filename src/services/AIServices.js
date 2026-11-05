@@ -461,7 +461,15 @@ export const saveTroubleshootingWorkflowTemplate = async ({
 // the app answers those through sendTroubleshootToolResults.
 // `toolResults` answers tool calls still open from the previous turn (actions
 // the technician moved on from), so the server never waits on one.
-export const sendTroubleshootChat = async ({ troubleshootSessionId, message, base64Images = [], tools, toolResults }) => {
+export const sendTroubleshootChat = async ({
+  troubleshootSessionId,
+  message,
+  base64Images = [],
+  tools,
+  toolResults,
+  recentRecords = [],
+  clientDate,
+}) => {
   try {
     const response = await middlewareApi.post(
       '/Equipment/ai/troubleshoot/chat',
@@ -471,6 +479,10 @@ export const sendTroubleshootChat = async ({ troubleshootSessionId, message, bas
         // Photos taken for this message; they are already work order
         // attachments, this copy is only what the AI looks at.
         images: base64Images,
+        // Records opened lately and today's date, so the AI can find "the
+        // work order I saw yesterday".
+        recent_records: recentRecords,
+        client_date: clientDate,
         ...(Array.isArray(tools) && tools.length ? { tools } : {}),
         ...(Array.isArray(toolResults) && toolResults.length ? { tool_results: toolResults } : {}),
       },
@@ -520,6 +532,7 @@ export const sendTroubleshootToolResults = async ({ troubleshootSessionId, resul
 // Earlier conversations on a work order, or on a piece of equipment across all
 // its work orders, newest first.
 export const getTroubleshootSessions = async ({ workOrderId, equipmentId, customerId, limit = 10 }) => {
+  console.log({ workOrderId, equipmentId, customerId, limit }, 'dsrdydfgs');
   try {
     const response = await middlewareApi.get('/Equipment/ai/troubleshoot/sessions', {
       params: {
@@ -604,6 +617,28 @@ export const getTroubleshootChat = async troubleshootSessionId => {
 // the conversation's owner may read it (checked by the server).
 // Returns { success, data: { ai_workflow_id, name, work_order_workflow_id,
 // on_work_order, steps: [...] } }.
+// Parts the AI picks for the conversation's work order, from the catalog
+// matches for `terms` (the server's and deviceCandidates, this device's own
+// catalog with stock) and what the unit and its model used before. Nothing is
+// added: the technician confirms the picks and the app saves them.
+// Returns data: { work_order_id, parts: [{ part_number, description,
+// unit_price, quantity, reason, evidence }], note }.
+export const suggestConversationParts = async (troubleshootSessionId, { workOrderId, terms, deviceCandidates }) => {
+  try {
+    const response = await middlewareApi.post(
+      `/Equipment/ai/troubleshoot/chat/${troubleshootSessionId}/parts/suggest`,
+      { work_order_id: workOrderId ?? null, terms, device_candidates: deviceCandidates },
+      { timeout: 120000 },
+    );
+    if (response?.data?.success) {
+      return { success: true, data: response?.data?.data };
+    }
+    return { success: false, error: response?.data?.message || 'Could not pick parts right now.' };
+  } catch (err) {
+    return { success: false, error: err?.response?.data?.message || err?.message || 'Could not pick parts right now.' };
+  }
+};
+
 export const getConversationWorkflow = async troubleshootSessionId => {
   try {
     const response = await middlewareApi.get(
@@ -615,5 +650,29 @@ export const getConversationWorkflow = async troubleshootSessionId => {
     return { success: false, error: response?.data?.message || 'Could not load the workflow.' };
   } catch (err) {
     return { success: false, error: err?.response?.data?.message || err?.message || 'Could not load the workflow.' };
+  }
+};
+
+// Saves the technician's edit to the conversation's workflow: its name and the
+// whole step tree (see AiWorkflowEditor's toEditTree). The server checks the
+// permission (aiAssistant.workflows.edit) and keeps every step
+// something is recorded on as it is. Returns the refine response: {
+// workflowData, template_steps, template_choices, refined_work_order_workflow_id,
+// removed_work_order_workflow_step_ids, removed_workflow_step_ids }.
+export const editConversationWorkflow = async (troubleshootSessionId, { name, steps }) => {
+  try {
+    const response = await middlewareApi.post(
+      `/Equipment/ai/troubleshoot/chat/${troubleshootSessionId}/workflow/edit`,
+      { name, steps },
+      { timeout: 120000 },
+    );
+    if (response?.data?.success) return { success: true, data: response?.data?.data };
+    return { success: false, error: response?.data?.message || 'Could not save the workflow.' };
+  } catch (err) {
+    console.error('[AI] editConversationWorkflow error: status=', err?.response?.status, 'message=', err?.message);
+    return {
+      success: false,
+      error: err?.response?.data?.message || err?.message || 'Could not save the workflow.',
+    };
   }
 };
