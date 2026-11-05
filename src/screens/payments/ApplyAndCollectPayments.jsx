@@ -52,7 +52,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const [showMessage, setShowMessage] = useState('');
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
   const [expandedLines, setExpandedLines] = useState({});
-  const [chargesLoaded, setChargesLoaded] = useState(false);
+  const [doneConfirmVisible, setDoneConfirmVisible] = useState(false);
   const [completingDone, setCompletingDone] = useState(false);
   const completingDoneRef = useRef(false);
 
@@ -77,7 +77,6 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     if (data?.TotalDeposit1 != null) {
       setPreviousAmount(Number(data?.TotalDeposit1).toFixed(2));
     }
-    setChargesLoaded(true);
   };
 
   // Runs the deferred Done status change once. Returns false if it was already running.
@@ -129,16 +128,6 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     }
   }, [balanceDue, currentAmountEdited]);
 
-  // Done with nothing left to collect (no charges, or already paid in full): complete
-  // straight away. Waits for the charges to load so a failed load never reads as $0.
-  useEffect(() => {
-    if (!completeDoneOnPayment || !chargesLoaded || toCents(balanceDue) > 0) return;
-    completeDoneStatus().then(ran => {
-      if (ran) navigation.goBack();
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chargesLoaded, balanceDue]);
-
   const handleCurrentAmountChange = value => {
     setCurrentAmountEdited(true);
     setCurrentAmount(String(value ?? '').replace(/[^0-9.]/g, ''));
@@ -156,6 +145,11 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           : 'Current Amount must be greater than $ 0.00.';
 
   const handleCollectPayment = () => {
+    // Opened from Done with nothing left to collect: ask before marking the WO Done.
+    if (completeDoneOnPayment && toCents(balanceDue) <= 0) {
+      setDoneConfirmVisible(true);
+      return;
+    }
     if (amountError) {
       setShowMessage(amountError);
       setMessageModalVisible(true);
@@ -265,6 +259,23 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           showMessage={showMessage}
           closeModal={() => setMessageModalVisible(false)}
           primaryResponseButton={Strings.BTNPOSITIVE}
+        />
+      )}
+
+      {doneConfirmVisible && (
+        <ShowMessageModal
+          messageModalVisible={doneConfirmVisible}
+          showMessage={Strings.NO_BALANCE_MARK_DONE}
+          multipleActions
+          secondaryResponseButton={Strings.CANCEL}
+          primaryResponseButton={Strings.MARK_DONE}
+          isLoading={completingDone}
+          closeModal={() => setDoneConfirmVisible(false)}
+          handleMessageModal={async () => {
+            const ran = await completeDoneStatus();
+            setDoneConfirmVisible(false);
+            if (ran) navigation.goBack();
+          }}
         />
       )}
 
