@@ -26,6 +26,14 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import { getInfoFields, formatDateDisplay, formatTimeDisplay, isWelbiltWarranty, REASON_FOR_DELAY } from '../utils/WarrantyFields';
 import { getJobClaimNumber } from '../utils/WarrantyPayloads';
+import { scaleIconBox } from '../../../utils/Values';
+import { useFontSize } from '../../../components/FontSizeContext';
+
+// Stands in for the Edit button (10px padding each side of its icon), so it
+// grows with that icon and the title stays centred at a large icon size.
+const headerSpacerSize = () => ({
+  width: 40 + scaleIconBox(theme.iconSize.sm) - theme.iconSize.sm,
+});
 
 const getInfoDisplayFields = warrantyName => [
   ...getInfoFields(warrantyName).map(field => ({
@@ -102,6 +110,8 @@ const WarrantyInfo = ({ route, navigation }) => {
     viewWarranty = null,
   } = route?.params ?? {};
 
+  // Re-renders on an icon size change so the header spacer keeps matching the Edit button.
+  useFontSize();
   const uId = useLoginDetailsStore.getState()?.[Strings.EMPID];
   const canViewWarrantyDetails = getRolePermission('warranty.details.view');
   const canViewWarrantyInfo = getRolePermission('warranty.details.warrantyInfo.view');
@@ -263,7 +273,7 @@ const WarrantyInfo = ({ route, navigation }) => {
             <EditPencil width={theme.iconSize.sm} height={theme.iconSize.sm} />
           </Pressable>
         ) : (
-          <View style={styles.headerSpacer} />
+          <View style={[styles.headerSpacer, headerSpacerSize()]} />
         )}
       </View>
 

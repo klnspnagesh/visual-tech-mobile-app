@@ -137,10 +137,18 @@ export const pushDataplateAliases = async (derivedEntries, deviceId, database) =
   }
 };
 
-export const getEquipmentManuals = async (manufacturer, model) => {
+// `manufacturerCode` must be the equipment's manufacturer code: the server saves
+// the manuals it finds under that value, and the Manuals list
+// (getEqptManualsAsync) looks them up by the same code. The readable name goes
+// in `manufacturerDescription`, which the server gives the AI alongside the code.
+export const getEquipmentManuals = async (manufacturerCode, model, manufacturerDescription) => {
   try {
+    const description =
+      manufacturerDescription && manufacturerDescription !== manufacturerCode
+        ? `&manufacturerDescription=${encodeURIComponent(manufacturerDescription)}`
+        : '';
     const response = await middlewareApi.get(
-      `/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturer)}`,
+      `/Manuals/ManualsSearchAI?modelCode=${encodeURIComponent(model)}&manufacturerName=${encodeURIComponent(manufacturerCode ?? '')}${description}`,
     );
 
     if (response?.data?.success) {

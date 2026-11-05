@@ -223,6 +223,11 @@ export const equipment_test_ids = {
   equipment_library_ai_manual_open: (id) => `equipment_library_ai_manual_open_${id}`,
   equipment_library_manual_download_progress: 'equipment_library_manual_download_progress',
   equipment_library_manual_download_cancel: 'equipment_library_manual_download_cancel',
+  equipment_library_manual_web_modal: 'equipment_library_manual_web_modal',
+  equipment_library_manual_web_status: 'equipment_library_manual_web_status',
+  equipment_library_manual_web_view: 'equipment_library_manual_web_view',
+  equipment_library_manual_web_browser: 'equipment_library_manual_web_browser',
+  equipment_library_manual_web_cancel: 'equipment_library_manual_web_cancel',
   equipment_add_modal_backdrop: 'equipment_add_modal_backdrop',
   equipment_add_modal_close: 'equipment_add_modal_close',
   equipment_add_modal_current: 'equipment_add_modal_current',
@@ -1427,6 +1432,9 @@ export const ai_troubleshoot_test_ids = {
   workflow_edit_add: (parentKey, answer) => `ai_troubleshoot_workflow_edit_add_${parentKey}_${answer ?? 'top'}`,
   workflow_edit_add_type: (parentKey, answer, type) =>
     `ai_troubleshoot_workflow_edit_add_${parentKey}_${answer ?? 'top'}_${String(type).replace(/\W+/g, '_')}`,
+  // Closing the step-type list without adding a step.
+  workflow_edit_add_cancel: (parentKey, answer) =>
+    `ai_troubleshoot_workflow_edit_add_cancel_${parentKey}_${answer ?? 'top'}`,
   chat_rename_cancel: 'ai_troubleshoot_chat_rename_cancel_button',
   history_session: id => `ai_assistant_history_session_row_${id}`,
   chat_close: 'ai_troubleshoot_chat_close',

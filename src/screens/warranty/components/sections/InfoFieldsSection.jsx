@@ -113,8 +113,10 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
             }
           />
         ) : field.type === 'date' ? (
+          // The error sits beside the field, not inside it: an accessible
+          // Pressable hides what it wraps (and its testID) from iOS automation.
+          <View key={field.key}>
           <Pressable
-            key={field.key}
             testID={create_warranty_screen_test_ids.field(field.key)}
             accessible={true}
             accessibilityLabel={create_warranty_screen_test_ids.field(field.key)}
@@ -136,6 +138,7 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
               LogoComponent={() => <CalendarIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
               errorBorder={highlightedFields.includes(field.key) || Boolean(fieldErrors?.[field.key])}
             />
+          </Pressable>
             {fieldErrors?.[field.key] ? (
               <Text
                 style={styles.fieldErrorText}
@@ -145,7 +148,7 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
                 {fieldErrors[field.key]}
               </Text>
             ) : null}
-          </Pressable>
+          </View>
         ) : field.type === 'time' ? (
           <Pressable
             key={field.key}

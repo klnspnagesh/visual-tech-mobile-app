@@ -540,6 +540,12 @@ export default {
   AI_MANUALS_NONE: 'No AI manuals were found for this equipment.',
   INTERNAL_MANUALS: 'Internal manuals',
   AI_MANUALS: 'Ai manuals',
+  MANUAL_WEB_CONNECTING: 'Opening manual...',
+  MANUAL_WEB_VERIFYING: "The manual's website is checking this device. If a check appears below, complete it.",
+  MANUAL_WEB_DOWNLOADING: 'Downloading manual...',
+  MANUAL_WEB_SAVING: 'Saving manual...',
+  MANUAL_WEB_OPEN_BROWSER: 'Open in browser',
+  MANUAL_WEB_CANCEL: 'Cancel',
 
   //PIN LOGIN
   PINLOGIN: 'Pin Login',
