@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { View, Pressable, Text } from 'react-native';
 import EqptInfoIcon from '../../../../assets/Images/EqptInfo.svg';
 import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
@@ -17,6 +17,8 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
   onToggleExpand,
   activeDropdownId,
   setActiveDropdownId,
+  // (node) => void: scrolls the opened dropdown into view.
+  onDropdownOpen,
   infoValues,
   onChange,
   highlightedFields,
@@ -30,6 +32,8 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
   // { [dateFieldKey]: message } shown under that date (Welbilt date rules).
   fieldErrors,
 }) {
+  const dropdownRefs = useRef({});
+
   return (
     <View style={styles.section}>
       <SectionHeader
@@ -44,6 +48,7 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
         field.type === 'dropdown' ? (
           <CustomSearchDropdown
             key={field.key}
+            ref={node => { dropdownRefs.current[field.key] = node; }}
             data={
               field.key === 'manufactureCode' ? manufacturerOptions :
               field.key === 'AccountNumber' ? accountOptions :
@@ -71,7 +76,10 @@ const InfoFieldsSection = React.memo(function InfoFieldsSection({
                 ? onManufacturerSelect
                 : item => onChange(field.key, item.name ?? '')
             }
-            onDropDownActive={id => setActiveDropdownId(id)}
+            onDropDownActive={id => {
+              setActiveDropdownId(id);
+              if (id) onDropdownOpen?.(dropdownRefs.current[field.key]);
+            }}
             activeDropdownId={activeDropdownId}
             setActiveDropdownId={setActiveDropdownId}
             isLabelRequired
