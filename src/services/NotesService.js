@@ -21,6 +21,7 @@ import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
 import { ninePackApi, middlewareApi } from './ApiClient';
+import { PARENT_NOT_SYNCED } from './OfflineIdResolver';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../store/globalStore';
 import {
@@ -85,10 +86,21 @@ export const addWorkFlowNotesAsync = async (
       reference_type: ReferenceType,
       data: inpObj,
     };
+    let resJson;
     if (network) {
-      const response = await ninePackApi.post(requestPath, obj);
-      const resJson = response.data;
-      if (resJson.success) {
+      try {
+        const response = await ninePackApi.post(requestPath, obj);
+        resJson = response.data;
+      } catch (error) {
+        if (error?.code !== PARENT_NOT_SYNCED) {
+          throw error;
+        }
+      }
+    }
+    const savedNote = resJson?.data?.notesResponse;
+    const isRealNote = savedNote !== null && typeof savedNote === 'object';
+    if (network && resJson && (resJson.success === false || isRealNote)) {
+      if (resJson.success && isRealNote) {
         // Execute other methods in background
         const transactionId = await insertTransactionFromObject({
           ...transaction_object,
@@ -142,7 +154,7 @@ export const addWorkFlowNotesAsync = async (
         MathTruncHandler(id),
         ReferenceType,
         MathTruncHandler(referenceId),
-        user_details
+        user_details ?? useLoginDetailsStore.getState()?.userDetails
       );
 
         const woId = res?.data?.notesResponse?.workorder_id
