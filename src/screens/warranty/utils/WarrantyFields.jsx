@@ -149,16 +149,17 @@ const WELBILT_ONLY_KEYS = new Set([
 // Welbilt-shaped form they had before its Service Details fields were added.
 const DEFAULT_INFO_FIELDS = WELBILT_INFO_FIELDS.filter(field => !WELBILT_ONLY_KEYS.has(field.key));
 
-// TODO: fill in Hoshizaki-specific fields
+// Same keys and labels as VTWeb's hoshizakiInfoFields, so a claim saved here
+// opens filled in VTWeb's view (view_data.form) and the other way round.
 const HOSHIZAKI_INFO_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number', required: true },
   { key: 'modelNumber', label: 'Model Number', required: true },
-  { key: 'Distributor/Vendor', label: 'Distributor/Vendor', required: true },
-  { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'RequiredDate', label: 'Required Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'SignatureObtained', label: 'Signature Obtained', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
-  { key: 'Remedy', label: 'Remedy', required: true },
-  { key: 'Problem', label: 'Problem', required: true },
+  { key: 'vendor', label: 'Distributor / Vendor', required: true },
+  { key: 'failureDate', label: 'Fail Date', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'repairCompleted', label: 'Date Repaired', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'signatureObtained', label: 'Signature Obtained', required: true, placeholder: 'Select Yes/No', type: 'dropdown', data: YES_NO_OPTIONS },
+  { key: 'remedy', label: 'Remedy', required: true },
+  { key: 'problem', label: 'Problem', required: true },
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
 
