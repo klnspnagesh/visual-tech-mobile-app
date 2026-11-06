@@ -1279,6 +1279,14 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo, parent)
   if (isEstimateParent(parent)) {
     return saveEstimateWorkflow({ workflowId: woWorkflowid, workflow_complete: Number(type) === 1 });
   }
+  if (
+    woWorkflowid === null ||
+    woWorkflowid === undefined ||
+    String(woWorkflowid).trim() === '' ||
+    String(woWorkflowid) === '0'
+  ) {
+    return { success: false, message: 'Invalid work order workflow id' };
+  }
   try {
     const isConnected = await InternetConnectionCheck();
     const requestPath = `/workorder_workflow/updateWorkflowComplete`;

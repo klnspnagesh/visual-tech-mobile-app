@@ -1,4 +1,4 @@
-import { MathTruncStringHandler } from "../../../components/MathTruncHandler";
+import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 
 /**
  * Billing contact shown on Estimate Details. The estimate API / table has no

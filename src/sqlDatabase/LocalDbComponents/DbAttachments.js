@@ -449,6 +449,28 @@ export const updateAttachment = async (
   }
 };
 
+export const remapAttachmentWorkOrderIds = (uuid_id, server_id) =>
+  new Promise((resolve, reject) => {
+    if (uuid_id == null || server_id == null || String(uuid_id) === String(server_id)) {
+      resolve();
+      return;
+    }
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE attachment SET reference_id = ? WHERE reference_id = ?',
+          [server_id, uuid_id],
+        );
+        tx.executeSql(
+          'UPDATE attachment SET work_order_id = ? WHERE work_order_id = ?',
+          [server_id, uuid_id],
+        );
+      },
+      error => reject(error),
+      () => resolve(),
+    );
+  });
+
 export const updateReferenceIdWithServerIdInAttachmentLink = async (
   uuid_id,
   server_id

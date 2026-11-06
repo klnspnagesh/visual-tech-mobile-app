@@ -27,17 +27,17 @@ const AiPartsCard = ({ suggestion, onChange, onAdd, onDismiss, disabled }) => {
 
   if (status === 'loading') {
     return (
-      <View testID={ai_troubleshoot_test_ids.parts_card} style={styles.card}>
+      <View testID={ai_troubleshoot_test_ids.parts_card} accessible={false} style={styles.card}>
         <View style={styles.row}>
           <ActivityIndicator size="small" color={Colors.blue7} />
-          <Text style={styles.muted}>Finding the right parts…</Text>
+          <Text style={[styles.muted, styles.rowText]}>Finding the right parts…</Text>
         </View>
       </View>
     );
   }
 
   return (
-    <View testID={ai_troubleshoot_test_ids.parts_card} style={styles.card}>
+    <View testID={ai_troubleshoot_test_ids.parts_card} accessible={false} style={styles.card}>
       <Text style={styles.title}>
         {parts.length ? 'Parts for this work order' : 'No parts to suggest'}
       </Text>
@@ -46,6 +46,7 @@ const AiPartsCard = ({ suggestion, onChange, onAdd, onDismiss, disabled }) => {
         <View
           key={part.part_number}
           testID={ai_troubleshoot_test_ids.parts_item(part.part_number)}
+          accessible={false}
           style={styles.item}
         >
           <Pressable
@@ -170,13 +171,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  rowText: {
+    flexShrink: 1,
+  },
   title: {
     fontSize: theme.fontSize.sm,
     color: Colors.black,
     fontFamily: theme.fontFamily.bold,
   },
+  // At large text the quantity buttons drop below the part rather than
+  // squeezing its name to a sliver (itemBody's minWidth).
   item: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'flex-start',
     gap: 8,
     paddingTop: 8,
@@ -184,12 +191,18 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.TXTINPT,
   },
   itemBody: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 120,
     gap: 2,
   },
+  // min, not fixed: the tick and the -/+ are Text glyphs and grow with the
+  // text size.
   check: {
-    width: 22,
-    height: 22,
+    minWidth: 22,
+    minHeight: 22,
+    flexShrink: 0,
     marginTop: 1,
     borderWidth: 1,
     borderColor: Colors.blue7,
@@ -230,8 +243,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   qtyBtn: {
-    width: 28,
-    height: 28,
+    minWidth: 28,
+    minHeight: 28,
     borderWidth: 1,
     borderColor: Colors.blue7,
     borderRadius: 14,
@@ -252,6 +265,7 @@ const styles = StyleSheet.create({
   },
   buttons: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'flex-end',
     gap: 8,
   },

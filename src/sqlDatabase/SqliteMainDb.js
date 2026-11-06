@@ -56,6 +56,15 @@ const PERFORMANCE_INDEXES = [
   'CREATE INDEX IF NOT EXISTS idx_wo_wf_step_wo_wf ON work_order_workflow_step(work_order_id, work_order_workflow_id, sponsor_id)',
   'CREATE INDEX IF NOT EXISTS idx_wo_wf_step_wo_sponsor ON work_order_workflow_step(work_order_id, sponsor_id)',
   'CREATE INDEX IF NOT EXISTS idx_wo_workflow_wo ON work_order_workflow(work_order_id, sponsor_id)',
+  'CREATE INDEX IF NOT EXISTS idx_transactions_client_sync ON Transactions(client_id, server_sync)',
+  'CREATE INDEX IF NOT EXISTS idx_work_order_uuid ON work_order(uuid_id)',
+  'CREATE INDEX IF NOT EXISTS idx_wo_workflow_uuid ON work_order_workflow(uuid_id)',
+  'CREATE INDEX IF NOT EXISTS idx_wo_wf_step_uuid ON work_order_workflow_step(uuid_id)',
+  'CREATE INDEX IF NOT EXISTS idx_equipment_uuid ON equipment(uuid_id)',
+  'CREATE INDEX IF NOT EXISTS idx_contact_uuid ON contact(uuid_id)',
+  'CREATE INDEX IF NOT EXISTS idx_note_uuid ON note(uuid_id)',
+  'CREATE INDEX IF NOT EXISTS idx_tag_uuid ON tag(uuid_id)',
+  'CREATE INDEX IF NOT EXISTS idx_recent_view_uuid ON recent_view(uuid_id)',
 ];
 
 // Safe to call repeatedly: every statement is IF NOT EXISTS. On a fresh install the

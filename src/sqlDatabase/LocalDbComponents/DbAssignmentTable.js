@@ -395,6 +395,26 @@ export const updateAssignments = async (asigData, client_id) => {
 
         // Iterate over the asigData array to update each record
         assignments.forEach(assignment => {
+          if (assignment?.assignment_id != null) {
+            tx.executeSql(
+              `DELETE FROM assignment
+               WHERE assignment_id = ?
+                 AND EXISTS (
+                   SELECT 1 FROM assignment
+                   WHERE work_order_id = ? AND technician_code = ? AND assignment_id != ?
+                     AND assignment_id NOT IN (
+                       SELECT client_id FROM Transactions
+                       WHERE server_sync = 0 AND table_name = 'labor_status_change'
+                     )
+                 )`,
+              [
+                assignment.assignment_id,
+                client_id,
+                String(assignment.technician_code ?? ''),
+                assignment.assignment_id,
+              ],
+            );
+          }
           tx.executeSql(
             `UPDATE assignment
              SET
@@ -441,10 +461,12 @@ export const updateAssignments = async (asigData, client_id) => {
             },
           );
         });
-        resolve(); // Resolve promise after all updates
       },
       error => {
         reject(error);
+      },
+      () => {
+        resolve();
       },
     );
   });

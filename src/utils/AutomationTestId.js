@@ -223,6 +223,11 @@ export const equipment_test_ids = {
   equipment_library_ai_manual_open: (id) => `equipment_library_ai_manual_open_${id}`,
   equipment_library_manual_download_progress: 'equipment_library_manual_download_progress',
   equipment_library_manual_download_cancel: 'equipment_library_manual_download_cancel',
+  equipment_library_manual_web_modal: 'equipment_library_manual_web_modal',
+  equipment_library_manual_web_status: 'equipment_library_manual_web_status',
+  equipment_library_manual_web_view: 'equipment_library_manual_web_view',
+  equipment_library_manual_web_browser: 'equipment_library_manual_web_browser',
+  equipment_library_manual_web_cancel: 'equipment_library_manual_web_cancel',
   equipment_add_modal_backdrop: 'equipment_add_modal_backdrop',
   equipment_add_modal_close: 'equipment_add_modal_close',
   equipment_add_modal_current: 'equipment_add_modal_current',
@@ -794,6 +799,8 @@ export const create_warranty_screen_test_ids = {
   section_header_add_button: title => `create_warranty_screen_section_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
   field: key => `create_warranty_screen_field_${key}`,
   field_error: key => `create_warranty_screen_field_error_${key}`,
+  field_dependency_hint: key => `create_warranty_screen_field_dependency_hint_${key}`,
+  field_validation_status: key => `create_warranty_screen_field_validation_status_${key}`,
   edit_button: 'create_warranty_screen_edit_button',
   equipment_remove_button: 'create_warranty_screen_equipment_remove_button',
   labor_remove_button: id => `create_warranty_screen_labor_remove_button_${id}`,
@@ -1426,6 +1433,9 @@ export const ai_troubleshoot_test_ids = {
   workflow_edit_add: (parentKey, answer) => `ai_troubleshoot_workflow_edit_add_${parentKey}_${answer ?? 'top'}`,
   workflow_edit_add_type: (parentKey, answer, type) =>
     `ai_troubleshoot_workflow_edit_add_${parentKey}_${answer ?? 'top'}_${String(type).replace(/\W+/g, '_')}`,
+  // Closing the step-type list without adding a step.
+  workflow_edit_add_cancel: (parentKey, answer) =>
+    `ai_troubleshoot_workflow_edit_add_cancel_${parentKey}_${answer ?? 'top'}`,
   chat_rename_cancel: 'ai_troubleshoot_chat_rename_cancel_button',
   history_session: id => `ai_assistant_history_session_row_${id}`,
   chat_close: 'ai_troubleshoot_chat_close',
