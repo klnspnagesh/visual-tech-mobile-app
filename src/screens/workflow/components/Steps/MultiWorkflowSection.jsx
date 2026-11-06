@@ -5,9 +5,16 @@ import Strings from '../../../../utils/Strings';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { generateUuidGlobal } from '../../../../services/Uuid';
-import { insertWorkflowData, workflowApiCall } from '../../../../services/WorkFlowService';
+import {
+  getMultiWorkflowSource,
+  insertWorkflowData,
+  parseList,
+  recordLinkedWorkflow,
+  workflowApiCall,
+} from '../../../../services/WorkFlowService';
 import { processStepInstructionAttachments } from '../../../../services/AttachmentServices';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import { useRolePermission } from '../../../../utils/rolePermissions';
@@ -15,26 +22,6 @@ import { workflowPermission, workflowReferenceTypes } from '../../WorkflowParent
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import { theme } from '../../../../theme';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
-
-// The step attribute may hold these as JSON strings or already parsed.
-const parseList = value => {
-  if (Array.isArray(value)) return value;
-  try {
-    const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-};
-
-const isMultiFlag = value => String(value) === '1' || value === true;
-
-// multi_workflow / associated_workflow sit on the step itself or on one of its
-// master_form entries ([{ master_form_id, name, multi_workflow, associated_workflow }]).
-const getMultiWorkflowSource = item => {
-  if (isMultiFlag(item?.multi_workflow)) return item;
-  return parseList(item?.master_form).find(form => isMultiFlag(form?.multi_workflow)) ?? null;
-};
 
 export const isMultiWorkflowStep = item => !!getMultiWorkflowSource(item);
 
@@ -64,20 +51,15 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
     () => getMultiWorkflowSource(item),
     [item],
   );
+  // Entries with a work_order_workflow_id record workflows already added from this
+  // step (recordLinkedWorkflow) — only the rest are options to pick from.
   const associatedWorkflows = useMemo(
-    () => parseList(multiWorkflowSource?.associated_workflow),
+    () => parseList(multiWorkflowSource?.associated_workflow).filter(wf => !wf?.work_order_workflow_id),
     [multiWorkflowSource],
   );
   // TODO: gate on canAddMultiWorkflow once the API sends
   // workOrders.details.tabs.workflows.multiWorkflow.create in role permissions.
   const showButton = !!multiWorkflowSource;
-  console.log('Multi workflow check:', JSON.stringify({
-    workorder_step_id: item?.workorder_step_id,
-    multi_workflow: item?.multi_workflow,
-    associated_workflow: item?.associated_workflow,
-    master_form: item?.master_form,
-    canAddMultiWorkflow,
-  }));
 
   const addLinkedWorkflow = useCallback(async workflow => {
     setOpen(false);
@@ -108,7 +90,6 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
         },
       };
       const response = await workflowApiCall(request_body, request_body.uuid, isConnected);
-      console.log('Multi workflow add response:', JSON.stringify(response));
 
       const workflowData = response?.workflow?.workflowData ?? [];
       if (!response?.success || workflowData.length === 0) {
@@ -118,6 +99,21 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
       }
 
       await insertWorkflowData(workflowData, workflowData);
+
+      const woWorkflow = workflowData[0]?.WoWorkflow;
+      const linked = await recordLinkedWorkflow(
+        sono,
+        item,
+        woWorkflow?.workflow_id,
+        woWorkflow?.work_order_workflow_id,
+      ).catch(error => console.error('Error recording linked workflow:', error));
+      if (linked) {
+        useWorkflowDataStore.getState().updateStep(linked.rootStepId, step => ({
+          ...step,
+          associated_workflow: linked.attribute.associated_workflow,
+        }));
+      }
+
       const newStepIds = workflowData
         .flatMap(wf => wf?.Steps ?? [])
         .filter(step => step?.workflow_step_id)
@@ -138,7 +134,7 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
     } finally {
       setAdding(false);
     }
-  }, [isConnected, sono, item?.workorder_step_id, assignmentId, batchUpdateWorkflows]);
+  }, [isConnected, sono, item, assignmentId, batchUpdateWorkflows]);
 
   if (!showButton) return children;
 
