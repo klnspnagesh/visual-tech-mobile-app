@@ -1,4 +1,4 @@
-import React, {useCallback, useImperativeHandle, useMemo, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState} from 'react';
 import {Alert, FlatList, StyleSheet, View} from 'react-native';
 import moment from 'moment';
 import Strings from '../../../utils/Strings';
@@ -8,6 +8,9 @@ import WoFilterModal from '../modals/wofiltermodal/WoFilterModal';
 import WoAssignmentCard from './WoAssignmentCard';
 import WoListSearchHeader from './WoListSearchHeader';
 import WoMainList from './WoMainList';
+import WoReorderBar from './WoReorderBar';
+import {useWoListOrderStore} from '../Store/WoListOrderStore';
+import {useRolePermissionUnlessDenied} from '../../../utils/rolePermissions';
 import EstimateCard from '../../estimate/list/EstimateCard';
 import useEstimateStore from '../../estimate/store/useEstimateStore';
 import {getFilteredWoByDatesAsync, getSearchedWoByDatesAsync} from '../../../services/AuthService';
@@ -207,6 +210,17 @@ const WoDateFilterSection = ({
   }, [network, showResults]);
 
   const isDateFiltered = dateFilteredResults !== null;
+  const isReordering = useWoListOrderStore(state => state.isReordering);
+  const canReorder = useRolePermissionUnlessDenied('workOrders.list.reorder');
+
+  // Reordering works on the whole list, so any search is cleared first.
+  const onReorderPress = useCallback(() => {
+    if (search) searchFilterFunction('');
+    useWoListOrderStore.getState().startReordering();
+  }, [search, searchFilterFunction]);
+
+  // Leaving the screen ends reorder mode without saving, like Cancel.
+  useEffect(() => () => useWoListOrderStore.getState().stopReordering(), []);
 
   const flattenedDateFilteredResults = useMemo(() => {
     if (!isDateFiltered) return null;
@@ -258,14 +272,19 @@ const WoDateFilterSection = ({
 
   return (
     <View style={styles.container}>
-      <WoListSearchHeader
-        search={search}
-        onSearchChange={searchFilterFunction}
-        onCalendarPress={onCalendarPress}
-        onFilterPress={onFilterPress}
-        isOnline={network}
-      />
-      { isDateFiltered ? (
+      {isReordering ? (
+        <WoReorderBar />
+      ) : (
+        <WoListSearchHeader
+          search={search}
+          onSearchChange={searchFilterFunction}
+          onCalendarPress={onCalendarPress}
+          onFilterPress={onFilterPress}
+          onReorderPress={canReorder && !isDateFiltered ? onReorderPress : undefined}
+          isOnline={network}
+        />
+      )}
+      { isDateFiltered && !isReordering ? (
         <FlatList
           data={flattenedDateFilteredResults}
           keyExtractor={(item) => item?.key}

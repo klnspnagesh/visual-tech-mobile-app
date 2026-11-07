@@ -78,6 +78,7 @@ import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import LogOutIcon from '../assets/Images/logout-white.svg';
 import { useGlobalSessionStore } from '../store/globalStore';
+import { useWoListOrderStore } from '../screens/workorder/Store/WoListOrderStore';
 
 const Tab = createBottomTabNavigator();
 
@@ -409,6 +410,8 @@ useEffect(() => {
     setupSocket();
   }, []);
 
+  const isReorderingWoList = useWoListOrderStore(state => state.isReordering);
+
   const handleReturnToLogin = () => {
     
       handleResetAppContext();
@@ -434,6 +437,8 @@ useEffect(() => {
         name={Strings.WORKORDERS}
         component={Workorder}
         options={{
+          // Hidden while the list is reordered, so it can't be opened mid-drag.
+          tabBarStyle: isReorderingWoList ? {display: 'none'} : styles.tabBarStyle,
           tabBarButtonTestID: reusable_component_test_ids.bottomtab_work_orders,
           tabBarIcon: ({focused}) => focused ? <ClipBoardIcon {...iconSizeValue} /> : <ClipBoardOutlineIcon {...iconSizeValue} />,
         }}

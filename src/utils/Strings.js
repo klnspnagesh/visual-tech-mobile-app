@@ -99,6 +99,8 @@ export default {
   WOLISTIMAGEMODAL: 'WoListImageModal',
   WOLISTIMAGESCREEN: 'WoListImageScreen',
   THEREARENOWOTODISPLAY: 'There are no Work Orders to display',
+  WO_REORDER_HINT: 'Drag items into the order you want',
+  WO_REORDER_RESET: 'Reset',
   DESCRIPTION:
     'This Work Order will be completed on an Ac uni located towards the back of the house',
   WONUMBER: 'Date',

@@ -1,6 +1,7 @@
 ﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
+import WoReorderHeader from './workorder/WoReorderHeader';
 import {
   getCustOriginalEquip,
   initialworkorderListAsync,
@@ -42,6 +43,7 @@ import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { getEquipmentIdsFromWorkOrders } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderEquipment';
+import { useWoListOrderStore } from './Store/WoListOrderStore';
 import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
@@ -60,6 +62,8 @@ const REFRESH_WINDOW_OVERLAP_MS = 2 * 60 * 1000;
 const Workorder = ({navigation}) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
+  // Reordering swaps the header for back arrow + Save (WoReorderHeader).
+  const isReorderingList = useWoListOrderStore(state => state.isReordering);
   const { saveFlagForSocketRender } = useWebSocket();
   const { resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
   const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
@@ -374,17 +378,26 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   return (
     <View style={Workorderstyles.mainView}>
       <View style={Workorderstyles.mainView}>
-        <Header
-          IconWidth={theme.iconSize.px23}
-          IconHeight={theme.iconSize.px23}
-          headerText={Strings.WORKORDERS}
-          headerStyle={Workorderstyles.headerStyle}
-          textColor={Colors.shadow}
-          textSize={theme.fontSize.xl}
-          navigation={navigation}
-          woListLenth={allWoAssignAndWoIds?.length}
-          getAssaignmentViaOpen={getAssaignmentViaOpen}
-        />
+        {isReorderingList ? (
+          <WoReorderHeader
+            title={Strings.WORKORDERS}
+            headerStyle={Workorderstyles.headerStyle}
+            textColor={Colors.shadow}
+            textSize={theme.fontSize.xl}
+          />
+        ) : (
+          <Header
+            IconWidth={theme.iconSize.px23}
+            IconHeight={theme.iconSize.px23}
+            headerText={Strings.WORKORDERS}
+            headerStyle={Workorderstyles.headerStyle}
+            textColor={Colors.shadow}
+            textSize={theme.fontSize.xl}
+            navigation={navigation}
+            woListLenth={allWoAssignAndWoIds?.length}
+            getAssaignmentViaOpen={getAssaignmentViaOpen}
+          />
+        )}
         {!loading || !isFirstLoad.current ? (
           <>
             <WoDateFilterSection

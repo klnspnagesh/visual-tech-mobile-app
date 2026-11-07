@@ -29,6 +29,7 @@ import { toPlainText } from './AiTroubleshootChatModal';
 import openAiRecord from './openAiRecord';
 import AiWorkOrderPicker from './AiWorkOrderPicker';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
+import { useWoListOrderStore } from '../../screens/workorder/Store/WoListOrderStore';
 
 // Off any record: history only, nothing to diagnose.
 const NO_RECORD = { key: 'no_record', scope: 'none', equipmentList: [] };
@@ -424,9 +425,11 @@ const AiAssistant = ({ navigation }) => {
     setResume({ view: AiView.PICKER, stack: [AiView.HISTORY] });
   }, []);
   const canViewAi = useRolePermission('aiAssistant.view');
+  // Out of the way of the Reset/Cancel/Save row while the work order list is reordered.
+  const isReorderingList = useWoListOrderStore(state => state.isReordering);
   // Signed in, online, the sponsor is on the AI package, and this role may see
   // the assistant at all - the same gate as every other AI entry point.
-  if (!isPasscodeVerified || !isConnected || !subscribedPackages?.hasAI || !canViewAi) return null;
+  if (!isPasscodeVerified || !isConnected || !subscribedPackages?.hasAI || !canViewAi || isReorderingList) return null;
   const context = registered ?? picked ?? NO_RECORD;
   const isPicked = !registered && !!picked;
   const isResumed = !registered && !picked && !!resume;
