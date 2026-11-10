@@ -74,6 +74,7 @@ export const loginAsync = async (username, password, companyId, uuidNo, inpObj, 
   try {
     const resp = await ninePackApi.post('/auth/login', loginData);
     const resJson = resp.data;
+    console.log('[loginAsync] login response:', JSON.stringify(resJson, null, 2));
 
     if (resJson?.success) {
       insertTransactionFromObject({

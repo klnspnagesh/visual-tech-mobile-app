@@ -124,6 +124,13 @@ export default {
   fileBadgeVcf: '#3949AB',
   fileBadgeIcs: '#C62828',
   fileBadgeLog: '#5D4037',
+  // Work order / activity status icons (wo_status_icons), drawn on woStatusIconBg.
+  // Each is above the 3:1 non-text contrast minimum (WCAG 1.4.11) on that background.
+  woStatusBlue: '#1565C0',
+  woStatusGreen: '#2E7D32',
+  woStatusRed: '#C62828',
+  woStatusOrange: '#B85C00',
+  woStatusIconBg: '#F0F0F0',
 };
 
 export const SERIES_COLORS = [

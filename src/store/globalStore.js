@@ -70,6 +70,7 @@ const initialLoginDetails = {
   create_contact: false,
   enabled_training: false,
   erp_search: false,
+  activity_visibility: false,
 
   [Strings.TECHEMAIL]: "",
   [Strings.VIEWLIMIT]: 0,

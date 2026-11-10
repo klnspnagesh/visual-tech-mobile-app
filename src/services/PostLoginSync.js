@@ -105,6 +105,7 @@ export const applyLoginResponse = async (responseData, password) => {
     [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
     [Strings.PHONENBR]: responseData?.contact_number,
     erp_search: responseData?.ERP_search,
+    activity_visibility: ['1', 'true'].includes(String(responseData?.activity_visibility).toLowerCase()),
   });
 
   withStep('Store company logo', () => storeLogo(responseData?.logo));
