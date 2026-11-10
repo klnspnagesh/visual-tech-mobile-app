@@ -4,7 +4,15 @@ import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { generateUuidGlobal } from '../../../../services/Uuid';
+import { generateUniqueUuid32, generateUuidGlobal } from '../../../../services/Uuid';
+import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
+import {
+  insertTransactionFromObject,
+  priorityValc,
+} from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { action, referenceType, tableName, transactionType } from '../../../../utils/constants';
+import Environment from '../../../../config/Environment';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 import {
   getMultiWorkflowSource,
   insertWorkflowData,
@@ -18,18 +26,127 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import { useRolePermission } from '../../../../utils/rolePermissions';
-import { workflowPermission, workflowReferenceTypes } from '../../WorkflowParent';
+import { isEstimateParent, workflowPermission, workflowReferenceTypes } from '../../WorkflowParent';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import { theme } from '../../../../theme';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 
 export const isMultiWorkflowStep = item => !!getMultiWorkflowSource(item);
 
+const ADD_FAILED_MESSAGE = 'Unable to add the workflow. Please try again.';
+
+// Resolves { workflowId, woWorkflowId } of the added copy and the newWorkflowIds to load,
+// or { reason } when it wasn't added.
+const addLinkedWorkflowOnline = async (workflow, item, sono, isConnected) => {
+  const request_body = {
+    device_local_db_id: 0,
+    device_id: 0,
+    action: 'Post',
+    uuid: await generateUuidGlobal(),
+    reference_type: workflowReferenceTypes().workflow,
+    data: {
+      workorder_id: MathTruncHandler(sono),
+      workflows: [
+        {
+          workflow: workflow?.workflow_id,
+          label: workflow?.name,
+          note: '',
+          multi_workflow: true,
+          linked_wo_step_id: MathTruncHandler(item?.workorder_step_id),
+        },
+      ],
+    },
+  };
+  const response = await workflowApiCall(request_body, request_body.uuid, isConnected);
+
+  const workflowData = response?.workflow?.workflowData ?? [];
+  if (!response?.success || workflowData.length === 0) {
+    return { reason: response?.workflow?.workflowErrors?.[0]?.message || response?.reason || ADD_FAILED_MESSAGE };
+  }
+
+  await insertWorkflowData(workflowData, workflowData);
+
+  const newStepIds = workflowData
+    .flatMap(wf => wf?.Steps ?? [])
+    .filter(step => step?.workflow_step_id)
+    .map(step => ({ workflow_step_id: step.workflow_step_id }));
+  if (newStepIds.length > 0) {
+    await processStepInstructionAttachments(newStepIds).catch(() => {});
+  }
+
+  const woWorkflow = workflowData[0]?.WoWorkflow;
+  return {
+    workflowId: woWorkflow?.workflow_id,
+    woWorkflowId: woWorkflow?.work_order_workflow_id,
+    // the copy plus any workflows the API linked to it
+    newWorkflowIds: workflowData.map(wf => wf?.WoWorkflow?.work_order_workflow_id),
+  };
+};
+
+// Same request as online, queued for upload; the copy is built on the device the way
+// the Add Workflow list does offline (addWorkflowSummaryFromUuid). A step made offline
+// sends its uuid as linked_wo_step_id; it is repointed when that step's workflow syncs.
+const addLinkedWorkflowOffline = async (workflow, item, sono) => {
+  const uuid_id = generateUniqueUuid32();
+  const sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const techCode = useLoginDetailsStore.getState()?.[Strings.EMPID];
+  const request_body = {
+    device_local_db_id: 2,
+    device_id: referenceType?.device_id,
+    action: action?.POST,
+    uuid: await generateUuidGlobal(),
+    reference_type: referenceType?.WORK_FLOW,
+    data: {
+      workorder_id: MathTruncHandler(sono),
+      workflows: [
+        {
+          workflow: workflow?.workflow_id,
+          label: workflow?.name,
+          note: '',
+          multi_workflow: true,
+          linked_wo_step_id: MathTruncHandler(item?.workorder_step_id),
+        },
+      ],
+      line_numbers: [],
+    },
+  };
+
+  const { workflowData } = await addWorkflowSummaryFromUuid(
+    request_body,
+    { id: techCode, sponsor },
+    sono,
+    [{
+      workflow_id: workflow?.workflow_id,
+      sponsor_id: sponsor,
+      workflow_name: workflow?.name,
+      note: '',
+      uuid_id,
+      multi_workflow: true,
+    }],
+  );
+  if (!workflowData?.length) return { reason: ADD_FAILED_MESSAGE };
+
+  await insertTransactionFromObject(
+    {
+      table_name: tableName?.work_order_workflow,
+      transaction_type: transactionType.TYPE_ADD,
+      server_sync: false,
+      client_id: uuid_id,
+      request_uri: `${Environment.ninePackUrl}/workorder_workflow/addWorkflowSumamryUuid`,
+      transaction_data: JSON.stringify(request_body),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    },
+    null,
+  );
+  return { workflowId: workflow?.workflow_id, woWorkflowId: uuid_id, newWorkflowIds: [uuid_id] };
+};
+
 /**
  * Complete Form step with multi_workflow "1": a "Multi Workflow" button left of
  * View Form. Tapping it lists the step's associated_workflow between the buttons
  * and the step body; picking one adds that workflow to the work order, linked to
  * this step (multi_workflow + linked_wo_step_id on the add-workflow payload).
+ * Offline the copy is built on the device and the same payload is queued.
  */
 const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
   const isConnected = useIsConnected();
@@ -64,49 +181,23 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
   const addLinkedWorkflow = useCallback(async workflow => {
     setOpen(false);
     setActiveDropdownId(null);
-    if (!isConnected) {
+    // Estimate changes are saved online only (the offline path queues work order uploads)
+    if (!isConnected && isEstimateParent()) {
       setMessage('Adding a workflow needs an internet connection. Please try again when online.');
       return;
     }
     setAdding(true);
     try {
-      const request_body = {
-        device_local_db_id: 0,
-        device_id: 0,
-        action: 'Post',
-        uuid: await generateUuidGlobal(),
-        reference_type: workflowReferenceTypes().workflow,
-        data: {
-          workorder_id: MathTruncHandler(sono),
-          workflows: [
-            {
-              workflow: workflow?.workflow_id,
-              label: workflow?.name,
-              note: '',
-              multi_workflow: true,
-              linked_wo_step_id: MathTruncHandler(item?.workorder_step_id),
-            },
-          ],
-        },
-      };
-      const response = await workflowApiCall(request_body, request_body.uuid, isConnected);
-
-      const workflowData = response?.workflow?.workflowData ?? [];
-      if (!response?.success || workflowData.length === 0) {
-        const reason = response?.workflow?.workflowErrors?.[0]?.message || response?.reason;
-        setMessage(reason || 'Unable to add the workflow. Please try again.');
+      const added = isConnected
+        ? await addLinkedWorkflowOnline(workflow, item, sono, isConnected)
+        : await addLinkedWorkflowOffline(workflow, item, sono);
+      if (added.reason) {
+        setMessage(added.reason);
         return;
       }
 
-      await insertWorkflowData(workflowData, workflowData);
-
-      const woWorkflow = workflowData[0]?.WoWorkflow;
-      const linked = await recordLinkedWorkflow(
-        sono,
-        item,
-        woWorkflow?.workflow_id,
-        woWorkflow?.work_order_workflow_id,
-      ).catch(error => console.error('Error recording linked workflow:', error));
+      const linked = await recordLinkedWorkflow(sono, item, added.workflowId, added.woWorkflowId)
+        .catch(error => console.error('Error recording linked workflow:', error));
       if (linked) {
         useWorkflowDataStore.getState().updateStep(linked.rootStepId, step => ({
           ...step,
@@ -114,23 +205,15 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
         }));
       }
 
-      const newStepIds = workflowData
-        .flatMap(wf => wf?.Steps ?? [])
-        .filter(step => step?.workflow_step_id)
-        .map(step => ({ workflow_step_id: step.workflow_step_id }));
-      if (newStepIds.length > 0) {
-        await processStepInstructionAttachments(newStepIds).catch(() => {});
-      }
-
       await batchUpdateWorkflows({
         sono,
-        newWorkflowIds: workflowData.map(wf => wf?.WoWorkflow?.work_order_workflow_id),
+        newWorkflowIds: added.newWorkflowIds,
         assignmentId,
       });
       useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), { workflow: true });
     } catch (error) {
       console.error('Error adding multi workflow:', error);
-      setMessage('Unable to add the workflow. Please try again.');
+      setMessage(ADD_FAILED_MESSAGE);
     } finally {
       setAdding(false);
     }

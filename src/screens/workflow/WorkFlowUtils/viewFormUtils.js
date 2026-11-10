@@ -14,7 +14,7 @@ import useWorkflowDataStore from "../WorkflowStore/stores/WorkflowDataStore";
 import { generateUuiduuidv4 } from "../../../services/Uuid";
 import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from "../../../services/AttachmentServices";
 import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
-import { downloadFormAttribute, parseList } from "../../../services/WorkFlowService";
+import { downloadFormAttribute, parseList, sameId } from "../../../services/WorkFlowService";
 import { toLocalFileName } from "../../../services/LocalDeviceStorage";
 import NetInfo from '@react-native-community/netinfo';
 import Environment from "../../../config/Environment";
@@ -62,9 +62,7 @@ const buildWorkflowMaps = workOrderWorkflowStep => {
 
 // work_order_workflow_ids recorded on the opened step's attribute-level associated_workflow
 const getLinkedWoWorkflowIds = (workOrderWorkflowStep, wostepid) => {
-  const row = workOrderWorkflowStep.find(
-    s => Number(s?.work_order_workflow_step_id) === Number(wostepid),
-  );
+  const row = workOrderWorkflowStep.find(s => sameId(s?.work_order_workflow_step_id, wostepid));
   let associated = [];
   try {
     associated = parseList(JSON.parse(row?.attribute)?.[0]?.associated_workflow);
@@ -99,7 +97,7 @@ const getLinkedEquipmentSlots = async linkedWoWorkflowIds => {
     );
     return await Promise.all(
       linkedWoWorkflowIds.map(async id => {
-        const row = rows.find(r => Number(r?.linked_wo_workflow_id) === Number(id));
+        const row = rows.find(r => sameId(r?.linked_wo_workflow_id, id));
         if (!row) return { equipment: null, manufacturer: null };
         const { linked_wo_workflow_id, ...equipment } = row;
         const manufacturer = equipment.manufacturer_code

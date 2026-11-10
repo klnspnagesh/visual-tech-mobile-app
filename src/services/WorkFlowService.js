@@ -235,7 +235,7 @@ export const parseList = value => {
   }
 };
 
-const isMultiFlag = value => String(value) === '1' || value === true;
+export const isMultiFlag = value => String(value) === '1' || value === true;
 
 // multi_workflow / associated_workflow sit on the step itself or on one of its
 // master_form entries ([{ master_form_id, name, multi_workflow, associated_workflow }]).
@@ -244,9 +244,24 @@ export const getMultiWorkflowSource = item => {
   return parseList(item?.master_form).find(form => isMultiFlag(form?.multi_workflow)) ?? null;
 };
 
+// Ids come back as numbers or strings ('84560' / '84560.0') depending on platform and
+// column, and are uuids for rows made offline, so Number() can't compare them.
+export const sameId = (a, b) =>
+  a != null && a !== '' && b != null && b !== '' &&
+  String(a).replace(/\.0+$/, '') === String(b).replace(/\.0+$/, '');
+
+// A workflow added from a "Multi Workflow" button is a copy whose steps fill another
+// set of form fields, so like the API each non Complete Form step's master_form_field
+// has its trailing number moved up by the copy number (text_field_1 -> text_field_2;
+// no number counts as 1: Model -> Model_2).
+export const renumberFormField = (field, copyNumber) => {
+  const match = String(field).match(/^(.*?)(\d+)$/);
+  return match ? `${match[1]}${Number(match[2]) + copyNumber}` : `${field}_${1 + copyNumber}`;
+};
+
 const listsWoWorkflow = (attr, woWorkflowId) =>
   parseList(attr?.associated_workflow).some(
-    wf => wf?.work_order_workflow_id && Number(wf.work_order_workflow_id) === Number(woWorkflowId),
+    wf => wf?.work_order_workflow_id && sameId(wf.work_order_workflow_id, woWorkflowId),
   );
 
 /**
@@ -271,8 +286,7 @@ export const recordLinkedWorkflow = (sono, wostep, workflowId, woWorkflowId) =>
             } catch {}
             return { id: MathTruncStringHandler(row?.work_order_workflow_step_id), attr };
           });
-          // ids come back as numbers or strings depending on platform/column, so compare numerically
-          const isPickingStep = s => Number(s.id) === Number(wostep?.workorder_step_id);
+          const isPickingStep = s => sameId(s.id, wostep?.workorder_step_id);
           const root =
             steps.find(s => !isPickingStep(s) && listsWoWorkflow(s.attr, wostep?.work_order_workflow_id)) ||
             steps.find(isPickingStep);
