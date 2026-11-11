@@ -285,7 +285,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
 
   return (
     <View>
-      {hasChartData && (historyData?.length > 0 || fetchTrigger > 0) &&
+      {/* {hasChartData && (historyData?.length > 0 || fetchTrigger > 0) && */}
       <>
       <Pressable
         testID={charts_test_ids.chart_history_section_toggle}
@@ -302,7 +302,8 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
 
       {isExpanded && (
         <View style={styles.body}>
-          {historyData.length > 0 && (
+          {/* {historyData.length > 0 && ( */}
+          {hasChartData && activeLabels.length > 0 && (
             <View style={styles.toggleContainer}>
               {TOGGLE_ITEMS.map(({type, SvgIcon}) => (
                 <Pressable
@@ -348,9 +349,15 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
 
           {loading ? (
             <ActivityIndicator color={Colors.blue7} style={styles.loader} />
+          ) : !hasChartData ? (
+            <EmptyListView
+              message={Strings.NO_EQUIPMENT_HISTORY}
+              subtitle={Strings.NO_EQUIPMENT_HISTORY_HINT}
+            />
           ) : (
             <>
-              {historyData.length === 0 ? (
+              {/* {historyData.length === 0 ? ( */}
+              {activeLabels.length === 0 ? (
             <EmptyListView message={Strings.NO_DATA_AVAILABLE}  />
           ) : (<View style={styles.chartWrapper}>
                 {chartType === CHART_LINE && (
@@ -405,7 +412,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
         </View>
       )}
       </>
-}
+      {/* } */}
       <ChartDateSelector
         visible={dateModalVisible}
         fromDate={fromDate}
