@@ -101,7 +101,7 @@ const DynamicTableInfo = ({ route }) => {
       'Estimate Equipment': `Estimate Id : ${MathTruncHandler(item?.work_order_id) ?? '-'} - equipment_id : ${MathTruncHandler(item?.equipment_id) ?? '-'}`,
       'Estimate Workflow': `Estimate Workflow Id : ${MathTruncHandler(item?.work_order_workflow_id) ?? '-'}`,
       'Estimate Workflow Step': `Estimate WorkflowStepId : ${MathTruncHandler(item?.work_order_workflow_step_id) ?? '-'}`,
-      Proposal: `${item?.proposal_name ?? '-'} (${MathTruncHandler(item?.proposal_id) ?? '-'})`,
+      Proposal: `${item?.name || item?.proposal_name || '-'} (${MathTruncHandler(item?.proposal_id) ?? '-'})`,
       'Activity Line': `${item?.technician_code ?? '-'} - ${item?.status ?? '-'} (WO ${MathTruncHandler(item?.work_order_id) ?? '-'})`,
       Timesheet: `Timesheet Id : ${MathTruncHandler(item?.work_order_timesheet_id) ?? '-'}`,
       'Attachment Link': `Attachment Link Id : ${MathTruncHandler(item?.attachment_link_id) ?? '-'}`,

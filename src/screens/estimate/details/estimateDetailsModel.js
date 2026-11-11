@@ -20,7 +20,9 @@ const formatAddress = row =>
 /** estimate table row -> what Estimate Details renders. */
 export const toEstimateDetailsModel = row => ({
   id: row?.estimate_id,
-  title: `Estimate #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
+  titleName: row?.name || 'Estimate',
+  titleNumber: `#${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
+  title: `${row?.name || 'Estimate'} #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
   status: row?.status || '',
   customerId: row?.customer_id,
   primaryContactId: row?.contact_id,
