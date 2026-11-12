@@ -4,7 +4,6 @@ import {
   Modal,
   StyleSheet,
   TextInput,
-  Alert,
   Platform,
   ActivityIndicator,
   Keyboard,
@@ -94,6 +93,7 @@ const AddEditNoteNewModal = React.memo(({
   const [openModal, setOpenModal] = useState(NoteModalVisible)
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const focusNoteOnMessageCloseRef = useRef(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedTypeValue, setSelectedTypeValue] = useState("");
   const [existedNoteType, setExistedNoteType] = useState("");
@@ -256,11 +256,17 @@ const AddEditNoteNewModal = React.memo(({
     // → [Description Wo comment ABAR | Alan Bargerstock | 06/08/2026 | 10:56 AM]
   };
 
+  const showMessageModal = (message, focusNoteOnClose = false) => {
+    focusNoteOnMessageCloseRef.current = focusNoteOnClose;
+    setShowMessage(message);
+    setMessageModalVisible(true);
+  };
+
   const addEditNoteFun = async () => {
     if (isAddWorkflowNotes) {
       const trimmed = discription?.trim();
       if (!trimmed) {
-        Alert.alert('Description should not be empty.');
+        showMessageModal(Strings.NOTEDESCEMPTY);
         return;
       }
       handleinstantNotePush(trimmed);
@@ -399,7 +405,7 @@ const AddEditNoteNewModal = React.memo(({
                 success: true,
               };
             } else {
-              Alert.alert('Please edit the note before saving.');
+              showMessageModal(Strings.NOTEEDITBEFORESAVE);
               setNoteLoading(false);
               return;
             }
@@ -458,16 +464,7 @@ const AddEditNoteNewModal = React.memo(({
       } catch (err) {}
     } else {
       setNoteLoading(false);
-      Alert.alert('Alert', 'Description should not be empty.', [
-        {
-          text: 'OK',
-          onPress: () => {
-            if (noteRef?.current) {
-              noteRef.current?.focus();
-            }
-          },
-        },
-      ]);
+      showMessageModal(Strings.NOTEDESCEMPTY, true);
     }
     setNoteLoading(false);
   }catch (err) {}
@@ -565,7 +562,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(false);
       handleNoteModal();
     } else {
-      Alert.alert('Description should not be empty.');
+      showMessageModal(Strings.NOTEDESCEMPTY);
     }
   };
 
@@ -649,7 +646,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(false);
     } else {
       setNoteLoading(false);
-      Alert.alert('Description should not be empty.');
+      showMessageModal(Strings.NOTEDESCEMPTY);
     }
   };
 
@@ -929,6 +926,11 @@ const AddEditNoteNewModal = React.memo(({
           handleMessageModal={() => {
             setMessageModalVisible(false);
             setShowMessage('');
+            if (focusNoteOnMessageCloseRef.current) {
+              focusNoteOnMessageCloseRef.current = false;
+              // Wait for the message modal to finish fading out, or iOS won't raise the keyboard.
+              setTimeout(() => noteRef.current?.focus(), 300);
+            }
           }}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}

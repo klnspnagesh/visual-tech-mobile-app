@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { SectionList, StyleSheet } from 'react-native';
+import { SectionList, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import useRegistryStore from '../../store/RegistryStore';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
@@ -480,10 +480,14 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             />
           ): (
                     data?.length === 0 ? (
-                        <EmptyListView
-                            message={screenName === "Registry" ? Strings.NO_CART_ITEMS : Strings.NO_PARTS_FOUND_CAP}
-                           
-                        />
+                        <ScrollView
+                            contentContainerStyle={styles.emptyGridContainer}
+                            refreshControl={<RefreshControl refreshing={!!isRefresh} onRefresh={onRefresh} />}
+                        >
+                            <EmptyListView
+                                message={screenName === "Registry" ? Strings.NO_CART_ITEMS : Strings.NO_PARTS_FOUND_CAP}
+                            />
+                        </ScrollView>
                     ) : (
                         <PartsTableView
                             data={data}
@@ -502,6 +506,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                             onEditCost={handleEditCost}
                             screenName={screenName}
                             isWoCompleted={isWoCompleted}
+                            refreshing={!!isRefresh}
+                            onRefresh={onRefresh}
                         />
   )
           )}
@@ -554,6 +560,9 @@ const styles = StyleSheet.create({
         width: '98%',
         alignSelf: alignProps.SELFCENTER,
         paddingBottom: 20,
+    },
+    emptyGridContainer: {
+        flexGrow: 1,
     },
     emptyContainer: {
   flex: 1,

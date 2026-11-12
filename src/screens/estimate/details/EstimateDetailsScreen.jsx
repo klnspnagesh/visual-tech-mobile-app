@@ -276,6 +276,8 @@ const EstimateDetailsScreen = ({route, navigation}) => {
     <View style={styles.screen}>
       <EstimateDetailsHeader
         title={details.title}
+        titleName={details.titleName}
+        titleNumber={details.titleNumber}
         customerName={details.site.customerName}
         status={details.status}
         onBack={() => navigation.goBack()}

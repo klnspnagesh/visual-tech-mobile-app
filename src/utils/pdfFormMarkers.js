@@ -68,6 +68,151 @@ export const findStepForField = (steps, markers, fieldName, base) => {
   );
 };
 
+const FIELD_TYPES = {
+  PDFTextField: 'text',
+  PDFCheckBox: 'checkbox',
+  PDFDropdown: 'dropdown',
+  PDFOptionList: 'list',
+  PDFRadioGroup: 'radio',
+  PDFSignature: 'signature',
+  PDFButton: 'button',
+};
+
+// Page, rectangle and font size of a field's first widget. A malformed widget
+// leaves them null instead of failing the whole form.
+const readWidgetLayout = (pdfDoc, pages, field) => {
+  const layout = { page: null, x: null, y: null, width: null, height: null, fontSize: null };
+  try {
+    const widget = field.acroField.getWidgets()[0];
+    if (!widget) return layout;
+    const pageRef = widget.P();
+    let page = pageRef ? pages.find(p => p.ref === pageRef) : undefined;
+    if (!page) {
+      // Widget without /P: the page whose /Annots lists it
+      const widgetRef = pdfDoc.context.getObjectRef(widget.dict);
+      page = widgetRef ? pdfDoc.findPageForAnnotationRef(widgetRef) : undefined;
+    }
+    const rect = widget.getRectangle();
+    const da = widget.getDefaultAppearance() ?? field.acroField.getDefaultAppearance() ?? '';
+    return {
+      page: page ? pages.indexOf(page) : null,
+      x: Math.round(rect.x),
+      y: Math.round(rect.y),
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+      fontSize: Number(da.match(/([\d.]+)\s+Tf/)?.[1]) || null,
+    };
+  } catch {
+    return layout;
+  }
+};
+
+const readFieldLabel = field => {
+  try {
+    return field.acroField.dict.lookup(PDFName.of('TU'))?.decodeText?.() ?? '';
+  } catch {
+    return '';
+  }
+};
+
+/**
+ * Lists a pdf-lib form's real fields (markers and table fields left out) as
+ * plain objects, one per field. Call after readFormMarkers and before
+ * removeFormMarkerFields: image/barcode types come from the marker fields.
+ *
+ * Every field is bound the same way, with or without a choice suffix (same
+ * order as the API's generatePdfByStep): a data mapping, resolveMaster(pdfName),
+ * wins (bindingType "master"); otherwise the workflow step findStepForField
+ * finds by "__step_<id>" marker or master_form_field (bindingType "step"),
+ * linked workflows' steps included when workflowSteps holds them; otherwise
+ * "none". findStep(pdfName, name), when given, replaces findStepForField; a
+ * step it returns may carry work_order_workflow_step_id / work_order_workflow_id
+ * to name the exact work order step row.
+ *
+ * name is the field name without its "<base>.<Choice>" suffix and choice the
+ * suffix ("CheckBox", "Yes", "Note", ...), null when there is none. pdfName is
+ * the full field name in the PDF; `field` (not enumerable, so JSON.stringify
+ * skips it) is the pdf-lib field itself.
+ */
+export const extractFormFields = (pdfDoc, form, { markers, workflowSteps, resolveMaster, findStep } = {}) => {
+  const pages = pdfDoc.getPages();
+  const fields = form.getFields();
+  const names = new Set(fields.map(field => field.getName()));
+  const result = [];
+
+  const matchStep = (pdfName, name) => {
+    try {
+      return (findStep ? findStep(pdfName, name) : findStepForField(workflowSteps, markers, pdfName, name)) ?? null;
+    } catch (error) {
+      console.error('Failed to match form field to a workflow step:', pdfName, error);
+      return null;
+    }
+  };
+
+  for (const field of fields) {
+    const pdfName = field.getName();
+    if (!pdfName || isFormMarkerField(pdfName)) continue;
+    const dot = pdfName.lastIndexOf('.');
+    const name = dot === -1 ? pdfName : pdfName.substring(0, dot);
+    const choice = dot === -1 ? null : pdfName.substring(dot + 1);
+    const { page, x, y, width, height, fontSize } = readWidgetLayout(pdfDoc, pages, field);
+
+    let mapping = null;
+    try {
+      mapping = resolveMaster?.(pdfName) ?? null;
+    } catch (error) {
+      console.error('Failed to resolve form field mapping:', pdfName, error);
+    }
+    const step = mapping ? null : matchStep(pdfName, name);
+
+    const common = {
+      id: field.ref.toString(),
+      pdfName,
+      name,
+      type: names.has(`${pdfName}__barcode`) ? 'barcode'
+        : names.has(`${pdfName}__image`) ? 'image'
+        : FIELD_TYPES[field.constructor.name] ?? 'unknown',
+      page,
+      x,
+      y,
+      width,
+      height,
+      bindingType: mapping ? 'master' : step ? 'step' : 'none',
+      fontSize,
+      label: readFieldLabel(field),
+    };
+
+    const descriptor = step
+      ? {
+          ...common,
+          workflowStepId: step.workflow_step_id ?? null,
+          stepName: step.step_name ?? null,
+          stepWorkflowId: step.workflow_id ?? null,
+          stepType: step.step_type ?? null,
+          workOrderWorkflowStepId: step.work_order_workflow_step_id ?? null,
+          workOrderWorkflowId: step.work_order_workflow_id ?? null,
+          choice,
+        }
+      : { ...common, ...mapping, choice };
+    Object.defineProperty(descriptor, 'field', { value: field, enumerable: false });
+    result.push(descriptor);
+  }
+  return result;
+};
+
+// Whether a checkbox shows as checked. The PDF viewer (ComPDFKit) records a tap
+// on the checkbox's widget only - its /AS and its own /V - and leaves the field's
+// /V as the fill set it, which is all pdf-lib's isChecked() reads. The widget's
+// appearance state is what the technician saw, so it wins when there is one.
+export const isCheckBoxChecked = checkBox => {
+  const states = checkBox.acroField
+    .getWidgets()
+    .map(widget => widget.getAppearanceState())
+    .filter(Boolean);
+  if (states.length === 0) return checkBox.isChecked();
+  return states.some(state => state !== PDFName.of('Off'));
+};
+
 // Gives every field widget that has no appearance (/AP) one. Forms the server
 // generates for AI workflows come without appearances on their text fields
 // (markers and answer fields alike), and pdf-lib needs one both to remove a

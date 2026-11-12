@@ -299,6 +299,8 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
             workflow_id: wflowId,
             pdf_mapping_fields,
             master_form_url,
+            multi_workflow,
+            associated_workflow,
           } = objects[0] || {};
           if (!master_form_url) {
             continue;
@@ -313,6 +315,8 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
                 pdfMappingFields,
                 Original_path_url,
                 wflowId,
+                multi_workflow,
+                associated_workflow,
               );
             } catch (err) {
               console.error('Upsert error:', err);

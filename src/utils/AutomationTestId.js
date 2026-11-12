@@ -473,6 +473,7 @@ export const workflows_test_ids = {
   workflow_expanded_attachment_item: (id) => `workflow_expanded_attachment_item_${id}`,
   workflow_expanded_attachments_collapse: 'workflow_expanded_attachments_collapse',
   workflow_view_form_button: (id) => `workflow_view_form_button_${id}`,
+  workflow_multi_workflow_button: (id) => `workflow_multi_workflow_button_${id}`,
   workflow_signature_card_edit_image: (id) => `workflow_signature_card_edit_image_${id}`,
   workflow_signature_card_edit: (id) => `workflow_signature_card_edit_${id}`,
   workflow_signature_card_delete: (id) => `workflow_signature_card_delete_${id}`,
@@ -1140,6 +1141,7 @@ export const settings_modal_test_ids = {
   settings_modal_report_bug: 'settings_modal_report_bug',
   settings_modal_text_icon_setting: 'settings_modal_text_icon_setting',
   settings_modal_pin_manager: 'settings_modal_pin_manager',
+  settings_modal_show_ai_button: 'settings_modal_show_ai_button',
   settings_modal_sync_offline: 'settings_modal_sync_offline',
   settings_modal_sync_third_party: 'settings_modal_sync_third_party',
   settings_modal_network_logs_close: 'settings_modal_network_logs_close',
@@ -1150,6 +1152,7 @@ export const settings_modal_test_ids = {
 
 export const estimate_details_test_ids = {
   back_button: 'estimate_details_back_button',
+  header_title: 'estimate_details_header_title',
   info_section: 'estimate_details_info_section',
   site: 'estimate_details_site',
   billing: 'estimate_details_billing',
@@ -1398,6 +1401,11 @@ export const ai_troubleshoot_test_ids = {
   chat_message: id => `ai_troubleshoot_chat_message_${id}`,
   chat_open: 'ai_troubleshoot_chat_open_button',
   fab: 'ai_assistant_fab_button',
+  // The button tucked half off a side edge; a tap slides it back out.
+  fab_tucked: 'ai_assistant_fab_tucked',
+  // The X shown while the button is dragged; dropped there it hides.
+  fab_hide_target: 'ai_assistant_fab_hide_target',
+  fab_edge_handle: 'ai_assistant_fab_edge_handle',
   panel_close: 'ai_assistant_panel_close',
   history: 'ai_assistant_history_button',
   new_chat: 'ai_assistant_new_chat_button',

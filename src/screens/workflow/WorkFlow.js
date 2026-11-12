@@ -50,6 +50,7 @@ import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { WORK_ORDER_PARENT } from './WorkflowParent';
 import useWorkflowParentClaim from './useWorkflowParentClaim';
+import useAddPartsStepSync from './useAddPartsStepSync';
 import { localdbEstimates } from '../../sqlDatabase/LocalDbComponents/DbEstimate';
 import {refreshEstimateChildren} from '../estimate/data/estimateChildren';
 import { EventRegister } from 'react-native-event-listeners';
@@ -100,6 +101,15 @@ const assignmentId =
 
   // This screen owns the active parent while it is the focused one (WorkflowParent.js)
   useWorkflowParentClaim(workflowParent);
+
+  // Add Parts steps check/uncheck here, not in the step, so a collapsed
+  // workflow's step still follows the cart (estimates have no parts).
+  useAddPartsStepSync({
+    sono,
+    interfaceNumber: params.interfacenumber ?? woObject.interface_number,
+    assignmentId,
+    enabled: workflowParent.features.parts,
+  });
   useEffect(
     () => () => {
       if (loadedWorkflowKey === workflowKey) {
