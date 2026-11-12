@@ -317,6 +317,8 @@ export default React.memo(MultiWorkflowSection);
 const styles = StyleSheet.create({
   buttonRow: {
     flexDirection: 'row',
+    // At a large text size the two buttons don't fit side by side; View Form drops below.
+    flexWrap: 'wrap',
     justifyContent: 'center',
     alignItems: 'flex-start',
   },
