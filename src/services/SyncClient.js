@@ -107,7 +107,9 @@ const applyChange = async change => {
         name: pdfName,
         workflow_id: wflowId,
         pdf_mapping_fields,
-        master_form_url
+        master_form_url,
+        multi_workflow,
+        associated_workflow,
       } = obj ?? {};
       if (!masterFormId) continue;
       const pathUrl = await downloadMasterForms(master_form_url, pdfName);
@@ -117,6 +119,8 @@ const applyChange = async change => {
         JSON.stringify(pdf_mapping_fields),
         pathUrl,
         wflowId,
+        multi_workflow,
+        associated_workflow,
       );
     }
     return;

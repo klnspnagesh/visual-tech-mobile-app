@@ -413,6 +413,8 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
           signature_attribute: stepMeta?.signature_attributes || {},
           childrenIds: childrenMap[stepId],
           master_form: stepMeta?.master_form,
+          multi_workflow: stepMeta?.multi_workflow,
+          associated_workflow: stepMeta?.associated_workflow,
           warranty: stepMeta?.warranty,
         };
       })
@@ -786,6 +788,8 @@ export const fetchIncompleteNormalizedWorkflows = async (
               signature_attribute: stepAttr.signature_attributes || {},
               childrenIds: [],
               master_form: stepAttr?.master_form,
+              multi_workflow: stepAttr?.multi_workflow,
+              associated_workflow: stepAttr?.associated_workflow,
               warranty: stepAttr?.warranty
             };
 
@@ -1067,6 +1071,8 @@ export const fetchNonCompletedNormalizedWorkflows = async (
 
               childrenIds: [],
               master_form: stepAttr?.master_form,
+              multi_workflow: stepAttr?.multi_workflow,
+              associated_workflow: stepAttr?.associated_workflow,
               warranty: stepAttr?.warranty
             };
 
@@ -1375,6 +1381,8 @@ export const fetchSeriesChildrenNormalized = async (
           // 🚀 children containers (consistent with main)
           childrenIds: [],
           master_form: attr?.master_form,
+          multi_workflow: attr?.multi_workflow,
+          associated_workflow: attr?.associated_workflow,
           warranty: attr?.warranty
         };
 
@@ -1493,6 +1501,8 @@ export const buildWOStepObject = async (
     signature_attribute: workflowstepsres[0]?.signature_attributes || {},
     childrenIds: [],
     master_form: workflowstepsres[0]?.master_form,
+    multi_workflow: workflowstepsres[0]?.multi_workflow,
+    associated_workflow: workflowstepsres[0]?.associated_workflow,
     warranty: workflowstepsres[0]?.warranty
   };
 };
