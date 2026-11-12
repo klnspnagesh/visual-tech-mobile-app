@@ -13,9 +13,9 @@ export const ensureSignatureForStatus = async ({ sono, targetStatus, closeCurren
     stage = await getMissingSignatureStageForStatus(sono, targetStatus);
   } catch (error) {
     console.error('Status signature check failed:', error);
-    return false;
+    return { proceed: false, signed: false };
   }
-  if (!stage) return true;
+  if (!stage) return { proceed: true, signed: false };
 
   closeCurrentModal?.();
   await wait(MODAL_HANDOFF_DELAY);
@@ -28,8 +28,8 @@ export const ensureSignatureForStatus = async ({ sono, targetStatus, closeCurren
       sono,
       stage,
       onHandled: () => { handled = true; },
-      onResult: resolve,
+      onResult: saved => resolve({ proceed: !!saved, signed: !!saved }),
     });
-    if (!handled) resolve(false);
+    if (!handled) resolve({ proceed: false, signed: false });
   });
 };
