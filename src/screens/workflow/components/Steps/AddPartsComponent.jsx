@@ -1,6 +1,6 @@
 import { View, StyleSheet } from 'react-native';
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { getRegistryDataAync } from '../../../../services/PartsService';
 import { getCompanyLogoSource } from '../../../../services/LocalDeviceStorage';
@@ -31,6 +31,7 @@ import { getUnsyncedRegistryCartEdits } from '../../../../sqlDatabase/LocalDbCom
 import PartsCatalogCard from '../../../Parts/PartsCatalogCard';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import { workflowReferenceTypes } from '../../WorkflowParent';
+import { useWorkflowTabVisible } from '../../WorkflowContext';
 
 const EMPTY_CHILDREN = Object.freeze([]);
 
@@ -188,27 +189,22 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
     }
   }, [item, interfaceNumber, sono, forciblyCompletes, forciblyIncomplete]);
 
-  // Re-runs on focus so it catches parts added/deleted before this step ever
-  // loaded (a prior session, or via this step's own "Add Part(s)" button).
-  useFocusEffect(
-    useCallback(() => {
-      let cancelled = false;
-      Promise.resolve().then(() => { if (!cancelled) checkPartsAndSyncStep(); });
-      return () => { cancelled = true; };
-    }, [checkPartsAndSyncStep])
-  );
-
-  // Registry lives in a sibling TabView scene under the same screen, not a
-  // separate navigator route — switching to/from it never fires useFocusEffect
-  // above, so adds/deletes made there would otherwise go unnoticed until the
-  // whole WO details screen loses and regains focus. This store signal
-  // (bumped by Registry/Parts add+delete handlers) catches it immediately.
-  const partsChangeSignal = usePartsStore(state => state.partsChangeSignal);
+ 
+  const isScreenFocused = useIsFocused();
+  const isWorkflowTabVisible = useWorkflowTabVisible();
+  const isOnScreen = isScreenFocused && isWorkflowTabVisible;
+  const wasOnScreenRef = useRef(isOnScreen);
+  const shownCompleteRef = useRef(item.step_complete);
+  const [headerKey, setHeaderKey] = useState(0);
   useEffect(() => {
-    if (!partsChangeSignal?.nonce) return;
-    if (String(partsChangeSignal.sono) !== String(sono)) return;
-    checkPartsAndSyncStep();
-  }, [partsChangeSignal, sono, checkPartsAndSyncStep]);
+    const cameBack = isOnScreen && !wasOnScreenRef.current;
+    wasOnScreenRef.current = isOnScreen;
+    if (!isOnScreen) return;
+    if (cameBack && Number(shownCompleteRef.current ?? 0) !== Number(item.step_complete ?? 0)) {
+      setHeaderKey(k => k + 1);
+    }
+    shownCompleteRef.current = item.step_complete;
+  }, [isOnScreen, item.step_complete]);
 
   const showAutoStepModal = useCallback(async (stepItem) => {
     const { requiredIncomplete, nonRequiredIncomplete } = getAutoStepOutstandingItems(stepItem);
@@ -339,6 +335,7 @@ const AddPartsComponent = ({ item, sono, route, navigation, assignmentId }) => {
   return (
     <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
       <StepNameIconsHeader
+        key={headerKey}
         item={item}
         sono={sono}
         assignmentId={assignmentId}

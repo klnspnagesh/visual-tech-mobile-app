@@ -231,8 +231,6 @@ const EquipementUI = ({
   const [AddfieldsExpanded, setAddfieldsExpanded] = React.useState(true);
   const [equipType, setEquipType] = useState({});
   const [manufactureID, setManfactureID] = useState({});
-  const scannedEquipTypeRef = React.useRef(null);
-  const scannedManufacturerRef = React.useRef(null);
   const IsConnected = useIsConnected();
   const [serial, setSerial] = React.useState('');
   const [installDate, setInstallDate] = useState('');
@@ -1554,10 +1552,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       // Scanned text bypasses the input's maxLength and leading-space trim, so
       // collapse line breaks/extra spaces and cut it to the note's limit.
       const noteMaxLength = getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTNOTE, 500);
+      let noteFilled = false;
       const setScannedNote = value => {
         const note = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, noteMaxLength);
         if (!canSetNote || !note) return;
         setEquipNote(note);
+        noteFilled = true;
       };
 
       // Support both API result keys and OCR-parsed dataplate keys
@@ -1568,26 +1568,11 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       const noteVal = canSetNote ? resultObject['Note'] ?? '' : '';
       const locationVal = canSetLocation ? resultObject['Location'] ?? '' : '';
 
-      let scanEquipTypeCode = null;
-      let scanManufacturerCode = null;
-      const applyScanEquipType = value => {
-        setEquipType(value);
-        scanEquipTypeCode = value?.equipment_code ?? null;
-      };
-      const applyScanManufacturer = value => {
-        setManfactureID(value);
-        scanManufacturerCode = value?.manufacturer_code ?? null;
-      };
+      // Each scan starts with a clean slate; errors from a previous scan don't carry over.
+      setScanEquipErrors({});
 
       // The additional fields on screen; replaced when the scan loads a new equipment type.
       let scanAdditionalFields = addtionalFields;
-
-      const keysToRemove = [];
-      if (noteVal?.length > 0) keysToRemove.push(equipementUI_keys.Note);
-      if (locationVal?.length > 0) keysToRemove.push(equipementUI_keys.Equipment_Loacation);
-      if (keysToRemove.length > 0) {
-        setHighlightedFields(highlightedFields.filter(it => !keysToRemove.includes(it)));
-      }
 
       if (canSetSerial && String(serialNumber).trim()) {
         setEquipSeqNo(serialNumber);
@@ -1599,14 +1584,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       }
       let aiEquipmentTypeMatched = false;
       let aiManufacturerMatched = false;
+      let aiEquipmentTypeAmbiguous = false;
+      let aiManufacturerAmbiguous = false;
 
       const aiWarrantyDate = normalizeAIDate(resultObject['Warranty Date']);
       if (canSetWarrantyDate && aiWarrantyDate) {
         setWarrantyDate(aiWarrantyDate);
-        const higlitField = highlightedFields.filter(
-          it => it !== equipementUI_keys.Warranty_Date,
-        );
-        setHighlightedFields(higlitField);
       }
 
       const matchLike = (searchValue, targetValue) => {
@@ -1616,12 +1599,38 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         return search === target;
       };
 
-      const matchWithIncludes = (searchValue, targetValue) => {
-        if (!searchValue || !targetValue) return false;
-        const search = searchValue.toLowerCase().trim();
-        const target = targetValue.toLowerCase().trim();
-        if (!search || !target) return false;
-        return search.includes(target) || target.includes(search);
+      const toWords = value => String(value ?? '').toLowerCase().match(/[a-z0-9]+/g) || [];
+
+      const findWordMatch = (searchValue, items, getTarget) => {
+        const searchWords = toWords(searchValue);
+        if (!searchWords.length) return {};
+        const searchSet = new Set(searchWords);
+        let best;
+        let bestShared = 0;
+        let bestSize = Infinity;
+        let bestKey = '';
+        let ambiguous = false;
+        (items || []).forEach(item => {
+          const targetSet = new Set(toWords(getTarget(item)));
+          if (!targetSet.size) return;
+          const targetWords = [...targetSet];
+          const targetKey = [...targetWords].sort().join(' ');
+          const isMatch =
+            targetWords.every(word => searchSet.has(word)) ||
+            [...searchSet].every(word => targetSet.has(word));
+          if (!isMatch) return;
+          const shared = targetWords.filter(word => searchSet.has(word)).length;
+          if (shared > bestShared || (shared === bestShared && targetSet.size < bestSize)) {
+            best = item;
+            bestShared = shared;
+            bestSize = targetSet.size;
+            bestKey = targetKey;
+            ambiguous = false;
+          } else if (shared === bestShared && targetSet.size === bestSize && targetKey !== bestKey) {
+            ambiguous = true;
+          }
+        });
+        return ambiguous ? { ambiguous } : { item: best };
       };
 
       if (aiManufacturer) {
@@ -1629,14 +1638,17 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           matchLike(aiManufacturer, mfg?.manufacturer_code)
         );
         if (matchedManufacturer) {
-          applyScanManufacturer(matchedManufacturer);
+          setManfactureID(matchedManufacturer);
           aiManufacturerMatched = true;
         } else {
-          const matchedManufacturers = backupManfacturerArr?.filter(mfg =>
-            matchWithIncludes(aiManufacturer, mfg?.manufacturer_description)
-          ) || [];
-          if (matchedManufacturers.length > 0) {
-            applyScanManufacturer(matchedManufacturers[0]);
+          const { item: wordMatchedManufacturer, ambiguous } = findWordMatch(
+            aiManufacturer,
+            backupManfacturerArr,
+            mfg => mfg?.manufacturer_description,
+          );
+          aiManufacturerAmbiguous = !!ambiguous;
+          if (wordMatchedManufacturer) {
+            setManfactureID(wordMatchedManufacturer);
             aiManufacturerMatched = true;
           }
         }
@@ -1647,19 +1659,22 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           matchLike(aiEquipmentType, eqType?.equipment_code)
         );
         if (matchedEquipType) {
-          applyScanEquipType(matchedEquipType);
+          setEquipType(matchedEquipType);
           aiEquipmentTypeMatched = true;
           setScannedNote(matchedEquipType?.equipment_description)
           scanAdditionalFields = await setAddFieldsDynamic(matchedEquipType?.equipment_code);
         } else {
-          const matchedEquipTypes = backupEquipTypeArr?.filter(eqType =>
-            matchWithIncludes(aiEquipmentType, eqType?.equipment_description)
-          ) || [];
-          if (matchedEquipTypes.length > 0) {
-            applyScanEquipType(matchedEquipTypes[0]);
+          const { item: wordMatchedEquipType, ambiguous } = findWordMatch(
+            aiEquipmentType,
+            backupEquipTypeArr,
+            eqType => eqType?.equipment_description,
+          );
+          aiEquipmentTypeAmbiguous = !!ambiguous;
+          if (wordMatchedEquipType) {
+            setEquipType(wordMatchedEquipType);
             aiEquipmentTypeMatched = true;
-            setScannedNote(matchedEquipTypes[0]?.equipment_description)
-            scanAdditionalFields = await setAddFieldsDynamic(matchedEquipTypes[0]?.equipment_code);
+            setScannedNote(wordMatchedEquipType?.equipment_description)
+            scanAdditionalFields = await setAddFieldsDynamic(wordMatchedEquipType?.equipment_code);
           }
         }
       }
@@ -1669,9 +1684,17 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           canSetModel && setModelNumber({ model: aiModelNumber, category: 'manual' });
         } else {
           const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(aiModelNumber)}`;
-          const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
+          const modalsResponse = await getEquipmentModelNumers(dynamicUrl, { reportError: true });
 
-          if (modalsResponse?.length > 0) {
+          if (modalsResponse === null) {
+            if (canSetModel) {
+              setModelNumber({ model: aiModelNumber, category: 'manual' });
+              setScanEquipErrors(prev => ({
+                ...prev,
+                model: `Could not verify model "${aiModelNumber}". Check connection.`,
+              }));
+            }
+          } else if (modalsResponse?.length > 0) {
             canSetModel && setModelNumber(modalsResponse[0]);
             // Also update equipment type and manufacturer from the matched model
             if (canSetEquipType && modalsResponse[0]?.equip_type) {
@@ -1679,7 +1702,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
                 it => it?.equipment_code === modalsResponse[0]?.equip_type
               );
               if (equiTypeFromModel) {
-                applyScanEquipType(equiTypeFromModel);
+                setEquipType(equiTypeFromModel);
                 aiEquipmentTypeMatched = true;
                 setScannedNote(equiTypeFromModel?.equipment_description || modalsResponse[0]?.equip_type_desc)
                 scanAdditionalFields = await setAddFieldsDynamic(equiTypeFromModel?.equipment_code);
@@ -1690,7 +1713,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
                 it => it?.manufacturer_code === modalsResponse[0]?.brand
               );
               if (manfCodeFromModel) {
-                applyScanManufacturer(manfCodeFromModel);
+                setManfactureID(manfCodeFromModel);
                 aiManufacturerMatched = true;
               }
             }
@@ -1723,29 +1746,37 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       setScanEquipErrors(prev => ({
         ...prev,
         ...(aiEquipmentType && !aiEquipmentTypeMatched && {
-          equipment_type: `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
+          equipment_type: aiEquipmentTypeAmbiguous
+            ? `Equipment Type "${aiEquipmentType}" matches multiple options. Please select one.`
+            : `Equipment Type "${aiEquipmentType}" not found in dropdown options. Please select a valid Equipment Type.`,
         }),
         ...(aiManufacturer && !aiManufacturerMatched && {
-          manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
+          manufacturer: aiManufacturerAmbiguous
+            ? `Manufacturer "${aiManufacturer}" matches multiple options. Please select one.`
+            : `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
         }),
       }));
       if (aiEquipmentType && !aiEquipmentTypeMatched) {
-        applyScanEquipType({ equipment_code: aiEquipmentType, category: 'manual' });
+        setEquipType({ equipment_code: aiEquipmentType, category: 'manual' });
       }
       if (aiManufacturer && !aiManufacturerMatched) {
-        applyScanManufacturer({ manufacturer_code: aiManufacturer, category: 'manual' });
+        setManfactureID({ manufacturer_code: aiManufacturer, category: 'manual' });
       }
 
-      if (!scanEquipTypeCode && scannedEquipTypeRef.current &&
-          equipType?.equipment_code === scannedEquipTypeRef.current) {
-        setEquipType({});
+      const filledKeys = [
+        ...(canSetSerial && String(serialNumber).trim() ? [equipementUI_keys.Serial_Number] : []),
+        ...(canSetModel && aiModelNumber ? [equipementUI_keys.Model_Number] : []),
+        ...(aiManufacturer || aiManufacturerMatched ? [equipementUI_keys.Equipment_Manufacturer] : []),
+        ...(aiEquipmentType || aiEquipmentTypeMatched
+          ? [equipementUI_keys.Equipment_Type, equipementUI_keys.EquipType]
+          : []),
+        ...(noteFilled ? [equipementUI_keys.Note] : []),
+        ...(canSetLocation && String(locationVal).trim() ? [equipementUI_keys.Equipment_Loacation] : []),
+        ...(canSetWarrantyDate && aiWarrantyDate ? [equipementUI_keys.Warranty_Date] : []),
+      ];
+      if (filledKeys.length > 0) {
+        setHighlightedFields(prev => prev.filter(it => !filledKeys.includes(it)));
       }
-      if (!scanManufacturerCode && scannedManufacturerRef.current &&
-          manufactureID?.manufacturer_code === scannedManufacturerRef.current) {
-        setManfactureID({});
-      }
-      scannedEquipTypeRef.current = scanEquipTypeCode;
-      scannedManufacturerRef.current = scanManufacturerCode;
 
       // Fill Volts / Amps / Capacity into the additional fields (of the scanned
       // equipment type, when one was matched above) whose label names them.
@@ -2391,8 +2422,14 @@ const dropdownErrorModalScroll = (fieldRef) => {
       return;
     }
     const dynamicUrl = `${EQUIPMENTMODELS}?model=${encodeURIComponent(text)}`
-    const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
-    if (modalsResponse?.length > 0) {
+    const modalsResponse = await getEquipmentModelNumers(dynamicUrl, { reportError: true });
+    if (modalsResponse === null) {
+      setEquipModels([]);
+      setScanEquipErrors(prev => ({
+        ...prev,
+        model: `Could not verify model "${text}". Check connection.`,
+      }));
+    } else if (modalsResponse?.length > 0) {
       const uniqueEquipModels = [
         ...modalsResponse.reduce((map, item) => {
           const key = item?.model?.toLowerCase();

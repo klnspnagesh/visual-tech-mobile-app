@@ -34,7 +34,7 @@ import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/Crea
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { processWorkflowCompletion } from '../screens/workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/WorkflowAsyncStore';
-import { getAll, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
+import { buildStepFinder, buildStepRowMap, getAll, getLinkedWorkflowSteps, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
 import { useLoginDetailsStore } from '../store/globalStore';
 import {theme} from '../theme';
 import CheckRing from '../assets/Images/CheckRing.svg';
@@ -43,7 +43,7 @@ import { setPdfViewerOpen } from './PdfViewFlag';
 import { initComPDF, isComPDFInitialized } from '../utils/ComPDFService';
 import { pdf_view_test_ids } from '../utils/AutomationTestId';
 import PdfShareOptionsModal from '../components/organisms/PdfShareOptionsModal';
-import { findStepForField, isFormMarkerField, readFormMarkers } from '../utils/pdfFormMarkers';
+import { extractFormFields, isCheckBoxChecked, readFormMarkers } from '../utils/pdfFormMarkers';
 import { sendEstimateProposalEmailAsync } from './EstimateService';
 
 // Above this size, view mode opens the PDF as-is instead of flattening it
@@ -201,31 +201,16 @@ const PdfComView = ({route, navigation}) => {
   const onPageChanged = pageIndex => {};
 
   const validateAddInputStepValues = ({
-    allTextInputFields,
-    workflowSteps,
+    stepFields,
     setShowMessage,
     setMessageModalVisible,
   }) => {
     try {
       const errorSteps = [];
-      for (const field of allTextInputFields) {
-        const name = field.getName();
+      for (const { field, name: fieldName, choice, step: matchedStep } of stepFields) {
+        if (field.constructor.name !== 'PDFTextField' || choice !== 'InputValue') continue;
         const value = field.getText()?.trim() ?? '';
-
-        if (!name?.includes('.') || value === '') continue;
-        const dotIndex = name.lastIndexOf('.');
-        if (dotIndex === -1) continue;
-
-        const fieldName = name.slice(0, dotIndex);
-        const stepType = name.slice(dotIndex + 1);
-        if (stepType !== 'InputValue') continue;
-        const normalizedFieldName = fieldName.trim().toLowerCase();
-
-        const matchedStep = workflowSteps?.find(
-          step =>
-            step?.master_form_field?.trim().toLowerCase() === normalizedFieldName
-        );
-        if (!matchedStep) continue;
+        if (value === '' || !matchedStep) continue;
 
         const isGeneralTextField =
           matchedStep.numeric_type === 'General Fields' &&
@@ -272,9 +257,7 @@ const PdfComView = ({route, navigation}) => {
   };
 
   const validateSingleYesNoSelection = ({
-    form,
-    groupedyesnoFieldsObj,
-    workflowSteps,
+    yesNoGroups,
     setShowMessage,
     setMessageModalVisible,
   }) => {
@@ -283,33 +266,10 @@ const PdfComView = ({route, navigation}) => {
       // Find steps with multiple checked options
       const multipleCheckedFields = [];
 
-      for (const field of form.getFields()) {
-        if (isFormMarkerField(field.getName())) continue;
-        let fieldName = field.getName();
-        let field_stepType;
-
-        if (fieldName?.includes('.')) {
-          const lastDotIndex = fieldName.lastIndexOf('.');
-          field_stepType = fieldName.substring(lastDotIndex + 1);
-          fieldName = fieldName.substring(0, lastDotIndex);
-        }
-
-        if (field_stepType !== 'CheckBox') {
-          const checkedCount =
-            groupedyesnoFieldsObj[fieldName]?.filter(f => f.isChecked()).length ||
-            0;
-
-          if (checkedCount > 1) {
-            const matchedYesNoStep = workflowSteps?.find(
-              step =>
-                step?.master_form_field?.trim().toLowerCase() ===
-                fieldName?.trim().toLowerCase(),
-            );
-
-            if (matchedYesNoStep?.step_name) {
-              multipleCheckedFields.push(matchedYesNoStep.step_name);
-            }
-          }
+      for (const { step, fields } of yesNoGroups.values()) {
+        const checkedCount = fields.filter(isCheckBoxChecked).length;
+        if (checkedCount > 1 && step?.step_name) {
+          multipleCheckedFields.push(step.step_name);
         }
       }
 
@@ -354,8 +314,7 @@ const PdfComView = ({route, navigation}) => {
   };
 
   const validateDropdownSelections = ({
-    allDropdownFields,
-    workflowSteps,
+    stepFields,
     choicesRes,
     setShowMessage,
     setMessageModalVisible,
@@ -363,19 +322,8 @@ const PdfComView = ({route, navigation}) => {
     try {
       const unmatchedDropdownFields = [];
 
-      for (const field of allDropdownFields) {
-        let dropDownFieldName = field.getName();
-
-        if (dropDownFieldName?.includes('.')) {
-          const lastDotIndex = dropDownFieldName.lastIndexOf('.');
-          dropDownFieldName = dropDownFieldName.substring(0, lastDotIndex);
-        }
-
-        const matchedDropdownStep = workflowSteps?.find(
-          step =>
-            step?.master_form_field?.trim().toLowerCase() ===
-            dropDownFieldName?.trim().toLowerCase(),
-        );
+      for (const { field, step: matchedDropdownStep } of stepFields) {
+        if (field.constructor.name !== 'PDFDropdown') continue;
 
         const selectedValue = field.getSelected() || [];
 
@@ -474,17 +422,21 @@ const PdfComView = ({route, navigation}) => {
           ),
         ]);
 
-        const workflowSteps = workOrderWorkflowStep?.map(item => {
-          const attribute = JSON.parse(item?.attribute);
-          return attribute[0];
-        });
+        // Steps of the workflows added from this form's step have their own fields
+        // on the form (see getPdfmapping_fields), so their edits are read back too.
+        const { linkedSteps } = await getLinkedWorkflowSteps(
+          workorderId,
+          workOrderWorkflowStep,
+          selectedStep?.workorder_step_id,
+        );
+        const formSteps = [...workOrderWorkflowStep, ...linkedSteps];
 
         // Fetch choices and notes data in parallel
         const noteSummary = await getAll(
           'SELECT * FROM note WHERE work_order_id = ?',
           [workOrder.work_order_id],
         );
-        const choicesRes = workOrderWorkflowStep?.flatMap(item => {
+        const choicesRes = formSteps.flatMap(item => {
           try {
             const parsed = JSON.parse(item?.choice_attribute || '[]');
             return Array.isArray(parsed) ? parsed : [];
@@ -502,54 +454,54 @@ const PdfComView = ({route, navigation}) => {
         // Step 2: Extract the form from the PDF
         const form = existingPdfDoc.getForm();
 
-        // Step 3: Create an array to store extracted field information
-        const extractedFieldsArray = [];
-        // Step 4: Iterate through each field in the form
-        // Marker and table fields from the web Form Builder hold no step values,
-        // but a PDF that still carries "__step_<id>" markers ties fields to steps.
+        // Step 3: The step fields, each with the work order step row it belongs
+        // to, tied the same way the form was filled (buildStepFinder): opened
+        // workflow and linked workflows alike. Master fields are locked, so
+        // there is nothing of theirs to read back.
+        // A PDF that still carries "__step_<id>" markers ties fields to steps.
         const markers = readFormMarkers(form);
-        const allFields = form.getFields().filter(field => !isFormMarkerField(field.getName()));
-        const allCheckBoxFields = [];
-        const allDropdownFields = [];
-        const allTextInputFields = [];
-
-        for (const field of allFields) {
-          const fieldType = field.constructor.name;
-
-          if (fieldType === 'PDFCheckBox') {
-            allCheckBoxFields.push(field);
-          } else if (fieldType === 'PDFDropdown') {
-            allDropdownFields.push(field);
-          } else if (fieldType === 'PDFTextField') {
-            allTextInputFields.push(field);
-          }
-        }
+        const stepRowById = buildStepRowMap(formSteps);
+        const stepFields = extractFormFields(existingPdfDoc, form, {
+          findStep: buildStepFinder(workOrderWorkflowStep, linkedSteps, markers),
+        }).flatMap(descriptor => {
+          const woStep =
+            descriptor.bindingType === 'step'
+              ? stepRowById.get(String(descriptor.workOrderWorkflowStepId))
+              : null;
+          if (!woStep) return [];
+          let stepAttr = null;
+          try {
+            stepAttr = JSON.parse(woStep.attribute)?.[0] ?? null;
+          } catch {}
+          // A checkbox without a choice suffix is a Check Box step's completion
+          // (as the form is filled); on any other step it names no option to save.
+          const choice =
+            descriptor.choice ??
+            (descriptor.type === 'checkbox' && stepAttr?.step_type === 'Check Box' ? 'CheckBox' : null);
+          if (descriptor.type === 'checkbox' && choice == null) return [];
+          return [{ field: descriptor.field, name: descriptor.name, choice, step: stepAttr, woStep }];
+        });
 
         const addInputValidationResult = validateAddInputStepValues({
-          allTextInputFields,
-          workflowSteps,
+          stepFields,
           setShowMessage,
           setMessageModalVisible,
         });
         if (!addInputValidationResult.success) {
           return addInputValidationResult;
         }
-        const groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
-          const actual_name = field.getName();
-          const [stepname, option] = actual_name.split('.');
-
-          if (option !== 'CheckBox') {
-            if (!acc[stepname]) acc[stepname] = [];
-            acc[stepname].push(field);
-          }
-          return acc;
-        }, {});
+        // The option checkboxes (Yes / No / ...) of each step, by its work order step row
+        const yesNoGroups = new Map();
+        for (const entry of stepFields) {
+          if (entry.field.constructor.name !== 'PDFCheckBox' || entry.choice === 'CheckBox') continue;
+          const key = String(entry.woStep.work_order_workflow_step_id);
+          if (!yesNoGroups.has(key)) yesNoGroups.set(key, { step: entry.step, fields: [] });
+          yesNoGroups.get(key).fields.push(entry.field);
+        }
 
         // Defending multiple checks for yes/no fields
         const validationResult = validateSingleYesNoSelection({
-          form,
-          groupedyesnoFieldsObj,
-          workflowSteps,
+          yesNoGroups,
           setShowMessage,
           setMessageModalVisible,
         });
@@ -560,8 +512,7 @@ const PdfComView = ({route, navigation}) => {
 
         // Ensuring dropdown selection is valid
         const dropdownValidationResult = validateDropdownSelections({
-          allDropdownFields,
-          workflowSteps,
+          stepFields,
           choicesRes,
           setShowMessage,
           setMessageModalVisible,
@@ -571,23 +522,11 @@ const PdfComView = ({route, navigation}) => {
           return dropdownValidationResult;
         }
 
-        const processedFieldNames = new Set();
-        allFields?.map(async field => {
-          let fieldName = field.getName();
+        const processedYesNoGroups = new Set();
+        const readBackStepField = async ({ field, choice: field_stepType, step: matchedStep, woStep }) => {
           const fieldType = field.constructor.name;
           let fieldValue = '';
-          let field_stepType;
-
-          if (fieldName?.includes('.')) {
-            const lastDotIndex = fieldName.lastIndexOf('.');
-            const fieldBase = fieldName.substring(0, lastDotIndex);
-            const fieldStepType = fieldName.substring(lastDotIndex + 1);
-
-            fieldName = fieldBase;
-            field_stepType = fieldStepType;
-          } else {
-            fieldName = fieldName;
-          }
+          const yesNoKey = String(woStep.work_order_workflow_step_id);
 
           // Locked text fields (master data, signature and image slots, "__text"
           // fields) can't hold anything the technician typed; reading them back
@@ -599,20 +538,7 @@ const PdfComView = ({route, navigation}) => {
             return;
           }
 
-          const matchedStep = findStepForField(
-            workflowSteps,
-            markers,
-            field.getName(),
-            fieldName ?? '',
-          );
-
-          const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
-
-          const woStep = workOrderWorkflowStep.find(
-            step => step?.workflow_step_id === stepId,
-          );
-
-          if (!woStep) return;
+          const stepId = matchedStep?.workflow_step_id ?? null;
 
           try {
             if (fieldType === 'PDFTextField') {
@@ -701,6 +627,17 @@ const PdfComView = ({route, navigation}) => {
                 }
               } else {
                 // handle content_note for the step
+                if (field_stepType == null) {
+                  // No choice suffix: a choice step's field holds no text of the
+                  // step's (the fill locks it), and saving one would send an empty
+                  // choice_result. A step with no content_note yet shows as ''.
+                  if (choicesRes?.some(choic => choic?.workflow_step_id === stepId)) {
+                    return;
+                  }
+                  if ((woStep?.content_note ?? '') === fieldValue) {
+                    return;
+                  }
+                }
                 if(woStep?.content_note == fieldValue){
                   return;
                 }
@@ -781,15 +718,15 @@ const PdfComView = ({route, navigation}) => {
                   choic?.workflow_step_id === stepId &&
                 choic?.response === field_stepType,
               );
-              fieldValue = field.isChecked() ? 'checked' : 'unchecked';
+              fieldValue = isCheckBoxChecked(field) ? 'checked' : 'unchecked';
               const existed_choice_result = woStep?.choice_result ? JSON.parse(woStep?.choice_result) : null;
               if(existed_choice_result?.choice_result == choices?.workflow_step_choice_id &&
                fieldValue === 'checked' && field_stepType !== 'CheckBox'){
                 return;
               }
-              
+
               let matched_item = stepsById[woStep?.work_order_workflow_step_id]
-              
+
               // check functionality for Yes/No step type
               if (woStep && choices) {
                 if (fieldValue === 'checked') {
@@ -846,7 +783,7 @@ const PdfComView = ({route, navigation}) => {
                 if((fieldValue === 'checked') === (woStep?.step_complete == 1)){
                   return;
                 }
-                const notRequiredStep = 
+                const notRequiredStep =
                 matched_item?.step_required === false &&
                 matched_item?.note_required === false && 
                 matched_item?.image_required === false;
@@ -892,7 +829,7 @@ const PdfComView = ({route, navigation}) => {
                   newStepComplete = 0;
                 }
 
-                
+
                 updateStep(matched_item?.workorder_step_id, { step_complete: newStepComplete });
                 const specificStep = {
                   ...matched_item,
@@ -907,10 +844,10 @@ const PdfComView = ({route, navigation}) => {
 
               // uncheck functionality for yes/no steps
               if (!['CheckBox'].includes(field_stepType)) {
-                if (!processedFieldNames.has(fieldName)) {
-                  processedFieldNames.add(fieldName);
-                  const allUnchecked = groupedyesnoFieldsObj[fieldName].every(
-                    field => !field.isChecked(),
+                if (!processedYesNoGroups.has(yesNoKey)) {
+                  processedYesNoGroups.add(yesNoKey);
+                  const allUnchecked = yesNoGroups.get(yesNoKey).fields.every(
+                    field => !isCheckBoxChecked(field),
                   );
 
                   if (allUnchecked) {
@@ -973,7 +910,7 @@ const PdfComView = ({route, navigation}) => {
                 return;
               }
               let matched_item = stepsById[woStep?.work_order_workflow_step_id]
-              
+
               if (fieldValue?.length > 0) {
                 // check functionality for dropdown step
                 const updatedObject = {
@@ -1065,7 +1002,13 @@ const PdfComView = ({route, navigation}) => {
               fieldValue = field.isPressed ? 'pressed' : 'not pressed';
             }
           } catch (error) {}
-        });
+        };
+        // One field at a time, all written before returning: the caller uploads
+        // the PDF and reloads the workflows (fetchWorkflows) from the local DB
+        // right after, so unfinished writes showed up as unsaved changes.
+        for (const entry of stepFields) {
+          await readBackStepField(entry);
+        }
         const pdfContent = filedPath
           ? await ReadFilesFromLocalStorage(filedPath)
           : null;
@@ -1279,47 +1222,27 @@ const PdfComView = ({route, navigation}) => {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
       }
-      await new Promise(async (resolve, reject) => {
-        const res = await UpdateWorkorderstep({
-          workorder_step_id: inputitem?.workorder_step_id,
-          workorder_id: workorder,
-          workorder_workflow_id: inputitem?.work_order_workflow_id,
-          content_note: inputFrom === 'dropdown' ? '' : addInput,
-          choice_result: inputFrom === 'dropdown' ? addInput : '',
-          uuid_id: uuidNO,
-        });
-        await updateLocalDbWorkOrderStep(
-MathTruncHandler(inputitem?.workorder_step_id),
+      // Resolves once the step is written, so the caller's completion update
+      // (updateStep / processWorkflowCompletion) runs after it. It used to wait
+      // on a promise that never resolved, and threw on an undefined `item`.
+      const res = await UpdateWorkorderstep({
+        workorder_step_id: inputitem?.workorder_step_id,
+        workorder_id: workorder,
+        workorder_workflow_id: inputitem?.work_order_workflow_id,
+        content_note: inputFrom === 'dropdown' ? '' : addInput,
+        choice_result: inputFrom === 'dropdown' ? addInput : '',
+        uuid_id: uuidNO,
+      });
+      await updateLocalDbWorkOrderStep(
+        MathTruncHandler(inputitem?.workorder_step_id),
         '',
         res?.data?.choice_result ? res?.data?.choice_result : addInput,
       );
 
-        const NonReq = NonRequiredStepRules(selectedStep);
-        if (NonReq) {
-          const uuidNo = await generateUuiduuidv4();
-          updateStepComplete(inputitem?.workorder_step_id, false, uuidNo);
-          item.step_complete = 1;
-          setSoftRelaodCheck(!softRelaodCheck);
-        } else {
-          const uuidNo = await generateUuiduuidv4();
-          const res = await updateStepComplete(
-            inputitem?.workorder_step_id,
-            true,
-            uuidNo,
-          );
-          item.step_complete = 0;
-          setSoftRelaodCheck(!softRelaodCheck);
-        }
-
-        let hasTriggered = false;
-
-        const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
-
-        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-          // const result = areAllStepsCompleted(it);
-          hasTriggered = true;
-        }
-      });
+      const NonReq = NonRequiredStepRules(selectedStep);
+      const uuidNo = await generateUuiduuidv4();
+      await updateStepComplete(inputitem?.workorder_step_id, !NonReq, uuidNo);
+      setSoftRelaodCheck(!softRelaodCheck);
     } catch (error) {
       console.error(error,'uvwdvwvuwu>>>>>')
     }

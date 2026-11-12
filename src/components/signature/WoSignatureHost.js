@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { EventRegister } from 'react-native-event-listeners';
 import CustomerSignatureModal from './CustomerSignatureModal';
 import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageModal';
+import StatusUpdateFailedModal from '../../screens/workflow/WorkFlowModals/StatusUpdateFailedModal';
 import SignatureIcon from '../../assets/Images/signature.svg';
 import Strings from '../../utils/Strings';
 import { MODAL_HANDOFF_DELAY, REQUEST_STATUS_SIGNATURE } from '../../services/StatusSignatureGate';
@@ -11,7 +12,7 @@ import { selectCompletionSignatureMissing, selectSignatureMissing, useWoSignatur
 
 const IOS_MODAL_HANDOFF_DELAY = 650;
 // Store actions never change identity.
-const { loadWoSignatures, openWoSignature, closeWoSignature } = useWoSignatureStore.getState();
+const { loadWoSignatures, openWoSignature, closeWoSignature, clearStatusRejection } = useWoSignatureStore.getState();
 
 // Pre-work / post-work signature flow for one open work order: keeps its
 // signatures loaded for the current status, auto-prompts when the required one
@@ -21,6 +22,7 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
   const woId = toWoId(sono);
   const entry = useWoSignatureStore(state => state.byWoId[woId]);
   const request = useWoSignatureStore(state => (state.request?.woId === woId ? state.request : null));
+  const statusRejection = useWoSignatureStore(state => (state.statusRejection?.woId === woId ? state.statusRejection : null));
   const [isSaving, setIsSaving] = useState(false);
 
   // A preview has no work_order_id yet; this runs again once the downloaded ids are in.
@@ -100,6 +102,15 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
     // for its close animation to finish before opening the next one.
     setTimeout(() => openWoSignature(woId, stage), MODAL_HANDOFF_DELAY);
   }, [woId, request?.stage]);
+
+  if (statusRejection) {
+    return (
+      <StatusUpdateFailedModal
+        rejection={statusRejection.rejection}
+        onClose={clearStatusRejection}
+      />
+    );
+  }
 
   if (!request) return null;
   const stage = getSignatureStage(request.stage);

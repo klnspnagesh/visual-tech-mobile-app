@@ -41,6 +41,7 @@ import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
+import { reportStatusRejection } from '../../../store/WoSignatureStore';
 import Search from '../../workorder/search/Search';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -136,12 +137,12 @@ const WoStatusUpdateModal = ({
   const handleChangeStatusFun = async (newstatus, action) => {
     if (!getRolePermission('workOrders.details.statusChange')) return;
     if(status == 'Departed'){
-      const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
-      if (!canProceed) return;
+      const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+      if (!gate.proceed) return;
       setLoading(true);
       try {
         const res = await handleNewStatusPush(newstatus, assignmentId);
-        if (res?.rejected) setStatusRejection(res);
+        if (res?.rejected) reportStatusRejection(sono, res, gate, setStatusRejection);
       } finally {
         setLoading(false);
       }
@@ -154,15 +155,15 @@ const WoStatusUpdateModal = ({
       if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
         if (count === 0) {
-          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
-          if (!canProceed) {
+          const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+          if (!gate.proceed) {
             setLoading(false);
             return;
           }
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
             if (onlineResp?.rejected) {
-              setStatusRejection(onlineResp);
+              reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
               setLoading(false);
               return;
             }
@@ -202,15 +203,15 @@ const WoStatusUpdateModal = ({
           setLoading(false);
         }
       } else {
-        const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
-        if (!canProceed) {
+        const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+        if (!gate.proceed) {
           setLoading(false);
           return;
         }
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
           if (onlineResp?.rejected) {
-            setStatusRejection(onlineResp);
+            reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
             setLoading(false);
             return;
           }
