@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {formTextStyles} from '../../../components/form';
 import {theme} from '../../../theme';
@@ -11,19 +11,24 @@ import KebabIcon from '../../../assets/Images/HeaderKebab.svg';
 import PlusIcon from '../../../assets/Images/PlusMain.svg';
 import ChevronDownSmallIcon from '../../../assets/Images/ChevronDownSmall.svg';
 import ActionMenu from '../../../components/molecules/ActionMenu';
+import TitleTooltipModal from '../../../components/molecules/TitleTooltipModal';
 
 const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
 
-/**
- * Figma "Mobile Navigation" on Estimate / Details: back, title, menu, then the
- * customer link and status.
- * menuItems: the ⋮ menu for the current tab (ActionMenu items, e.g. the Media tab's
- * Add media / Customer View / Share / Search); without any it stays display-only.
- * addAction: optional { onPress, testID } - a "+" before the ⋮ (Workflows tab: add a
- * workflow, as on the work order Workflows tab).
- * TODO: customer link and status change are display-only for now.
- */
-const EstimateDetailsHeader = ({title, customerName, status, onBack, menuItems, addAction}) => (
+
+const EstimateDetailsHeader = ({title, titleName, titleNumber, customerName, status, onBack, menuItems, addAction}) => {
+  // Long-press the title to see it in full, as on the work order header (DynamicHeader).
+  const [showTitleTooltip, setShowTitleTooltip] = useState(false);
+  useEffect(() => {
+    if (!showTitleTooltip) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setShowTitleTooltip(false), 2500);
+    return () => clearTimeout(timer);
+  }, [showTitleTooltip]);
+  const titleTooltipText = (title ?? `${titleName ?? ''} ${titleNumber ?? ''}`).trim();
+
+  return (
   <View>
     <View style={styles.titleRow}>
       <Pressable
@@ -35,9 +40,25 @@ const EstimateDetailsHeader = ({title, customerName, status, onBack, menuItems, 
         onPress={onBack}>
         <BackIcon width={theme.iconSize.base} height={theme.iconSize.base} />
       </Pressable>
-      <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+      {/* <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
         {title}
-      </Text>
+      </Text> */}
+      {/* Like the work order header: the name ellipsizes, the number never does. */}
+      <Pressable
+        testID={estimate_details_test_ids.header_title}
+        accessible={true}
+        accessibilityLabel={estimate_details_test_ids.header_title}
+        onLongPress={() => setShowTitleTooltip(true)}
+        style={styles.title}>
+        <Text style={[styles.titleText, styles.titleName]} numberOfLines={1} ellipsizeMode="tail">
+          {titleName ?? title}
+        </Text>
+        {titleNumber ? (
+          <Text style={[styles.titleText, styles.titleNumber]} numberOfLines={1}>
+            {' '}{titleNumber}
+          </Text>
+        ) : null}
+      </Pressable>
       {addAction ? (
         <Pressable
           testID={addAction.testID}
@@ -72,8 +93,13 @@ const EstimateDetailsHeader = ({title, customerName, status, onBack, menuItems, 
         <ChevronDownSmallIcon width={theme.iconSize.xs} height={theme.iconSize.xs} />
       </View>
     </View>
+    <TitleTooltipModal
+      visible={showTitleTooltip && titleTooltipText.length > 0}
+      text={titleTooltipText}
+    />
   </View>
-);
+  );
+};
 
 export default React.memo(EstimateDetailsHeader);
 
@@ -85,12 +111,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(theme.spacing.xs),
   },
   title: {
-    ...formTextStyles.headerBold,
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: 0,
     minWidth: 0,
-    textAlign: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  titleText: {
+    ...formTextStyles.headerBold,
+  },
+  titleName: {
+    flexShrink: 1,
+  },
+  titleNumber: {
+    flexShrink: 0,
   },
   statusRow: {
     flexDirection: 'row',

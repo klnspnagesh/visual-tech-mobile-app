@@ -9,6 +9,7 @@ import {
   Modal,
   Dimensions,
   useWindowDimensions,
+  RefreshControl,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale, isTablet, responsiveFont } from '../../utils/Responsive';
@@ -209,6 +210,8 @@ const PartsTableView = ({
   isWoCompleted,
   getStatus,
   onStatusChange,
+  refreshing = false,
+  onRefresh,
 }) => {
   const isSavingCart = usePartsStore((state) => state.isSavingCart);
   const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted && !isSavingCart;
@@ -402,6 +405,11 @@ const PartsTableView = ({
         showsVerticalScrollIndicator={false}
         onMomentumScrollEnd={handleVerticalScrollEnd}
         scrollEventThrottle={16}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          ) : undefined
+        }
       >
         {safeData?.length === 0 && !isSearching && (
           <EmptyListView
