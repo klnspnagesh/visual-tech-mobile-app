@@ -136,8 +136,12 @@ export const ActivityLineUpdate = async (payload) => {
 
 // Prefer the assignment table's own status when it is a labour status in STATUS_FLOW;
 // activity_line can be missing for some assignments, so only fall back to it otherwise.
+// The server and the depart flow put the work order status (COMPL, ...) on a departed
+// assignment, so an assignment carrying one is Departure.
 export const resolveLabourUiStatus = (labourTimeSheetRow) => {
-  const assignmentUiStatus = BACKEND_TO_UI[labourTimeSheetRow?.assignment_status?.toUpperCase()];
+  const assignmentStatus = labourTimeSheetRow?.assignment_status?.toUpperCase();
+  if (ALLOWED_STATUSES.includes(assignmentStatus)) return 'Departure';
+  const assignmentUiStatus = BACKEND_TO_UI[assignmentStatus];
   const isFlowStatus = assignmentUiStatus === 'Open' || Boolean(STATUS_FLOW[assignmentUiStatus]);
   return (isFlowStatus ? assignmentUiStatus : BACKEND_TO_UI[labourTimeSheetRow?.status?.toUpperCase()]) || 'Open';
 };

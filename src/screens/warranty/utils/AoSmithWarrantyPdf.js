@@ -5,18 +5,34 @@ import { Platform } from 'react-native';
 // ── Page constants (portrait A4) ─────────────────────────────────────────────
 const PW = 595;
 const PH = 842;
-const M  = 40;
+const M  = 48;
 const CW = PW - 2 * M;
 
-// ── Colours ───────────────────────────────────────────────────────────────────
-const C_BLACK = rgb(0.02, 0.04, 0.06);
-const C_GRAY  = rgb(0.45, 0.47, 0.50);
-const C_RED   = rgb(0.82, 0.16, 0.16);
-const C_BLUE  = rgb(0.23, 0.40, 0.75);
-const C_LINE  = rgb(0.85, 0.85, 0.87);
+// ── Colours (same as VTWeb's A.O. Smith claim summary) ───────────────────────
+const C_BLACK = rgb(0.07, 0.09, 0.12);
+const C_TEXT  = rgb(0.20, 0.22, 0.25);
+const C_GRAY  = rgb(0.55, 0.57, 0.60);
+const C_RED   = rgb(0.86, 0.15, 0.15);
+const C_LINE  = rgb(0.86, 0.87, 0.89);
+
+const BODY_SIZE = 9.5;
+const BODY_LINE = 12.5;
+
+// The standard fonts only encode WinAnsi; pdf-lib throws on anything else
+// (emoji, ✓, non-Latin scripts), which would fail the whole PDF.
+function toEncodable(text, font) {
+  return Array.from(String(text), ch => {
+    try {
+      font.encodeText(ch);
+      return ch;
+    } catch (_) {
+      return '?';
+    }
+  }).join('');
+}
 
 function wrapText(text, font, size, maxWidth) {
-  const words = String(text).split(/\s+/).filter(Boolean);
+  const words = toEncodable(text, font).split(/\s+/).filter(Boolean);
   const lines = [];
   let current = '';
   words.forEach(word => {
@@ -49,83 +65,106 @@ function uint8ToBase64(bytes) {
   return result;
 }
 
+// "04/11/2026, 13:09:10" - the format VTWeb's summary prints.
 function formatGeneratedAt(date) {
   const d = date ?? new Date();
-  const datePart = `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`;
-  let hours = d.getHours();
-  const minutes = String(d.getMinutes()).padStart(2, '0');
-  const seconds = String(d.getSeconds()).padStart(2, '0');
-  const ampm = hours >= 12 ? 'pm' : 'am';
-  hours = hours % 12 || 12;
-  return `${datePart}, ${hours}:${minutes}:${seconds} ${ampm}`;
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}, `
+    + `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
+const hasText = value => value != null && String(value).trim() !== '';
+
 // ── Main export ───────────────────────────────────────────────────────────────
-// data: { unit: {serial, model}, owner: {name, phone, email, address},
-//         service: {failureDate, reason, correctiveAction}, servicer: {name, email} }
+// data: { customer: {name, phone, email, address},
+//         unit: {serial, model, mfgDate, warrantyStatus},
+//         owner: {name, phone, email, address},
+//         service: {failureDate, repairDate, reason, correctiveAction, invoiceNumber, claimedAmount},
+//         parts: [{partNumber, description}],
+//         servicer: {company, name, phone, email} }
 export async function generateAoSmithWarrantyPdf(data = {}) {
+  const customer = data.customer ?? {};
   const unit     = data.unit ?? {};
   const owner    = data.owner ?? {};
   const service  = data.service ?? {};
+  const parts    = Array.isArray(data.parts) ? data.parts : [];
   const servicer = data.servicer ?? {};
 
-  const pdfDoc  = await PDFDocument.create();
-  const font    = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const bold    = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const italic  = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
+  const pdfDoc = await PDFDocument.create();
+  const font   = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const bold   = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
-  const page = pdfDoc.addPage([PW, PH]);
+  let page = pdfDoc.addPage([PW, PH]);
   let y = PH - M;
 
-  // ── Title ─────────────────────────────────────────────────────────────────
-  page.drawText('A. O. Smith — Warranty Claim Summary', { x: M, y, size: 17, font: bold, color: C_BLACK });
-  y -= 18;
+  // Starts a new page when the next block won't fit above the bottom margin.
+  const ensureSpace = height => {
+    if (y - height >= M) return;
+    page = pdfDoc.addPage([PW, PH]);
+    y = PH - M;
+  };
 
-  page.drawText(
+  const drawLines = (text, { size = BODY_SIZE, f = font, color = C_TEXT, lineHeight = BODY_LINE } = {}) => {
+    wrapText(text, f, size, CW).forEach(line => {
+      ensureSpace(lineHeight);
+      page.drawText(line, { x: M, y, size, font: f, color });
+      y -= lineHeight;
+    });
+  };
+
+  // ── Title ─────────────────────────────────────────────────────────────────
+  page.drawText('A. O. Smith — Warranty Claim Summary', { x: M, y, size: 16, font: bold, color: C_BLACK });
+  y -= 14;
+  drawLines(
     `Generated ${formatGeneratedAt()} · Not the manufacturer's official form — a consolidated summary.`,
-    { x: M, y, size: 8.5, font: italic, color: C_GRAY }
+    { size: 7.5, color: C_GRAY, lineHeight: 10 },
   );
-  y -= 22;
+  y -= 8;
 
   const drawSectionHeader = title => {
-    page.drawText(title, { x: M, y, size: 12.5, font: bold, color: C_RED });
-    y -= 6;
+    ensureSpace(40);
+    y -= 4;
+    page.drawText(title, { x: M, y, size: 11.5, font: bold, color: C_RED });
+    y -= 5;
     page.drawLine({ start: { x: M, y }, end: { x: PW - M, y }, color: C_LINE, thickness: 0.75 });
-    y -= 16;
+    y -= 12;
   };
 
   const drawRow = (label, value) => {
-    if (!value) return;
-    const labelText = `${label}:  `;
-    page.drawText(labelText, { x: M, y, size: 9.5, font: bold, color: C_BLACK });
-    const labelW = bold.widthOfTextAtSize(labelText, 9.5);
-    const lines = wrapText(value, font, 9.5, CW - labelW);
-    lines.forEach(line => {
-      page.drawText(line, { x: M + labelW, y, size: 9.5, font, color: C_BLACK });
-      y -= 13;
+    if (!hasText(value)) return;
+    const labelText = `${label}: `;
+    const labelW = bold.widthOfTextAtSize(labelText, BODY_SIZE);
+    ensureSpace(BODY_LINE);
+    page.drawText(labelText, { x: M, y, size: BODY_SIZE, font: bold, color: C_TEXT });
+    wrapText(String(value).trim(), font, BODY_SIZE, CW - labelW).forEach((line, index) => {
+      if (index > 0) ensureSpace(BODY_LINE);
+      page.drawText(line, { x: M + labelW, y, size: BODY_SIZE, font, color: C_TEXT });
+      y -= BODY_LINE;
     });
-    y -= 2;
   };
 
   // ── How to submit ─────────────────────────────────────────────────────────
   drawSectionHeader('How to submit');
-  page.drawText('Email to wsvcesupport@hotwater.com (heater) or wswarranty@hotwater.com (parts).', { x: M, y, size: 9, font, color: C_BLUE });
-  y -= 13;
+  drawLines('Email to wsvcesupport@hotwater.com (heater) or wswarranty@hotwater.com (parts).', { color: C_BLACK });
   [
     'Attach a photo of the RATING PLATE (model + serial) and PROOF OF PURCHASE.',
     'Submit within 30 days of the failure date.',
     'Out-of-warranty or missing docs will be denied.',
-  ].forEach(line => {
-    page.drawText(`• ${line}`, { x: M, y, size: 9, font, color: C_BLUE });
-    y -= 13;
-  });
-  y -= 8;
+  ].forEach(line => drawLines(`• ${line}`, { size: 8, lineHeight: 11 }));
+
+  // ── Customer ──────────────────────────────────────────────────────────────
+  drawSectionHeader('Customer');
+  drawRow('Name', customer.name);
+  drawRow('Phone', customer.phone);
+  drawRow('Email', customer.email);
+  drawRow('Address', customer.address);
 
   // ── Unit ──────────────────────────────────────────────────────────────────
   drawSectionHeader('Unit');
   drawRow('Serial', unit.serial);
   drawRow('Model', unit.model);
-  y -= 8;
+  drawRow('Mfg date', unit.mfgDate);
+  drawRow('Warranty status', unit.warrantyStatus);
 
   // ── Owner / install location ─────────────────────────────────────────────
   drawSectionHeader('Owner / install location');
@@ -133,27 +172,37 @@ export async function generateAoSmithWarrantyPdf(data = {}) {
   drawRow('Phone', owner.phone);
   drawRow('Email', owner.email);
   drawRow('Address', owner.address);
-  y -= 8;
 
   // ── Service / failure ────────────────────────────────────────────────────
   drawSectionHeader('Service / failure');
   drawRow('Failure date', service.failureDate);
-  drawRow('Problem / Complaint', service.reason);
-  drawRow('Corrective Action', service.correctiveAction);
-  y -= 8;
+  drawRow('Repair date', service.repairDate);
+  drawRow('Problem / complaint', service.reason);
+  drawRow('Corrective action', service.correctiveAction);
+  drawRow('Invoice #', service.invoiceNumber);
+  drawRow('Claimed amount', service.claimedAmount);
+
+  // ── Parts replaced ───────────────────────────────────────────────────────
+  const partRows = parts.filter(part => hasText(part?.partNumber) || hasText(part?.description));
+  if (partRows.length > 0) {
+    drawSectionHeader('Parts replaced');
+    partRows.forEach((part, index) => {
+      drawRow(`Part ${index + 1}`, [part.partNumber, part.description].filter(hasText).join(' · '));
+    });
+  }
 
   // ── Servicer / submitter ─────────────────────────────────────────────────
   drawSectionHeader('Servicer / submitter');
-  drawRow('Primary Contact', servicer.name);
+  drawRow('Company', servicer.company);
+  drawRow('Contact', servicer.name);
+  drawRow('Phone', servicer.phone);
   drawRow('Email', servicer.email);
-  y -= 6;
 
   // ── Footer ────────────────────────────────────────────────────────────────
-  page.drawLine({ start: { x: M, y }, end: { x: PW - M, y }, color: C_LINE, thickness: 0.75 });
-  y -= 14;
-  page.drawText(
+  y -= 6;
+  drawLines(
     'Attach the required photos (rating plate + proof of purchase) before sending. Phone: 1-800-527-1953',
-    { x: M, y, size: 8.5, font: italic, color: C_GRAY }
+    { size: 7.5, color: C_GRAY, lineHeight: 10 },
   );
 
   // ── Save & return path ────────────────────────────────────────────────────

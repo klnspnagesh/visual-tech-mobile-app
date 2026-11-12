@@ -239,14 +239,20 @@ const downloadToPath = async (sasUrl, filePath, forceRefresh = false, { onProgre
 // exist and the download fails.
 export const toLocalFileName = fileName => String(fileName ?? '').replace(/[/\\]/g, '_');
 
-export const downloadAttachmentToCache = async (sasUrl, fileName, attachmentId = null, forceRefresh = false, callbacks = {}) => {
+// Where downloadAttachmentToCache keeps `fileName`. A file saved here by other
+// means (e.g. a manual fetched through a WebView) is reused by later calls.
+export const attachmentCachePath = async (fileName, attachmentId = null) => {
   const baseDir =
     Platform.OS === 'android'
       ? RNFS.ExternalDirectoryPath
       : RNFS.DocumentDirectoryPath;
   const folderPath = `${baseDir}/ninepack`;
   await RNFS.mkdir(folderPath);
-  const filePath = `${folderPath}/${cacheKeyFor(attachmentId, toLocalFileName(fileName))}`;
+  return `${folderPath}/${cacheKeyFor(attachmentId, toLocalFileName(fileName))}`;
+};
+
+export const downloadAttachmentToCache = async (sasUrl, fileName, attachmentId = null, forceRefresh = false, callbacks = {}) => {
+  const filePath = await attachmentCachePath(fileName, attachmentId);
   if (!inFlightDownloads.has(filePath)) {
     inFlightDownloads.set(
       filePath,

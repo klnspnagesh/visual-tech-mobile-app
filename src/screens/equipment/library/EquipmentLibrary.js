@@ -23,6 +23,7 @@ import { getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDb
 import { useFontSize } from '../../../components/FontSizeContext';
 import useEquipmentAttachmentStore from './EquipmentAttachmentStore';
 import useEquipmentManualsStore, { equipmentManualsKey } from './EquipmentManualsStore';
+import ManualWebDownloadModal from './ManualWebDownloadModal';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { storeLocalDeviceAttachments, downloadAttachmentToCache } from '../../../services/LocalDeviceStorage';
 import {
@@ -181,19 +182,57 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const isCertificateError = error =>
     /CertPathValidator|Trust anchor|SSLHandshake|certificate/i.test(String(error?.message ?? error ?? ''));
 
+  // The host answered but refused the file, typically a bot check such as
+  // Cloudflare's "Just a moment..." page (403/503) that only a browser engine
+  // can pass. Thrown by downloadToPath as "Download failed (HTTP <code>)".
+  const isHttpRefusal = error =>
+    /Download failed \(HTTP (401|403|429|503)\)/.test(String(error?.message ?? error ?? ''));
+
+  const openManualPdf = (fileName, filePath) =>
+    SubNavigation({
+      to: PDFCOMVIEW,
+      navigation: navigation,
+      params: { fileName, filePath, action: 'view' },
+    });
+
+  const openManualInBrowser = async url => {
+    const opened = await Linking.openURL(url).then(() => true, () => false);
+    if (!opened) Alert.alert('Error', 'Failed to fetch manual.');
+  };
+
+  // Manual being fetched through ManualWebDownloadModal: { url, fileName, title }.
+  const [webManual, setWebManual] = useState(null);
+  const closeWebManual = () => setWebManual(null);
+  const onWebManualDone = localPath => {
+    const title = webManual?.title || '';
+    setWebManual(null);
+    openManualPdf(title, localPath);
+  };
+  const onWebManualFailed = error => {
+    console.error('[EquipmentLibrary] web manual fetch failed:', error?.message ?? error);
+    const url = webManual?.url;
+    setWebManual(null);
+    if (url) openManualInBrowser(url);
+  };
+  const onWebManualOpenInBrowser = () => {
+    const url = webManual?.url;
+    setWebManual(null);
+    if (url) openManualInBrowser(url);
+  };
+
   const openManuals = async (manual) => {
+    // Android caps file names at 255 bytes, so truncate long manual names
+    // and append the manual_id to keep truncated names unique.
+    const safeBaseName = (manual?.manual_name || 'manual')
+      .replace(/\.pdf$/i, '')
+      .replace(/[\/\\?%*:|"<>]/g, '-')
+      .replace(/\s+/g, '_')
+      .slice(0, 100);
+    const finalFileName = `${safeBaseName}${
+      manual?.manual_id != null ? `_${manual.manual_id}` : ''
+    }.pdf`;
     try {
       let manualBase64;
-      // Android caps file names at 255 bytes, so truncate long manual names
-      // and append the manual_id to keep truncated names unique.
-      const safeBaseName = (manual?.manual_name || 'manual')
-        .replace(/\.pdf$/i, '')
-        .replace(/[\/\\?%*:|"<>]/g, '-')
-        .replace(/\s+/g, '_')
-        .slice(0, 100);
-      const finalFileName = `${safeBaseName}${
-        manual?.manual_id != null ? `_${manual.manual_id}` : ''
-      }.pdf`;
       if (manual?.manual_link) {
         setManualPressed(true);
         manualBase64 = await getEqptManualsBase64(
@@ -263,13 +302,23 @@ const EquipmentLibrary = ({ route, navigation }) => {
       hideManualDownload();
       if (error?.cancelled) return;
       console.error('[EquipmentLibrary] openManuals failed:', error?.message ?? error);
-      // AI manuals link to third-party sites. Some serve an incomplete TLS chain
-      // (no intermediate certificate), which Android's downloader rejects but a
-      // browser completes on its own, so hand the link to the browser instead.
+      // AI manuals link to third-party sites.
       const url = manual?.manual_url;
-      if (!manual?.manual_link && url && isCertificateError(error)) {
-        const opened = await Linking.openURL(url).then(() => true, () => false);
-        if (opened) return;
+      if (!manual?.manual_link && url) {
+        // Some sit behind a bot check (e.g. Cloudflare on webstaurantstore.com)
+        // that refuses the native download but lets a browser engine through:
+        // fetch PDFs through a WebView so they still open in PDFCOMVIEW.
+        if (isHttpRefusal(error) && /\.pdf(\?.*)?$/i.test(url)) {
+          setWebManual({ url, fileName: finalFileName, title: manual?.manual_name || '' });
+          return;
+        }
+        // Others serve an incomplete TLS chain (no intermediate certificate),
+        // which Android's downloader rejects but a browser completes on its
+        // own. Those, and refused non-PDF files, open in the browser.
+        if (isCertificateError(error) || isHttpRefusal(error)) {
+          await openManualInBrowser(url);
+          return;
+        }
       }
       Alert.alert('Error', 'Failed to fetch manual.');
     }
@@ -492,14 +541,16 @@ const EquipmentLibrary = ({ route, navigation }) => {
     try {
       setAiManualsLoading(true);
       setAiManualsError(false);
-      // The search takes the manufacturer's name; the equipment holds its code
-      // ("AAG"), which the search cannot match.
+      // The equipment holds the manufacturer's code ("AAG"). The server saves the
+      // manuals it finds under the code it is sent, and the Manuals section looks
+      // them up by that code, so send the code and pass the readable name
+      // separately for the AI to search with.
       const manufacturerRow = manufacturecode
         ? await getManufacturerItem(manufacturecode).catch(() => null)
         : null;
       const manufacturerName =
-        manufacturerRow?.manufacturer_name || manufacturerRow?.manufacturer_description || manufacturecode;
-      const aiManualsResponse = await getEquipmentManuals(manufacturerName, modalnumber);
+        manufacturerRow?.manufacturer_name || manufacturerRow?.manufacturer_description || '';
+      const aiManualsResponse = await getEquipmentManuals(manufacturecode, modalnumber, manufacturerName);
       // The screen moved to another equipment while this was loading.
       if (manualsKeyRef.current !== requestKey) return;
       if (aiManualsResponse?.success && aiManualsResponse?.manuals?.length > 0) {
@@ -827,7 +878,6 @@ const EquipmentLibrary = ({ route, navigation }) => {
           )}
         </View>
       )}
-      <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
   ), [ManualsExpanded, internalManuals, manualsLoading, manualsError, internalManualItems, fontSize, iconSize, galleryViewMode]);
 
@@ -903,7 +953,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           getItemType={getItemType}
           stickyHeaderIndices={stickyHeaderIndices}
           extraData={availableWidth}
-          contentContainerStyle={{ paddingLeft: 2 }}
+          contentContainerStyle={{ paddingLeft: 0 }}
           testID={equipment_test_ids.equipment_library_refresh}
           accessibilityLabel={equipment_test_ids.equipment_library_refresh}
           refreshControl={
@@ -956,6 +1006,14 @@ const EquipmentLibrary = ({ route, navigation }) => {
           </View>
         </View>
       </Modal>
+
+      <ManualWebDownloadModal
+        request={webManual}
+        onDone={onWebManualDone}
+        onFailed={onWebManualFailed}
+        onCancel={closeWebManual}
+        onOpenInBrowser={onWebManualOpenInBrowser}
+      />
 
       {deleteModal && (
         <AttachmentDeleteModal

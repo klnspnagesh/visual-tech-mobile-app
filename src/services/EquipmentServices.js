@@ -420,7 +420,7 @@ export const handleBulkEquipmentSaveDelete = async (
             for (let i = 0; i < resJson?.data?.workOrderEquipment?.length;  i++) {
               insertTransactionFromObject({
                 ...transaction_object,
-                server_transaction_id: resJson?.mobileTransLog[i]?.transaction_id,
+                server_transaction_id: resJson?.data?.mobileTransLog?.[i]?.transaction_id,
                 server_sync: true,
                 server_id: resJson?.data?.workOrderEquipment[i]?.work_order_equipment_id,
               }, null, isConnected);

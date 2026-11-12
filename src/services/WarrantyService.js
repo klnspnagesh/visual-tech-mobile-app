@@ -1,6 +1,6 @@
 //GET /CommonData/GetSponsorWarrantyErpNames    for showing in EquipmentInfo screen for selecting warranty name in case of multiple warranty names
 
-import { middlewareApi } from './ApiClient';
+import { ninePackApi, middlewareApi } from './ApiClient';
 
 export const getVendorPrefix = warrantyName => {
   const normalized = String(warrantyName || '').trim().toLowerCase();
@@ -23,7 +23,37 @@ const getWarrantyAccountsUrl = (vendor, mfgCode) =>
 const getWarrantyTypesUrl = (vendor, mfgCode) =>
   `/warranty/types?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}`;
 
+const getValidateSerialUrl = (vendor, mfgCode, serial) =>
+  `/warranty/serial/validate?vendor=${encodeURIComponent(vendor)}&mfgCode=${encodeURIComponent(mfgCode)}&serial=${encodeURIComponent(serial)}`;
+
 const getAddAndUpdateWarrantyUrl = () => `/WorkOrder/AddAndUpdateWarranty`;
+const getUpdateWarrantyUrl = () => `/Maintenance/warranty/update`;
+const getWarrantyNotifyUrl = () => `/warranty/notify`;
+
+// The new row's id from AddAndUpdateWarranty's response. The shape isn't
+// confirmed, so this accepts the likely wrappers (same as VTWeb's extractWarrantyId).
+export const extractWarrantyId = res => {
+  const id =
+    res?.warranty_id ??
+    res?.data?.warranty_id ??
+    res?.id ??
+    res?.data?.id ??
+    (typeof res?.data === 'number' || typeof res?.data === 'string' ? res.data : null);
+  return id === undefined || id === null || id === '' || id === 0 ? null : id;
+};
+
+// PUT /Maintenance/warranty/update - links the finished vendor job's claim
+// number to the warranty row AddAndUpdateWarranty created.
+export const updateWarrantyClaimId = async ({ warranty_id, claim_id }) => {
+  const response = await middlewareApi.put(getUpdateWarrantyUrl(), { warranty_id, claim_id });
+  return response.data;
+};
+
+// POST /warranty/notify (ninePack API) - tells the vendor a claim was received.
+export const notifyWarrantyClaim = async ({ erpName, subject, body, attachmentId = null }) => {
+  const response = await ninePackApi.post(getWarrantyNotifyUrl(), { erpName, subject, body, attachmentId });
+  return response.data;
+};
 
 
 
@@ -234,6 +264,55 @@ export const getWarrantyTypes = async (vendor, mfgCode) => {
 
 
 
+
+// The response shape isn't confirmed, so this reads the likely flags and
+// returns undefined when none is there - the caller treats that as an unknown
+// result, neither valid nor invalid.
+const VALID_FLAG_KEYS = ['isValid', 'valid', 'IsValid', 'Valid'];
+const readValidFlag = body => {
+  for (const source of [body, body?.data]) {
+    if (!source || typeof source !== 'object') continue;
+    for (const key of VALID_FLAG_KEYS) {
+      if (typeof source[key] === 'boolean') return source[key];
+    }
+  }
+  return typeof body?.data === 'boolean' ? body.data : undefined;
+};
+
+const readSerialMessage = body =>
+  body && typeof body === 'object' ? body.message || body.data?.message || body.errorMessage || '' : '';
+
+// Statuses the vendor may use to reject a serial. Only counted as invalid when
+// the body says so with an explicit false flag; a bare message (route not
+// found, a missing parameter) or an auth/server error is a failed check and
+// doesn't block the claim.
+const INVALID_SERIAL_STATUSES = [400, 404, 422];
+
+// Resolves to { isValid: true | false, message }. Throws when the check
+// failed or the reply has no valid flag, so the screen shows nothing and
+// checks again next time.
+export const validateWarrantySerial = async (vendor, mfgCode, serial) => {
+  const url = getValidateSerialUrl(vendor, mfgCode, serial);
+  try {
+    const response = await middlewareApi.get(url);
+    const body = response.data;
+    const isValid = readValidFlag(body);
+    if (isValid === undefined) throw new Error('Serial validation reply has no valid flag');
+    return { isValid, message: readSerialMessage(body) };
+  } catch (err) {
+    if (err.response) {
+      const { status, data } = err.response;
+      if (INVALID_SERIAL_STATUSES.includes(status) && readValidFlag(data) === false) {
+        return { isValid: false, message: readSerialMessage(data) };
+      }
+      const error = new Error(err.response.data?.message || `Failed to validate serial number (${err.response.status})`);
+      error.status = err.response.status;
+      error.data = err.response.data;
+      throw error;
+    }
+    throw err;
+  }
+};
 
 export const getSponsorWarrantyErpNames = async () => {
   const url = getSponsorWarrantyErpNamesUrl();
