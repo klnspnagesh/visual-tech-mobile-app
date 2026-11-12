@@ -5,7 +5,6 @@ import {
   Modal,
   StyleSheet,
   TextInput,
-  Alert,
   Platform,
   Keyboard,
   ActivityIndicator,
@@ -100,15 +99,17 @@ const AddMemoryBoardNote = ({
   }, [handleModal]);
  
  
+  const showMessageModal = message => {
+    setShowMessage(message);
+    setMessageModalVisible(true);
+  };
+
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
       setDescription(text);
       setDescriptionError(true);
-      Alert.alert(
-        'Character Limit Exceeded',
-        'You can only enter up to 200 characters.',
-      );
+      showMessageModal(Strings.MEMORYBOARDCHARLIMIT);
     } else {
       setDescription(text);
       setDescriptionError(false);
@@ -182,36 +183,16 @@ const AddMemoryBoardNote = ({
             setLoading(false);
             ModalVisible(false);
           } else {
-            Alert.alert(
-              'Error',
-              'Failed to add memory board note. Backend server return false.',
-               [
-    {
-      text: 'OK',
-      onPress: () => {
-        setLoading(false);
-      },
-    },
-  ]
-            );
+            setLoading(false);
+            showMessageModal(Strings.MEMORYBOARDADDFAILED);
           }
         } else {
-          Alert.alert(
-  'Warning',
-  'This memory board note already exists.',
-  [
-    {
-      text: 'OK',
-      onPress: () => {
-        setLoading(false);
-      },
-    },
-  ]
-);
+          setLoading(false);
+          showMessageModal(Strings.MEMORYBOARDNOTEEXISTS);
         }
       } else {
         setDescriptionError(true);
-        Alert.alert('Error', 'Please enter a description.');
+        showMessageModal(Strings.MEMORYBOARDDESCEMPTY);
       }
     } catch (error) {
       setLoading(false);
@@ -342,9 +323,21 @@ const AddMemoryBoardNote = ({
             </View>
           </View>
         </KeyboardAvoidingView>
- 
+        {messageModalVisible && (
+          <ShowMessageModal
+            handleMessageModal={() => {
+              setMessageModalVisible(false);
+              setShowMessage('');
+            }}
+            messageModalVisible={messageModalVisible}
+            showMessage={showMessage}
+            multipleActions={false}
+            primaryResponseButton={Strings.BTNPOSITIVE}
+          />
+        )}
+
       </View>
- 
+
     </Modal>
  
   );
