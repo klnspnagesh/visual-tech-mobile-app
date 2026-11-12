@@ -1144,6 +1144,7 @@ export const settings_modal_test_ids = {
 
 export const estimate_details_test_ids = {
   back_button: 'estimate_details_back_button',
+  header_title: 'estimate_details_header_title',
   info_section: 'estimate_details_info_section',
   site: 'estimate_details_site',
   billing: 'estimate_details_billing',
