@@ -644,6 +644,9 @@ export default {
   NO_DATA_FOUND_CAP: 'No Data Found',
   NO_DATA_FOUND: 'No Data Found',
   NO_DATA_AVAILABLE: 'No Data',
+  NO_EQUIPMENT_HISTORY: 'No equipment history data has been generated yet.',
+  NO_EQUIPMENT_HISTORY_HINT:
+    'Please add this equipment to a workflow in order to generate and gather historical data.',
   NO_RESULTS_FOUND: 'No Results Found',
   NO_RESULTS_FOUND_CAP: 'No Results Found',
   NO_EQUIPMENT_LINKED: 'No Equipment Linked',
