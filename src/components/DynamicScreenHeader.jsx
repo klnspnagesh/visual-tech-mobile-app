@@ -21,6 +21,7 @@ import { useRoute } from '@react-navigation/native';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { updateStepComplete } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../screens/workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
+import { itemValidation } from '../screens/workflow/components/utils/workflowStepUtils';
 import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 import { useLoginDetailsStore } from '../store/globalStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
@@ -294,6 +295,8 @@ const handleSerialPartdata = (partNumber, item) => {
     const { stepsById, updateStep } = useWorkflowDataStore.getState();
     const freshStep = stepsById[stepId] ?? stepsById[Number(stepId)];
     if (!freshStep || freshStep.step_complete == 1) return;
+
+    if (itemValidation(freshStep, true, true).length > 0) return;
 
     updateStep(freshStep.workorder_step_id, { step_complete: 1 });
     await updateStepComplete(freshStep.workorder_step_id, false);
