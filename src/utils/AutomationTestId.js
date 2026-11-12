@@ -828,6 +828,8 @@ export const add_warranty_labor_modal_test_ids = {
 export const user_main_header_test_ids = {
   section_header: title => `user_main_header_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
   section_header_add_button: title => `user_main_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
+};
+
 export const reason_for_delay_modal_test_ids = {
   close_button: 'reason_for_delay_modal_close_button',
   delay_item: index => `reason_for_delay_modal_delay_item_${index}`,
