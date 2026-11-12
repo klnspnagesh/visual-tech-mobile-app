@@ -252,6 +252,8 @@ const FilePreviewScreen = ({ route, navigation }) => {
         </Text>
         {localFile && !error ? (
           <View style={styles.headerActions}>
+            {/* Glyph sizes stay plain numbers: vector icons are already scaled
+                by the Text wrapper, and scaleIconBox here scaled them twice. */}
             <Pressable
               onPress={shareFile}
               hitSlop={8}
@@ -259,7 +261,7 @@ const FilePreviewScreen = ({ route, navigation }) => {
               accessible={true}
               accessibilityLabel={file_preview_test_ids.file_preview_share_button}>
               {/* The PDF viewer's share glyph and colour (Material "share", black in its light theme). */}
-              <MaterialIcon name="share" size={scaleIconBox(theme.iconSize.px25)} color={Colors.black} />
+              <MaterialIcon name="share" size={theme.iconSize.px25} color={Colors.black} />
             </Pressable>
             <Pressable
               onPress={openWithAnotherApp}
@@ -267,7 +269,7 @@ const FilePreviewScreen = ({ route, navigation }) => {
               testID={file_preview_test_ids.file_preview_open_with_button}
               accessible={true}
               accessibilityLabel={file_preview_test_ids.file_preview_open_with_button}>
-              <Icon name="open-outline" size={scaleIconBox(theme.iconSize.px25)} color={Colors.black} />
+              <Icon name="open-outline" size={theme.iconSize.px25} color={Colors.black} />
             </Pressable>
           </View>
         ) : (

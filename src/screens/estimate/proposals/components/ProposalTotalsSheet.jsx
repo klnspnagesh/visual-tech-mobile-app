@@ -28,7 +28,13 @@ const TotalRow = ({label, value, isStrong}) => (
  */
 const ProposalTotalsSheet = ({visible, breakdown, onClose}) => (
   <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-    <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close totals" />
+    <Pressable
+      style={styles.backdrop}
+      onPress={onClose}
+      testID={estimate_edit_sections_test_ids.totals_backdrop}
+      accessible={true}
+      accessibilityLabel={estimate_edit_sections_test_ids.totals_backdrop}
+    />
     <SafeAreaView edges={['bottom']} style={styles.sheet}>
       <View style={styles.handle} />
       <View style={styles.header}>
@@ -66,6 +72,9 @@ const ProposalTotalsSheet = ({visible, breakdown, onClose}) => (
               placeholder="Input Value"
               placeholderTextColor={formColors.placeholder}
               style={[formStyles.valueText, styles.input]}
+              testID={estimate_edit_sections_test_ids.totals_discount_code_input}
+              accessible={true}
+              accessibilityLabel={estimate_edit_sections_test_ids.totals_discount_code_input}
             />
           </View>
         </View>

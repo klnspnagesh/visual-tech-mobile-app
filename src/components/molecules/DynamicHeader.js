@@ -6,9 +6,11 @@ import {
   Pressable,
   Alert,
   Platform,
+  PixelRatio,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {theme} from '../../theme';
+import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   paddingValues,
   alignProps,
@@ -102,7 +104,9 @@ const DynamicHeader = ({
   hideRightIcons,
   onClose,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
+  // Icon scale inside the limited header bar (see HEADER_SCALE_LIMIT).
+  const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
   const woStatus = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId]?.status,
     shallow
@@ -114,6 +118,9 @@ const DynamicHeader = ({
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
+  // Measured for the title recentring below (title row width, title width).
+  const [titleRowWidth, setTitleRowWidth] = useState(0);
+  const [titleWidth, setTitleWidth] = useState(0);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] = useState(false);
   // Width of the icons on the right; the centred title is inset by it so it
   // never runs underneath them - they grow with the device font size.
@@ -170,10 +177,18 @@ const DynamicHeader = ({
   const orientation = HandleModeChange();
 
   // Fixed reservation for the right-hand icon zone (context action icon +
-  // ellipsis menu, the max the row ever shows), recomputed with iconSize so
+  // ellipsis menu, the max the row ever shows), recomputed with the icon scale so
   // the title's padding never depends on a post-mount measurement and stays
-  // put when a screen shows fewer icons.
-  const rightZoneWidth = scaleIconBox(theme.iconSize.px25 + 8) * 2 + 10;
+  // put when a screen shows fewer icons. Held to the bar's limit, like the
+  // icons it reserves room for.
+  const rightZoneWidth = barIconBox(theme.iconSize.px25 + 8, barIconScale) * 2 + 10;
+  // Shift that centres the title on the screen, capped at the free space on
+  // its right inside the padded row, so a long title never moves under the
+  // right-hand icons.
+  const titleCenterOffset = (rightZoneWidth - BACK_BUTTON_WIDTH) / 2;
+  const titleFreeRight =
+    (titleRowWidth - BACK_BUTTON_WIDTH - rightZoneWidth - titleWidth) / 2;
+  const titleShift = Math.max(0, Math.min(titleCenterOffset, titleFreeRight));
 
   useEffect(() => {
     if (!showTitleTooltip) {
@@ -740,7 +755,7 @@ const navigateToCustomerScreen = () => {
                   height={theme.iconSize.px25}
                   color={Colors.shadow}
                   style={styles.filterMain(
-                    iconSize,
+                    barIconScale,
                     statusData?.complete_status == 1
                   )}
                 />
@@ -809,6 +824,10 @@ const closeSyncErrorModal = () => {
   return (
     <>
     <View>
+      {/* Chrome, not content: the bar grows a little with the text and icon
+          settings and then stops, so its title and every action keep their
+          place at any size (theme/ScaleLimit). */}
+      <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
             <Pressable
@@ -836,10 +855,13 @@ const closeSyncErrorModal = () => {
         <View
           style={[
             styles.titileView,
-            { paddingHorizontal: Math.max(BACK_BUTTON_WIDTH, rightZoneWidth) },
+            hideRightIcons
+              ? { paddingHorizontal: BACK_BUTTON_WIDTH }
+              : { paddingLeft: BACK_BUTTON_WIDTH, paddingRight: rightZoneWidth },
           ]}
-          pointerEvents={isReadOnly ? 'none' : 'auto'}> 
-         
+          pointerEvents={isReadOnly ? 'none' : 'auto'}
+          onLayout={e => setTitleRowWidth(e.nativeEvent.layout.width)}>
+
    {config && (
   <Pressable
     testID={work_order_test_ids.work_order_name_on_header}
@@ -847,7 +869,17 @@ const closeSyncErrorModal = () => {
     accessibilityLabel={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
     onLongPress={showFullTitle}
-    style={[styles.mainNameView, config.fullWidth && { maxWidth: '80%' }, orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' }]}
+    onLayout={e => setTitleWidth(e.nativeEvent.layout.width)}
+    style={[
+      styles.mainNameView,
+      orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' },
+      // Left/right zones differ in width (back button vs icon cluster); the
+      // padding above is sized to each side rather than the larger of the
+      // two, so recentre the rendered title by the difference - but only by
+      // the room beside it: a long title shifted the full amount ran under
+      // the right-hand icons.
+      !hideRightIcons && { transform: [{translateX: titleShift}] },
+    ]}
   >
     <View
       style={[styles.prefixView, orientation === Strings.LANDSCAPE && { width: '100%', justifyContent: 'center' }]}
@@ -908,6 +940,7 @@ const closeSyncErrorModal = () => {
           </Pressable>
         </View>}
       </View>
+      </ScaleLimit>
 
       <View style={styles.woView}>
         <View style={styles.direction}>
@@ -1090,6 +1123,9 @@ const closeSyncErrorModal = () => {
 export default React.memo(DynamicHeader);
 
 const BACK_BUTTON_WIDTH = 50;
+// scaleIconBox() at the bar's limited icon scale (scaleIconBox is not limited).
+const barIconBox = (size, iconScale) =>
+  PixelRatio.roundToNearestPixel(size * iconScale);
 
 const styles = StyleSheet.create({
   ellipsStyle: iconSize => ({
@@ -1134,11 +1170,11 @@ const styles = StyleSheet.create({
   width: '100%',
   justifyContent: 'space-between', // important
 }),
-  filterMain: (iconSize, flag) => ({
+  filterMain: (iconScale, flag) => ({
     marginRight: scale(3),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
-    width: scaleIconBox(theme.iconSize.px15),
-    height: scaleIconBox(theme.iconSize.px15),
+    width: barIconBox(theme.iconSize.px15, iconScale),
+    height: barIconBox(theme.iconSize.px15, iconScale),
     tintColor: flag && Colors.G979797,
   }),
 filterMainTop: {

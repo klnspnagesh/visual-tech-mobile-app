@@ -19,6 +19,7 @@ import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
 import Search from '../../workorder/search/Search';
 import ClaimNotAllowedModal from './ClaimNotAllowedModal';
 import {POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES} from '../utils/WarrantyFields';
+import {warranty_records_list_modal_test_ids} from '../../../utils/AutomationTestId';
 
 // Normalizes whatever shape the backend answers with into a flat array of
 // warranty name rows. Confirmed envelope: GetSponsorWarrantyErpNames returns
@@ -96,7 +97,13 @@ const WarrantyRecordsListModal = ({visible, onClose, fontSize, iconSizeValue, on
         <View style={[styles.modalView, {height: (windowHeight * 60) / 100}]}>
           <View style={styles.headerRow}>
             <Text style={styles.titleText(fontSize)}>Add Warranty</Text>
-            <Pressable hitSlop={10} onPress={onClose}>
+            <Pressable
+              testID={warranty_records_list_modal_test_ids.close_button}
+              accessible={true}
+              accessibilityLabel={warranty_records_list_modal_test_ids.close_button}
+              style={styles.closeButton}
+              hitSlop={10}
+              onPress={onClose}>
               <CloseMainIcon width={iconSizeValue} height={iconSizeValue} />
             </Pressable>
           </View>
@@ -132,8 +139,11 @@ const WarrantyRecordsListModal = ({visible, onClose, fontSize, iconSizeValue, on
               nestedScrollEnabled={true}
               data={filteredWarrantyNames}
               keyExtractor={(_, index) => String(index)}
-              renderItem={({item}) => (
+              renderItem={({item, index}) => (
                 <Pressable
+                  testID={warranty_records_list_modal_test_ids.warranty_item(index)}
+                  accessible={true}
+                  accessibilityLabel={warranty_records_list_modal_test_ids.warranty_item(index)}
                   style={styles.rowCard}
                   onPress={() => handleSelectWarranty(getWarrantyNameLabel(item))}>
                   <Text style={styles.rowText(fontSize)}>{getWarrantyNameLabel(item)}</Text>
@@ -174,11 +184,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 10,
   },
+  // Shrinks (wraps) at large text so the close icon keeps its place.
   titleText: fontSize => ({
     fontFamily: theme.fontFamily.black,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
+    flexShrink: 1,
   }),
+  closeButton: {
+    flexShrink: 0,
+    marginLeft: 8,
+  },
   listScroll: {
     flex: 1,
     marginTop: 10,

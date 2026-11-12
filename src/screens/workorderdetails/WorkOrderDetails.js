@@ -38,8 +38,11 @@ import {
 } from '../../utils/constants';
 import { useIsFocused } from '@react-navigation/native';
 import {
+  getModifiedWoByDate,
   workorderListAsync,
 } from '../../services/AuthService';
+import { applyAttachmentSyncEvents } from '../../services/ModifiedWoSync';
+import { SocketChangesFunction } from '../../components/SocketChanges';
 import { canSyncFromErp, fetchUpdatedDataFromErp } from './DetailAsyncServices';
 import { useWebSocket } from '../WebSocket/WebSocketContext';import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
@@ -78,7 +81,7 @@ import { getAssignmentStatus } from '../workflow/WorkFlowUtils/WorkFlowTimerUtil
 // isPreviewPending: opened on a date-filter / search preview whose download is still running. Only
 // the Info section renders (from the preview's store entry, read-only); the sections that read
 // SQLite wait until TopTabsNavigation swaps in the downloaded ids and this screen remounts.
-const WorkOrderDetails = ({ route, navigation, isPreviewPending = false, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress, onSignaturePress, onEditPreWorkSignature, onEditPostWorkSignature, signatureApplies, signatureMissing, canResignPre, canResignPost }) => {
+const WorkOrderDetails = ({ route, navigation, isPreviewPending = false, isReadOnly, isWoCompleted, isGeneralLockdown, onReadOnlyPress }) => {
   const {
     sono,
     custNo,
@@ -127,11 +130,22 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       if (await canSyncFromErp()) {
         await fetchUpdatedDataFromErp(interfacenumber || sono, saveFlagForSocketRender);
       }
+      const modifiedResPromise = sono
+        ? getModifiedWoByDate(MathTruncHandler(sono), moment().startOf('day').format('YYYY-MM-DD HH:mm:ssZ')).catch(error => {
+          console.warn('[WorkOrderDetails] attachment sync failed', error?.message);
+          return null;
+        })
+        : null;
       const woRes = await workorderListAsync(interfacenumber);
       await deleteWoRecordsMissingFromServer(sono, woRes?.data).catch(error => {
         console.error('Error removing records deleted on server:', error);
       });
       await insertOrReplaceBulkObjects(woRes?.data);
+      const modifiedRes = await modifiedResPromise;
+      if (modifiedRes) {
+        await applyAttachmentSyncEvents(modifiedRes, event => SocketChangesFunction(event, saveFlagForSocketRender))
+          .catch(error => console.warn('[WorkOrderDetails] attachment sync failed', error?.message));
+      }
       // Read the status the sync just wrote; woObject is the stale navigation param,
       // and fetchDetails stores whatever status it is given as assignStatus.
       const latestAssignStatus = await getAssignmentStatus(MathTruncHandler(sono), assignmentId);
@@ -277,7 +291,7 @@ style={{flex:1}}
           {/* Rendered outside the blocked/overlaid region below: its own signature
               pencil + memory-board icons stay tappable even while the rest of the
               Details page is gated behind the pre-work signature requirement. */}
-          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} onSignaturePress={onSignaturePress} onEditPreWorkSignature={onEditPreWorkSignature} onEditPostWorkSignature={onEditPostWorkSignature} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} signatureApplies={signatureApplies} signatureMissing={signatureMissing} canResignPre={canResignPre} canResignPost={canResignPost} isWoCompleted={statusData?.complete_status == 1 || isWoCompleted} />}
+          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} isWoCompleted={statusData?.complete_status == 1 || isWoCompleted} />}
 
           {isPreviewPending ? (
             <View style={styles.previewSectionsLoader}>

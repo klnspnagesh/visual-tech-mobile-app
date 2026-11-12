@@ -3,6 +3,7 @@ import {Linking, Pressable, StyleSheet, Text, View} from 'react-native';
 import {theme} from '../../../../theme';
 import Colors from '../../../../utils/Colors';
 import {moderateScale, scale} from '../../../../utils/Responsive';
+import {estimate_details_test_ids} from '../../../../utils/AutomationTestId';
 import Avatar from '../../../../components/atoms/Avatar';
 import textStyles from '../estimateDetails.styles';
 import PhoneIcon from '../../../../assets/Images/PhoneMain.svg';
@@ -54,6 +55,9 @@ const EstimateContactCard = ({contact, testID}) => {
         hitSlop={ICON_HIT_SLOP}
         disabled={!contact?.telephone}
         accessibilityRole="button"
+        testID={estimate_details_test_ids.contact_card_call}
+        accessible={true}
+        accessibilityLabel={estimate_details_test_ids.contact_card_call}
         onPress={() => Linking.openURL(`tel:${contact.telephone}`)}>
         <PhoneIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
       </Pressable>
@@ -61,6 +65,9 @@ const EstimateContactCard = ({contact, testID}) => {
         hitSlop={ICON_HIT_SLOP}
         disabled={!contact?.telephone}
         accessibilityRole="button"
+        testID={estimate_details_test_ids.contact_card_text}
+        accessible={true}
+        accessibilityLabel={estimate_details_test_ids.contact_card_text}
         onPress={() => Linking.openURL(`sms:${contact.telephone}`)}>
         <ChatIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
       </Pressable>

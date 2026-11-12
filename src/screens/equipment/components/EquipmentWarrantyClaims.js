@@ -14,6 +14,7 @@ import WarrantyIcon from '../../../assets/Images/ShieldCheckBlack.svg';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import Strings from '../../../utils/Strings';
 import {equipment_test_ids} from '../../../utils/AutomationTestId';
+import {parseWarrantyDetails} from '../../warranty/utils/WarrantyPayloads';
 
 const formatClaimDate = date => {
   if (!date) return '';
@@ -22,25 +23,25 @@ const formatClaimDate = date => {
 };
 
 const getClaimStatus = claim =>
-  claim?.warranty_details?.status || (claim?.is_submitted ? 'Submitted' : 'Draft');
+  parseWarrantyDetails(claim)?.status || (claim?.is_submitted ? 'Submitted' : 'Draft');
 
 const CLAIM_DETAIL_ROWS = [
   // [
   //   {label: 'Model', getValue: claim => claim?.model_number},
   //   {label: 'Serial', getValue: claim => claim?.serial_number},
   // ],
-  [{label: 'Vendor', getValue: claim => claim?.warranty_details?.vendor || claim?.warranty_type}],
+  [{label: 'Vendor', getValue: claim => parseWarrantyDetails(claim)?.vendor || claim?.warranty_type}],
   [
     {
       label: 'Invoice',
-      getValue: claim => claim?.warranty_details?.submitter?.invoiceNumber,
+      getValue: claim => parseWarrantyDetails(claim)?.submitter?.invoiceNumber,
     },
     {
       label: 'Authorization',
-      getValue: claim => claim?.warranty_details?.authorizationNumber,
+      getValue: claim => parseWarrantyDetails(claim)?.authorizationNumber,
     },
   ],
-  [{label: 'Claim Type', getValue: claim => claim?.warranty_details?.claimType}],
+  [{label: 'Claim Type', getValue: claim => parseWarrantyDetails(claim)?.claimType}],
   [{label: 'Date', getValue: claim => formatClaimDate(claim?.created_date)}],
 ];
 
@@ -69,6 +70,8 @@ const EquipmentWarrantyClaims = ({
   hideHeader = false,
   canAddClaim = false,
   onAddClaim,
+  // (claim) => opens the claim; only claims saved with view_data can be opened.
+  onPressClaim,
 }) => {
   const claims = claimsList ?? [];
 
@@ -86,6 +89,9 @@ const EquipmentWarrantyClaims = ({
             alignItems: alignProps.ITEMSCENTER,
           }}>
           <Pressable
+            testID={equipment_test_ids.equipment_warranty_section_toggle}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_warranty_section_toggle}
             style={styles.addViewStyle}
             onPress={() => {
               setCollapseState('warranty', !collapseStates.warranty);
@@ -129,8 +135,16 @@ const EquipmentWarrantyClaims = ({
             claims.map((claim, index) => {
               const status = getClaimStatus(claim);
               const statusColors = getStatusPillColors(status);
+              const canOpen = Boolean(onPressClaim && parseWarrantyDetails(claim)?.view_data);
               return (
-                <View key={claim?.claim_id ?? index} style={styles.claimResultCard}>
+                <Pressable
+                  key={claim?.warranty_id ?? claim?.claim_id ?? index}
+                  style={styles.claimResultCard}
+                  disabled={!canOpen}
+                  onPress={() => onPressClaim(claim)}
+                  testID={equipment_test_ids.equipment_warranty_claim_card(index)}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_warranty_claim_card(index)}>
                   <View style={styles.claimHeaderRow}>
                     <Text style={styles.claimIdText(fontSize)} numberOfLines={1}>
                       {claim?.claim_id ? claim.claim_id : 'Pending'}
@@ -150,15 +164,17 @@ const EquipmentWarrantyClaims = ({
                       <View key={row[0].label} style={styles.claimDetailRow}>
                         {row.map(({label, getValue}) => (
                           <View key={label} style={styles.claimDetailPair}>
-                            <Text style={styles.claimDetailLabel(fontSize)}>{label} :</Text>
-                            <Text style={styles.claimDetailValue(fontSize)}>
-                              {String(getValue(claim))}
+                            <Text>
+                              <Text style={styles.claimDetailLabel(fontSize)}>{label} : </Text>
+                              <Text style={styles.claimDetailValue(fontSize)}>
+                                {String(getValue(claim))}
+                              </Text>
                             </Text>
                           </View>
                         ))}
                       </View>
                     ))}
-                </View>
+                </Pressable>
               );
             })
           ) : (
@@ -251,29 +267,23 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   // Half width each at 1x; a pair whose label outgrows that at large text
-  // wraps onto its own line instead of squeezing its neighbour.
+  // wraps onto its own line instead of squeezing its neighbour. Label and
+  // value share one Text so a long value wraps under the label without
+  // reserving an empty second line.
   claimDetailPair: {
     flexGrow: 1,
     flexShrink: 1,
     flexBasis: 'auto',
     minWidth: '45%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
   },
   claimDetailLabel: fontSize => ({
     fontSize: theme.fontSize.md,
-    textAlign: 'left',
-    paddingRight: 4,
     color: Colors.black3,
     fontFamily: theme.fontFamily.regular,
     letterSpacing: 0.14,
   }),
   claimDetailValue: fontSize => ({
-    flex: 1,
-    minWidth: 60,
     fontSize: theme.fontSize.sm,
-    textAlign: 'left',
     color: Colors.black2,
     fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.14,

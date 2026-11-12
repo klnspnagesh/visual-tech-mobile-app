@@ -44,7 +44,7 @@ import PasscodeKeypad from './PasscodeKeypad';
 import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
-import { applyActivityLineSyncEvents, applyAttachmentSyncEvents, withoutSocketRoutedTables } from '../../services/ModifiedWoSync';
+import { applyActivityLineSyncEvents, applyAttachmentSyncEvents, withoutDeletedWorkflowRows, withoutSocketRoutedTables } from '../../services/ModifiedWoSync';
 import { SocketChangesFunction } from '../../components/SocketChanges';
 
 const EnterPassCode = ({ navigation }) => {
@@ -138,7 +138,7 @@ const EnterPassCode = ({ navigation }) => {
 
   const getbackgroundDBdata=async ()=>{
  const res = await getModifiedWoByDate(0);
-            await insertOrReplaceBulkObjects(withoutSocketRoutedTables(res?.data));
+            await insertOrReplaceBulkObjects(await withoutDeletedWorkflowRows(withoutSocketRoutedTables(res?.data)));
             await applyAttachmentSyncEvents(res, event => SocketChangesFunction(event, async () => {}))
               .catch(error => console.warn('[EnterPassCode] attachment sync failed', error?.message));
             await applyActivityLineSyncEvents(res)
@@ -386,7 +386,12 @@ const EnterPassCode = ({ navigation }) => {
         <View style={styles.clockOutToast} pointerEvents="box-none">
           <Image source={VtLogo} style={styles.clockOutToastLogo} resizeMode="contain" />
           <Text style={styles.clockOutToastText}>Clock out time has been recorded.</Text>
-          <Pressable onPress={closeClockOutToast} style={styles.clockOutToastClose}>
+          <Pressable
+            testID={passcode_test_ids.clock_out_toast_close}
+            accessible={true}
+            accessibilityLabel={passcode_test_ids.clock_out_toast_close}
+            onPress={closeClockOutToast}
+            style={styles.clockOutToastClose}>
             <Text style={styles.clockOutToastCloseText}>✕</Text>
           </Pressable>
         </View>

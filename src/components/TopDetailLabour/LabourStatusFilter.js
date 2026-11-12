@@ -47,6 +47,7 @@ import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/Work
 import CreateAssignmentScheduleModal from "./CreateAssignmentScheduleModal";
 import { completeWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
 import { WORK_ORDER_PARENT } from '../../screens/workflow/WorkflowParent';
+import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const EMPTY = [];
 const STATUSES_ALLOWED_WITHOUT_SIGNATURE = ['Acknowledge', 'Travelling', 'Undo Travel'];
@@ -67,6 +68,9 @@ const StatusButton = memo(
         const iconName = ICONS[label];
         return (
             <Pressable
+                testID={labor_test_ids.labor_status_button(label)}
+                accessible={true}
+                accessibilityLabel={labor_test_ids.labor_status_button(label)}
                 disabled={active || loading}
                 style={[
                     styles.tab,

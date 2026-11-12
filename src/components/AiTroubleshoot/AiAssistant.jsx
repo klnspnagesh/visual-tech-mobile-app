@@ -71,6 +71,7 @@ const AiAssistantSession = ({
     workOrderId: context.workOrderId,
     scope: context.scope,
     customerId: context.customerId,
+    partsEnabled: !!subscribedPackages?.hasVisualTechParts,
   });
   // Moving to another view remembers the one left, and the device's Back
   // returns to it; Back from the first view closes the assistant (back to
@@ -310,7 +311,7 @@ const AiAssistantSession = ({
     <>
       <View style={styles.header}>
         <MoleculeIcon width={24} height={24} />
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           AI Assistant
         </Text>
         {canChat && (
@@ -448,7 +449,10 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.TXTINPT,
   },
   title: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
     fontFamily: theme.fontFamily.black,

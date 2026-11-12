@@ -6,8 +6,10 @@ import {
   Alert,
   Pressable,
   Platform,
+  PixelRatio,
 } from 'react-native';
 import {theme} from '../../theme';
+import {ScaleLimit, applyLimit, useLimitedIconScale, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   FlexProps,
   SearchDimensions,
@@ -64,8 +66,10 @@ const EquipDynamicHeader = ({
 
   const {fontSize} = useFontSize();
   const iconSizeValue = theme.iconSize.px26;
+  // Icon scale inside the limited header bar (see HEADER_SCALE_LIMIT).
+  const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
   const [cameraLoading, setcameraLoading] = React.useState(false);
-  const [titleBoxWidth, setTitleBoxWidth] = React.useState(0);
+  const [titleBarWidth, setTitleBarWidth] = React.useState(0);
   const [titleContentWidth, setTitleContentWidth] = React.useState(0);
   const [attachpickerRoute, setattachpickerRoute] = React.useState({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
@@ -503,20 +507,46 @@ const handleimgChange = async (
     setShowTitleTooltip(true);
   };
 
-  const backButtonWidth = scaleIconBox(iconSizeValue) + 8; // iconBg padding (4 each side)
-  const rightIconZoneWidth = scaleIconBox(theme.iconSize.px26 + 8) * 2 + 10;
-  // Recentre the title on the screen, but only by the room it has: a long
-  // (truncated) title shifted the full amount ran under the right icons.
-  const titleCenterOffset = (rightIconZoneWidth - backButtonWidth) / 2;
-  const titleShift = Math.max(
-    0,
-    Math.min(titleCenterOffset, (titleBoxWidth - 16 - titleContentWidth) / 2),
+  // Sized at the bar's limited icon scale, like the icons they hold.
+  const backButtonWidth = barIconBox(iconSizeValue, barIconScale) + 8; // iconBg padding (4 each side)
+  // Reserve only the icons the tab shows, so the title gets the rest: Details and
+  // the add pages have two, Library one (back-button size), Work Orders none.
+  const hasTwoRightIcons =
+    scrName || route?.pageName === 'equipmentList' || route?.pageName === 'equipment';
+  const rightIconZoneWidth = hasTwoRightIcons
+    ? barIconBox(theme.iconSize.px26 + 8, barIconScale) * 2
+    : libraryProp
+      ? backButtonWidth
+      : 0;
+  // One rule on every tab, so the title never moves when the tab changes: a title
+  // that fits centred between the Details icons (the widest zone) is centred on
+  // the bar; a longer one starts right after the back button and runs as far
+  // right as the tab's icons allow. Decided from the bar width, which is the same
+  // on every tab (the title box isn't, and is measured a frame late on a switch).
+  const titleBarPadding = barPadding(orientation);
+  const titleBarInner = titleBarWidth - titleBarPadding.left - titleBarPadding.right;
+  const widestSide = Math.max(
+    backButtonWidth,
+    barIconBox(theme.iconSize.px26 + 8, barIconScale) * 2,
   );
+  const centredTitleRoom = titleBarInner - widestSide * 2 - 8; // title padding (4 each side)
+  const titleMeasured = titleBarWidth > 0 && titleContentWidth > 0;
+  const titleFitsCentred = titleContentWidth <= centredTitleRoom;
+  // Before measuring, centre without a shift: a long title fills the box either way.
+  const titleShift =
+    titleMeasured && titleFitsCentred ? (rightIconZoneWidth - backButtonWidth) / 2 : 0;
+  const titleJustify = titleMeasured && !titleFitsCentred ? 'flex-start' : 'center';
 
   return (
     <View style={{width: '100%', position: 'relative'}}>
       <View style={{width: '100%'}}>
-        <View style={styles.threeViews(orientation)}>
+        {/* Chrome, not content: the bar grows a little with the text and icon
+            settings and then stops, so its title and every action keep their
+            place at any size (theme/ScaleLimit). */}
+        <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
+        <View
+          style={styles.threeViews(orientation)}
+          onLayout={e => setTitleBarWidth(e.nativeEvent.layout.width)}>
           <View style={styles.backButtonView}>
             <Pressable
               testID={equipment_test_ids.equipment_icon}
@@ -538,17 +568,15 @@ const handleimgChange = async (
               style={{
                 flexDirection: 'row',
                 width: '100%',
-                paddingHorizontal: 8,
-                justifyContent: 'center',
+                paddingHorizontal: 4,
+                justifyContent: titleJustify,
                 alignItems: 'center',
                 flexShrink:1,
-                // The right icon slot is reserved wider than the back button (room for
-                // 2 icons vs 1) so the leftover title space isn't screen-centered on its
-                // own; shift the rendered text by the difference to visually recenter it
+                // The right icon zone differs from the back button, so the title box
+                // isn't centred on the bar; shift a centred title by the difference
                 // without shrinking the box the ellipsis truncation measures against.
                 transform: [{translateX: titleShift}],
-              }}
-              onLayout={e => setTitleBoxWidth(e.nativeEvent.layout.width)}>
+              }}>
               <View
                 style={{flexDirection: 'row', flexShrink: 1, alignItems: 'center'}}
                 onLayout={e => setTitleContentWidth(e.nativeEvent.layout.width)}>
@@ -672,6 +700,7 @@ const handleimgChange = async (
             </View>
           </View>
         </View>
+        </ScaleLimit>
 
         <View style={styles.eqinfoDetails}>
           <Pressable
@@ -797,6 +826,15 @@ const handleimgChange = async (
 };
 export default EquipDynamicHeader;
 
+// scaleIconBox() at the bar's limited icon scale (scaleIconBox is not limited).
+const barIconBox = (size, iconScale) =>
+  PixelRatio.roundToNearestPixel(size * iconScale);
+
+const barPadding = orientation => ({
+  left: scale(4),
+  right: orientation?.includes?.('LANDSCAPE') ? scale(4) : moderateScale(12),
+});
+
 const styles = StyleSheet.create({
   bottomLine: {
     borderBottomWidth: 2,
@@ -860,8 +898,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: 'center',
-     paddingLeft: scale(4),
-     paddingRight: orientation?.includes?.('LANDSCAPE') ? scale(4) : moderateScale(12),
+     paddingLeft: barPadding(orientation).left,
+     paddingRight: barPadding(orientation).right,
     //  backgroundColor:'red',
     marginTop: 1,
   }),

@@ -69,7 +69,7 @@ const getTodayAssignedWorkOrderIds = (techId, today) =>
         (_, results) => {
           const ids = new Set();
           for (let i = 0; i < results.rows.length; i++) {
-            ids.add(String(results.rows.item(i).work_order_id));
+            ids.add(String(MathTruncHandler(results.rows.item(i).work_order_id)));
           }
           resolve(ids);
         },
@@ -212,7 +212,7 @@ const Mediacenter = ({ navigation }) => {
       const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-      const today = new Date().toISOString().split('T')[0];
+      const today = getDateRange('today').startDate; // local date, as the work order list uses
       db.transaction(tx => {
         tx.executeSql(
           `SELECT DISTINCT rv.*
@@ -267,7 +267,7 @@ const Mediacenter = ({ navigation }) => {
     const network = await InternetConnectionCheck();
     const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-    const today = new Date().toISOString().split('T')[0];
+    const today = getDateRange('today').startDate; // local date, as the work order list uses
      let payload = {}
           payload = {
             TechnicianCode: String(Tech_Id),
@@ -279,10 +279,17 @@ const Mediacenter = ({ navigation }) => {
           }
     let res = [];
     if (network) {
-      res = await getActivityLines(payload);
+      try {
+        res = await getActivityLines(payload);
+      } catch (error) {
+        console.error(error);
+        setTimeLogData([]);
+        return;
+      }
       const todayWorkOrderIds = await getTodayAssignedWorkOrderIds(Tech_Id, today);
+      // iOS stores numeric ids as "91610.0" in the local DB; normalise both sides
       const scopedData = (res?.data ?? []).filter(item =>
-        todayWorkOrderIds.has(String(item?.work_order_id)),
+        todayWorkOrderIds.has(String(MathTruncHandler(item?.work_order_id))),
       );
       setTimeLogData(scopedData);
       return;

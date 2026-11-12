@@ -375,6 +375,9 @@ const Login = ({ navigation }) => {
 
           <View style={s.pinforgot}>
             <Pressable style={styles.rowCenter}
+            testID={login_test_ids.training_row}
+            accessible={true}
+            accessibilityLabel={login_test_ids.training_row}
             disabled={signInLoad}
             onPress={() => setTraningCheck(traningCheck === 1 ? 0 : 1)}>
               <CustomText
@@ -473,7 +476,12 @@ const Login = ({ navigation }) => {
       <View style={styles.clockOutToast} pointerEvents="box-none">
         <Image source={VtLogo} style={styles.clockOutToastLogo} resizeMode="contain" />
         <Text style={styles.clockOutToastText}>Clock out time has been recorded.</Text>
-        <Pressable onPress={closeClockOutToast} style={styles.clockOutToastClose}>
+        <Pressable
+          testID={login_test_ids.clock_out_toast_close}
+          accessible={true}
+          accessibilityLabel={login_test_ids.clock_out_toast_close}
+          onPress={closeClockOutToast}
+          style={styles.clockOutToastClose}>
           <Text style={styles.clockOutToastCloseText}>✕</Text>
         </Pressable>
       </View>

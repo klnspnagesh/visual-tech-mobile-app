@@ -18,6 +18,7 @@ import {
 import EquipmentStyles from './EquipmentStyles';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import {getRolePermission} from '../../utils/rolePermissions';
+import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
@@ -88,13 +89,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, page
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [ColorModalVisible, setColorModalVisible] = useState(false);
-  const [eqptDataChanged, seteqptDataChanged] = useState(false);
-  const [ImageModalVisible, setImageModalVisible] = useState(false);
-  const [WoImage, SetWoImage] = useState('');
   const [equipmentId, setEquipmentId] = useState('');
   const [serviceId, setServiceId] = useState('');
   const [workflowId, setWorkflowId] = useState('');
-  const [workOrderAttachments] = useState('');
   const [woViewExpanded] = useState(true);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
@@ -312,10 +309,14 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, page
   };
 
   const getcustName = async () => {
-    const customerNameFromDb = await getCustomerDataFromDb(
-      route?.params?.equipObj?.customer_id,
-    );
-    setcustNameFromdb(customerNameFromDb);
+    try {
+      const customerNameFromDb = await getCustomerDataFromDb(
+        route?.params?.equipObj?.customer_id,
+      );
+      setcustNameFromdb(customerNameFromDb);
+    } catch (error) {
+      console.error('getcustName error', error);
+    }
   };
 
   React.useEffect(() => {
@@ -527,6 +528,9 @@ const closeSyncErrorModal = () => {
   const RenderRefreshIcon = () =>
     (refreshCustomerEquipments && isConnected && erpSearch) ? (
       <Pressable
+        testID={equipment_test_ids.equipment_customer_equipments_refresh}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_customer_equipments_refresh}
         onPress={refreshCustomerEquipments}
         disabled={isCustEquipRefreshing}
         hitSlop={10}
@@ -641,8 +645,11 @@ const closeSyncErrorModal = () => {
               inputStyle={{
                 fontFamily: theme.fontFamily.medium,
                 fontSize: theme.fontSize.md,
-                height: 42,
-                marginTop: 2,
+                // Fill the box so the whole bar stays tappable, with the text centred in it.
+                alignSelf: 'stretch',
+                paddingVertical: 0,
+                includeFontPadding: false,
+                textAlignVertical: 'center',
               }}
               borderBottomWidth={4}
               borderBottomColor={Colors.shadowColor}
@@ -765,14 +772,6 @@ const closeSyncErrorModal = () => {
           tagfullname={TagFullName}
           workordernum={Wonum}
         />
-        {ImageModalVisible && <WoListImageModal
-          ImageModal={() => setImageModalVisible(false)}
-          handleImage={ImageModalVisible}
-          activeObject={WoImage}
-          customerNum={custId}
-          workOrderAttachments={workOrderAttachments}
-          SetActiveObject={SetWoImage}
-        />}
          {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
@@ -857,6 +856,7 @@ const styles = StyleSheet.create({
   },
   searchWrapper: {
     flex: 1,
+    marginRight: scale(8),
   },
   viewToggleBtn: {
     width: 40,

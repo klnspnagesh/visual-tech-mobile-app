@@ -5,6 +5,7 @@ import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { CUSTOMER_FIELDS, CONTACT_FIELDS } from '../../utils/WarrantyFields';
 import SectionHeader from './SectionHeader';
 import { styles } from '../../WarrantyStyles';
+import { create_warranty_screen_test_ids } from '../../../../utils/AutomationTestId';
 
 const CustomerSection = React.memo(function CustomerSection({
   canAddWarrantyCustomer,
@@ -42,6 +43,7 @@ const CustomerSection = React.memo(function CustomerSection({
           rightIconRequire={field.rightIconRequire}
           LogoComponent={field.LogoComponent}
           errorBorder={highlightedFields.includes(field.key)}
+          testID={create_warranty_screen_test_ids.field(field.key)}
         />
       ))}
       {/* {customerExpanded && CONTACT_FIELDS.map(field => (

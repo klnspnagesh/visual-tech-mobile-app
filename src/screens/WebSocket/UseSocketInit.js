@@ -101,6 +101,7 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
 
   const routeUpdateEvent = useCallback(
     async data => {
+
       const shouldProcessEvent = (eventData) => {
         const table = eventData?.[0]?.tableName;
         const obj = eventData?.[0]?.objects?.[0];
@@ -299,6 +300,9 @@ export const useSocketInit = (onUpdateEvent, onResync) => {
             pdf_mapping_fields,
             master_form_url,
           } = objects[0] || {};
+          if (!master_form_url) {
+            continue;
+          }
           const pdfMappingFields = JSON.stringify(pdf_mapping_fields);
           const Original_path_url = await downloadMasterForms(master_form_url, pdfName);
           if (masterFormId) {

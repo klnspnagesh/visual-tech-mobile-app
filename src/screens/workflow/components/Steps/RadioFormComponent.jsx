@@ -119,7 +119,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       }
       if (isSyncApi && !stepUpdate.automation_work_flow_ids?.length && !skipStep) {
         const stepWorkflowId = MathTruncStringHandler(stepUpdate.work_order_workflow_id);
-        const resolvedStepWorkflowId = stepWorkflowId === '0'
+        const resolvedStepWorkflowId = Number(stepWorkflowId) === 0
           ? MathTruncStringHandler(stepUpdate.parent_work_order_workflow_id)
           : stepWorkflowId;
 
@@ -285,7 +285,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const uuidNo = await generateUuiduuidv4();
 
     const stepWorkflowId = MathTruncHandler(stepItem?.work_order_workflow_id);
-    const resolvedStepWorkflowId = stepWorkflowId === 0
+    const resolvedStepWorkflowId = Number(stepWorkflowId) === 0
       ? MathTruncHandler(stepItem?.parent_work_order_workflow_id)
       : stepWorkflowId;
     return UpdateWorkorderstep({
@@ -491,7 +491,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     });
 
     const stepWorkflowId = MathTruncStringHandler(choiceStepItem.work_order_workflow_id);
-    const resolvedStepWorkflowId = stepWorkflowId === '0'
+    const resolvedStepWorkflowId = Number(stepWorkflowId) === 0
       ? MathTruncStringHandler(item.parent_work_order_workflow_id)
       : stepWorkflowId;
 
@@ -774,21 +774,16 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
             accessibilityLabel={`yesorno_button_${String(obj.choice_id)}`}
             >
             <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
-              <RadioButton labelVertical={true}>
-                <RadioButtonInput
-                  obj={obj}
-                  index={i}
-                  isSelected={obj.choice_id == selectedYesNoChoiceId}
-                  borderWidth={1}
-                  buttonInnerColor={Colors.black3}
-                  buttonOuterColor={Colors.black3}
-                  buttonSize={20}
-                  buttonOuterSize={23}
-                  buttonStyle={WorkFlowStyles.btnstyle}
-                  buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
-                />
-                <RadioButtonLabel obj={obj} index={i} labelStyle={WorkFlowStyles.yesnobtn} labelWrapStyle={{}} label="testing" />
-              </RadioButton>
+              <RadioButtonInput
+                obj={obj}
+                index={i}
+                isSelected={obj.choice_id == selectedYesNoChoiceId}
+                borderWidth={1}
+                buttonInnerColor={Colors.black3}
+                buttonOuterColor={Colors.black3}
+                buttonSize={20}
+                buttonOuterSize={23}
+              />
               <View style={styles.ml5}>
                 {orientation === Varaitions.LANDSCAPE ? (
                   <Text style={WorkFlowStyles.onelineText(fontSize)}>{obj.response}</Text>

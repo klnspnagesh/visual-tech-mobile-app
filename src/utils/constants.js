@@ -844,6 +844,18 @@ export const TransactionTable_Values = {
   SELECT_RECENTVIEW: 'SELECT * from recent_view',
   SELECT_SPONSORMAINTENANCE:'SELECT * from sponsor_maintenance',
   SELECT_USER:'SELECT * from user',
+  SELECT_ESTIMATE: 'SELECT * from estimate',
+  SELECT_ESTIMATE_EQUIPMENT: 'SELECT * from estimate_equipment',
+  SELECT_ESTIMATE_WORKFLOW: 'SELECT * from estimate_workflow',
+  SELECT_ESTIMATE_WORKFLOW_STEP: 'SELECT * from estimate_workflow_step',
+  SELECT_PROPOSAL: 'SELECT * from proposal',
+  SELECT_ACTIVITY_LINE: 'SELECT * from activity_line',
+  SELECT_TIMESHEET: 'SELECT * from timesheet',
+  SELECT_ATTACHMENT_LINK: 'SELECT * from attachment_link',
+  SELECT_LINK_RELATION: 'SELECT * from link_relation',
+  SELECT_WORKFLOW_FOLDER: 'SELECT * from workflow_folder',
+  SELECT_TAG_MAINTENANCE: 'SELECT * from tag_maintenance',
+  SELECT_PARTS: 'SELECT * from parts',
 
 };
 
@@ -1428,7 +1440,7 @@ export const getRoundedDDHHMM = () => {
 
  export const getRoundedDate = () => moment().format("MM/DD/YYYY");
 
- export const getRoundedHHMM = () => moment.utc().format("YYYY-MM-DDTHH:mm:ssZ");
+ export const getRoundedHHMM = () => moment().format("YYYY-MM-DD HH:mm:ss") + "+0000";
  
  
 

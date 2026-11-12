@@ -1,7 +1,7 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
 import {getAssignmentById, updateAssignments, updateAssignmentWorkorderIdOfflineDbInteractor} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import {remapContactAttachmentReference, updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {remapAttachmentWorkOrderIds, remapContactAttachmentReference, updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {notifyAvatarChanged} from './AvatarAttachmentService';
 import {
   createandUpdateWoFn,
@@ -13,6 +13,7 @@ import {useWorkOrderListStore} from '../screens/workorder/Store/WorkOrderListSto
 import usePartsStore from '../store/PartsStore';
 import { clearRegistryCartByClientId } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import {
+  EQUIPMENT_SYNCED_EVENT,
   updateEquipmentAfterSync,
   updateEquipmentAfterSyncEdit,
   updateWorkorderEquipment,
@@ -24,7 +25,7 @@ import {
   upDateNotesAfterAsyn,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
-import {editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline, workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {WORKFLOW_SYNCED_EVENT, editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline, workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {bulkUpdateUsers} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import db from '../sqlDatabase/SqliteMainDb';
 import {deleteLinkRelation, saveLinkRelation, updateLinkRelationEquipmentId} from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
@@ -338,6 +339,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.workOrderResponse?.data?.work_order_id,
       );
+      await remapAttachmentWorkOrderIds(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
 
       // Insert new server-ID entry first, then forward old UUID keys to it, then clean up
       const newAssignmentId = await insertSingleAssignmentWithDetails(dataWithLocalAssignmentStatus);
@@ -389,55 +394,63 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.data?.interface_number,
       );
       await UpdateTransactionInUUID(data, transID, clientId);
-      await updateEquipmentAfterSync(data?.data, clientId);
-      await updateWorkorderEquipment(data?.data, transID);
-      await updateWorkorderWorkFlowEquipment(
-        data?.data?.equipment_id,
-        clientId,
-      );
-      await EditTransactionFun(
-        clientId,
-        tableName,
-        data?.data?.equipment_id,
-      );
-      await updateDependcyEndPointsEquipment(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await getUnsyncTagDataEquipment(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await updateDependcyEndPointsMemoryBoard(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      await updateReferenceIdWithServerIdInAttachmentLink(
-        clientId,
-        data?.data?.equipment_id,
-      );
-
-      // Links made to/from this equipment while it only had its offline uuid.
-      await updateLinkRelationEquipmentId(clientId, data?.data?.equipment_id);
+      const syncedEquipment = await updateEquipmentAfterSync(data?.data, clientId);
 
       const parsedTransaction = JSON.parse(transactionData);
       const woId = parsedTransaction?.work_order_id;
       if (woId) {
         const { upsertEquipmentById } = useWorkOrderListStore.getState();
-        upsertEquipmentById(data?.data, woId);
+        upsertEquipmentById(data?.data, woId, clientId);
+      }
+
+      try {
+        await updateWorkorderEquipment(data?.data, transID);
+        await updateWorkorderWorkFlowEquipment(
+          data?.data?.equipment_id,
+          clientId,
+        );
+        await EditTransactionFun(
+          clientId,
+          tableName,
+          data?.data?.equipment_id,
+        );
+        await updateDependcyEndPointsEquipment(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await getUnsyncTagDataEquipment(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await updateDependcyEndPointsMemoryBoard(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        await updateReferenceIdWithServerIdInAttachmentLink(
+          clientId,
+          data?.data?.equipment_id,
+        );
+
+        // Links made to/from this equipment while it only had its offline uuid.
+        await updateLinkRelationEquipmentId(clientId, data?.data?.equipment_id);
+      } finally {
+        EventRegister.emit(EQUIPMENT_SYNCED_EVENT, {
+          clientId,
+          equipment: {...data?.data, ...syncedEquipment?.data},
+        });
       }
 
       break;
@@ -675,6 +688,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateWorkorderWorkflowCompleteInOffline(clientId, serverWfId);
       const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
       getWoStatsBasedOnId(MathTruncStringHandler(workflowData[0]?.WoWorkflow?.work_order_id), { workflow: true });
+      if (workflowData[0]?.WoWorkflow?.work_order_id != null) {
+        EventRegister.emit(WORKFLOW_SYNCED_EVENT, {
+          workOrderId: workflowData[0].WoWorkflow.work_order_id,
+        });
+      }
       break;
     }
 
@@ -1090,7 +1108,7 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
     if (!realWfId || !workflowId || !workOrderId) continue;
 
     const uuidWfRows = await dbQuery(
-      'SELECT work_order_workflow_id FROM work_order_workflow WHERE CAST(work_order_id AS TEXT) = CAST(? AS TEXT) AND CAST(workflow_id AS TEXT) = CAST(? AS TEXT) AND exchangeId = 0 ORDER BY rowid ASC LIMIT 1',
+      'SELECT work_order_workflow_id FROM work_order_workflow WHERE work_order_id = ? AND workflow_id = ? AND exchangeId = 0 AND work_order_workflow_id = uuid_id ORDER BY rowid ASC LIMIT 1',
       [workOrderId, workflowId],
     );
     const uuidWfId = String(uuidWfRows[0]?.work_order_workflow_id ?? '');
@@ -1145,7 +1163,7 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
   // value happens to contain an old ID as a substring.
   for (const {uuidWfId, realWfId, stepUuidMap} of replacements) {
     const pending = await dbQuery(
-      "SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete')",
+      "SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete', 'workflow_complete')",
       [],
     );
     for (const row of pending) {
@@ -1252,7 +1270,7 @@ const reconcileOfflineNestedSteps = async (serverSteps, workOrderId) => {
 
     const localRows = await dbQuery(
       `SELECT work_order_workflow_step_id, uuid_id FROM work_order_workflow_step
-       WHERE work_order_workflow_id = 0 AND exchangeId = 0 AND workflow_step_id = ? AND work_order_id = ?`,
+       WHERE work_order_workflow_id IN ('0', '0.0') AND work_order_workflow_step_id = uuid_id AND exchangeId = 0 AND workflow_step_id = ? AND work_order_id = ?`,
       [realStep.workflow_step_id, workOrderId],
     );
     const localRow = localRows[0];
@@ -2679,6 +2697,7 @@ const UpdateWorkFlowAfterServerDataSync = async workflowData => {
   for (const workflow of workflowData) {
     const unsyncedData = await getWorkFlowUnsyncData(
       workflow?.WoWorkflow?.workflow_id,
+      workflow?.WoWorkflow?.work_order_id,
     );
 
     for (const item of unsyncedData) {
@@ -2712,7 +2731,7 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
 
   for (const data of workflowData) {
     for (const stepData of data?.Steps || []) {
-      const [localRow] = await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id);
+      const [localRow] = await getWorkFlowStepsUnsyncData(stepData?.workflow_step_id, stepData?.work_order_id);
       if (!localRow || uniqueIds.has(localRow.work_order_workflow_step_id)) continue;
       uniqueIds.add(localRow.work_order_workflow_step_id);
 
@@ -2746,12 +2765,12 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
   await UpdateWorkFlowStepsFunction(updates);
 };
 
-const getWorkFlowUnsyncData = workflowId => {
+const getWorkFlowUnsyncData = (workflowId, workOrderId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ?',
-        [workflowId],
+        'SELECT * FROM work_order_workflow WHERE exchangeId = 0 AND workflow_id = ? AND work_order_id = ? AND work_order_workflow_id = uuid_id',
+        [workflowId, workOrderId],
         (_, {rows}) => {
           const data = rows._array || rows.raw();
           resolve(data);
@@ -2764,13 +2783,13 @@ const getWorkFlowUnsyncData = workflowId => {
   });
 };
 
-const getWorkFlowStepsUnsyncData = workflowStepsId => {
+const getWorkFlowStepsUnsyncData = (workflowStepsId, workOrderId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
 
       tx.executeSql(
-        `SELECT * FROM work_order_workflow_step WHERE exchangeId = 0 AND workflow_step_id = ? AND CAST(work_order_workflow_id AS TEXT) != '0' LIMIT 1`,
-        [workflowStepsId],
+        `SELECT * FROM work_order_workflow_step WHERE exchangeId = 0 AND workflow_step_id = ? AND CAST(work_order_workflow_id AS TEXT) != '0' AND work_order_id = ? AND work_order_workflow_step_id = uuid_id LIMIT 1`,
+        [workflowStepsId, workOrderId],
         (_, {rows}) => {
           const data = rows.raw();
           resolve(data);
@@ -2798,9 +2817,24 @@ const UpdateWorkFlowFunction = data => {
 
         const result = await new Promise((res, rej) => {
           db.transaction(tx => {
+            if (workflowData?.work_order_workflow_id != null) {
+              tx.executeSql(
+                `DELETE FROM work_order_workflow
+                 WHERE work_order_workflow_id = ?
+                   AND EXISTS (
+                     SELECT 1 FROM work_order_workflow
+                     WHERE exchangeId = 0 AND uuid_id = ? AND work_order_workflow_id != ?
+                   )`,
+                [
+                  workflowData.work_order_workflow_id,
+                  workflowData?.uuid_id,
+                  workflowData.work_order_workflow_id,
+                ],
+              );
+            }
             tx.executeSql(
-              `UPDATE work_order_workflow 
-               SET work_order_workflow_id = ?, 
+              `UPDATE work_order_workflow
+               SET work_order_workflow_id = ?,
                    created_by = ?, 
                    created_date = ?, 
                    exchangeId = ?, 
@@ -2856,9 +2890,24 @@ const UpdateWorkFlowStepsFunction = data => {
       tx => {
         // Process each item in a single transaction
         flattenedData.forEach(workflowData => {
+          if (workflowData?.work_order_workflow_step_id != null) {
+            tx.executeSql(
+              `DELETE FROM work_order_workflow_step
+               WHERE work_order_workflow_step_id = ?
+                 AND EXISTS (
+                   SELECT 1 FROM work_order_workflow_step
+                   WHERE exchangeId = 0 AND uuid_id = ? AND work_order_workflow_step_id != ?
+                 )`,
+              [
+                workflowData.work_order_workflow_step_id,
+                workflowData?.uuid_id,
+                workflowData.work_order_workflow_step_id,
+              ],
+            );
+          }
           tx.executeSql(
-            `UPDATE work_order_workflow_step 
-               SET work_order_workflow_step_id = ?, 
+            `UPDATE work_order_workflow_step
+               SET work_order_workflow_step_id = ?,
                    sponsor_id = ?, 
                    work_order_id = ?, 
                    workflow_step_id = ?, 

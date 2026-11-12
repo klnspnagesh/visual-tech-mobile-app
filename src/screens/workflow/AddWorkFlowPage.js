@@ -91,6 +91,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
+import {PARENT_NOT_SYNCED} from '../../services/OfflineIdResolver';
 import {processStepInstructionAttachments} from '../../services/AttachmentServices';
 import Environment from '../../config/Environment';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -488,12 +489,21 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     // 4️⃣ Post workflows
     let newWorkflowIds = [];
     let workflowResponse = null;
+    let postedOnline = false;
     if (isConnected) {
-      const result = await insertData(workflowsToPost, sono, user);
-      newWorkflowIds = result?.newWorkflowIds || [];
-       hasErrors = result?.hasErrors || false;
-       workflowResponse = result?.response || null;
-    } else {
+      try {
+        const result = await insertData(workflowsToPost, sono, user);
+        newWorkflowIds = result?.newWorkflowIds || [];
+        hasErrors = result?.hasErrors || false;
+        workflowResponse = result?.response || null;
+        postedOnline = true;
+      } catch (error) {
+        if (error?.code !== PARENT_NOT_SYNCED) {
+          throw error;
+        }
+      }
+    }
+    if (!postedOnline) {
       const result = await insertDataOffline(workflowsToPost, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
       workflowResponse = result?.response || null;
@@ -1177,6 +1187,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     return (
       <Pressable
+        testID={workflows_test_ids.workflow_row_drag(itemKey)}
         onLongPress={drag}
         disabled={isActive}
         style={{ backgroundColor: isActive ? 'gray' : 'white' }}

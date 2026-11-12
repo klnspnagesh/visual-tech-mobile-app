@@ -112,7 +112,7 @@ const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow, canEd
           <>
           <View style={styles.header}>
             <WrenchIcon width={ICON_SIZE} height={ICON_SIZE} />
-            <Text style={styles.title} numberOfLines={1}>
+            <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
               {workflow?.name || 'AI workflow'}
             </Text>
             {canEdit && workflow && !loading ? (
@@ -186,7 +186,10 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.TXTINPT,
   },
   title: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
     fontFamily: theme.fontFamily.black,
@@ -208,6 +211,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   hint: {
+    flexShrink: 1,
     fontSize: theme.fontSize.sm,
     lineHeight: 20,
     color: Colors.gray2,
@@ -243,7 +247,10 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.black,
   },
   stepTextWrap: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   stepName: {
     fontSize: theme.fontSize.sm,
@@ -279,6 +286,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 2,
     paddingHorizontal: 8,
+    maxWidth: '100%',
   },
   optionText: {
     fontSize: theme.fontSize.xs,

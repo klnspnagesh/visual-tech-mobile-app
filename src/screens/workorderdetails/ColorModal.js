@@ -346,6 +346,9 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                 <View style={{marginTop: 10}}>
                 
                 <TextInput
+  testID={modal_test_ids.tag_name_input}
+  accessible={true}
+  accessibilityLabel={modal_test_ids.tag_name_input}
   style={[
     styles.textInput(fontSize, orientation),
     styles.inputStyle(fontSize, orientation),

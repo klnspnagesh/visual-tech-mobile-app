@@ -1079,10 +1079,44 @@ const PdfComView = ({route, navigation}) => {
         // Step 5: Return the extracted field values as an array
         return {success: true, data: mappingsFields};
       } catch (error) {
-        // Handle errors and return an empty array with the error reason
+        // Handle errors and return an empty array with the error reason.
+        // Validation failures show their own message; this path didn't, so the
+        // save silently stayed on the screen.
+        console.error('[PdfComView] extractFieldsFromPdfBase64 failed:', error);
+        setShowMessage(`Failed to read the PDF form: ${error?.message || 'Unknown error'}`);
+        setMessageModalVisible(true);
         return {success: false, data: [], reason: error.message};
       }
     } catch (err) {}
+  };
+
+  // Server id of the PDF already attached to this step, so a re-save updates it
+  // in place. Pending (not yet synced) uploads carry a uuid, not a server id.
+  const findExistingPdfAttachmentId = async fileName => {
+    const isServerId = id => Number.isFinite(Number(id)) && Number(id) > 0;
+    const stepId = selectedStep?.workorder_step_id;
+    const attachments =
+      useWorkflowDataStore.getState().stepsById?.[stepId]?.attachment_list ??
+      selectedStep?.attachment_list ??
+      [];
+    const pdfs = attachments.filter(att => att?.file_type?.includes('application/pdf'));
+    const existing =
+      pdfs.find(att => [att?.attachment_name, att?.file_name, att?.filename].includes(fileName)) ??
+      pdfs[0];
+    const listId = existing?.attachment_id ?? existing?.id;
+    if (isServerId(listId)) return String(MathTruncStringHandler(listId));
+
+    // The step snapshot can predate an earlier save in this session; fall back
+    // to the local attachment table, matching what the server checks.
+    try {
+      const row = await getOne(
+        'SELECT id FROM attachment WHERE file_name = ? AND reference_type = ? AND reference_id IN (?, ?)',
+        [fileName, notesTagsTypes.work_order_step, ...idVariants(stepId)],
+      );
+      return isServerId(row?.id) ? String(MathTruncStringHandler(row.id)) : null;
+    } catch (e) {
+      return null;
+    }
   };
 
   const updateDatabaseFields = async () => {
@@ -1106,15 +1140,23 @@ const PdfComView = ({route, navigation}) => {
         const fileName = `${pdfData?.name}`;
         const _pdfContent = pdfData?.pdf || '';
 
+        const existingPdfId = await findExistingPdfAttachmentId(fileName);
         const meta = {
           work_order_id:  MathTruncHandler(workorder),
           reference_id:   MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      uuid,
           file_name: fileName,
-          pdf_exists: selectedStep?.attachment_list?.some(item =>
+          pdf_exists: !!existingPdfId || selectedStep?.attachment_list?.some(item =>
             item.file_type?.includes('application/pdf'),
           ),
+          // Re-saving a form re-uploads the same file name, which the server
+          // rejects as "Filename already exists" unless it is told to update the
+          // existing attachment. attachment_id drives the online upload,
+          // existing_attachment_id the offline queue.
+          ...(existingPdfId
+            ? { attachment_id: existingPdfId, existing_attachment_id: existingPdfId }
+            : {}),
         };
         await uploadMediaToBlob(`file://${filedPath}`, meta, null);
         fetchWorkflows(MathTruncHandler(workorder), assignmentId);
@@ -1123,6 +1165,9 @@ const PdfComView = ({route, navigation}) => {
         navigation.goBack();
       }
     } catch (error) {
+      console.error('[PdfComView] updateDatabaseFields failed:', error);
+      setShowMessage(`The PDF was saved but could not be uploaded: ${error?.message || 'Unknown error'}`);
+      setMessageModalVisible(true);
     } finally {
       setLoading(false);
     //   navigation.setOptions({
@@ -1433,12 +1478,16 @@ MathTruncHandler(inputitem?.workorder_step_id),
  }
 
  const handleShare = async () => {
-   const newPath = await copyPdfToCacheForShare();
-   await Share.open({
-     url: `file://${newPath}`,
-     type: 'application/pdf',
-     failOnCancel: false,
-   });
+   try {
+     const newPath = await copyPdfToCacheForShare();
+     await Share.open({
+       url: `file://${newPath}`,
+       type: 'application/pdf',
+       failOnCancel: false,
+     });
+   } catch (error) {
+     Alert.alert('Error', 'Failed to share the document.');
+   }
  }
 
  // Estimate proposal PDFs email a link through /maintenance/estimate/email
@@ -1553,7 +1602,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
     <View
       testID={pdf_view_test_ids.pdf_view_screen}
       accessibilityLabel={pdf_view_test_ids.pdf_view_screen}
-      accessible={true}
+      // Not accessible: it wraps the whole screen, and an accessible container
+      // hides the header's back / share buttons (and their testIDs) from iOS
+      // automation.
+      accessible={false}
       style={{flex: 1}}
       pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}

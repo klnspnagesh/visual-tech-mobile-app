@@ -987,6 +987,9 @@ const RenderCurrentEquipment = () => {
 const RenderRefreshIcon = () =>
   (isConnected && erpSearch) ? (
     <Pressable
+      testID={equipment_test_ids.add_equipment_customer_equipments_refresh}
+      accessible={true}
+      accessibilityLabel={equipment_test_ids.add_equipment_customer_equipments_refresh}
       onPress={refreshCustomerEquipments}
       disabled={isCustEquipRefreshing}
       hitSlop={10}

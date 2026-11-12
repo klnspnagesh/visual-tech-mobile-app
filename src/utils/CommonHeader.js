@@ -19,7 +19,9 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave, onSha
   const isViewMode = action === 'view';
   return (
     <View style={styles.container}>
-      <View style={styles.backButtonView}>
+      {/* Side columns grow with their icons (scaleIconBox), so a large back
+          arrow or share icon never runs into the title. */}
+      <View style={[styles.backButtonView, {minWidth: scaleIconBox(theme.iconSize.px32)}]}>
         <Pressable
           testID={utils_shared_test_ids.common_header_back}
           accessible={true}
@@ -29,15 +31,17 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave, onSha
         </Pressable>
       </View>
       <View style={styles.titileView}>
+        {/* Trimmed with an ellipsis, not shrunk to fit: a long file name
+            shrunk to fit came out far smaller than the rest of the screen. */}
         <Text
           numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
+          ellipsizeMode="tail"
+          maxFontSizeMultiplier={1.2}
           style={styles.titleColor(fontSize)}>
           {title}
         </Text>
       </View>
-      <View style={styles.saveButton}>
+      <View style={[styles.saveButton, {minWidth: scaleIconBox(iconSizeValue)}]}>
   {!loading ? (
     <Pressable
       testID={utils_shared_test_ids.common_header_action}
@@ -75,7 +79,9 @@ const styles = StyleSheet.create({
     height: scaleIconBox(theme.iconSize.px32),
   }),
   backButtonView: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: 0,
     alignItems: 'flex-start',
   },
   loaderView: {
@@ -96,7 +102,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   titileView: {
-    flex: 7,
+    flexGrow: 7,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -106,8 +115,10 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
   }),
   saveButton: {
-    flex: 1,
-    height: 38,
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: 0,
+    minHeight: 38,
     alignItems: 'flex-end',
     justifyContent: 'center',
   },

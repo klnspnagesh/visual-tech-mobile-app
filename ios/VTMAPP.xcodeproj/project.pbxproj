@@ -24,7 +24,7 @@
 		74005B3D52DFFE2949A51023 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
-		8CC128D28DE3446490856EBA /* libPods-VTMAPP.a in Frameworks */ = {isa = PBXBuildFile; fileRef = CA6045C1982EC9393BAD79F8 /* libPods-VTMAPP.a */; };
+		9D22ECBDF1B2366607F461A0 /* libPods-VTMAPP.a in Frameworks */ = {isa = PBXBuildFile; fileRef = BC88BFF8D8F9A5412B0F4FE2 /* libPods-VTMAPP.a */; };
 		C82DB4A52E44C8570062CFF1 /* Roboto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C82DB4A42E44C8560062CFF1 /* Roboto.ttf */; };
 		C82DB4AD2E44C8760062CFF1 /* RobotoMedium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C82DB4A62E44C8760062CFF1 /* RobotoMedium.ttf */; };
 		C82DB4AE2E44C8760062CFF1 /* RobotoBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C82DB4A72E44C8760062CFF1 /* RobotoBold.ttf */; };
@@ -43,7 +43,6 @@
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = VTMAPP/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = VTMAPP/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = VTMAPP/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		3CB4CB3C819FDA6308D3BAC2 /* Pods-VTMAPP.staging.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.staging.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.staging.xcconfig"; sourceTree = "<group>"; };
 		4139F1C42FB1DAB800343203 /* pdf_share.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = pdf_share.png; sourceTree = "<group>"; };
 		41C8414B30810699000E134B /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A1 /* DataplateOcrModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DataplateOcrModule.swift; path = VTMAPP/DataplateOcrModule.swift; sourceTree = "<group>"; };
@@ -55,11 +54,13 @@
 		4A0C1D0100000000000000A7 /* VTMAPP-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "VTMAPP-Bridging-Header.h"; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A8 /* PdfThumbnailModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PdfThumbnailModule.swift; path = VTMAPP/PdfThumbnailModule.swift; sourceTree = "<group>"; };
 		4A0C1D0100000000000000A9 /* PdfThumbnailModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = PdfThumbnailModule.m; path = VTMAPP/PdfThumbnailModule.m; sourceTree = "<group>"; };
-		4A488B9569D946FD2AB9ACF9 /* Pods-VTMAPP.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.debug.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.debug.xcconfig"; sourceTree = "<group>"; };
-		6B2B3590DF78CBFAC59B3C23 /* Pods-VTMAPP.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.release.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.release.xcconfig"; sourceTree = "<group>"; };
+		4BC025C55A8C801625B49E0A /* Pods-VTMAPP.staging.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.staging.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.staging.xcconfig"; sourceTree = "<group>"; };
+		688B7963C342FA165310232E /* Pods-VTMAPP.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.release.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.release.xcconfig"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = VTMAPP/AppDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = VTMAPP/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		84A2595DBDF38A103DFCE30E /* PhotoEditorModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PhotoEditorModule.swift; path = VTMAPP/PhotoEditorModule.swift; sourceTree = "<group>"; };
+		AA26D47F5C78C4D6C6545673 /* Pods-VTMAPP.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-VTMAPP.debug.xcconfig"; path = "Target Support Files/Pods-VTMAPP/Pods-VTMAPP.debug.xcconfig"; sourceTree = "<group>"; };
+		BC88BFF8D8F9A5412B0F4FE2 /* libPods-VTMAPP.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VTMAPP.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C82DB4A42E44C8560062CFF1 /* Roboto.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = Roboto.ttf; path = ../src/assets/fonts/Roboto.ttf; sourceTree = "<group>"; };
 		C82DB4A62E44C8760062CFF1 /* RobotoMedium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = RobotoMedium.ttf; path = ../src/assets/fonts/RobotoMedium.ttf; sourceTree = "<group>"; };
 		C82DB4A72E44C8760062CFF1 /* RobotoBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = RobotoBold.ttf; path = ../src/assets/fonts/RobotoBold.ttf; sourceTree = "<group>"; };
@@ -70,7 +71,6 @@
 		C82DB4AC2E44C8760062CFF1 /* SofiaProSemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = SofiaProSemiBold.ttf; path = ../src/assets/fonts/SofiaProSemiBold.ttf; sourceTree = "<group>"; };
 		C88845993054420400DC4515 /* ShareOverlayModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ShareOverlayModule.m; sourceTree = "<group>"; };
 		C888459A3054420400DC4515 /* ShareOverlayModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareOverlayModule.swift; sourceTree = "<group>"; };
-		CA6045C1982EC9393BAD79F8 /* libPods-VTMAPP.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-VTMAPP.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3F196B2BCAF4A30D639C670 /* PhotoEditorModule.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = PhotoEditorModule.m; path = VTMAPP/PhotoEditorModule.m; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -80,7 +80,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8CC128D28DE3446490856EBA /* libPods-VTMAPP.a in Frameworks */,
+				9D22ECBDF1B2366607F461A0 /* libPods-VTMAPP.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -117,7 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				CA6045C1982EC9393BAD79F8 /* libPods-VTMAPP.a */,
+				BC88BFF8D8F9A5412B0F4FE2 /* libPods-VTMAPP.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -164,9 +164,9 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				4A488B9569D946FD2AB9ACF9 /* Pods-VTMAPP.debug.xcconfig */,
-				3CB4CB3C819FDA6308D3BAC2 /* Pods-VTMAPP.staging.xcconfig */,
-				6B2B3590DF78CBFAC59B3C23 /* Pods-VTMAPP.release.xcconfig */,
+				AA26D47F5C78C4D6C6545673 /* Pods-VTMAPP.debug.xcconfig */,
+				4BC025C55A8C801625B49E0A /* Pods-VTMAPP.staging.xcconfig */,
+				688B7963C342FA165310232E /* Pods-VTMAPP.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -178,14 +178,14 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "VTMAPP" */;
 			buildPhases = (
-				65481C098087C11E0BCA5BF7 /* [CP] Check Pods Manifest.lock */,
+				195EF899C028437EED6482BB /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				AA11BB22CC33DD44EE55FF66 /* Set Version from .env */,
-				B1EA86F6AFEA4567161A669C /* [CP] Embed Pods Frameworks */,
-				120506876511B90BB0EF4D20 /* [CP] Copy Pods Resources */,
+				5EF8686586A444E68CD6AC82 /* [CP] Embed Pods Frameworks */,
+				B142675D99A70B3FD432F97E /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -266,24 +266,7 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		120506876511B90BB0EF4D20 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		65481C098087C11E0BCA5BF7 /* [CP] Check Pods Manifest.lock */ = {
+		195EF899C028437EED6482BB /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -305,6 +288,23 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
+		5EF8686586A444E68CD6AC82 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
 		AA11BB22CC33DD44EE55FF66 /* Set Version from .env */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -320,21 +320,21 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\nENV_FILE=\"$SRCROOT/../.env\"\nif [ ! -f \"$ENV_FILE\" ]; then\n  echo \"warning: .env not found at $ENV_FILE, skipping version injection\"\n  exit 0\nfi\nVERSION=$(grep '^VERSION=' \"$ENV_FILE\" | head -n1 | cut -d '=' -f2 | tr -d ' \"\\r')\nif [ -z \"$VERSION\" ]; then\n  echo \"warning: VERSION not set in .env, skipping version injection\"\n  exit 0\nfi\nINFO_PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleShortVersionString $VERSION\" \"$INFO_PLIST\"\necho \"Set CFBundleShortVersionString to $VERSION\"\n";
 		};
-		B1EA86F6AFEA4567161A669C /* [CP] Embed Pods Frameworks */ = {
+		B142675D99A70B3FD432F97E /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			name = "[CP] Embed Pods Frameworks";
+			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -367,14 +367,14 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4A488B9569D946FD2AB9ACF9 /* Pods-VTMAPP.debug.xcconfig */;
+			baseConfigurationReference = AA26D47F5C78C4D6C6545673 /* Pods-VTMAPP.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = VTMAPP/Info.plist;
@@ -403,14 +403,14 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6B2B3590DF78CBFAC59B3C23 /* Pods-VTMAPP.release.xcconfig */;
+			baseConfigurationReference = 688B7963C342FA165310232E /* Pods-VTMAPP.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				INFOPLIST_FILE = VTMAPP/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
@@ -532,7 +532,7 @@
 		};
 		41E5911E2E742750001BA0DB /* Staging */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3CB4CB3C819FDA6308D3BAC2 /* Pods-VTMAPP.staging.xcconfig */;
+			baseConfigurationReference = 4BC025C55A8C801625B49E0A /* Pods-VTMAPP.staging.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-QA";
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
@@ -540,7 +540,7 @@
 				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";

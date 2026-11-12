@@ -54,6 +54,7 @@ import { localdbEstimates } from '../../sqlDatabase/LocalDbComponents/DbEstimate
 import {refreshEstimateChildren} from '../estimate/data/estimateChildren';
 import { EventRegister } from 'react-native-event-listeners';
 import { AI_WORKFLOW_ADDED_EVENT } from '../../components/AiTroubleshoot/useAiTroubleshoot';
+import { WORKFLOW_SYNCED_EVENT } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 // Which work order / estimate the shared workflow store currently holds (kind:id),
 // so returning to a different one reloads instead of showing the other's workflows.
@@ -159,6 +160,19 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
       fetchWorkflows(sono, assignmentId);
     });
     return () => EventRegister.removeEventListener(listener);
+  }, [sono, assignmentId, fetchWorkflows]);
+
+  useEffect(() => {
+    let reloadTimer = null;
+    const listener = EventRegister.addEventListener(WORKFLOW_SYNCED_EVENT, event => {
+      if (String(MathTruncStringHandler(event?.workOrderId)) !== String(MathTruncStringHandler(sono))) return;
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(() => fetchWorkflows(sono, assignmentId), 500);
+    });
+    return () => {
+      clearTimeout(reloadTimer);
+      EventRegister.removeEventListener(listener);
+    };
   }, [sono, assignmentId, fetchWorkflows]);
 
   useEffect(() => {

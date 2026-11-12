@@ -397,6 +397,9 @@ const openPreview = async (file, index) => {
               Summary <Text style={{ color: Colors.red }}>*</Text>
             </Text>
             <TextInput
+              testID={utils_shared_test_ids.report_bug_summary_input}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.report_bug_summary_input}
               style={[
                 styles.input,
                 { height: inputHeight },
@@ -418,6 +421,9 @@ const openPreview = async (file, index) => {
               Description <Text style={{ color: Colors.red }}>*</Text>
             </Text>
             <TextInput
+              testID={utils_shared_test_ids.report_bug_description_input}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.report_bug_description_input}
               style={[
                 styles.textarea,
                 { height: descHeight },

@@ -585,68 +585,31 @@ export const getSignFormMappings = async (
       s => String(s.woStepId) === String(workorder_step_id),
     );
 
-  const folderName = 'ninepack';
+  // The step's form PDF, the same file View Form fills and opens.
+  let newFileName = resolvePdfFileName(viewFormStep);
+  let newFilePath = `${getPdfFolderPath()}/${newFileName}`;
 
-  const externalDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
-
-  const folderPath = `${externalDir}/${folderName}`;
-
-  const workflowStepRow = await getOne(
-    'SELECT original_path_url FROM work_order_workflow_step WHERE work_order_workflow_step_id = ? AND work_order_id = ?',
-    [MathTruncStringHandler(viewFormStep?.workorder_step_id) || 0, MathTruncStringHandler(sono) || 0],
-  );
-  const { isConnected }  = await NetInfo.fetch();
-  let originalFilePath;
-  // if(workflowStepRow.original_path_url){
-  //   originalFilePath = workflowStepRow.original_path_url
-  // } else if (!workflowStepRow.original_path_url && isConnected) {
-  //   originalFilePath = await downloadFormAttribute(viewFormStep?.workorder_step_id, sono)
-  // } else {
-    originalFilePath = `${folderPath}/original_${mappings?.name}`;
-  // }
-
-  // const originalFileName = `original_${viewFormStep?.workorder_step_id}_` + mappings?.name;
-
-  // originalFilePath = `${folderPath}/${originalFileName}`;
-
-  let newFileName;
-  if(viewFormStep?.attachment_list?.length > 0){
-    newFileName = viewFormStep?.attachment_list?.[0]?.attachment_name || viewFormStep?.attachment_list?.[0]?.filename;
-  }else{
-    const fileBase = sanitizeDisplayName(viewFormStep?.name) || String(viewFormStep?.workorder_step_id);
-    const timestamp = getFileTimestamp();
-    const fileName = `${fileBase}_${timestamp}.pdf`;
-    newFileName = replaceSpacesWithUnderscore(fileName);
-  }
-  if (!newFileName?.toLowerCase().endsWith('.pdf')) {
-    newFileName = `${newFileName}.pdf`;
-  }
-  newFileName = toLocalFileName(newFileName);
-  const newFilePath = `${folderPath}/${newFileName}`;
-
-  // const originalExists = await RNFS.exists(originalFilePath);
-
-  // if (!originalExists) {
-  //   return;
-  // }
-  const newFileExists = await RNFS.exists(newFilePath);
-
-  if (!newFileExists) {
-    const originalBase64 = await RNFS.readFile(
-      originalFilePath,
-      'base64',
-    );
-    await RNFS.writeFile(newFilePath, originalBase64, 'base64');
+  if (!(await RNFS.exists(newFilePath))) {
+    // No form PDF for the step yet (its first signature): start from the same
+    // blank View Form does - the step's own form file, else the form's copy.
+    // This used to read `original_${mappings.name}`, but master_form.name
+    // already carries the "original_" prefix, so the first signature was
+    // never drawn.
+    const prepared = await preparePdfFile(mappings, null, viewFormStep, newFileName, sono);
+    if (prepared?.reason === NO_MASTER_FORM_REASON) return;
+    ({ newFileName, newFilePath } = prepared);
   }
 
   const existingPdfDoc = await PDFDocument.load(
     await RNFS.readFile(newFilePath, 'base64'),
   );
   const form = existingPdfDoc.getForm();
-  form
+  const formFields = form
     .getFields()
-    .filter(field => field.getName()?.includes('.') && !isFormMarkerField(field.getName()))
-    .forEach(async field => {
+    .filter(field => field.getName()?.includes('.') && !isFormMarkerField(field.getName()));
+  // One field at a time, so the signature is drawn before the PDF is saved below
+  // (forEach with an async callback saved it before embedPng finished).
+  for (const field of formFields) {
 
       let fieldName = field.getName();
       let field_stepType;
@@ -666,7 +629,7 @@ export const getSignFormMappings = async (
         fieldName?.trim().toLowerCase();
       const matchedStep = fieldNameMatched ? signatureStep : null;
       if (!matchedStep) {
-        return; // skip to next field
+        continue; // skip to next field
       }
       if (matchedStep.choice_attribute.step_type === 'Signature') {
         const stepId = matchedStep ? matchedStep?.choice_attribute.workflow_step_id : null;
@@ -675,7 +638,7 @@ export const getSignFormMappings = async (
         );
 
         if (!woStep) {
-          return;
+          continue;
         }
 
         // Get signature coordinates from pdf_mappings and add signature to PDF
@@ -724,15 +687,15 @@ export const getSignFormMappings = async (
               try {
                 // Validate that we have valid image data
                 if (!signatureData || signatureData.length === 0) {
-                  return;
+                  continue;
                 }
 
-                // Convert base64 to buffer
-                const signatureImageBuffer = Buffer.from(signatureBase64, 'base64');
+                // Convert base64 to buffer (the attachment's image when no base64 was passed)
+                const signatureImageBuffer = Buffer.from(signatureData, 'base64');
 
                 // Validate buffer size
                 if (signatureImageBuffer.length === 0) {
-                  return;
+                  continue;
                 }
 
                 // Embed the signature image in the PDF
@@ -779,7 +742,7 @@ export const getSignFormMappings = async (
         } catch (coordErr) {}
 
       }
-    });
+  }
 
   // Save the PDF with embedded signatures
   try {
@@ -962,7 +925,8 @@ export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName,
     // Delete existing PDF for this step before uploading new one to prevent DB duplication
     const existingPdfAtt = matchedWorkflowStep?.attachment_list?.find(a => a?.file_type?.includes('application/pdf'));
     const pdf_exists = !!existingPdfAtt;
-    const existingPdfName = existingPdfAtt?.attachment_name || existingPdfAtt?.file_name || existingPdfAtt?.filename;
+    const existingPdfId = existingPdfAtt?.attachment_id ?? existingPdfAtt?.id;
+    const serverPdfId = /^\d+(\.0+)?$/.test(String(existingPdfId ?? '')) ? String(MathTruncStringHandler(existingPdfId)) : null;
     const uuid = await generateUuiduuidv4();
     const meta = {
       work_order_id: sono,
@@ -970,7 +934,8 @@ export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName,
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid,
       file_name: fileName,
-      pdf_exists: pdf_exists
+      pdf_exists: pdf_exists,
+      ...(serverPdfId ? { attachment_id: serverPdfId, existing_attachment_id: serverPdfId } : {}),
     };
 
     const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);

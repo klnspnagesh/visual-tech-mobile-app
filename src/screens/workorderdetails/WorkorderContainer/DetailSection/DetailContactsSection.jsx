@@ -242,6 +242,9 @@ const searchFilterFunction = (text) => {
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.iconTxtView}>
                     <Pressable
+                      testID={work_order_test_ids.work_order_details_contacts_icon}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_details_contacts_icon}
                       onPress={addContactHandler}
                       style={WoDetailsStyles.mainSub}>
                     <PersonsIcon
@@ -315,14 +318,9 @@ const searchFilterFunction = (text) => {
           borderColor={Colors.gray4}
           elevation={5}
           width={SearchDimensions.WIDTH98}
-          height={SearchDimensions.HEIGHT}
+          height={SearchDimensions.HEIGHT2}
           backgroundColor={Colors.white}
-          inputStyle={{
-            fontFamily: theme.fontFamily.medium,
-            fontSize: theme.fontSize.md,
-            height: 42,
-            marginTop: 2,
-          }}
+          inputStyle={styles.searchInputStyle}
           borderBottomWidth={4}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
@@ -375,6 +373,14 @@ const searchFilterFunction = (text) => {
 export default DetailContactsSection;
 
 const styles = StyleSheet.create({
+  // No fixed height or Android font padding, so the text centres in the box.
+  searchInputStyle: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.md,
+    paddingVertical: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
 
     customerDetails: iconSize => ({
         justifyContent: JustifyContentProps.CONTENTCENTER,

@@ -234,6 +234,20 @@ const prepopulateCart = (apiData) => {
     }
   }, [isFocused])
 
+  // Parts added from outside this tab without it losing focus (the AI
+  // assistant's parts card opens in a Modal over it) only announce themselves
+  // through partsChangeSignal. Skips the signal this tab sends after its own
+  // save, which already reloads.
+  const partsChangeSignal = usePartsStore(state => state.partsChangeSignal);
+  const seenPartsSignal = useRef(partsChangeSignal.nonce);
+  useEffect(() => {
+    if (partsChangeSignal.nonce === seenPartsSignal.current) return;
+    seenPartsSignal.current = partsChangeSignal.nonce;
+    if (String(partsChangeSignal.sono) !== String(route?.params?.sono)) return;
+    getPartsinCartList(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs per signal only
+  }, [partsChangeSignal]);
+
   const totalPartsCount = Object.values(RegistrycartCounter || {}).reduce(
     (acc, curr) => acc + (curr?.count || 0),
     0
@@ -358,6 +372,7 @@ const prepopulateCart = (apiData) => {
       setHideSaveIcon(false);
       getPartsinCartList(false);
       usePartsStore.getState().notifyPartsChanged(route?.params?.sono);
+      seenPartsSignal.current = usePartsStore.getState().partsChangeSignal.nonce;
     }
 
   } catch (err) {
@@ -491,7 +506,11 @@ useEffect(() => {
                 onPress={() => {
                   if (isReadOnly) return onReadOnlyPress?.();
                   navigation.navigate(APPLY_COLLECT_PAYMENTS, {
-                    woObject: route?.params?.woObject,
+                    woObject: {
+                      ...route?.params?.woObject,
+                      id: route?.params?.woObject?.id ?? route?.params?.sono,
+                      assignmentId: route?.params?.woObject?.assignmentId ?? route?.params?.assignmentId,
+                    },
                     customerName: route?.params?.customerName,
                     custNo: route?.params?.custNo,
                     interfacenumber: route?.params?.interfacenumber ?? route?.params?.woObject?.interfacenumber,

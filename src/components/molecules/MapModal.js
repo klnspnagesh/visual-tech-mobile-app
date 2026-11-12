@@ -329,6 +329,9 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
 
         <View style={searchContainerStyle}>
           <TextInput
+            testID={molecules_common_test_ids.map_modal_search_input}
+            accessible={true}
+            accessibilityLabel={molecules_common_test_ids.map_modal_search_input}
             style={styles.searchInput}
             placeholder="Search address..."
             placeholderTextColor="#999"

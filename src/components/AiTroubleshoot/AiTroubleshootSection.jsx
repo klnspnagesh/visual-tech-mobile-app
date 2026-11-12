@@ -153,6 +153,11 @@ const AiTroubleshootSection = ({
     chatError,
     sendChat,
     decideAiAction,
+    partsSuggestion,
+    updateSuggestedPart,
+    saveSuggestedParts,
+    dismissPartsSuggestion,
+    aiAddedParts,
     workOrderChoice,
     pickWorkOrder,
     searchServerForWorkOrder,
@@ -267,6 +272,7 @@ const AiTroubleshootSection = ({
           {equipmentList.map(option => (
             <AiRadioOption
               key={option?.equipment_id}
+              testID={ai_troubleshoot_test_ids.equipment_pick(option?.equipment_id)}
               title={option?.equipment_type || option?.name || 'Equipment'}
               meta={option?.model_number}
               selected={Number(option?.equipment_id) === Number(equipment?.equipment_id)}
@@ -653,6 +659,11 @@ const AiTroubleshootSection = ({
       recordLinks={recordLinks}
       onRenameWorkflow={onRenameWorkflow}
       onDecideAction={decideAiAction}
+      partsSuggestion={partsSuggestion}
+      onChangeSuggestedPart={updateSuggestedPart}
+      onAddSuggestedParts={saveSuggestedParts}
+      onDismissPartsSuggestion={dismissPartsSuggestion}
+      aiAddedParts={aiAddedParts}
       // Only users who may add workflows get to pick where one goes.
       workOrderChoice={workOrderChoice}
       onPickWorkOrder={onGenerateWorkflow ? pickWorkOrder : undefined}
@@ -768,7 +779,9 @@ const AiTroubleshootSection = ({
                 <View style={WoDetailsStyles.mainSub}>
                   <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
                 </View>
-                <Text style={WoDetailsStyles.headerTextStyle()}>AI Troubleshooting</Text>
+                <Text style={[WoDetailsStyles.headerTextStyle(), styles.shrinkText]}>
+                  AI Troubleshooting
+                </Text>
               </View>
             </View>
           )}
@@ -800,6 +813,7 @@ const styles = StyleSheet.create({
     marginLeft: 2,
   },
   equipHeaderTitle: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.black,
     fontSize: theme.fontSize.lg,
     letterSpacing: 0.18,
@@ -808,6 +822,9 @@ const styles = StyleSheet.create({
   },
   equipBody: {
     paddingHorizontal: 5,
+  },
+  shrinkText: {
+    flexShrink: 1,
   },
   body: {
     paddingTop: 6,
@@ -844,7 +861,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   noteLabel: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     marginBottom: 0,
   },
   actionRow: {
@@ -857,6 +877,7 @@ const styles = StyleSheet.create({
   // ViewFormButtonComponent viewFormBtnContainerInnerView / viewFormTxt / eyeIcon.
   stepBtnWrap: {
     marginBottom: 4,
+    maxWidth: '100%',
   },
   stepBtn: {
     flexDirection: 'row',
@@ -874,6 +895,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   stepBtnText: {
+    flexShrink: 1,
     color: Colors.black,
     letterSpacing: 0.5,
     fontSize: theme.fontSize.sm,
@@ -881,6 +903,7 @@ const styles = StyleSheet.create({
   stepBtnIcon: {
     marginLeft: 5,
     alignSelf: 'center',
+    flexShrink: 0,
   },
   lead: {
     fontSize: theme.fontSize.sm,
@@ -910,7 +933,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   summary: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontSize: theme.fontSize.sm,
     lineHeight: 20,
     color: Colors.black,
@@ -954,17 +980,24 @@ const styles = StyleSheet.create({
   },
   causeHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
+  // The minWidth drops a long confidence line below the title at large text
+  // instead of squeezing the title to nothing.
   causeTitle: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 80,
     fontSize: theme.fontSize.base,
     color: Colors.black,
     fontFamily: theme.fontFamily.bold,
   },
   causeConfidence: {
+    flexShrink: 1,
     fontSize: theme.fontSize.xs,
     color: Colors.gray3,
     fontFamily: theme.fontFamily.medium,
@@ -989,6 +1022,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   causeAction: {
+    flexShrink: 1,
     fontSize: theme.fontSize.sm,
     color: Colors.blue7,
     fontFamily: theme.fontFamily.medium,
@@ -1019,7 +1053,7 @@ const styles = StyleSheet.create({
   },
   // The 36px rail every workflow step icon sits in.
   stepIndexWrap: {
-    width: 36,
+    minWidth: 36,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
@@ -1030,7 +1064,10 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
   },
   stepTextWrap: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     paddingVertical: 6,
     paddingHorizontal: 3,
   },
@@ -1060,6 +1097,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 0,
   },
   stepIconBtn: {
     padding: 2,
