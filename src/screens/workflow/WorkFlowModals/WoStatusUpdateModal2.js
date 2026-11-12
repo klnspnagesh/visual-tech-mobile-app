@@ -36,6 +36,7 @@ import {
 } from '../../../services/LocalStorage';
 import { Varaitions} from '../../../utils/constants';
 import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
+import { reportStatusRejection } from '../../../store/WoSignatureStore';
 import { useFontSize } from '../../../components/FontSizeContext';
 
 import { loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -161,11 +162,11 @@ const WoStatusUpdateModal2 = ({
             newstatus,
           );
         } else {
-          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
-          if (!canProceed) return;
+          const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
+          if (!gate.proceed) return;
           const onlineResp = await wostatusasync(sono, newstatus);
           if (onlineResp?.rejected) {
-            setStatusRejection(onlineResp);
+            reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
             return;
           }
           const offlineResp = await updateOfflineStatus(sono, newstatus);

@@ -26,6 +26,7 @@ let pendingOnResult = null;
 export const useWoSignatureStore = create((set, get) => ({
   byWoId: {},
   request: null,
+  statusRejection: null,
 
   loadWoSignatures: (sono, status) => {
     const woId = toWoId(sono);
@@ -119,12 +120,20 @@ export const useWoSignatureStore = create((set, get) => ({
     if (onResult) setTimeout(() => onResult(saved), MODAL_HANDOFF_DELAY);
   },
 
+  showStatusRejection: (sono, rejection) => {
+    const woId = toWoId(sono);
+    if (!woId || !rejection) return;
+    set({ statusRejection: { woId, rejection } });
+  },
+
+  clearStatusRejection: () => set({ statusRejection: null }),
+
   resetWoSignatures: () => {
     openToken += 1;
     get().request?.onResult?.(false);
     pendingOnResult?.(false);
     pendingOnResult = null;
-    set({ byWoId: {}, request: null });
+    set({ byWoId: {}, request: null, statusRejection: null });
   },
 }));
 
@@ -137,6 +146,14 @@ export const selectSignatureMissing = entry => {
 // A completed work order still missing a signature its completing status needs.
 export const selectCompletionSignatureMissing = entry =>
   !!entry?.isCompletion && selectSignatureMissing(entry) === true;
+
+export const reportStatusRejection = (sono, rejection, gate, showInModal) => {
+  if (gate?.signed) {
+    useWoSignatureStore.getState().showStatusRejection(sono, rejection);
+    return;
+  }
+  showInModal(rejection);
+};
 
 export const useWoSignatureEntry = sono => useWoSignatureStore(state => state.byWoId[toWoId(sono)]);
 

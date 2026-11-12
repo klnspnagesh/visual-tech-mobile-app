@@ -58,12 +58,12 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);
     } else {
-     const canProceed = await ensureSignatureForStatus({
+     const gate = await ensureSignatureForStatus({
       sono: work_order_id,
       targetStatus: status,
       closeCurrentModal: () => onClose(assignmentId),
      });
-     if (!canProceed) return;
+     if (!gate.proceed) return;
      EventRegister.emit(
       'Wo status change',
       status,
