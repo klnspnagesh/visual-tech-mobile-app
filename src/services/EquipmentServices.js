@@ -573,14 +573,14 @@ export const getCustomerEquipmentCount = custId => {
   });
 };
 
-export const getEquipmentModelNumers = async url => {
+export const getEquipmentModelNumers = async (url, { reportError = false } = {}) => {
   try {
     const response = await middlewareApi.get(url);
     // Empty/no-content responses come back as '' from axios; non-2xx throws below.
     return response.data || [];
   } catch (error) {
     console.error('getEquipmentModelNumers failed:', error);
-    return [];
+    return reportError ? null : [];
   }
 };
 

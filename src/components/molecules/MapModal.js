@@ -431,7 +431,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden', shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5,
   },
-  searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: theme.fontSize.sm, color: '#000' },
+  // OLD: searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: theme.fontSize.sm, color: '#000' },
+  // Same height as every other search bar (theme.control.height.md).
+  searchInput: {
+    flex: 1, minHeight: theme.control.height.md, paddingHorizontal: 12, paddingVertical: 0,
+    fontSize: theme.fontSize.sm, color: '#000',
+  },
   searchBtn: {
     backgroundColor: '#007AFF', paddingHorizontal: 16,
     justifyContent: 'center', alignItems: 'center', minWidth: 48,
