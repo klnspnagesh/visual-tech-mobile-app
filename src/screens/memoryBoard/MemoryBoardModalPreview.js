@@ -7,7 +7,6 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   TextInput,
-  Alert,
   Keyboard,
   ActivityIndicator,
   Platform,
@@ -131,15 +130,17 @@ const MemoryBoardModalPreview = ({
     };
   }, []);
 
+  const showMessageModal = message => {
+    setShowMessage(message);
+    setMessageModalVisible(true);
+  };
+
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
       setDescription(text);
       setDescriptionError(true);
-      Alert.alert(
-        'Character Limit Exceeded',
-        'You can only enter up to 200 characters.',
-      );
+      showMessageModal(Strings.MEMORYBOARDCHARLIMIT);
     } else {
       setDescription(text);
       setDescriptionError(false);
@@ -249,7 +250,7 @@ useEffect(() => {
         }
         ModalVisible();
       } else {
-        Alert.alert('Record not exist');
+        showMessageModal(Strings.MEMORYBOARDRECORDNOTEXIST);
       }
     } catch (error) {
       // Handle errors as needed
@@ -273,7 +274,7 @@ useEffect(() => {
 
       const result = await addMemoryBoardNoteAsync(EditInpObj, uuidNo, existed_uuid);
 
-      if (result.success) {
+      if (result?.success) {
         if (pageName === 'MediaCenter') {
           onRefresh?.({
             ...result?.data,
@@ -283,9 +284,12 @@ useEffect(() => {
         }
         setLoading(false);
         ModalVisible();
+      } else {
+        setLoading(false);
+        showMessageModal(Strings.MEMORYBOARDEDITFAILED);
       }
     } else {
-      Alert.alert('Description should not be empty.');
+      showMessageModal(Strings.NOTEDESCEMPTY);
     }
   };
 
@@ -495,7 +499,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10, color: Colors.black}}
+                      style={styles.noteInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -690,7 +694,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10, color: Colors.black}}
+                      style={styles.noteInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -892,7 +896,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10, color: Colors.black}}
+                      style={styles.noteInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1102,7 +1106,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10, color: Colors.black}}
+                      style={styles.noteInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1357,6 +1361,13 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderBottomWidth: 3,
+  },
+  // Fills the box so the remaining count sits on its bottom edge.
+  noteInput: {
+    flex: 1,
+    paddingLeft: 10,
+    color: Colors.black,
+    textAlignVertical: 'top',
   },
   // In flow under the input rather than floating over the typed text.
   remainingCount: {
