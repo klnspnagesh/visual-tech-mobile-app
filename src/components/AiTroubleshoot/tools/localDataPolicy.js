@@ -7,6 +7,7 @@
 // AI at all, whatever the role.
 
 import { getRolePermission } from '../../../utils/rolePermissions';
+import { useRolePermissionsStore } from '../../../store/globalStore';
 
 // Turns local data access for the assistant on or off.
 export const AI_DATA_PERMISSION = 'aiAssistant.chat';
@@ -92,7 +93,18 @@ const COLUMN_VIEW_PERMISSION = {
   },
 };
 
-export const canQueryLocalData = () => getRolePermission(AI_DATA_PERMISSION);
+// The device holds only this technician's own records, so either of the AI's
+// data accesses (aiAssistant.dataAccess.technician / .sponsor) reaches them;
+// with neither, the AI reads only the record on screen. A role saved before
+// dataAccess existed counts as technician, as it does on the server.
+export const canQueryLocalData = () => {
+  if (!getRolePermission(AI_DATA_PERMISSION)) return false;
+  const dataAccess = useRolePermissionsStore.getState().rolePermissions?.aiAssistant?.dataAccess;
+  if (!dataAccess || typeof dataAccess !== 'object') return true;
+  return (
+    getRolePermission('aiAssistant.dataAccess.technician') || getRolePermission('aiAssistant.dataAccess.sponsor')
+  );
+};
 
 export const isTableHidden = table => HIDDEN_TABLES.has(String(table).toLowerCase());
 

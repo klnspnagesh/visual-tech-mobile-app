@@ -28,17 +28,14 @@ import AiTroubleshootSection from './AiTroubleshootSection';
 import { toPlainText } from './AiTroubleshootChatModal';
 import openAiRecord from './openAiRecord';
 import AiWorkOrderPicker from './AiWorkOrderPicker';
+import AiAssistantFab from './AiAssistantFab';
 import { getRolePermission, useRolePermission } from '../../utils/rolePermissions';
 
 // Off any record: history only, nothing to diagnose.
 const NO_RECORD = { key: 'no_record', scope: 'none', equipmentList: [] };
 
-const FAB_SIZE = 56;
-// Just above the bottom tab bar (49 high), in the corner.
-const FAB_BOTTOM = 60;
 // Content width on tablets: readable lines instead of edge to edge.
 export const AI_CONTENT_MAX_WIDTH = 760;
-const ICON_SIZE = 26;
 
 // What the assistant shows. The panel views (history, the work order picker,
 // a record's intro) and the conversation share one window (the chat modal).
@@ -74,6 +71,7 @@ const AiAssistantSession = ({
     workOrderId: context.workOrderId,
     scope: context.scope,
     customerId: context.customerId,
+    partsEnabled: !!subscribedPackages?.hasVisualTechParts,
   });
   // Moving to another view remembers the one left, and the device's Back
   // returns to it; Back from the first view closes the assistant (back to
@@ -368,16 +366,7 @@ const AiAssistantSession = ({
 
   return (
     <>
-      <Pressable
-        testID={ai_troubleshoot_test_ids.fab}
-        accessible={true}
-        accessibilityLabel={ai_troubleshoot_test_ids.fab}
-        onPress={open}
-        style={styles.fab}
-        hitSlop={6}
-      >
-        <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} />
-      </Pressable>
+      <AiAssistantFab onPress={open} />
 
       <AiTroubleshootSection
         {...sectionProps}
@@ -450,25 +439,6 @@ const AiAssistant = ({ navigation }) => {
 export default AiAssistant;
 
 const styles = StyleSheet.create({
-  fab: {
-    position: 'absolute',
-    right: 12,
-    bottom: FAB_BOTTOM,
-    width: FAB_SIZE,
-    height: FAB_SIZE,
-    borderRadius: FAB_SIZE / 2,
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.TXTINPT,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 6,
-    shadowColor: Colors.black,
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    zIndex: 10,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

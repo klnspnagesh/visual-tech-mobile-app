@@ -224,6 +224,103 @@ export const updateLocalDbWorkOrderStep = async (
   });
 };
 
+// The step attribute may hold these as JSON strings or already parsed.
+export const parseList = value => {
+  if (Array.isArray(value)) return value;
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+export const isMultiFlag = value => String(value) === '1' || value === true;
+
+// multi_workflow / associated_workflow sit on the step itself or on one of its
+// master_form entries ([{ master_form_id, name, multi_workflow, associated_workflow }]).
+export const getMultiWorkflowSource = item => {
+  if (isMultiFlag(item?.multi_workflow)) return item;
+  return parseList(item?.master_form).find(form => isMultiFlag(form?.multi_workflow)) ?? null;
+};
+
+// Ids come back as numbers or strings ('84560' / '84560.0') depending on platform and
+// column, and are uuids for rows made offline, so Number() can't compare them.
+export const sameId = (a, b) =>
+  a != null && a !== '' && b != null && b !== '' &&
+  String(a).replace(/\.0+$/, '') === String(b).replace(/\.0+$/, '');
+
+// A workflow added from a "Multi Workflow" button is a copy whose steps fill another
+// set of form fields, so like the API each non Complete Form step's master_form_field
+// has its trailing number moved up by the copy number (text_field_1 -> text_field_2;
+// no number counts as 1: Model -> Model_2).
+export const renumberFormField = (field, copyNumber) => {
+  const match = String(field).match(/^(.*?)(\d+)$/);
+  return match ? `${match[1]}${Number(match[2]) + copyNumber}` : `${field}_${1 + copyNumber}`;
+};
+
+const listsWoWorkflow = (attr, woWorkflowId) =>
+  parseList(attr?.associated_workflow).some(
+    wf => wf?.work_order_workflow_id && sameId(wf.work_order_workflow_id, woWorkflowId),
+  );
+
+/**
+ * Appends { workflow_id, work_order_workflow_id } to the root step's attribute-level
+ * associated_workflow (not the master_form entry's, which holds the dropdown options)
+ * after a multi workflow is added from wostep. The root is the step whose
+ * associated_workflow already lists wostep's workflow (it was added from there, and
+ * every deeper add is recorded on the same root); otherwise wostep is the root.
+ * Resolves { rootStepId, attribute } with the updated attribute[0].
+ */
+export const recordLinkedWorkflow = (sono, wostep, workflowId, woWorkflowId) =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT work_order_workflow_step_id, attribute FROM work_order_workflow_step WHERE work_order_id = ?',
+        [MathTruncStringHandler(sono)],
+        (_, { rows }) => {
+          const steps = rows.raw().map(row => {
+            let attr = {};
+            try {
+              attr = JSON.parse(row?.attribute)?.[0] || {};
+            } catch {}
+            return { id: MathTruncStringHandler(row?.work_order_workflow_step_id), attr };
+          });
+          const isPickingStep = s => sameId(s.id, wostep?.workorder_step_id);
+          const root =
+            steps.find(s => !isPickingStep(s) && listsWoWorkflow(s.attr, wostep?.work_order_workflow_id)) ||
+            steps.find(isPickingStep);
+          if (!getMultiWorkflowSource(root?.attr)) {
+            reject(new Error(`No multi workflow step found for step ${wostep?.workorder_step_id} (${steps.length} steps read)`));
+            return;
+          }
+
+          root.attr.associated_workflow = [
+            ...parseList(root.attr.associated_workflow),
+            { workflow_id: MathTruncHandler(workflowId), work_order_workflow_id: MathTruncHandler(woWorkflowId) },
+          ];
+
+          tx.executeSql(
+            'UPDATE work_order_workflow_step SET attribute = ? WHERE work_order_workflow_step_id = ?',
+            [JSON.stringify([root.attr]), root.id],
+            (__, result) =>
+              result.rowsAffected > 0
+                ? resolve({ rootStepId: root.id, attribute: root.attr })
+                : reject(new Error(`associated_workflow not saved: no row for step ${root.id}`)),
+            (_, error) => {
+              reject(error);
+              return true;
+            },
+          );
+        },
+        (_, error) => {
+          reject(error);
+          return true;
+        },
+      );
+    });
+  });
+
 
 export const deleteWorkFlowAsync = async (
   workflow_id,
@@ -1195,6 +1292,14 @@ export const workflowUpDateStep = async (
 export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo, parent) => {
   if (isEstimateParent(parent)) {
     return saveEstimateWorkflow({ workflowId: woWorkflowid, workflow_complete: Number(type) === 1 });
+  }
+  if (
+    woWorkflowid === null ||
+    woWorkflowid === undefined ||
+    String(woWorkflowid).trim() === '' ||
+    String(woWorkflowid) === '0'
+  ) {
+    return { success: false, message: 'Invalid work order workflow id' };
   }
   try {
     const isConnected = await InternetConnectionCheck();

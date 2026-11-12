@@ -42,6 +42,15 @@ export const CLAIM_TYPE_OPTIONS = [
   'Start Up',
 ].map((name, index) => ({ id: String(index + 1), name }));
 
+// Serial check messages name the serial that was checked.
+export const getInvalidSerialMessage = serial =>
+  `${serial} is not valid for the selected Manufacture Code.`;
+export const getCheckingSerialMessage = (serial, warrantyName) => {
+  const vendor = String(warrantyName || '').trim();
+  return vendor ? `Checking ${serial} on ${vendor}...` : `Checking ${serial}...`;
+};
+export const getValidSerialMessage = serial => `${serial} is valid.`;
+
 export const YES_NO_OPTIONS = [
   { id: '1', name: 'Yes' },
   { id: '2', name: 'No' },
@@ -149,23 +158,26 @@ const WELBILT_ONLY_KEYS = new Set([
 // Welbilt-shaped form they had before its Service Details fields were added.
 const DEFAULT_INFO_FIELDS = WELBILT_INFO_FIELDS.filter(field => !WELBILT_ONLY_KEYS.has(field.key));
 
-// TODO: fill in Hoshizaki-specific fields
+// Same keys and labels as VTWeb's hoshizakiInfoFields, so a claim saved here
+// opens filled in VTWeb's view (view_data.form) and the other way round.
 const HOSHIZAKI_INFO_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number', required: true },
   { key: 'modelNumber', label: 'Model Number', required: true },
-  { key: 'Distributor/Vendor', label: 'Distributor/Vendor', required: true },
-  { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'RequiredDate', label: 'Required Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'SignatureObtained', label: 'Signature Obtained', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
-  { key: 'Remedy', label: 'Remedy', required: true },
-  { key: 'Problem', label: 'Problem', required: true },
+  { key: 'vendor', label: 'Distributor / Vendor', required: true },
+  { key: 'failureDate', label: 'Fail Date', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'repairCompleted', label: 'Date Repaired', required: true, placeholder: 'Select Date', type: 'date' },
+  { key: 'signatureObtained', label: 'Signature Obtained', required: true, placeholder: 'Select Yes/No', type: 'dropdown', data: YES_NO_OPTIONS },
+  { key: 'remedy', label: 'Remedy', required: true },
+  { key: 'problem', label: 'Problem', required: true },
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
 
 // TODO: fill in Global Warranty-specific fields
 const GLOBAL_INFO_FIELDS = [
   { key: 'manufactureCode', label: 'Manufacture Code', required: true, type: 'dropdown' },
-  { key: 'serialNumber', label: 'Serial Number', required: true },
+  // dependsOn: input stays locked until that field has a value.
+  // validateWithVendor: checked against the vendor's serial/validate API as it's typed.
+  { key: 'serialNumber', label: 'Serial Number', required: true, dependsOn: 'manufactureCode', validateWithVendor: true },
   { key: 'modelNumber', label: 'Model Number', required: true },
   { key: 'LaborRateCode', label: 'Labor Rate Code', required: true },
 

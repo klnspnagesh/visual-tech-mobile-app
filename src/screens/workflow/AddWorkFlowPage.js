@@ -91,6 +91,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
+import {PARENT_NOT_SYNCED} from '../../services/OfflineIdResolver';
 import {processStepInstructionAttachments} from '../../services/AttachmentServices';
 import Environment from '../../config/Environment';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -488,12 +489,21 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     // 4️⃣ Post workflows
     let newWorkflowIds = [];
     let workflowResponse = null;
+    let postedOnline = false;
     if (isConnected) {
-      const result = await insertData(workflowsToPost, sono, user);
-      newWorkflowIds = result?.newWorkflowIds || [];
-       hasErrors = result?.hasErrors || false;
-       workflowResponse = result?.response || null;
-    } else {
+      try {
+        const result = await insertData(workflowsToPost, sono, user);
+        newWorkflowIds = result?.newWorkflowIds || [];
+        hasErrors = result?.hasErrors || false;
+        workflowResponse = result?.response || null;
+        postedOnline = true;
+      } catch (error) {
+        if (error?.code !== PARENT_NOT_SYNCED) {
+          throw error;
+        }
+      }
+    }
+    if (!postedOnline) {
       const result = await insertDataOffline(workflowsToPost, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
       workflowResponse = result?.response || null;
@@ -676,12 +686,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           ...transaction,
           data: {
             ...transaction?.data,
-            line_numbers: transaction?.data?.line_numbers
-              ?.filter(item => item?.work_order_workflow_id === wflowId)
-              ?.map(item => ({
-                ...item,
-                line_number: offlineWorkflows[i]?.line_number,
-              })),
+            // The queued add carries its own position on workflows[0]. Its own offline id in
+            // line_numbers made the server reject the whole add (it doesn't exist there yet).
+            line_numbers: [],
             workflows: transaction?.data?.workflows?.map((wf, idx) => {
               if (idx === 0) {
                 return {
@@ -707,6 +714,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         const requestUrl =
           Environment.ninePackUrl +
           '/workorder_workflow/addWorkflowSumamryUuid';
+        // Workflows added here aren't on the server yet, so their offline ids can't go in
+        // line_numbers (the server rejects the whole add); their position is on workflows[].
+        const addingIds = new Set(selOptions.map(option => String(option?.uuid_id)));
+        const queuedLines = filteredLines.filter(
+          line => !addingIds.has(String(line.work_order_workflow_id)),
+        );
         for (const data of selOptions) {
           let request_body = {
             device_local_db_id: 2,
@@ -721,7 +734,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             },
           };
           // Add line numbers for the current workflow
-          for (const lines of filteredLines) {
+          for (const lines of queuedLines) {
             const lines_object = {
               work_order_workflow_id: lines.work_order_workflow_id,
               line_number: lines?.line_number,

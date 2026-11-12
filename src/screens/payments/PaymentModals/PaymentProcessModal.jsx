@@ -72,6 +72,8 @@ const PaymentProcessModal = ({
   interfacenumber,
   currentAmount,
   remainingAmount,
+  totalAmount,
+  previousAmount,
   amountError = '',
   charges = [],
   onPaymentComplete,
@@ -127,6 +129,9 @@ const PaymentProcessModal = ({
       payerEmail: details.payerEmail ?? '',
       workOrderNumber: String(interfacenumber ?? sono ?? ''),
       customerName: customerName ?? '',
+      customerId: custNo ?? '',
+      totalAmount: totalAmount != null ? parseAmount(totalAmount) : null,
+      previouslyPaid: previousAmount != null ? parseAmount(previousAmount) : null,
       remainingAmount: remainingAmount != null ? parseAmount(remainingAmount) : null,
       paidAt: new Date().toISOString(),
     };

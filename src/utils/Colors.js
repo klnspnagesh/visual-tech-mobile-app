@@ -53,6 +53,8 @@ export default {
   grey12: '#404040',
   customBtnColor: '#1a60a3',
   green: '#26A688',
+  // Success text on white: about 5.3:1, above AA 4.5:1 (green is about 3:1).
+  successText: '#00796B',
   customTxInpt: '#fff ',
   customTxInpts: '#fff',
   tochableColor: '#DDDDDD',
