@@ -32,7 +32,7 @@ export const SearchStyles = StyleSheet.create({
     includeFontPadding: false,
     // Android's EditText insets its text from the icon on its own; iOS has no
     // inset, so the text sat flush against the search icon.
-    paddingStart: Platform.OS === 'ios' ? 8 : undefined,
+    paddingStart: Platform.OS === 'ios' ? 4 : undefined,
     paddingEnd: 8,
     color: Colors.searchColor,
     fontFamily: theme.fontFamily.bold,
