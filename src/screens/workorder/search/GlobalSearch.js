@@ -1,4 +1,5 @@
 import React, {useState, useCallback, useMemo, useEffect, useRef} from 'react';
+import moment from 'moment';
 import {theme} from '../../../theme';
 import {
   View,
@@ -47,15 +48,12 @@ import {
 import {insertOneCustomerOnSelect} from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {downloadWorkOrder, parseWorkOrderAssignments} from '../../../services/WorkOrderDownload';
 import {getRolePermission} from '../../../utils/rolePermissions';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import {
-  getTechDataApi,
   ProcessTechDataApi,
-  processWoAttachmentApi,
-  getHighestAssignment,
   fetchLocalWorkOrderAndAssignment,
-  ProcessTechEnrichedDataApi,
 } from '../../../services/WorkOrderService';
 import {
   SECTIONS,
@@ -71,29 +69,25 @@ import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
 import GlobalSearchHeader from './GlobalSearchHeader';
 import GlobalSearchResultItem from './GlobalSearchResultItem';
 import GlobalSearchContactModal from './GlobalSearchContactModal';
+import GlobalSearchAssignmentPickerModal from './GlobalSearchAssignmentPickerModal';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
 import ArrowUpIcon from '../../../assets/Images/ArrowUp.svg';
 import ArrowDownIcon from '../../../assets/Images/ArrowDown.svg';
 
 const normalizeWorkOrderItem = (item, recordIndex) => {
-  let assignments = [];
-  try {
-    assignments =
-      typeof item.assignments === 'string'
-        ? JSON.parse(item.assignments)
-        : item.assignments ?? [];
-  } catch (error) {
-    assignments = [];
-  }
   return {
     ...item,
-    assignments: Array.isArray(assignments) ? assignments : [],
+    assignments: parseWorkOrderAssignments(item),
     _type: 'work_orders',
     _key: `work_orders${recordIndex}`,
   };
 };
 
-const GlobalSearch = ({navigation}) => {
+// Same shape as the Recently Viewed _key, so a record downloading from the
+// result list is also shown as locked in Recently Viewed (and vice versa).
+const getDownloadKey = item => `${item._type}:${item[API_ID_FIELD[item._type]]}`;
+
+const GlobalSearch = ({navigation, route}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const {fontSize} = useFontSize();
@@ -118,12 +112,16 @@ const GlobalSearch = ({navigation}) => {
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [localIdSets, setLocalIdSets] = useState({});
   const [collapsedSections, setCollapsedSections] = useState(() => new Set());
+  // Keyed by getDownloadKey (type + record id), not list position, so a row
+  // stays locked even if a new search reorders the list mid-download.
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
-  const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
   const [infoModal, setInfoModal] = useState({visible: false, message: ''});
-  // {type: 'customers'|'workOrders'|'equipment', navigate: () => void} — set once
-  // a download finishes, and only acted on if the user confirms the modal.
-  const [pendingDownloadResult, setPendingDownloadResult] = useState(null);
+  // Queue of {type: 'customers'|'workOrders'|'equipment', title: string, navigate: () => void},
+  // one per finished download. The head is shown in the success modal; downloads
+  // run concurrently, so several can finish while one prompt is open.
+  const [downloadResultQueue, setDownloadResultQueue] = useState([]);
+  // {item, assignments} while asking which assignment of a work order to open.
+  const [assignmentPicker, setAssignmentPicker] = useState(null);
   const [contactModalVisible, setContactModalVisible] = useState(false);
   const [contactModalData, setContactModalData] = useState(null);
   const [highlightQuery, setHighlightQuery] = useState('');
@@ -133,6 +131,9 @@ const GlobalSearch = ({navigation}) => {
   const isConnected = useIsConnected();
   const searchDebounceRef = useRef(null);
   const loadingMoreRef = useRef(false);
+  // Synchronous mirror of downloadingKeys, so a double tap can't start the same
+  // download twice before the state update lands.
+  const downloadingRef = useRef(new Set());
   const hasScrolledRef = useRef(false);
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
@@ -389,103 +390,107 @@ const GlobalSearch = ({navigation}) => {
     [navigation, addAssignmentWithDetails],
   );
 
+  // Returns false if this record is already downloading.
+  const startDownload = useCallback(key => {
+    if (downloadingRef.current.has(key)) return false;
+    downloadingRef.current.add(key);
+    setDownloadingKeys(prev => new Set(prev).add(key));
+    return true;
+  }, []);
+
+  const finishDownload = useCallback(key => {
+    downloadingRef.current.delete(key);
+    setDownloadingKeys(prev => {
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+  }, []);
+
+  const enqueueDownloadResult = useCallback(result => {
+    setDownloadResultQueue(prev => [...prev, result]);
+  }, []);
+
+  // Downloads the work order using the chosen assignment's technician + date,
+  // then offers to open it on that assignment.
   const onlineWorkOrderPress = useCallback(
-    async item => {
-      if (!isConnected) return;
-      let assignments = [];
+    async (item, selectedAssignment) => {
+      if (!isConnected || !selectedAssignment) return;
+
+      const downloadKey = getDownloadKey(item);
+      if (!startDownload(downloadKey)) return;
       try {
-        assignments =
-          typeof item.assignments === 'string'
-            ? JSON.parse(item.assignments)
-            : item.assignments ?? [];
+        const result = await downloadWorkOrder(item, selectedAssignment, 'GlobalSearch');
+        if (!result) {
+          Alert.alert('', 'Something went wrong.');
+          return;
+        }
+        const {navParams, woName, woNumber} = result;
+        const techName =
+          selectedAssignment.technician_name || selectedAssignment.technician_code;
+        const assignmentDate = selectedAssignment.sdate
+          ? moment(selectedAssignment.sdate).format('MM/DD/YY')
+          : '';
+        const assignmentLabel = [techName, assignmentDate].filter(Boolean).join(', ');
+        enqueueDownloadResult({
+          type: 'workOrders',
+          title: [
+            woName && `"${woName}"`,
+            woNumber && `(#${woNumber})`,
+            assignmentLabel && `— ${assignmentLabel}`,
+          ]
+            .filter(Boolean)
+            .join(' '),
+          navigate: () => navigation.navigate(TOP_TABS_NAVIGATION, navParams),
+        });
       } catch (error) {
-        assignments = [];
+        console.error('[GlobalSearch] onlineWorkOrderPress failed:', error);
+      } finally {
+        finishDownload(downloadKey);
       }
+    },
+    [
+      isConnected,
+      loggedInSponsor,
+      navigation,
+      startDownload,
+      finishDownload,
+      enqueueDownloadResult,
+    ],
+  );
+
+  // Entry point for tapping a work order: asks which assignment to open when
+  // there's more than one, otherwise downloads with the only assignment.
+  const handleWorkOrderPress = useCallback(
+    item => {
+      if (!isConnected) return;
+      if (downloadingRef.current.has(getDownloadKey(item))) return;
+      const assignments = parseWorkOrderAssignments(item);
       if (!assignments.length) {
         setInfoModal({visible: true, message: 'No assignment found for this work order.'});
         return;
       }
-
-      setDownloadingKeys(prev => new Set(prev).add(item._key));
-      try {
-        const enrichedData = await ProcessTechEnrichedDataApi(item);
-        if(!enrichedData?.success){
-          console.warn('not processed yet...')
-        }
-
-        const firstAssignment = assignments[0];
-        const listAsyncdata = await getTechDataApi(
-          item.interface_number,
-          firstAssignment.technician_code,
-          firstAssignment.sdate,
-        );
-        const workOrderObjects = listAsyncdata?.data?.find(
-          ({tableName}) => tableName === 'work_order',
-        )?.objects;
-
-        if (!workOrderObjects.length) {
-          Alert.alert('', 'Something went wrong.');
-          return;
-        }
-
-        const assignmentObjects = listAsyncdata?.data?.find(
-          ({tableName}) => tableName === 'assignment',
-        )?.objects;
-
-        await processWoAttachmentApi(item.interface_number).catch(error =>
-          console.error('[GlobalSearch] processWoAttachmentApi error:', error),
-        );
-
-        const primaryAssignment = getHighestAssignment(assignmentObjects);
-
-        if (workOrderObjects?.[0] && primaryAssignment) {
-          const workorderPreferences = useAuthStore.getState().preferences.work_order;
-          const navWoData = await fetchDetails(
-            workOrderObjects[0]?.work_order_id,
-            workOrderObjects[0]?.customer_id,
-            workOrderObjects[0]?.interface_number,
-            '',
-            primaryAssignment.assignment_id,
-            null,
-          );
-
-          const assignmentKey = MathTruncStringHandler(navWoData?.assignmentId ?? primaryAssignment.assignment_id);
-          const alreadyInStore = !!useWorkOrderListStore.getState().assignments[assignmentKey];
-          if (!alreadyInStore) {
-            await addAssignmentWithDetails(navWoData);
-          }
-          const navParams = {
-            sono: workOrderObjects[0]?.work_order_id,
-            interfacenumber: workOrderObjects[0]?.interface_number,
-            custNo: navWoData?.Customer?.id || item.customer_id,
-            customerName: navWoData?.Customer?.name || '',
-            // customerDesc: navWoData?.description || item.description || '',
-            woName: navWoData?.name || '',
-            woObject: navWoData,
-            screen: Strings.WODETAIL,
-            assignmentId: MathTruncStringHandler(primaryAssignment.assignment_id),
-            workorderPreferences,
-            from_screen: 'GlobalSearch',
-            isRemoveAssignment:false
-          };
-          setPendingDownloadResult({
-            type: 'workOrders',
-            navigate: () => navigation.navigate(TOP_TABS_NAVIGATION, navParams),
-          });
-          setDownloadSuccessModal(true);
-        }
-      } catch (error) {
-        console.error('[GlobalSearch] onlineWorkOrderPress failed:', error);
-      } finally {
-        setDownloadingKeys(prev => {
-          const next = new Set(prev);
-          next.delete(item._key);
-          return next;
-        });
+      if (assignments.length === 1) {
+        onlineWorkOrderPress(item, assignments[0]);
+        return;
       }
+      setAssignmentPicker({item, assignments});
     },
-    [isConnected, loggedInSponsor, addAssignmentWithDetails, navigation],
+    [isConnected, onlineWorkOrderPress],
   );
+
+  const handleAssignmentSelect = useCallback(
+    assignment => {
+      const item = assignmentPicker?.item;
+      setAssignmentPicker(null);
+      if (item) onlineWorkOrderPress(item, assignment);
+    },
+    [assignmentPicker, onlineWorkOrderPress],
+  );
+
+  const handleCloseAssignmentPicker = useCallback(() => {
+    setAssignmentPicker(null);
+  }, []);
 
   const handleCustomerNavigate = useCallback(
     async item => {
@@ -664,23 +669,28 @@ const GlobalSearch = ({navigation}) => {
         item._type !== 'contacts'
       )
         return false;
-      setDownloadingKeys(prev => new Set(prev).add(item._key));
+      const downloadKey = getDownloadKey(item);
+      if (!startDownload(downloadKey)) return false;
       try {
         if (item._type === 'customers') {
           await downloadCustomerToLocalDb(item);
-          setPendingDownloadResult({
+          enqueueDownloadResult({
             type: 'customers',
+            title: item.name ? `"${item.name}"` : '',
             navigate: () => handleCustomerNavigate(item),
           });
-          setDownloadSuccessModal(true);
         } else if (item._type === 'equipment') {
           const equipmentRow = await downloadEquipmentToLocalDb(item);
           if (equipmentRow) {
-            setPendingDownloadResult({
+            const equipmentType = equipmentRow.equipment_type || item.equipment_type;
+            const serialNumber = equipmentRow.serial_number || item.serial_number;
+            enqueueDownloadResult({
               type: 'equipment',
+              title: equipmentType
+                ? `"${equipmentType}${serialNumber ? ` (SN: ${serialNumber})` : ''}"`
+                : '',
               navigate: () => navigateToEquipment(equipmentRow),
             });
-            setDownloadSuccessModal(true);
           }
         } else {
           await downloadContactToLocalDb(item);
@@ -696,11 +706,7 @@ const GlobalSearch = ({navigation}) => {
         console.error(`[GlobalSearch] ${item._type} download failed:`, error);
         return false;
       } finally {
-        setDownloadingKeys(prev => {
-          const next = new Set(prev);
-          next.delete(item._key);
-          return next;
-        });
+        finishDownload(downloadKey);
       }
     },
     [
@@ -709,18 +715,24 @@ const GlobalSearch = ({navigation}) => {
       downloadContactToLocalDb,
       handleCustomerNavigate,
       navigateToEquipment,
+      startDownload,
+      finishDownload,
+      enqueueDownloadResult,
     ],
   );
 
-  const handleDownloadSuccessConfirm = useCallback(() => {
-    setDownloadSuccessModal(false);
-    pendingDownloadResult?.navigate?.();
-    setPendingDownloadResult(null);
-  }, [pendingDownloadResult]);
+  const currentDownloadResult = downloadResultQueue[0] ?? null;
 
+  // Navigating leaves this screen, so the rest of the queued prompts are dropped.
+  const handleDownloadSuccessConfirm = useCallback(() => {
+    const result = currentDownloadResult;
+    setDownloadResultQueue([]);
+    result?.navigate?.();
+  }, [currentDownloadResult]);
+
+  // "No" only dismisses this prompt; the next finished download (if any) shows next.
   const handleCloseDownloadModal = useCallback(() => {
-    setDownloadSuccessModal(false);
-    setPendingDownloadResult(null);
+    setDownloadResultQueue(prev => prev.slice(1));
   }, []);
 
   const handleCloseInfoModal = useCallback(() => {
@@ -746,6 +758,15 @@ const GlobalSearch = ({navigation}) => {
     [performSearch],
   );
 
+  // Opened with a term already chosen (the AI assistant's record links): run
+  // it as if it had been tapped from recent searches.
+  const initialSearch = route?.params?.initialSearch;
+  useEffect(() => {
+    if (initialSearch) handleRecentSearchTap(String(initialSearch));
+    // Once per term the screen is opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSearch]);
+
   const handleToggleRecentSearch = useCallback(() => {
     setIsRecentSearchOpen(prev => !prev);
   }, []);
@@ -756,10 +777,16 @@ const GlobalSearch = ({navigation}) => {
   const isRecentSectionVisible = isRecentSearchOpen && (hasHistory || hasRecentlyOpened);
 
   const downloadSuccessMessage = useMemo(() => {
-    const label = DOWNLOAD_SUCCESS_LABEL[pendingDownloadResult?.type] ?? 'item';
+    const label = DOWNLOAD_SUCCESS_LABEL[currentDownloadResult?.type] ?? 'item';
     const capitalized = label.charAt(0).toUpperCase() + label.slice(1);
-    return `${capitalized} downloaded successfully. Do you want to navigate to the ${label}?`;
-  }, [pendingDownloadResult]);
+    const subject = currentDownloadResult?.title
+      ? `${capitalized} ${currentDownloadResult.title}`
+      : capitalized;
+    // Tells the user that "No" moves on to the next finished download.
+    const counter =
+      downloadResultQueue.length > 1 ? ` (1 of ${downloadResultQueue.length})` : '';
+    return `${subject} downloaded successfully. Do you want to navigate to the ${label}?${counter}`;
+  }, [currentDownloadResult, downloadResultQueue.length]);
 
   const flatData = useMemo(() => {
     if (!searchResults) return [];
@@ -812,12 +839,12 @@ const GlobalSearch = ({navigation}) => {
   const handleDownloadPress = useCallback(
     item => {
       if (item._type === 'work_orders') {
-        onlineWorkOrderPress(item);
+        handleWorkOrderPress(item);
         return;
       }
       handleDownload(item);
     },
-    [onlineWorkOrderPress, handleDownload],
+    [handleWorkOrderPress, handleDownload],
   );
 
   const getIsInDb = useCallback(
@@ -843,7 +870,7 @@ const GlobalSearch = ({navigation}) => {
         // when isInDb was true. Now we always hit the API so the work
         // order data (and its loader) stays consistent.
         recordRecentlyOpened(item);
-        await onlineWorkOrderPress(item);
+        handleWorkOrderPress(item);
         return;
       }
       if (item._type === 'equipment') {
@@ -871,7 +898,7 @@ const GlobalSearch = ({navigation}) => {
     [
       getIsInDb,
       recordRecentlyOpened,
-      onlineWorkOrderPress,
+      handleWorkOrderPress,
       handleDownload,
       handleCustomerNavigate,
       handleEquipmentNavigate,
@@ -890,7 +917,7 @@ const GlobalSearch = ({navigation}) => {
       }
 
       const isInDb = getIsInDb(item);
-      const isDownloading = downloadingKeys.has(item._key);
+      const isDownloading = downloadingKeys.has(getDownloadKey(item));
 
       return (
         <GlobalSearchResultItem
@@ -912,7 +939,7 @@ const GlobalSearch = ({navigation}) => {
         item={item}
         highlightQuery=""
         isInDb={getIsInDb(item)}
-        isDownloading={downloadingKeys.has(item._key)}
+        isDownloading={downloadingKeys.has(getDownloadKey(item))}
         onPress={() => handleItemPress(item)}
         onDownloadPress={() => handleDownloadPress(item)}
       />
@@ -949,7 +976,7 @@ const GlobalSearch = ({navigation}) => {
   );
 
   return (
-    <View style={styles.container} pointerEvents={downloadingKeys?.size > 0 ? 'none' : 'auto'}>
+    <View style={styles.container}>
       <GlobalSearchHeader
         navigation={navigation}
         onFilterPress={handleFilterPress}
@@ -1047,9 +1074,9 @@ const GlobalSearch = ({navigation}) => {
         />
       )}
 
-      {downloadSuccessModal && (
+      {!!currentDownloadResult && (
         <ShowMessageModal
-          messageModalVisible={downloadSuccessModal}
+          messageModalVisible={!!currentDownloadResult}
           showMessage={downloadSuccessMessage}
           multipleActions
           primaryResponseButton="Yes"
@@ -1069,6 +1096,16 @@ const GlobalSearch = ({navigation}) => {
           primaryButtonIcon={CheckRing}
           handleMessageModal={handleCloseInfoModal}
           closeModal={handleCloseInfoModal}
+        />
+      )}
+
+      {!!assignmentPicker && (
+        <GlobalSearchAssignmentPickerModal
+          visible={!!assignmentPicker}
+          workOrder={assignmentPicker.item}
+          assignments={assignmentPicker.assignments}
+          onSelect={handleAssignmentSelect}
+          onClose={handleCloseAssignmentPicker}
         />
       )}
 

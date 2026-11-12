@@ -16,11 +16,13 @@ export const isClockOutStatus = (status) => (status || "").trim().toLowerCase() 
 export const nowInStoredTimeConvention = () =>
   moment.utc(moment().format("YYYY-MM-DDTHH:mm:ss.SSS"));
 
-/* Total seconds across activity lines. Only the latest record (by start_time),
-   if still open (no end_time yet), has its end assumed to be "now", so the total
-   reflects elapsed time so far. Intermediate records without an end_time are
-   skipped. Clock-out records are excluded since their missing end_time isn't an
-   open session — it's just how a clock-out event is recorded. */
+/* Total seconds across activity lines. The open record (no end_time yet) at the
+   latest start_time has its end assumed to be "now", so the total reflects elapsed
+   time so far. Several records can share that start_time (e.g. a zero-length
+   Clock In logged the same second the activity started), so all of them are
+   considered rather than whichever comes first in the array. Intermediate records
+   without an end_time are skipped. A clock-out at the latest start_time means
+   nothing is open — its missing end_time is just how a clock-out is recorded. */
 export const calculateTotalSeconds = (items) => {
   if (!items?.length) return 0;
   let totalSeconds = 0;

@@ -139,12 +139,9 @@ const useWorkflowDataStore = create((set, get) => ({
         const workflowId = update.work_order_workflow_id;
         let wf = draft.workflowsById[workflowId];
 
-        if (!wf) {
-          // If workflow doesn't exist → create new one
-          draft.workflowsById[workflowId] = update;
-          draft.workflows.push(update);
-          return;
-        }
+        // Merge only: an update is a partial row (no name, no steps), and
+        // adding it renders an empty ": (0/0)" workflow card.
+        if (!wf) return;
 
         // If exists → merge fields
         Object.assign(wf, update);

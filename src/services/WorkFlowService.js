@@ -12,13 +12,19 @@ import {
   insertTransactionFromObject,
   priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import db from '../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../sqlDatabase/SqliteMainDb';
+import {workflowDb} from '../screens/workflow/WorkflowParent';
+
+// Workflow tables follow the active Workflows screen (work order or estimate);
+// functions that background code calls take a parent and use workflowDb(sqliteDb, parent).
+const db = workflowDb(sqliteDb);
 import {
   addTransactionInUUID,
   UpdateTransactionIdInUUID,
   UpdateTransactionInUUID,
 } from './uuidOperations';
 import Strings from '../utils/Strings';
+import { splitUnlinkedCompleteFormSteps } from '../utils/unlinkedFormSteps';
 import {
   DeleteTransactionTransactionUploader,
   UpdateTransactionTransactionUploader,
@@ -32,9 +38,18 @@ import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { generateUuidV32 } from './Uuid';
+import { closeRunningWorkflowActivityLine } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { updateWorkflowStepOriginalPathUrl } from '../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
 import { ninePackApi, middlewareApi } from './ApiClient';
 import { downloadAttachmentToCache } from './LocalDeviceStorage';
+import { isEstimateParent } from '../screens/workflow/WorkflowParent';
+import {
+  addEstimateWorkflows,
+  deleteEstimateWorkflow,
+  saveEstimateStep,
+  saveEstimateWorkflow,
+  saveEstimateWorkflowLines,
+} from './EstimateWorkflowSync';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -57,7 +72,14 @@ export const getSpecificWorkFlowsAsync = async () => {
 };
 
 
-export const UpdateWorkorderstep = async (inpObj, isAutomationTrigger = false) => {
+export const UpdateWorkorderstep = async (inpObj, isAutomationTrigger = false, parent) => {
+  if (isEstimateParent(parent)) {
+    return saveEstimateStep({
+      stepId: inpObj?.workorder_step_id,
+      contentNote: inpObj?.content_note,
+      choiceResult: inpObj?.choice_result ?? null,
+    });
+  }
   let transaction_object;
   try {
     const requestPath = '/workorder_workflow/workorder_steps/update';
@@ -111,7 +133,14 @@ export const UpdateWorkorderstep = async (inpObj, isAutomationTrigger = false) =
   }
 };
 
-export const UpdateWorkorderstepsInput = async inpObj => {
+export const UpdateWorkorderstepsInput = async (inpObj, parent) => {
+  if (isEstimateParent(parent)) {
+    return saveEstimateStep({
+      stepId: inpObj?.workorder_step_id,
+      contentNote: inpObj?.content_note,
+      choiceResult: inpObj?.choice_result ?? null,
+    });
+  }
   let transaction_object;
   try {
     const requestPath = '/workorder_workflow/workorder_step/update';
@@ -169,6 +198,7 @@ export const updateLocalDbWorkOrderStep = async (
   wostepId,
   contentNote,
   choiceResult,
+  parent,
 ) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   if (!isConnected && typeof choiceResult !== 'object') {
@@ -180,7 +210,7 @@ export const updateLocalDbWorkOrderStep = async (
   }
   choiceResult = choiceResult ? JSON.stringify(choiceResult) : choiceResult;
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
+    workflowDb(sqliteDb, parent).transaction(tx => {
       tx.executeSql(
         'UPDATE work_order_workflow_step SET content_note = ?, choice_result = ? WHERE work_order_workflow_step_id = ?',
         [contentNote, choiceResult,MathTruncStringHandler(wostepId)],
@@ -194,6 +224,103 @@ export const updateLocalDbWorkOrderStep = async (
   });
 };
 
+// The step attribute may hold these as JSON strings or already parsed.
+export const parseList = value => {
+  if (Array.isArray(value)) return value;
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+export const isMultiFlag = value => String(value) === '1' || value === true;
+
+// multi_workflow / associated_workflow sit on the step itself or on one of its
+// master_form entries ([{ master_form_id, name, multi_workflow, associated_workflow }]).
+export const getMultiWorkflowSource = item => {
+  if (isMultiFlag(item?.multi_workflow)) return item;
+  return parseList(item?.master_form).find(form => isMultiFlag(form?.multi_workflow)) ?? null;
+};
+
+// Ids come back as numbers or strings ('84560' / '84560.0') depending on platform and
+// column, and are uuids for rows made offline, so Number() can't compare them.
+export const sameId = (a, b) =>
+  a != null && a !== '' && b != null && b !== '' &&
+  String(a).replace(/\.0+$/, '') === String(b).replace(/\.0+$/, '');
+
+// A workflow added from a "Multi Workflow" button is a copy whose steps fill another
+// set of form fields, so like the API each non Complete Form step's master_form_field
+// has its trailing number moved up by the copy number (text_field_1 -> text_field_2;
+// no number counts as 1: Model -> Model_2).
+export const renumberFormField = (field, copyNumber) => {
+  const match = String(field).match(/^(.*?)(\d+)$/);
+  return match ? `${match[1]}${Number(match[2]) + copyNumber}` : `${field}_${1 + copyNumber}`;
+};
+
+const listsWoWorkflow = (attr, woWorkflowId) =>
+  parseList(attr?.associated_workflow).some(
+    wf => wf?.work_order_workflow_id && sameId(wf.work_order_workflow_id, woWorkflowId),
+  );
+
+/**
+ * Appends { workflow_id, work_order_workflow_id } to the root step's attribute-level
+ * associated_workflow (not the master_form entry's, which holds the dropdown options)
+ * after a multi workflow is added from wostep. The root is the step whose
+ * associated_workflow already lists wostep's workflow (it was added from there, and
+ * every deeper add is recorded on the same root); otherwise wostep is the root.
+ * Resolves { rootStepId, attribute } with the updated attribute[0].
+ */
+export const recordLinkedWorkflow = (sono, wostep, workflowId, woWorkflowId) =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT work_order_workflow_step_id, attribute FROM work_order_workflow_step WHERE work_order_id = ?',
+        [MathTruncStringHandler(sono)],
+        (_, { rows }) => {
+          const steps = rows.raw().map(row => {
+            let attr = {};
+            try {
+              attr = JSON.parse(row?.attribute)?.[0] || {};
+            } catch {}
+            return { id: MathTruncStringHandler(row?.work_order_workflow_step_id), attr };
+          });
+          const isPickingStep = s => sameId(s.id, wostep?.workorder_step_id);
+          const root =
+            steps.find(s => !isPickingStep(s) && listsWoWorkflow(s.attr, wostep?.work_order_workflow_id)) ||
+            steps.find(isPickingStep);
+          if (!getMultiWorkflowSource(root?.attr)) {
+            reject(new Error(`No multi workflow step found for step ${wostep?.workorder_step_id} (${steps.length} steps read)`));
+            return;
+          }
+
+          root.attr.associated_workflow = [
+            ...parseList(root.attr.associated_workflow),
+            { workflow_id: MathTruncHandler(workflowId), work_order_workflow_id: MathTruncHandler(woWorkflowId) },
+          ];
+
+          tx.executeSql(
+            'UPDATE work_order_workflow_step SET attribute = ? WHERE work_order_workflow_step_id = ?',
+            [JSON.stringify([root.attr]), root.id],
+            (__, result) =>
+              result.rowsAffected > 0
+                ? resolve({ rootStepId: root.id, attribute: root.attr })
+                : reject(new Error(`associated_workflow not saved: no row for step ${root.id}`)),
+            (_, error) => {
+              reject(error);
+              return true;
+            },
+          );
+        },
+        (_, error) => {
+          reject(error);
+          return true;
+        },
+      );
+    });
+  });
+
 
 export const deleteWorkFlowAsync = async (
   workflow_id,
@@ -201,20 +328,26 @@ export const deleteWorkFlowAsync = async (
   sono,
   uuidNo,
   isConnected,
+  parent,
 ) => {
+  if (isEstimateParent(parent)) {
+    return deleteEstimateWorkflow({ workflowId: work_order_workflow_id, estimateId: sono });
+  }
   let transaction_object;
   try {
     const requestPath =
       `/VTSWorkflow/workorderworkflow/bulkdelete?work_order_workflow_id=${MathTruncHandler(
         work_order_workflow_id,
       )}&work_order_id=${MathTruncHandler(sono)}`;
+    const uuid = await generateUuidV32();
+
     const requestUrl = Environment.middleWareUrl + requestPath;
       const apiObj = {
-      end_time: getRoundedHHMM()
+      end_time: getRoundedHHMM(),
+      uuid: uuid
     }
     const transactionData = apiObj
-    const uuid = await generateUuidV32();
-    transaction_object = {
+    const transaction_object = {
       table_name: tableName?.workorder_workflow_Delete,
       transaction_type: transactionType.TYPE_DELETE,
       server_sync: false,
@@ -229,6 +362,9 @@ export const deleteWorkFlowAsync = async (
           ? { ...transaction_object, server_sync: true }
           : transaction_object
       );
+      // Online, BE closes the deleted workflow's running timer row and opens an idle row
+      // (pushed over the socket); do the same locally.
+      await closeRunningWorkflowActivityLine(work_order_workflow_id, apiObj.end_time, uuid);
       return;
     }
     const response = await middlewareApi.delete(requestPath, { data: apiObj });
@@ -460,7 +596,11 @@ export const workflowApiCall = async (
   uuid_id,
   isConnected,
   transId,
+  parent,
 ) => {
+  if (isEstimateParent(parent)) {
+    return addEstimateWorkflows(request_body);
+  }
   try {
     const requestPath = '/workorder_workflow/addWorkflowSumamryUuid';
     const requestUrl = Environment.ninePackUrl + requestPath;
@@ -504,6 +644,10 @@ export const automationWorkflowsApiCall = async (
   // isConnected,
   // transId,
 ) => {
+  // Automation workflows are a work order feature (hidden on estimates)
+  if (isEstimateParent()) {
+    return { success: false, message: 'Automation workflows are not available on estimates' };
+  }
   try {
     const response = await ninePackApi.post('/workorder_workflow/workorder_steps/update', request_body);
     return response.data;
@@ -569,7 +713,10 @@ export const downloadFormAttributeByWorkOrder = async (woId) => {
   }
 };
 
-export const WorkFlowlineAdd = async (inpObj,uuid) => {
+export const WorkFlowlineAdd = async (inpObj, uuid, parent) => {
+  if (isEstimateParent(parent)) {
+    return saveEstimateWorkflowLines(inpObj?.wo_workflow_id_and_line_number_array);
+  }
   let transaction_object;
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -615,14 +762,14 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
 
 
 
-export const insertWorkflowData = async (dataArray) => {
+export const insertWorkflowData = async (dataArray, parent) => {
   if (!Array.isArray(dataArray) || dataArray.length === 0) {
     console.warn('No workflow data to insert.');
     return { success: false, message: 'Empty dataArray' };
   }
 
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
+    workflowDb(sqliteDb, parent).transaction(tx => {
       const tasks = dataArray.map(data => {
         return new Promise((resolveInner, rejectInner) => {
           const w = data?.WoWorkflow || {};
@@ -679,7 +826,7 @@ export const insertWorkflowData = async (dataArray) => {
 
               try {
                 // ✅ Use insertWorkOrderStepData for steps
-                const stepResult = await insertWorkOrderStepData(steps, String(w.work_order_workflow_id ?? ''));
+                const stepResult = await insertWorkOrderStepData(steps, String(w.work_order_workflow_id ?? ''), parent);
                 resolveInner({ ok: true, message: `Workflow and ${steps.length} steps inserted.`, newWorkflowId: w.work_order_workflow_id, stepResult });
               } catch (stepErr) {
                 console.error('Error inserting steps:', stepErr);
@@ -960,14 +1107,16 @@ export const insertWorkflowDataOffline = (
 
 
 
-export const insertWorkOrderStepData = async (dataArray, wowfId) => {
+export const insertWorkOrderStepData = async (stepRows, wowfId, parent) => {
+  // Complete Form steps with no form linked are never stored on the device
+  const { kept: dataArray } = splitUnlinkedCompleteFormSteps(stepRows, 'insertWorkOrderStepData');
   if (!Array.isArray(dataArray) || dataArray.length === 0) {
     console.warn('No data to insert.');
     return { rowsAffected: 0 };
   }
 
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
+    workflowDb(sqliteDb, parent).transaction(tx => {
       const placeholders = dataArray
         .map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .join(', ');
@@ -1084,7 +1233,14 @@ export const workflowUpDateStep = async (
   wostepId,
   type,
   uuid,
+  parent,
 ) => {
+  if (isEstimateParent(parent)) {
+    // a step id: that step's complete flag; no step id: the whole workflow (every step) complete
+    return Number(MathTruncHandler(wostepId)) > 0
+      ? saveEstimateStep({ stepId: wostepId, stepComplete: type })
+      : saveEstimateWorkflow({ workflowId: woWorkflowid, workflow_complete: true, completeAllSteps: true });
+  }
   let transaction_object;
   try {
     const isConnected = await InternetConnectionCheck();
@@ -1133,7 +1289,18 @@ export const workflowUpDateStep = async (
   }
 };
 
-export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
+export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo, parent) => {
+  if (isEstimateParent(parent)) {
+    return saveEstimateWorkflow({ workflowId: woWorkflowid, workflow_complete: Number(type) === 1 });
+  }
+  if (
+    woWorkflowid === null ||
+    woWorkflowid === undefined ||
+    String(woWorkflowid).trim() === '' ||
+    String(woWorkflowid) === '0'
+  ) {
+    return { success: false, message: 'Invalid work order workflow id' };
+  }
   try {
     const isConnected = await InternetConnectionCheck();
     const requestPath = `/workorder_workflow/updateWorkflowComplete`;
@@ -1142,6 +1309,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
       woWorkflowid: MathTruncStringHandler(woWorkflowid),
       Type: type ? String(type) : '0',
       endtime: getRoundedHHMM(),
+      uuid: uuidNo,
     };
 
     const actionType = transactionType.TYPE_ADD;
@@ -1157,6 +1325,11 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
 
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
+      // Online, completing the workflow whose timer is running makes BE close that row and
+      // open an idle row (pushed over the socket); do the same locally.
+      if (updateStepobj.Type === '1') {
+        await closeRunningWorkflowActivityLine(woWorkflowid, updateStepobj.endtime, uuidNo);
+      }
       return { success: false, message: 'No internet connection' };
     }
 
@@ -1183,7 +1356,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
         server_sync: false,
         client_id: uuidNo,
         request_uri: Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`,
-        transaction_data: JSON.stringify({ woWorkflowid: MathTruncStringHandler(woWorkflowid), Type: type ? String(type) : '0', endtime: getRoundedHHMM() }),
+        transaction_data: JSON.stringify({ woWorkflowid: MathTruncStringHandler(woWorkflowid), Type: type ? String(type) : '0', endtime: getRoundedHHMM(), uuid: uuidNo }),
         priority: priorityValc(transactionType.TYPE_ADD),
       };
       await insertTransactionFromObject(transaction_object, null);

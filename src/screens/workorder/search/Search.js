@@ -1,5 +1,5 @@
 import {TextInput, StyleSheet, View, Pressable} from 'react-native';
-import React from 'react';
+import React, {useState} from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SearchStyles} from './SearchStyles';
 import Colors from '../../../utils/Colors';
@@ -12,14 +12,41 @@ import {
 } from '../../../utils/Values';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import FilterIcon from '../../../assets/Images/Filter.svg';
+import InputPlaceholder, {
+  showsPlaceholderOverlay,
+} from '../../../components/atoms/InputPlaceholder';
+import {reusable_component_test_ids} from '../../../utils/AutomationTestId';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
+
+// Every search bar is the same height (SearchStyles.container). Screens still
+// pass their own heights, paddings and input margins in containerStyle /
+// inputStyle; those are dropped so no screen's bar ends up taller or shorter.
+const CONTAINER_HEIGHT_KEYS = ['height', 'minHeight', 'maxHeight', 'paddingVertical', 'paddingTop', 'paddingBottom'];
+const INPUT_HEIGHT_KEYS = [...CONTAINER_HEIGHT_KEYS, 'marginVertical', 'marginTop', 'marginBottom'];
+const withoutHeightKeys = (style, keys) => {
+  const flat = StyleSheet.flatten(style);
+  if (!flat) return flat;
+  const rest = {...flat};
+  if (rest.padding != null) {
+    // Keep a `padding` shorthand's sides; only its vertical part goes.
+    rest.paddingHorizontal = rest.paddingHorizontal ?? rest.padding;
+    delete rest.padding;
+  }
+  if (rest.margin != null && keys === INPUT_HEIGHT_KEYS) {
+    rest.marginHorizontal = rest.marginHorizontal ?? rest.margin;
+    delete rest.margin;
+  }
+  keys.forEach(key => delete rest[key]);
+  return rest;
+};
 
 const Search = ({
   onChangeText,
   onBlur,
   value,
   width,
-  height,
+  // OLD: height - the bar's min height; ignored now, see SearchStyles.container.
+  height: _height,
   backgroundColor,
   borderWidth,
   borderColor,
@@ -39,10 +66,31 @@ const Search = ({
   onFilterPress,
   isFilterActive,
 }) => {
+  // See atoms/InputPlaceholder: Android otherwise clips a placeholder longer
+  // than the field ("Please input search" at a large text size). Drawn over
+  // the input at the position it reports, so the input itself is untouched.
+  const placeholderColor = placeholderTextColor || Colors.searchColor;
+  const isControlled = value !== undefined && value !== null;
+  const [typedEmpty, setTypedEmpty] = useState(true);
+  const [inputFrame, setInputFrame] = useState(null);
+  const isEmpty = isControlled ? value === '' : typedEmpty;
+  const showPlaceholderOverlay =
+    !!inputFrame &&
+    showsPlaceholderOverlay({placeholder, isEmpty, multiline: false});
+  const handleChangeText = text => {
+    if (!isControlled) {
+      setTypedEmpty(!text);
+    }
+    onChangeText?.(text);
+  };
+  const barStyle = withoutHeightKeys(containerStyle, CONTAINER_HEIGHT_KEYS);
+  const textStyle = withoutHeightKeys(inputStyle, INPUT_HEIGHT_KEYS);
+  const textContainerStyle = withoutHeightKeys(inputContainerStyle, INPUT_HEIGHT_KEYS);
   return (
     <View
       style={[
-        SearchStyles.container(width, height),
+        // OLD: SearchStyles.container(width, height),
+        SearchStyles.container(width),
         {
           backgroundColor,
           borderWidth,
@@ -51,7 +99,8 @@ const Search = ({
           borderBottomWidth,
           // top: 9,
         },
-        containerStyle,
+        // OLD: containerStyle,
+        barStyle,
       ]}>
       {isIconVisible && isSearch === undefined ? (
         <Icon
@@ -70,18 +119,35 @@ const Search = ({
         accessible={true}
         accessibilityLabel={automationTestId}
         value={value}
-        onChangeText={onChangeText}
-        placeholder={placeholder}
-        placeholderTextColor={placeholderTextColor || Colors.searchColor}
-        style={[SearchStyles.searchInput, inputStyle, inputContainerStyle]}
+        onChangeText={handleChangeText}
+        onLayout={e => setInputFrame(e.nativeEvent.layout)}
+        placeholder={showPlaceholderOverlay ? undefined : placeholder}
+        placeholderTextColor={placeholderColor}
+        // OLD: style={[SearchStyles.searchInput, inputStyle, inputContainerStyle]}
+        style={[SearchStyles.searchInput, textStyle, textContainerStyle]}
         onBlur={onBlur}
         returnKeyType="search"
         onSubmitEditing={onSubmitEditing}
         onFocus={onFocus}
         autoFocus={false}
       />
+      {showPlaceholderOverlay && (
+        <InputPlaceholder
+          text={placeholder}
+          // OLD: style={[SearchStyles.searchInput, inputStyle]}
+          style={[SearchStyles.searchInput, textStyle]}
+          color={placeholderColor}
+          frame={inputFrame}
+        />
+      )}
       {onFilterPress ? (
-        <Pressable onPress={onFilterPress} style={styles.filterSlot} hitSlop={8}>
+        <Pressable
+          testID={reusable_component_test_ids.search_filter_button}
+          accessible={true}
+          accessibilityLabel={reusable_component_test_ids.search_filter_button}
+          onPress={onFilterPress}
+          style={styles.filterSlot}
+          hitSlop={8}>
           <View style={[styles.filterDivider]} />
           <FilterIcon
             width={theme.iconSize.sm}

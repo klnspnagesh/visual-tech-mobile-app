@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { TabView } from 'react-native-tab-view';
+import { EventRegister } from 'react-native-event-listeners';
 
 import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
 import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
@@ -27,6 +28,8 @@ import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
 import { getRolePermission } from '../utils/rolePermissions';
+import { top_tabs_test_ids } from '../utils/AutomationTestId';
+import { EQUIPMENT_SYNCED_EVENT } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 
 // --------------------------------------------------
 // Custom Tab Bar (converted from MyTabBar)
@@ -84,6 +87,7 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
         return (
           <Pressable
             key={route.key}
+            testID={top_tabs_test_ids.equipment_top_tab(route.key)}
             onPress={() => jumpTo(route.key)}
             style={[
               styles.tabContainer,
@@ -93,7 +97,13 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
             ]}
           >
             {getIcon(route.key, focused)}
+            {/* Same treatment as TopTabsTabBar: one size across tabs, one
+                line, shrink-to-fit as the fallback. */}
             <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}
               style={[
                 styles.detailsText(focused, fontSize),
                 { marginLeft: IS_LARGE_SCREEN ? 6 : 0 },
@@ -151,6 +161,26 @@ const TopEquipTabsNavigation = ({ route, navigation }) => {
       navigation.goBack();
     }
   }, [canViewEquipmentDetails]);
+
+  useEffect(() => {
+    const listener = EventRegister.addEventListener(
+      EQUIPMENT_SYNCED_EVENT,
+      ({ clientId, equipment } = {}) => {
+        const current = route?.params?.params ?? route?.params;
+        const currentId = current?.equipObj?.equipment_id ?? current?.equipmentId;
+        if (!clientId || equipment?.equipment_id == null || String(currentId) !== String(clientId)) return;
+        const next = {
+          ...current,
+          equipmentId: equipment.equipment_id,
+          equipObj: { ...current?.equipObj, ...equipment },
+        };
+        navigation.setParams(route?.params?.params ? { params: next } : next);
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(listener);
+    };
+  }, [navigation, route?.params]);
 
   // replaces `listeners`
   useEffect(() => {
@@ -232,6 +262,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   detailsText: (focused, fontSize) => ({
+    flexShrink: 1,
     fontFamily:theme.fontFamily.bold,
     fontSize: theme.fontSize.md,
     color: focused ? Colors.black : Colors.grey35,

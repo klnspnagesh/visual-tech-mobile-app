@@ -130,7 +130,9 @@ export const WorkFlowStyles = StyleSheet.create({
   flexDirection: FlexProps.DIRECTIONROW,
   alignItems: alignProps.ITEMSCENTER,
   justifyContent: JustifyContentProps.FLEXEND,
-  flexShrink: 1,
+  // Never squeezed under its grown icons; right-aligned when it wraps.
+  flexShrink: 0,
+  marginLeft: 'auto',
   marginRight: 2,
 },
   descView: { paddingHorizontal: 34, flexDirection: FlexProps.DIRECTIONROW },
@@ -182,9 +184,17 @@ export const WorkFlowStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
+  // Table step header (TableComponent): the step icon + name keep at least
+  // 70% of the row (the icon is inside this column, unlike in
+  // StepNameIconsHeader, so the share is larger for the same name width) and
+  // the icons wrap below when they no longer fit beside it.
   titleSubView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: '70%',
   },
   textInptView: { paddingHorizontal: 15, flexDirection: FlexProps.DIRECTIONROW },
   titleSubView2: {
@@ -253,8 +263,14 @@ export const WorkFlowStyles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 10,
   },
+  // "Update Work Order Status". Sized by its label, not the screen, so it is
+  // the same button on a phone and a tablet: floored so it never collapses,
+  // capped so it never spans a tablet. At a large text size the label wraps,
+  // centred, inside it (WorkflowFooterSection).
   cmpltBtnSubView: {
-    height: 38,
+    minHeight: 38,
+    minWidth: 220,
+    maxWidth: 420,
     // width: (WINDOWWIDTH * 58) / 100,
     borderRadius: 6,
     borderBottomWidth: 3,
@@ -311,7 +327,7 @@ export const WorkFlowStyles = StyleSheet.create({
   }),
   dateAndTime: {
     marginLeft: 10,
-    height: 28,
+    minHeight: 28,
     width: 90,
     borderWidth: 1,
     backgroundColor: 'white',
@@ -344,7 +360,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginTop: 3,
   },
   timeFrameStartEndTime:{
-    height: 28,
+    minHeight: 28,
     width: 90,
     borderWidth: 1,
     backgroundColor: Colors.white,
@@ -496,6 +512,13 @@ export const WorkFlowStyles = StyleSheet.create({
     borderWidth: 1,
     marginTop: 5,
   },
+  // The bordered box of a workflow / step checkbox, sized like the icon inside
+  // it. At a fixed 21 the icon - which grows with the icon setting and the
+  // device font size - drew over the border, so the box looked broken.
+  checkmarkBox: () => ({
+    height: scaleIconBox(21),
+    width: scaleIconBox(21),
+  }),
   stepcheckmarkView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
@@ -644,7 +667,7 @@ export const WorkFlowStyles = StyleSheet.create({
     marginBottom: 4
   },
   calendarStyles:(orientation)=> ({
-    height: 28,
+    minHeight: 28,
     width:   orientation === Varaitions.LANDSCAPE
             ? (WINDOWHEIGHT * 40) / 100
             : (WINDOWWIDTH * 90) / 100,
@@ -672,7 +695,7 @@ export const WorkFlowStyles = StyleSheet.create({
   manual: { marginRight: 5 },
   galleryView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 33,
+    minHeight: 33,
     // width: (WINDOWWIDTH * 0) / 100,
     paddingHorizontal:10,
     backgroundColor: Colors.bgColor,
@@ -780,13 +803,12 @@ export const WorkFlowStyles = StyleSheet.create({
     marginLeft: 3,
     marginTop: 8,
   }),
-  yesnobtn: { fontSize: theme.fontSize.xl, color: Colors.COLORSTEPS },
-  btnstyle: { marginTop: 5 },
-  btnWrapStyle: { marginLeft: 10 },
   topview: { marginTop: 5 },
   topradio: {
     // marginTop: 8,
+    width: '100%',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
     // justifyContent: 'space-aroun',
@@ -800,16 +822,10 @@ export const WorkFlowStyles = StyleSheet.create({
   labelview: { fontSize: theme.fontSize.xl, color: Colors.COLORSTEPS },
   btnWrap: { marginLeft: 10 },
   yesRadiobtn: orientation => ({
-    flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    // borderWidth: 1,
-    // borderColor: Colors.gray4,
-    // backgroundColor: Colors.bgColor,
-    borderRadius: 4,
-    marginRight: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingRight:4,
-    marginBottom: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
   }),
 });

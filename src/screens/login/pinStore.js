@@ -134,6 +134,11 @@ export const getLicense = (key) => {
   return licenseCache?.[key] || null;
 };
 
+export const getSharePin = () => {
+  const pin = getLicense('pdF_SECRET_PIN');
+  return pin == null ? "1234" : String(pin);
+};
+
 // Clear cache (logout)
 export const clearLicenseCache = () => {
   licenseCache = null;

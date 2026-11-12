@@ -22,11 +22,22 @@ import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncSt
 import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
 import useLabourStore from '../../../../../components/TopDetailLabour/LabourStore';
 import { workflows_test_ids } from '../../../../../utils/AutomationTestId';
+import MoleculeIcon from '../../../../../assets/Images/Molecule.svg';
+import { aiWorkflowName } from '../../../../../components/AiTroubleshoot/AiWorkflowMark';
+
+// The AI mark, sized to the small count text it follows.
+const AI_BADGE_SIZE = 14;
+
+// A workflow the AI assistant generated: its label starts "AI:". It borrows a
+// template, so its own name is the label, shown after the AI mark. The same
+// rule as Add Workflow's lists (AiWorkflowMark).
+const aiSectionName = section => aiWorkflowName(section?.work_order_label);
 import { handleTimerClickEvent } from '../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 import { ModalActions } from '../../../WorkFlowModals/ModalStrings';
 import { getFeatureFlags } from '../../../../login/pinStore';
 import { MathTruncHandler } from '../../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../../utils/rolePermissions';
+import { workflowPermission } from '../../../WorkflowParent';
 
 const SectionHeaderMainRow = ({
     section,
@@ -42,6 +53,9 @@ const SectionHeaderMainRow = ({
     isReadOnly,
     onReadOnlyPress,
 }) => {
+    const aiName = aiSectionName(section);
+    const isAiWorkflow = aiName != null;
+    const displayWorkflowName = isAiWorkflow ? aiName : section?.workflow_name;
     const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
     const [wfId, setWfId] = useState(null);
@@ -54,11 +68,11 @@ const SectionHeaderMainRow = ({
     const canViewWorkflowAction = getRolePermission('workOrders.details.workflowActions.view');
     const canStartWorkflowAction = getRolePermission('workOrders.details.workflowActions.start');
     const canCompleteWorkflowAction = getRolePermission('workOrders.details.workflowActions.complete');
-    const canReopenWorkflow = getRolePermission('workOrders.details.tabs.workflows.reopen');
-    const canViewRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.view');
-    const canConfirmRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.confirm');
-    const canViewWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.view');
-    const canCreateWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.create');
+    const canReopenWorkflow = getRolePermission(workflowPermission('reopen'));
+    const canViewRequiredSteps = getRolePermission(workflowPermission('requiredSteps.view'));
+    const canConfirmRequiredSteps = getRolePermission(workflowPermission('requiredSteps.confirm'));
+    const canViewWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.view'));
+    const canCreateWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.create'));
     /* <=== REQUIRED STEPS MODAL SECTION START ===================================>*/
     const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] = useState(false);
     const [requiredCountWorkflow, setRequiredCountWorkflow] = useState(null);
@@ -480,11 +494,13 @@ const safePressIn = useCallback((action) => {
     )
   }
             >
-                <View style={WorkFlowStyles.wfnameStyle} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
-                    <View style={{ flexDirection: 'row',width:
-                                        orientation === 'LANDSCAPE'
-                                            ? '80%'
-                                            : '60%',}}>
+                {/* Wraps: the name keeps at least 60% of the row, and when the action
+                    icons (which grow with the device font size) no longer fit
+                    beside it they drop to their own line, right-aligned. */}
+                <View style={[WorkFlowStyles.wfnameStyle, { flexWrap: 'wrap', rowGap: 4 }]} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
+                    {/* Takes whatever the action icons leave, rather than a fixed
+                        share that wrapped the name early at a large text size. */}
+                    <View style={{ flexDirection: 'row', flex: 1, minWidth: '60%', marginRight: 4 }}>
 
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
@@ -501,7 +517,7 @@ const safePressIn = useCallback((action) => {
                                 pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
 
                             >
-                                <View style={WorkFlowStyles.checkmarkView}>
+                                <View style={[WorkFlowStyles.checkmarkView, WorkFlowStyles.checkmarkBox()]}>
                                     {section?.workflow_complete ? (
                                         <Icon
                                             name={IconNames.CHECKMARK}
@@ -522,6 +538,7 @@ const safePressIn = useCallback((action) => {
 
                         {/* MID ► WORKFLOW NAME + COUNTER */}
                         <View
+                           style={{ flexShrink: 1 }}
                            accessible={true}
                            accessibilityLabel={'WorkflowName'}
                             // style={[
@@ -542,17 +559,30 @@ const safePressIn = useCallback((action) => {
                                     { flexShrink: 1, marginRight: 4 },
                                 ]}
                             >
-                                {section?.workflow_name} {section?.workflow_required && <Text style={styles.requiredIconColor}>*</Text>} :
+                                {displayWorkflowName} {section?.workflow_required && <Text style={styles.requiredIconColor}>*</Text>} :
                                 <Text style={{ color: Colors.gray10, fontSize: theme.fontSize.xs }}>
                                     {` (${analyzedData?.completedStepsCount || 0}/${analyzedData?.overallStepsCount || 0})`}
                                 </Text>
+                                {/* AI mark inline after the count, so the title keeps its height. */}
+                                {isAiWorkflow ? (
+                                    <View
+                                        testID={workflows_test_ids.ai_badge(section?.work_order_workflow_id)}
+                                        accessible={true}
+                                        accessibilityLabel={workflows_test_ids.ai_badge(section?.work_order_workflow_id)}
+                                        // An inline view sits on the text baseline; the nudge centres
+                                        // it on the count text instead.
+                                        style={{ paddingLeft: 6, transform: [{ translateY: 2 }] }}
+                                    >
+                                        <MoleculeIcon width={AI_BADGE_SIZE} height={AI_BADGE_SIZE} />
+                                    </View>
+                                ) : null}
                             </Text>
                         </View>
                     </View>
 
                     {/* RIGHT ACTIONS: VIEW FORM | EQUIPMENT BUTTON | MEMORY BOARD */}
 
-                    <View>
+                    <View style={{ marginLeft: 'auto' }}>
                         <EquipMemoryHeaderAction
                             section={section}
                             iconSize={iconSize}

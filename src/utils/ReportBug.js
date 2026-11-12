@@ -370,7 +370,13 @@ const openPreview = async (file, index) => {
             onPress={() => navigation.goBack()}>
             <Icon name="close" size={theme.iconSize.base} color={Colors.black} style={{ paddingHorizontal: 10 }} />
           </Pressable>
-          <Text style={styles.title}>Report Technical Problem</Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}
+            style={styles.title}>
+            Report Technical Problem
+          </Text>
           <Pressable
             testID={utils_shared_test_ids.report_bug_send}
             accessible={true}
@@ -391,6 +397,9 @@ const openPreview = async (file, index) => {
               Summary <Text style={{ color: Colors.red }}>*</Text>
             </Text>
             <TextInput
+              testID={utils_shared_test_ids.report_bug_summary_input}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.report_bug_summary_input}
               style={[
                 styles.input,
                 { height: inputHeight },
@@ -412,6 +421,9 @@ const openPreview = async (file, index) => {
               Description <Text style={{ color: Colors.red }}>*</Text>
             </Text>
             <TextInput
+              testID={utils_shared_test_ids.report_bug_description_input}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.report_bug_description_input}
               style={[
                 styles.textarea,
                 { height: descHeight },
@@ -572,7 +584,7 @@ const openPreview = async (file, index) => {
                 <View style={styles.pickerCircle}>
                   <Icon name={IconNames.CAMERA} size={theme.iconSize.lg} color={Colors.white} />
                 </View>
-                <Text style={styles.pickerLabel}>{Strings.CAMERA}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.pickerLabel}>{Strings.CAMERA}</Text>
               </View>
             </Pressable>
             <Pressable
@@ -584,7 +596,7 @@ const openPreview = async (file, index) => {
                 <View style={styles.pickerCircle}>
                   <Icon name={IconNames.YOUTUBE} size={theme.iconSize.base} color={Colors.PICKERVIDEO} />
                 </View>
-                <Text style={styles.pickerLabel}>{Strings.VIDEO}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.pickerLabel}>{Strings.VIDEO}</Text>
               </View>
             </Pressable>
             <Pressable
@@ -596,7 +608,7 @@ const openPreview = async (file, index) => {
                 <View style={styles.pickerCircle}>
                   <Icon name={IconNames.DOCUMENT} size={theme.iconSize.lg} color={Colors.white} />
                 </View>
-                <Text style={styles.pickerLabel}>{Strings.GALLERY}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.pickerLabel}>{Strings.GALLERY}</Text>
               </View>
             </Pressable>
             <Pressable
@@ -608,7 +620,7 @@ const openPreview = async (file, index) => {
                 <View style={styles.pickerCircle}>
                   <Icon name={IconNames.FOLDER} size={theme.iconSize.lg} color={Colors.white} />
                 </View>
-                <Text style={styles.pickerLabel}>{Strings.FILES}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.pickerLabel}>{Strings.FILES}</Text>
               </View>
             </Pressable>
           </View>
@@ -629,7 +641,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.blue7,
     width: '100%',
   },
-  title: {fontSize: theme.fontSize.lg,fontWeight: '600',color:Colors.black},
+  title: {flexShrink: 1, fontSize: theme.fontSize.lg,fontWeight: '600',color:Colors.black},
   form: {marginTop: 20,alignSelf: 'center'},
   field: {marginBottom: 16},
   label: {fontSize: theme.fontSize.sm, fontWeight: '600', color: Colors.black, marginBottom: 6 },
@@ -669,7 +681,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     width: '100%',
-    height: 44,
+    minHeight: 44,
     borderWidth: 1,
     // borderColor: Colors.gray3,
     borderRadius: 8,
@@ -688,7 +700,7 @@ const styles = StyleSheet.create({
   },
   pickerModalContent: {
     backgroundColor: Colors.PickerbgColor,
-    height: 150,
+    minHeight: 150,
     width: '100%',
     paddingHorizontal: 20,
     borderTopLeftRadius: 50,
@@ -697,7 +709,7 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: 'center',
   },
-  pickerIconView: { alignItems: 'center', width: 100, height: 100 },
+  pickerIconView: { alignItems: 'center', width: 100, minHeight: 100 },
   pickerCircle: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

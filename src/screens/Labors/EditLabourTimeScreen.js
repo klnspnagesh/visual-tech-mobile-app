@@ -78,9 +78,13 @@ export default function EditLabourTimeScreen({ route, navigation }) {
           <Icon name="close" size={theme.iconSize.base} color={Colors.black} />
         </Pressable>
 
-        <Text style={styles.headerTitle}>Edit Time Log</Text>
+        <Text style={styles.headerTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Edit Time Log</Text>
 
-        <Pressable style={styles.headerSide}>
+        <Pressable
+          testID={labor_test_ids.labor_edit_time_save}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_edit_time_save}
+          style={styles.headerSide}>
           <MaterialIcon name="save" size={theme.iconSize.px26} color={Colors.black} />
         </Pressable>
       </View>
@@ -93,7 +97,11 @@ export default function EditLabourTimeScreen({ route, navigation }) {
         showsVerticalScrollIndicator={false}
       >
         {/* Workflow Dropdown */}
-        <Pressable style={styles.dropdown}>
+        <Pressable
+          testID={labor_test_ids.labor_edit_time_workflow_dropdown}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_edit_time_workflow_dropdown}
+          style={styles.dropdown}>
           <Text style={styles.dropdownText}>
             {selectedWorkflow ?? "Select a workflow"}
           </Text>
@@ -101,7 +109,11 @@ export default function EditLabourTimeScreen({ route, navigation }) {
         </Pressable>
 
         {/* Activity Dropdown */}
-        <Pressable style={[styles.dropdown, { marginTop: 12 }]}>
+        <Pressable
+          testID={labor_test_ids.labor_edit_time_activity_dropdown}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_edit_time_activity_dropdown}
+          style={[styles.dropdown, { marginTop: 12 }]}>
           <Text style={styles.dropdownText}>
             {selectedActivity ?? "Select an activity"}
           </Text>
@@ -120,7 +132,7 @@ export default function EditLabourTimeScreen({ route, navigation }) {
               style={styles.timeBox}
               onPress={() => openPicker("start")}
             >
-              <Text style={styles.timeValue}>{formatTime(startTime)}</Text>
+              <Text style={styles.timeValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{formatTime(startTime)}</Text>
               <Pressable
                 testID={labor_test_ids.labor_edit_time_reset_start}
                 accessible={true}
@@ -142,7 +154,7 @@ export default function EditLabourTimeScreen({ route, navigation }) {
               style={styles.timeBox}
               onPress={() => openPicker("end")}
             >
-              <Text style={styles.timeValue}>{formatTime(endTime)}</Text>
+              <Text style={styles.timeValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{formatTime(endTime)}</Text>
               <Pressable
                 testID={labor_test_ids.labor_edit_time_reset_end}
                 accessible={true}
@@ -157,6 +169,9 @@ export default function EditLabourTimeScreen({ route, navigation }) {
 
         {/* Reason Input */}
         <TextInput
+          testID={labor_test_ids.labor_edit_time_reason_input}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_edit_time_reason_input}
           style={styles.reasonInput}
           placeholder="Share why you are making this change (optional)"
           placeholderTextColor="#aaa"
@@ -168,7 +183,11 @@ export default function EditLabourTimeScreen({ route, navigation }) {
 
         {/* Change Another Button */}
         <View style={styles.buttonRow}>
-          <Pressable style={styles.changeBtn}>
+          <Pressable
+            testID={labor_test_ids.labor_edit_time_change_another}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_edit_time_change_another}
+            style={styles.changeBtn}>
             <Text style={styles.changeBtnText}>Change another</Text>
           </Pressable>
         </View>
@@ -190,7 +209,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
 
   header: {
-    height: 48,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 12,
@@ -236,6 +255,7 @@ const styles = StyleSheet.create({
   },
 
   dropdownText: {
+    flexShrink: 1,
     fontSize: theme.fontSize.sm,
     color: "#888",
   },
@@ -269,6 +289,7 @@ const styles = StyleSheet.create({
   },
 
   timeValue: {
+    flexShrink: 1,
     fontSize: theme.fontSize.sm,
     color: "#222",
     fontWeight: "500",

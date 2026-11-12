@@ -38,7 +38,7 @@ export const ErrorMsgModalStyles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.base,
-
+    flexShrink: 1,
     marginLeft: 5,
   }),
   ImageGallerytxt: fontSize => ({

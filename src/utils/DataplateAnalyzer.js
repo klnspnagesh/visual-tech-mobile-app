@@ -1098,3 +1098,130 @@ export function inferManufacturerFromText(rawText, manufacturers = []) {
     fuzzyGenericOnly: true,
   });
 }
+
+// ── Additional fields (offline) ──────────────────────────────────────────────
+// Offline counterpart of the AI's `additionalFields`: every "LABEL value" row on
+// the plate that isn't one of the main fields, keyed by its label in Title Case
+// (e.g. "REFRIG. CHARGE 17OZ" -> { "Refrig Charge": "17OZ" }).
+
+// A row whose whole label is one of these belongs to a main field, not here.
+const MAIN_FIELD_LABELS = [
+  ...SERIAL_LABELS, ...MODEL_LABELS, ...MANUFACTURER_LABELS_LOOSE, ...DATE_LABELS,
+  'TYPE', 'EQUIPMENT TYPE', 'LOCATION', 'INSTALL DATE', 'INSTALLATION DATE', 'WARRANTY DATE', 'WARRANTY',
+];
+const MAX_LABEL_WORDS = 7;
+const MAX_ADDITIONAL_VALUE_LENGTH = 40;
+
+const hasDigit = token => /\d/.test(token);
+// A label token: letters with label punctuation ("REFRIG.", "(USA", "ONLY)", "/").
+const isLabelToken = token => /^[A-Za-z(/][A-Za-z.()#°/&'-]*:?$/.test(token) || token === '/';
+// A word that starts a new label inside a merged row ("... R-404A PHASE 1").
+const isLabelStartWord = token => /^[A-Za-z]{4,}[.:]?$/.test(token);
+
+const normalizedAlnum = value => String(value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+function labelToKey(label) {
+  return label
+    .split(/[^A-Za-z0-9#%°]+/)
+    .filter(Boolean)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
+function isMainFieldLabel(label) {
+  const bare = label.replace(/[\s.:#]+$/, '');
+  return MAIN_FIELD_LABELS.some(main => {
+    const m = findLabelMatch(bare, main);
+    return m && m.index === 0 && m.length === bare.length;
+  });
+}
+
+function isUsableLabel(label) {
+  const words = label.toUpperCase().split(/[^A-Z]+/).filter(Boolean);
+  if (words.length === 0 || words.length > MAX_LABEL_WORDS) return false;
+  if (!words.some(word => word.length >= 2)) return false;
+  if (words.some(word => SENTENCE_WORDS.has(word))) return false;
+  return !DISCLAIMER_WORDS.some(word => label.toUpperCase().includes(word));
+}
+
+// Splits one row's tokens into [label, value] pairs: a label is a run of label
+// tokens, its value runs until the next label word that is followed by a value.
+function rowPairs(tokens) {
+  const pairs = [];
+  let i = 0;
+  while (i < tokens.length) {
+    const labelStart = i;
+    while (i < tokens.length && isLabelToken(tokens[i]) && !hasDigit(tokens[i])) i++;
+    if (i === labelStart || i === tokens.length) break;
+    const label = tokens.slice(labelStart, i).join(' ');
+    const valueStart = i;
+    i++;
+    while (i < tokens.length) {
+      if (isLabelStartWord(tokens[i])) {
+        let j = i;
+        while (j < tokens.length && isLabelToken(tokens[j]) && !hasDigit(tokens[j])) j++;
+        if (j < tokens.length && hasDigit(tokens[j])) break;
+      }
+      i++;
+    }
+    pairs.push([label, tokens.slice(valueStart, i).join(' ')]);
+  }
+  return pairs;
+}
+
+// A value without a digit is only trusted after an explicit "Label: value" colon;
+// otherwise rows like "FORT WAYNE, INDIANA USA" would read as label + value.
+function linePairs(line) {
+  const colon = line.indexOf(':');
+  if (colon > 0 && !hasDigit(line.slice(0, colon))) {
+    return [[line.slice(0, colon), line.slice(colon + 1)]];
+  }
+  return rowPairs(line.split(/\s+/).filter(Boolean)).filter(([, value]) => hasDigit(value));
+}
+
+const isLabelOnlyLine = line => {
+  const tokens = line.split(/\s+/).filter(Boolean);
+  return tokens.length > 0 && tokens.every(token => isLabelToken(token) && !hasDigit(token));
+};
+
+/**
+ * Every labelled spec on the plate except the main fields, as { "Label": "value" }.
+ * `mainFields` (the analyzer's fields) lets rows that only repeat the model,
+ * serial, manufacturer or date be skipped.
+ */
+export function extractAdditionalFields(rawText, mainFields = {}) {
+  const additionalFields = {};
+  if (!rawText?.trim()) return additionalFields;
+
+  const mainValues = ['model', 'serialNumber', 'manufacturerName', 'manufactureDate']
+    .map(key => normalizedAlnum(mainFields?.[key]))
+    .filter(value => value.length >= 4);
+  const repeatsMainField = value => {
+    const normalized = normalizedAlnum(value);
+    return mainValues.some(main => normalized.includes(main));
+  };
+
+  const lines = rawText.split('\n').map(l => l.trim()).filter(l => l && !isNoiseLine(l));
+  for (let index = 0; index < lines.length; index++) {
+    let pairs = linePairs(lines[index]);
+    // Stacked layout: a label-only row with its value on the next row.
+    if (pairs.length === 0 && isLabelOnlyLine(lines[index]) && hasDigit(lines[index + 1]?.split(/\s+/)[0] ?? '')) {
+      pairs = [[lines[index], lines[index + 1]]];
+      index++;
+    }
+    for (const [rawLabel, rawValue] of pairs) {
+      const label = rawLabel.trim();
+      const value = cleanValue(rawValue).replace(/\s+/g, ' ');
+      if (!value || value.length > MAX_ADDITIONAL_VALUE_LENGTH) continue;
+      if (!isUsableLabel(label) || isMainFieldLabel(label) || repeatsMainField(value)) continue;
+      const key = labelToKey(label);
+      if (key && !(key in additionalFields)) additionalFields[key] = value;
+    }
+  }
+
+  // Voltage the analyzer found without a label (e.g. "115VAC 60HZ").
+  if (mainFields?.volts && !Object.keys(additionalFields).some(key => /VOLT/i.test(key))) {
+    additionalFields.Volts = mainFields.volts;
+  }
+  return additionalFields;
+}

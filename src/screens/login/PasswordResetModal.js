@@ -6,10 +6,12 @@ import {
   StyleSheet,
   Image,
   Pressable,
+  ScrollView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import { useGlobalSessionStore } from '../../store/globalStore';
+import { forgot_password_test_ids } from '../../utils/AutomationTestId';
 
 const PasswordResetModal = ({visible, closeModal}) => {
     const logout = useGlobalSessionStore((state)=>state.logout)
@@ -28,19 +30,28 @@ const PasswordResetModal = ({visible, closeModal}) => {
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           <Text style={styles.title}>Password Reset</Text>
+          {/* Scrolls once a large text size makes the message taller than
+              the screen, so the button stays reachable. */}
+          <ScrollView style={styles.body} bounces={false} alwaysBounceVertical={false}>
           <Text style={styles.message}>
             An email has been sent to the account associated with your request.
             If the account is valid, you should receive instructions to reset
             your password. Please check your Spam or Junk folder if it doesn't
             appear in your inbox.
           </Text>
-          <Pressable style={styles.button} onPress={handleLogout}>
+          <Pressable
+            testID={forgot_password_test_ids.return_to_login}
+            accessible={true}
+            accessibilityLabel={forgot_password_test_ids.return_to_login}
+            style={styles.button}
+            onPress={handleLogout}>
             <Text style={styles.buttonText}>Return to Login Screen</Text>
             <Image
               source={require('../../assets/Images/Sign_in_circle.png')}
               style={{width: 15, height: 15}}
             />
           </Pressable>
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -67,6 +78,10 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5, // Adds shadow for Android
     alignItems: 'flex-start',
+    maxHeight: '90%',
+  },
+  body: {
+    alignSelf: 'stretch',
   },
   title: {
     fontSize: theme.fontSize.lg,
@@ -82,6 +97,7 @@ const styles = StyleSheet.create({
     lineHeight: 20, // Adds better readability
   },
   button: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
@@ -98,6 +114,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: 3,
   },
   buttonText: {
+    flexShrink: 1,
     color: Colors.black2,
     fontSize: theme.fontSize.sm,
     marginRight: 5,

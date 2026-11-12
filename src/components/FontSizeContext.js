@@ -4,6 +4,37 @@ import {
   canIncreaseStep,
   useAppScaleStore,
 } from '../theme/scaleStore';
+import {
+  combinedIconScale,
+  combinedTextScale,
+  fontScaleForStep,
+  iconScaleForStep,
+  MAX_ICON_SCALE,
+  MAX_STEP,
+  MAX_TEXT_SCALE,
+  MIN_STEP,
+} from '../theme/scaleConfig';
+
+const toPercent = scale => Math.round(scale * 100);
+// Float headroom: a scale that rounds to the ceiling counts as at it.
+const atCeiling = (scale, ceiling) => scale >= ceiling - 0.005;
+
+/**
+ * The step "Smaller" moves to: one down, then on past any step that would
+ * still draw at the ceiling. With a large device size several steps can all
+ * land on the ceiling, and stepping through them one by one looked like the
+ * button did nothing.
+ */
+const stepDownFrom = (step, scaleForStep, osScale, combine, ceiling) => {
+  let next = Math.min(step, MAX_STEP) - 1;
+  while (
+    next > MIN_STEP &&
+    atCeiling(combine(scaleForStep(next), osScale), ceiling)
+  ) {
+    next -= 1;
+  }
+  return Math.max(MIN_STEP, next);
+};
 
 /**
  * =========================================================
@@ -40,10 +71,24 @@ export const FontSizeProvider = ({children}) => {
   const iconStep = useAppScaleStore(state => state.iconStep);
   const fontPx = useAppScaleStore(state => state.fontPx);
   const iconPx = useAppScaleStore(state => state.iconPx);
+  // The device font size moves the icon scale without changing a step, so it
+  // has to change this value too - that is what re-runs the scaleIconBox()
+  // style factories downstream.
+  const osIconScale = useAppScaleStore(state => state.osIconScale);
+  const osTextScale = useAppScaleStore(state => state.osTextScale);
+  const fontScale = useAppScaleStore(state => state.fontScale);
+  const iconScale = useAppScaleStore(state => state.iconScale);
   const setFontStep = useAppScaleStore(state => state.setFontStep);
   const setIconStep = useAppScaleStore(state => state.setIconStep);
   const setSteps = useAppScaleStore(state => state.setSteps);
   const reset = useAppScaleStore(state => state.reset);
+
+  // What is actually drawn: the in-app step on top of the device size,
+  // capped (scaleConfig MAX_TEXT_SCALE / MAX_ICON_SCALE). The settings modal
+  // shows these, and stops offering "Larger" at the ceiling.
+  const textScale = combinedTextScale(fontScale, osTextScale);
+  const textAtMax = atCeiling(textScale, MAX_TEXT_SCALE);
+  const iconAtMax = atCeiling(iconScale, MAX_ICON_SCALE);
 
   const value = useMemo(
     () => ({
@@ -56,15 +101,47 @@ export const FontSizeProvider = ({children}) => {
 
       // Controls.
       increaseFont: () => setFontStep(fontStep + 1),
-      decreaseFont: () => setFontStep(fontStep - 1),
+      decreaseFont: () =>
+        setFontStep(
+          stepDownFrom(
+            fontStep,
+            fontScaleForStep,
+            osTextScale,
+            combinedTextScale,
+            MAX_TEXT_SCALE,
+          ),
+        ),
       increaseIcon: () => setIconStep(iconStep + 1),
-      decreaseIcon: () => setIconStep(iconStep - 1),
-      canIncreaseFont: canIncreaseStep(fontStep),
+      decreaseIcon: () =>
+        setIconStep(
+          stepDownFrom(
+            iconStep,
+            iconScaleForStep,
+            osIconScale,
+            combinedIconScale,
+            MAX_ICON_SCALE,
+          ),
+        ),
+      canIncreaseFont: canIncreaseStep(fontStep) && !textAtMax,
       canDecreaseFont: canDecreaseStep(fontStep),
-      canIncreaseIcon: canIncreaseStep(iconStep),
+      canIncreaseIcon: canIncreaseStep(iconStep) && !iconAtMax,
       canDecreaseIcon: canDecreaseStep(iconStep),
       setSteps,
       resetSizes: reset,
+
+      /** Device font size factor applied to icons (1 .. MAX_OS_ICON_SCALE). */
+      osIconScale,
+
+      /** Sizes actually drawn, as a percentage of the default (100). */
+      textPercent: toPercent(textScale),
+      iconPercent: toPercent(iconScale),
+      /** The device's own text size, as a percentage (100 = default). */
+      deviceTextPercent: toPercent(osTextScale),
+      /** What the device's text size does to icons (capped lower), as a percentage. */
+      deviceIconPercent: toPercent(osIconScale),
+      /** At the ceiling: "Larger" no longer does anything. */
+      textAtMax,
+      iconAtMax,
 
       // Legacy names, still destructured by ~190 screens.
       fontSize: fontStep,
@@ -76,7 +153,22 @@ export const FontSizeProvider = ({children}) => {
       /** @deprecated the setting is persisted the moment it changes */
       fontChnageSaveFun: () => {},
     }),
-    [fontStep, iconStep, fontPx, iconPx, setFontStep, setIconStep, setSteps, reset],
+    [
+      fontStep,
+      iconStep,
+      fontPx,
+      iconPx,
+      osIconScale,
+      osTextScale,
+      textScale,
+      iconScale,
+      textAtMax,
+      iconAtMax,
+      setFontStep,
+      setIconStep,
+      setSteps,
+      reset,
+    ],
   );
 
   return (

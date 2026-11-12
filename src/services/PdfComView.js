@@ -1,5 +1,5 @@
 ﻿import React, {useState, useEffect, useRef} from 'react';
-import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
+import {StyleSheet, Text, Alert, View, Platform, BackHandler, PermissionsAndroid} from 'react-native';
 import {ComPDFKit, CPDFAnnotationType, CPDFConfigTool, CPDFReaderView, CPDFThemeMode, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {PDFDocument} from 'pdf-lib';
@@ -28,13 +28,13 @@ import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRep
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler, idVariants } from '../components/MathTruncHandler';
 import Colors from '../utils/Colors';
 import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { processWorkflowCompletion } from '../screens/workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/WorkflowAsyncStore';
-import { getAll, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
+import { buildStepFinder, buildStepRowMap, getAll, getLinkedWorkflowSteps, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
 import { useLoginDetailsStore } from '../store/globalStore';
 import {theme} from '../theme';
 import CheckRing from '../assets/Images/CheckRing.svg';
@@ -42,6 +42,13 @@ import { useFontSize } from '../components/FontSizeContext';
 import { setPdfViewerOpen } from './PdfViewFlag';
 import { initComPDF, isComPDFInitialized } from '../utils/ComPDFService';
 import { pdf_view_test_ids } from '../utils/AutomationTestId';
+import PdfShareOptionsModal from '../components/organisms/PdfShareOptionsModal';
+import { extractFormFields, isCheckBoxChecked, readFormMarkers } from '../utils/pdfFormMarkers';
+import { sendEstimateProposalEmailAsync } from './EstimateService';
+
+// Above this size, view mode opens the PDF as-is instead of flattening it
+// with pdf-lib in JS (see preparePdf).
+const MAX_FLATTEN_BYTES = 10 * 1024 * 1024;
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -50,7 +57,8 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow,
     workflow_id,
     item: selectedStep,
-    assignmentId
+    assignmentId,
+    estimateId,
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
@@ -68,6 +76,7 @@ const PdfComView = ({route, navigation}) => {
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
+  const [shareOptionsModalVisible, setShareOptionsModalVisible] = useState(false);
 
   useEffect(() => {
     setPdfViewerOpen(true);
@@ -124,6 +133,15 @@ const PdfComView = ({route, navigation}) => {
       // (editable) PDF at localPath is never overwritten.
       let viewPath = localPath;
       try {
+        // pdf-lib parses the whole file in JS from a base64 string (~1.33x the
+        // file size, then copied again on save). For big documents — AI manuals
+        // are often 30-40 MB catalogues with no form fields — that takes minutes
+        // or exhausts memory, so view them as-is; ComPDFKit is already readerOnly.
+        const { size } = await RNFS.stat(localPath);
+        if (Number(size) > MAX_FLATTEN_BYTES) {
+          setFiledPath(localPath);
+          return;
+        }
         const base64 = await RNFS.readFile(localPath, 'base64');
         const pdfDoc = await PDFDocument.load(base64);
         const form = pdfDoc.getForm();
@@ -183,31 +201,16 @@ const PdfComView = ({route, navigation}) => {
   const onPageChanged = pageIndex => {};
 
   const validateAddInputStepValues = ({
-    allTextInputFields,
-    workflowSteps,
+    stepFields,
     setShowMessage,
     setMessageModalVisible,
   }) => {
     try {
       const errorSteps = [];
-      for (const field of allTextInputFields) {
-        const name = field.getName();
+      for (const { field, name: fieldName, choice, step: matchedStep } of stepFields) {
+        if (field.constructor.name !== 'PDFTextField' || choice !== 'InputValue') continue;
         const value = field.getText()?.trim() ?? '';
-
-        if (!name?.includes('.') || value === '') continue;
-        const dotIndex = name.lastIndexOf('.');
-        if (dotIndex === -1) continue;
-
-        const fieldName = name.slice(0, dotIndex);
-        const stepType = name.slice(dotIndex + 1);
-        if (stepType !== 'InputValue') continue;
-        const normalizedFieldName = fieldName.trim().toLowerCase();
-
-        const matchedStep = workflowSteps?.find(
-          step =>
-            step?.master_form_field?.trim().toLowerCase() === normalizedFieldName
-        );
-        if (!matchedStep) continue;
+        if (value === '' || !matchedStep) continue;
 
         const isGeneralTextField =
           matchedStep.numeric_type === 'General Fields' &&
@@ -254,9 +257,7 @@ const PdfComView = ({route, navigation}) => {
   };
 
   const validateSingleYesNoSelection = ({
-    form,
-    groupedyesnoFieldsObj,
-    workflowSteps,
+    yesNoGroups,
     setShowMessage,
     setMessageModalVisible,
   }) => {
@@ -265,32 +266,10 @@ const PdfComView = ({route, navigation}) => {
       // Find steps with multiple checked options
       const multipleCheckedFields = [];
 
-      for (const field of form.getFields()) {
-        let fieldName = field.getName();
-        let field_stepType;
-
-        if (fieldName?.includes('.')) {
-          const lastDotIndex = fieldName.lastIndexOf('.');
-          field_stepType = fieldName.substring(lastDotIndex + 1);
-          fieldName = fieldName.substring(0, lastDotIndex);
-        }
-
-        if (field_stepType !== 'CheckBox') {
-          const checkedCount =
-            groupedyesnoFieldsObj[fieldName]?.filter(f => f.isChecked()).length ||
-            0;
-
-          if (checkedCount > 1) {
-            const matchedYesNoStep = workflowSteps?.find(
-              step =>
-                step?.master_form_field?.trim().toLowerCase() ===
-                fieldName?.trim().toLowerCase(),
-            );
-
-            if (matchedYesNoStep?.step_name) {
-              multipleCheckedFields.push(matchedYesNoStep.step_name);
-            }
-          }
+      for (const { step, fields } of yesNoGroups.values()) {
+        const checkedCount = fields.filter(isCheckBoxChecked).length;
+        if (checkedCount > 1 && step?.step_name) {
+          multipleCheckedFields.push(step.step_name);
         }
       }
 
@@ -335,8 +314,7 @@ const PdfComView = ({route, navigation}) => {
   };
 
   const validateDropdownSelections = ({
-    allDropdownFields,
-    workflowSteps,
+    stepFields,
     choicesRes,
     setShowMessage,
     setMessageModalVisible,
@@ -344,19 +322,8 @@ const PdfComView = ({route, navigation}) => {
     try {
       const unmatchedDropdownFields = [];
 
-      for (const field of allDropdownFields) {
-        let dropDownFieldName = field.getName();
-
-        if (dropDownFieldName?.includes('.')) {
-          const lastDotIndex = dropDownFieldName.lastIndexOf('.');
-          dropDownFieldName = dropDownFieldName.substring(0, lastDotIndex);
-        }
-
-        const matchedDropdownStep = workflowSteps?.find(
-          step =>
-            step?.master_form_field?.trim().toLowerCase() ===
-            dropDownFieldName?.trim().toLowerCase(),
-        );
+      for (const { field, step: matchedDropdownStep } of stepFields) {
+        if (field.constructor.name !== 'PDFDropdown') continue;
 
         const selectedValue = field.getSelected() || [];
 
@@ -455,17 +422,21 @@ const PdfComView = ({route, navigation}) => {
           ),
         ]);
 
-        const workflowSteps = workOrderWorkflowStep?.map(item => {
-          const attribute = JSON.parse(item?.attribute);
-          return attribute[0];
-        });
+        // Steps of the workflows added from this form's step have their own fields
+        // on the form (see getPdfmapping_fields), so their edits are read back too.
+        const { linkedSteps } = await getLinkedWorkflowSteps(
+          workorderId,
+          workOrderWorkflowStep,
+          selectedStep?.workorder_step_id,
+        );
+        const formSteps = [...workOrderWorkflowStep, ...linkedSteps];
 
         // Fetch choices and notes data in parallel
         const noteSummary = await getAll(
           'SELECT * FROM note WHERE work_order_id = ?',
           [workOrder.work_order_id],
         );
-        const choicesRes = workOrderWorkflowStep?.flatMap(item => {
+        const choicesRes = formSteps.flatMap(item => {
           try {
             const parsed = JSON.parse(item?.choice_attribute || '[]');
             return Array.isArray(parsed) ? parsed : [];
@@ -483,51 +454,54 @@ const PdfComView = ({route, navigation}) => {
         // Step 2: Extract the form from the PDF
         const form = existingPdfDoc.getForm();
 
-        // Step 3: Create an array to store extracted field information
-        const extractedFieldsArray = [];
-        // Step 4: Iterate through each field in the form
-        const allFields = form.getFields();
-        const allCheckBoxFields = [];
-        const allDropdownFields = [];
-        const allTextInputFields = [];
-
-        for (const field of allFields) {
-          const fieldType = field.constructor.name;
-
-          if (fieldType === 'PDFCheckBox') {
-            allCheckBoxFields.push(field);
-          } else if (fieldType === 'PDFDropdown') {
-            allDropdownFields.push(field);
-          } else if (fieldType === 'PDFTextField') {
-            allTextInputFields.push(field);
-          }
-        }
+        // Step 3: The step fields, each with the work order step row it belongs
+        // to, tied the same way the form was filled (buildStepFinder): opened
+        // workflow and linked workflows alike. Master fields are locked, so
+        // there is nothing of theirs to read back.
+        // A PDF that still carries "__step_<id>" markers ties fields to steps.
+        const markers = readFormMarkers(form);
+        const stepRowById = buildStepRowMap(formSteps);
+        const stepFields = extractFormFields(existingPdfDoc, form, {
+          findStep: buildStepFinder(workOrderWorkflowStep, linkedSteps, markers),
+        }).flatMap(descriptor => {
+          const woStep =
+            descriptor.bindingType === 'step'
+              ? stepRowById.get(String(descriptor.workOrderWorkflowStepId))
+              : null;
+          if (!woStep) return [];
+          let stepAttr = null;
+          try {
+            stepAttr = JSON.parse(woStep.attribute)?.[0] ?? null;
+          } catch {}
+          // A checkbox without a choice suffix is a Check Box step's completion
+          // (as the form is filled); on any other step it names no option to save.
+          const choice =
+            descriptor.choice ??
+            (descriptor.type === 'checkbox' && stepAttr?.step_type === 'Check Box' ? 'CheckBox' : null);
+          if (descriptor.type === 'checkbox' && choice == null) return [];
+          return [{ field: descriptor.field, name: descriptor.name, choice, step: stepAttr, woStep }];
+        });
 
         const addInputValidationResult = validateAddInputStepValues({
-          allTextInputFields,
-          workflowSteps,
+          stepFields,
           setShowMessage,
           setMessageModalVisible,
         });
         if (!addInputValidationResult.success) {
           return addInputValidationResult;
         }
-        const groupedyesnoFieldsObj = allCheckBoxFields.reduce((acc, field) => {
-          const actual_name = field.getName();
-          const [stepname, option] = actual_name.split('.');
-
-          if (option !== 'CheckBox') {
-            if (!acc[stepname]) acc[stepname] = [];
-            acc[stepname].push(field);
-          }
-          return acc;
-        }, {});
+        // The option checkboxes (Yes / No / ...) of each step, by its work order step row
+        const yesNoGroups = new Map();
+        for (const entry of stepFields) {
+          if (entry.field.constructor.name !== 'PDFCheckBox' || entry.choice === 'CheckBox') continue;
+          const key = String(entry.woStep.work_order_workflow_step_id);
+          if (!yesNoGroups.has(key)) yesNoGroups.set(key, { step: entry.step, fields: [] });
+          yesNoGroups.get(key).fields.push(entry.field);
+        }
 
         // Defending multiple checks for yes/no fields
         const validationResult = validateSingleYesNoSelection({
-          form,
-          groupedyesnoFieldsObj,
-          workflowSteps,
+          yesNoGroups,
           setShowMessage,
           setMessageModalVisible,
         });
@@ -538,8 +512,7 @@ const PdfComView = ({route, navigation}) => {
 
         // Ensuring dropdown selection is valid
         const dropdownValidationResult = validateDropdownSelections({
-          allDropdownFields,
-          workflowSteps,
+          stepFields,
           choicesRes,
           setShowMessage,
           setMessageModalVisible,
@@ -549,37 +522,23 @@ const PdfComView = ({route, navigation}) => {
           return dropdownValidationResult;
         }
 
-        const processedFieldNames = new Set();
-        allFields?.map(async field => {
-          let fieldName = field.getName();
+        const processedYesNoGroups = new Set();
+        const readBackStepField = async ({ field, choice: field_stepType, step: matchedStep, woStep }) => {
           const fieldType = field.constructor.name;
           let fieldValue = '';
-          let field_stepType;
+          const yesNoKey = String(woStep.work_order_workflow_step_id);
 
-          if (fieldName?.includes('.')) {
-            const lastDotIndex = fieldName.lastIndexOf('.');
-            const fieldBase = fieldName.substring(0, lastDotIndex);
-            const fieldStepType = fieldName.substring(lastDotIndex + 1);
-
-            fieldName = fieldBase;
-            field_stepType = fieldStepType;
-          } else {
-            fieldName = fieldName;
+          // Locked text fields (master data, signature and image slots, "__text"
+          // fields) can't hold anything the technician typed; reading them back
+          // would blank the step's content_note and un-complete the step.
+          if (
+            fieldType === 'PDFTextField' &&
+            (field.isReadOnly() || field_stepType === 'Signature')
+          ) {
+            return;
           }
 
-          const matchedStep = workflowSteps?.find(
-            step =>
-              step?.master_form_field?.trim().toLowerCase() ===
-              fieldName?.trim().toLowerCase(),
-          );
-
-          const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
-
-          const woStep = workOrderWorkflowStep.find(
-            step => step?.workflow_step_id === stepId,
-          );
-
-          if (!woStep) return;
+          const stepId = matchedStep?.workflow_step_id ?? null;
 
           try {
             if (fieldType === 'PDFTextField') {
@@ -668,6 +627,17 @@ const PdfComView = ({route, navigation}) => {
                 }
               } else {
                 // handle content_note for the step
+                if (field_stepType == null) {
+                  // No choice suffix: a choice step's field holds no text of the
+                  // step's (the fill locks it), and saving one would send an empty
+                  // choice_result. A step with no content_note yet shows as ''.
+                  if (choicesRes?.some(choic => choic?.workflow_step_id === stepId)) {
+                    return;
+                  }
+                  if ((woStep?.content_note ?? '') === fieldValue) {
+                    return;
+                  }
+                }
                 if(woStep?.content_note == fieldValue){
                   return;
                 }
@@ -748,15 +718,15 @@ const PdfComView = ({route, navigation}) => {
                   choic?.workflow_step_id === stepId &&
                 choic?.response === field_stepType,
               );
-              fieldValue = field.isChecked() ? 'checked' : 'unchecked';
+              fieldValue = isCheckBoxChecked(field) ? 'checked' : 'unchecked';
               const existed_choice_result = woStep?.choice_result ? JSON.parse(woStep?.choice_result) : null;
               if(existed_choice_result?.choice_result == choices?.workflow_step_choice_id &&
                fieldValue === 'checked' && field_stepType !== 'CheckBox'){
                 return;
               }
-              
+
               let matched_item = stepsById[woStep?.work_order_workflow_step_id]
-              
+
               // check functionality for Yes/No step type
               if (woStep && choices) {
                 if (fieldValue === 'checked') {
@@ -813,7 +783,7 @@ const PdfComView = ({route, navigation}) => {
                 if((fieldValue === 'checked') === (woStep?.step_complete == 1)){
                   return;
                 }
-                const notRequiredStep = 
+                const notRequiredStep =
                 matched_item?.step_required === false &&
                 matched_item?.note_required === false && 
                 matched_item?.image_required === false;
@@ -859,7 +829,7 @@ const PdfComView = ({route, navigation}) => {
                   newStepComplete = 0;
                 }
 
-                
+
                 updateStep(matched_item?.workorder_step_id, { step_complete: newStepComplete });
                 const specificStep = {
                   ...matched_item,
@@ -874,10 +844,10 @@ const PdfComView = ({route, navigation}) => {
 
               // uncheck functionality for yes/no steps
               if (!['CheckBox'].includes(field_stepType)) {
-                if (!processedFieldNames.has(fieldName)) {
-                  processedFieldNames.add(fieldName);
-                  const allUnchecked = groupedyesnoFieldsObj[fieldName].every(
-                    field => !field.isChecked(),
+                if (!processedYesNoGroups.has(yesNoKey)) {
+                  processedYesNoGroups.add(yesNoKey);
+                  const allUnchecked = yesNoGroups.get(yesNoKey).fields.every(
+                    field => !isCheckBoxChecked(field),
                   );
 
                   if (allUnchecked) {
@@ -940,7 +910,7 @@ const PdfComView = ({route, navigation}) => {
                 return;
               }
               let matched_item = stepsById[woStep?.work_order_workflow_step_id]
-              
+
               if (fieldValue?.length > 0) {
                 // check functionality for dropdown step
                 const updatedObject = {
@@ -1032,7 +1002,13 @@ const PdfComView = ({route, navigation}) => {
               fieldValue = field.isPressed ? 'pressed' : 'not pressed';
             }
           } catch (error) {}
-        });
+        };
+        // One field at a time, all written before returning: the caller uploads
+        // the PDF and reloads the workflows (fetchWorkflows) from the local DB
+        // right after, so unfinished writes showed up as unsaved changes.
+        for (const entry of stepFields) {
+          await readBackStepField(entry);
+        }
         const pdfContent = filedPath
           ? await ReadFilesFromLocalStorage(filedPath)
           : null;
@@ -1046,10 +1022,44 @@ const PdfComView = ({route, navigation}) => {
         // Step 5: Return the extracted field values as an array
         return {success: true, data: mappingsFields};
       } catch (error) {
-        // Handle errors and return an empty array with the error reason
+        // Handle errors and return an empty array with the error reason.
+        // Validation failures show their own message; this path didn't, so the
+        // save silently stayed on the screen.
+        console.error('[PdfComView] extractFieldsFromPdfBase64 failed:', error);
+        setShowMessage(`Failed to read the PDF form: ${error?.message || 'Unknown error'}`);
+        setMessageModalVisible(true);
         return {success: false, data: [], reason: error.message};
       }
     } catch (err) {}
+  };
+
+  // Server id of the PDF already attached to this step, so a re-save updates it
+  // in place. Pending (not yet synced) uploads carry a uuid, not a server id.
+  const findExistingPdfAttachmentId = async fileName => {
+    const isServerId = id => Number.isFinite(Number(id)) && Number(id) > 0;
+    const stepId = selectedStep?.workorder_step_id;
+    const attachments =
+      useWorkflowDataStore.getState().stepsById?.[stepId]?.attachment_list ??
+      selectedStep?.attachment_list ??
+      [];
+    const pdfs = attachments.filter(att => att?.file_type?.includes('application/pdf'));
+    const existing =
+      pdfs.find(att => [att?.attachment_name, att?.file_name, att?.filename].includes(fileName)) ??
+      pdfs[0];
+    const listId = existing?.attachment_id ?? existing?.id;
+    if (isServerId(listId)) return String(MathTruncStringHandler(listId));
+
+    // The step snapshot can predate an earlier save in this session; fall back
+    // to the local attachment table, matching what the server checks.
+    try {
+      const row = await getOne(
+        'SELECT id FROM attachment WHERE file_name = ? AND reference_type = ? AND reference_id IN (?, ?)',
+        [fileName, notesTagsTypes.work_order_step, ...idVariants(stepId)],
+      );
+      return isServerId(row?.id) ? String(MathTruncStringHandler(row.id)) : null;
+    } catch (e) {
+      return null;
+    }
   };
 
   const updateDatabaseFields = async () => {
@@ -1073,15 +1083,23 @@ const PdfComView = ({route, navigation}) => {
         const fileName = `${pdfData?.name}`;
         const _pdfContent = pdfData?.pdf || '';
 
+        const existingPdfId = await findExistingPdfAttachmentId(fileName);
         const meta = {
           work_order_id:  MathTruncHandler(workorder),
           reference_id:   MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      uuid,
           file_name: fileName,
-          pdf_exists: selectedStep?.attachment_list?.some(item =>
+          pdf_exists: !!existingPdfId || selectedStep?.attachment_list?.some(item =>
             item.file_type?.includes('application/pdf'),
           ),
+          // Re-saving a form re-uploads the same file name, which the server
+          // rejects as "Filename already exists" unless it is told to update the
+          // existing attachment. attachment_id drives the online upload,
+          // existing_attachment_id the offline queue.
+          ...(existingPdfId
+            ? { attachment_id: existingPdfId, existing_attachment_id: existingPdfId }
+            : {}),
         };
         await uploadMediaToBlob(`file://${filedPath}`, meta, null);
         fetchWorkflows(MathTruncHandler(workorder), assignmentId);
@@ -1090,6 +1108,9 @@ const PdfComView = ({route, navigation}) => {
         navigation.goBack();
       }
     } catch (error) {
+      console.error('[PdfComView] updateDatabaseFields failed:', error);
+      setShowMessage(`The PDF was saved but could not be uploaded: ${error?.message || 'Unknown error'}`);
+      setMessageModalVisible(true);
     } finally {
       setLoading(false);
     //   navigation.setOptions({
@@ -1201,47 +1222,27 @@ const PdfComView = ({route, navigation}) => {
       if (inputFrom === 'dropdown') {
         inputitem.choice_result = addInput;
       }
-      await new Promise(async (resolve, reject) => {
-        const res = await UpdateWorkorderstep({
-          workorder_step_id: inputitem?.workorder_step_id,
-          workorder_id: workorder,
-          workorder_workflow_id: inputitem?.work_order_workflow_id,
-          content_note: inputFrom === 'dropdown' ? '' : addInput,
-          choice_result: inputFrom === 'dropdown' ? addInput : '',
-          uuid_id: uuidNO,
-        });
-        await updateLocalDbWorkOrderStep(
-MathTruncHandler(inputitem?.workorder_step_id),
+      // Resolves once the step is written, so the caller's completion update
+      // (updateStep / processWorkflowCompletion) runs after it. It used to wait
+      // on a promise that never resolved, and threw on an undefined `item`.
+      const res = await UpdateWorkorderstep({
+        workorder_step_id: inputitem?.workorder_step_id,
+        workorder_id: workorder,
+        workorder_workflow_id: inputitem?.work_order_workflow_id,
+        content_note: inputFrom === 'dropdown' ? '' : addInput,
+        choice_result: inputFrom === 'dropdown' ? addInput : '',
+        uuid_id: uuidNO,
+      });
+      await updateLocalDbWorkOrderStep(
+        MathTruncHandler(inputitem?.workorder_step_id),
         '',
         res?.data?.choice_result ? res?.data?.choice_result : addInput,
       );
 
-        const NonReq = NonRequiredStepRules(selectedStep);
-        if (NonReq) {
-          const uuidNo = await generateUuiduuidv4();
-          updateStepComplete(inputitem?.workorder_step_id, false, uuidNo);
-          item.step_complete = 1;
-          setSoftRelaodCheck(!softRelaodCheck);
-        } else {
-          const uuidNo = await generateUuiduuidv4();
-          const res = await updateStepComplete(
-            inputitem?.workorder_step_id,
-            true,
-            uuidNo,
-          );
-          item.step_complete = 0;
-          setSoftRelaodCheck(!softRelaodCheck);
-        }
-
-        let hasTriggered = false;
-
-        const contentNote = inputitem?.content_note.trim(); // Get the trimmed content
-
-        if (!hasTriggered && (contentNote === '' || contentNote !== '')) {
-          // const result = areAllStepsCompleted(it);
-          hasTriggered = true;
-        }
-      });
+      const NonReq = NonRequiredStepRules(selectedStep);
+      const uuidNo = await generateUuiduuidv4();
+      await updateStepComplete(inputitem?.workorder_step_id, !NonReq, uuidNo);
+      setSoftRelaodCheck(!softRelaodCheck);
     } catch (error) {
       console.error(error,'uvwdvwvuwu>>>>>')
     }
@@ -1360,6 +1361,8 @@ MathTruncHandler(inputitem?.workorder_step_id),
      const action = pendingNavigationRef.current;
     pendingNavigationRef.current = null;
     navigation.dispatch(action);
+    } else if (route?.params?.popCount > 1) {
+      navigation.pop(route.params.popCount);
     } else {
       navigation.goBack();
     }
@@ -1381,21 +1384,120 @@ MathTruncHandler(inputitem?.workorder_step_id),
     await readerRef.current?.save();
     saveDocument();
   }
- const handleShare = async () => {
+ const shareFileName = () => {
    const rawFileName = route?.params?.fileName || 'Sample';
-   const shareFileName = rawFileName.toLowerCase().endsWith('.pdf') ? rawFileName : `${rawFileName}.pdf`;
-   const newPath = `${RNFS.CachesDirectoryPath}/${shareFileName}`;
-          const exists = await RNFS.exists(newPath);
-          if (exists) {
-            await RNFS.unlink(newPath);
-          }
-          await RNFS.copyFile(filedPath, newPath);
-          const options = {
-            url: `file://${newPath}`,
-            type: 'application/pdf',
-            failOnCancel: false,
-          };
-          await Share.open(options);
+   return rawFileName.toLowerCase().endsWith('.pdf') ? rawFileName : `${rawFileName}.pdf`;
+ }
+
+ // Copies the viewed PDF into the cache dir under its display name, so
+ // Share / Send Email see a sensible filename instead of the generated one.
+ const copyPdfToCacheForShare = async () => {
+   const newPath = `${RNFS.CachesDirectoryPath}/${shareFileName()}`;
+   if (await RNFS.exists(newPath)) {
+     await RNFS.unlink(newPath);
+   }
+   await RNFS.copyFile(filedPath, newPath);
+   return newPath;
+ }
+
+ const handleShare = async () => {
+   try {
+     const newPath = await copyPdfToCacheForShare();
+     await Share.open({
+       url: `file://${newPath}`,
+       type: 'application/pdf',
+       failOnCancel: false,
+     });
+   } catch (error) {
+     Alert.alert('Error', 'Failed to share the document.');
+   }
+ }
+
+ // Estimate proposal PDFs email a link through /maintenance/estimate/email
+ // instead of attaching the file via the device's own email app. The server
+ // builds the link/subject/body itself from estimate_id + division_id; the
+ // display options here match what the estimate proposal page itself used
+ // to receive via its showAs/showItems/singleLine/acceptInFull link params.
+ const handleSendEstimateEmail = async () => {
+   setLoading(true);
+   try {
+     const estimate = await getOne('SELECT * FROM estimate WHERE estimate_id IN (?, ?)', idVariants(estimateId));
+     const recipient = estimate?.email_id?.trim();
+     if (!recipient) {
+       setShowMessage('This estimate does not have an email address on file.');
+       setMessageModalVisible(true);
+       return;
+     }
+     const divisionId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+     const result = await sendEstimateProposalEmailAsync({
+       estimateId,
+       divisionId,
+       showAs: 'mixed',
+       showItems: true,
+       singleLine: false,
+       acceptInFull: true,
+     });
+     if (!result.success) {
+       setShowMessage(result.message);
+       setMessageModalVisible(true);
+       return;
+     }
+     setShowMessage(`The estimate was emailed to ${recipient}.`);
+     setMessageModalVisible(true);
+   } catch (error) {
+     setShowMessage('Failed to send the estimate email.');
+     setMessageModalVisible(true);
+   } finally {
+     setLoading(false);
+   }
+ }
+
+ const handleSendEmail = async () => {
+   if (estimateId) {
+     return handleSendEstimateEmail();
+   }
+   try {
+     const newPath = await copyPdfToCacheForShare();
+     await Share.shareSingle({
+       social: Share.Social.Email,
+       url: `file://${newPath}`,
+       type: 'application/pdf',
+       filename: shareFileName(),
+       failOnCancel: false,
+     });
+   } catch (error) {
+     Alert.alert('Error', 'No email app is available on this device.');
+   }
+ }
+
+ // API 30+ scoped storage blocks direct writes to the public Downloads
+ // folder, so those builds save to the app's own Documents folder instead
+ // (matches TransactionList.handleExportCSV's Android version split).
+ const handleDownload = async () => {
+   try {
+     if (Platform.OS === 'android' && Platform.Version < 30) {
+       const granted = await PermissionsAndroid.request(
+         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+       );
+       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+         Alert.alert('Permission Denied', 'Storage permission is required to save the file.');
+         return;
+       }
+     }
+     const toDownloads = Platform.OS === 'android' && Platform.Version < 30;
+     const destDir = toDownloads ? RNFS.DownloadDirectoryPath : RNFS.DocumentDirectoryPath;
+     const destPath = `${destDir}/${shareFileName()}`;
+     if (await RNFS.exists(destPath)) {
+       await RNFS.unlink(destPath);
+     }
+     await RNFS.copyFile(filedPath, destPath);
+     Alert.alert(
+       'Downloaded',
+       toDownloads ? `Saved to Downloads:\n${shareFileName()}` : `Saved in app Documents folder:\n${shareFileName()}`,
+     );
+   } catch (error) {
+     Alert.alert('Error', 'Failed to download the document.');
+   }
  }
   const onCustomToolbarItemTapped = async (identifier) => {
     switch (identifier) {
@@ -1423,7 +1525,10 @@ MathTruncHandler(inputitem?.workorder_step_id),
     <View
       testID={pdf_view_test_ids.pdf_view_screen}
       accessibilityLabel={pdf_view_test_ids.pdf_view_screen}
-      accessible={true}
+      // Not accessible: it wraps the whole screen, and an accessible container
+      // hides the header's back / share buttons (and their testIDs) from iOS
+      // automation.
+      accessible={false}
       style={{flex: 1}}
       pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}
@@ -1436,7 +1541,9 @@ MathTruncHandler(inputitem?.workorder_step_id),
         loading={loading}
         action={route?.params?.action}
         handlePdfSave={handlePdfSave}
+        onSharePress={() => setShareOptionsModalVisible(true)}
         handleShare={handleShare}
+        showShareOptionsMenu={!!estimateId}
       />
       <CPDFReaderView
         ref={readerRef}
@@ -1465,6 +1572,14 @@ MathTruncHandler(inputitem?.workorder_step_id),
           discardText={'There are unsaved changes within the PDF. Would you like to discard them?'}
         />
       )}
+      <PdfShareOptionsModal
+        visible={shareOptionsModalVisible}
+        onClose={() => setShareOptionsModalVisible(false)}
+        onShare={handleShare}
+        onSendEmail={handleSendEmail}
+        onDownload={handleDownload}
+        isConnected={isConnected}
+      />
     </View>
   );
 };

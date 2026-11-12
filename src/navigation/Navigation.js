@@ -1,8 +1,9 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import {NavigationContainer} from '@react-navigation/native';
+import {navigationRef} from './NavigationRef';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Login from '../screens/login/Login';
-import BottomtabsNavigation from './BottomtabsNavigation';
+import DrawerNavigation from './DrawerNavigation';
 import ForgetPassword from '../screens/login/ForgetPassword';
 import WorkFlow from '../screens/workflow/WorkFlow';
 import Library from '../screens/library/Library';
@@ -78,6 +79,8 @@ import PinLogin from '../screens/login/PinLogin';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';
 import CreateWorkOrderUi from '../screens/workorder/workorder/createWo/CreateWorkOrderUi';
+import {EstimateDetailsScreen, CreateEstimateScreen, EstimateEditSectionsScreen} from '../screens/estimate';
+import {LaborCatalogScreen, LaborCatalogDetailsScreen} from '../screens/catalogs';
 import AllCustomers from '../screens/customer/settings/AllCustomers';
 import AllTechnicians from '../screens/technicians/AllTechnicians';
 import CustomerContact from '../screens/customer/CustomerContact';
@@ -96,12 +99,10 @@ import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
 import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
-import { getPassCodePin } from '../screens/login/pinStore';
 import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
 import  { WoListImageScreen } from '../screens/workorder/modals/wolistimagemodal/WoListImageScreen';
 import FilePreviewScreen from '../screens/workorder/modals/wolistimagemodal/FilePreviewScreen';
-import { useLoginDetailsStore } from '../store/globalStore';
 import GlobalSearch from '../screens/workorder/search/GlobalSearch';
 import { useGlobalSessionStore } from '../store/globalStore';
 import { useReactNavigationDevTools } from '@rozenite/react-navigation-plugin';
@@ -131,7 +132,7 @@ const AuthStackLayout = () => {
 const ProtectedStackLayout = () => {
   return (
     <ProtectedStack.Navigator screenOptions={{ headerShown: false }}>
-      <ProtectedStack.Screen name={BOTTOM_TAB_NAVIGATION} component={BottomtabsNavigation} options={{ gestureEnabled: false, }} />
+      <ProtectedStack.Screen name={BOTTOM_TAB_NAVIGATION} component={DrawerNavigation} options={{ gestureEnabled: false, }} />
       
       {/* Accessible via navigation.navigate('ChangePassword') from Home/Profile */}
       <ProtectedStack.Screen name={RESET_PASSWORD} component={ResetPassword} />
@@ -173,6 +174,16 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={Strings.CREATE_WORKORDER} component={CreateWorkOrderScreen} />
       <ProtectedStack.Screen name={Strings.CURRENT_MEMBER} component={CurrentMembers} />
       <ProtectedStack.Screen name={Strings.CREATE_WORKORDER_UI} component={CreateWorkOrderUi} />
+      <ProtectedStack.Screen name={Strings.CREATE_ESTIMATE_SCREEN} component={CreateEstimateScreen} />
+      <ProtectedStack.Screen name={Strings.ESTIMATE_DETAILS} component={EstimateDetailsScreen} />
+      <ProtectedStack.Screen name={Strings.ESTIMATE_EDIT_SECTIONS} component={EstimateEditSectionsScreen} />
+      <ProtectedStack.Screen name={Strings.LABOR_CATALOG_SCREEN} component={LaborCatalogScreen} />
+      <ProtectedStack.Screen name={Strings.LABOR_CATALOG_DETAILS_SCREEN} component={LaborCatalogDetailsScreen} />
+      {/* Miscellaneous / Flat Rate Catalogs: the labor screens, configured by route name (catalogTypes SERVICE_CATALOGS). */}
+      <ProtectedStack.Screen name={Strings.MISC_CATALOG_SCREEN} component={LaborCatalogScreen} />
+      <ProtectedStack.Screen name={Strings.MISC_CATALOG_DETAILS_SCREEN} component={LaborCatalogDetailsScreen} />
+      <ProtectedStack.Screen name={Strings.FLAT_RATE_CATALOG_SCREEN} component={LaborCatalogScreen} />
+      <ProtectedStack.Screen name={Strings.FLAT_RATE_CATALOG_DETAILS_SCREEN} component={LaborCatalogDetailsScreen} />
       <ProtectedStack.Screen name={Strings.CUSTOMER_CONTACT} component={CustomerContact} />
       <ProtectedStack.Screen name={Strings.ALL_CUSTOMERS} component={AllCustomers} />
       <ProtectedStack.Screen name={Strings.FULLSCREENWITHZOOM} component={FullScreenWithZoom} />
@@ -195,14 +206,15 @@ const ProtectedStackLayout = () => {
       
     </ProtectedStack.Navigator>
   );
-}
+};
 
 /**
  * 3. Global Controller
  */
 const Navigation = () => {
   
-  const navigationRef = useRef(null);
+  // The app-wide ref (NavigationRef.js), so code outside any screen - the
+  // floating AI assistant, the shake report - can navigate.
   const isLoggedIn = useGlobalSessionStore((state) => state.isLoggedIn);
   const isSetPasscode = useGlobalSessionStore((state) => state.isSetPasscode);
   const isPasscodeVerified = useGlobalSessionStore((state) => state.isPasscodeVerified);

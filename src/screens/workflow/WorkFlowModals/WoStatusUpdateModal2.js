@@ -36,6 +36,7 @@ import {
 } from '../../../services/LocalStorage';
 import { Varaitions} from '../../../utils/constants';
 import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
+import { reportStatusRejection } from '../../../store/WoSignatureStore';
 import { useFontSize } from '../../../components/FontSizeContext';
 
 import { loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -53,6 +54,7 @@ import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderL
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 
 const WoStatusUpdateModal2 = ({
   modalVisible,
@@ -85,6 +87,7 @@ const WoStatusUpdateModal2 = ({
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [statusRejection, setStatusRejection] = useState(null);
   const {width: screenWidth, height: screenHeight} = useWindowDimensions();
   const isPortrait = orientation !== Varaitions.LANDSCAPE;
   const shortSide = Math.min(screenWidth, screenHeight);
@@ -159,9 +162,13 @@ const WoStatusUpdateModal2 = ({
             newstatus,
           );
         } else {
-          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
-          if (!canProceed) return;
+          const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleModal });
+          if (!gate.proceed) return;
           const onlineResp = await wostatusasync(sono, newstatus);
+          if (onlineResp?.rejected) {
+            reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
+            return;
+          }
           const offlineResp = await updateOfflineStatus(sono, newstatus);
           res = internetConnection ? offlineResp : onlineResp;
 
@@ -441,6 +448,10 @@ const WoStatusUpdateModal2 = ({
           jobStatus={jobStatus}
           prvS={prvS}
         />
+        <StatusUpdateFailedModal
+          rejection={statusRejection}
+          onClose={() => setStatusRejection(null)}
+        />
       </Modal>
     </>
   );
@@ -484,13 +495,14 @@ const styles = StyleSheet.create({
     justifyContent: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
     alignItems: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
   }),
-  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
+  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY, flexShrink: 1},
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   fixedBottomButtons: {
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     gap: scale(10),

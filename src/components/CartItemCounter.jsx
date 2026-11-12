@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 import {theme} from '../theme';
-import { JustifyContentProps } from '../utils/Values';
+import { JustifyContentProps, scaleIconBox } from '../utils/Values';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../utils/Responsive';
@@ -55,7 +55,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
               accessibilityLabel={cart_counter_test_ids.add(item.part_number)}
               disabled={disable || isWoCompleted}
               onPress={() => handleAddPress(item)}
-              style={styles.animatedWrapper}>
+              style={[styles.animatedWrapper, addCircleSize()]}>
               <Icon name="add" size={theme.iconSize.base} color={Colors.white} />
             </Pressable>
           ) : vertical ? (
@@ -90,7 +90,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                   testID={cart_counter_test_ids.qty_input(item.part_number)}
                   accessible={true}
                   accessibilityLabel={cart_counter_test_ids.qty_input(item.part_number)}
-                  style={[styles.qtyInput, { width: Math.max(32, value?.toString().length * 12) }]}
+                  style={[styles.qtyInput, { minWidth: Math.max(32, value?.toString().length * 12) }]}
                   value={value?.toString()}
                   onChangeText={(text) => handleManualChange(item, text)}
                   keyboardType="number-pad"
@@ -153,7 +153,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                   testID={cart_counter_test_ids.qty_input(item.part_number)}
                   accessible={true}
                   accessibilityLabel={cart_counter_test_ids.qty_input(item.part_number)}
-                  style={[styles.qtyInput, { width: Math.max(32, value?.toString().length * 12) }]}
+                  style={[styles.qtyInput, { minWidth: Math.max(32, value?.toString().length * 12) }]}
                   value={value?.toString()}
                   onChangeText={(text) => handleManualChange(item, text)}
                   keyboardType="number-pad"
@@ -189,6 +189,14 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
 };
 
 export default React.memo(CartItemCounter);
+
+// The blue "+" circle, sized like the icon inside it: at a fixed 30 the "+",
+// which grows with the icon setting and the device font size, filled the
+// circle and its arms hit the edge.
+const addCircleSize = () => {
+  const size = scaleIconBox(30);
+  return { width: size, height: size, borderRadius: size / 2 };
+};
 
 const styles = StyleSheet.create({
   container: {
@@ -255,13 +263,22 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.base,
     justifyContent:'center',
     paddingVertical: 5,
-    flex: 1
+    // Sized by its digits (minWidth is the 1x floor), so a quantity drawn at
+    // a large text size is not squeezed out by the - / + buttons.
+    flexGrow: 1,
+    flexBasis: 'auto',
   },
+  // Sized by its icon first, then sharing any spare width. flex: 1 started
+  // it at 0, so the counter's width ignored the buttons and a + / - grown
+  // with the icon size was clipped.
   qtyButtonFull: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 'auto',
     alignItems: 'center',
     justifyContent: 'center',
-    height: '100%',
+    // Fills the row's height. A percentage height here resolved against an
+    // auto-height parent and stretched the counter once it sat in flow.
+    alignSelf: 'stretch',
     paddingVertical: 8,
     paddingHorizontal:2,
   },

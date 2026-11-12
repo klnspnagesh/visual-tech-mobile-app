@@ -7,7 +7,26 @@ import useWorkflowDataStore from '../WorkflowStore/stores/WorkflowDataStore';
 import { normalizeChoiceResult } from '../WorkflowStore/stores/StoreHelpers';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
+import { getEquipmentById } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { isEstimateParent } from '../WorkflowParent';
 
+const resolveSocketWorkflowEquipments = async obj => {
+  if (obj?.equipment_id == null) return [];
+  const equipId = String(MathTruncStringHandler(obj.equipment_id));
+  const existing = useWorkflowDataStore.getState().workflowsById?.[String(MathTruncStringHandler(obj.work_order_workflow_id))]?.Equipments;
+  const match = Array.isArray(existing)
+    ? existing.find(e => e && String(MathTruncStringHandler(e.equipment_id)) === equipId && e.equipment_type !== undefined)
+    : null;
+  if (match) return [match];
+  try {
+    const row = await getEquipmentById(obj.equipment_id, true);
+    if (row) return [row];
+  } catch (error) {
+    console.error('resolveSocketWorkflowEquipments error', error);
+  }
+  return [{ equipment_id: obj.equipment_id }];
+};
 
 
 
@@ -20,6 +39,11 @@ export async function processSocketWorkOrderData({
   setWorkorderAttachments,
   assignmentId
 }) {
+  // Socket events carry work order workflow rows: while an estimate's workflows
+  // are on screen the store holds estimate rows, so leave it alone.
+  if (isEstimateParent()) {
+    return;
+  }
 const workflows = useWorkflowDataStore.getState().workflows;
 const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflows;
   if (
@@ -78,26 +102,41 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
       ) {
 
         const workflowUpdates = [];
-        workOrderData.forEach(eventArray => {
+        // An UPDATE can arrive for a workflow whose INSERT never reached this
+        // screen (the AI assistant adds one, then sets its equipment, while its
+        // modal is open). Load those in full instead of merging a partial row.
+        const unknownWorkflowRecords = [];
+        const knownIds = new Set(
+          Object.keys(useWorkflowDataStore.getState().workflowsById || {}).map(id => String(MathTruncStringHandler(id))),
+        );
+        for (const eventArray of workOrderData) {
           const record1 = eventArray[0];
-          if (!record1) return;
+          if (!record1) continue;
 
           const obj = record1.objects?.[0];
-          if (!obj) return;
+          if (!obj) continue;
+
+          if (!knownIds.has(String(MathTruncStringHandler(obj.work_order_workflow_id)))) {
+            unknownWorkflowRecords.push(record1);
+            continue;
+          }
 
           workflowUpdates.push({
             work_order_workflow_id: obj.work_order_workflow_id,
             workflow_note: obj.note || '',
             line_number: obj.line_number ?? null,
             workflow_complete: Number(obj.workflow_complete) || 0,
-            Equipments : obj.equipment_id == null ? [] : [{ equipment_id: obj.equipment_id }],
+            Equipments : await resolveSocketWorkflowEquipments(obj),
             // equipment_id: obj.equipment_id,
             // attribute: obj.attribute,
             // Add any fields you want merged
           });
-        });
+        }
         // FINAL: SINGLE ZUSTAND UPDATE
-        addOrUpdateWorkflows(workflowUpdates);
+        if (workflowUpdates.length > 0) addOrUpdateWorkflows(workflowUpdates);
+        if (unknownWorkflowRecords.length > 0) {
+          await handleWorkflowSocket([], unknownWorkflowRecords, sono, workflows, assignmentId);
+        }
       } else if (workOrderId !== '') {
         await handleWorkOrderOperation(
           workOrderData,
@@ -234,17 +273,21 @@ const handleWorkflowSocket = async (
       });
     });
 
+    const existingUpdates = [];
     updatedWorkflows = updatedWorkflows.map(wf => {
       const id = normalizeId(wf.work_order_workflow_id);
       const upd = latestMap.get(id);
       if (!upd) return wf;
 
-      return {
-        ...wf,
-        line_number: upd?.line_number ?? wf.line_number,
+      const fields = {
+        line_number: upd?.line_number != null ? Number(upd.line_number) : wf.line_number,
         workflow_note: upd?.note ?? wf.workflow_note,
-        workflow_complete: upd?.workflow_complete ?? wf.workflow_complete,
+        workflow_complete: upd?.workflow_complete != null ? Number(upd.workflow_complete) || 0 : wf.workflow_complete,
       };
+      if (workflows?.some(w => normalizeId(w?.work_order_workflow_id) === id)) {
+        existingUpdates.push({ work_order_workflow_id: wf.work_order_workflow_id, ...fields });
+      }
+      return { ...wf, ...fields };
     });
 
 
@@ -262,6 +305,9 @@ const handleWorkflowSocket = async (
         {}
       ),
     });
+    if (existingUpdates.length > 0) {
+      useWorkflowDataStore.getState().addOrUpdateWorkflows(existingUpdates);
+    }
     getWoStatsBasedOnId(Number(sono), { workflow: true });
   } catch (err) {
     console.error("Error processing workflow socket:", err);

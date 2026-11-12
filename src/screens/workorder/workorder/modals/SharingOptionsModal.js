@@ -167,16 +167,16 @@ const handleQuickShare = async () => {
               <View style={styles.headerRow}>
                 <Text style={styles.textStyleHeading(fontSize)}>Share
                 </Text>
-
-                <Pressable testID={modal_test_ids.share_modal_close}
-                  accessible={true}
-                  accessibilityLabel={modal_test_ids.share_modal_close}
-                  onPress={close}
-                  hitSlop={styles.hitSlop}
-                  style={styles.touchWrapper}>
-                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                </Pressable>
               </View>
+
+              <Pressable testID={modal_test_ids.share_modal_close}
+                accessible={true}
+                accessibilityLabel={modal_test_ids.share_modal_close}
+                onPress={close}
+                hitSlop={styles.hitSlop}
+                style={styles.touchWrapper}>
+                <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+              </Pressable>
               <View style={styles.copyContainer}>
                 <Pressable
                   testID={wo_list_modal_test_ids.sharing_options_copy_link}
@@ -257,10 +257,12 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(8),
      padding:  moderateScale(6),
     justifyContent: 'space-around',
+    position: 'relative',
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: moderateScale(6),
   },
 
@@ -285,8 +287,9 @@ const styles = StyleSheet.create({
     padding: moderateScale(5),
     fontSize:theme.fontSize.px17,
   }),
+  // Takes what the copy icon leaves, so a larger copy icon is not pushed out.
   textclipStyle: {
-    width: '92%',
+    flex: 1,
   },
   copyContainer: {
     flexDirection: 'row',
@@ -300,6 +303,7 @@ const styles = StyleSheet.create({
   buttonsView: {
     flexDirection: 'row',
     justifyContent: 'center',
+    flexWrap: 'wrap',
     gap: moderateScale(20),
     padding: moderateScale(10),
 
@@ -312,6 +316,9 @@ const styles = StyleSheet.create({
     color: 'black',
   }),
       touchWrapper: {
+      position: 'absolute',
+      top: moderateScale(6),
+      right: 0,
       padding: moderateScale(4),
       borderRadius: moderateScale(8),
       justifyContent: 'center',

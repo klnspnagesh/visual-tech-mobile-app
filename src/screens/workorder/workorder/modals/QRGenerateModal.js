@@ -142,7 +142,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                 }}>
-                <View>
+                <View style={{flexShrink: 1}}>
                   <Text style={styles.textStyleHeading}>
                     QR Code Generation
                   </Text>
@@ -225,6 +225,8 @@ const styles = StyleSheet.create({
     width: '95%',
     alignSelf: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    rowGap: 8,
   },
 
   textStyleHeading: {

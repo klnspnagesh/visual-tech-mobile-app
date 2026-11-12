@@ -1,12 +1,20 @@
-import db from '../../sqlDatabase/SqliteMainDb';
+import sqliteDb from '../../sqlDatabase/SqliteMainDb';
+import {isEstimateParent, workflowDb, workflowReferenceTypes} from '../../screens/workflow/WorkflowParent';
+
+// Workflow tables follow the active Workflows screen (work order or estimate);
+// functions that background code calls take a parent and use workflowDb(sqliteDb, parent).
+const db = workflowDb(sqliteDb);
 import {
   getSpecificWorkFlowsAsync,
   getwoWorkflowSummary,
   getwoWorkflowStepSummary,
+  parseList,
+  sameId,
 } from '../../services/WorkFlowService';
 import {notesTagsTypes} from '../../utils/constants';
 import {deleteWorkflowEquipFun} from '../../screens/equipment/workflows/workflowEquipUtils';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
+import useWorkflowDataStore from '../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 
 export const insertWorkFlowlistFn = async (workflows) => {
   let workflowRes = {};
@@ -63,9 +71,9 @@ export const insertWorkFlowlistFn = async (workflows) => {
 };
 
 
-export const bulkUpdateUsers = async ln_nmbrs => {
+export const bulkUpdateUsers = async (ln_nmbrs, parent) => {
   try {
-    await db.transaction(tx => {
+    await workflowDb(sqliteDb, parent).transaction(tx => {
       ln_nmbrs.forEach(user => {
         const {work_order_workflow_id, line_number} = user;
         tx.executeSql(
@@ -182,7 +190,7 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
       db.transaction(async tx => {
         tx.executeSql(
           'DELETE FROM attachment WHERE reference_type = ? AND reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?)',
-          [notesTagsTypes.work_order_step, work_order_workflow_id],
+          [workflowReferenceTypes().step, work_order_workflow_id],
           async (_tx, attachmentres) => {
             _tx.executeSql(
               'DELETE FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
@@ -193,8 +201,8 @@ export const deleteWorkorderWorkflowsData = async work_order_workflow_id => {
                   [work_order_workflow_id],
                   async (___tx, notesres) => {
                     ___tx.executeSql(
-                      'DELETE FROM tag WHERE reference_type = 101 AND reference_id = ?',
-                      [work_order_workflow_id],
+                      'DELETE FROM tag WHERE reference_type = ? AND reference_id = ?',
+                      [workflowReferenceTypes().workflow, work_order_workflow_id],
                       async (____tx, tagsres) => {
                         resolve(true);
                       },
@@ -256,6 +264,50 @@ export const deleteWorkorderWorkflowsData2 = async work_order_workflow_id => {
   });
 };
 
+// A workflow added from a multi workflow step is listed on that step's (or its root
+// step's) attribute-level associated_workflow as { workflow_id, work_order_workflow_id }.
+// Drops that entry when the workflow is deleted. Runs inside the delete's transaction;
+// its error callbacks return false so a failure here never rolls back the delete.
+const dropAssociatedWorkflowEntry = (tx, work_order_workflow_id) => {
+  tx.executeSql(
+    'SELECT work_order_workflow_step_id, attribute FROM work_order_workflow_step WHERE attribute LIKE ?',
+    [`%${MathTruncStringHandler(work_order_workflow_id)}%`],
+    (_tx, {rows}) => {
+      rows.raw().forEach(row => {
+        try {
+          const attribute = JSON.parse(row?.attribute);
+          const attr = attribute?.[0];
+          const associated = parseList(attr?.associated_workflow);
+          const kept = associated.filter(
+            wf => !(wf?.work_order_workflow_id && sameId(wf.work_order_workflow_id, work_order_workflow_id)),
+          );
+          if (kept.length === associated.length) return;
+          attr.associated_workflow = kept;
+          _tx.executeSql(
+            'UPDATE work_order_workflow_step SET attribute = ? WHERE work_order_workflow_step_id = ?',
+            [JSON.stringify(attribute), row.work_order_workflow_step_id],
+            () =>
+              useWorkflowDataStore.getState().updateStep(row.work_order_workflow_step_id, step => ({
+                ...step,
+                associated_workflow: kept,
+              })),
+            (_t, error) => {
+              console.error('Error removing associated workflow entry:', error);
+              return false;
+            },
+          );
+        } catch (error) {
+          console.error('Error removing associated workflow entry:', error);
+        }
+      });
+    },
+    (_tx, error) => {
+      console.error('Error reading steps for associated workflow cleanup:', error);
+      return false;
+    },
+  );
+};
+
 export const deleteWorkorderWorkflowBasedOnId = async (
   work_order_workflow_id,
   equipId,
@@ -269,6 +321,7 @@ export const deleteWorkorderWorkflowBasedOnId = async (
             'DELETE FROM work_order_workflow WHERE work_order_workflow_id = ?',
             [MathTruncStringHandler(work_order_workflow_id)],
             async (_tx, result) => {
+              dropAssociatedWorkflowEntry(_tx, work_order_workflow_id);
               if (result.rowsAffected > 0) {
                 if (equipId > 0) {
                   try {
@@ -331,9 +384,14 @@ export const deleteWorkorderWorkflowBasedOnIdTag =
     try {
       return await new Promise((resolve, reject) => {
         db.transaction(tx => {
+          // Estimate workflow tags are scoped by type (112) so an estimate id can never
+          // remove a work order workflow's tags; work orders keep the id-only delete.
+          const estimateTypes = isEstimateParent() ? workflowReferenceTypes() : null;
           tx.executeSql(
-            'DELETE FROM tag WHERE reference_id = ?',
-            [work_order_workflow_id],
+            estimateTypes
+              ? 'DELETE FROM tag WHERE reference_id = ? AND reference_type = ?'
+              : 'DELETE FROM tag WHERE reference_id = ?',
+            estimateTypes ? [work_order_workflow_id, estimateTypes.workflow] : [work_order_workflow_id],
             (_tx, results) => {
               if (results.rowsAffected > 0) {
                 resolve(true);
@@ -405,9 +463,9 @@ export const workFlowCount = sono => {
   });
 };
 
-export const getSteptypeBasedOnReferenceId = (reference_id) => {
+export const getSteptypeBasedOnReferenceId = (reference_id, parent) => {
   return new Promise((resolve, reject) => {
-    db.transaction(tx => {
+    workflowDb(sqliteDb, parent).transaction(tx => {
       tx.executeSql(
         'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_step_id = ?',
         [MathTruncHandler(reference_id)],
@@ -457,10 +515,14 @@ export const deleteRecentViewOnWorkorderWFById =async (reference_id)=>{
     try {
       return await new Promise((resolve, reject) => {
         db.transaction(tx => {
+                // as for tags: estimate memory board rows are removed by type (112) as well
+                const estimateTypes = isEstimateParent() ? workflowReferenceTypes() : null;
                 tx.executeSql(
-                  `DELETE FROM recent_view
+                  estimateTypes
+                    ? 'DELETE FROM recent_view WHERE reference_id = ? AND reference_type = ?'
+                    : `DELETE FROM recent_view
                    WHERE reference_id = ?`,
-                  [reference_id],
+                  estimateTypes ? [reference_id, estimateTypes.workflow] : [reference_id],
                   () => resolve(true),
                   (_, error) => reject(error),
                 );

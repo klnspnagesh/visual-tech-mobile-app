@@ -1,0 +1,163 @@
+import React, {useCallback, useEffect, useState} from 'react';
+import {ActivityIndicator, Alert, ScrollView, StyleSheet} from 'react-native';
+import {theme} from '../../../../theme';
+import Colors from '../../../../utils/Colors';
+import {scale} from '../../../../utils/Responsive';
+import Strings from '../../../../utils/Strings';
+import {PARTSSCREEN, PDFCOMVIEW} from '../../../../utils/constants';
+import {useRolePermission} from '../../../../utils/rolePermissions';
+import {SubNavigation} from '../../../../navigation/SubNavigation';
+import {
+  DEFAULT_PART_IMAGE,
+  getPartsLogoAsync,
+  openCatalogItemDetails,
+} from '../../../catalogs/catalogItemDetails';
+import useEstimateStore from '../../store/useEstimateStore';
+import useProposalStore, {toId as toProposalStoreId} from '../../store/useProposalStore';
+import useEstimateCartStore from '../../store/useEstimateCartStore';
+import {addCatalogSelectionToCart, loadProposals} from '../../data/proposalData';
+import {generateEstimateProposalsPdf} from '../../proposals/EstimateProposalsPdf';
+import {estimate_details_test_ids} from '../../../../utils/AutomationTestId';
+import EstimateDetailProposalsSection from '../sections/EstimateDetailProposalsSection';
+import EstimateDetailCartSection from '../sections/EstimateDetailCartSection';
+
+const EMPTY_LIST = [];
+
+/**
+ * "Registry" tab of Estimate Details (Figma "Estimate Registry"): Proposals
+ * and the Cart. The cart lists every line item of the estimate (each
+ * proposal's plus its own). The cart's catalogs hand their picks back to
+ * Estimate Details as route.params.catalogSelection; they are saved on the
+ * estimate itself (outside any proposal) and the cart reloads.
+ */
+const EstimateRegistryTab = ({estimateId, catalogSelection, navigation}) => {
+  const sections = useProposalStore(
+    state => state.proposalsByEstimateId[toProposalStoreId(estimateId)]?.sections ?? EMPTY_LIST,
+  );
+  const loadedCart = useEstimateCartStore(state => state.cartByEstimateId[String(estimateId)]);
+  const cartEntries = loadedCart ?? EMPTY_LIST;
+  const [loading, setLoading] = useState(false);
+  // Parts search is priced for the estimate's customer.
+  const customerId = useEstimateStore(state => state.estimatesById[String(estimateId)]?.customer_id);
+  const [partsLogo, setPartsLogo] = useState(DEFAULT_PART_IMAGE);
+
+  useEffect(() => {
+    getPartsLogoAsync().then(setPartsLogo);
+  }, []);
+
+  // Once per estimate: local proposals at once, then the server's proposals and line
+  // items together. Usually already running - Estimate Details starts it on open.
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    loadProposals(estimateId).finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [estimateId]);
+
+  // Take the hand-back once, then clear it so a remount cannot add it again.
+  useEffect(() => {
+    if (!catalogSelection) {
+      return;
+    }
+    navigation.setParams({catalogSelection: undefined});
+    addCatalogSelectionToCart(estimateId, catalogSelection).then(result => {
+      if (!result.success) {
+        Alert.alert('Cart not saved', result.message);
+      }
+    });
+  }, [catalogSelection, estimateId, navigation]);
+
+  const openNewSection = useCallback(
+    () => navigation.navigate(Strings.ESTIMATE_EDIT_SECTIONS, {estimateId}),
+    [navigation, estimateId],
+  );
+
+  const openSection = useCallback(
+    sectionKey => navigation.navigate(Strings.ESTIMATE_EDIT_SECTIONS, {estimateId, sectionKey}),
+    [navigation, estimateId],
+  );
+
+  // Figma "PDF" action on the Registry proposal card: that section alone as a PDF.
+  const generateSectionPdf = useCallback(
+    async sectionKey => {
+      const section = sections.find(candidate => candidate.key === sectionKey);
+      if (!section) {
+        return;
+      }
+      const result = await generateEstimateProposalsPdf({estimateId, sections: [section]});
+      if (!result?.success) {
+        Alert.alert('Error', result?.reason || 'Failed to generate the proposal PDF.');
+        return;
+      }
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation,
+        params: {
+          fileName: result.data.name,
+          filePath: result.data.path,
+          title: section.name,
+          action: 'view',
+          estimateId,
+        },
+      });
+    },
+    [sections, estimateId, navigation],
+  );
+
+  // Opens on parts; the catalog's filters switch to labor. Without the parts
+  // permission PartsScreen closes itself, so it opens on labor instead.
+  const canViewParts = useRolePermission('parts.list.view');
+  const canCreateProposalSection = useRolePermission('estimates.proposals.create');
+  const openCatalog = useCallback(
+    () =>
+      navigation.navigate(canViewParts ? PARTSSCREEN : Strings.LABOR_CATALOG_SCREEN, {
+        returnTo: Strings.ESTIMATE_DETAILS,
+        custNo: customerId,
+      }),
+    [navigation, customerId, canViewParts],
+  );
+
+  const openCartItem = useCallback(
+    entry => openCatalogItemDetails(navigation, entry.type, entry.item),
+    [navigation],
+  );
+
+  return (
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {loading && !loadedCart && sections.length === 0 ? (
+        <ActivityIndicator
+          style={styles.loader}
+          color={Colors.blue7}
+          testID={estimate_details_test_ids.registry_loading}
+        />
+      ) : null}
+      <EstimateDetailProposalsSection
+        sections={sections}
+        onAdd={canCreateProposalSection ? openNewSection : undefined}
+        onEdit={openSection}
+        onGeneratePdf={generateSectionPdf}
+      />
+      <EstimateDetailCartSection
+        entries={cartEntries}
+        partsLogo={partsLogo}
+        onOpenCatalog={openCatalog}
+        onOpenItem={openCartItem}
+      />
+    </ScrollView>
+  );
+};
+
+export default React.memo(EstimateRegistryTab);
+
+const styles = StyleSheet.create({
+  content: {
+    gap: scale(theme.spacing.xs),
+    paddingHorizontal: scale(theme.spacing.xs),
+    paddingBottom: scale(theme.spacing.xxl),
+  },
+  loader: {
+    paddingVertical: scale(theme.spacing.md),
+  },
+});

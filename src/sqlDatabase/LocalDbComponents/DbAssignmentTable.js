@@ -5,7 +5,7 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { fetchDetails } from './DbWorkOrderoffline';
-import { MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { MathTruncStringHandler, idVariants } from '../../components/MathTruncHandler';
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -151,18 +151,26 @@ export const insertWOinAssignmentTableOffline = async (
       db.transaction(
         tx => {
           tx.executeSql(
-            'SELECT COUNT(*) AS count FROM assignment WHERE work_order_id = ? AND technician_code = ?',
-            [presentWorkOrder.work_order_id, techCode],
+            'SELECT COUNT(*) AS count FROM assignment WHERE work_order_id IN (?, ?) AND technician_code = ?',
+            [...idVariants(presentWorkOrder.work_order_id), techCode],
             (innertx, result) => {
               const techCount = result.rows.item(0).count;
               if (techCount > 0) {
                 innertx.executeSql(
-                  'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
-                  [presentWorkOrder.work_order_id, techCode],
+                  'SELECT * FROM assignment WHERE work_order_id IN (?, ?) AND technician_code = ?',
+                  [...idVariants(presentWorkOrder.work_order_id), techCode],
                   (updatetx, selectResult) => {
+                    const callerAssignmentBase = idVariants(assignment_id)[0];
                     let techassignmentId = selectResult.rows.item(0).assignment_id;
+                    for (let i = 0; i < selectResult.rows.length; i++) {
+                      const rowAssignmentId = selectResult.rows.item(i).assignment_id;
+                      if (callerAssignmentBase !== null && idVariants(rowAssignmentId)[0] === callerAssignmentBase) {
+                        techassignmentId = rowAssignmentId;
+                        break;
+                      }
+                    }
                     updatetx.executeSql(
-                      'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE work_order_id = ? AND assignment_id = ?',
+                      'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE work_order_id IN (?, ?) AND assignment_id IN (?, ?)',
                       [
                         loggedInSponsor,
                         presentWorkOrder.status,
@@ -172,8 +180,8 @@ export const insertWOinAssignmentTableOffline = async (
                         presentWorkOrder.transaction_id,
                         'test',
                         presentWorkOrder.interface_number,
-                        presentWorkOrder.work_order_id,
-                        assignment_id || techassignmentId,
+                        ...idVariants(presentWorkOrder.work_order_id),
+                        ...idVariants(techassignmentId),
                       ],
                       (updateinnertx, updateResults) => {
                         handlePostUpdate(updateinnertx, updateResults, techCode);
@@ -238,8 +246,8 @@ export const insertWOinAssignmentTableOffline = async (
             if (result.rowsAffected > 0) {
               let assignments = [];
               innertx.executeSql(
-                'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
-                [presentWorkOrder.work_order_id, techCode],
+                'SELECT * FROM assignment WHERE work_order_id IN (?, ?) AND technician_code = ?',
+                [...idVariants(presentWorkOrder.work_order_id), techCode],
                 (_tx, tes) => {
                   for (let i = 0; i < tes.rows.length; i++) {
                     assignments.push(tes.rows.item(i));
@@ -292,6 +300,21 @@ export const deleteWoAssignment = async (technician, woId) => {
     });
   });
 };
+
+export const getAssignmentById = assignmentId =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM assignment WHERE assignment_id = ?',
+        [MathTruncStringHandler(assignmentId)],
+        (_, results) => resolve(results.rows.length > 0 ? results.rows.item(0) : null),
+        (_, error) => {
+          reject(error);
+          return false;
+        },
+      );
+    });
+  });
 
 export const insertAssignments = async asigData => {
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
@@ -372,6 +395,26 @@ export const updateAssignments = async (asigData, client_id) => {
 
         // Iterate over the asigData array to update each record
         assignments.forEach(assignment => {
+          if (assignment?.assignment_id != null) {
+            tx.executeSql(
+              `DELETE FROM assignment
+               WHERE assignment_id = ?
+                 AND EXISTS (
+                   SELECT 1 FROM assignment
+                   WHERE work_order_id = ? AND technician_code = ? AND assignment_id != ?
+                     AND assignment_id NOT IN (
+                       SELECT client_id FROM Transactions
+                       WHERE server_sync = 0 AND table_name = 'labor_status_change'
+                     )
+                 )`,
+              [
+                assignment.assignment_id,
+                client_id,
+                String(assignment.technician_code ?? ''),
+                assignment.assignment_id,
+              ],
+            );
+          }
           tx.executeSql(
             `UPDATE assignment
              SET
@@ -387,7 +430,14 @@ export const updateAssignments = async (asigData, client_id) => {
                work_order_id = ?,
                assignment_id = ?
              WHERE
-               work_order_id = ? AND technician_code = ?`,
+               work_order_id = ? AND technician_code = ?
+               -- Skip offline placeholder assignments (Suspend follow-up / lunch task): their id
+               -- is a still-pending labor call's client_id, and that call's own sync re-keys them.
+               -- Matching them too gives two rows the same assignment_id and the UPDATE fails.
+               AND assignment_id NOT IN (
+                 SELECT client_id FROM Transactions
+                 WHERE server_sync = 0 AND table_name = 'labor_status_change'
+               )`,
             [
               assignment.sponsor_id,
               assignment.status,
@@ -411,10 +461,12 @@ export const updateAssignments = async (asigData, client_id) => {
             },
           );
         });
-        resolve(); // Resolve promise after all updates
       },
       error => {
         reject(error);
+      },
+      () => {
+        resolve();
       },
     );
   });

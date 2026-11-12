@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert } from 'react-native';
+import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert, ScrollView } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
@@ -42,6 +42,9 @@ export const signatureWebStyle = `
     background-color: #b7b6b6ff;
     overflow: hidden;
   }
+  canvas {
+    opacity: 0;
+  }
 </style><script>
 (function () {
   function cropToContent(canvas) {
@@ -79,7 +82,39 @@ export const signatureWebStyle = `
   // last known CSS size to compute that scale factor on each resize.
   var lastClientWidth = 0;
   var lastClientHeight = 0;
- 
+
+  function fitDataURL(dataUrl, options, callback) {
+    var self = this;
+    var img = new Image();
+    self._reset();
+    img.onload = function () {
+      var canvas = self.canvas;
+      var ctx = self._ctx;
+      var ratio = Math.max(window.devicePixelRatio || 1, 1);
+      var cw = canvas.width / ratio;
+      var ch = canvas.height / ratio;
+      var iw = img.width / ratio;
+      var ih = img.height / ratio;
+      var s = Math.min(1, cw / iw, ch / ih);
+      var w = iw * s;
+      var h = ih * s;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      ctx.globalCompositeOperation = self._isDrawing ? 'source-over' : 'destination-out';
+      if (callback) callback();
+    };
+    img.onerror = function (error) {
+      if (callback) callback(error);
+    };
+    img.src = dataUrl;
+    self._isEmpty = false;
+    if (!self._startingSignature) self._startingSignature = dataUrl;
+  }
+
   function scalePointGroups(pointGroups, scaleX, scaleY) {
     var out = [];
     for (var i = 0; i < pointGroups.length; i++) {
@@ -128,14 +163,11 @@ export const signatureWebStyle = `
     ctx.scale(ratio, ratio);
 
     if (startingSignature) {
-      var img = new Image();
-      img.onload = function () {
-        ctx.drawImage(img, 0, 0, newWidth, newHeight);
+      pad.fromDataURL(startingSignature, {}, function () {
         if (hasContent) {
           pad.fromData(scalePointGroups(pointGroups, scaleX, scaleY), true);
         }
-      };
-      img.src = startingSignature;
+      });
     } else if (hasContent) {
       pad.fromData(scalePointGroups(pointGroups, scaleX, scaleY));
     }
@@ -144,11 +176,22 @@ export const signatureWebStyle = `
     lastClientHeight = newHeight;
   }
  
+  function showCanvas() {
+    var canvas = document.querySelector('canvas');
+    if (canvas) canvas.style.opacity = '1';
+  }
+
   var attempts = 0;
   var poll = setInterval(function () {
-    if (++attempts > 150) { clearInterval(poll); return; }
+    if (++attempts > 150) { clearInterval(poll); showCanvas(); return; }
     if (typeof window.readSignature === 'function' && window.signaturePad) {
       clearInterval(poll);
+      window.signaturePad.fromDataURL = fitDataURL;
+      if (window.signaturePad._startingSignature && !window.signaturePad.toData().length) {
+        window.signaturePad.fromDataURL(window.signaturePad._startingSignature, {}, showCanvas);
+      } else {
+        showCanvas();
+      }
       window.readSignature = function () {
         var canvas = document.querySelector('canvas');
         var pad = window.signaturePad;
@@ -169,6 +212,20 @@ export const signatureWebStyle = `
       // existing strokes at the new size instead of remounting the whole
       // canvas on rotation (which was wiping out unsaved signatures).
       window.addEventListener('resize', handleResize);
+      // The pad sizes the canvas once, at page load. If the WebView has no size
+      // yet at that moment (opening the modal right after closing it can do
+      // this), the canvas stays 0x0: the pad looks normal but takes no strokes,
+      // and no window resize follows to fix it. Resize whenever the canvas'
+      // on-screen size stops matching its pixel size.
+      if (canvas && window.ResizeObserver) {
+        new ResizeObserver(function () {
+          var ratio = Math.max(window.devicePixelRatio || 1, 1);
+          if (canvas.width !== Math.floor(canvas.clientWidth * ratio) ||
+              canvas.height !== Math.floor(canvas.clientHeight * ratio)) {
+            handleResize();
+          }
+        }).observe(canvas);
+      }
     }
   }, 50);
 })();
@@ -196,7 +253,13 @@ const SignatureScreen = ({
     useEffect(() => {
         if (!isVisible) {
             setCanvasReady(false);
+            return;
         }
+        // onShow is not guaranteed to fire (e.g. when this opens while another
+        // Modal is still dismissing), and without it the canvas never mounts and
+        // the pad takes no input. Mount it anyway once the fade-in has finished.
+        const fallback = setTimeout(() => setCanvasReady(true), 500);
+        return () => clearTimeout(fallback);
     }, [isVisible]);
  
     // useWindowDimensions does NOT update inside a Modal on iOS when the device
@@ -278,14 +341,18 @@ const SignatureScreen = ({
                         </Pressable>
                     </View>
  
-                    <View>
-                        <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.name}</Text></Text>
-                    </View>
+                    {/* Capped and scrollable: a long instruction at a large text size
+                        otherwise pushed the pad and its Save button out of the card. */}
+                    <ScrollView style={styles.stepInfo}>
+                        <View>
+                            <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.name}</Text></Text>
+                        </View>
                
-                    <View>
-                        {signatureData?.step_instructions.length > 0 &&
-                            <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.step_instructions}</Text></Text>}
-                    </View>
+                        <View>
+                            {signatureData?.step_instructions.length > 0 &&
+                                <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:theme.fontFamily.regular}}>{signatureData?.step_instructions}</Text></Text>}
+                        </View>
+                    </ScrollView>
                     <View style={styles.container}>
                         <View style={styles.preview}>
                             {signature && (
@@ -343,6 +410,7 @@ const SignatureScreen = ({
                             <DynamicButton
                                 title={'Clear'}
                                 Icon={CloseMainIcon}
+                                testID={reusable_component_test_ids.signature_clear_button}
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleGoBack}
                                 disabled={isLoading}
@@ -351,6 +419,7 @@ const SignatureScreen = ({
                             <DynamicButton
                                 title="Save"
                                 Icon={SaveIcon}
+                                testID={reusable_component_test_ids.signature_save_button}
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleSave}
                                 loading={isLoading}
@@ -428,6 +497,10 @@ const styles = StyleSheet.create({
         fontSize: theme.fontSize.lg,
         fontWeight: 'bold',
         color: '#080808',
+    },
+    stepInfo: {
+        flexGrow: 0,
+        maxHeight: '30%',
     },
     stepName: {
         // fontSize: theme.fontSize.xs,

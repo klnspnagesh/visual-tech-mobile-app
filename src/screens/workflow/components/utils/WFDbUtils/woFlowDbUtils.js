@@ -1,4 +1,5 @@
 import SQLite from 'react-native-sqlite-storage';
+import { workflowDb } from '../../../WorkflowParent';
 
 import Strings from '../../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../../components/MathTruncHandler';
@@ -13,7 +14,8 @@ const openDatabase = () => {
   });
 };
 
-const db = openDatabase();
+// Workflow tables follow the active Workflows screen (work order or estimate)
+const db = workflowDb(openDatabase());
 
 
 export const getWorkflowStepsForEquipment = async (equipmentId, workflowId, sono) => {

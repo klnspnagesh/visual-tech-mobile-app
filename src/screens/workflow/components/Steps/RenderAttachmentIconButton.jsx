@@ -9,10 +9,15 @@ import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
 import { workflows_test_ids } from "../../../../utils/AutomationTestId";
 import { getRolePermission } from "../../../../utils/rolePermissions";
+import { workflowPermission } from '../../WorkflowParent';
+import { useFontSize } from "../../../../components/FontSizeContext";
+import { scaleIconBox } from "../../../../utils/Values";
 
 const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPicker }) => {
-    const canViewWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.view');
-    const canCreateWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.create');
+    // Re-renders on an icon-size change so the ring below is re-measured.
+    useFontSize();
+    const canViewWorkflowAttachments = getRolePermission(workflowPermission('attachments.view'));
+    const canCreateWorkflowAttachments = getRolePermission(workflowPermission('attachments.create'));
 
     // Fallback to old behaviour for step components not yet updated
     const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
@@ -72,8 +77,9 @@ const styles = StyleSheet.create({
         if (hasAttachments) {
             return {
                 marginTop: 2,
-                height: 24,
-                width: 24,
+                // The .svg inside grows with the icon setting; the ring follows it.
+                height: scaleIconBox(24),
+                width: scaleIconBox(24),
                 borderRadius: 12,
                 borderColor: Colors.gray4,
                 justifyContent: 'center',

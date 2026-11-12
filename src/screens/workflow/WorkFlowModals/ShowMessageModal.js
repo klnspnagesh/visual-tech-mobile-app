@@ -12,6 +12,7 @@ import { alignProps, FlexProps, JustifyContentProps, ModalPositions } from '../.
 import { WINDOWHEIGHT } from '../../../utils/constants';
 import CheckRing from '../../../assets/Images/CheckRing.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const isOkLabel = label => typeof label === 'string' && label.trim().toLowerCase() === Strings.BTNPOSITIVE.toLowerCase();
 const isCancelLabel = label => typeof label === 'string' && label.trim().toLowerCase() === Strings.CANCEL.toLowerCase();
@@ -51,11 +52,12 @@ const ShowMessageModal = ({
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={styles.modalView}>
                 <View style={styles.contentView}>
-                            <View style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
+                  {/* Scrolls a long message at a large text size instead of clipping it. */}
+                  <ScrollView style={{ maxHeight: WINDOWHEIGHT * 0.5 }}>
                     <Text style={[styles.message(fontSize), centerMessage && styles.messageCentered]}>
                       {showMessage}
                     </Text>
-                  </View>
+                  </ScrollView>
                   {isLoading && (
                     <ActivityIndicator size="large" color={Colors.blue7} style={styles.loadingIndicator} />
                   )}
@@ -64,6 +66,7 @@ const ShowMessageModal = ({
                   {multipleActions &&
                     <View style={[styles.customButtonView, styles.customButtonViewMultiple]}>
                     <CustomButton
+                      testID={workflow_modal_test_ids.workflow_show_message_secondary}
                       btnStyle={[styles.cancelButton, styles.cancelButtonMultiple]}
                       text={secondaryResponseButton}
                       onClick={closeModal}
@@ -77,6 +80,7 @@ const ShowMessageModal = ({
                   }
                   <View style={[styles.customButtonView, multipleActions && styles.customButtonViewMultiple]}>
                     <CustomButton
+                      testID={workflow_modal_test_ids.workflow_show_message_primary}
                       btnStyle={[styles.cancelButton, multipleActions && styles.cancelButtonMultiple]}
                       text={primaryResponseButton}
                       onClick={handleMessageModal}
@@ -117,7 +121,7 @@ const styles = StyleSheet.create({
   cancelButton: {
     width: '65%',
     // backgroundColor: Colors.blue7,
-    height: 35,
+    minHeight: 35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,

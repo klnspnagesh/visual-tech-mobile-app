@@ -7,6 +7,7 @@ import { setIsOfflineSyncing, useLoginDetailsStore } from '../store/globalStore'
 import {
   action,
   APIMETHODS,
+  LINK_RELATION_BULK,
   notesTagsTypes,
   referenceType,
   tableName,
@@ -16,20 +17,147 @@ import Strings from '../utils/Strings';
 import {
   DeleteTransactionTransactionUploader,
   getTransactions,
+  UpdateTransactionFunOfflineDelete,
     updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
-import { uploadPendingBlobAttachment } from './AttachmentServices';
+import { syncPendingRename, uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
-import apiClient from './ApiClient';
+import apiClient, { middlewareApi } from './ApiClient';
+import {
+  getWorkOrderIdForWorkflowActivity,
+  resyncActivityLinesForWorkOrder,
+} from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import {
+  getQueuedLinkRelationTransactions,
+  isLinkPayloadReady,
+} from '../sqlDatabase/LocalDbComponents/DbLinkRelation';
 
+import { resolveOfflineIds } from './OfflineIdResolver';
 const isNetworkError = err => {
   const msg = String(err?.message || err || '');
   return /network request failed|failed to fetch|unable to resolve host|no address associated with hostname|timed? ?out/i.test(msg);
 };
 
-export const uploadTransactions = async (
-) => {
-  
+// The work order whose activity_line timeline BE changed when it applied this transaction,
+// or null. Lunch-task labor calls are skipped: they carry the task number, not a work order.
+const laborTimelineWorkOrderId = async transaction => {
+  let data = null;
+  try { data = JSON.parse(transaction.transaction_data); } catch { }
+  switch (transaction.table_name) {
+    case tableName?.labor_status_change:
+      return data?.reference_type === notesTagsTypes.unapplied_time ? null : data?.workorder_id ?? null;
+    case tableName?.workflow_complete:
+      return String(data?.Type) === '1' ? getWorkOrderIdForWorkflowActivity(data?.woWorkflowid) : null;
+    case tableName?.workorder_workflow_Delete:
+      return transaction.request_uri?.match(/[?&]work_order_id=([^&]+)/)?.[1] ?? null;
+    default:
+      return null;
+  }
+};
+
+// A queued link change whose equipment ids are all server ids (not offline uuids).
+const isLinkTransactionReady = transaction => {
+  try {
+    return isLinkPayloadReady(JSON.parse(transaction.transaction_data || '{}'));
+  } catch {
+    return false;
+  }
+};
+
+// Sends queued link_relation changes in one /Maintenance/LinkRelation/Bulk request and
+// applies each response item (matched by `index`) to its transaction. An item the server
+// turned down is dropped: it would fail on every retry, and the next Equipment Info refresh
+// puts the server's links back. Returns {refused} when the server refused the whole
+// request (HTTP error with a response), and the ids of transactions the response left
+// out, which stay queued. A request that never reached the server throws.
+// OLD: each change was POSTed on its own to request_uri (/Maintenance/linkrelation/add).
+const uploadLinkRelationBatch = async batch => {
+  const prepared = [];
+  for (const transaction of batch) {
+    prepared.push(await buildPayload(transaction));
+  }
+  let resJson;
+  try {
+    const response = await middlewareApi.post(
+      LINK_RELATION_BULK,
+      prepared.map(p => p.bodyData),
+    );
+    resJson = response.data;
+  } catch (err) {
+    if (err.response) {
+      return { refused: true, leftIds: [] };
+    }
+    throw err;
+  }
+  const rows = Array.isArray(resJson?.data) ? resJson.data : [];
+  const leftIds = [];
+  for (let i = 0; i < batch.length; i++) {
+    const transaction = batch[i];
+    const { transType, clientUuid } = prepared[i];
+    const row = rows.find(r => Number(r?.index) === i);
+    if (!row) {
+      leftIds.push(transaction.transaction_id);
+      continue;
+    }
+    try {
+      if (row.success && row.result?.success) {
+        await updateMobileClientOnSuccessfulServerRequest(
+          transaction.transaction_id,
+          clientUuid,
+          row.result?.data ?? null,
+          clientUuid,
+          transType,
+          transaction.table_name,
+          transaction.transaction_data,
+          transaction.request_uri,
+        );
+      } else {
+        await UpdateTransactionFunOfflineDelete(
+          transaction.transaction_id,
+          transaction.transaction_data,
+        );
+      }
+    } catch (err) {
+      console.error(
+        'Error occurred while processing transaction:',
+        { transaction_id: transaction.transaction_id, table_name: transaction.table_name, transType },
+        err?.message,
+        err?.stack,
+      );
+    }
+  }
+  return { refused: false, leftIds };
+};
+
+// One upload run at a time. Callers (reconnect, Settings sync, work order
+// create) can fire together, and two loops reading the same queue both send
+// the oldest unsynced row before either marks it synced, so the server gets
+// that change twice. A call made while a run is in flight shares that run;
+// it also asks for one more pass afterwards, so a change queued during the
+// run is not left behind until the next trigger.
+let inFlightUpload = null;
+let uploadRequestedAgain = false;
+
+export const uploadTransactions = () => {
+  if (inFlightUpload) {
+    uploadRequestedAgain = true;
+    return inFlightUpload;
+  }
+  inFlightUpload = (async () => {
+    try {
+      do {
+        uploadRequestedAgain = false;
+        await runUploadTransactions();
+      } while (uploadRequestedAgain);
+    } finally {
+      inFlightUpload = null;
+      uploadRequestedAgain = false;
+    }
+  })();
+  return inFlightUpload;
+};
+
+const runUploadTransactions = async () => {
   try {
     const isConnected = await NetInfo.fetch().then(
       state => state.isConnected,
@@ -41,6 +169,13 @@ export const uploadTransactions = async (
     }
     setIsOfflineSyncing(true);
     const failedTransactionIds = [];
+    let laborLaneBlocked = false;
+    // Set when the server refuses a multi-change link request; the rest of this run's
+    // link changes then go one per request, so only the bad one is dropped.
+    let linkBulkRefused = false;
+    let heldInRun = false;
+    let syncedInRun = 0;
+    const laborTimelineWorkOrderIds = new Set();
     while (true) {
       let transaction = await getTransactions(failedTransactionIds);
       transaction = transaction[0] ? transaction[0] : null;
@@ -49,14 +184,77 @@ export const uploadTransactions = async (
         break;
       }
 
+      // WO status updates are held too: Departed's status change is refused by BE while the
+      // assignment's schedule record is still open, which the held Departed call would close.
+      if (
+        laborLaneBlocked &&
+        (transaction.table_name === tableName?.labor_status_change ||
+          transaction.table_name === tableName?.update_workorder_status)
+      ) {
+        failedTransactionIds.push(transaction.transaction_id);
+        continue;
+      }
+
       try {
+        // Link changes go up together in one bulk request. One whose equipment is still an
+        // offline uuid goes alone (as before, the server refuses it and it is dropped).
+        if (transaction.table_name === tableName?.link_relation) {
+          let batch = [transaction];
+          if (!linkBulkRefused && isLinkTransactionReady(transaction)) {
+            const queued = await getQueuedLinkRelationTransactions(failedTransactionIds);
+            const ready = queued.filter(isLinkTransactionReady);
+            if (ready.length) {
+              batch = ready;
+            }
+          }
+          try {
+            const { refused, leftIds } = await uploadLinkRelationBatch(batch);
+            if (refused && batch.length > 1) {
+              linkBulkRefused = true;
+            } else if (refused) {
+              await UpdateTransactionFunOfflineDelete(
+                transaction.transaction_id,
+                transaction.transaction_data,
+              );
+            }
+            failedTransactionIds.push(...leftIds);
+          } catch (err) {
+            failedTransactionIds.push(...batch.map(t => t.transaction_id));
+            throw err;
+          }
+          continue;
+        }
+
         // Blob attachment — needs SAS upload flow, cannot use normal fetch.
         if (transaction.table_name === tableName?.attachment) {
           const txData = transaction.transaction_data
             ? JSON.parse(transaction.transaction_data)
             : {};
+          if (txData?.is_rename) {
+            await syncPendingRename(transaction);
+            continue;
+          }
           if (txData?.local_uri) {
             await uploadPendingBlobAttachment(transaction);
+            continue;
+          }
+        }
+
+        if (transaction.table_name === tableName?.workflow_complete) {
+          let woWorkflowid;
+          try {
+            woWorkflowid = JSON.parse(transaction.transaction_data || '{}')?.woWorkflowid;
+          } catch {}
+          if (
+            woWorkflowid === null ||
+            woWorkflowid === undefined ||
+            String(woWorkflowid).trim() === '' ||
+            String(MathTruncStringHandler(String(woWorkflowid).trim())) === '0'
+          ) {
+            await UpdateTransactionFunOfflineDelete(
+              transaction.transaction_id,
+              transaction.transaction_data,
+            );
             continue;
           }
         }
@@ -71,19 +269,36 @@ export const uploadTransactions = async (
         // console.log(transType,
         //   clientUuid,
         //   fetchOptions,`process 2 ${transaction.transaction_id}`)
+        const resolved = await resolveOfflineIds(transaction, fetchOptions.body);
+        if (resolved.held) {
+          heldInRun = true;
+          failedTransactionIds.push(transaction.transaction_id);
+          continue;
+        }
         let response;
         try {
           response = await apiClient({
-            url: transaction.request_uri,
+            url: resolved.url,
             method: fetchOptions.method,
-            data: fetchOptions.body,
+            data: resolved.body,
+            _offlineResolved: true,
           });
+          syncedInRun++;
         } catch (err) {
           if (err.response) {
             if (transaction.table_name === tableName?.attachment) {
               // Server rejected the attachment (e.g. 500 duplicate UUID).
               // Remove it from the queue so it doesn't block other syncs.
               await DeleteTransactionTransactionUploader(transaction.client_id);
+              continue;
+            }
+            if (transaction.table_name === tableName?.link_relation) {
+              // Server refused the link change (BadRequest): it would fail on every retry.
+              // Drop it; the next Equipment Info refresh puts the server's links back.
+              await UpdateTransactionFunOfflineDelete(
+                transaction.transaction_id,
+                transaction.transaction_data,
+              );
               continue;
             }
             throw new Error(
@@ -93,6 +308,19 @@ export const uploadTransactions = async (
           throw err;
         }
         const result = response.data;
+        const notesResponse = result?.data?.notesResponse;
+        if (
+          transaction.table_name === tableName?.Notes &&
+          (!notesResponse || typeof notesResponse !== 'object')
+        ) {
+          throw new Error(
+            `Note rejected for ${transaction.transaction_id}: ${notesResponse}`,
+          );
+        }
+        const timelineWoId = await laborTimelineWorkOrderId(transaction).catch(() => null);
+        if (timelineWoId != null) {
+          laborTimelineWorkOrderIds.add(String(timelineWoId));
+        }
         // console.log(result, `process 3 `);
         try{
 
@@ -149,6 +377,22 @@ export const uploadTransactions = async (
         // don't retry it in this run so one bad transaction can't block
         // (or infinite-loop) the rest of the queue.
         failedTransactionIds.push(transaction.transaction_id);
+        if (transaction.table_name === tableName?.labor_status_change) {
+          laborLaneBlocked = true;
+        }
+      }
+    }
+
+    if (heldInRun && syncedInRun > 0) {
+      uploadRequestedAgain = true;
+    }
+
+    // Some of BE's timeline writes only arrive over the socket; pull them in case it was down.
+    for (const woId of laborTimelineWorkOrderIds) {
+      try {
+        await resyncActivityLinesForWorkOrder(woId);
+      } catch (err) {
+        console.error('Activity line resync failed for work order', woId, err);
       }
     }
 
@@ -257,6 +501,31 @@ const buildPayload = async (transaction) => {
         ? transactionType?.TYPE_ADD_TAGS
         : transactionType?.TYPE_EDIT_TAGS;
 
+  } else if (transaction.table_name === tableName?.link_relation) {
+
+    // Same payload as the online call (action 'A', 'U' or 'D'), POSTed as-is.
+    bodyData = jsonData;
+
+    transType =
+      transaction.transaction_type === transactionType?.TYPE_ADD
+        ? transactionType?.TYPE_ADD_LINK_RELATION
+        : transaction.transaction_type === transactionType?.TYPE_EDIT
+        ? transactionType?.TYPE_UPDATE_LINK_RELATION
+        : transactionType?.TYPE_DELETE_LINK_RELATION;
+
+  } else if (transaction.table_name === tableName?.parts_cart) {
+
+    bodyData = jsonData;
+
+    transType = transactionType?.TYPE_ADD_PARTS_CART;
+
+  } else if (transaction.table_name === tableName?.parts_cart_delete) {
+
+    transType =
+      transaction.transaction_type === transactionType?.TYPE_DELETE
+        ? transactionType?.TYPE_DELETE_PARTS_CART
+        : transactionType?.TRANSACTION_UNKNOWN;
+
   } else if (transaction.table_name === tableName?.work_order_workflow) {
 
     bodyData = jsonData;
@@ -314,6 +583,12 @@ const buildPayload = async (transaction) => {
     bodyData = null;
 
     transType = transactionType?.UPDATE_WO_STATUS;
+
+  } else if (transaction.table_name === tableName?.labor_status_change) {
+
+    bodyData = { ...jsonData };
+
+    transType = transactionType?.TYPE_ADD_LABOR_STATUS_CHANGE;
 
   } else if (transaction.table_name === tableName?.contact) {
     
@@ -425,7 +700,8 @@ const buildPayload = async (transaction) => {
     transType === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE ||
     transType === transactionType?.TYPE_DELETE_WORKORDER_EQUIPMENT ||
     transType === transactionType?.TYPE_DELETE_ATTACHMENT ||
-    transType === transactionType?.TYPE_DELETE_EQUIPMENT
+    transType === transactionType?.TYPE_DELETE_EQUIPMENT ||
+    transType === transactionType?.TYPE_DELETE_PARTS_CART
   ) {
     apiMethod = APIMETHODS.DELETE;
   } else if (

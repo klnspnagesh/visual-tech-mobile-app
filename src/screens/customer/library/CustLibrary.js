@@ -3,11 +3,13 @@ import {
   View,
   Image,
   StyleSheet,
+  RefreshControl,
   useWindowDimensions
 } from 'react-native';
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
 import {theme} from '../../../theme';
+import { scaleIconBox } from '../../../utils/Values';
 import {notesTagsTypes, PDF, PDFCOMVIEW} from '../../../utils/constants';
 import {dedupeAttachmentList} from '../../../utils/attachmentIdentity';
 import { useFontSize } from '../../../components/FontSizeContext';
@@ -19,15 +21,18 @@ import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { isInAppPreviewFile, isPdf, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
-import { filterAttachmentsByType, getFilePreviewErrorMessage, normalizeId, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, getFilePreviewErrorMessage, mergeAttachmentsById, normalizeId, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { FlashList } from '@shopify/flash-list';
 import GalleryIcon from '../../../assets/Images/Gallery.svg';
 import DocFilled from '../../../assets/Images/docImg.png';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { syncCustomerAttachmentsFromServer } from '../../../services/AttachmentServices';
+import useIsConnected from '../../../components/atoms/useIsConnected';
+import { customer_test_ids } from '../../../utils/AutomationTestId';
 
 const CustLibrary = ({ route, navigation }) => {
 
@@ -47,6 +52,8 @@ const CustLibrary = ({ route, navigation }) => {
   const [dExpanded, setdExpanded] = useState(true);
 
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const isConnected = useIsConnected();
   const [, SetWoImage] = useState('');
   const [, setImageindex] = useState(0);
   const [galleryAttachments, setGalleryAttachments] = useState([]);
@@ -154,10 +161,19 @@ const CustLibrary = ({ route, navigation }) => {
           attachment_type: a.file_type,
           workorder_id: a.work_order_id,
         }));
+      // DB has no editTime column, so a local or remote-synced edit's cache-bust key
+      // would otherwise be lost on every refetch. useWorkOrderListStore.attachmentsById
+      // (a generic id-keyed cache, not actually work-order-scoped) gets upserted with
+      // editTime by updateAttachmentImage (local edit) and SocketChanges.js (remote
+      // edit) for customer-referenced attachments too — merge it on top here exactly
+      // like Library.js does for work orders, so buildEditedImageSource can bust
+      // Android's stale native image cache for an edited customer attachment.
+      const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForCustomer(route?.params?.custItem);
+      const merged = mergeAttachmentsById(custAttachments, storeAttachments);
       // A newer call has since started — this result is stale, discard it rather
       // than let it overwrite the newer (more correct) state.
       if (seq !== custFetchSeqRef.current) return;
-      setGalleryAttachments(custAttachments);
+      setGalleryAttachments(merged);
     } catch (_error) {
       if (seq !== custFetchSeqRef.current) return;
       setGalleryAttachments([]);
@@ -171,6 +187,13 @@ const CustLibrary = ({ route, navigation }) => {
     route?.params?.wonum,
     ContextData.attachmentTableUpdate,
   ]);
+
+  // Re-derive when the store changes (local edit completion or a remote-device edit
+  // arriving via socket) — same pattern as Library.js's attachmentsById subscription.
+  const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
+  useEffect(() => {
+    getCustomerAttachments();
+  }, [attachmentsById, getCustomerAttachments]);
 
   useEffect(() => {
     const showInst = EventRegister.addEventListener(
@@ -331,6 +354,19 @@ const CustLibrary = ({ route, navigation }) => {
     getCustomerAttachments();
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
+  const onRefreshAttachments = useCallback(async () => {
+    if (!isConnected) return;
+    setRefreshing(true);
+    try {
+      await syncCustomerAttachmentsFromServer(route?.params?.custItem);
+      await getCustomerAttachments();
+    } catch (error) {
+      console.error('CustLibrary onRefreshAttachments error', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isConnected, route?.params?.custItem, getCustomerAttachments]);
+
   const handleImageIndex = useCallback((activeIndex) => {
     setImageindex(activeIndex);
     const currentAttachment = galleryAttachments[activeIndex];
@@ -406,7 +442,7 @@ const CustLibrary = ({ route, navigation }) => {
       return;
     }
     if (isViewableDocument(attachment.file_type)) {
-      FileViewer.open(attachment.original_file_path).catch(() => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
+      openDocumentAttachment(attachment, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
       return;
     }
     const isMediaType = t => (
@@ -546,7 +582,8 @@ const CustLibrary = ({ route, navigation }) => {
         <Image
           source={DocFilled}
           resizeMode="contain"
-          style={{ width: 25, height: 25 }}
+          // A PNG icon: sized like the gallery header's .svg icon beside it.
+          style={{ width: scaleIconBox(theme.iconSize.px25), height: scaleIconBox(theme.iconSize.px25) }}
         />
       )}
       gridItemWidth={GRID_ITEM_WIDTH}
@@ -599,6 +636,13 @@ const CustLibrary = ({ route, navigation }) => {
           updateCellsBatchingPeriod={40}
           contentContainerStyle={{ paddingLeft: 0 }}
           extraData={availableWidth}
+          testID={customer_test_ids.customer_library_refresh}
+          accessibilityLabel={customer_test_ids.customer_library_refresh}
+          refreshControl={
+            isConnected ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
+            ) : undefined
+          }
         />
       ) : (
         <Loader />

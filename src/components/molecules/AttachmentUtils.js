@@ -1,7 +1,10 @@
 
+import React from 'react';
 import RNFS from 'react-native-fs';
+import FileViewer from 'react-native-file-viewer';
 import { normalizeAttachmentId, mergeAttachmentPair, isLocalFilePath } from '../../utils/attachmentIdentity';
-import { Platform } from 'react-native';
+import { Image, Platform } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { FILEPREVIEW, PDF, PDFCOMVIEW, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO } from "../../utils/constants";
 import { getAttachmentSasUrlByPathUrl, localAttachmentPath } from "../../services/AttachmentServices";
@@ -10,6 +13,42 @@ import Colors from '../../utils/Colors';
 import { alignProps } from '../../utils/Values';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from './InternetConnectionCheck';
+
+const FAST_RESIZE_MODE = {
+  cover: FastImage.resizeMode.cover,
+  contain: FastImage.resizeMode.contain,
+  stretch: FastImage.resizeMode.stretch,
+  center: FastImage.resizeMode.center,
+};
+
+// Renders an attachment thumbnail/grid image. Remote (http/https) sources go
+// through FastImage — its native cache (SDWebImage/Glide) loads and decodes
+// remote images far faster than the core Image component, which is what made
+// a freshly-synced attachment's first render slow. Local file:// sources keep
+// the plain Image component: FastImage's `cache`/priority controls are
+// network-only and blank a file:// image on iOS, and local reads are already
+// fast without it.
+export const AttachmentImage = ({ source, style, resizeMode = 'cover', ...rest }) => {
+  const uri = source?.uri;
+  const isRemote = typeof uri === 'string' && (uri.startsWith('http://') || uri.startsWith('https://'));
+
+  if (isRemote) {
+    return (
+      <FastImage
+        source={{
+          uri,
+          priority: FastImage.priority.high,
+          cache: FastImage.cacheControl.immutable,
+        }}
+        style={style}
+        resizeMode={FAST_RESIZE_MODE[resizeMode] ?? FastImage.resizeMode.cover}
+        {...rest}
+      />
+    );
+  }
+
+  return <Image source={source} style={style} resizeMode={resizeMode} {...rest} />;
+};
 
 // Backend occasionally double-wraps the SAS URL for attachments uploaded from the
 // web app: containerBaseUrl + "/" + <percent-encoded full blob URL> + "?sv=...".
@@ -111,7 +150,7 @@ export const getThumbnailSource = (item, fileType) => {
       return { uri: `data:${item?.file_type};base64,${t}` };
     }
     const uri = _resolveUri(item);
-    return uri ? { uri } : undefined;
+    return uri ? { uri: rebuildIosContainerPath(uri) } : undefined;
   }
 };
 
@@ -166,55 +205,93 @@ export const resolveAttachmentUrl = async (item) => {
 export const getFilePreviewErrorMessage = (reason) => {
   if (reason === 'offline') return Strings.NOINTERNET;
   if (reason === 'error') return Strings.FILE_PREVIEW_UNAVAILABLE_MSG;
+  if (reason === 'downloading') return Strings.FILE_DOWNLOADING_MSG;
   return Strings.UNSUPPORTED_FILE_TYPE_MSG;
+};
+
+const inFlightDownloads = new Set();
+
+const localFileExists = async path => {
+  const plain = path.replace(/^file:\/\//, '');
+  if (await RNFS.exists(plain).catch(() => false)) return true;
+  try {
+    const decoded = decodeURIComponent(plain);
+    return decoded !== plain && await RNFS.exists(decoded).catch(() => false);
+  } catch (err) {
+    return false;
+  }
+};
+
+const resolveAttachmentFile = async (item, onUnavailable) => {
+  const fileName = item?.attachment_name || item?.filename || item?.file_name || 'Document';
+  const cacheName = item?.filename || item?.file_name || item?.attachment_name || 'Document';
+  const attachId = item?.attachment_id || item?.id;
+  const cachedPath = attachId ? localAttachmentPath(attachId, cacheName) : null;
+
+  if (cachedPath && await RNFS.exists(cachedPath).catch(() => false)) {
+    return { fileName, localPath: cachedPath };
+  }
+
+  for (const candidate of [item?.original_file_path, item?.path_url, item?.local_file_path].map(rebuildIosContainerPath)) {
+    if (isLocalFilePath(candidate) && await localFileExists(candidate)) {
+      return { fileName, localPath: candidate };
+    }
+  }
+
+  if (!(await InternetConnectionCheck())) {
+    onUnavailable?.('offline');
+    return null;
+  }
+
+  const sasUrl = await resolveAttachmentUrl(item);
+  if (!sasUrl) {
+    onUnavailable?.('error');
+    return null;
+  }
+
+  if (cachedPath) {
+    if (inFlightDownloads.has(cachedPath)) {
+      onUnavailable?.('downloading');
+      return null;
+    }
+    onUnavailable?.('downloading');
+    inFlightDownloads.add(cachedPath);
+    try {
+      const result = await RNFS.downloadFile({ fromUrl: sasUrl.replace(/ /g, '%20'), toFile: cachedPath }).promise;
+      if (result?.statusCode >= 200 && result?.statusCode < 300) {
+        return { fileName, localPath: cachedPath };
+      }
+    } catch (err) {
+    } finally {
+      inFlightDownloads.delete(cachedPath);
+    }
+    await RNFS.unlink(cachedPath).catch(() => {});
+  }
+  return { fileName, sasUrl };
 };
 
 // .eml/.msg/.rtf have no native viewer (and for .eml/.msg the system browser
 // only downloads raw email content instead of rendering it), and .txt
 // deserves an in-app view too — all four open in-app via FilePreviewScreen.
 export const openFilePreview = async (navigation, item, onUnavailable) => {
-  const fileName = item?.attachment_name || item?.filename || item?.file_name || 'Document';
-  const attachId = item?.attachment_id || item?.id;
-  const cachedPath = attachId ? localAttachmentPath(attachId, fileName) : null;
-
-  let fileUrl = cachedPath && await RNFS.exists(cachedPath).catch(() => false)
-    ? cachedPath
-    : null;
-
-  if (!fileUrl) {
-    fileUrl = [item?.original_file_path, item?.path_url]
-      .find(p => isLocalFilePath(p) && !isStaleLocalPath(p));
-  }
-
-  if (!fileUrl) {
-    if (!(await InternetConnectionCheck())) {
-      onUnavailable?.('offline');
-      return;
-    }
-
-    const sasUrl = await resolveAttachmentUrl(item);
-    if (!sasUrl) {
-      onUnavailable?.('error');
-      return;
-    }
-
-    if (cachedPath) {
-      try {
-        await RNFS.downloadFile({ fromUrl: sasUrl.replace(/ /g, '%20'), toFile: cachedPath }).promise;
-        fileUrl = cachedPath;
-      } catch (err) {
-        fileUrl = sasUrl;
-      }
-    } else {
-      fileUrl = sasUrl;
-    }
-  }
+  const resolved = await resolveAttachmentFile(item, onUnavailable);
+  if (!resolved) return;
 
   navigation.navigate(FILEPREVIEW, {
-    fileUrl,
-    fileName,
+    fileUrl: resolved.localPath || resolved.sasUrl,
+    fileName: resolved.fileName,
     fileType: item?.file_type || item?.attachment_type || '',
   });
+};
+
+export const openDocumentAttachment = async (item, onUnavailable) => {
+  const resolved = await resolveAttachmentFile(item, onUnavailable);
+  if (!resolved) return;
+  if (!resolved.localPath) {
+    onUnavailable?.('error');
+    return;
+  }
+  await FileViewer.open(resolved.localPath).catch(() => onUnavailable?.('unsupported'));
 };
 
 export const filterAttachmentsByType = (attachments, type) => {
@@ -252,34 +329,153 @@ export const filterAttachmentsByType = (attachments, type) => {
 // from a previous install point to the old UUID and are unreadable by the current app.
 const _docDirPrefix = Platform.OS === 'ios' ? RNFS.DocumentDirectoryPath : null;
 
-const isStaleLocalPath = path => {
-  if (!path || !_docDirPrefix) return false;
-  if (path.startsWith('http') || path.startsWith('file://') || path.startsWith('data:')) return false;
-  return (
-    path.startsWith('/var/mobile/Containers/Data/Application/') &&
-    !path.startsWith(_docDirPrefix)
-  );
+// iOS moves the app's Data container to a new UUID path across launches/updates,
+// so any ABSOLUTE path we persisted (e.g. …/Application/<old-UUID>/Documents/
+// ninepack/x.jpg) is stale on the next launch — even though the file still lives
+// under the CURRENT container's Documents dir. Rebuild the Documents-relative
+// tail onto the live DocumentDirectoryPath so the file resolves again. Remote
+// URLs, data URIs and Android paths (stable) are returned untouched.
+const _IOS_DOCS_MARKER = '/Documents/';
+export const rebuildIosContainerPath = path => {
+  if (Platform.OS !== 'ios' || !path) return path;
+  if (path.startsWith('http') || path.startsWith('data:')) return path;
+
+  const hasScheme = path.startsWith('file://');
+  const bare = hasScheme ? path.slice('file://'.length) : path;
+
+  const idx = bare.indexOf(_IOS_DOCS_MARKER);
+  if (idx === -1) return path;
+
+  const rel = bare.slice(idx + _IOS_DOCS_MARKER.length);
+  const rebuilt = `${_docDirPrefix}/${rel}`;
+  if (rebuilt === bare) return path; // already pointing at the current container
+
+  return hasScheme ? `file://${rebuilt}` : rebuilt;
 };
 
 const imageSourceCache = new Map();
 
+// Encode URI-structural chars that break local file:// path resolution.
+// A literal '#' is the fragment separator, so a filename like
+// "TARGET STORE #1437_...jpg" makes both iOS and Android truncate the path to
+// ".../TARGET STORE " → ENOENT / blank image. Spaces need encoding too (a bare
+// space makes iOS URLWithString: return nil). Remote URLs are already encoded by
+// the server (e.g. the '#' arrives as '%231437'), so this is for LOCAL paths only.
+const encodeLocalUriChars = uri => uri.replace(/ /g, '%20').replace(/#/g, '%23');
+
 const normalizeUri = uri => {
   if (!uri) return null;
 
-  // Encode literal spaces so iOS NSURLSession doesn't reject the URL
-  // (a bare space in a path causes URLWithString: to return nil, breaking Image loads)
-  const safe = uri.replace(/ /g, '%20');
+  // Remap stale iOS container paths onto the live Documents dir before anything else
+  uri = rebuildIosContainerPath(uri);
 
   if (
-    safe.startsWith('http://') ||
-    safe.startsWith('https://') ||
-    safe.startsWith('file://') ||
-    safe.startsWith('data:')
+    uri.startsWith('http://') ||
+    uri.startsWith('https://') ||
+    uri.startsWith('data:')
   ) {
-    return safe;
+    // Remote/data URI — only spaces need fixing; the server already encoded the rest.
+    return uri.replace(/ /g, '%20');
   }
 
-  return `file://${safe}`;
+  // Local path (with or without file:// scheme) — encode spaces AND '#'.
+  const withScheme = uri.startsWith('file://') ? uri : `file://${uri}`;
+  return encodeLocalUriChars(withScheme);
+};
+
+// iOS only honors the <Image> `source.cache` control and a `?query` cache-buster
+// on its NETWORK image pipeline. Applying either to a file:// URI makes
+// NSURLSession fail to resolve the path and <Image> renders a blank/white frame
+// — this is why edited attachments went blank on iOS while Android (which ignores
+// both) kept working. Remote images are cache-busted by changing the URI key;
+// local files are always read fresh from disk, so they need neither.
+export const buildCacheBustedUri = (uri, cacheKey) => {
+  if (!uri) return uri;
+  // Remap stale iOS container paths onto the live Documents dir first
+  const remapped = rebuildIosContainerPath(uri);
+  if (remapped.startsWith('http://') || remapped.startsWith('https://')) {
+    const safe = remapped.replace(/ /g, '%20');
+    if (!cacheKey) return safe;
+    return `${safe}${safe.includes('?') ? '&' : '?'}t=${cacheKey}`;
+  }
+  // Local file:// path — encode spaces AND '#' from the REAL path first (a literal
+  // '#' inside the actual filename truncates the path early → ENOENT / blank image).
+  const encoded = encodeLocalUriChars(remapped);
+  if (!cacheKey) return encoded;
+  // ninepack now caches an edited attachment's file back into the exact SAME path
+  // (the filename must never change — see [[feedback_ninepack_filename_stability]]),
+  // so an already-mounted <Image> showing this exact photo when the edit lands has
+  // no signal to reload. A '#fragment' does NOT fix this — confirmed on-device that
+  // Android's native image cache (Fresco) still serves the pre-edit bitmap even after
+  // a full app restart, because a fragment is defined by the URL spec as not part of
+  // the resource identity, so Fresco's cache key ignores it. A '?query', unlike a
+  // fragment, IS treated as identifying a different resource by Fresco (and is the
+  // standard fix for this exact "local file cache never invalidates" issue) — but
+  // this codebase has a separately-confirmed iOS bug where a '?query' on a file://
+  // URI blanks the image (NSURLSession). So: query-bust on Android only, where it's
+  // verified to work. iOS gets a '#fragment' instead: RCTImageCache keys on the
+  // full URL string (fragment included) while the file loader reads only the path,
+  // so the fragment forces a reload without blanking the image — verified on device
+  // (re-editing the same attachment otherwise kept showing the previous edit).
+  if (Platform.OS === 'android') {
+    return `${encoded}${encoded.includes('?') ? '&' : '?'}v=${cacheKey}`;
+  }
+  return `${encoded}#v=${cacheKey}`;
+};
+
+// Build an <Image> source for a (possibly edited) attachment. For edited remote
+// images we bust the cache via the URI key + `cache: 'reload'`; for edited local
+// files buildCacheBustedUri appends a harmless '#' fragment instead (no `cache`/
+// `?query` control — those blank a file:// image on iOS) — needed now that an
+// edited attachment's ninepack file gets overwritten in place rather than
+// downloaded to a fresh path (see buildCacheBustedUri).
+export const buildEditedImageSource = (imageSource, editTime) => {
+  if (!editTime || !imageSource?.uri) return imageSource;
+  const { uri } = imageSource;
+  if (uri.startsWith('http://') || uri.startsWith('https://')) {
+    return { ...imageSource, uri: buildCacheBustedUri(uri, editTime), cache: 'reload' };
+  }
+  return { ...imageSource, uri: buildCacheBustedUri(uri, editTime) };
+};
+
+const SERVER_THUMBNAIL_FILE_TYPES = [PICK_MEDIA.VIDEO, PICK_MEDIA.PDF];
+
+const pathKey = p => String(p).split('?')[0].replace(/^file:\/\//, '');
+
+const getServerThumbnailUrl = attachment => {
+  const thumb = attachment?.thumbnail_url;
+  if (!thumb || typeof thumb !== 'string') return null;
+  if (thumb.endsWith('/undefined')) return null;
+  const thumbKey = pathKey(thumb);
+  const isOriginalFile = [
+    attachment?.path_url,
+    attachment?.original_path_url,
+    attachment?.original_file_path,
+  ].some(p => p && pathKey(p) === thumbKey);
+  return isOriginalFile ? null : thumb;
+};
+
+export const getStaticFileIcon = fileType =>
+  fileTypeMapping[fileType] || fileTypeMapping.default;
+
+const toCachedSource = uri => {
+  const normalizedUri = normalizeUri(uri);
+
+  // IMPORTANT
+  if (imageSourceCache.has(normalizedUri)) {
+    return imageSourceCache.get(normalizedUri);
+  }
+
+  const source = { uri: normalizedUri };
+
+  // Prevent unbounded memory growth
+  if (imageSourceCache.size > 2000) {
+    imageSourceCache.clear();
+  }
+
+  imageSourceCache.set(normalizedUri, source);
+
+  return source;
 };
 
 export const resolveImageSource = (
@@ -288,14 +484,17 @@ export const resolveImageSource = (
   _debugTag = '',
 ) => {
   if (!attachment) {
-    return fileTypeMapping[fileType] || fileTypeMapping.default;
+    return getStaticFileIcon(fileType);
   }
 
   // Static icons — falls back to the generic file icon for an unrecognized/empty
   // file_type (e.g. an extension Android has no mime mapping for) instead of
   // resolving to `undefined` and rendering nothing.
   if (fileType !== PICK_MEDIA.IMAGE) {
-    return fileTypeMapping[fileType] || fileTypeMapping.default;
+    const serverThumb = SERVER_THUMBNAIL_FILE_TYPES.includes(fileType)
+      ? getServerThumbnailUrl(attachment)
+      : null;
+    return serverThumb ? toCachedSource(serverThumb) : getStaticFileIcon(fileType);
   }
 
   let uri = null;
@@ -334,8 +533,9 @@ export const resolveImageSource = (
     branch = 'path_url';
   }
 
-  // Original fallback (mapped field name) — skip if pointing to a stale iOS container UUID
-  else if (attachment?.original_file_path && !isStaleLocalPath(attachment.original_file_path)) {
+  // Original fallback (mapped field name). A stale iOS container path is no longer
+  // skipped — normalizeUri() rebuilds it onto the live Documents dir.
+  else if (attachment?.original_file_path) {
     uri = attachment.original_file_path;
     branch = 'original_file_path';
   }
@@ -358,25 +558,7 @@ export const resolveImageSource = (
     return fileTypeMapping[fileType];
   }
 
-  const normalizedUri = normalizeUri(uri);
-
-  // IMPORTANT
-  if (imageSourceCache.has(normalizedUri)) {
-    return imageSourceCache.get(normalizedUri);
-  }
-
-  const source = {
-    uri: normalizedUri,
-  };
-
-  // Prevent unbounded memory growth
-  if (imageSourceCache.size > 2000) {
-    imageSourceCache.clear();
-  }
-
-  imageSourceCache.set(normalizedUri, source);
-
-  return source;
+  return toCachedSource(uri);
 };
 
 

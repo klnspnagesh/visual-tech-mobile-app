@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Modal, View, Pressable, Text, StyleSheet, Alert, ActivityIndicator, TextInput, Platform, PermissionsAndroid, Keyboard } from 'react-native';
+import { Modal, View, Pressable, Text, StyleSheet, Alert, ActivityIndicator, TextInput, Platform, PermissionsAndroid, Keyboard, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import Icon from 'react-native-vector-icons/MaterialIcons';
@@ -24,6 +24,14 @@ const GEO_DELTA = { latitudeDelta: 0.01, longitudeDelta: 0.01 };
 const GEO_OPTIONS_HIGH = { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 };
 const GEO_OPTIONS_LOW = { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 };
 
+// The controls float over the map at fixed offsets from each other, so their
+// labels follow the device font size only so far; past that they would grow
+// into one another (the map-type chips into the search bar, Save into the
+// current-location button).
+const MAP_CHROME_MAX_FONT_MULTIPLIER = 1.2;
+// Room kept clear at the top right for the close button.
+const CLOSE_BUTTON_ALLOWANCE = 72;
+
 // Memoized map type button — avoids re-rendering all 3 buttons when only active changes
 const MapTypeButton = React.memo(({ type, isActive, onPress }) => (
   <Pressable
@@ -33,7 +41,12 @@ const MapTypeButton = React.memo(({ type, isActive, onPress }) => (
     style={[styles.mapTypeBtn, isActive && styles.mapTypeBtnActive]}
     onPress={() => onPress(type.value)}
   >
-    <Text style={[styles.mapTypeTxt, isActive && styles.mapTypeTxtActive]}>
+    <Text
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.5}
+      maxFontSizeMultiplier={MAP_CHROME_MAX_FONT_MULTIPLIER}
+      style={[styles.mapTypeTxt, isActive && styles.mapTypeTxtActive]}>
       {type.label}
     </Text>
   </Pressable>
@@ -41,6 +54,7 @@ const MapTypeButton = React.memo(({ type, isActive, onPress }) => (
 
 const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const [saving, setSaving] = useState(false);
   const [markerPos, setMarkerPos] = useState(null);
   const [initialRegion, setInitialRegion] = useState(null);
@@ -65,8 +79,12 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
     [insets.top],
   );
   const mapTypeContainerStyle = useMemo(
-    () => [styles.mapTypeContainer, { top: insets.top + 5 }],
-    [insets.top],
+    () => [
+      styles.mapTypeContainer,
+      // The chips shrink to fit rather than running under the close button.
+      { top: insets.top + 5, maxWidth: windowWidth - 16 - CLOSE_BUTTON_ALLOWANCE },
+    ],
+    [insets.top, windowWidth],
   );
 
   useEffect(() => {
@@ -311,6 +329,9 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
 
         <View style={searchContainerStyle}>
           <TextInput
+            testID={molecules_common_test_ids.map_modal_search_input}
+            accessible={true}
+            accessibilityLabel={molecules_common_test_ids.map_modal_search_input}
             style={styles.searchInput}
             placeholder="Search address..."
             placeholderTextColor="#999"
@@ -330,7 +351,11 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
               ? <ActivityIndicator color="#fff" size="small" />
               : (
                 <View style={styles.searchBtnContent}>
-                  <Text style={styles.searchBtnTxt}>Go</Text>
+                  <Text
+                    maxFontSizeMultiplier={MAP_CHROME_MAX_FONT_MULTIPLIER}
+                    style={styles.searchBtnTxt}>
+                    Go
+                  </Text>
                   <DirectionsIcon width={theme.iconSize.base} height={theme.iconSize.base} fill="#fff" />
                 </View>
               )
@@ -344,7 +369,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
           accessibilityLabel={molecules_common_test_ids.map_modal_close_button}
           style={closeBtnStyle}
           onPress={onClose}>
-          <Text style={styles.closeTxt}>✕</Text>
+          <Text allowFontScaling={false} style={styles.closeTxt}>✕</Text>
         </Pressable>
 
         <View style={mapTypeContainerStyle}>
@@ -381,7 +406,11 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
             {saving
               ? <ActivityIndicator color="#fff" size="small" />
               : <View style={styles.saveRow}>
-                  <Text style={styles.saveTxt}>Save</Text>
+                  <Text
+                    maxFontSizeMultiplier={MAP_CHROME_MAX_FONT_MULTIPLIER}
+                    style={styles.saveTxt}>
+                    Save
+                  </Text>
                   <Icon name="save" size={theme.iconSize.px22} style={styles.saveIcon} color="#fff" />
                 </View>}
           </Pressable>
@@ -402,7 +431,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden', shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5,
   },
-  searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: theme.fontSize.sm, color: '#000' },
+  // OLD: searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: theme.fontSize.sm, color: '#000' },
+  // Same height as every other search bar (theme.control.height.md).
+  searchInput: {
+    flex: 1, minHeight: theme.control.height.md, paddingHorizontal: 12, paddingVertical: 0,
+    fontSize: theme.fontSize.sm, color: '#000',
+  },
   searchBtn: {
     backgroundColor: '#007AFF', paddingHorizontal: 16,
     justifyContent: 'center', alignItems: 'center', minWidth: 48,
@@ -426,7 +460,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 8, overflow: 'hidden',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5,
   },
-  mapTypeBtn: { paddingHorizontal: 12, paddingVertical: 8 },
+  mapTypeBtn: { flexShrink: 1, paddingHorizontal: 12, paddingVertical: 8 },
   mapTypeBtnActive: { backgroundColor: '#007AFF' },
   mapTypeTxt: { fontSize: theme.fontSize.md, fontFamily: theme.fontFamily.medium, color: '#333', letterSpacing: 0.5 },
   mapTypeTxtActive: { color: '#fff' },

@@ -19,13 +19,13 @@ import {
   SearchDimensions,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import { useFontSize } from '../../components/FontSizeContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { DYNAMICTABLEINFO } from '../../utils/constants';
 import Search from '../../screens/workorder/search/Search';
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
 import { local_db_test_ids } from '../../utils/AutomationTestId';
+import { LOCAL_DB_TABLES, EXPORT_TABLES, fetchLocalTableRows } from './LocalDbTables';
 
 // SVG Icons
 import AttachContentIcon from '../../assets/Images/AttachContent.svg';
@@ -55,6 +55,7 @@ import EqptTypeIcon from '../../assets/Images/EqptType.svg';
 import NotebookIcon from '../../assets/Images/Notebook.svg';
 import WoFlowStepIcon from '../../assets/Images/WorkflowFilled.svg';
 import WoStepIcon from '../../assets/Images/StairsFilled.svg';
+import PartsIcon from '../../assets/Images/parts_Outline.svg';
 
   const titleImageMap = {
   'Attachment': AttachContentIcon,
@@ -87,58 +88,39 @@ import WoStepIcon from '../../assets/Images/StairsFilled.svg';
   'Workflow Step Table': WoFlowStepIcon,
   'WorkOrder Equipment': WoEqptIcon,
   'assignment': NotebookIcon,
+  'AI Alias': TagIcon,
+  'Estimate': NotebookIcon,
+  'Estimate Equipment': WoEqptIcon,
+  'Estimate Workflow': WorkFlowWrenchIcon,
+  'Estimate Workflow Step': WoStepIcon,
+  'Proposal': FormIcon,
+  'Activity Line': TechnicianIcon,
+  'Timesheet': StatusIcon,
+  'Attachment Link': AttachContentIcon,
+  'Link Relation': BrowseIcon,
+  'Workflow Folder': WoFlowStepIcon,
+  'Tag Maintenance': TagIcon,
+  'Parts': PartsIcon,
 };
 
-const DynamicAccordion = ({ allTablesData, navigation }) => {
-  const { fontSize } = useFontSize();
+const DynamicAccordion = ({ navigation }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [downloading, setDownloading] = useState(false);
 
+  // Only id + title go through navigation; DynamicTableInfo reads the rows itself.
   const tableNavigate = useCallback((item) => () =>
     SubNavigation({
       to: DYNAMICTABLEINFO,
       navigation: navigation,
-      params: { info: item },
+      params: { info: { id: item.id, title: item.title } },
     }), [navigation]);
 
   const filteredData = useMemo(() => {
-    const accordionData = [
-      { id: 1,  title: 'Work Order',          content: allTablesData.Work_orders },
-      { id: 2,  title: 'Tags',                content: allTablesData.Tags },
-      { id: 3,  title: 'Equipment',           content: allTablesData.Equipments },
-      { id: 4,  title: 'Customer',            content: allTablesData.Customers },
-      { id: 5,  title: 'Attachment',          content: allTablesData.Attachments },
-      { id: 6,  title: 'Note',               content: allTablesData.Notes },
-      { id: 7,  title: 'Technician',          content: allTablesData.Technicians },
-      { id: 8,  title: 'Work Order Workflow', content: allTablesData.Workorder_workflow },
-      { id: 9,  title: 'Work Order Step',     content: allTablesData.work_order_step },
-      { id: 10, title: 'Workflow',            content: allTablesData.work_Flows },
-      { id: 11, title: 'Workflow Step Choice',content: allTablesData.workflow_step_choice },
-      { id: 12, title: 'Workflow Step Table', content: allTablesData.workflow_step },
-      { id: 13, title: 'Sponsor',             content: allTablesData.sponsor },
-      { id: 14, title: 'Contact',             content: allTablesData.Contact },
-      { id: 15, title: 'WorkOrder Equipment', content: allTablesData.Work_order_equipment },
-      { id: 16, title: 'UUID',               content: allTablesData.UUID },
-      { id: 17, title: 'assignment',          content: allTablesData.Assignment },
-      { id: 18, title: 'manufacturer',        content: allTablesData.manufacturer },
-      { id: 19, title: 'Equipment Type',      content: allTablesData.equipment_type },
-      { id: 20, title: 'Division',            content: allTablesData.division },
-      { id: 21, title: 'Work Order Type',     content: allTablesData.work_order_type },
-      { id: 22, title: 'master_Form',         content: allTablesData?.master_form },
-      { id: 23, title: 'call Type',           content: allTablesData?.calltype },
-      { id: 24, title: 'browse',              content: allTablesData?.browse },
-      { id: 25, title: 'reason',              content: allTablesData?.reason },
-      { id: 26, title: 'Recent View',         content: allTablesData?.recent_view },
-      { id: 27, title: 'status',              content: allTablesData?.status },
-      { id: 28, title: 'user',               content: allTablesData?.user },
-      { id: 29, title: 'master_Field',        content: allTablesData?.master_field },
-      { id: 30, title: 'sponsor_maintenance', content: allTablesData?.sponsor_maintenance },
-    ];
     const query = searchQuery.trim().toLowerCase();
-    return [...accordionData]
+    return [...LOCAL_DB_TABLES]
       .sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase()))
       .filter(item => item.title.toLowerCase().includes(query));
-  }, [searchQuery, allTablesData]);
+  }, [searchQuery]);
 
   const deepParseJSON = (value) => {
     if (typeof value === 'string') {
@@ -159,14 +141,23 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
     return value;
   };
 
+  // Writes one table at a time so only that table is in memory, and yields between
+  // tables so the spinner keeps moving. Output is the same JSON object as before.
   const handleDownload = async () => {
     setDownloading(true);
     await new Promise(resolve => setTimeout(resolve, 50));
     try {
-      const parsed = deepParseJSON(allTablesData);
-      const formatted = JSON.stringify(parsed, null, 2);
       const filePath = `${RNFS.CachesDirectoryPath}/logs_data.txt`;
-      await RNFS.writeFile(filePath, formatted, 'utf8');
+      await RNFS.writeFile(filePath, '{', 'utf8');
+      for (let i = 0; i < EXPORT_TABLES.length; i++) {
+        const table = EXPORT_TABLES[i];
+        const rows = deepParseJSON(await fetchLocalTableRows(table));
+        const formattedRows = JSON.stringify(rows, null, 2).replace(/\n/g, '\n  ');
+        const separator = i === 0 ? '\n' : ',\n';
+        await RNFS.appendFile(filePath, `${separator}  ${JSON.stringify(table.exportKey)}: ${formattedRows}`, 'utf8');
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      await RNFS.appendFile(filePath, '\n}', 'utf8');
       setDownloading(false);
       await RNShare.open({
         url: `file://${filePath}`,
@@ -206,7 +197,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
               ) : (
                 <Icon name="document-text-outline" size={theme.iconSize.base} color={Colors.blue7} />
               )}
-              <Text style={styles.headerTextStyle(fontSize)}>
+              <Text style={styles.headerTextStyle}>
                 {item?.title
                   ?.replace(/\s+/g, ' ')
                   ?.replace(/[-_]/g, ' ')
@@ -236,7 +227,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
               borderColor={Colors.gray4}
               elevation={5}
               width={'100%'}
-              height={SearchDimensions.HEIGHT}
+              height={SearchDimensions.HEIGHT2}
               backgroundColor={Colors.white}
               inputStyle={styles.inputStyle}
               borderBottomWidth={4}
@@ -254,14 +245,14 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
               : <Icon name="cloud-download-outline" size={theme.iconSize.px25} color={Colors.blue7} />}
           </Pressable>
         </View>
-      <View>
+      <View style={styles.listWrapper}>
         <FlatList
           data={filteredData}
           keyExtractor={item => item.id.toString()}
           showsVerticalScrollIndicator={false}
           renderItem={renderItem}
           ListEmptyComponent={<EmptyListView message={Strings.NO_TABLES_FOUND} />}
-          ListFooterComponent={<View style={{ marginBottom: 40 }} />}
+          ListFooterComponent={<View style={styles.listFooter} />}
         />
       </View>
     </View>
@@ -275,13 +266,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#CCCCCC',
   },
-  headerTextStyle: fontSize => ({
+  headerTextStyle: {
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.px19,
     color: Colors.blue7,
     paddingLeft: 10,
     marginTop: 1,
-  }),
+  },
   mainView: {
     padding: 10,
     flexDirection: FlexProps.DIRECTIONROW,
@@ -292,11 +283,13 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
   },
+  // No fixed height or Android font padding, so the text centres in the box.
   inputStyle: {
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.md,
-    height: 42,
-    marginTop: 2,
+    paddingVertical: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
   },
   searchRow: {
     marginTop: 6,
@@ -305,6 +298,13 @@ const styles = StyleSheet.create({
   },
   searchFlex: {
     flex: 1,
+  },
+  listWrapper: {
+    flex: 1,
+  },
+  // Clears the floating action button so the last tile can scroll fully into view.
+  listFooter: {
+    height: 100,
   },
   downloadBtn: {
     marginLeft: 8,

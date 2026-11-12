@@ -344,6 +344,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
                 <CustomTextInputField
                   label="Customer Name"
+                  testID={customer_test_ids.customer_creation_name_input}
                   errorBorder={errors.customerName}
                   value={customerName}
                   onChangeText={handleCustomerNameChange}
@@ -353,6 +354,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
                 <CustomTextInputField
                   label="Email"
+                  testID={customer_test_ids.customer_creation_email_input}
                   errorBorder={errors.email}
                   value={email}
                   onChangeText={handleEmailChange}
@@ -366,6 +368,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
                 <CustomTextInputField
                   label="Telephone"
+                  testID={customer_test_ids.customer_creation_telephone_input}
                   errorBorder={errors.telephone}
                   value={telephone}
                   onChangeText={handleTelephoneChange}
@@ -379,6 +382,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
                 <CustomTextInputField
                   label="Address"
+                  testID={customer_test_ids.customer_creation_address_input}
                   errorBorder={errors.address}
                   value={addressDisplay}
                   onChangeText={handleAddressChange}
@@ -436,12 +440,16 @@ const styles = StyleSheet.create({
   },
   centerWrapper: {
     width: '90%',
+    // with modalCard's flexShrink, lets the ScrollView take over when large
+    // text makes the form taller than the screen
+    maxHeight: '100%',
     // maxWidth: 480,
   },
   centerWrapperLandscape: {
     width: '70%',
   },
   modalCard: {
+    flexShrink: 1,
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: Colors.white,
@@ -465,6 +473,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontFamily: theme.fontFamily.medium,
     fontSize,
+    flexShrink: 1,
   }),
   body: {
     paddingHorizontal: scale(12),
@@ -481,6 +490,8 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 8,
     justifyContent: 'space-between',
     paddingHorizontal: scale(12),
     paddingTop: scale(6),

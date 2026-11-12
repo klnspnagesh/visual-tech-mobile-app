@@ -1,0 +1,79 @@
+diff --git a/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/ReactNativeBlobUtilReq.java b/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/ReactNativeBlobUtilReq.java
+index 7d33af4..bea5d25 100644
+--- a/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/ReactNativeBlobUtilReq.java
++++ b/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/ReactNativeBlobUtilReq.java
+@@ -737,6 +737,10 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+                     }
+                     // response data directly pass to JS context as string.
+                     else {
++                        if (resp.body() != null && resp.body().contentLength() > 50 * 1024 * 1024) { // 50MB safety limit for memory
++                            invoke_callback("Response body is too large to keep in memory (" + resp.body().contentLength() + " bytes). Use fileCache: true or path option.", respmap.copy());
++                            return;
++                        }
+                         byte[] b = resp.body().bytes();
+                         // If process file option is turned on, we first keep response in memory and then stream that content
+                         // after processing
+@@ -816,8 +820,10 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+                         try {
+                             boolean isBufferDataExists = responseBody.source().buffer().size() > 0;
+                             boolean isContentExists = responseBody.contentLength() > 0;
+-                            if (isBufferDataExists && isContentExists) {
++                            if (isBufferDataExists && isContentExists && responseBody.contentLength() < 1024 * 1024) {
+                                 responseBodyString = responseBody.string();
++                            } else if (isContentExists) {
++                                responseBodyString = "Large response body (" + responseBody.contentLength() + " bytes)";
+                             }
+                         } catch (IOException exception) {
+                             exception.printStackTrace();
+@@ -839,7 +845,13 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+                 break;
+             default:
+                 try {
+-                    invoke_callback(null, ReactNativeBlobUtilConst.RNFB_RESPONSE_UTF8, new String(resp.body().bytes(), "UTF-8"), respmap.copy());
++                    if (resp.body() != null && resp.body().contentLength() > 50 * 1024 * 1024) {
++                         invoke_callback("Response body is too large to keep in memory (" + resp.body().contentLength() + " bytes). Use fileCache: true or path option.", respmap.copy());
++                    } else if (resp.body() != null) {
++                        invoke_callback(null, ReactNativeBlobUtilConst.RNFB_RESPONSE_UTF8, new String(resp.body().bytes(), "UTF-8"), respmap.copy());
++                    } else {
++                        invoke_callback("Response body is null", respmap.copy());
++                    }
+                 } catch (IOException e) {
+                     invoke_callback("ReactNativeBlobUtil failed to encode response data to UTF8 string.", respmap.copy());
+                 }
+@@ -916,19 +928,19 @@ public class ReactNativeBlobUtilReq extends BroadcastReceiver implements Runnabl
+      */
+     private boolean isBlobResponse(Response resp) {
+         Headers h = resp.headers();
+-        String ctype = getHeaderIgnoreCases(h, "Content-Type");
+-        boolean isText = !ctype.equalsIgnoreCase("text/");
+-        boolean isJSON = !ctype.equalsIgnoreCase("application/json");
++        String ctype = getHeaderIgnoreCases(h, "Content-Type").toLowerCase(Locale.ROOT);
++        boolean isText = ctype.contains("text/");
++        boolean isJSON = ctype.contains("application/json");
+         boolean isCustomBinary = false;
+         if (options.binaryContentTypes != null) {
+             for (int i = 0; i < options.binaryContentTypes.size(); i++) {
+-                if (ctype.toLowerCase(Locale.ROOT).contains(options.binaryContentTypes.getString(i).toLowerCase(Locale.ROOT))) {
++                if (ctype.contains(options.binaryContentTypes.getString(i).toLowerCase(Locale.ROOT))) {
+                     isCustomBinary = true;
+                     break;
+                 }
+             }
+         }
+-        return (!(isJSON || isText)) || isCustomBinary;
++        return (!isJSON && !isText) || isCustomBinary;
+     }
+
+     private String getHeaderIgnoreCases(Headers headers, String field) {
+diff --git a/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/Response/ReactNativeBlobUtilFileResp.java b/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/Response/ReactNativeBlobUtilFileResp.java
+index 8291b84..d1ac2d4 100644
+--- a/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/Response/ReactNativeBlobUtilFileResp.java
++++ b/node_modules/react-native-blob-util/android/src/main/java/com/ReactNativeBlobUtil/Response/ReactNativeBlobUtilFileResp.java
+@@ -123,6 +123,7 @@ public class ReactNativeBlobUtilFileResp extends ResponseBody {
+                 bytesDownloaded += read > 0 ? read : 0;
+                 if (read > 0) {
+                     ofStream.write(bytes, 0, (int) read);
++                    sink.write(bytes, 0, (int) read);
+                 } else if (contentLength() == -1 && read == -1) {
+                     // End marker has been received for chunked download
+                     isEndMarkerReceived = true;

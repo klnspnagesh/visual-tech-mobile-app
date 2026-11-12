@@ -262,7 +262,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   label: {
-    width: '40%',
+    // grows past 40% at large text; the wrapping row drops the value below
+    minWidth: '40%',
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,
     color: '#000',

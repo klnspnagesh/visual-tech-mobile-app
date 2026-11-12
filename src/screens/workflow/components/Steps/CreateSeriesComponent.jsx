@@ -17,6 +17,7 @@ import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const CreateSeriesComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const [workflowStepType, setWorkflowStepType] = useState([]);
@@ -180,7 +181,7 @@ const CreateSeriesComponent = ({ item, route, sono, navigation, assignmentId }) 
       route,
       sono,
       reference_id:     MathTruncHandler(item?.workorder_step_id),
-      reference_type:   notesTagsTypes.work_order_step,
+      reference_type:   workflowReferenceTypes().step,
       handleimgChange:  callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,

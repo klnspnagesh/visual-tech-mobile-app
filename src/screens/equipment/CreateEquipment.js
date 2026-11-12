@@ -10,6 +10,7 @@ import {
   CREATE_EQUIPMENT_HEADER,
   CREATE_WARRANTY,
   CreateEquipPage_values,
+  LINKED_EQUIPMENT,
   PREFERENCES,
   equipRequiredFields,
   equipement_type,
@@ -45,8 +46,11 @@ import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
 import useDataplateScanStore from './DataplateScanStore';
 import { saveConfirmedDataplateResult } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
 import { getRolePermission } from '../../utils/rolePermissions';
+import useWorkflowParentClaim from '../workflow/useWorkflowParentClaim';
 
 const CreateEquipment = ({ route, navigation }) => {
+  // work order (default) or, opened from an estimate workflow, the estimate (WorkflowParent.js)
+  useWorkflowParentClaim(route?.params?.parent);
   const [equipObj, setEquipObj] = React.useState({});
   const [highlightedFields, setHighlightedFields] = React.useState([]);
   const [isVisible, setVisible] = React.useState(false);
@@ -286,13 +290,16 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           }
 
           // --- Create Equipment Workflow ---
-          await createWorkflowEquipFun(
-            work_order_workflow_id,
-            item,
-            sono,
-            assignmentId,
-            route?.params?.workorder_step_id ?? null
-          );
+          // Skipped for linked equipment: it is tied to the source equipment, not a work order.
+          if (route?.params?.pageName !== LINKED_EQUIPMENT) {
+            await createWorkflowEquipFun(
+              work_order_workflow_id,
+              item,
+              sono,
+              assignmentId,
+              route?.params?.workorder_step_id ?? null
+            );
+          }
 
           // --- Handle Duplicate Equipment Tags ---
           if (route?.params?.screen === 'Duplicate_Equipment') {
@@ -322,11 +329,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           if (EquipmentImage) {
             try {
             const uuidNo = await generateUuidGlobal();
-            // Equipment types can contain path characters/spaces (e.g. "COMBI STEAMER/OVEN ELECTRIC");
-            // RNFS treats "/" as a sub-directory and the compressor/upload choke on spaces.
-            const safeEquipType = String(item?.equipment_type ?? '').replace(/[^A-Za-z0-9_-]/g, '_');
-            const timestamp = getFileTimestamp();
-            const imageFileName = `${safeEquipType}_${timestamp}.jpg`;
+            const imageFileName = `dataplate_${getFileTimestamp()}.jpg`;
 
             const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
               'original_' + imageFileName,
@@ -354,18 +357,35 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
               original_file_path: localfileattachmentsoriginal,
               isConnected: internetConnection,
             };
-            await uploadMediaToBlob(
-              EqImageInpObj.file_path,
-              {
-                reference_id:   EqImageInpObj.reference_id,
-                reference_type: EqImageInpObj.reference_type,
-                work_order_id:  EqImageInpObj.work_order_id,
-                uuid_uuid:      EqImageInpObj.uuid_uuid,
-                // Without file_name the upload names it <reference_id>_<timestamp>.
-                file_name:      EqImageInpObj.filename,
-                is_dataplate: "1",
-              },
-            );
+            let uploadMeta = {
+              reference_id:   EqImageInpObj.reference_id,
+              reference_type: EqImageInpObj.reference_type,
+              work_order_id:  EqImageInpObj.work_order_id,
+              uuid_uuid:      EqImageInpObj.uuid_uuid,
+              display_name:   item?.note || sanitizedInpObj.note,
+              is_dataplate: "1",
+            };
+            let silentRetries = 0;
+            while (true) {
+              try {
+                await uploadMediaToBlob(EqImageInpObj.file_path, uploadMeta);
+                break;
+              } catch (uploadErr) {
+                if (uploadErr.code !== 'FILENAME_EXISTS' || silentRetries >= 20) throw uploadErr;
+                silentRetries++;
+                const attempted = uploadErr.attemptedFileName || uploadMeta.file_name || '';
+                const dotIdx = attempted.lastIndexOf('.');
+                const nameNoExt = dotIdx > 0 ? attempted.slice(0, dotIdx) : attempted;
+                const fileExt = dotIdx > 0 ? attempted.slice(dotIdx) : '';
+                const suffixMatch = nameNoExt.match(/^(.*?)_(\d+)$/);
+                uploadMeta = {
+                  ...uploadMeta,
+                  file_name: suffixMatch
+                    ? `${suffixMatch[1]}_${parseInt(suffixMatch[2], 10) + 1}${fileExt}`
+                    : `${nameNoExt}_2${fileExt}`,
+                };
+              }
+            }
             } catch (imageError) {
               console.error('Equipment image upload failed:', imageError);
               Alert.alert('Warning', 'Equipment was created, but the image could not be uploaded.');
@@ -377,6 +397,15 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           }
           enableBackButton(navigation); // Uncomment if you re-enable after save
           handleScrollToTop();
+          // Linking: call the link API, then return to the parent equipment's info where the
+          // new item is listed. The equipment is already created, so go back even if linking failed.
+          if (route?.params?.pageName === LINKED_EQUIPMENT) {
+            await route?.params?.handleEquipSelectionInAddWorkflow?.(item);
+            clearAttachments();
+            await AsyncStorage.removeItem(Strings.EQUIPMENTIMAGE);
+            navigation.pop(2);
+            return;
+          }
           if (route?.params?.pageName === 'Customer') { EventRegister.emit('REFRESH_CUSTOMER_EQUIPMENTS'); }
           navigation.pop(2);
           // --- Navigate to Equipment Info ---

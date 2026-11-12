@@ -4,6 +4,7 @@ import React, {
     useCallback,
     useEffect,
     useState,
+    useRef,
     use
 } from "react";
 import {
@@ -21,6 +22,8 @@ import {
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
 import { getIsManualWorkflow } from "../../utils/rolePermissions";
+import { performLaborStatusChange } from "../../services/LaborStatusChangeCore";
+import { numericIdOrRaw } from "../MathTruncHandler";
 import { getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
@@ -43,8 +46,11 @@ import CheckRing from '../../assets/Images/CheckRing.svg';
 import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import CreateAssignmentScheduleModal from "./CreateAssignmentScheduleModal";
 import { completeWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
+import { WORK_ORDER_PARENT } from '../../screens/workflow/WorkflowParent';
+import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const EMPTY = [];
+const STATUSES_ALLOWED_WITHOUT_SIGNATURE = ['Acknowledge', 'Travelling', 'Undo Travel'];
 
 // const getRoundedHHMM = (date) => {
 //     let hours = date.getHours();
@@ -62,6 +68,9 @@ const StatusButton = memo(
         const iconName = ICONS[label];
         return (
             <Pressable
+                testID={labor_test_ids.labor_status_button(label)}
+                accessible={true}
+                accessibilityLabel={labor_test_ids.labor_status_button(label)}
                 disabled={active || loading}
                 style={[
                     styles.tab,
@@ -99,7 +108,9 @@ const StatusButton = memo(
         prev.loading === next.loading
 );
 
-function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
+function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signatureMissing, onSignatureRequired }) {
+    const signatureGateRef = useRef({ signatureMissing, onSignatureRequired });
+    signatureGateRef.current = { signatureMissing, onSignatureRequired };
     const labourStatus = useLabourStore(state => state.labourStatus);
     const setLabourStatus = useLabourStore(state => state.setLabourStatus);
     const lunchLabourStatus = useLabourStore(state => state.lunchLabourStatus);
@@ -157,7 +168,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     // Handle status change
   const handleStatusChange = useCallback(
     async (uiStatus) => {
-      const sono = Number(initialParams?.sono);
+      const sono = numericIdOrRaw(initialParams?.sono);
       const interface_number =
         initialParams?.interfacenumber ??
         initialParams?.woObject?.interface_number ??
@@ -180,27 +191,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         const customer_id = useWorkOrderListStore.getState().assignments[assignmentid]?.customerId;
 
         try {
-          const res = await statusChangeApi(body);
-          if (!res) {
-            throw new Error('No response from status change API');
-          }
-          if (res?.activity_line) {
-            await insertOrUpdateTimeSheetFromStatusChange(res.activity_line);
-          }
-          if (res?.assignment) {
-            await insertAssignments(
-              res?.assignment
-                ? [{ ...res.assignment, customer_id}]
-                : []
-            );
-          }
-          await updateStatusForWorkOrderAndAssignment(
-            initialParams?.sono || 0,
-            res?.workorderstatus,
-            res?.assignment_status,
-            assignmentid
-          );
-          updateWorkOrderField(assignmentid, 'assignStatus', res?.assignment_status);
+          const res = await performLaborStatusChange(body, {
+            assignmentId: assignmentid,
+            sono: initialParams?.sono,
+            customerId: customer_id,
+          });
           if (setAssign) setAssignmentStatus(res?.assignment_status || '');
           if (res?.activity_line?.status) {
             const msg = `${res.activity_line.status} time has been recorded`;
@@ -216,7 +211,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       // Started → show an acknowledge modal, then navigate to workflow once the user confirms
       if (uiStatus === 'Started') {
-        const wfEntries = await getWoWorkFlow(sono);
+        const wfEntries = await getWoWorkFlow(sono, WORK_ORDER_PARENT);
         // const msg = (wfEntries?.length || 0) > 0
         //   ? Strings.TO_START_WKFL
         //   : Strings.TO_START_WKFL_NONE;
@@ -251,7 +246,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
 
-        const areAllWfComplete = await areAllWorkflowsComplete(sono);
+        const areAllWfComplete = await areAllWorkflowsComplete(sono, WORK_ORDER_PARENT);
 
         const isManual = getIsManualWorkflow();
          if (!areAllWfComplete) {
@@ -265,7 +260,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
 
       if (uiStatus === 'Departure') {
-        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
+        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono, WORK_ORDER_PARENT);
         onGoToWorkflow?.();
         useWorkflowUIStore.getState().setPendingStatusTrigger(
           areAllWfComplete ? 'DEPARTED_ALL_COMPLETE' : apiStatus,
@@ -290,12 +285,12 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         // }
         const isManual = getIsManualWorkflow();
         const result = await doStatusChange({
-          workorder_id: Number(sono),
+          workorder_id: numericIdOrRaw(sono),
           laborstatus: 'Suspend',
           is_manual:  isManual,
           starttime: rounded,
           stoptime: null,
-          reference_id: Number(sono),
+          reference_id: numericIdOrRaw(sono),
           reference_type: notesTagsTypes.work_order,
           uuid: await generateUUID(),
           assignmentid,
@@ -385,7 +380,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
   const scrollEnabled = contentWidth > containerWidth;
   
   const closePreviousAssignmentOnUndoTravel = async () => {
-    const sono = Number(initialParams?.sono);
+    const sono = numericIdOrRaw(initialParams?.sono);
     const rounded = getRoundedHHMM();
     const isManual = getIsManualWorkflow();
     const customer_id = useWorkOrderListStore.getState().assignments[assignmentid]?.customerId;
@@ -492,7 +487,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                         label={label}
                         active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
                         loading={loadingStatus === label}
-                        onPress={() => handleStatusChange(label)}
+                        onPress={() => (
+                            signatureGateRef.current.signatureMissing && !STATUSES_ALLOWED_WITHOUT_SIGNATURE.includes(label)
+                                ? signatureGateRef.current.onSignatureRequired?.()
+                                : handleStatusChange(label)
+                        )}
                     />
                 ))}
             </ScrollView>

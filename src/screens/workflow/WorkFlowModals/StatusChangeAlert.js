@@ -51,8 +51,8 @@ const StatusChangeAlert = ({...props}) => {
               <View style={StatusChangeAlertStyles.viewAlign1}>
                 <View style={StatusChangeAlertStyles.viewAlign2}>
                   <View style={StatusChangeAlertStyles.viewAlign3}>
-                    <View style={StatusChangeAlertStyles.fisrtView}>
-                      <View>
+                    <View style={[StatusChangeAlertStyles.fisrtView, styles.titleShrink]}>
+                      <View style={styles.titleShrink}>
                         <Text style={styles.titleOfModal(fontSize)}>
                           Status Change:{' '}
                           {props?.prvS || props?.jobStatus}
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     color: Colors.INBLACK,
   }),
   remainStepsSub: {
-    height: 33,
+    minHeight: 33,
     width: (WINDOWWIDTH * 55) / 100,
     borderWidth: 1,
     borderColor: Colors.INBLACK,
@@ -202,6 +202,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
   },
+  // Lets a long status name wrap instead of pushing the close icon off.
+  titleShrink: {flexShrink: 1},
   titleOfModal: fontSize => ({
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.black,

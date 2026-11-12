@@ -1,11 +1,20 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { shallow } from 'zustand/shallow';
-import { normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
+import { normalizeImageBase64, normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { normalizeId } from '../../../components/molecules/AttachmentUtils';
+import { notesTagsTypes } from '../../../utils/constants';
 
+
+// A date-filter / search preview lives under its own key in each of these maps.
+const dropRemotePreview = (state, key) => {
+  delete state.workOrdersById[key];
+  delete state.assignments[key];
+  delete state.customersById[key];
+  delete state.techniciansById[key];
+};
 
 export const useWorkOrderListStore = create(
   immer((set) => ({
@@ -16,6 +25,7 @@ export const useWorkOrderListStore = create(
     workOrdersById: {},
     customersById: {},
     contactsById: {},
+    contactsSyncVersion: 0,
     equipmentsById: {},
     notesById: {},
     techniciansById: {},
@@ -130,6 +140,49 @@ export const useWorkOrderListStore = create(
         Technician.forEach((t) => (state.techniciansById[t.assignment_id] = t));
 
         state.woStatRenderFlagsById[woId] = { workflow: false, attachment: false };
+      }),
+
+    /**
+     * Not-yet-downloaded work orders from the date filter / search API (built by
+     * RemoteWorkOrderPreview.seedRemotePreviews), so WoCard can render them. Each is keyed by
+     * its preview key in every map and never enters allWoAssignAndWoIds(Master).
+     * Replaces the previous previews in the same update, except keepKeys.
+     */
+    replaceRemotePreviews: (previews, keepKeys = []) =>
+      set((state) => {
+        const keep = new Set([...previews.map(({ key }) => key), ...keepKeys].map(String));
+        Object.keys(state.workOrdersById).forEach((key) => {
+          if (state.workOrdersById[key]?.isRemotePreview && !keep.has(key)) dropRemotePreview(state, key);
+        });
+        previews.forEach(({ key, workOrder, customer, technician }) => {
+          state.workOrdersById[key] = workOrder;
+          state.customersById[key] = customer;
+          if (technician) state.techniciansById[key] = technician;
+          state.assignments[key] = {
+            woId: null,
+            customerId: key,
+            contactId: null,
+            equipmentIds: [],
+            noteIds: [],
+            attachmentIds: [],
+            technicianIds: technician ? [key] : [],
+            tagIds: [],
+          };
+        });
+      }),
+
+    // Drops every preview not in keepKeys (pass [] to drop them all).
+    retainRemotePreviews: (keepKeys = []) =>
+      set((state) => {
+        const keep = new Set(keepKeys.map(String));
+        Object.keys(state.workOrdersById).forEach((key) => {
+          if (state.workOrdersById[key]?.isRemotePreview && !keep.has(key)) dropRemotePreview(state, key);
+        });
+      }),
+
+    removeRemotePreview: (key) =>
+      set((state) => {
+        if (state.workOrdersById[key]?.isRemotePreview) dropRemotePreview(state, key);
       }),
 
     transformWorkOrders: ({ network, filterFn, sortFn } = {}) =>
@@ -340,29 +393,27 @@ export const useWorkOrderListStore = create(
           state.equipmentsById[MathTruncStringHandler(equipment.equipment_id)] = equipment;
         });
 
-        const assignmentEntry = Object.entries(state.assignments).find(
-          ([_, assignment]) => String(assignment.woId) === String(woId)
-        );
-
-        if (assignmentEntry) {
-          const [assignmentId, assignment] = assignmentEntry;
-          const existingIds = new Set((assignment.equipmentIds || []).map(String));
-          incoming.forEach(e => existingIds.add(String(MathTruncStringHandler(e.equipment_id))));
-          state.assignments[assignmentId] = {
-            ...assignment,
-            equipmentIds: Array.from(existingIds),
-          };
-        }
+        Object.entries(state.assignments)
+          .filter(([_, assignment]) => String(assignment.woId) === String(woId))
+          .forEach(([assignmentId, assignment]) => {
+            const existingIds = new Set((assignment.equipmentIds || []).map(String));
+            incoming.forEach(e => existingIds.add(String(MathTruncStringHandler(e.equipment_id))));
+            state.assignments[assignmentId] = {
+              ...assignment,
+              equipmentIds: Array.from(existingIds),
+            };
+          });
       }),
 
-    upsertEquipmentById: (equipment, woId) =>
+    upsertEquipmentById: (equipment, woId, previousId) =>
       set((state) => {
         if (!equipment || equipment.equipment_id == null) return;
         const id = String(MathTruncStringHandler(equipment.equipment_id));
 
         // When syncing offline equipment, uuid_id holds the old offline key.
         // Remove the stale UUID entry so it doesn't linger alongside the real server entry.
-        const oldKey = equipment.uuid_id ? String(MathTruncStringHandler(equipment.uuid_id)) : null;
+        const staleId = previousId ?? equipment.uuid_id;
+        const oldKey = staleId ? String(MathTruncStringHandler(staleId)) : null;
         const hasOldKey = oldKey != null && oldKey !== id;
         if (hasOldKey) {
           delete state.equipmentsById[oldKey];
@@ -371,26 +422,27 @@ export const useWorkOrderListStore = create(
         state.equipmentsById[id] = equipment;
 
         // After upserting equipment, ensure the assignment's equipmentIds are in sync
-        const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
+        const assignmentEntries = Object.entries(state.assignments).filter(([_, assignment]) => {
           return String(assignment.woId) === String(woId);
         });
 
-        if (assignmentEntry) {
-          const [assignmentId, assignment] = assignmentEntry;
-          const existingEquipmentIds = new Set((assignment.equipmentIds || []).map(String));
-          if (hasOldKey) {
-            existingEquipmentIds.delete(oldKey);
-          }
-          existingEquipmentIds.add(id);
-          const updatedIds = Array.from(existingEquipmentIds);
-          state.assignments[assignmentId] = {
-            ...assignment,
-            equipmentIds: updatedIds,
-          };
-          state.workOrdersById[assignmentId] = {
-            ...state.workOrdersById[assignmentId],
-            equipmentCount: updatedIds.length,
-          };
+        if (assignmentEntries.length) {
+          assignmentEntries.forEach(([assignmentId, assignment]) => {
+            const existingEquipmentIds = new Set((assignment.equipmentIds || []).map(String));
+            if (hasOldKey) {
+              existingEquipmentIds.delete(oldKey);
+            }
+            existingEquipmentIds.add(id);
+            const updatedIds = Array.from(existingEquipmentIds);
+            state.assignments[assignmentId] = {
+              ...assignment,
+              equipmentIds: updatedIds,
+            };
+            state.workOrdersById[assignmentId] = {
+              ...state.workOrdersById[assignmentId],
+              equipmentCount: updatedIds.length,
+            };
+          });
         } else {
           console.warn(`No assignment found for woId ${woId} when upserting equipment.`);
         }
@@ -421,6 +473,41 @@ export const useWorkOrderListStore = create(
         } else {
           console.warn(`No assignment found for woId ${work_order_id} when upserting contact.`);
         }
+      }),
+
+    mergeContacts: (contacts) =>
+      set((state) => {
+        (contacts || []).forEach((contact) => {
+          if (!contact || contact.contact_id == null) return;
+          const id = MathTruncStringHandler(contact.contact_id);
+          const existingContact = state.contactsById[id];
+          if (!existingContact) return;
+          const incomingContact = Object.fromEntries(
+            Object.entries(contact).filter(([, v]) => v !== undefined),
+          );
+          if ('picture' in incomingContact) {
+            incomingContact.picture = normalizeImageBase64(incomingContact.picture) || null;
+          }
+          state.contactsById[id] = {...existingContact, ...incomingContact};
+        });
+        state.contactsSyncVersion += 1;
+      }),
+
+    remapContactId: (oldContactId, newContactId) =>
+      set((state) => {
+        const oldId = MathTruncStringHandler(oldContactId);
+        const newId = MathTruncStringHandler(newContactId);
+        if (!oldId || !newId || oldId === newId) return;
+        const oldContact = state.contactsById[oldId];
+        if (oldContact) {
+          state.contactsById[newId] = {...oldContact, ...(state.contactsById[newId] || {}), contact_id: newId};
+          delete state.contactsById[oldId];
+        }
+        Object.values(state.assignments).forEach((assignment) => {
+          if (String(assignment.contactId) === String(oldId)) {
+            assignment.contactId = newId;
+          }
+        });
       }),
 
     deleteContactById: (contactId, custId) =>
@@ -542,6 +629,22 @@ export const useWorkOrderListStore = create(
         )
       );
       return filtered;
+    },
+
+    /**
+     * Get attachments for a specific customer (reference_type 10). attachmentsById
+     * itself is not actually work-order-scoped — upsertAttachment/updateAttachmentImage
+     * write any attachment here regardless of reference_type — this is just the
+     * customer-side counterpart to getAttachmentsForWorkOrder above, so CustLibrary.js
+     * can merge in editTime-bearing entries the same way Library.js already does.
+     */
+    getAttachmentsForCustomer: (customerId) => {
+      const allAttachments = Object.values(useWorkOrderListStore.getState().attachmentsById);
+      return allAttachments.filter(att =>
+        att &&
+        att.reference_type === notesTagsTypes.customer &&
+        Number(att.reference_id) === Number(customerId)
+      );
     },
 
     /**

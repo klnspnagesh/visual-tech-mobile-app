@@ -5,8 +5,8 @@ import {
   ScrollView,
   Linking,
   StyleSheet,
-  FlatList,
   Pressable,
+  RefreshControl,
 } from 'react-native';
 import { WoDetailsStyles } from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
@@ -69,7 +69,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
-import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../services/CustomerService';
+import { customerContactDelete, customerContactDeleteInLocalDb, syncCustomerContactsFromServer, syncCustomerRecordFromServer, syncCustomerTagsNotesFromServer } from '../../../services/CustomerService';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
@@ -81,6 +81,7 @@ import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import useCustInfoStore from './CustInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -193,6 +194,8 @@ const CustInfo = ({ route, navigation }) => {
     React.useState(false);
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [refreshing, setRefreshing] = React.useState(false);
+  const isConnected = useIsConnected();
   const [customerData, setCustomerData] = React.useState([]);
   const [customerNotesData, setCustomerNotesData] = React.useState([]);
   const [customerAdditionalFields, setcustomerAdditionalFields] =
@@ -339,8 +342,10 @@ const CustInfo = ({ route, navigation }) => {
     };
   }, [showCustomerDetailsHandle]);
 
-  const getCustomerInfo = React.useCallback(async () => {
-    setLoading(true);
+  const getCustomerInfo = React.useCallback(async (showLoader = true) => {
+    if (showLoader) {
+      setLoading(true);
+    }
     const customerData = [];
     db.transaction(tx => {
       tx.executeSql(
@@ -463,26 +468,37 @@ const fetchFormattedPhone = async (contactList) => {
     });
     setIsInMemoryBoard(false);
   };
+  const checkMemoryBoard = React.useCallback(async () => {
+    const create_contact = useLoginDetailsStore.getState()?.create_contact;;
+    setCreateCnctenable(create_contact);
+
+    const flag = await findByCustomerRcentViewExists(
+      10,
+      route?.params?.custItem,
+      notesTagsTypes.customer,
+    );
+
+    setIsInMemoryBoard(flag);
+  }, [route?.params?.custItem]);
+
   React.useEffect(() => {
-    const checkMemoryBoard = async () => {
-      const create_contact = useLoginDetailsStore.getState()?.create_contact;;
-      setCreateCnctenable(create_contact);
-
-      const flag = await findByCustomerRcentViewExists(
-        10,
-        route?.params?.custItem,
-        notesTagsTypes.customer,
-      );
-
-      setIsInMemoryBoard(flag);
-    };
     checkMemoryBoard();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [checkMemoryBoard]);
 
   const toggleModal = () => {
     setNoteModalVisible(!isNoteModalVisible);
   };
+
+  // Downloads contacts, tags, notes and memory board for this customer into SQLite.
+  // Resolves true when at least one download brought data back.
+  const syncCustomerFromServer = React.useCallback(async () => {
+    const custId = MathTruncHandler(route?.params?.custItem);
+    const results = await Promise.allSettled([
+      syncCustomerContactsFromServer(custId),
+      syncCustomerTagsNotesFromServer(custId, { removeMissing: true }),
+    ]);
+    return results.some(result => result.status === 'fulfilled' && result.value);
+  }, [route?.params?.custItem]);
 
   useFocusEffect(
     React.useCallback(() => {
@@ -495,6 +511,26 @@ const fetchFormattedPhone = async (contactList) => {
     }, [getCustomerInfo]),
   );
 
+  const handlePullToRefresh = React.useCallback(async () => {
+    if (!isConnected) {
+      return;
+    }
+    setRefreshing(true);
+    try {
+      // The customer record is only re-downloaded on pull to refresh, not on focus.
+      await Promise.allSettled([
+        syncCustomerRecordFromServer(MathTruncHandler(route?.params?.custItem)),
+        syncCustomerFromServer(),
+      ]);
+      await getCustomerInfo(false);
+      await checkMemoryBoard();
+    } catch (error) {
+      console.error('CustInfo pull to refresh error:', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isConnected, route?.params?.custItem, syncCustomerFromServer, getCustomerInfo, checkMemoryBoard]);
+
   React.useEffect(() => {
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
 
@@ -503,6 +539,18 @@ const fetchFormattedPhone = async (contactList) => {
 
   const setSocketNote = React.useCallback(
     async (_fetchFlag, workOrderData) => {
+      const custId = String(route?.params?.custItem);
+      const socketRecords = Array.isArray(workOrderData) ? workOrderData.flat() : [workOrderData];
+      const touchesThisCustomer = socketRecords.some(record =>
+        (record?.objects || []).some(obj =>
+          record?.tableName === 'tag'
+            ? obj?.reference_type == notesTagsTypes.customer && String(obj?.reference_id) === custId
+            : ['contact', 'customer'].includes(record?.tableName) && String(obj?.customer_id) === custId,
+        ),
+      );
+      if (touchesThisCustomer) {
+        getCustomerInfo(false);
+      }
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
         if (
@@ -529,7 +577,7 @@ const fetchFormattedPhone = async (contactList) => {
         }
       }
     },
-    [handleCustomerSelectedNoteId],
+    [handleCustomerSelectedNoteId, getCustomerInfo, route?.params?.custItem],
   );
 
   const setNewContact = item => {
@@ -686,7 +734,7 @@ const fetchFormattedPhone = async (contactList) => {
 
   const RenderContactItem = ({ item, size, primaryContact }) => {
     return (
-      <View>
+      <View key={item?.contact_id}>
       <ContactCard
         item={item}
         size={size}
@@ -892,7 +940,7 @@ const navigateToCommuncation = useCallback(() => {
 
         {/* Email */}
         {isEmailVisible && name?.trim() && email?.trim() !== '' && (
-          <View style={{ width: '90%' }}>
+          <View>
             <Text style={styles.addressView(fontSize)}>
               {email}
             </Text>
@@ -957,15 +1005,26 @@ const navigateToCommuncation = useCallback(() => {
   });
 };
 
+  const additionalContacts = customerAllContactsList
+    ?.filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))
+    .slice(0, 3);
+
   return (
     <ScrollView
       // style={WoDetailsStyles.mainView}
       contentContainerStyle={{ paddingBottom: 60 }}
       keyboardShouldPersistTaps="always"
+      testID={customer_test_ids.customer_info_refresh}
+      accessibilityLabel={customer_test_ids.customer_info_refresh}
+      refreshControl={
+        isConnected ? (
+          <RefreshControl refreshing={refreshing} onRefresh={handlePullToRefresh} />
+        ) : undefined
+      }
     >
       <View>
       {loading ? (
-        <WorkOrderSkeleton />
+        <WorkOrderSkeleton scrollEnabled={false} />
       ) : (
         <View style={{ paddingHorizontal: scale(4) }}>
 
@@ -1084,27 +1143,19 @@ const navigateToCommuncation = useCallback(() => {
                     Additional Contacts ({customerAllContactsList?.length})
                   </Text>
 
-                  <FlatList
-                    data={customerAllContactsList
-                      ?.filter(item =>
-                        ContactDisplayFields.some(key =>
-                          item?.[key]?.trim(),
-                        ),
-                      )
-                      .slice(0, 3)}
-                    keyExtractor={item => item.contact_id}
-                    // contentContainerStyle={{backgroundColor:'red' }}
-                    renderItem={({ item }) =>
+                  {/* Plain map, not a FlatList: this sits inside the screen's
+                      ScrollView, and nesting a VirtualizedList there warns. */}
+                  {additionalContacts?.length > 0 ? (
+                    additionalContacts.map(item =>
                       RenderContactItem({
                         item,
                         size: { avatar: 30, icon: 22 },
                         primaryContact: false,
-                      })
-                    }
-                    ListEmptyComponent={
-                      <EmptyListView message={Strings.NO_CONTACTS_FOUND} />
-                    }
-                  />
+                      }),
+                    )
+                  ) : (
+                    <EmptyListView message={Strings.NO_CONTACTS_FOUND} />
+                  )}
                 </>
               )}
             </View>
@@ -1149,20 +1200,15 @@ const navigateToCommuncation = useCallback(() => {
                   </View>
             </Pressable>
 
-            {!collapseStates.notes && (
-              <FlatList
-                data={customerNotesData
-                  ?.sort(
-                    (a, b) =>
-                      MathTruncHandler(b.note_id) -
-                      MathTruncHandler(a.note_id),
-                  )
-                  }
-                keyExtractor={item => MathTruncHandler(item.note_id)}
-                keyboardShouldPersistTaps="always"
-                // contentContainerStyle={{ gap: 10, marginTop: 10 }}
-                renderItem={({ item }) => (
+            {!collapseStates.notes &&
+              [...(customerNotesData || [])]
+                .sort(
+                  (a, b) =>
+                    MathTruncHandler(b.note_id) - MathTruncHandler(a.note_id),
+                )
+                .map(item => (
                   <NotesItem
+                    key={MathTruncHandler(item.note_id)}
                     item={item}
                     params={route.params}
                     action={false}
@@ -1178,9 +1224,7 @@ const navigateToCommuncation = useCallback(() => {
                     }
                     noteIdUrl={route?.params?.custItem}
                   />
-                )}
-              />
-            )}
+                ))}
           </View>
           )}
           {/* ================= EXTRA SPACE ================= */}
@@ -1303,7 +1347,9 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.md,
     color: Colors.black2,
-    width: '90%',
+    // Full width: the 90% (inside another 90% for the email) wrapped long
+    // emails and addresses early at a large text size, leaving the right of
+    // the section empty.
     paddingVertical: scale(1),
   }),
   headerInfoCustomerStyle: fontSize => ({
@@ -1311,6 +1357,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     color: Colors.shadow,
      paddingHorizontal: scale(2),
+    flexShrink: 1,
   }),
   touchWrapper: {
     paddingVertical:scale(2),
@@ -1346,6 +1393,7 @@ iconBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
+    flexShrink: 1,
   },
   subHeader: fontSize => ({
     color: '#222',

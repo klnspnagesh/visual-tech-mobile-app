@@ -61,6 +61,8 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const [filteredData, setFilteredData] = useState([]);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [customerAllContactsList, setcustomerAllContactsList] = useState([]);
+  const allContactsRef = useRef([]);
+  allContactsRef.current = customerAllContactsList;
   const [editContactModal, setEditContactModal] = useState(false);
   const [editData, setEditData] = useState();
   const [primaryContactLoading, setPrimaryContactLoading] = useState(false);
@@ -194,18 +196,23 @@ const fetchFormattedPhone = async (contactList) => {
   }, [getCustomerContactsList, createContactModal]);
 
   const setNewContact = (item) => {
-  setcustomerAllContactsList((contactList) => {
-    const index = contactList.findIndex(
-      (contact) => String(contact.contact_id) === String(item.contact_id)
-    );
-
-    if (index !== -1) {
-      const updatedList = [...contactList];
-      updatedList[index] = item;
-      return updatedList;
-    }
-    return [item, ...contactList];
-  });
+  const latestList = allContactsRef.current;
+  const index = latestList.findIndex(
+    (contact) => String(contact.contact_id) === String(item.contact_id)
+  );
+  const existingContact = index !== -1 ? latestList[index] : {};
+  const savedContact = {
+    ...existingContact,
+    ...item,
+    name: item?.name || `${item?.first_name || ''} ${item?.last_name || ''}`.trim(),
+    picture: item?.picture || existingContact?.picture,
+  };
+  const updatedList = index !== -1
+    ? latestList.map((contact, i) => (i === index ? savedContact : contact))
+    : [savedContact, ...latestList];
+  allContactsRef.current = updatedList;
+  setcustomerAllContactsList(updatedList);
+  fetchFormattedPhone(filterContacts(updatedList, searchQuery));
 
   const primaryContactId = route?.params?.primaryContactId;
   const onPrimaryContactUpdated = route?.params?.onPrimaryContactUpdated;
@@ -325,7 +332,13 @@ const fetchFormattedPhone = async (contactList) => {
         </Pressable>
 
         <View style={styles.addcust}>
-          <Text style={styles.addcustText(fontSize)}>Contact List</Text>
+          <Text
+            style={styles.addcustText(fontSize)}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
+            Contact List
+          </Text>
         </View>
 
         {primaryContactLoading ?
@@ -357,8 +370,8 @@ const fetchFormattedPhone = async (contactList) => {
           value={searchQuery}
           placeholder={Strings.SEARCHCONTACT}
           width={'98%'}
-          height={SearchDimensions.HEIGHT}
-          inputStyle={{ fontFamily: theme.fontFamily.medium,paddingVertical:0 }}
+          height={SearchDimensions.HEIGHT2}
+          inputStyle={styles.searchInputStyle}
           borderBottomWidth={4}
           borderWidth={1}
           borderBottomColor={Colors.gray4}
@@ -370,7 +383,7 @@ const fetchFormattedPhone = async (contactList) => {
       <FlatList
         data={filteredData?.filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))}
         renderItem={renderItem}
-        keyExtractor={item => item.id}
+        keyExtractor={(item, index) => String(item?.contact_id ?? item?.uuid_id ?? index)}
         pointerEvents={isSearching ? 'none' : 'auto'}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={() => (
@@ -405,6 +418,13 @@ const fetchFormattedPhone = async (contactList) => {
 export default CustomerContacts;
 
 const styles = StyleSheet.create({
+  // No fixed height or Android font padding, so the text centres in the box.
+  searchInputStyle: {
+    fontFamily: theme.fontFamily.medium,
+    paddingVertical: 0,
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+  },
   secondView: {
     display: 'flex',
     flexDirection: FlexProps.DIRECTIONROW,
@@ -419,6 +439,7 @@ const styles = StyleSheet.create({
   },
 
   addcust: {
+    flexShrink: 1,
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,

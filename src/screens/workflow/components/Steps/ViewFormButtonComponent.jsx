@@ -20,7 +20,7 @@ import {
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../../../../utils/Strings';
 
-import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload } from '../../WorkFlowUtils/viewFormUtils';
+import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload, NO_MASTER_FORM_MESSAGE, NO_MASTER_FORM_REASON } from '../../WorkFlowUtils/viewFormUtils';
 import { tryOpenMappedFormPdf } from '../../WorkFlowUtils/checkoutForm/generateCheckoutFormPdf';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { gateStepAction, autoStartNextWorkflow } from '../utils/CompletionUtils/wfCompleteEvaluation';
@@ -38,6 +38,8 @@ import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import RNFS from 'react-native-fs';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import {theme} from '../../../../theme';
+import { workflowReferenceTypes } from '../../WorkflowParent';
+import { workflowPermission } from '../../WorkflowParent';
 
 
 
@@ -130,7 +132,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [existingSignatureUri, setExistingSignatureUri] = useState(null);
       const isConnected = useIsConnected();
     const statusData = useLabourStore((state) => state.statusData);
-    const canUseWorkflowSignature = getRolePermission('workOrders.details.tabs.workflows.signature');
+    const canUseWorkflowSignature = getRolePermission(workflowPermission('signature'));
 
 
   const handleSignatureSave = async (signatureData) => {
@@ -170,7 +172,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         content: signatureData.split(',')[1], // Remove base64 prefix
         work_order_id: sono,
         reference_id: MathTruncStringHandler(selectedSignatureStep?.workorder_step_id),
-        reference_type: notesTagsTypes.work_order_step,
+        reference_type: workflowReferenceTypes().step,
         uuid_uuid: uuidNo,
         id: uuidNo,
         isConnected: isConnected,
@@ -281,7 +283,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
                   content: pdfResult.base64Data,
                   work_order_id: sono,
                   reference_id: MathTruncHandler(viewFormStep?.workorder_step_id),
-                  reference_type: notesTagsTypes.work_order_step,
+                  reference_type: workflowReferenceTypes().step,
                   uuid_uuid: pdfUuid,
                   id: pdfUuid,
                   isConnected: isConnected,
@@ -649,8 +651,14 @@ const getCachedSplitFields = async () => {
         signaturePdfFileName
       );
     }
+    if (pdfResponse?.reason === NO_MASTER_FORM_REASON) {
+      setShowMessage(NO_MASTER_FORM_MESSAGE);
+      setMessageModalVisible(true);
+      return;
+    }
     if (!pdfResponse?.success) {
-      throw new Error('PDF generation failed');
+      // The builder's own reason, so the log says what went wrong.
+      throw new Error(pdfResponse?.reason || 'PDF generation failed');
     }
     // Navigation to PdfComView has already happened above / inside getPdfmapping_fields.
     // Release the loading state immediately so iOS can fully dismiss the modal
@@ -931,8 +939,10 @@ const styles = StyleSheet.create({
   viewFormBtnContainerInnerView: {
     flex: 1,
     flexDirection: 'row',
-    height: 30,
-    width: 120,
+    // Floors rather than a fixed box, so the label grows with the text size.
+    minHeight: 30,
+    minWidth: 120,
+    paddingHorizontal: 7,
     backgroundColor: Colors.bgColor,
     justifyContent: 'center',
     alignItems: 'center',
@@ -957,7 +967,7 @@ const styles = StyleSheet.create({
   }),
   signOffWorkflowInnerContainer: {
     flex: 1,
-    height: 30,
+    minHeight: 30,
     // width: '30%',
     backgroundColor: Colors.bgColor,
     justifyContent: 'center',

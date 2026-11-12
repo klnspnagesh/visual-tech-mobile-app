@@ -3,6 +3,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import {notesTagsTypes} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
+import {workflowReferenceTypes} from '../../screens/workflow/WorkflowParent';
 
 export const inserttaglistFn = async item => {
   const tagArray = [];
@@ -61,7 +62,7 @@ export const gettagDetails = async (WoWfId) => {
           'SELECT * FROM tag WHERE reference_id = ? AND reference_type = ? AND sponsor_id = ?',
           [
             MathTruncHandler(WoWfId),
-            notesTagsTypes.work_order_work_flow,
+            workflowReferenceTypes().workflow,
             MathTruncHandler(loggedInSponsor),
           ],
           (_, results) => {
@@ -246,6 +247,12 @@ export const updateTagFnWithUUID = async (tagItem, uuid) => {
     try {
       // Begin a transaction
       db.transaction(async tx => {
+        if (tagItem?.tag_id != null && String(tagItem.tag_id) !== String(uuid)) {
+          tx.executeSql(
+            'DELETE FROM tag WHERE tag_id = ? AND EXISTS (SELECT 1 FROM tag WHERE tag_id = ?)',
+            [tagItem.tag_id, uuid],
+          );
+        }
         // Update the existing tag
         tx.executeSql(
           'UPDATE tag SET tag_id = ? , sponsor_id = ?, work_order_id = ?, tag_data = ?, created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, color = ?, reference_type = ?, reference_id = ?, edit_allowed = ?, uuid_id = ? WHERE tag_id = ?',

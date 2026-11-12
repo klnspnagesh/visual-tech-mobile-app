@@ -41,12 +41,14 @@ const NoteCannotBeSavedModal = ({...props}) => {
               <View style={NoteCannotBeSavedModalStyles.modalView}>
                 <View style={NoteCannotBeSavedModalStyles.ImageGalleryView}>
                   <View style={NoteCannotBeSavedModalStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={NoteCannotBeSavedModalStyles.ImageGallerytxt(
-                        fontSize,
-                      )}
-                      text={Strings.NOTECANNOTBESAVED}
-                    />
+                    <View style={{flexShrink: 1}}>
+                      <CustomText
+                        txtStyle={NoteCannotBeSavedModalStyles.ImageGallerytxt(
+                          fontSize,
+                        )}
+                        text={Strings.NOTECANNOTBESAVED}
+                      />
+                    </View>
                     <Pressable
                       testID={notes_test_ids.note_cannot_saved_close}
                       accessible={true}
@@ -67,21 +69,18 @@ const NoteCannotBeSavedModal = ({...props}) => {
 
                 <View>
                   <Text
-                    numberOfLines={1}
                     style={NoteCannotBeSavedModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
                     {Strings.NOTECONNOTBESAVEDDESC1}
                   </Text>
                   <Text
-                    numberOfLines={1}
                     style={NoteCannotBeSavedModalStyles.custdescTxtStyle2(
                       fontSize,
                     )}>
                     {Strings.NOTECONNOTBESAVEDDESC2}
                   </Text>
                   <Text
-                    numberOfLines={1}
                     style={NoteCannotBeSavedModalStyles.custdescTxtStyle3(
                       fontSize,
                     )}>
@@ -92,6 +91,9 @@ const NoteCannotBeSavedModal = ({...props}) => {
                   <View style={NoteCannotBeSavedModalStyles.iconTop}>
                     <View style={NoteCannotBeSavedModalStyles.button1}>
                       <Pressable
+                        testID={notes_test_ids.note_cannot_saved_discard}
+                        accessible={true}
+                        accessibilityLabel={notes_test_ids.note_cannot_saved_discard}
                       >
                         <View
                           style={NoteCannotBeSavedModalStyles.buttonDiscard}>

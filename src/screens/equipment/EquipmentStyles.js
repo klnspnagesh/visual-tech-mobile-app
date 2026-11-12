@@ -165,7 +165,8 @@ export const EquipmentStyles = StyleSheet.create({
     color: 'black',
     letterSpacing: 0.5,
     fontFamily: theme.fontFamily.bold,
-    width:'auto'
+    width:'auto',
+    flexShrink: 1,
   }),
   eqCardRowView: {
     flexDirection: 'row',
@@ -203,7 +204,9 @@ export const EquipmentStyles = StyleSheet.create({
   imageIconView: {flexDirection: FlexProps.DIRECTIONROW},
   notes: {justifyContent: alignProps.ITEMSCENTER},
   notesMain: {alignSelf: alignProps.ITEMSCENTER, marginRight: 10},
-  srNoView: {flexDirection: FlexProps.DIRECTIONROW},
+  // The card's action icons never give way - the equipment name beside them
+  // does - or a grown icon is squeezed narrower than itself and clipped.
+  srNoView: {flexDirection: FlexProps.DIRECTIONROW, flexShrink: 0},
 
   imageStyle: {
     height: 48,

@@ -9,8 +9,9 @@ import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
-import { SearchDimensions } from '../../utils/Values';
+import { SearchDimensions, scaleIconBox } from '../../utils/Values';
 import { scale } from '../../utils/Responsive';
+import { useFontSize } from '../../components/FontSizeContext';
 
 import ListIcon from '../../assets/Images/RowView.svg';
 import GridIcon from '../../assets/Images/TableView.svg';
@@ -19,8 +20,10 @@ import FilterIcon from '../../assets/Images/Filter.svg';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress }) => {
-  const canFilterPartsList = getRolePermission('parts.list.filters');
+const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress, isOffline }) => {
+  const canFilterPartsList = getRolePermission('parts.list.filters') && !isOffline;
+  // Re-renders on an icon size change so the button boxes grow with their icons.
+  useFontSize();
 
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
@@ -31,6 +34,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
         accessibilityLabel={parts_test_ids.parts_list_toggle}
         style={[
           styles.toggleBtn,
+          styles.toggleBtnBox(),
           viewMode === 'list' && styles.toggleBtnActive,
         ]}
       >
@@ -44,6 +48,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
         accessibilityLabel={parts_test_ids.parts_grid_toggle}
         style={[
           styles.toggleBtn,
+          styles.toggleBtnBox(),
           viewMode === 'grid' && styles.toggleBtnActive,
         ]}
       >
@@ -84,7 +89,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
           testID={parts_test_ids.parts_filter_button}
           accessible={true}
           accessibilityLabel={parts_test_ids.parts_filter_button}
-          style={styles.iconBtn}
+          style={[styles.iconBtn, styles.iconBtnBox()]}
           onPress={onFilterPress}>
           <FilterIcon width={theme.iconSize.base} height={theme.iconSize.base} />
         </Pressable>
@@ -112,13 +117,17 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   toggleBtn: {
-    width: 38,
-    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 6,
     backgroundColor: 'transparent',
   },
+  // Sized around the icon (theme.iconSize.base), so they grow with the icon
+  // size setting by as much as the icon does.
+  toggleBtnBox: () => ({
+    width: scaleIconBox(theme.iconSize.base) + 14,
+    height: scaleIconBox(theme.iconSize.base) + 12,
+  }),
   toggleBtnActive: {
     backgroundColor: Colors.white,
     shadowColor: '#000',
@@ -132,14 +141,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   iconBtn: {
-    width: 36,
-    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderColor: '#e0e0e0',
     borderRadius: 8,
     backgroundColor: Colors.white,
   },
+  iconBtnBox: () => ({
+    width: scaleIconBox(theme.iconSize.base) + 12,
+    height: scaleIconBox(theme.iconSize.base) + 16,
+  }),
   inputStyle: {
     fontSize: theme.fontSize.sm,
     height: 42,

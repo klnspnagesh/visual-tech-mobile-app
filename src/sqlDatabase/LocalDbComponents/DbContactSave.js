@@ -1,6 +1,7 @@
 import db from '../SqliteMainDb';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { normalizeImageBase64 } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 export const DbContactSave = async (custContact, onlineContact_id, Type) => {
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -23,7 +24,7 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
                 custContact?.note || '',
                 custContact?.telephone_2,
                 custContact?.active || '',
-                custContact?.picture || '',
+                normalizeImageBase64(custContact?.picture),
                 custContact?.customer_id || 0,
                 custContact?.first_name || '',
                 custContact?.last_name || '',
@@ -53,6 +54,10 @@ export const DbContactUpdate = async (custContact, contact_id) => {
     try {
       db.transaction(
         tx => {
+          tx.executeSql(
+            'DELETE FROM contact WHERE contact_id = ? AND contact_id != ?',
+            [String(custContact?.contact_id), String(contact_id)],
+          );
           tx.executeSql(
             `UPDATE contact SET 
               sponsor_id = ?,
@@ -85,7 +90,7 @@ export const DbContactUpdate = async (custContact, contact_id) => {
               custContact?.note || '',
               custContact?.telephone_2 || '',
               custContact?.active || '',
-              custContact?.picture || null,
+              normalizeImageBase64(custContact?.picture) || null,
               custContact?.customer_id || 0,
               custContact?.first_name || '',
               custContact?.last_name || '',

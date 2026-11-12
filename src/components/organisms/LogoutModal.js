@@ -139,6 +139,9 @@ const LogoutModal = ({
                     text={Strings.LOGOUT}
                   />
                   <Pressable
+                    testID={settings_modal_test_ids.logout_modal_close}
+                    accessible={true}
+                    accessibilityLabel={settings_modal_test_ids.logout_modal_close}
                     onPress={handlePswdModal}
                     disabled={clockOutLoading}
                     hitSlop={styles.closeHitSlop}
@@ -199,6 +202,8 @@ const styles = StyleSheet.create({
   headerRow: {
     justifyContent: 'center',
     marginBottom: 4,
+    // Keeps the centred title clear of the close icon floating at the right.
+    paddingHorizontal: theme.iconSize.sm + 4,
   },
   closeButton: {
     position: 'absolute',

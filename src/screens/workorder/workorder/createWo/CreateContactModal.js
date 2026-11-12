@@ -37,16 +37,11 @@ import {
 } from 'libphonenumber-js';
 import AttachPickerContactModal from '../modals/AttachPickerContactModal';
 import CameraModal from '../../../workflow/CameraModal';
-import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
-import {
-  compressContactImagefun,
-  compressImagefun,
-  originalImageCompressFun,
-} from '../../../../components/organisms/CompressFunction';
+import { useContactAvatar } from '../../../../Hooks/useContactAvatar';
+import { removeContactAvatar, saveContactAvatar } from '../../../../services/ContactAvatarService';
 import {
   APIMETHODS,
   getCountryCodeFromName,
-  DocumentPickerTabs,
   notesTagsTypes,
   ORIGINALCONTACTMASTERFIELDS,
   PREFERENCES,
@@ -57,9 +52,8 @@ import {
 import { getSponsorCountry } from '../../../../services/LocalStorage';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import {Avatar} from 'react-native-paper';
+import Avatar from '../../../../components/atoms/Avatar';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -131,7 +125,10 @@ const CreateContactModal = ({
     React.useState(false);
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
-  const [thumbnail, setThumbnail] = React.useState(false);
+  const [pendingAvatar, setPendingAvatar] = React.useState(null);
+  const [avatarRemoved, setAvatarRemoved] = React.useState(false);
+  const existingAvatar = useContactAvatar(editContactModal ? editData?.contact_id : null);
+  const avatarDisplayUri = pendingAvatar?.uri ?? (avatarRemoved ? null : existingAvatar?.uri ?? null);
   const [cameraLoading, setcameraLoading] = React.useState(false);
   const [contactDeleteModal, setContactDeleteModal] = React.useState(false);
   const { handleMediaModal, mediaStatus } = WorkOrderUseContext();
@@ -276,7 +273,8 @@ const CreateContactModal = ({
       setLastName(editData.last_name ?? '');
       setEmail(editData.email ?? '');
       setdescription(editData.note ?? '');
-      setThumbnail(editData?.picture ?? '');
+      setPendingAvatar(null);
+      setAvatarRemoved(false);
       const rawPhone = editData.telephone ?? '';
       setPhNum(rawPhone);
       if (rawPhone) {
@@ -288,13 +286,10 @@ const CreateContactModal = ({
       setPhNum('');
       setEmail('');
       setdescription('');
-      setThumbnail('');
+      setPendingAvatar(null);
+      setAvatarRemoved(false);
     }
   }, [editData]);
-
-  const stripBase64Prefix = (value = "") => {
-    return value.replace(/^data:.*;base64,/, "");
-  };
 
   const handleSaveData = async () => {
     Keyboard.dismiss();
@@ -345,7 +340,7 @@ const CreateContactModal = ({
           telephone_2: '',
           email: `${email}`,
           note: `${description}`,
-          picture: thumbnail ? thumbnail : '',
+          picture: '',
           customer_interface_number: String(custDetails?.interface_number),
         },
       };
@@ -412,7 +407,7 @@ const CreateContactModal = ({
           await DbContactSave(
             {
               ...custdata.data,
-              picture: custdata.data?.picture ? stripBase64Prefix(custdata.data?.picture) : null,
+              picture: '',
               uuid: custdata?.uuid
             },
             custdata.data.contact_id,
@@ -426,6 +421,22 @@ const CreateContactModal = ({
         }
 
         const resolvedName = `${firstName} ${lastName}`.trim();
+        const avatarContactId = custdata.data.contact_id;
+        if (responseData?.success && avatarContactId) {
+          if (pendingAvatar?.uri) {
+            saveContactAvatar(avatarContactId, pendingAvatar.uri, {
+              fileType: pendingAvatar.file_type,
+              displayName: resolvedName,
+            }).catch(avatarError => {
+              console.error('Contact avatar upload failed:', avatarError);
+              Alert.alert('Warning', 'Contact was saved, but the photo could not be uploaded.');
+            });
+          } else if (avatarRemoved) {
+            removeContactAvatar(avatarContactId).catch(avatarError => {
+              console.error('Contact avatar remove failed:', avatarError);
+            });
+          }
+        }
         setNewContact({ ...custdata.data, telephone: phNum, uuid: custdata?.uuid });
         upsertContactById({ ...custdata.data, telephone: phNum, name: resolvedName, uuid: custdata?.uuid }, null);
         resetFields();
@@ -482,7 +493,6 @@ const CreateContactModal = ({
       }
       setEmail(editData?.email ?? '');
       setdescription(editData?.note ?? '');
-      setThumbnail(editData?.picture ?? '');
     }
   };
 
@@ -524,76 +534,28 @@ const CreateContactModal = ({
       EmailErr: false,
       descriptionErr: false,
     });
-    setThumbnail('');
+    setPendingAvatar(null);
+    setAvatarRemoved(false);
   };
 
   const handleimgChange = async img => {
-    setThumbnail(img?.thumbnail);
+    if (img?.file_path) {
+      setPendingAvatar({ uri: img.file_path, file_type: img.file_type || 'image/jpeg' });
+      setAvatarRemoved(false);
+    }
     setSelectedDocPickerModalVisible(false);
   };
 
-  const PostAttachmentMedia = async (data, type) => {
-    if (!data?.uri) {
-      return;
-    }
-
-    const fileName = data?.uri ? data?.uri.split('/').pop() : '';
-    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    const imageObj = {
-      base64: data.base64,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
-    };
-
-    const inpObj = {
-      file_type: imageObj.fileType,
-      filename: imageObj.fileName,
-      content: imageObj.base64,
-      created_date: `${new Date()}`,
-    };
-
-    const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-      inpObj.filename,
-      data.base64Compressed,
-    );
-    let attachmentData = {
-      ...inpObj,
-      thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-      'thumbnail-name': inpObj.filename,
-      attachment_name: inpObj.filename,
-      file_path: localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
-    setThumbnail(attachmentData?.thumbnail);
-    setcameraModalVisible(false);
-    setcameraLoading(false);
-  };
-
   const takePicture = async photo => {
-    if (photo) {
-      try {
-        const uri = photo.path;
-        const base64Compressed =
-          Platform.OS === 'android'
-            ? await compressImagefun(uri)
-            : await compressContactImagefun(uri);
-        const base64Original = await originalImageCompressFun(uri);
-        const reqBody = {
-          ...photo,
-          base64: base64Original?.base64_original,
-          base64Compressed: base64Compressed?.base64,
-          uri: photo.path,
-        };
-
-        const res = await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-        setcameraModalVisible(false);
-        setSelectedDocPickerModalVisible(false);
-      } catch (error) { }
+    const captured = Array.isArray(photo) ? photo[0] : photo;
+    if (captured?.path) {
+      const uri = captured.path.startsWith('file://') ? captured.path : `file://${captured.path}`;
+      setPendingAvatar({ uri, file_type: 'image/jpeg' });
+      setAvatarRemoved(false);
     }
+    setcameraLoading(false);
+    setcameraModalVisible(false);
+    setSelectedDocPickerModalVisible(false);
   };
 
   const switchCameraFun = () => {
@@ -758,12 +720,13 @@ const CreateContactModal = ({
   };
 
   const handleProfileDelete = () => {
-    setThumbnail('');
+    setPendingAvatar(null);
+    setAvatarRemoved(true);
     setContactDeleteModal(false);
   };
 
   const handleContactDeleteModal = () => {
-    if (thumbnail) setContactDeleteModal(true);
+    if (avatarDisplayUri) setContactDeleteModal(true);
   };
 
   const closeContactDeleteModal = () => {
@@ -822,14 +785,13 @@ const CreateContactModal = ({
   };
 
   const renderContactAvatar = () => {
-    const hasThumbnail = thumbnail && thumbnail !== "null";
-    const isBase64Image = thumbnail?.includes("base64");
+    const hasAvatar = !!avatarDisplayUri;
 
     let avatarView;
 
-    if (hasThumbnail) {
+    if (hasAvatar) {
       avatarView = (
-        <Image source={{ uri: getImageUri(thumbnail) }} style={styles.avatar} />
+        <Image source={{ uri: avatarDisplayUri }} style={styles.avatar} />
       );
     } else if (editContactModal) {
       avatarView = (
@@ -862,7 +824,7 @@ const CreateContactModal = ({
 
           <View style={styles.avatarIconContainer}>
             <Icon
-              name={isBase64Image ? "pencil" : "camera"}
+              name={hasAvatar ? "pencil" : "camera"}
               size={theme.iconSize.px18}
               color="black"
             />
@@ -1034,6 +996,7 @@ const CreateContactModal = ({
                               getFieldLabel(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE, 'Phone Number')
                             ] = event.nativeEvent.layout;
                           }}
+                          testID={work_order_test_ids.contact_modal_phone_input}
                           placeholder={Strings.MEDIA_PHONE_NUMBER}
                           value={phNum}
                           label={
@@ -1166,7 +1129,7 @@ const CreateContactModal = ({
           <AttachmentDeleteModal
             AttachmentCloseModal={closeContactDeleteModal}
             deleteModal={contactDeleteModal}
-            attachmentItem={thumbnail}
+            attachmentItem={avatarDisplayUri}
             attachType={attachDeleteProp.contactProfile}
             contactProfileDelete={handleProfileDelete}
           />
@@ -1243,6 +1206,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
     color: '#050709',
+    flexShrink: 1,
   }),
 
   avatarContainer: {
@@ -1260,13 +1224,15 @@ const styles = StyleSheet.create({
 
   footerView: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 8,
     justifyContent: 'space-between',
     marginTop: 14,
   },
 
   button: {
     width: '48%',
-    height: 42,
+    minHeight: 42,
     borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
@@ -1293,8 +1259,8 @@ const styles = StyleSheet.create({
   },
 
   mediaImageView: {
-    height: 100,
-    width: 100,
+    minHeight: 100,
+    minWidth: 100,
     backgroundColor: Colors.gray5,
     justifyContent: 'center',
     alignItems: 'center',

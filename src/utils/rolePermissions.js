@@ -1,4 +1,5 @@
 import { useRolePermissionsStore } from '../store/globalStore';
+import { workflowPermission } from '../screens/workflow/WorkflowParent';
 
 const readPermission = (permissions, key) => {
   if (!key || !permissions) return false;
@@ -49,8 +50,8 @@ export const useRolePermissionsReady = () =>
   useRolePermissionsStore(state => state.rolePermissionsLoaded);
 
 export const getIsManualWorkflow = () => {
-  const canUseManualWorkflow = getRolePermission('workOrders.details.tabs.workflows.Manual');
-  const canUseAutomationWorkflow = getRolePermission('workOrders.details.tabs.workflows.Automation');
+  const canUseManualWorkflow = getRolePermission(workflowPermission('Manual'));
+  const canUseAutomationWorkflow = getRolePermission(workflowPermission('Automation'));
 
   if (canUseManualWorkflow === canUseAutomationWorkflow) return true;
   return !!canUseManualWorkflow;

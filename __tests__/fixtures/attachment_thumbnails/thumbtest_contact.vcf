@@ -1,0 +1,7 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Pat Lee
+ORG:ABC Automotive
+TEL;TYPE=cell:555-0100
+EMAIL:pat@example.com
+END:VCARD

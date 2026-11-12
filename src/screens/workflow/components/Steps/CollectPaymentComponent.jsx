@@ -24,6 +24,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import NestedWorkflowSection from './NestedWorkflowSection';
 import RecursiveStep from '../WorkFlowSection/SectionStepRenderItems';
 import {theme} from '../../../../theme';
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const EMPTY_CHILDREN = Object.freeze([]);
 
@@ -69,12 +70,16 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
 
   const handleCollectPayments = useCallback(() => {
     navigation.navigate(APPLY_COLLECT_PAYMENTS, {
-      woObject: route?.params?.woObject,
+      woObject: {
+        ...route?.params?.woObject,
+        id: route?.params?.woObject?.id ?? sono,
+        assignmentId: route?.params?.woObject?.assignmentId ?? assignmentId,
+      },
       customerName: route?.params?.customerName,
       custNo: route?.params?.custNo,
       interfacenumber: route?.params?.interfacenumber ?? route?.params?.woObject?.interfacenumber,
     });
-  }, [navigation, route?.params]);
+  }, [navigation, route?.params, sono, assignmentId]);
 
   const handleGeneratePdf = useCallback(async () => {
     if (generatingPdf) return;
@@ -242,7 +247,7 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
       route,
       sono,
       reference_id: MathTruncHandler(item?.workorder_step_id),
-      reference_type: notesTagsTypes.work_order_step,
+      reference_type: workflowReferenceTypes().step,
       handleimgChange: callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,

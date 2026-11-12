@@ -23,6 +23,7 @@ const WoCardHeader = ({
   assignId,
   navigation,
   item,
+  isRemotePreview = false,
 }) => {
   const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
@@ -85,6 +86,13 @@ const WoCardHeader = ({
           </Text>
         </View>
 
+        {isRemotePreview ? (
+          // Not on the device yet, so there's nothing to pin: dimmed and display-only, like the
+          // contact icon.
+          <View style={[Workorderstyles.mBordView, styles.memoryBoardDisabled]}>
+            <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue} />
+          </View>
+        ) : (
         <View
           style={Workorderstyles.mBordView}
           pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
@@ -118,6 +126,7 @@ const WoCardHeader = ({
             </Pressable>
           )}
         </View>
+        )}
       </Pressable>
       {AddMemoryBoardModalVisible && (
         <AddMemoryBoardNote
@@ -159,7 +168,12 @@ woNameMainView: {
 
 namenumView: {
   flexDirection: 'row',
-  flex: 1,              // ✅ dynamic width
+  // ✅ dynamic width; may shrink below its content so the memory board icon
+  // stays on screen at a large text size.
+  flexGrow: 1,
+  flexShrink: 1,
+  flexBasis: 0,
+  minWidth: 0,
   alignItems: 'center',
   marginRight: scale(8),
 },
@@ -178,11 +192,18 @@ namenumView: {
     marginLeft: 4,
     fontFamily: theme.fontFamily.bold,
     flexShrink: 0,
+    // Never shrinks, so at a large text size a long number pushed the row
+    // past the screen edge; capped, it ellipsizes instead.
+    maxWidth: '60%',
   }),
 mBordView: {
   flexDirection: 'row',
   marginLeft: 'auto',
   alignItems: 'center',
+},
+memoryBoardDisabled: {
+  padding: scale(4),
+  opacity: 0.3,
 },
 hitSlopAvatar:{
   top:5,

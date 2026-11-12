@@ -7,6 +7,11 @@ import { payments_test_ids } from '../../../../utils/AutomationTestId';
 import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 import EmptyListView from '../../../../components/molecules/EmptyListView';
 import Strings from '../../../../utils/Strings';
+import InputPlaceholder, { showsPlaceholderOverlay } from '../../../../components/atoms/InputPlaceholder';
+
+// Fixed-width amount cell: shrink to fit at large text instead of clipping.
+const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
+const AMOUNT_PLACEHOLDER = 'Input Value';
 
 const buildChargesList = data =>
   Array.from({ length: 10 }, (_, i) => {
@@ -40,8 +45,9 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
   }, [interfacenumber]);
 
   const updateAmount = (id, value) => {
+    const amount = String(value ?? '').replace(/[^0-9.]/g, '');
     setCharges(prev => {
-      const next = prev.map(c => (c.id === id ? { ...c, amount: value } : c));
+      const next = prev.map(c => (c.id === id ? { ...c, amount } : c));
       onChargesChange?.(next);
       return next;
     });
@@ -61,36 +67,52 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
         {!loading && charges?.filter(item => item?.label !== '').length === 0 ? (
           <EmptyListView message={Strings.NO_ADDITIONAL_CHARGES} />
         ) : null}
-        {charges?.filter(item => item?.label !== '').map(item => (
-          <View key={item?.id} style={styles.chargeRow}>
-            <Text style={[styles.chargeLabel, styles.colDesc]}>{item?.label}</Text>
-            <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
-              <Text style={styles.dollarSign}>$</Text>
-              {readOnly || item?.label === 'Total Labor' ? (
-                <Text style={[styles.amountInput, styles.readOnlyAmount]}>{item?.amount}</Text>
-              ) : (
-                <TextInput
-                  testID={payments_test_ids.additional_charge_amount_input(item?.id)}
-                    accessible={true}
-                    accessibilityLabel={payments_test_ids.additional_charge_amount_input(item?.id)}
-                  style={styles.amountInput}
-                  value={item?.amount}
-                  onChangeText={val => updateAmount(item?.id, val)}
-                  onFocus={() => {
-                    if (item?.amount === '0') updateAmount(item?.id, '');
-                    if (Platform.OS === 'ios') showKeyboardDone();
-                  }}
-                  onBlur={() => {
-                    if (Platform.OS === 'ios') hideKeyboardDone();
-                  }}
-                  placeholder="Input Value"
-                  placeholderTextColor={Colors.gray3}
-                  keyboardType="decimal-pad"
-                />
-              )}
+        {charges?.filter(item => item?.label !== '').map(item => {
+          // See atoms/InputPlaceholder: in this narrow cell Android wraps and clips the native hint.
+          const showAmountOverlay = showsPlaceholderOverlay({
+            placeholder: AMOUNT_PLACEHOLDER,
+            isEmpty: (item?.amount ?? '') === '',
+          });
+          return (
+            <View key={item?.id} style={styles.chargeRow}>
+              <Text style={[styles.chargeLabel, styles.colDesc]}>{item?.label}</Text>
+              <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
+                <Text style={styles.dollarSign}>$</Text>
+                {readOnly || item?.label === 'Total Labor' ? (
+                  <Text style={[styles.amountInput, styles.readOnlyAmount]} {...FIT_CELL}>{item?.amount}</Text>
+                ) : (
+                  <View style={styles.amountInputSlot}>
+                    <TextInput
+                      testID={payments_test_ids.additional_charge_amount_input(item?.id)}
+                      accessible={true}
+                      accessibilityLabel={payments_test_ids.additional_charge_amount_input(item?.id)}
+                      style={[styles.amountInput, styles.amountInputInSlot]}
+                      value={item?.amount}
+                      onChangeText={val => updateAmount(item?.id, val)}
+                      onFocus={() => {
+                        if (item?.amount === '0') updateAmount(item?.id, '');
+                        if (Platform.OS === 'ios') showKeyboardDone();
+                      }}
+                      onBlur={() => {
+                        if (Platform.OS === 'ios') hideKeyboardDone();
+                      }}
+                      placeholder={showAmountOverlay ? undefined : AMOUNT_PLACEHOLDER}
+                      placeholderTextColor={Colors.gray3}
+                      keyboardType="decimal-pad"
+                    />
+                    {showAmountOverlay && (
+                      <InputPlaceholder
+                        text={AMOUNT_PLACEHOLDER}
+                        style={[styles.amountInput, styles.placeholderNoInset]}
+                        color={Colors.gray3}
+                      />
+                    )}
+                  </View>
+                )}
+              </View>
             </View>
-          </View>
-        ))}
+          );
+        })}
       </View>
     </View>
   );
@@ -183,6 +205,22 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     flex: 1,
     padding: 0,
+  },
+  // Holds the input and its Android placeholder overlay; takes the input's old flex: 1 share of the row.
+  amountInputSlot: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    justifyContent: 'center',
+  },
+  amountInputInSlot: {
+    flex: 0,
+  },
+  // The input has no text inset (padding: 0), so drop InputPlaceholder's EditText one.
+  placeholderNoInset: {
+    paddingLeft: 0,
+    paddingRight: 0,
   },
   readOnlyAmount: {
     color: Colors.black3,

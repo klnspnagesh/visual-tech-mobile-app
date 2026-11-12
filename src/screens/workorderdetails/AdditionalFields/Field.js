@@ -36,6 +36,7 @@ const Field = ({field}) => {
         <View
           style={{
             flexDirection: 'row',
+            flex: 1,
           }}>
             <View style={styles.extraField(orientation)}>
               <Text style={styles.label(fontSize)}>
@@ -81,6 +82,8 @@ label: fontSize => ({
 
   // stays in same line always
   flexShrink: 0,
+  // ...unless the name alone is wider than the row (large text).
+  maxWidth: '100%',
 }),
 
 value: (orientation, fontSize) => ({

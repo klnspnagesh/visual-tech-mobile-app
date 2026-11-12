@@ -22,12 +22,18 @@ import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
 import {useLoginDetailsStore} from '../../../store/globalStore';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import {UseAppContext} from '../../AppContextLogin/LoginAppContext';
+import {
+  buildStoredWorkOrderParams,
+  findStoredAssignmentKey,
+} from '../../workorder/workorder/workOrderUtils/StoredWorkOrderNav';
 import {scale} from '../../../utils/Responsive';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import {
   // checkRecordExists,
-  getTechDataApi,
+  getTechDataFromSync,
   ProcessTechDataApi,
   processWoAttachmentApi,
   searchWorkordersBasedCustomerApi,
@@ -44,6 +50,14 @@ import EmptyListView from '../../../components/molecules/EmptyListView';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 
 const SEARCH_DEBOUNCE_DELAY = 1200;
+
+// The customer work order API can answer with a bare array, { data: [...] }, or a non-array
+// (e.g. a message string) when there are no rows. Only ever keep an array in state.
+const toWorkOrderRows = response => {
+  if (Array.isArray(response)) return response;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
+};
 
 const parseAssignments = assignments => {
   try {
@@ -73,6 +87,9 @@ const CustSettings = ({route, navigation}) => {
   const [viewMode, setViewMode] = useState('list');
 
   const abortApiCall = useRef(false)
+  // onEndReached can fire again before the previous page lands; without this the
+  // same page would be appended twice.
+  const loadingMoreRef = useRef(false)
   const searchDebounceRef = useRef(null)
   const preSearchStateRef = useRef(null)
   const isConnected = useIsConnected();
@@ -81,11 +98,12 @@ const CustSettings = ({route, navigation}) => {
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
+  const {subscribedPackages} = UseAppContext();
 
   const searchOnlineWorkOrders = useCallback(async text => {
     try {
       const data = await searchWorkordersBasedCustomerApi({custInterfaceId, searchTerm: text});
-      setOnlineCustomerWorkOrders(data?.length > 0 ? data : []);
+      setOnlineCustomerWorkOrders(toWorkOrderRows(data));
       // A search hit returns its full match set in one shot — no pagination.
       abortApiCall.current = true;
     } catch (error) {
@@ -157,8 +175,10 @@ const CustSettings = ({route, navigation}) => {
           try {
             const interfaceId = results.rows.item(0)?.interface_number
             setCustInterfaceId(interfaceId)
-            const data = await searchWorkordersBasedCustomerApi({custInterfaceId:interfaceId})
-             if (data?.length > 0) {
+            const data = toWorkOrderRows(
+              await searchWorkordersBasedCustomerApi({custInterfaceId: interfaceId}),
+            );
+             if (data.length > 0) {
                 setCustListPageNo(prev => prev + 1);
                 setOnlineCustomerWorkOrders(data)
               } else {
@@ -290,10 +310,33 @@ const CustSettings = ({route, navigation}) => {
       return;
     }
 
-    // Previously checked checkRecordExists(item?.work_order_id) and only called
-    // onlineWorkOrderPress when no local copy existed. Now we always hit the API
-    // so the card data (and its loader) stays consistent.
+    // Already loaded in the work order store: open it as-is instead of re-fetching
+    // from the API and re-writing the store.
+    if (await navigateFromStore(item)) {
+      return;
+    }
+
     await onlineWorkOrderPress(item);
+  };
+
+  // Same params WoCard's navigateTo passes, so the details tabs render straight from the store.
+  const navigateFromStore = async (item) => {
+    const assignmentKey = findStoredAssignmentKey(item);
+    if (!assignmentKey) {
+      return false;
+    }
+    const params = await buildStoredWorkOrderParams(assignmentKey, subscribedPackages);
+    SubNavigation({
+      to: TOP_TABS_NAVIGATION,
+      params: {
+        ...params,
+        screen: Strings.DETAILS,
+        from_screen: route?.params?.from_screen,
+        route: route?.params,
+      },
+      navigation,
+    });
+    return true;
   };
 
   const navigateFromLocalDb = async (item) => {
@@ -336,13 +379,13 @@ const CustSettings = ({route, navigation}) => {
         setFetchingKeys(prev => new Set(prev).add(item.work_order_id));
 
         // 1. GetTechData below depends on this having finished server-side — must await.
-        await ProcessTechEnrichedDataApi(item);
+        const enrichedData = await ProcessTechEnrichedDataApi(item, { includeData: true });
 
         // 2. Attachments processing result isn't used here — let it run in the background.
         await processWoAttachmentApi(item?.work_order_id).catch(error => console.error('processWoAttachmentApi error', error));
 
         const firstAssignment = assignments[0];
-        const listAsyncdata = await getTechDataApi(item?.work_order_id, firstAssignment?.technician_code, firstAssignment?.sdate)
+        const listAsyncdata = await getTechDataFromSync(enrichedData, item?.work_order_id, firstAssignment?.technician_code, firstAssignment?.sdate)
         // 3. Combine your results
         const workOrderObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'work_order')?.objects;
         const assignmentObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'assignment')?.objects;
@@ -394,10 +437,12 @@ const CustSettings = ({route, navigation}) => {
         isFromRefresh && setRefreshing(true);
         try {
           const data = await searchWorkordersBasedCustomerApi({custInterfaceId, pageNo: isFromRefresh ? 1 : custListPageNo})
-           if (data?.length > 0) {
+           const rows = toWorkOrderRows(data);
+           if (rows.length > 0) {
               setCustListPageNo(prev => prev + 1);
-              const dataList = isFromRefresh ? data : [...onlineCustomerWorkOrders, ...data]
-              setOnlineCustomerWorkOrders(dataList)
+              setOnlineCustomerWorkOrders(prev =>
+                isFromRefresh ? rows : [...toWorkOrderRows(prev), ...rows],
+              );
             } else {
               abortApiCall.current = true
             }
@@ -412,7 +457,7 @@ const CustSettings = ({route, navigation}) => {
   
 
   const normalizedOnlineWorkOrders = useMemo(() => {
-    return onlineCustomerWorkOrders.map(item => ({
+    return toWorkOrderRows(onlineCustomerWorkOrders).map(item => ({
       ...item,
       assignments: parseAssignments(item?.assignments),
     }));
@@ -451,8 +496,11 @@ const CustSettings = ({route, navigation}) => {
   };
 
   const handleLoadMore = () => {
-    if (!abortApiCall.current && custListPageNo > 1 && isConnected) {
-      handleOnRefresh(false);
+    if (!abortApiCall.current && !loadingMoreRef.current && custListPageNo > 1 && isConnected) {
+      loadingMoreRef.current = true;
+      handleOnRefresh(false).finally(() => {
+        loadingMoreRef.current = false;
+      });
     }
   };
 
@@ -478,8 +526,11 @@ const CustSettings = ({route, navigation}) => {
                     inputStyle={{
                       fontFamily: theme.fontFamily.medium,
                       fontSize: theme.fontSize.md,
-                      height: 42,
-                      marginTop: 2,
+                      // Fill the box so the whole bar stays tappable, with the text centred in it.
+                      alignSelf: 'stretch',
+                      paddingVertical: 0,
+                      includeFontPadding: false,
+                      textAlignVertical: 'center',
                     }}
                     borderBottomWidth={4}
                     borderBottomColor={Colors.shadowColor}

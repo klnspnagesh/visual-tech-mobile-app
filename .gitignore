@@ -79,3 +79,6 @@ yarn-error.log
 
 # Per-developer overrides of .env (e.g. a local DASHBOARD_URL) - never committed
 .env.local
+
+# Attachment thumbnail test files: a .md sample and its README are fixtures, not docs.
+!__tests__/fixtures/attachment_thumbnails/*.md

@@ -7,7 +7,6 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   TextInput,
-  Alert,
   Keyboard,
   ActivityIndicator,
   Platform,
@@ -59,6 +58,7 @@ import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrd
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { memory_board_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { workflowReferenceTypes } from '../workflow/WorkflowParent';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -76,7 +76,10 @@ const MemoryBoardModalPreview = ({
   custtype,
   pageName,
   onRefresh,
-  assignmentId
+  assignmentId,
+  // Optional: the record's reference type when it is not the active workflow parent
+  // (e.g. 110 for an estimate card in the list)
+  referenceType,
 }) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
@@ -127,15 +130,17 @@ const MemoryBoardModalPreview = ({
     };
   }, []);
 
+  const showMessageModal = message => {
+    setShowMessage(message);
+    setMessageModalVisible(true);
+  };
+
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
       setDescription(text);
       setDescriptionError(true);
-      Alert.alert(
-        'Character Limit Exceeded',
-        'You can only enter up to 200 characters.',
-      );
+      showMessageModal(Strings.MEMORYBOARDCHARLIMIT);
     } else {
       setDescription(text);
       setDescriptionError(false);
@@ -191,18 +196,18 @@ const MemoryBoardModalPreview = ({
 
 useEffect(() => {
     if (preview &&
-       (preview?.reference_type === notesTagsTypes['work_order'] || preview?.type === 'WORKORDER')) {
+       (preview?.reference_type === (referenceType ?? workflowReferenceTypes().parent) || preview?.type === 'WORKORDER')) {
       getMemoryInfoPreview(
         preview?.id ? preview.id : preview.reference_id,
-        notesTagsTypes.work_order,
+        (referenceType ?? workflowReferenceTypes().parent),
       );
     } else if (preview &&
-       (preview?.reference_type === notesTagsTypes['work_order_work_flow'] || preview?.type === 'WORKFLOW')) {
+       (preview?.reference_type === workflowReferenceTypes().workflow || preview?.type === 'WORKFLOW')) {
       getMemoryInfoPreview(
         preview?.work_order_workflow_id
           ? preview?.work_order_workflow_id
           : preview?.reference_id,
-        notesTagsTypes.work_order_work_flow, //50
+        workflowReferenceTypes().workflow, //50
       );
     } else if (preview &&
        (preview?.reference_type === notesTagsTypes['equipment'] || preview?.equipment_id)) {
@@ -213,7 +218,7 @@ useEffect(() => {
     } else {
       return;
     }
-  }, [preview, getMemoryInfoPreview]);
+  }, [preview, getMemoryInfoPreview, referenceType]);
   
 
   const clearDescription = () => {
@@ -245,7 +250,7 @@ useEffect(() => {
         }
         ModalVisible();
       } else {
-        Alert.alert('Record not exist');
+        showMessageModal(Strings.MEMORYBOARDRECORDNOTEXIST);
       }
     } catch (error) {
       // Handle errors as needed
@@ -269,7 +274,7 @@ useEffect(() => {
 
       const result = await addMemoryBoardNoteAsync(EditInpObj, uuidNo, existed_uuid);
 
-      if (result.success) {
+      if (result?.success) {
         if (pageName === 'MediaCenter') {
           onRefresh?.({
             ...result?.data,
@@ -279,9 +284,12 @@ useEffect(() => {
         }
         setLoading(false);
         ModalVisible();
+      } else {
+        setLoading(false);
+        showMessageModal(Strings.MEMORYBOARDEDITFAILED);
       }
     } else {
-      Alert.alert('Description should not be empty.');
+      showMessageModal(Strings.NOTEDESCEMPTY);
     }
   };
 
@@ -335,6 +343,7 @@ useEffect(() => {
            fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
+          flexShrink: 1,
         }}>
         {'Remove from Memory Board'}
       </Text>
@@ -350,6 +359,7 @@ useEffect(() => {
           fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
+          flexShrink: 1,
         }}>
         {'Save'}
       </Text>
@@ -369,6 +379,7 @@ useEffect(() => {
           fontFamily: theme.fontFamily.medium,
           color: Colors.black,
           letterSpacing: 0.5,
+          flexShrink: 1,
         }}>
         {'Cancel'}
       </Text>
@@ -407,7 +418,7 @@ useEffect(() => {
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
-              {(preview?.reference_type === notesTagsTypes['work_order'] || preview?.type === 'WORKORDER') && (
+              {(preview?.reference_type === (referenceType ?? workflowReferenceTypes().parent) || preview?.type === 'WORKORDER') && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -478,6 +489,9 @@ useEffect(() => {
                       },
                     ]}>
                     <TextInput
+                      testID={memory_board_test_ids.memory_board_preview_input(previewId)}
+                      accessible={true}
+                      accessibilityLabel={memory_board_test_ids.memory_board_preview_input(previewId)}
                       multiline
                       placeholder="Please enter description."
                       placeholderTextColor={Colors.gray3}
@@ -485,7 +499,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10, color: Colors.black}}
+                      style={styles.noteInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -558,7 +572,7 @@ useEffect(() => {
                             })}
                             disabled={isRemoveProgress}
                             style={styles.secondbtn}>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', flexShrink: 1}}>
                               <Text style={styles.nameView(fontSize)}>
                                 {'Open Work Order'}
                               </Text>
@@ -599,7 +613,7 @@ useEffect(() => {
                 </View>
               )}
 
-              {(preview?.reference_type === notesTagsTypes['work_order_work_flow'] || preview?.type === 'WORKFLOW') && (
+              {(preview?.reference_type === workflowReferenceTypes().workflow || preview?.type === 'WORKFLOW') && (
                 <View
                   style={{
                     backgroundColor: 'white',
@@ -670,6 +684,9 @@ useEffect(() => {
                       },
                     ]}>
                     <TextInput
+                      testID={memory_board_test_ids.memory_board_preview_input(previewId)}
+                      accessible={true}
+                      accessibilityLabel={memory_board_test_ids.memory_board_preview_input(previewId)}
                       multiline
                       placeholder="Please enter description."
                       placeholderTextColor={Colors.gray3}
@@ -677,7 +694,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10, color: Colors.black}}
+                      style={styles.noteInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -751,7 +768,7 @@ useEffect(() => {
                                 screen: WORK_FLOW,
                               },
                             })}>
-                            <View style={{flexDirection: 'row'}}>
+                            <View style={{flexDirection: 'row', flexShrink: 1}}>
                               <Text style={styles.nameView(fontSize)}>
                                 {'Open WorkFlow'}
                               </Text>
@@ -869,6 +886,9 @@ useEffect(() => {
                       },
                     ]}>
                     <TextInput
+                      testID={memory_board_test_ids.memory_board_preview_input(previewId)}
+                      accessible={true}
+                      accessibilityLabel={memory_board_test_ids.memory_board_preview_input(previewId)}
                       multiline
                       placeholder="Please enter description."
                       placeholderTextColor={Colors.gray3}
@@ -876,7 +896,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10, color: Colors.black}}
+                      style={styles.noteInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -957,7 +977,7 @@ useEffect(() => {
                             handleCancelButton();
                           }}
                           style={styles.secondbtn}>
-                          <View style={{flexDirection: 'row'}}>
+                          <View style={{flexDirection: 'row', flexShrink: 1}}>
                             <Text style={styles.nameView(fontSize)}>
                               {'Open Equipment'}
                             </Text>
@@ -1076,6 +1096,9 @@ useEffect(() => {
                       },
                     ]}>
                     <TextInput
+                      testID={memory_board_test_ids.memory_board_preview_input(previewId)}
+                      accessible={true}
+                      accessibilityLabel={memory_board_test_ids.memory_board_preview_input(previewId)}
                       multiline
                       placeholder="Please enter description."
                       placeholderTextColor={Colors.gray3}
@@ -1083,7 +1106,7 @@ useEffect(() => {
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
                       // maxLength={200}
-                      style={{paddingLeft: 10, color: Colors.black}}
+                      style={styles.noteInput}
                     />
                     <Text style={styles.remainingCount}>
                       {remainingChars}/{maxChars}
@@ -1150,7 +1173,7 @@ useEffect(() => {
                             handleCancelButton();
                           }}
                           style={styles.secondbtn}>
-                          <View style={{flexDirection: 'row'}}>
+                          <View style={{flexDirection: 'row', flexShrink: 1}}>
                             <Text style={styles.nameView(fontSize)}>
                               {'Open Customer'}
                             </Text>
@@ -1224,12 +1247,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    // Button labels wrap inside the button at large text.
+    flexShrink: 1,
   },
   nameView: fontSize => ({
     fontSize: theme.fontSize.px13,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     letterSpacing: 0.5,
+    flexShrink: 1,
   }),
   headertext: fontSize => ({
     fontSize: theme.fontSize.px17,
@@ -1293,7 +1319,7 @@ const styles = StyleSheet.create({
   },
   firstBtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '48%',
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -1304,7 +1330,7 @@ const styles = StyleSheet.create({
   },
   secondbtn: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '48%',
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
@@ -1315,7 +1341,7 @@ const styles = StyleSheet.create({
   },
   secondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '70%',
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -1327,7 +1353,7 @@ const styles = StyleSheet.create({
   },
   newsecondbtn3: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 35,
+    minHeight: 35,
     width: '50%',
     borderColor: Colors.gray4,
     borderWidth: 1,
@@ -1336,10 +1362,18 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderBottomWidth: 3,
   },
+  // Fills the box so the remaining count sits on its bottom edge.
+  noteInput: {
+    flex: 1,
+    paddingLeft: 10,
+    color: Colors.black,
+    textAlignVertical: 'top',
+  },
+  // In flow under the input rather than floating over the typed text.
   remainingCount: {
-    position: 'absolute',
-    bottom: 6,
-    right: 10,
+    alignSelf: 'flex-end',
+    marginBottom: 6,
+    marginRight: 10,
     fontSize: theme.fontSize.xs,
     color: Colors.gray3,
     fontFamily: theme.fontFamily.regular,

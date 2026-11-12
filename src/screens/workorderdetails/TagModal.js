@@ -91,6 +91,9 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                   <View style={styles.InputView}>
                     <View style={CreateWoUiStyles.textinputIcon}>
                       <TextInput
+                        testID={work_order_test_ids.work_order_tag_modal_input}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_tag_modal_input}
                         style={[CreateWoUiStyles.custEquipNbrInput(fontSize)]}
                         multiline={true}
                         placeholder={'Input Tag Name'}
@@ -211,7 +214,7 @@ const styles = StyleSheet.create({
 
   footerView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 36,
+    minHeight: 36,
     width: '100%',
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
@@ -232,7 +235,7 @@ const styles = StyleSheet.create({
     width: 158,
     alignSelf: alignProps.ITEMSCENTER,
     backgroundColor: Colors.inptContainerColor,
-    height: 36,
+    minHeight: 36,
     justifyContent: alignProps.ITEMSCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
@@ -306,7 +309,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: theme.fontSize.md,
     paddingLeft: 5,
-    height: 36,
+    minHeight: 36,
     width: 326,
     borderWidth: 1,
     borderColor: Colors.TXTINPT,

@@ -209,7 +209,7 @@ return (
           </Pressable>
         </View>
         <View style={styles.addcust(orientation)}>
-          <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
+          <Text style={styles.addcustText(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Add Technician</Text>
         </View>
         <View style={{ width: '5%', alignItems: 'flex-end' }}>
           <Pressable

@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet, Alert } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Alert, Platform } from 'react-native';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
-import CloseRoundIcon from '../../../../assets/Images/CloseRound.svg';
+import EditPencilIcon from '../../../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import WoIcon from '../../../../assets/Images/ImagePath.svg';
 import Colors from '../../../../utils/Colors';
@@ -15,10 +15,9 @@ import { MathTruncStringHandler } from '../../../../components/MathTruncHandler'
 import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 
 export const RenderModalHeaderFooter = React.memo(
-  ({ onBack, onDelete, onDownload, onClose,workOrderAttachments,screenName, fileName}) => (
+  ({ onBack, onDelete, onDownload, onEdit, onRename, workOrderAttachments, screenName, fileName }) => (
     <View style={styles.headerContainer}>
-      {/* LEFT */}
-      <View style={styles.left}>
+      <View style={styles.side}>
         <Pressable
           testID={wo_list_image_test_ids.wo_image_header_back}
           accessible={true}
@@ -29,45 +28,62 @@ export const RenderModalHeaderFooter = React.memo(
         </Pressable>
       </View>
 
-      {/* CENTER */}
-      <View style={styles.center}>
-        <Text style={styles.title} numberOfLines={1}>{fileName}</Text>
+      <View style={styles.center} pointerEvents="box-none">
+        <Pressable
+          testID={wo_list_image_test_ids.wo_image_header_title}
+          accessible={true}
+          accessibilityLabel={wo_list_image_test_ids.wo_image_header_title}
+          // iOS exposes this as a separate value; Android appends it to content-desc,
+          // which would break the exact ~wo_image_header_title match.
+          accessibilityValue={Platform.OS === 'ios' ? { text: fileName } : undefined}
+          onPress={onRename}
+          disabled={!onRename}
+          style={styles.titlePressable}
+          hitSlop={8}>
+          <Text
+            style={[styles.title, !!onRename && styles.titleTappable]}
+            numberOfLines={1}
+            ellipsizeMode="tail">
+            {fileName}
+          </Text>
+        </Pressable>
       </View>
 
-      {/* RIGHT */}
-      <View style={styles.right}>
+      <View style={[styles.side, styles.right]}>
         {screenName !== 'ReportBugPreview' && screenName !== 'StepInstruction' && (
           <>
+            {typeof onEdit === 'function' && (
+              <Pressable
+                testID={wo_list_image_test_ids.wo_image_header_edit}
+                accessible={true}
+                accessibilityLabel={wo_list_image_test_ids.wo_image_header_edit}
+                style={styles.iconPadding}
+                onPress={onEdit}>
+                <EditPencilIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+              </Pressable>
+            )}
             {screenName !== 'FileRoom' && screenName !== 'PartsCatalog' && (
               <Pressable
                 testID={wo_list_image_test_ids.wo_image_header_delete}
                 accessible={true}
                 accessibilityLabel={wo_list_image_test_ids.wo_image_header_delete}
                 style={styles.iconPadding}
-                onPress={()=>onDelete()}>
+                onPress={() => onDelete()}>
                 <DeleteIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
               </Pressable>
             )}
-           {typeof onDownload === 'function' && (
-            <Pressable
-              testID={wo_list_image_test_ids.wo_image_header_download}
-              accessible={true}
-              accessibilityLabel={wo_list_image_test_ids.wo_image_header_download}
-              style={styles.iconPadding}
-              onPress={onDownload}>
-              <DownloadIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-            </Pressable>
-           )}
+            {typeof onDownload === 'function' && (
+              <Pressable
+                testID={wo_list_image_test_ids.wo_image_header_download}
+                accessible={true}
+                accessibilityLabel={wo_list_image_test_ids.wo_image_header_download}
+                style={styles.iconPadding}
+                onPress={onDownload}>
+                <DownloadIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+              </Pressable>
+            )}
           </>
         )}
-        <Pressable
-          testID={wo_list_image_test_ids.wo_image_header_close}
-          accessible={true}
-          accessibilityLabel={wo_list_image_test_ids.wo_image_header_close}
-          style={styles.iconPadding}
-          onPress={onClose}>
-          <CloseRoundIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-        </Pressable>
       </View>
     </View>
   )
@@ -199,9 +215,13 @@ return (
         // flex: 1,
         width: '30%'
       }}>
-        <Text style={styles.uploadedText}>Uploaded by :</Text>
+        {/* Label in the same fixed 30% column: shrink rather than split "Uploaded" mid-word. */}
+        <Text style={styles.uploadedText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Uploaded by :</Text>
         <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
-        <Text> {moment(activeObject?.created_date).format('hh:mmA MM/DD/YYYY')}</Text>
+        {/* Fixed-format value in a 30% column: shrink rather than break mid-date. */}
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+          {' '}{moment(activeObject?.created_date).format('hh:mmA MM/DD/YYYY')}
+        </Text>
       </View>
     </View>
     )
@@ -210,31 +230,40 @@ return (
 
 const styles = StyleSheet.create({
   headerContainer: {
-    height: 40,
+    minHeight: 40,
     borderBottomWidth: 2,
     borderBottomColor: '#1A60A3',
     flexDirection: 'row',
     alignItems: 'center',
   },
-  left: {
+  side: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingLeft: 5,
   },
   center: {
     flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: 8,
+    minWidth: 0,
+    paddingHorizontal: 10,
   },
   right: {
-    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingLeft: 0,
+    paddingRight: 5,
   },
   iconPadding: {
     padding: 6,
+  },
+  titlePressable: {
+    width: '100%',
   },
   title: {
     fontSize: theme.fontSize.base,
     fontWeight: '600',
     color: Colors.black,
+    textAlign: 'center',
   },
+  titleTappable: {},
   footer: { flexDirection: 'row', padding: 10,marginBottom:10},
   footerItem: {
     // width: 'auto',

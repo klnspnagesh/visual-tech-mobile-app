@@ -617,7 +617,7 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
         {slices.map((s, i) => (
           <View key={i} style={styles.legendItem}>
             <View style={[styles.legendDot, {backgroundColor: s.color}]} />
-            <View style={[selectedIndex === i && {borderBottomWidth: 2, borderBottomColor: s.color, paddingBottom: 3, marginTop: 4}]}>
+            <View style={[styles.legendLabel, selectedIndex === i && {borderBottomWidth: 2, borderBottomColor: s.color, paddingBottom: 3, marginTop: 4}]}>
               <Text style={styles.legendText(fontSize)}>{s.label}</Text>
             </View>
           </View>
@@ -666,6 +666,9 @@ const styles = StyleSheet.create({
     height: 12,
     borderRadius: 2,
     marginRight: 6,
+  },
+  legendLabel: {
+    flexShrink: 1,
   },
   legendText: fontSize => ({
     fontFamily: theme.fontFamily.medium,

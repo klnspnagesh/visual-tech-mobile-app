@@ -77,21 +77,18 @@ const EquipmentCannotBeSavedModal = ({
 
                 <View>
                   <Text
-                    numberOfLines={1}
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle(
                       fontSize,
                     )}>
                     {Strings.ECONNOTBESAVEDDESC1}
                   </Text>
                   <Text
-                    numberOfLines={1}
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle2(
                       fontSize,
                     )}>
                     {Strings.ECONNOTBESAVEDDESC2}
                   </Text>
                   <Text
-                    numberOfLines={1}
                     style={EquipmentCannotBeSavedModalStyles.custdescTxtStyle3(
                       fontSize,
                     )}>
@@ -129,6 +126,8 @@ const styles = StyleSheet.create({
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
+    flexWrap: 'wrap',
+    rowGap: 8,
     marginTop: 10,
   },
 });

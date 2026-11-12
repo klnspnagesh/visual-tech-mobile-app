@@ -20,6 +20,7 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import NestedWorkflowSection from './NestedWorkflowSection';
 import RecursiveStep from '../WorkFlowSection/SectionStepRenderItems';
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const EMPTY_CHILDREN = Object.freeze([]);
 
@@ -202,7 +203,7 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
       route,
       sono,
       reference_id:     MathTruncHandler(item?.workorder_step_id),
-      reference_type:   notesTagsTypes.work_order_step,
+      reference_type:   workflowReferenceTypes().step,
       handleimgChange:  callbacks.handleimgChange,
       handleTakeaPhoto: callbacks.handleTakeaPhoto,
       handleTakeaVideo: callbacks.handleTakeaVideo,

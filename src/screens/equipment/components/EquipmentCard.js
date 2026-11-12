@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  Image,
   ScrollView,
   StyleSheet,
   Dimensions,
@@ -24,12 +23,9 @@ import CommonEquipObj from '../CommonEquipObj';
 import AnchorIcon from '../../../assets/Images/Manuals.svg';
 import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {
-  APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
   PDFCOMVIEW,
-  PICK_MEDIA,
-  Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import { getEquiptagDetails } from '../../../sqlDatabase/LocalDbComponents/DbTags';
@@ -49,7 +45,6 @@ import {
   getManualCountAsync,
 } from '../../../services/EquipmentServices';
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
-import FileViewer from 'react-native-file-viewer';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -61,7 +56,7 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
-import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, idVariants } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
 import EquipPieIcon from '../../../assets/Images/Chart_Filled.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
@@ -69,6 +64,7 @@ import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 import { deleteEquipmentByIdLocal, getWoWfIdsByEquipmentId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
+import { EventRegister } from 'react-native-event-listeners';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 import { getFileCategory, isAudio, isImage, isInAppPreviewFile, isPdf, isVideo, isViewableDocument } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
@@ -77,7 +73,8 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
-import { getFilePreviewErrorMessage, openFilePreview, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { getFilePreviewErrorMessage, openDocumentAttachment, openFilePreview } from '../../../components/molecules/AttachmentUtils';
+import AttachmentThumbnail from '../../../components/molecules/AttachmentThumbnail';
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
@@ -110,6 +107,11 @@ const EquipmentCard = ({
   canDeleteTag = true,
   canDeleteEquipment = true,
   hideActionIcons,
+  // Set when the card is rendered inside Equipment Info itself (linked equipment):
+  // navigate() would only swap params on the already-open details route, so push a new one.
+  pushOnNavigate = false,
+  // When given, long-press calls this (e.g. unlink) instead of the remove-equipment flow.
+  onLongPress,
 }) => {
   // Applies to every caller of this shared card (unlike the list-scoped props above) -
   // navigating into equipment details is gated the same way regardless of entry point.
@@ -254,12 +256,17 @@ const EquipmentCard = ({
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
     if (fetchFlag && workOrderData) {
       const socketData = Array.isArray(workOrderData) ? workOrderData[0] : workOrderData
-      const currentWoId = MathTruncStringHandler(woId ?? route?.params?.sono);
-      const socketWoId = MathTruncStringHandler(socketData?.objects?.[0]?.work_order_id);
+      // idVariants()[0]: a '.0'-free string on both platforms. MathTruncStringHandler only
+      // normalises on iOS, so on Android '39672' (DB) never equalled 39672 (socket).
+      const currentWoId = idVariants(woId ?? route?.params?.sono)[0];
+      const socketWoId = idVariants(socketData?.objects?.[0]?.work_order_id)[0];
 
-      const currentEqId = MathTruncStringHandler(item?.equipment_id ?? route?.params?.equipment_id);
-      const socketEqId = MathTruncStringHandler(socketData?.objects?.[0]?.reference_id);
-      if (currentWoId !== socketWoId || currentEqId !== socketEqId) return;
+      const currentEqId = idVariants(item?.equipment_id ?? route?.params?.equipment_id)[0];
+      const socketEqId = idVariants(socketData?.objects?.[0]?.reference_id)[0];
+      // The card's memory board state is per equipment, not per work order (checkMemoryBoard),
+      // and a linked card's woId is the screen's sono, not the event's work order.
+      const isMemoryBoard = socketData?.tableName === "recent_view";
+      if ((!isMemoryBoard && currentWoId !== socketWoId) || currentEqId !== socketEqId) return;
       if (socketData?.tableName === "attachment" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
         getWoEquipmentAttachments(item);
       }
@@ -327,6 +334,30 @@ const EquipmentCard = ({
       setGalleryAttachments([]);
     }
   }
+
+  // Immediately reflect a local photo edit (editTime, updated path) without waiting
+  // for the next focus-triggered DB refetch — same mechanism Library.js uses for its
+  // own local state. updateAttachmentImage emits this event with editTime set so
+  // buildEditedImageSource (in renderAttachmentItem above) can cache-bust past
+  // Android's stale native image cache for this unchanged ninepack path/filename.
+  useEffect(() => {
+    const listener = EventRegister.addEventListener(
+      'EventListener for Library add',
+      updated => {
+        if (!updated) return;
+        const updatedId = updated?.attachment_id ?? updated?.id;
+        if (updatedId == null) return;
+        setGalleryAttachments(prev => {
+          const idx = prev.findIndex(a => String(a?.attachment_id ?? a?.id) === String(updatedId));
+          if (idx < 0) return prev;
+          const next = [...prev];
+          next[idx] = { ...next[idx], ...updated };
+          return next;
+        });
+      },
+    );
+    return () => EventRegister.removeEventListener(listener);
+  }, []);
 
   const deleteAttachmentsEquipment = EquipmentId => {
     return new Promise((resolve, reject) => {
@@ -593,15 +624,13 @@ const EquipmentCard = ({
     // Must come before the application/ check — .msg/.rtf's mime types match that too.
     if (isInAppPreviewFile(it?.file_type, it?.attachment_name ?? it?.file_name ?? it?.filename)) {
       openFilePreview(navigation, it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
-    } else if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
+    } else if (isPdf(it?.file_type)) {
       showPdfFun(it);
       AttachmentCloseModal()
     }
     else if (isViewableDocument(it?.file_type)) {
-          FileViewer.open(it?.local_file_path || it?.original_file_path)
-            .then(() => { })
-            .catch(error => showGlobalToast(Strings.UNSUPPORTED_FILE_TYPE_MSG));
-        }
+      openDocumentAttachment(it, (reason) => showGlobalToast(getFilePreviewErrorMessage(reason)));
+    }
     else if (!isImage(it?.file_type) && !isVideo(it?.file_type) && !isAudio(it?.file_type)) {
       // Unrecognized file_type (e.g. an extension Android has no mime mapping
       // for, like .bat) — don't route it into the image/video gallery, it isn't one.
@@ -730,7 +759,8 @@ const handleEquipNav = () => {
     if (!canViewEquipmentDetails) return;
     setEqptinfoModalVisible(false);
     clearAttachments();
-           SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,             
+           SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,
+            push: pushOnNavigate,
             params: {
               equipmentName: item?.equipment_type,
               equipmentId: item?.equipment_id,
@@ -802,20 +832,8 @@ const handleEquipNav = () => {
     });
   };
 
-  const openWorkflowEquipmentWithGate = useCallback(async () => {
-    if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
-      await gateStepAction({
-        // specificStep: stepData,
-        sono: woId || route?.params?.sono,
-        assignmentId: route?.params?.assignmentId,
-        workflowId: workorderworkflowid,
-        onProceed: () => handleEquipNav(),
-      });
-    } else {
-      handleEquipNav();
-    }
-  }, [handleEquipNav, woId, route, workorderworkflowid]);
-
+  // Opening the equipment is read-only (editable: false), so it is not gated
+  // behind the "Reopen Workflow" prompt; only the delete below is.
   const deleteWfEquipmentWithGate = useCallback(async (item) => {
     if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
       await gateStepAction({
@@ -887,7 +905,6 @@ const renderAttachmentItem = useCallback(
       HandleAttachmentDeleteModal(item, true);
     };
 
-    const imageSource = resolveImageSource(item, fileType);
     return (
       <View style={{paddingVertical:3, paddingHorizontal: 2}}>
         <Pressable
@@ -897,12 +914,13 @@ const renderAttachmentItem = useCallback(
           onPress={handlePress}
           onLongPress={handleLongPress}
           delayLongPress={300}
-          style={fileType === PICK_MEDIA.IMAGE && styles.imageShadow}
         >
-          <Image
-            source={imageSource}
+          <AttachmentThumbnail
+            item={item}
+            fileType={fileType}
             style={styles.excelandText(iconSize)}
             resizeMode="cover"
+            shadowStyle={styles.imageShadow}
           />
         </Pressable>
       </View>
@@ -932,9 +950,16 @@ const goToEquipLink = async () => {
         testID={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         accessible={true}
         accessibilityLabel={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
-        style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
-        onPress={openWorkflowEquipmentWithGate}
+        // Full width, not sized by its content: a long equipment name would
+        // otherwise widen the card past the screen (it is centred, so both
+        // edges were cut).
+        style={{ paddingHorizontal:scale(6), width: '100%' }}
+        onPress={handleEquipNav}
         onLongPress={() => {
+          if (onLongPress) {
+            onLongPress(item);
+            return;
+          }
           if (pageName !== 'Customer') {
             deleteWfEquipmentWithGate(item);
           }
@@ -945,9 +970,15 @@ const goToEquipLink = async () => {
           style={EquipmentStyles.eqCardStyles(orientation)}>
           <View style={EquipmentStyles.eqptMainView}>
             <View
+              // Takes whatever the info / memory board icons leave: a fixed
+              // 80% pushed those icons - grown with the icon size - off the card.
               style={{
                 flexDirection: 'row',
-                width: orientation === Varaitions.LANDSCAPE ? '90%' : '80%',
+                flexGrow: 1,
+                flexShrink: 1,
+                flexBasis: 0,
+                minWidth: 0,
+                marginRight: 4,
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
@@ -1190,9 +1221,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: scale(2),
   },
+      // A thumbnail, not an icon: it keeps its size. Scaled with the icon
+      // setting it outgrew the space the attachment row lays out per tile,
+      // and neighbouring thumbnails overlapped.
       excelandText: iconSize => ({
-      height: scaleIconBox(theme.iconSize.px44),
-      width: scaleIconBox(theme.iconSize.px44),
+      height: theme.iconSize.px44,
+      width: theme.iconSize.px44,
       borderRadius: 2,
     }),
     // White/near-white images are invisible against the card's white background

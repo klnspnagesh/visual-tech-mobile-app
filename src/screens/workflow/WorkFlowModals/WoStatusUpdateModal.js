@@ -41,6 +41,7 @@ import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { ensureSignatureForStatus } from '../../../services/StatusSignatureGate';
+import { reportStatusRejection } from '../../../store/WoSignatureStore';
 import Search from '../../workorder/search/Search';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
@@ -48,6 +49,7 @@ import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyListView from '../../../components/molecules/EmptyListView';
+import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -75,6 +77,7 @@ const WoStatusUpdateModal = ({
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [statusRejection, setStatusRejection] = useState(null);
 
   useEffect(() => {
     const showSub = Keyboard.addListener('keyboardWillShow', e => setKeyboardHeight(e.endCoordinates.height));
@@ -134,11 +137,12 @@ const WoStatusUpdateModal = ({
   const handleChangeStatusFun = async (newstatus, action) => {
     if (!getRolePermission('workOrders.details.statusChange')) return;
     if(status == 'Departed'){
-      const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
-      if (!canProceed) return;
+      const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+      if (!gate.proceed) return;
       setLoading(true);
       try {
-        await handleNewStatusPush(newstatus, assignmentId);
+        const res = await handleNewStatusPush(newstatus, assignmentId);
+        if (res?.rejected) reportStatusRejection(sono, res, gate, setStatusRejection);
       } finally {
         setLoading(false);
       }
@@ -151,13 +155,18 @@ const WoStatusUpdateModal = ({
       if (matchedStatus == 1) {
         const count = await workFlowCount(sono);
         if (count === 0) {
-          const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
-          if (!canProceed) {
+          const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+          if (!gate.proceed) {
             setLoading(false);
             return;
           }
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
+            if (onlineResp?.rejected) {
+              reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
+              setLoading(false);
+              return;
+            }
             const offlineResp = await updateOfflineStatus(sono, newstatus);
             res = !internetConnection ? offlineResp : onlineResp;
           if (res?.success) {
@@ -194,13 +203,18 @@ const WoStatusUpdateModal = ({
           setLoading(false);
         }
       } else {
-        const canProceed = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
-        if (!canProceed) {
+        const gate = await ensureSignatureForStatus({ sono, targetStatus: newstatus, closeCurrentModal: handleCloseModal });
+        if (!gate.proceed) {
           setLoading(false);
           return;
         }
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
+          if (onlineResp?.rejected) {
+            reportStatusRejection(sono, onlineResp, gate, setStatusRejection);
+            setLoading(false);
+            return;
+          }
           const offlineResp = await updateOfflineStatus(sono, newstatus);
           res = !internetConnection ? offlineResp : onlineResp;
         if (res?.success) {
@@ -508,6 +522,10 @@ useEffect(() => {
             </TouchableWithoutFeedback>
           </View>
         </Pressable>
+        <StatusUpdateFailedModal
+          rejection={statusRejection}
+          onClose={() => setStatusRejection(null)}
+        />
       </Modal>
     </>
   );
@@ -551,13 +569,14 @@ const styles = StyleSheet.create({
     justifyContent: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
     alignItems: isLandscapeKeyboardVisible ? undefined : JustifyContentProps.CONTENTCENTER,
   }),
-  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
+  headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY, flexShrink: 1},
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   fixedBottomButtons: {
     flexDirection: FlexProps.DIRECTIONROW,
+    flexWrap: 'wrap',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     gap: scale(10),

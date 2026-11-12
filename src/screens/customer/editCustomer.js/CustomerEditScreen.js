@@ -419,6 +419,7 @@ const renderItemFun = ({ item, index }) => {
       keyboardType={keyboardType}
       isDisabled={isDisabled}
       maxLength={item?.characterlength ? Number(item.characterlength) : 100}
+      testID={customer_test_ids.customer_edit_additional_text_field(item?.field_id)}
     />
   );
 
@@ -434,6 +435,7 @@ const renderItemFun = ({ item, index }) => {
       disabled={Boolean(activeDropdownId)}
     >
       <CustomTextInputField
+        testID={customer_test_ids.customer_edit_additional_date_input(item?.field_id)}
         placeholder="Select Date"
         value={
           item?.value
@@ -1014,7 +1016,7 @@ const fetchFormattedPhone = async (contactList) => {
         flex: 1,
         backgroundColor: bgColorHandle ? 'rgba(0,0,0,.2)' : '#fff',
       }}>
-         <View style={CreateWoUiStyles.custEditmainView}>
+         <View style={[CreateWoUiStyles.custEditmainView, styles.headerRowGrow]}>
         <Pressable
           testID={customer_test_ids.customer_edit_back_button}
           accessible={true}
@@ -1033,10 +1035,12 @@ const fetchFormattedPhone = async (contactList) => {
         </Pressable>
 
         <View style={CreateWoUiStyles.woNumViewcust}>
-          <View>
+          <View style={{flexShrink: 1}}>
             <Text
               style={CreateWoUiStyles.woTextcust(fontSize)}
-              numberOfLines={1}>
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.5}>
               {editCustName}
             </Text>
           </View>
@@ -1093,6 +1097,7 @@ const fetchFormattedPhone = async (contactList) => {
               ]}>
               {isCustomerNameFieldVisible && (                
                         <CustomTextInputField  
+                          testID={customer_test_ids.customer_edit_name_input}
                           placeholder={'Please enter customer name'}
                           placeholderTextColor={Colors.black}
                           editable={customerData?.name !== 'COD' && !activeDropdownId}
@@ -1113,6 +1118,7 @@ const fetchFormattedPhone = async (contactList) => {
                 {isPhoneNumFieldVisible && (
                   
                    <CustomTextInputField 
+                          testID={customer_test_ids.customer_edit_phone_input}
                           placeholder={'Please enter phone number'}
                             placeholderTextColor={Colors.black}
                             keyboardType="phone-pad"
@@ -1138,6 +1144,7 @@ const fetchFormattedPhone = async (contactList) => {
                 {/* Email */}
                 {isEmailFieldVisible && (
                   <CustomTextInputField  
+                          testID={customer_test_ids.customer_edit_email_input}
                           placeholder={'Please enter email'}
                             placeholderTextColor={Colors.black}
                             // keyboardType="phone-pad"
@@ -1167,6 +1174,7 @@ const fetchFormattedPhone = async (contactList) => {
                     disabled={Boolean(activeDropdownId) || !canEditAddressField}
                   >
                    <CustomTextInputField
+                          testID={customer_test_ids.customer_edit_address_input}
                           placeholder={'Please enter address'}
                           placeholderTextColor={Colors.black}
                           editable={false}
@@ -1483,6 +1491,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 3,
   },
+  // custEditmainView's fixed height (shared style) would clip the title at large text
+  headerRowGrow: {height: undefined, minHeight: 37},
   headerBottomLine: {
     width: '100%',
     height: 2,
@@ -1505,6 +1515,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.18,
     color: Colors.black,
     marginLeft: 4,
+    flexShrink: 1,
   }),
 
   addItemViewStyle: {

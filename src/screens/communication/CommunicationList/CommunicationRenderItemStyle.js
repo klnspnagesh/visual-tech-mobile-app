@@ -22,6 +22,9 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     fontSize: theme.fontSize.xs,
     color: Colors.details,
     fontFamily: theme.fontFamily.medium,
+    // Single-line labels sit in rows; without this they keep their full
+    // width at a large text size and run under the date.
+    flexShrink: 1,
   }),
   authorTextWidth: {
     width: SearchDimensions.WIDTH60,
@@ -40,12 +43,14 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
     fontFamily: theme.fontFamily.bold,
+    flexShrink: 1,
   }),
   rowAlign: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.FLEXSTART,
   },
   rowViewWithSpace: {
+    flexShrink: 1,
     alignItems: alignProps.FLEXSTART,
     justifyContent: alignProps.SPACEBETWEEN,
   },
@@ -54,6 +59,9 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
     marginLeft: 10,
+    // At a large text size the date drops below the name instead of
+    // overlapping it.
+    flexWrap: 'wrap',
   },
   converstaionAlignVIew: {
     alignSelf: alignProps.ITEMSCENTER,
@@ -75,7 +83,7 @@ export const CommunicationRenderItemStyle = StyleSheet.create({
   },
   coversationCardView: page => ({
     marginBottom: 10,
-    height: 50,
+    minHeight: 50,
     alignSelf: alignProps.ITEMSCENTER,
     paddingHorizontal: page === COM_TAB ? 10 : 5,
     justifyContent: alignProps.ITEMSCENTER,

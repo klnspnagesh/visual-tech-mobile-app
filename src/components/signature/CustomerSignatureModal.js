@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Modal, View, Text, StyleSheet, Alert } from 'react-native';
+import { Modal, View, Text, StyleSheet, Alert, Image } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import CloseXIcon from '../../assets/Images/CloseX.svg';
@@ -12,6 +12,7 @@ import { scale } from '../../utils/Responsive';
 import { WINDOWWIDTH } from '../../utils/constants';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import { signatureWebStyle } from './signature';
+import Strings from '../../utils/Strings';
 
 const CustomerSignatureModal = ({
   isVisible,
@@ -21,12 +22,14 @@ const CustomerSignatureModal = ({
   fieldLabel = 'Pre-work Signature',
   signedByName,
   existingSignatureUri,
+  viewOnly = false,
 }) => {
   const ref = useRef();
   // Same defer-until-Modal-shows fix as SignatureScreen: mounting the canvas
   // before the Modal finishes presenting mis-sizes it and drops touches.
   const [canvasReady, setCanvasReady] = useState(false);
-  const [hasSignature, setHasSignature] = useState(!!existingSignatureUri);
+  const [hasSignature, setHasSignature] = useState(false);
+  const [mode, setMode] = useState(existingSignatureUri ? 'view' : 'draw');
   // Set the instant Save is tapped, not when onSave resolves — readSignature()
   // is a fire-and-forget WebView postMessage round trip, so isLoading (driven by
   // the caller's onSave promise) alone would leave a beat where nothing looks disabled.
@@ -39,9 +42,11 @@ const CustomerSignatureModal = ({
       // Fresh default each time the modal opens — e.g. switching from the
       // pre-work to the post-work stage may carry a different default name.
       setSignedBy(signedByName || '');
+      setMode(existingSignatureUri ? 'view' : 'draw');
     } else {
       setCanvasReady(false);
-      setHasSignature(!!existingSignatureUri);
+      setHasSignature(false);
+      setMode(existingSignatureUri ? 'view' : 'draw');
       setIsSaving(false);
     }
   }, [isVisible, existingSignatureUri, signedByName]);
@@ -71,9 +76,15 @@ const CustomerSignatureModal = ({
   };
 
   const handleClear = () => {
-    ref.current?.clearSignature();
+    if (mode === 'view') {
+      setMode('draw');
+    } else {
+      ref.current?.clearSignature();
+    }
     setHasSignature(false);
   };
+
+  const isViewMode = mode === 'view';
 
   return (
     <Modal
@@ -128,7 +139,17 @@ const CustomerSignatureModal = ({
               accessible={true}
               accessibilityLabel={reusable_component_test_ids.customer_signature_pad_container}
             >
-              {canvasReady && (
+              {isViewMode && (
+                <Image
+                  source={{ uri: existingSignatureUri }}
+                  style={styles.viewImage}
+                  resizeMode="center"
+                  testID={reusable_component_test_ids.customer_signature_view_image}
+                  accessible={true}
+                  accessibilityLabel={reusable_component_test_ids.customer_signature_view_image}
+                />
+              )}
+              {!isViewMode && canvasReady && (
                 <SignatureCanvas
                   ref={ref}
                   onOK={handleOK}
@@ -137,7 +158,7 @@ const CustomerSignatureModal = ({
                   autoClear={false}
                   webStyle={signatureWebStyle}
                   penColor="black"
-                  dataURL={existingSignatureUri || ''}
+                  dataURL=""
                   testID={reusable_component_test_ids.customer_signature_canvas}
                   accessible={true}
                   accessibilityLabel={reusable_component_test_ids.customer_signature_canvas}
@@ -151,30 +172,45 @@ const CustomerSignatureModal = ({
             </View>
           </View>
 
-          <View style={styles.footer}>
-            <DynamicButton
-              testID={reusable_component_test_ids.customer_signature_clear_button}
-              accessible={true}
-              accessibilityLabel={reusable_component_test_ids.customer_signature_clear_button}
-              title="Clear"
-              Icon={CloseXIcon}
-              btnSizeValue={20}
-              disabled={saving}
-              onPress={!saving ? handleClear : undefined}
-              iconStyle={styles.footerButtonIcon}
-            />
-            <DynamicButton
-              testID={reusable_component_test_ids.customer_signature_save_button}
-              accessible={true}
-              accessibilityLabel={reusable_component_test_ids.customer_signature_save_button}
-              title="Save"
-              Icon={SaveXIcon}
-              btnSizeValue={20}
-              onPress={handleSave}
-              disabled={saving}
-              loading={saving}
-              iconStyle={styles.footerButtonIcon}
-            />
+          <View style={[styles.footer, isViewMode && viewOnly && styles.footerSingle]}>
+            {!(isViewMode && viewOnly) && (
+              <DynamicButton
+                testID={reusable_component_test_ids.customer_signature_clear_button}
+                accessible={true}
+                accessibilityLabel={reusable_component_test_ids.customer_signature_clear_button}
+                title="Clear"
+                Icon={CloseXIcon}
+                btnSizeValue={20}
+                disabled={saving}
+                onPress={!saving ? handleClear : undefined}
+                iconStyle={styles.footerButtonIcon}
+              />
+            )}
+            {isViewMode ? (
+              <DynamicButton
+                testID={reusable_component_test_ids.customer_signature_footer_close_button}
+                accessible={true}
+                accessibilityLabel={reusable_component_test_ids.customer_signature_footer_close_button}
+                title={Strings.CLOSE}
+                Icon={CloseOverlayIcon}
+                btnSizeValue={20}
+                onPress={onClose}
+                iconStyle={styles.footerButtonIcon}
+              />
+            ) : (
+              <DynamicButton
+                testID={reusable_component_test_ids.customer_signature_save_button}
+                accessible={true}
+                accessibilityLabel={reusable_component_test_ids.customer_signature_save_button}
+                title="Save"
+                Icon={SaveXIcon}
+                btnSizeValue={20}
+                onPress={handleSave}
+                disabled={saving}
+                loading={saving}
+                iconStyle={styles.footerButtonIcon}
+              />
+            )}
           </View>
         </View>
       </View>
@@ -208,6 +244,7 @@ const styles = StyleSheet.create({
     paddingBottom: scale(6),
   },
   headerText: {
+    flexShrink: 1,
     color: Colors.black,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
@@ -248,6 +285,7 @@ const styles = StyleSheet.create({
     marginBottom: scale(8),
   },
   fieldLabel: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     color: Colors.black3,
     fontSize: theme.fontSize.sm,
@@ -271,8 +309,15 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.sm,
     overflow: 'hidden',
   },
+  viewImage: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: Colors.white,
+  },
   signedByRow: {
     flexDirection: 'row',
+    // A long name drops below "Signed By:" instead of running off the card.
+    flexWrap: 'wrap',
     alignItems: 'center',
     marginTop: scale(12),
   },
@@ -297,6 +342,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(16),
     paddingBottom: scale(16),
     paddingTop: scale(4),
+  },
+  footerSingle: {
+    justifyContent: 'center',
   },
   footerButtonIcon: {
     // CloseX/SaveX are currentColor-based SVGs, not react-native-vector-icons —

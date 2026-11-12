@@ -4,6 +4,7 @@ import {
   Text,
   Modal,
   Pressable,
+  ScrollView,
   TouchableWithoutFeedback,
   StyleSheet,
 } from 'react-native';
@@ -24,6 +25,7 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../atoms/CustomIcon';
 import {useFontSize} from '../FontSizeContext';
 import {settings_modal_test_ids} from '../../utils/AutomationTestId';
+import LogsIcon from '../../assets/Images/logs.svg';
 
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
@@ -71,6 +73,9 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
                     />
                   </Pressable>
                 </View>
+                {/* Scrolls once a large text size makes the message taller
+                    than the screen (landscape especially). */}
+                <ScrollView bounces={false} alwaysBounceVertical={false}>
                 <View>
                   <Text style={styles.profileInfo(fontSize)}>
                     {Strings.DATASYNCERROR}
@@ -82,7 +87,10 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
                   onPress={handleViewTransactionLogs}
                   style={styles.viewLogsBtn}
                   titleStyle={styles.viewLogsBtnText(fontSize)}
+                  Icon={LogsIcon}
+                  btnSizeValue={20}
                 />
+                </ScrollView>
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -116,6 +124,7 @@ const styles = StyleSheet.create({
     shadowColor: Colors.shadow,
     // height: orientation === Varaitions.LANDSCAPE ? '50%' : '20%',
     width: orientation === Varaitions.LANDSCAPE ? '60%' : '88%',
+    maxHeight: '90%',
     paddingHorizontal: 10,
     padding: 10,
     borderRadius: 10,

@@ -24,6 +24,7 @@ import DeviceInfo,{ isTablet } from 'react-native-device-info';
 import RefreshIcon from '../assets/Images/Refresh.svg';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
 import EmptyListView from './molecules/EmptyListView';
+import InputPlaceholder, {showsPlaceholderOverlay} from './atoms/InputPlaceholder';
 
 const isTabletDevice = DeviceInfo.isTablet()
 const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
@@ -86,6 +87,13 @@ const CustomSearchDropdown = forwardRef(
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
     const [textInput, setTextInput] = useState(value ?? '');
+    // See atoms/InputPlaceholder: Android otherwise clipped a long placeholder
+    // ("Search for work order types to display") at a large text size.
+    const showPlaceholderOverlay = showsPlaceholderOverlay({
+      placeholder,
+      isEmpty: !textInput,
+      multiline: false,
+    });
     const [filteredData, setFilteredData] = useState(data ?? []);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
@@ -273,7 +281,11 @@ const CustomSearchDropdown = forwardRef(
               <Text style={{color: Colors.INGRAY}}>{' - ' + textInput.split(' - ').slice(1).join(' - ')}</Text>
             </Text>
           ) : (
+          <View style={styles.inputWrap}>
           <TextInput
+            testID={reusable_component_test_ids.custom_dropdown_input(dropDownLabel)}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.custom_dropdown_input(dropDownLabel)}
             onLayout={onLayout}
             value={textInput}
             onChangeText={textInputHandler}
@@ -282,7 +294,7 @@ const CustomSearchDropdown = forwardRef(
               handleDropdown,
               isLabelRequired,
             )}
-            placeholder={placeholder}
+            placeholder={showPlaceholderOverlay ? undefined : placeholder}
             placeholderTextColor={Colors.black}
             ref={textInputRef}
             // onPress={handleFocus}
@@ -308,6 +320,14 @@ const CustomSearchDropdown = forwardRef(
             editable={allowKeyboard}
             maxLength={maxLength}
           />
+          {showPlaceholderOverlay && (
+            <InputPlaceholder
+              text={placeholder}
+              style={styles.inputSearchStyle(fontSize, handleDropdown, isLabelRequired)}
+              color={Colors.black}
+            />
+          )}
+          </View>
           )}
           {showRefreshIcon && (
             <Pressable
@@ -551,6 +571,10 @@ const styles = StyleSheet.create({
   //     elevation: 5,
   //   };
   // },
+  inputWrap: {
+    flex: 1,
+    justifyContent: 'center',
+  },
   textDisplayStyle: {
     paddingVertical: Platform.OS === 'ios' ? 9 : 10,
   },

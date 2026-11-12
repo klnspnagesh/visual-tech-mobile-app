@@ -46,6 +46,24 @@ export const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 8,
   },
+  fieldErrorText: {
+    color: Colors.red,
+    fontSize: theme.fontSize.px13,
+    marginTop: 2,
+    marginLeft: 4,
+  },
+  fieldCheckingText: {
+    color: Colors.gray2,
+    fontSize: theme.fontSize.px13,
+    marginTop: 2,
+    marginLeft: 4,
+  },
+  fieldValidText: {
+    color: Colors.successText,
+    fontSize: theme.fontSize.px13,
+    marginTop: 2,
+    marginLeft: 4,
+  },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -55,6 +73,7 @@ export const styles = StyleSheet.create({
   sectionHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
   },
   sectionHeaderRight: {
     flexDirection: 'row',
@@ -62,6 +81,7 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   sectionTitle: {
+    flexShrink: 1,
     fontSize: theme.fontSize.px17,
     fontFamily: theme.fontFamily.bold,
     color: Colors.black,

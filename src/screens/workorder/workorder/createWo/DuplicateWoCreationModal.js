@@ -222,10 +222,13 @@ const DuplicateWoCreationModal = ({
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                   paddingHorizontal:scale(4)}}>
-                  <CustomText
-                    txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
-                    text={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
-                  />
+                  {/* Shrinks so a title wrapped by the text size leaves the close button on screen. */}
+                  <View style={{flexShrink: 1}}>
+                    <CustomText
+                      txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
+                      text={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
+                    />
+                  </View>
              
 
                 <View>
@@ -274,6 +277,9 @@ const DuplicateWoCreationModal = ({
                       </View>
 
                       <Pressable
+                        testID={work_order_test_ids.duplicate_wo_select_all_workflows_label}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.duplicate_wo_select_all_workflows_label}
                         onPress={() =>
                           setSelectedWork(
                             selectedWork.length === work.length ? [] : [...work],
@@ -303,6 +309,9 @@ const DuplicateWoCreationModal = ({
                             }}
                           />
                           <Pressable
+                            testID={work_order_test_ids.duplicate_wo_workflow_label(item?.workflow_id ?? index)}
+                            accessible={true}
+                            accessibilityLabel={work_order_test_ids.duplicate_wo_workflow_label(item?.workflow_id ?? index)}
                             style={{flex: 1}}
                             onPress={() => toggleWork(item)}>
                             <Text style={{marginLeft: 8, flexWrap: 'wrap'}}>
@@ -327,6 +336,9 @@ const DuplicateWoCreationModal = ({
                     </View>
 
                     <Pressable
+                      testID={work_order_test_ids.duplicate_wo_select_all_technicians_label}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.duplicate_wo_select_all_technicians_label}
                       onPress={() =>
                         setSelectedTech(
                           selectedTech.length === techn.length ? [] : [...techn],
@@ -356,7 +368,12 @@ const DuplicateWoCreationModal = ({
                             }}
                           />
 
-                          <Pressable onPress={() => toggleTech(item)}>
+                          <Pressable
+                            testID={work_order_test_ids.duplicate_wo_technician_label(item?.technician_code ?? index)}
+                            accessible={true}
+                            accessibilityLabel={work_order_test_ids.duplicate_wo_technician_label(item?.technician_code ?? index)}
+                            style={{flexShrink: 1}}
+                            onPress={() => toggleTech(item)}>
                             <Text
                               style={{
                                 marginLeft: 8,
@@ -383,6 +400,9 @@ const DuplicateWoCreationModal = ({
                       </View>
 
                       <Pressable
+                        testID={work_order_test_ids.duplicate_wo_select_all_equipment_label}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.duplicate_wo_select_all_equipment_label}
                         onPress={() =>
                           setSelectedEquip(
                             selectedEquip.length === equipments.length
@@ -414,6 +434,9 @@ const DuplicateWoCreationModal = ({
                           disabled={false}
                         />
                         <Pressable
+                          testID={work_order_test_ids.duplicate_wo_equipment_card(item?.equipment_id ?? index)}
+                          accessible={true}
+                          accessibilityLabel={work_order_test_ids.duplicate_wo_equipment_card(item?.equipment_id ?? index)}
                           style={styles.equipCardContent}
                           onPress={() => toggleEquip(item)}>
                           <Text style={styles.equipType}>{item.equipment_type}</Text>
@@ -533,6 +556,8 @@ const styles = StyleSheet.create({
   footerViewMedia: {
     flexDirection: FlexProps.DIRECTIONROW,
     width: '77%',
+    flexWrap: 'wrap',
+    rowGap: 8,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignSelf: 'center',
     alignItems: alignProps.ITEMSCENTER,

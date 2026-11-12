@@ -14,9 +14,10 @@ import { findByRecordeRcentViewExists } from './MemoryBoardRepository';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
-import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from './DbAttachments';
+import { getAttachmentByWoId } from './DbAttachments';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { getSelectedNoteTypeFromDb } from '../../services/NotesService';
+import {workflowDb} from '../../screens/workflow/WorkflowParent';
 
 async function fetchWorkOrders(workorder) {
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -251,7 +252,7 @@ export async function fetchTaskTechnicians(taskId, workorder) {
 export async function fetchEquipmentCount(workorderId) {
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   return new Promise((resolve, reject) => {
-    db.transaction(
+    workflowDb(db).transaction(
       tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS cnt FROM work_order_equipment WHERE work_order_id=? AND sponsor_id=?',
@@ -271,7 +272,7 @@ export async function fetchEquipmentDetails(workorderId) {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
-      db.transaction(
+      workflowDb(db).transaction(
         tx => {
           tx.executeSql(
             `SELECT * FROM work_order_equipment woEquip
@@ -309,12 +310,16 @@ export async function fetchWorkOrderWorkflowDetails(workorderId) {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
-      db.transaction(
+      workflowDb(db).transaction(
         tx => {
           tx.executeSql(
+            // LEFT JOIN: a workflow on the work order counts even when its
+            // template is not in the local workflow list - an AI-generated
+            // workflow's template is inactive and never is - as the Workflows
+            // tab shows it either way.
             `SELECT wo_wf.*, wf.*
              FROM work_order_workflow wo_wf
-             INNER JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
+             LEFT JOIN work_Flows wf ON wo_wf.workflow_id = wf.workflow_id
              WHERE wo_wf.work_order_id = ? AND wo_wf.sponsor_id = ?`,
             [MathTruncStringHandler(workorderId), loggedInSponsor],
             async (_, res) => {
@@ -1047,42 +1052,10 @@ export const getStatusData = async (newStatus) => {
   });
 };
 
-// Reads the per-status signature_settings JSON (synced locally via the
-// Maintenance/Download status table) so callers can tell whether a given
-// status actually requires a pre-work/post-work signature.
-export const getStatusSignatureSettings = async (statusName) => {
-  const statusRow = await getStatusData(statusName);
-  const raw = statusRow?.signature_settings;
-  if (!raw) return null;
-  try {
-    return typeof raw === 'string' ? JSON.parse(raw) : raw;
-  } catch (e) {
-    return null;
-  }
-};
-
-// True only when the work order's current status requires a post-work
-// signature and none has been captured yet — the gate callers check before
-// letting a WO transition to a completed status.
-export const isPostWorkSignatureMissing = async (sono, currentStatus) => {
-  const settings = await getStatusSignatureSettings(currentStatus);
-  if (!settings?.post_signature_required) return false;
-
-  const woId = MathTruncStringHandler(sono);
-  const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order_post_signature);
-  return !attachments || attachments.length === 0;
-};
-
-// Same idea for pre-work — used by entry points that reach Equipment (the
-// WO list's direct Equipment shortcut, the Equipment "+" Add button) without
-// ever mounting TopTabsNavigation, so its own read-only gate never applies.
-export const isPreWorkSignatureMissing = async (sono, currentStatus) => {
-  const settings = await getStatusSignatureSettings(currentStatus);
-  if (!settings?.pre_signature_required) return false;
-
-  const woId = MathTruncStringHandler(sono);
-  const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order_pre_signature);
-  return !attachments || attachments.length === 0;
+// The status the work order has on this device right now.
+export const getLocalWorkOrderStatus = async sono => {
+  const rows = await fetchWorkOrders(sono);
+  return rows?.[0]?.status || null;
 };
 
 

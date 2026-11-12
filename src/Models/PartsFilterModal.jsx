@@ -23,13 +23,27 @@ import { getWarehouseListByTech } from '../services/PartsService';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
+import CatalogTypeChips from '../components/catalog/CatalogTypeChips';
+import { CATALOG_TYPE, CATALOG_TYPES } from '../screens/catalogs/catalogTypes';
 
-const PartsFilterModal = ({ visible, onClose, onApply }) => {
+/**
+ * onCatalogSelect: optional - shows the "Sort by" catalog switch (Parts /
+ * Labors / Miscellaneous) when the catalog was opened to pick for another
+ * screen; called with the chosen catalog type.
+ */
+const STOCK_OPTIONS = [
+  { id: 'in_stock', name: 'In Stock' },
+  { id: 'no_stock', name: 'No Stock' },
+];
+
+
+const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
   const [partNumber, setPartNumber] = useState('');
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [selectedWarehouses, setSelectedWarehouses] = useState([]);
   const [warehouseData, setWarehouseData] = useState([]);
   const [warehouseLoading, setWarehouseLoading] = useState(false);
+  const [selectedStock, setSelectedStock] = useState([STOCK_OPTIONS[0]]);
   const [validationVisible, setValidationVisible] = useState(false);
   const warehouseFetchedRef = useRef(false);
 
@@ -75,6 +89,17 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
     }
   };
 
+  const handleStockSelect = (newItems) => {
+    if (newItems.length <= 1) {
+      setSelectedStock(newItems);
+      return;
+    }
+    const newlyAdded = newItems.find(
+      item => !selectedStock.some(s => s.id === item.id)
+    );
+    setSelectedStock(newlyAdded ? [newlyAdded] : [newItems[newItems.length - 1]]);
+  };
+
   const handleApply = () => {
     if (selectedWarehouses.length === 0 && partNumber.trim() === '') {
       setValidationVisible(true);
@@ -83,12 +108,15 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
     const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
     const codes = selectedWarehouses.map(w => w.id).filter(Boolean);
     const warehouseCode = codes.length > 0 ? codes.join(',') : whsCode;
-    onApply && onApply({
+    const inHandCount = selectedStock?.some(s => s.id === 'in_stock') ?? true;
+    const data = {
       partNumber,
       warehouseList: true,
       WarehouseCode: warehouseCode,
       selectedWarehouses,
-    });
+      inHandCount,
+    };
+    onApply && onApply(data);
   };
 
   return (
@@ -117,6 +145,18 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
           <ScrollView
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled">
+
+            {onCatalogSelect ? (
+              <View style={styles.sortBy}>
+                <Text style={styles.label}>Sort by</Text>
+                <CatalogTypeChips
+                  catalogs={CATALOG_TYPES}
+                  selectedType={CATALOG_TYPE.PARTS}
+                  onSelect={onCatalogSelect}
+                  testID={parts_test_ids.parts_filter_catalog_type}
+                />
+              </View>
+            ) : null}
 
             {/* Warehouse section */}
             <View style={styles.sectionHeaderRow}>
@@ -165,6 +205,26 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               value={partNumber}
               onChangeText={setPartNumber}
               multiline={false}
+              testID={parts_test_ids.parts_filter_modal_part_number}
+            />
+
+            <View style={{ height: scale(5) }} />
+
+            <Text style={styles.label}>Available Stock:</Text>
+            <MultiSelectDropDown
+              data={STOCK_OPTIONS}
+              dropDownLabel="AvailableStock"
+              dropdownIdLabel="id"
+              dropdownNameLabel="name"
+              value={selectedStock}
+              placeholder="Select Stock"
+              activeDropdownId={activeDropdownId}
+              setActiveDropdownId={setActiveDropdownId}
+              onItemSelect={handleStockSelect}
+              onDropDownActive={label => setActiveDropdownId(label)}
+              dropdownMargin={8}
+              preferancesVisibilty={true}
+              hideActions={true}
             />
 
             <View style={{ height: scale(10) }} />
@@ -241,6 +301,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     // marginBottom: scale(4),
+  },
+  sortBy: {
+    gap: 4,
+    marginBottom: 8,
   },
   label: {
     fontFamily: theme.fontFamily.regular,

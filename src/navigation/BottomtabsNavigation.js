@@ -1,4 +1,5 @@
-﻿import React, {useEffect, useRef, useState} from 'react';
+﻿import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {useFocusEffect} from '@react-navigation/native';
 import {
   ActivityIndicator,
   Platform,
@@ -31,6 +32,7 @@ import {
   BOTTOM_TAB_NAVIGATION,
   BottomTabValues,
   COMMUNICATION,
+  DRAWER_NAVIGATOR_ID,
   MEDIA_FILE,
   WORK_ORDER,
 } from '../utils/constants';
@@ -40,6 +42,7 @@ import {theme} from '../theme';
 import {
   FlexProps,
 } from '../utils/Values';
+import moment from 'moment';
 import {getCurrentTimeWithOffset, getUserFromStorageAsync} from '../services/LocalStorage';
 import {SubNavigation} from './SubNavigation';
 import {HandleModeChange} from '../utils/OrientationChange';
@@ -54,16 +57,18 @@ import {
   SocketChangesFunction,
   SocketDataDeleteFunction,
   SocketArrayDeleteFunction,
+  hasLinkRelationEntry,
+  SocketLinkRelationFunction,
 } from '../components/SocketChanges';
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import {runSync} from '../services/SyncClient';
 import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import {
   getModifiedWoByDate,
-  workorderListAsync,
 } from '../services/AuthService';
-import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { applyModifiedWoResponse } from '../services/ModifiedWoSync';
+import useIsConnected from '../components/atoms/useIsConnected';
 // Attachments are now synced after login - no need for individual sync calls
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
@@ -99,6 +104,7 @@ const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
           btnStyle={styles.returnLoginButton}
           textStyle={styles.returnLoginButtonText}
           onClick={onReturnToLogin}
+          testID={reusable_component_test_ids.bottomtab_no_access_return_login}
           SvgIcon={LogOutIcon}
           iconStyle={styles.returnLoginIcon}
         />
@@ -108,6 +114,14 @@ const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
     )}
   </View>
 );
+
+// Pull windows start 2 minutes early so a write committed just before the
+// outage was noticed (or with slight clock skew) is not missed.
+const withSyncOverlap = since =>
+  moment(since, 'YYYY-MM-DD HH:mm:ssZ')
+    .subtract(2, 'minutes')
+    .format('YYYY-MM-DD HH:mm:ssZ');
+
 const BottomtabsNavigation = ({navigation, _route}) => {
 
   const {isCommunicationTabEnable, handleResetAppContext} = UseAppContext();
@@ -192,12 +206,31 @@ const BottomtabsNavigation = ({navigation, _route}) => {
     }
   }, [permissionsReady, startedOnline, canViewDashboard, hasMobileBoards, landOnDashboard, navigation]);
   const logout = useGlobalSessionStore((state)=> state.logout)
+
+  // Drawer swipe is disabled by default (DrawerNavigation) to avoid conflicting
+  // with horizontal gestures elsewhere in the app — enable it only while the
+  // bottom tabs are on screen, regardless of which tab is active, so swiping
+  // from the left edge opens the drawer. This navigator is itself the single
+  // Drawer.Screen (see DrawerNavigation.js), but other app screens are pushed
+  // as siblings of the Drawer in the root stack, so looking up the Drawer by
+  // id (rather than a bare getParent()) stays correct if that nesting changes.
+  useFocusEffect(
+    useCallback(() => {
+      const drawerNavigation = navigation.getParent(DRAWER_NAVIGATOR_ID);
+      drawerNavigation?.setOptions({swipeEnabled: true});
+      return () => drawerNavigation?.setOptions({swipeEnabled: false});
+    }, [navigation]),
+  );
   const {saveFlagForSocketRender} = useWebSocket();
   const dynamicSize = 25;
   const iconSizeValue = {width: dynamicSize, height: dynamicSize}
-  const {initializeSocket, disconnectSocket} = useSocketInit(async data => {
+  const pullServerChangesRef = useRef(null);
+  const isConnected = useIsConnected();
+  const {initializeSocket, disconnectSocket, routeUpdateEvent} = useSocketInit(async data => {
     let socketData = false;
-    if (typeof data === 'object' && data?.operation === 'DELETE') {
+    if (hasLinkRelationEntry(data)) {
+      await SocketLinkRelationFunction(data, saveFlagForSocketRender);
+    } else if (typeof data === 'object' && data?.operation === 'DELETE') {
       if(data?.tableName === 'recent_view'){
         await memoryBoardDeleteFunction(
           data,
@@ -241,6 +274,9 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
       // Process each object in the batch
       for (const obj of objects) {
+        if (tableName === 'activity_line' && obj?.uuid_id == null) {
+          continue;
+        }
         await upsertTimeSheet({
           [tableName]: obj, // Wrap in the expected structure
         });
@@ -254,15 +290,14 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   // Pull the current scope whenever pushed events cannot have kept us honest:
   // after an offline stretch (reconnect), after the app was backgrounded, and
   // at local midnight, when the day's work changes although no row did.
-  async ({reason}) => {
+  async ({reason, since}) => {
+    if (reason !== 'reconnect') return;
     try {
-      // const result = await runSync({reason});
-      // if (result?.changes?.length || result?.fullSync) {
-      //   await saveFlagForSocketRender({flag: true, data: result?.changes ?? []});
-      // }
+      // No `since` when this socket was rebuilt instead of reconnected (iOS
+      // tears it down on every 'inactive', e.g. opening Control Center to
+      // toggle Wi-Fi) — still drain any window an offline pull left queued.
+      await pullServerChangesRef.current?.(since ? withSyncOverlap(since) : null);
     } catch (err) {
-      // Left to the next trigger — last_sync_time has not advanced, so the
-      // same window is requested again rather than being skipped.
       console.warn(`Resync (${reason}) failed:`, err?.message);
     }
   });
@@ -309,8 +344,83 @@ const disconnectSocketRef = useRef(disconnectSocket);
 const saveFlagRef = useRef(saveFlagForSocketRender);
 const appStateRef = useRef(AppState.currentState);
 const isSyncing = useRef(false);
+const pendingSyncSinceRef = useRef(null);
 const beforeLockTimeRef = useRef(null);
 const isPdfViewerActiveRef = useRef(false);
+
+const queueSyncSince = since => {
+  if (!pendingSyncSinceRef.current || since < pendingSyncSinceRef.current) {
+    pendingSyncSinceRef.current = since;
+  }
+};
+
+pullServerChangesRef.current = async since => {
+  if (since) queueSyncSince(since);
+  if (!pendingSyncSinceRef.current || isSyncing.current) return;
+  isSyncing.current = true;
+  try {
+    while (pendingSyncSinceRef.current) {
+      const syncSince = pendingSyncSinceRef.current;
+      pendingSyncSinceRef.current = null;
+      try {
+        const res = await getModifiedWoByDate(0, syncSince);
+        if (!res) {
+          queueSyncSince(syncSince);
+          break;
+        }
+        if (res?.data) {
+          await applyModifiedWoResponse(res, routeUpdateEvent);
+          await saveFlagRef.current({
+            flag: true,
+            data: [{
+              tableName: 'work_order',
+              operation: 'UPDATE',
+              objects: [],
+              source: 'appstate_sync',
+            }],
+          });
+          // Attachments already synced after login via syncAllAttachmentsAfterLogin
+          // No need for individual sync calls on app state change
+          // await fetchOpenWoList();
+        }
+      } catch (error) {
+        console.error('[BottomTab] Sync error:', error);
+        queueSyncSince(syncSince);
+        break;
+      }
+    }
+  } finally {
+    isSyncing.current = false;
+  }
+};
+
+const wasConnectedRef = useRef(isConnected);
+const offlineSinceRef = useRef(null);
+useEffect(() => {
+  const wasConnected = wasConnectedRef.current;
+  wasConnectedRef.current = isConnected;
+  if (!isConnected) {
+    if (wasConnected && !offlineSinceRef.current) {
+      offlineSinceRef.current = getCurrentTimeWithOffset();
+    }
+    return;
+  }
+  // A short outage never trips the socket's ping timeout, so no socket
+  // reconnect (and no resync) follows it — queue the offline window here.
+  if (!wasConnected && offlineSinceRef.current) {
+    queueSyncSince(withSyncOverlap(offlineSinceRef.current));
+    offlineSinceRef.current = null;
+  }
+  if (wasConnected || AppState.currentState !== 'active') return;
+  const resumeAfterReconnect = async () => {
+    const deviceId = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+    if (deviceId) initSocketRef.current(deviceId);
+    if (pendingSyncSinceRef.current) {
+      await pullServerChangesRef.current?.(pendingSyncSinceRef.current);
+    }
+  };
+  resumeAfterReconnect();
+}, [isConnected]);
 // Keep all refs fresh — no stale closures
 useEffect(() => {
   initSocketRef.current = initializeSocket;
@@ -351,40 +461,7 @@ useEffect(() => {
         initSocketRef.current(token);
       }
 
-      if (isSyncing.current) return;
-      isSyncing.current = true;
-
-      try {
-        const beforeLockTime = beforeLockTimeRef.current;
-
-if (!beforeLockTime) {
-  return;
-}
-
-        const today = getCurrentTimeWithOffset().slice(0, 10);
-        const lockDate = beforeLockTime.slice(0, 10);
-        const syncTime = lockDate !== today ? null : beforeLockTime;
-        const res = syncTime == null ? await workorderListAsync() : await getModifiedWoByDate(0, syncTime);
-        if (res?.data) {
-          await insertOrReplaceBulkObjects(res?.data);
-          await saveFlagRef.current({
-            flag: true,
-            data: [{
-              tableName: 'work_order',
-              operation: 'UPDATE',
-              objects: [],
-              source: 'appstate_sync',
-            }],
-          });
-          // Attachments already synced after login via syncAllAttachmentsAfterLogin
-          // No need for individual sync calls on app state change
-          await fetchOpenWoList();
-        }
-      } catch (error) {
-        console.error('[BottomTab] Sync error:', error);
-      } finally {
-        isSyncing.current = false;
-      }
+      await pullServerChangesRef.current?.(beforeLockTimeRef.current);
     }
   };
 
@@ -468,6 +545,7 @@ if (!beforeLockTime) {
         name={Strings.WORKORDERS}
         component={Workorder}
         options={{
+          tabBarButtonTestID: reusable_component_test_ids.bottomtab_work_orders,
           tabBarIcon: ({focused}) => focused ? <ClipBoardIcon {...iconSizeValue} /> : <ClipBoardOutlineIcon {...iconSizeValue} />,
         }}
       />)}
@@ -475,6 +553,7 @@ if (!beforeLockTime) {
             name={Strings.COMMUNICATION}
             component={Communication}
             options={{
+              tabBarButtonTestID: reusable_component_test_ids.bottomtab_communication,
               tabBarIcon: ({focused}) => focused ? <ChatIcon {...iconSizeValue} /> : <ChatOutlineIcon {...iconSizeValue} />,
             }}
           />
@@ -484,6 +563,7 @@ if (!beforeLockTime) {
           name={Strings.MEDIACENTER}
           component={Mediacenter}
           options={{
+            tabBarButtonTestID: reusable_component_test_ids.bottomtab_media_center,
             tabBarIcon: ({focused}) => focused ? <FileIcon {...iconSizeValue} /> : <FileOutlineIcon {...iconSizeValue} />,
           }}
         />
@@ -507,10 +587,20 @@ if (!beforeLockTime) {
         <View style={styles.clockInToast} pointerEvents="box-none">
           <Image source={VtLogo} style={styles.clockInToastLogo} resizeMode="contain" />
           <Text style={styles.clockInToastText}>Clock in time has been recorded.</Text>
-          <Pressable onPress={dismissClockInToast} style={styles.clockInToastUndo}>
+          <Pressable
+            testID={reusable_component_test_ids.bottomtab_clock_in_toast_undo}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.bottomtab_clock_in_toast_undo}
+            onPress={dismissClockInToast}
+            style={styles.clockInToastUndo}>
             <Text style={styles.clockInToastUndoText}>Undo</Text>
           </Pressable>
-          <Pressable onPress={closeClockInToast} style={styles.clockInToastClose}>
+          <Pressable
+            testID={reusable_component_test_ids.bottomtab_clock_in_toast_close}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.bottomtab_clock_in_toast_close}
+            onPress={closeClockInToast}
+            style={styles.clockInToastClose}>
             <Text style={styles.clockInToastCloseText}>✕</Text>
           </Pressable>
         </View>

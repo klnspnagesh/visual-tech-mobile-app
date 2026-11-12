@@ -24,7 +24,7 @@ const CheckMarakIconComponent = ({item, sono, assignmentId, handleCheckbox}) => 
     });
   }, [handleCheckbox, item, sono, assignmentId]);
     return (
-      <View style={WorkFlowStyles.checkmarkView} 
+      <View style={[WorkFlowStyles.checkmarkView, WorkFlowStyles.checkmarkBox()]} 
         testID={isComplete ? workflows_test_ids.checkbox_complete(item?.workorder_step_id) :  workflows_test_ids.checkbox_incomplete(item?.workorder_step_id)}
         accessible={true}
         accessibilityLabel={isComplete ? workflows_test_ids.checkbox_complete(item?.workorder_step_id) :  workflows_test_ids.checkbox_incomplete(item?.workorder_step_id)}>

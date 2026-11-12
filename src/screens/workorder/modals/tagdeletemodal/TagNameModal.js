@@ -78,6 +78,7 @@ const TagNameModal = ({
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
+                      testID={wo_list_modal_test_ids.tag_name_modal_cancel_button}
                       onClick={handleTagNameModal}
                     />
                   </View>
@@ -102,6 +103,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
     paddingHorizontal: 19,
+    flexShrink: 1,
   }),
   tagFullName: fontSize => ({
     fontSize: theme.fontSize.base,

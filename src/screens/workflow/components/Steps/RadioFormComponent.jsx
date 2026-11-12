@@ -5,7 +5,7 @@ import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
 import { ContentTypes, notesTagsTypes, Varaitions } from '../../../../utils/constants';
-import { generateUuiduuidv4 } from '../../../../services/Uuid';
+import { generateUniqueUuid32, generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, DeleteTransactionforWorkFlowDeleteTag, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
@@ -28,6 +28,7 @@ import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/work
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { deletePendingTransactionsForWorkflows, updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { workflowFeature, workflowReferenceTypes } from '../../WorkflowParent';
 
 // A choice's response_workflow_id array can carry both "add nested wostep" (referencetype 51,
 // reference_ids are template workflow_step_ids) and "add response workflow" (any other
@@ -118,7 +119,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       }
       if (isSyncApi && !stepUpdate.automation_work_flow_ids?.length && !skipStep) {
         const stepWorkflowId = MathTruncStringHandler(stepUpdate.work_order_workflow_id);
-        const resolvedStepWorkflowId = stepWorkflowId === '0'
+        const resolvedStepWorkflowId = Number(stepWorkflowId) === 0
           ? MathTruncStringHandler(stepUpdate.parent_work_order_workflow_id)
           : stepWorkflowId;
 
@@ -204,8 +205,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
     const wostepsPromise = allWostepsIdsArr.length > 0
       ? Promise.all([
-          deleteAttachmentsBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step),
-          deleteNotesBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step, sono),
+          deleteAttachmentsBasedOnStepIds(allWostepsIdsArr, workflowReferenceTypes().step),
+          deleteNotesBasedOnStepIds(allWostepsIdsArr, workflowReferenceTypes().step, sono),
           resetWorkOrderStepsByIds(safeToResetIdsArr),
         ]).catch(() => {})
       : Promise.resolve();
@@ -253,10 +254,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     // Batch all database deletions: attachments/notes must complete before steps
     // Collect all deletion promises and execute them in the proper dependency order
     const attachmentPromises = Array.from(allIds).map(id =>
-      deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step)
+      deleteAttachmentsBasedOnWorkOrderWorkflowId(id, workflowReferenceTypes().step)
     );
     const notePromises = Array.from(allIds).map(id =>
-      deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono)
+      deleteNotesBasedOnWorkOrderWorkflowId(id, workflowReferenceTypes().step, sono)
     );
 
     await Promise.all([...attachmentPromises, ...notePromises]).catch(() => {});
@@ -284,7 +285,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const uuidNo = await generateUuiduuidv4();
 
     const stepWorkflowId = MathTruncHandler(stepItem?.work_order_workflow_id);
-    const resolvedStepWorkflowId = stepWorkflowId === 0
+    const resolvedStepWorkflowId = Number(stepWorkflowId) === 0
       ? MathTruncHandler(stepItem?.parent_work_order_workflow_id)
       : stepWorkflowId;
     return UpdateWorkorderstep({
@@ -490,7 +491,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     });
 
     const stepWorkflowId = MathTruncStringHandler(choiceStepItem.work_order_workflow_id);
-    const resolvedStepWorkflowId = stepWorkflowId === '0'
+    const resolvedStepWorkflowId = Number(stepWorkflowId) === 0
       ? MathTruncStringHandler(item.parent_work_order_workflow_id)
       : stepWorkflowId;
 
@@ -556,7 +557,9 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
             sponsor_id: wf?.sponsor_id,
             workflow_name: wf?.name || wf?.workflow_name || '',
             note: wf?.note || '',
-            uuid_id: await generateUuiduuidv4(),
+            // Not generateUuiduuidv4: these run concurrently and it repeats within a
+            // millisecond, merging several added workflows under one id (steps shown twice).
+            uuid_id: generateUniqueUuid32(),
             line_number: wf?.line_number || 0,
           };
         })
@@ -578,6 +581,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
           newWorkflowIds.push(data.uuid_id);
         } catch {}
       }
+    }
+
+    const rootWfId = MathTruncStringHandler(item.parent_work_order_workflow_id ?? item.work_order_workflow_id);
+
+    // Stamp response_workflow_id like handleOnlineConfirmation does. Without it getWoWorkFlow
+    // treats these automation children as top-level, so the next full fetch shows them (and
+    // their steps) a second time as separate workflow sections.
+    if (newWorkflowIds.length > 0) {
+      await Promise.all(newWorkflowIds.map(childId => updateWorkflowResponseId(childId, rootWfId)));
     }
 
     const workflowNames = selOptions.map(o => o.workflow_name);
@@ -603,7 +615,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     if (hasNestedSteps && isChoiceSelected) {
       // Also refetch the current step's own workflow so the freshly-inserted nested step rows
       // land in stepsById and get expanded — mirrors handleOnlineConfirmation's rootWfId handling.
-      const rootWfId = MathTruncStringHandler(item.parent_work_order_workflow_id ?? item.work_order_workflow_id);
       const topLevelIds = new Set(
         useWorkflowDataStore.getState().workflows.map(w => String(w.work_order_workflow_id))
       );
@@ -640,6 +651,12 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const handleRadioEventsOnModalConfirmation = async (obj, item, getResponseWorkflowData) => {
     try {
       const uuidNo = await generateUuiduuidv4();
+      // Estimates: the answer is saved, but no response / automation workflows or nested
+      // steps are created from it (a work order feature, WorkflowParent features.automation)
+      if (!workflowFeature('automation')) {
+        await handleOfflineConfirmation(obj, item, [], uuidNo);
+        return;
+      }
       const hasAutomation = item.automation_work_flow_ids?.length > 0;
       const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.some(
         ref => ref?.reference_ids?.length > 0
@@ -757,21 +774,16 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
             accessibilityLabel={`yesorno_button_${String(obj.choice_id)}`}
             >
             <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
-              <RadioButton labelVertical={true}>
-                <RadioButtonInput
-                  obj={obj}
-                  index={i}
-                  isSelected={obj.choice_id == selectedYesNoChoiceId}
-                  borderWidth={1}
-                  buttonInnerColor={Colors.black3}
-                  buttonOuterColor={Colors.black3}
-                  buttonSize={20}
-                  buttonOuterSize={23}
-                  buttonStyle={WorkFlowStyles.btnstyle}
-                  buttonWrapStyle={WorkFlowStyles.btnWrapStyle}
-                />
-                <RadioButtonLabel obj={obj} index={i} labelStyle={WorkFlowStyles.yesnobtn} labelWrapStyle={{}} label="testing" />
-              </RadioButton>
+              <RadioButtonInput
+                obj={obj}
+                index={i}
+                isSelected={obj.choice_id == selectedYesNoChoiceId}
+                borderWidth={1}
+                buttonInnerColor={Colors.black3}
+                buttonOuterColor={Colors.black3}
+                buttonSize={20}
+                buttonOuterSize={23}
+              />
               <View style={styles.ml5}>
                 {orientation === Varaitions.LANDSCAPE ? (
                   <Text style={WorkFlowStyles.onelineText(fontSize)}>{obj.response}</Text>

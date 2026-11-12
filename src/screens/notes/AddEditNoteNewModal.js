@@ -4,7 +4,6 @@ import {
   Modal,
   StyleSheet,
   TextInput,
-  Alert,
   Platform,
   ActivityIndicator,
   Keyboard,
@@ -52,6 +51,7 @@ import DynamicButton from '../../components/DynamicButton';
 import { notes_test_ids } from '../../utils/AutomationTestId';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -93,6 +93,7 @@ const AddEditNoteNewModal = React.memo(({
   const [openModal, setOpenModal] = useState(NoteModalVisible)
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const focusNoteOnMessageCloseRef = useRef(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedTypeValue, setSelectedTypeValue] = useState("");
   const [existedNoteType, setExistedNoteType] = useState("");
@@ -255,11 +256,17 @@ const AddEditNoteNewModal = React.memo(({
     // → [Description Wo comment ABAR | Alan Bargerstock | 06/08/2026 | 10:56 AM]
   };
 
+  const showMessageModal = (message, focusNoteOnClose = false) => {
+    focusNoteOnMessageCloseRef.current = focusNoteOnClose;
+    setShowMessage(message);
+    setMessageModalVisible(true);
+  };
+
   const addEditNoteFun = async () => {
     if (isAddWorkflowNotes) {
       const trimmed = discription?.trim();
       if (!trimmed) {
-        Alert.alert('Description should not be empty.');
+        showMessageModal(Strings.NOTEDESCEMPTY);
         return;
       }
       handleinstantNotePush(trimmed);
@@ -292,7 +299,7 @@ const AddEditNoteNewModal = React.memo(({
               item?.uuid_id,
               noteId,
               isCustomerNotes === true ? custNo : sono,
-              sono || 0,
+              isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
               isCustomerNotes === true
                 ? notesTagsTypes.customer
                 : notesTagsTypes.work_order,
@@ -398,7 +405,7 @@ const AddEditNoteNewModal = React.memo(({
                 success: true,
               };
             } else {
-              Alert.alert('Please edit the note before saving.');
+              showMessageModal(Strings.NOTEEDITBEFORESAVE);
               setNoteLoading(false);
               return;
             }
@@ -457,16 +464,7 @@ const AddEditNoteNewModal = React.memo(({
       } catch (err) {}
     } else {
       setNoteLoading(false);
-      Alert.alert('Alert', 'Description should not be empty.', [
-        {
-          text: 'OK',
-          onPress: () => {
-            if (noteRef?.current) {
-              noteRef.current?.focus();
-            }
-          },
-        },
-      ]);
+      showMessageModal(Strings.NOTEDESCEMPTY, true);
     }
     setNoteLoading(false);
   }catch (err) {}
@@ -503,18 +501,18 @@ const AddEditNoteNewModal = React.memo(({
           item?.uuid_id,
           item?.note_id ? item?.note_id : noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
           requestBody,
-          notesTagsTypes.work_order_step,
+          workflowReferenceTypes().step,
           custNo,
           identifier,
           uuid,
           isConnected,
           item?.note_id ? item?.note_id : noteId,
-          notesTagsTypes.work_order_step, //reftype
+          workflowReferenceTypes().step, //reftype
           selectedWorkflowstepItem?.workorder_step_id, //refID
         );
 
@@ -530,10 +528,10 @@ const AddEditNoteNewModal = React.memo(({
           item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
           requestBody,
           isCustomerNotes,
           custNo,
@@ -541,10 +539,11 @@ const AddEditNoteNewModal = React.memo(({
           uuidNo,
           isConnected,
           noteId,
-          notesTagsTypes.work_order_step, //reftype
+          workflowReferenceTypes().step, //reftype
           selectedWorkflowstepItem?.workorder_step_id
             ? selectedWorkflowstepItem?.workorder_step_id
             : item?.reference_id,
+          userDetails,
         );
 
         if (res.success) {
@@ -563,7 +562,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(false);
       handleNoteModal();
     } else {
-      Alert.alert('Description should not be empty.');
+      showMessageModal(Strings.NOTEDESCEMPTY);
     }
   };
 
@@ -595,13 +594,13 @@ const AddEditNoteNewModal = React.memo(({
           item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
 
           requestBody,
-          notesTagsTypes.work_order_step,
+          workflowReferenceTypes().step,
           custNo,
           identifier,
           uuid,
@@ -621,10 +620,10 @@ const AddEditNoteNewModal = React.memo(({
           noteId,
           isCustomerNotes === true ? custNo : sono,
 
-          sono || 0,
+          isEstimateParent() ? 0 : sono || 0, // estimate notes carry no work order
           isCustomerNotes === true
             ? notesTagsTypes.customer
-            : notesTagsTypes.work_order_step,
+            : workflowReferenceTypes().step,
 
           requestBody,
           isCustomerNotes,
@@ -633,8 +632,9 @@ const AddEditNoteNewModal = React.memo(({
           uuidNo,
           isConnected,
           noteId,
-          notesTagsTypes.work_order_step, //reftype
+          workflowReferenceTypes().step, //reftype
           selectedWorkflowstepItem?.workorder_step_id,
+          userDetails,
         );
         if (res?.success) {
           const target = mapNotesOnlineToOffline(res?.data?.notesResponse);
@@ -646,7 +646,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(false);
     } else {
       setNoteLoading(false);
-      Alert.alert('Description should not be empty.');
+      showMessageModal(Strings.NOTEDESCEMPTY);
     }
   };
 
@@ -772,10 +772,12 @@ const AddEditNoteNewModal = React.memo(({
                     style={styles.dropdownTrigger}
                     disabled={isEdited && (Boolean(item?.type) || Boolean(existedNoteType))}
                     onPress={() => setDropdownOpen(prev => !prev)}>
-                    <CustomText
-                      txtStyle={styles.dropdownTriggerText(fontSize)}
-                      text={selectedTypeValue || 'Please select type'}
-                    />
+                    <View style={styles.dropdownTriggerLabel}>
+                      <CustomText
+                        txtStyle={styles.dropdownTriggerText(fontSize)}
+                        text={selectedTypeValue || 'Please select type'}
+                      />
+                    </View>
                     <CustomText
                       txtStyle={styles.dropdownTriggerText(fontSize)}
                       text={dropdownOpen ? '▲' : '▼'}
@@ -852,6 +854,9 @@ const AddEditNoteNewModal = React.memo(({
                     },
                   ]}>
                   <TextInput
+                    testID={notes_test_ids.note_description_input}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.note_description_input}
                     multiline
                     placeholder="Please enter description."
                     value={discription}
@@ -921,6 +926,11 @@ const AddEditNoteNewModal = React.memo(({
           handleMessageModal={() => {
             setMessageModalVisible(false);
             setShowMessage('');
+            if (focusNoteOnMessageCloseRef.current) {
+              focusNoteOnMessageCloseRef.current = false;
+              // Wait for the message modal to finish fading out, or iOS won't raise the keyboard.
+              setTimeout(() => noteRef.current?.focus(), 300);
+            }
           }}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}
@@ -988,7 +998,11 @@ const styles = StyleSheet.create({
     return {
       backgroundColor: Colors.white,
       shadowColor: Colors.shadow,
-      height: dynamicHeight,
+      // A floor rather than a fixed height, so the buttons are not clipped
+      // when large text makes the header/type/stamp rows taller than
+      // BASE_MODAL_PADDING allows. Unchanged while the keyboard is up.
+      minHeight: dynamicHeight,
+      maxHeight: keyboardVisible ? dynamicHeight : Math.max(dynamicHeight, MAX_MODAL_HEIGHT),
       width: modalWidth,
       paddingHorizontal: 10,
       paddingVertical: 10,
@@ -1047,7 +1061,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   dropdownTrigger: {
-    height: 35,
+    minHeight: 35,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
@@ -1057,6 +1071,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: Colors.white,
   },
+  dropdownTriggerLabel: {flexShrink: 1},
   dropdownTriggerText: fontSize => ({
     fontSize: theme.fontSize.sm,
     color: Colors.black3,

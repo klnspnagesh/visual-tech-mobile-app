@@ -9,6 +9,7 @@ import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 import com.facebook.react.defaults.DefaultReactNativeHost
+import com.vtmobile.imageeditor.PhotoEditorPackage
 
 class MainApplication : Application(), ReactApplication {
 
@@ -16,10 +17,12 @@ class MainApplication : Application(), ReactApplication {
       object : DefaultReactNativeHost(this) {
         override fun getPackages(): List<ReactPackage> =
             PackageList(this).packages.apply {
+              add(PhotoEditorPackage())
               add(ImagePreprocessorPackage())
               add(DataplateOcrPackage())
               add(DocumentEdgeDetectorPackage())
               add(ShareOverlayPackage())
+              add(PdfThumbnailPackage())
             }
 
         override fun getJSMainModuleName(): String = "index"

@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import {
@@ -121,6 +121,8 @@ export const WoDetailsStyles = StyleSheet.create({
   iconStyle: { marginTop: 2, marginLeft: 4 },
   DetailIconStyle: { marginTop: 4, height: 20, width: 20 },
   headerTextStyle: fontSize => ({
+    // Section titles sit in rows beside icons; let them give way at large text.
+    flexShrink: 1,
     fontFamily: theme.fontFamily.black,
     fontSize: theme.fontSize.lg,
     color: Colors.shadow,
@@ -158,6 +160,9 @@ export const WoDetailsStyles = StyleSheet.create({
     // padding: isTablet ? scale(4) : scale(8),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // The type/date column drops below the name column when the text is too
+    // large for both to sit side by side (see DetailInfoSection).
+    flexWrap: 'wrap',
     //  backgroundColor:'red'
     // borderWidth:4
   },
@@ -272,7 +277,8 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.px13,
     color: Colors.Icon_black ,
-    padding: 5
+    padding: 5,
+    flexShrink: 1,
     // marginLeft: 10,
   }),
   DetailsRighttagView: {
@@ -923,11 +929,15 @@ descriptionTxt: fontSize => ({
     // paddingVertical: scale(4),
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal:scale(4),
-    margin:scale(2)
+    margin:scale(2),
+    // A long name at large text ellipsizes inside the row instead of
+    // pushing the chip off-screen.
+    maxWidth: '100%',
   },
   techsborderView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    height: 38,
+    minHeight: 38,
+    flexShrink: 1,
     // width: 'auto',
     borderWidth: 1,
     borderColor: Colors.TXTINPT,

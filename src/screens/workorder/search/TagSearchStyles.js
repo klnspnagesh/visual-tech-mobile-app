@@ -35,6 +35,7 @@ export const TagSearchStyles = StyleSheet.create({
     color: Colors.black3,
     fontSize: theme.fontSize.xl,
     fontWeight: theme.fontWeight.bold,
+    flexShrink: 1,
   }),
   imgView2: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 4},
   img2: iconSize => ({

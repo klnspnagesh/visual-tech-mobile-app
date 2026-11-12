@@ -8,9 +8,14 @@ import RNFS from 'react-native-fs';
 import { Alert, Platform } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import useEstimateStore from '../screens/estimate/store/useEstimateStore';
+import useProposalStore from '../screens/estimate/store/useProposalStore';
+import useEstimateCartStore from '../screens/estimate/store/useEstimateCartStore';
+import useEquipmentManualsStore from '../screens/equipment/library/EquipmentManualsStore';
 import { clearLicenseCache, removeAllLicenseKeys } from '../screens/login/pinStore';
 import { clockInOut } from '../services/StatusChangeService';
 import { setPendingClockOut } from './TimesheetClockInStore';
+import { useWoSignatureStore } from './WoSignatureStore';
 
 export const useAuthStore = create((set) => ({
   token: null,
@@ -249,7 +254,12 @@ export const useGlobalSessionStore = create(
           // Optional: leave isSetPasscode true so they don't recreate it on re-login
         })
         useWorkOrderListStore.getState().resetAllWorkOrdersFromStore();
-        clearAllTableData() 
+        useWoSignatureStore.getState().resetWoSignatures();
+        useEstimateStore.getState().resetEstimates();
+        useProposalStore.getState().resetProposals();
+        useEstimateCartStore.getState().resetEstimateCarts();
+        useEquipmentManualsStore.getState().clearManuals();
+        clearAllTableData()
         clearAsyncStorageExceptMode()
         removeAllLicenseKeys()
         clearLicenseCache()

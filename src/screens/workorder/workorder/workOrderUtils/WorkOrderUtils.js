@@ -3,6 +3,7 @@ import {Platform} from 'react-native';
 import { AUDIO_TYPES, DOCUMENT_TYPES, EMAIL_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_PREVIEW_TYPES, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { canReadText } from '../../../../components/molecules/ThumbnailReaders/textPreview';
 
 
 export const convertToBase64 = hexString => {
@@ -32,6 +33,48 @@ export const convertToBase64 = hexString => {
   } catch (error) {
     return null;
   }
+};
+
+/**
+ * True only when the value carries actual image data. Sync can send a bare
+ * header such as "data:image/png;base64," for a contact with no photo, which
+ * renders as a blank image instead of falling back to initials.
+ */
+export const hasValidImageData = imageData => {
+  if (!imageData || typeof imageData !== 'string') return false;
+  const value = imageData.trim();
+  if (!value || value === 'null' || value === 'undefined') return false;
+  if (value.startsWith('data:')) {
+    const payload = value.split(',')[1];
+    return Boolean(payload?.trim());
+  }
+  return true;
+};
+
+const DATA_URI_PREFIX = /^data:[^,]*;base64,/;
+// "data:" base64-encoded — marks a payload that is itself an encoded data URI.
+const ENCODED_DATA_URI_START = 'ZGF0YT';
+
+/**
+ * Brings a picture to the raw-base64 form we store for contacts we post
+ * ourselves. Sync can send it wrapped as "data:image/png;base64," + base64 of
+ * another "data:image/png;base64,..." string; that unwraps here. Returns ''
+ * when there is no image data at all.
+ */
+export const normalizeImageBase64 = imageData => {
+  let value = hasValidImageData(imageData) ? imageData.trim() : '';
+  for (let depth = 0; value && depth < 3; depth++) {
+    value = value.replace(DATA_URI_PREFIX, '').trim();
+    if (!value.startsWith(ENCODED_DATA_URI_START)) break;
+    try {
+      const decoded = Buffer.from(value, 'base64').toString('utf8').trim();
+      if (!decoded.startsWith('data:')) break;
+      value = decoded;
+    } catch {
+      break;
+    }
+  }
+  return value;
 };
 
 export const getImageUri = imageData => {
@@ -102,8 +145,13 @@ export const isImage = (ft) =>
   // Single check for every call site that used to test isEmailFile and
   // isTextPreviewFile separately — all four types share one in-app screen
   // (FilePreviewScreen), which figures out how to render each from fileType/fileName.
+  // Contact cards, calendar invites, CSV, HTML, XML, JSON, YAML, Markdown,
+  // logs and config files open here too (the formats the text thumbnail
+  // reader knows): Android has no app for most of them, so FileViewer fails.
   export const isInAppPreviewFile = (ft, fileName) =>
-    isEmailFile(ft, fileName) || isTextPreviewFile(ft, fileName);
+    isEmailFile(ft, fileName) ||
+    isTextPreviewFile(ft, fileName) ||
+    canReadText({ filename: fileName }, ft);
 
 // Single source of truth for "can FileViewer open this" (doc/text/xml) — used
 // before every FileViewer.open() call site so a supported type never has to be

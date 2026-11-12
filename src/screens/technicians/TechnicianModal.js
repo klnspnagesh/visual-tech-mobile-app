@@ -21,7 +21,7 @@ import Colors from '../../utils/Colors';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import LogOutIcon from '../../assets/Images/logout.svg';
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../components/atoms/Avatar';
 import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import DynamicButton from '../../components/DynamicButton';
 import { scale } from '../../utils/Responsive';
@@ -172,6 +172,7 @@ const styles = StyleSheet.create({
 
   buttonsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     gap:scale(10)
   },

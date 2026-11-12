@@ -5,7 +5,6 @@ import {
   Modal,
   StyleSheet,
   TextInput,
-  Alert,
   Platform,
   Keyboard,
   ActivityIndicator,
@@ -37,6 +36,7 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import DynamicButton from '../../components/DynamicButton';
 import { isTablet } from '../../utils/Responsive';
 import { workflows_test_ids, memory_board_test_ids } from '../../utils/AutomationTestId';
+import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
  
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -48,7 +48,12 @@ const AddMemoryBoardNote = ({
   EQUIPMENTID,
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
+  // Optional: the record's reference type when it is not the active workflow parent
+  // (e.g. 110 for an estimate card in the list). Estimate rows carry no work order.
+  referenceType,
 }) => {
+  const parentReferenceType = referenceType ?? workflowReferenceTypes().parent;
+  const isEstimateRecord = isEstimateParent() || referenceType === notesTagsTypes.estimate;
   const { fontSize } = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
@@ -94,15 +99,17 @@ const AddMemoryBoardNote = ({
   }, [handleModal]);
  
  
+  const showMessageModal = message => {
+    setShowMessage(message);
+    setMessageModalVisible(true);
+  };
+
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
       setDescription(text);
       setDescriptionError(true);
-      Alert.alert(
-        'Character Limit Exceeded',
-        'You can only enter up to 200 characters.',
-      );
+      showMessageModal(Strings.MEMORYBOARDCHARLIMIT);
     } else {
       setDescription(text);
       setDescriptionError(false);
@@ -124,17 +131,18 @@ const AddMemoryBoardNote = ({
             reference_id: MathTruncHandler(EQUIPMENTID),
             resolve: 1,
             note: description,
-            work_order_id: MathTruncHandler(mBoardProps.sono),
+            work_order_id: isEstimateParent() ? 0 : MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (workflow) {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: notesTagsTypes?.work_order_work_flow,
+            reference_type: workflowReferenceTypes().workflow,
             reference_id: MathTruncHandler(mBoardProps.workflowId),
             resolve: 1,
             note: description,
-            work_order_id: MathTruncHandler(mBoardProps.sono),
+            // estimate memory board rows carry no work order (reference_type 112 says what they are on)
+            work_order_id: isEstimateParent() ? 0 : MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         } else if (customer) {
@@ -150,11 +158,11 @@ const AddMemoryBoardNote = ({
         } else {
           InpObj = {
             view_type: ViewType?.MEMORY_BOARD,
-            reference_type: notesTagsTypes.work_order,
+            reference_type: parentReferenceType,
             reference_id: MathTruncHandler(mBoardProps.sono),
             resolve: 1,
             note: description,
-            work_order_id: MathTruncHandler(mBoardProps.sono),
+            work_order_id: isEstimateRecord ? 0 : MathTruncHandler(mBoardProps.sono),
             recent_view_id: 0,
           };
         }
@@ -175,36 +183,16 @@ const AddMemoryBoardNote = ({
             setLoading(false);
             ModalVisible(false);
           } else {
-            Alert.alert(
-              'Error',
-              'Failed to add memory board note. Backend server return false.',
-               [
-    {
-      text: 'OK',
-      onPress: () => {
-        setLoading(false);
-      },
-    },
-  ]
-            );
+            setLoading(false);
+            showMessageModal(Strings.MEMORYBOARDADDFAILED);
           }
         } else {
-          Alert.alert(
-  'Warning',
-  'This memory board note already exists.',
-  [
-    {
-      text: 'OK',
-      onPress: () => {
-        setLoading(false);
-      },
-    },
-  ]
-);
+          setLoading(false);
+          showMessageModal(Strings.MEMORYBOARDNOTEEXISTS);
         }
       } else {
         setDescriptionError(true);
-        Alert.alert('Error', 'Please enter a description.');
+        showMessageModal(Strings.MEMORYBOARDDESCEMPTY);
       }
     } catch (error) {
       setLoading(false);
@@ -264,10 +252,12 @@ const AddMemoryBoardNote = ({
                 {/* HEADER */}
  
                 <View style={styles.settingstxtView}>
-                  <CustomText
-                    txtStyle={styles.headertext(fontSize)}
-                    text="Add Memory Board Note"
-                  />
+                  <View style={styles.headerTitle}>
+                    <CustomText
+                      txtStyle={styles.headertext(fontSize)}
+                      text="Add Memory Board Note"
+                    />
+                  </View>
                   <AiEnableDisableHandler
                     isConnected={isConnected}
                     aiLoading={aiLoading}
@@ -284,6 +274,9 @@ const AddMemoryBoardNote = ({
  
                 <View style={styles.memorycontainer(orientation)}>
                   <TextInput
+                    testID={memory_board_test_ids.memory_board_add_note_input(noteId)}
+                    accessible={true}
+                    accessibilityLabel={memory_board_test_ids.memory_board_add_note_input(noteId)}
                     multiline
                     ref={memoryNoteRef}
                     value={description}
@@ -330,9 +323,21 @@ const AddMemoryBoardNote = ({
             </View>
           </View>
         </KeyboardAvoidingView>
- 
+        {messageModalVisible && (
+          <ShowMessageModal
+            handleMessageModal={() => {
+              setMessageModalVisible(false);
+              setShowMessage('');
+            }}
+            messageModalVisible={messageModalVisible}
+            showMessage={showMessage}
+            multipleActions={false}
+            primaryResponseButton={Strings.BTNPOSITIVE}
+          />
+        )}
+
       </View>
- 
+
     </Modal>
  
   );
@@ -384,9 +389,10 @@ const styles = StyleSheet.create({
     flexDirection:'row',
     justifyContent:'space-between',
     alignItems:'center',
-    height:25,
+    minHeight:25,
     overflow:'hidden',
   },
+  headerTitle:{flexShrink:1},
  
   headertext:fontSize=>({
     fontSize:theme.fontSize.sm,
@@ -412,10 +418,11 @@ input: {
   textAlignVertical: 'top', // 👈 important
   color: Colors.black,
 },
+  // In flow under the input rather than floating over the typed text.
   remaining:{
-    position:'absolute',
-    right:5,
-    bottom:5,
+    alignSelf:'flex-end',
+    marginRight:5,
+    marginBottom:5,
     color: Colors.black,
   },
  

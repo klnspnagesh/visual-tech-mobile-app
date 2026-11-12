@@ -30,13 +30,14 @@ import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
 import ShowMessageModal from "../workflow/WorkFlowModals/ShowMessageModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
+import { getLocalActivityLinesForToday } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import EmptyListView from "../../components/molecules/EmptyListView";
 import Loader from "../../utils/Loader";
 import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
 import { useLoginDetailsStore } from "../../store/globalStore";
 import {ActivityIndicator} from 'react-native-paper';
 
-import { getStyles } from "./LaborTimeSheetStyles";
+import { getStyles, HEADER_SIDE_MIN } from "./LaborTimeSheetStyles";
 import LaborTypeTime from "./LaborTypeTime";
 import LaborTypeWO from "./LaborTypeWO";
 import LaborTypeActivity from "./LaborTypeActivity";
@@ -54,6 +55,9 @@ export default function LaborTimeSheet({ route, navigation }) {
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  // Width of the header's right-hand icons; the back-button column matches it
+  // so the title stays centred while it sits in the row's flow.
+  const [headerRightWidth, setHeaderRightWidth] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
@@ -98,6 +102,9 @@ export default function LaborTimeSheet({ route, navigation }) {
       let res;
       if (network) {
         res = await getActivityLines();
+      } else {
+        const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+        res = { data: await getLocalActivityLinesForToday(techCode) };
       }
       setData(res?.data || []);
       setClockText(res?.Clock || '');
@@ -696,23 +703,29 @@ export default function LaborTimeSheet({ route, navigation }) {
     <View style={styles.container}>
 
       {/* Header */}
+      {/* Back | title | icons, all in the row's flow so the title sets the
+          header's height and can follow the text size like any other header.
+          The two sides are kept the same width so the title stays centred. */}
       <View style={styles.mainView}>
-        <Pressable
-          testID={labor_test_ids.labor_time_sheet_back}
-          accessible={true}
-          accessibilityLabel={labor_test_ids.labor_time_sheet_back}
-          onPress={handleBackPress}
-          style={styles.backButtonView}
-        >
-          <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
-        </Pressable>
-
-        <View style={styles.headerView}>
-          <Text style={styles.headerTextView}>Time Log</Text>
+        <View style={[styles.headerSide, { width: Math.max(HEADER_SIDE_MIN, headerRightWidth) }]}>
+          <Pressable
+            testID={labor_test_ids.labor_time_sheet_back}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_time_sheet_back}
+            onPress={handleBackPress}
+            style={styles.backButtonView}
+          >
+            <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
+          </Pressable>
         </View>
 
-        <View style={styles.headerSpacer} />
+        <View style={styles.headerView}>
+          <Text style={styles.headerTextView} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Time Log</Text>
+        </View>
 
+        <View
+          style={[styles.headerSide, styles.headerRight]}
+          onLayout={e => setHeaderRightWidth(Math.ceil(e.nativeEvent.layout.width))}>
         {filteredData.length > 0 && (
           <Pressable
             testID={labor_test_ids.labor_time_sheet_share}
@@ -752,6 +765,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             </Pressable>
           )
         )}
+        </View>
       </View>
 
       <View style={styles.borderLine} />

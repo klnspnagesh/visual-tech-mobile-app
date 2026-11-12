@@ -24,6 +24,7 @@ import {appLoginMode, BOTTOM_TAB_NAVIGATION, Varaitions,} from '../../utils/cons
 import {Buffer} from 'buffer';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Loginstyles from './LoginStyles';
 import PasswordSyncModal from './PasswordSyncModal';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
@@ -37,6 +38,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { reset_password_test_ids } from '../../utils/AutomationTestId';
 
 const ResetPassword = ({ navigation }) => {
+  const { bottom: bottomInset } = useSafeAreaInsets();
 
     const setLoginDetails = useLoginDetailsStore(
   state => state.setLoginDetails
@@ -474,7 +476,8 @@ logout()
         barStyle={Strings.DARKCONTENT}
       />
       <KeyboardAwareScrollView style={{ flex: 1 }}
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: orientation === 'LANDSCAPE' ? 40 : 0 }}
+        // Clears the home indicator so the version/copyright footer is fully visible.
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: (orientation === 'LANDSCAPE' ? 40 : 16) + bottomInset }}
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid
         enableResetScrollToCoords={false}
@@ -517,6 +520,9 @@ logout()
               <Text style={{ textAlign: 'center' }}>Powered By</Text>
               <View style={LoginStyles.imageStyles}>
                 <Pressable
+                  testID={reset_password_test_ids.nine_pack_logo_link}
+                  accessible={true}
+                  accessibilityLabel={reset_password_test_ids.nine_pack_logo_link}
                   onPress={() => Linking.openURL('https://www.9packsoftware.com')}
                 >
                   <Image

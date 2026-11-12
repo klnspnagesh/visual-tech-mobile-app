@@ -48,7 +48,7 @@ function WorkflowFooterSection({
             style={styles.flexIconRow}
           >
 
-            <Text style={WorkFlowStyles.dropdownStatusTxt(fontSize)}>
+            <Text style={[WorkFlowStyles.dropdownStatusTxt(fontSize), styles.label]}>
               Update Work Order Status
             </Text>
 
@@ -64,7 +64,13 @@ function WorkflowFooterSection({
     </View>
     }
     {isReadOnly && statusPreference?.view && (
-      <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+      <Pressable
+        testID={workflows_test_ids.workflow_footer_readonly_overlay}
+        accessible={true}
+        accessibilityLabel={workflows_test_ids.workflow_footer_readonly_overlay}
+        style={StyleSheet.absoluteFillObject}
+        onPress={onReadOnlyPress}
+      />
     )}
      {workFlowStatusModalVisible && (
           <WoStatusUpdateModal2
@@ -95,10 +101,17 @@ const styles = StyleSheet.create({
   // horizontal padding that gives the label consistent breathing room.
   flexIconRow: {
     // flex: 1,
+    flexShrink: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: theme.control.paddingX,
     paddingVertical: theme.spacing.xs,
+  },
+  // Wraps centred beside the icon when the text is large, instead of running
+  // to the button's edges with "Status" stranded on the left.
+  label: {
+    flexShrink: 1,
+    textAlign: 'center',
   },
 });

@@ -91,6 +91,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import DeviceInfo from 'react-native-device-info';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {addWorkflowSummaryFromUuid} from '../../services/WorkFlowServicesDemo';
+import {PARENT_NOT_SYNCED} from '../../services/OfflineIdResolver';
 import {processStepInstructionAttachments} from '../../services/AttachmentServices';
 import Environment from '../../config/Environment';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -126,6 +127,12 @@ import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import DynamicButton from '../../components/DynamicButton';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import EditMainIcon from '../../assets/Images/EditPencil.svg';
+import { WORK_ORDER_PARENT, workflowReferenceTypes, getActiveWorkflowParent } from './WorkflowParent';
+import useWorkflowParentClaim from './useWorkflowParentClaim';
+import AiWorkflowMark, { aiWorkflowName } from '../../components/AiTroubleshoot/AiWorkflowMark';
+import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { showGlobalToast } from '../../utils/GlobalToast';
+import { ESTIMATE_CHILD_OFFLINE_MESSAGE } from '../../services/EstimateService';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkorderAttachments
@@ -151,6 +158,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {fontSize} = useFontSize();
   
   const {sono} = route?.params;
+  // Work order (default) or estimate (opened from an estimate's Workflows tab): this page
+  // owns the active parent while focused, as WorkFlow.js does (WorkflowParent.js)
+  const workflowParent = useWorkflowParentClaim(route?.params?.parent ?? WORK_ORDER_PARENT);
+  const isEstimate = workflowParent.kind === 'estimate';
   const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
   const [specificWorkFlow, setspecificWorkFlow] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -313,6 +324,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           isAttachContent,
           equipmentResultValue,
           selected_equipment,
+          initialSelectedEquipId: selected_equipment?.equipment_id ?? null,
           response_workflow_id,
         };
       }),
@@ -383,10 +395,20 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
   const handleLineNumberUpdate = async (newdragarray) => {
     if (Array.isArray(newdragarray) && newdragarray.length > 0) {
-      const mappedlineArr = newdragarray.map((it, index) => ({
-        wo_workflow_id: parseInt(it.work_order_workflow_id),
-        line_number: index + 1,
-      }));
+      const mappedlineArr = newdragarray
+        .map((it, index) => ({
+          wo_workflow_id: Number(it.work_order_workflow_id),
+          uuid_id: it.uuid_id,
+          raw_id: it.work_order_workflow_id,
+          line_number: index + 1,
+        }))
+        .filter(row =>
+          Number.isSafeInteger(row.wo_workflow_id) &&
+          row.wo_workflow_id > 0 &&
+          String(row.raw_id) !== String(row.uuid_id),
+        )
+        .map(({ wo_workflow_id, line_number }) => ({ wo_workflow_id, line_number }));
+      if (mappedlineArr.length === 0) return;
 
       const inputObj = {
         wo_workflow_id_and_line_number_array: mappedlineArr,
@@ -429,7 +451,14 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   };
 
   const PostWorkFlows = async (overrideSelectedWorkflows = null) => {
+    // Estimate changes are saved online only (the offline path below queues work order uploads)
+    if (isEstimate && !isConnected) {
+      showGlobalToast(ESTIMATE_CHILD_OFFLINE_MESSAGE);
+      setSpinnerSave(false);
+      return;
+    }
     const workflowsToPost = overrideSelectedWorkflows ?? getSelectedWorkflows();
+    const workflowsSnapshot = useAddWorkflowSelectionStore.getState().combinedWorkflows;
     try {
     let  hasErrors = [];
       await handleScrollStorage(0);
@@ -460,12 +489,21 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     // 4️⃣ Post workflows
     let newWorkflowIds = [];
     let workflowResponse = null;
+    let postedOnline = false;
     if (isConnected) {
-      const result = await insertData(workflowsToPost, sono, user);
-      newWorkflowIds = result?.newWorkflowIds || [];
-       hasErrors = result?.hasErrors || false;
-       workflowResponse = result?.response || null;
-    } else {
+      try {
+        const result = await insertData(workflowsToPost, sono, user);
+        newWorkflowIds = result?.newWorkflowIds || [];
+        hasErrors = result?.hasErrors || false;
+        workflowResponse = result?.response || null;
+        postedOnline = true;
+      } catch (error) {
+        if (error?.code !== PARENT_NOT_SYNCED) {
+          throw error;
+        }
+      }
+    }
+    if (!postedOnline) {
       const result = await insertDataOffline(workflowsToPost, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
       workflowResponse = result?.response || null;
@@ -478,13 +516,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       });
     }
     // 5️⃣ Batch update
-    const latestWorkflows = useAddWorkflowSelectionStore.getState().combinedWorkflows;
-    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: latestWorkflows, removeIds, assignmentId });
+    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: workflowsSnapshot, removeIds, assignmentId });
     if(workflowsToPost?.length > 0){
-      await addEquipmentForNewWorkorderWorkflows(latestWorkflows, workflowResponse, sono, assignmentId);
+      await addEquipmentForNewWorkorderWorkflows(workflowsSnapshot, workflowResponse, sono, assignmentId);
     }
-    await updateEquipmentForExistedWorkorderWorkflows(latestWorkflows, sono, assignmentId, route?.params?.custNo);
-    if (dragOccurredRef.current) handleLineNumberUpdate(latestWorkflows);
+    await updateEquipmentForExistedWorkorderWorkflows(workflowsSnapshot, sono, assignmentId, route?.params?.custNo);
+    if (dragOccurredRef.current) handleLineNumberUpdate(workflowsSnapshot);
   } catch (error) {
     console.error("❌ Error inside PostWorkFlows main block:>>>>>>", error);
   }
@@ -521,7 +558,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           device_id: 12,
           action: 'post',
           uuid: await generateUuidGlobal(),
-          reference_type: notesTagsTypes.work_order_work_flow,
+          reference_type: workflowReferenceTypes().workflow,
           data: {
             workorder_id: MathTruncHandler(wono),
             workflows: [],
@@ -649,12 +686,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           ...transaction,
           data: {
             ...transaction?.data,
-            line_numbers: transaction?.data?.line_numbers
-              ?.filter(item => item?.work_order_workflow_id === wflowId)
-              ?.map(item => ({
-                ...item,
-                line_number: offlineWorkflows[i]?.line_number,
-              })),
+            // The queued add carries its own position on workflows[0]. Its own offline id in
+            // line_numbers made the server reject the whole add (it doesn't exist there yet).
+            line_numbers: [],
             workflows: transaction?.data?.workflows?.map((wf, idx) => {
               if (idx === 0) {
                 return {
@@ -680,6 +714,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         const requestUrl =
           Environment.ninePackUrl +
           '/workorder_workflow/addWorkflowSumamryUuid';
+        // Workflows added here aren't on the server yet, so their offline ids can't go in
+        // line_numbers (the server rejects the whole add); their position is on workflows[].
+        const addingIds = new Set(selOptions.map(option => String(option?.uuid_id)));
+        const queuedLines = filteredLines.filter(
+          line => !addingIds.has(String(line.work_order_workflow_id)),
+        );
         for (const data of selOptions) {
           let request_body = {
             device_local_db_id: 2,
@@ -694,7 +734,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             },
           };
           // Add line numbers for the current workflow
-          for (const lines of filteredLines) {
+          for (const lines of queuedLines) {
             const lines_object = {
               work_order_workflow_id: lines.work_order_workflow_id,
               line_number: lines?.line_number,
@@ -798,17 +838,17 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         await Promise.all([
           deleteAttachmentsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
-            notesTagsTypes.work_order_step,
+            workflowReferenceTypes().step,
           ),
           deleteNotesBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
-            notesTagsTypes.work_order_step,
+            workflowReferenceTypes().step,
             sono
           ),
           ...(nestedStepIds.length > 0
             ? [
-                deleteAttachmentsBasedOnStepIds(nestedStepIds, notesTagsTypes.work_order_step),
-                deleteNotesBasedOnStepIds(nestedStepIds, notesTagsTypes.work_order_step, sono),
+                deleteAttachmentsBasedOnStepIds(nestedStepIds, workflowReferenceTypes().step),
+                deleteNotesBasedOnStepIds(nestedStepIds, workflowReferenceTypes().step, sono),
               ]
             : []),
         ]).catch(_error => { });
@@ -829,7 +869,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       } catch (error) {
         // Optionally handle/log the error here
       } finally {
-        const attachmentsList = await getWorkOrderAttachments(sono,notesTagsTypes.work_order);
+        const attachmentsList = await getWorkOrderAttachments(sono,workflowReferenceTypes().parent);
         setWorkorderAttachments(attachmentsList);
       }
     },
@@ -933,7 +973,19 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     for (const item of workflowItems) {
       const workflowId = parseInt(item.id.replace('wf_', ''), 10);
-      const workflow = specificWorkFlow.find(wf => wf.workflow_id === workflowId);
+      let workflow = specificWorkFlow.find(wf => wf.workflow_id === workflowId);
+      // Listed by the server but not yet in this device's own list (an
+      // AI-generated workflow is never pushed there): added from the list's
+      // entry, and kept locally so later lookups of it find it.
+      if (!workflow && item.name) {
+        workflow = {
+          workflow_id: workflowId,
+          workflow_name: item.name,
+          sponsor_id: useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+          note: '',
+        };
+        insertWorkFlowlistFn([workflow]);
+      }
       if (!workflow) continue;
 
       const existingItems = current.filter(wf => wf.workflow_id === workflowId);
@@ -1097,6 +1149,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         to: ADDEQUIPMENT,
         navigation: navigation,
         params: {
+          parent: getActiveWorkflowParent(), // work order or estimate workflow (WorkflowParent.js)
           sono: 0,
           custNo: route?.params?.custNo,
           customerName: route?.params?.customerName,
@@ -1137,6 +1190,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     return (
       <Pressable
+        testID={workflows_test_ids.workflow_row_drag(itemKey)}
         onLongPress={drag}
         disabled={isActive}
         style={{ backgroundColor: isActive ? 'gray' : 'white' }}
@@ -1163,7 +1217,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 />
               </Pressable>
                 <Text key={labelText} style={[labelStyle, {flex: 1}]}>
-                  {labelText}
+                  {aiWorkflowName(labelText) ?? labelText}
+                  {/* An AI-generated workflow, marked as on the Workflows tab. */}
+                  {aiWorkflowName(labelText) != null ? (
+                    <AiWorkflowMark inline testID={workflows_test_ids.workflow_row_ai_mark(itemKey)} />
+                  ) : null}
                 </Text>
             </Pressable>
             <View style={styles.inputNoteNoblur}>
@@ -1361,7 +1419,7 @@ const HandleWrkflwErrClose = () => {
 
                  
             <View style={styles.addworkflowView}>
-              <Text style={styles.addworkflowtext(fontSize)}>Add Workflow</Text>
+              <Text style={styles.addworkflowtext(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
@@ -1719,6 +1777,7 @@ const styles = StyleSheet.create({
   }),
   addworkflowView: {
     marginTop: 1,
+    flexShrink: 1,
 
     justifyContent: 'center',
     alignItems: 'center',

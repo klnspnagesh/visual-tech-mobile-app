@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 import usePartsStore from '../../store/PartsStore';
 import PartsCatalogCard from './PartsCatalogCard';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
-import { deletePartApi } from '../../services/PartsService';
+import { getCompanyLogoSource } from '../../services/LocalDeviceStorage';
+import { deletePartAsync } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import BarcodeScanner from './modal/BarcodeScanner';
@@ -19,7 +19,7 @@ import { getRolePermission } from '../../utils/rolePermissions';
 import EmptyListView from '../../components/molecules/EmptyListView';
 
 const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,   loadMore,
-  loadingMore,viewMode }) => {
+  loadingMore,viewMode, isOffline }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
@@ -33,12 +33,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
     const [editingPartNumber, setEditingPartNumber] = useState(null);
 
-    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData, handleBulkDataCartCounter, pendingSerialUncheck, clearSerialUncheckQueue } = usePartsStore();
+    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData, handleBulkDataCartCounter, pendingSerialUncheck, clearSerialUncheckQueue, lineStatusByKey, setLineStatus } = usePartsStore();
+
+    const getLineStatus = (item) => lineStatusByKey[item.part_number + (item?.WhsCode || '')] ?? item?.LineStatus;
     
     const getInitialData = async () => {
-        const partLogo = await getUserFromStorageAsync('companyLogo');
-        
-        setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
+        setPartslogo(await getCompanyLogoSource());
     }
     useEffect(() => {
         getInitialData();
@@ -68,15 +68,28 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     }, [pendingSerialUncheck]);
 
     const handleIncrement = (item) =>
-        setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
+        setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode, lineStatus: getLineStatus(item) });
 
     const handleDecrement = (item) =>
         cartCounter[item.part_number + (item?.WhsCode || '')]?.count === 1
             ? deleteApiCallHandler(item)
-            : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
+            : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode, lineStatus: getLineStatus(item) });
+
+    // Parts picked for another screen (proposal returnTo): nothing is on a
+    // work order, so removing is local only.
+    const isLocalCart = Boolean(route?.params?.returnTo);
 
     const deleteApiCallHandler = async (item) => {
         if (!getRolePermission('parts.cart.edit') || !getRolePermission('parts.cart.remove')) return;
+        if (isLocalCart) {
+            setPartSerialChecksApiData(prev => {
+                const updatedState = { ...prev };
+                delete updatedState[item?.part_number];
+                return updatedState;
+            });
+            setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item?.WhsCode });
+            return;
+        }
         const delObj = {
             wono: route?.params?.sono,
             itemNo: item?.part_number,
@@ -84,10 +97,19 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             line_item_id: 0,
             reference_type: notesTagsTypes.work_order,
             whsCode: item?.WhsCode,
+            lineStatus: getLineStatus(item),
         };
 
-        const deleteApiObj = await deletePartApi(delObj);
-        if (deleteApiObj) {
+        // Offline-aware wrapper (see CartList/PartsDetails) so a delete made
+        // with no connectivity gets queued and replayed instead of silently
+        // disappearing locally with no retry.
+        let deleteApiObj;
+        try {
+            deleteApiObj = await deletePartAsync(delObj);
+        } catch (error) {
+            return;
+        }
+        if (deleteApiObj?.success !== false) {
                     setPartSerialChecksApiData(prev => {
             const updatedState = { ...prev };
             delete updatedState[item?.part_number];
@@ -124,6 +146,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             quantity_on_hand: item.quantity_on_hand,
             manufacturer_code: item.manufacturer_code,
             whscode: item?.WhsCode,
+            lineStatus: getLineStatus(item),
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -135,6 +158,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 isChange: true,
                 costMethod: item.cost_method,
                 whscode: item?.WhsCode,
+                lineStatus: getLineStatus(item),
             });
         }
 
@@ -147,6 +171,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 isChange: true,
                 costMethod: item.cost_method,
                 whscode: item?.WhsCode,
+                lineStatus: getLineStatus(item),
             });
         }
     };
@@ -309,7 +334,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
            await deleteApiCallHandler(deleteItem);
             setEditingPartNumber(null);
         } catch (e) {
-            console.error(e);
         } finally {
             setDeleteLoading(false);
             setPartsDeleteModal(false);
@@ -319,7 +343,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const navigateToPartsDetails = (partObj) => {
         SubNavigation({
               to: PARTSDETAILS,
-              params: { ...partObj, partslogo },
+              params: { ...partObj, partslogo, sono: route?.params?.sono, onLocalSave: route?.params?.onLocalSave, fromRegistry: route?.params?.fromRegistry },
               navigation
             });
     }
@@ -434,6 +458,8 @@ if (viewMode === 'grid') {
                 loadMore={loadMore}
                 loadingMore={loadingMore}
                 isWoCompleted={isWoCompleted}
+                getStatus={getLineStatus}
+                onStatusChange={(item, newStatus) => setLineStatus(item.part_number + (item?.WhsCode || ''), newStatus)}
             />
             {partsDeleteModal && (
                 <ContactDeleteModal
@@ -487,6 +513,8 @@ if (viewMode === 'grid') {
       onEditCost={handleEditCost}
       section={section}
       isWoCompleted={isWoCompleted}
+      status={getLineStatus(section)}
+      onStatusChange={(newStatus) => setLineStatus(section.part_number + (section?.WhsCode || ''), newStatus)}
     />
   )}
 
@@ -533,7 +561,7 @@ if (viewMode === 'grid') {
 
   if (isSearching) return null; // 🔥 important
 
-  return <EmptyListView message={Strings.NO_PARTS_FOUND_CAP} />;
+  return <EmptyListView message={isOffline ? Strings.NO_PARTS_FOUND_OFFLINE : Strings.NO_PARTS_FOUND_CAP} />;
 }}
             />
             {barcodeScannerVisible && (<BarcodeScanner

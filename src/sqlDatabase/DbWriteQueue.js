@@ -1,5 +1,6 @@
 import {InteractionManager} from 'react-native';
 import db from './SqliteMainDb';
+import {STEP_TABLE_KEYS, splitUnlinkedCompleteFormSteps} from '../utils/unlinkedFormSteps';
 
 /**
  * HIGH   - a screen is blocked on these rows (login -> work order list).
@@ -86,6 +87,17 @@ const enqueue = (run, priority) =>
     drainQueue();
   });
 
+const MERGE_KEY_BY_TABLE = {
+  contact: 'contact_id',
+  note: 'note_id',
+};
+
+// SQLite has no object/array param type — the driver silently falls
+// back to Object.prototype.toString() ("[object Object]") for these,
+// which corrupts any JSON column. Serialize explicitly instead.
+const toSqlValue = value =>
+  value !== null && typeof value === 'object' ? JSON.stringify(value) : value;
+
 // Rows in one payload do not always carry the same keys. A query built from
 // objects[0] alone binds every later row against the wrong columns, so group the
 // rows by their key signature and give each group its own statement.
@@ -108,6 +120,7 @@ const buildStatements = (tableName, objects) => {
     group.rows.push(object);
   }
 
+  const mergeKey = MERGE_KEY_BY_TABLE[tableName];
   const statements = [];
   for (const {keys, rows} of groups.values()) {
     const columnList = keys.join(', ');
@@ -116,27 +129,62 @@ const buildStatements = (tableName, objects) => {
       1,
       Math.min(MAX_ROWS_PER_STATEMENT, Math.floor(MAX_BIND_PARAMS / keys.length)),
     );
+    const isMerge = Boolean(mergeKey) && keys.includes(mergeKey);
+    const insertVerb = isMerge ? 'INSERT OR IGNORE' : 'INSERT OR REPLACE';
 
     for (let i = 0; i < rows.length; i += rowsPerStatement) {
       const chunk = rows.slice(i, i + rowsPerStatement);
       const args = [];
       for (const row of chunk) {
         for (const key of keys) {
-          const value = row[key];
-          // SQLite has no object/array param type — the driver silently falls
-          // back to Object.prototype.toString() ("[object Object]") for these,
-          // which corrupts any JSON column. Serialize explicitly instead.
-          args.push(value !== null && typeof value === 'object' ? JSON.stringify(value) : value);
+          args.push(toSqlValue(row[key]));
         }
       }
       const values = Array(chunk.length).fill(rowPlaceholder).join(', ');
       statements.push({
-        sql: `INSERT OR REPLACE INTO ${tableName} (${columnList}) VALUES ${values}`,
+        sql: `${insertVerb} INTO ${tableName} (${columnList}) VALUES ${values}`,
         args,
       });
     }
+
+    if (isMerge) {
+      const updateKeys = keys.filter(key => key !== mergeKey);
+      if (updateKeys.length === 0) {
+        continue;
+      }
+      const setClause = updateKeys.map(key => `${key} = ?`).join(', ');
+      for (const row of rows) {
+        if (row[mergeKey] == null) {
+          continue;
+        }
+        statements.push({
+          sql: `UPDATE ${tableName} SET ${setClause} WHERE ${mergeKey} = ?`,
+          args: [...updateKeys.map(key => toSqlValue(row[key])), row[mergeKey]],
+        });
+      }
+    }
   }
   return statements;
+};
+
+// Complete Form steps with no form linked are never stored: drop them from the
+// payload and delete any copy already on the device (from before this filter).
+const filterUnlinkedFormSteps = (tableName, objects) => {
+  const idKey = STEP_TABLE_KEYS[tableName];
+  if (!idKey || !Array.isArray(objects)) {
+    return {rows: objects, deletes: []};
+  }
+  const {kept, dropped} = splitUnlinkedCompleteFormSteps(objects, `download ${tableName}`);
+  const ids = dropped.map(row => row?.[idKey]).filter(id => id !== null && id !== undefined);
+  const deletes = [];
+  for (let i = 0; i < ids.length; i += MAX_BIND_PARAMS) {
+    const chunk = ids.slice(i, i + MAX_BIND_PARAMS);
+    deletes.push({
+      sql: `DELETE FROM ${tableName} WHERE ${idKey} IN (${chunk.map(() => '?').join(', ')})`,
+      args: chunk,
+    });
+  }
+  return {rows: kept, deletes};
 };
 
 const runTransaction = (label, statements) =>
@@ -192,7 +240,11 @@ export const enqueueBulkUpsert = (
       if (!record) {
         continue;
       }
-      const {tableName, objects} = record;
+      const {tableName} = record;
+      const {rows: objects, deletes} = filterUnlinkedFormSteps(tableName, record.objects);
+      if (deletes.length > 0) {
+        perTable.push({tableName, statements: deletes});
+      }
       if (!tableName || !Array.isArray(objects) || objects.length === 0) {
         continue;
       }
@@ -256,5 +308,11 @@ export const waitForCriticalWrites = () => {
     blockingWaiters.push(resolve);
   });
 };
+
+/**
+ * Resolves once every write queued before this call has committed. Must not be
+ * awaited from inside a queued write, which would wait on itself.
+ */
+export const waitForQueuedWrites = () => enqueue(async () => true, WritePriority.NORMAL);
 
 export default enqueueBulkUpsert;

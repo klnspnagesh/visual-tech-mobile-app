@@ -38,7 +38,8 @@ import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getCustOriginalEquip } from '../../../services/AuthService';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
-import {ActivityIndicator, Avatar} from 'react-native-paper';
+import {ActivityIndicator} from 'react-native-paper';
+import Avatar from '../../../components/atoms/Avatar';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
@@ -497,7 +498,13 @@ const loadMoreCustomers = async () => {
           </View>
         </Pressable>
         <View style={styles.addcust}>
-          <Text style={styles.addcustText(fontSize)}>Add Customer</Text>
+          <Text
+            style={styles.addcustText(fontSize)}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.5}>
+            Add Customer
+          </Text>
         </View>
         {/* <View style={styles.preogressIndicator} /> */}
         <Pressable

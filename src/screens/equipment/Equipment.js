@@ -13,10 +13,12 @@ import {
   Image,
   Pressable,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 import {getRolePermission} from '../../utils/rolePermissions';
+import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
@@ -46,11 +48,7 @@ import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useWebSocket} from '../WebSocket/WebSocketContext';
 import {equipmentDataDuplicateDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {SubNavigation} from '../../navigation/SubNavigation';
-import {ADDEQUIPMENT, CREATEEQUIPMENT, TOP_TABS_NAVIGATION} from '../../utils/constants';
-import {isPreWorkSignatureMissing} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import {useWorkOrderListStore} from '../workorder/Store/WorkOrderListStore';
-import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import SignatureIcon from '../../assets/Images/signature.svg';
+import {ADDEQUIPMENT, CREATEEQUIPMENT} from '../../utils/constants';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
@@ -64,8 +62,9 @@ import { equipment_test_ids } from '../../utils/AutomationTestId';
 import ViewToggle from '../../components/molecules/ViewToggle';
 import EquipmentTableView from '../../components/molecules/EquipmentTableView';
 import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
+import Icon from 'react-native-vector-icons/Ionicons';
 
-const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, pageName}) => {
+const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, pageName, refreshCustomerEquipments, isCustEquipRefreshing}) => {
   const canViewCustomerDetails = getRolePermission('customers.details.view');
   const canViewEquipmentList = getRolePermission('equipment.list.view');
   const canCreateEquipment = getRolePermission('equipment.list.create');
@@ -90,13 +89,9 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, page
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [ColorModalVisible, setColorModalVisible] = useState(false);
-  const [eqptDataChanged, seteqptDataChanged] = useState(false);
-  const [ImageModalVisible, setImageModalVisible] = useState(false);
-  const [WoImage, SetWoImage] = useState('');
   const [equipmentId, setEquipmentId] = useState('');
   const [serviceId, setServiceId] = useState('');
   const [workflowId, setWorkflowId] = useState('');
-  const [workOrderAttachments] = useState('');
   const [woViewExpanded] = useState(true);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
@@ -112,7 +107,6 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, page
 
   const [custNameFromdb, setcustNameFromdb] = useState('');
   const [viewMode, setViewMode] = useState('list');
-  const [preSignatureRequiredVisible, setPreSignatureRequiredVisible] = useState(false);
  const isConnected = useIsConnected();
  const erpSearch = useLoginDetailsStore(state => state.erp_search);
   const searchFilterFunction = text => {
@@ -315,10 +309,14 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, eqptLoaded, page
   };
 
   const getcustName = async () => {
-    const customerNameFromDb = await getCustomerDataFromDb(
-      route?.params?.equipObj?.customer_id,
-    );
-    setcustNameFromdb(customerNameFromDb);
+    try {
+      const customerNameFromDb = await getCustomerDataFromDb(
+        route?.params?.equipObj?.customer_id,
+      );
+      setcustNameFromdb(customerNameFromDb);
+    } catch (error) {
+      console.error('getcustName error', error);
+    }
   };
 
   React.useEffect(() => {
@@ -333,16 +331,6 @@ const closeSyncErrorModal = () => {
 
   const handleAddEquipmentPress = async () => {
   const currentRoute = route?.params;
-
-  // Equipment can be reached without ever mounting TopTabsNavigation (e.g. the
-  // WO list's direct Equipment shortcut), so its pre-work signature gate never
-  // gets a chance to apply — check it here before allowing a new equipment add.
-  const currentStatus = useWorkOrderListStore.getState().workOrdersById[currentRoute?.assignmentId]?.status;
-  const missingPreWork = await isPreWorkSignatureMissing(currentRoute?.sono, currentStatus);
-  if (missingPreWork) {
-    setPreSignatureRequiredVisible(true);
-    return;
-  }
 
   const commonParams = {
     sono: currentRoute?.sono,
@@ -537,6 +525,21 @@ const closeSyncErrorModal = () => {
     ],
   );
 
+  const RenderRefreshIcon = () =>
+    (refreshCustomerEquipments && isConnected && erpSearch) ? (
+      <Pressable
+        testID={equipment_test_ids.equipment_customer_equipments_refresh}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_customer_equipments_refresh}
+        onPress={refreshCustomerEquipments}
+        disabled={isCustEquipRefreshing}
+        hitSlop={10}
+        style={styles.refreshIconBtn}
+      >
+        <Icon name="sync" size={theme.iconSize.base} />
+      </Pressable>
+    ) : null;
+
   return (
     <View style={EquipmentStyles.mainView} edges={{top: !dynamicHeader ? "additive" : "off" }}>
       {!dynamicHeader && (
@@ -564,8 +567,12 @@ const closeSyncErrorModal = () => {
                   justifyContent: 'center',
                   alignItems: 'center',
                 }}>
-                <View>
-                  <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
+                <View style={{ flexShrink: 1 }}>
+                  <Text
+                    style={styles.titleColor(fontSize)}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}>
                     Equipments
                   </Text>
                 </View>
@@ -594,6 +601,7 @@ const closeSyncErrorModal = () => {
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_header_customer_name}
               disabled={!canViewCustomerDetails}
+              style={{ flexShrink: 1 }}
               onPress={() => {
                 const params = route?.route?.params || route?.params;
                 navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
@@ -637,8 +645,11 @@ const closeSyncErrorModal = () => {
               inputStyle={{
                 fontFamily: theme.fontFamily.medium,
                 fontSize: theme.fontSize.md,
-                height: 42,
-                marginTop: 2,
+                // Fill the box so the whole bar stays tappable, with the text centred in it.
+                alignSelf: 'stretch',
+                paddingVertical: 0,
+                includeFontPadding: false,
+                textAlignVertical: 'center',
               }}
               borderBottomWidth={4}
               borderBottomColor={Colors.shadowColor}
@@ -646,6 +657,7 @@ const closeSyncErrorModal = () => {
 
             />
           </View>
+          {RenderRefreshIcon()}
           <ViewToggle
             viewMode={viewMode}
             onChangeMode={setViewMode}
@@ -664,7 +676,11 @@ const closeSyncErrorModal = () => {
         />
       )}
       <View style={EquipmentStyles.mainView}>
-        {showSkeleton ? (
+        {isCustEquipRefreshing ? (
+          <View style={styles.refreshLoaderView}>
+            <ActivityIndicator size={32} color={Colors.blue7} />
+          </View>
+        ) : showSkeleton ? (
           <WorkOrderSkeleton />
         ) : !canViewEquipmentList ? null : (
           <View style={EquipmentStyles.mainElseView}>
@@ -756,49 +772,10 @@ const closeSyncErrorModal = () => {
           tagfullname={TagFullName}
           workordernum={Wonum}
         />
-        {ImageModalVisible && <WoListImageModal
-          ImageModal={() => setImageModalVisible(false)}
-          handleImage={ImageModalVisible}
-          activeObject={WoImage}
-          customerNum={custId}
-          workOrderAttachments={workOrderAttachments}
-          SetActiveObject={SetWoImage}
-        />}
          {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
-      {preSignatureRequiredVisible && (
-        <ShowMessageModal
-          messageModalVisible={preSignatureRequiredVisible}
-          showMessage="This work order does not have a pre-work signature. Please add it first."
-          multipleActions={true}
-          primaryResponseButton="Sign"
-          primaryButtonIcon={SignatureIcon}
-          handleMessageModal={() => {
-            setPreSignatureRequiredVisible(false);
-            // No signature pad accessible from here — send them to the
-            // Details tab instead, which auto-opens it for a missing
-            // pre-work signature the same way it does everywhere else.
-            const currentRoute = route?.params;
-            SubNavigation({
-              to: TOP_TABS_NAVIGATION,
-              navigation,
-              params: {
-                sono: currentRoute?.sono,
-                custNo: currentRoute?.custNo,
-                customerName: currentRoute?.customerName,
-                interfacenumber: currentRoute?.interfacenumber,
-                customerDesc: currentRoute?.customerDesc,
-                assignmentId: currentRoute?.assignmentId,
-                screen: Strings.DETAILS,
-              },
-            });
-          }}
-          secondaryResponseButton={Strings.CANCEL}
-          closeModal={() => setPreSignatureRequiredVisible(false)}
-        />
-      )}
       </View>
     </View>
   );
@@ -879,9 +856,18 @@ const styles = StyleSheet.create({
   },
   searchWrapper: {
     flex: 1,
+    marginRight: scale(8),
   },
   viewToggleBtn: {
     width: 40,
     height: 36,
+  },
+  refreshIconBtn: {
+    paddingHorizontal: 8,
+  },
+  refreshLoaderView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

@@ -30,8 +30,8 @@ target 'VTMAPP' do
 
   pod 'GoogleUtilities', :modular_headers => true
   pod 'react-native-sqlite-storage', :path => '../node_modules/react-native-sqlite-storage'
-  pod 'ComPDFKit', podspec: 'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.1/ComPDFKit.podspec'
-  pod 'ComPDFKit_Tools', podspec: 'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.1/ComPDFKit_Tools.podspec'
+  pod 'ComPDFKit', podspec: 'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.2.0/ComPDFKit.podspec'
+  pod 'ComPDFKit_Tools', podspec: 'https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.2.0/ComPDFKit_Tools.podspec'
 
   use_react_native!(
     :path => config[:reactNativePath],
@@ -51,6 +51,16 @@ target 'VTMAPP' do
         # Block Release-simulator module generation
         if config.name == 'Release'
           config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'NO'
+        end
+
+        # Xcode 27 rejects pod deployment targets below iOS 15
+        if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.5
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
+        end
+
+        # fmt 11.0.2 fails consteval checks with Xcode 27's clang; build it as C++17
+        if target.name == 'fmt'
+          config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
         end
       end
     end

@@ -33,6 +33,7 @@ import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { getIsManualWorkflow } from '../../../utils/rolePermissions';
+import { numericIdOrRaw } from '../../../components/MathTruncHandler';
 
 const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames }) => {
   const {fontSize} = useFontSize();
@@ -47,7 +48,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     if (status == 'DONE') {
       const isManual = getIsManualWorkflow();
       await completeWoDoneStatus({
-        sono: Number(work_order_id),
+        sono: numericIdOrRaw(work_order_id),
         assignmentid: assignmentId || '',
         apiStatus: status,
         isManual,
@@ -57,12 +58,12 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);
     } else {
-     const canProceed = await ensureSignatureForStatus({
+     const gate = await ensureSignatureForStatus({
       sono: work_order_id,
       targetStatus: status,
       closeCurrentModal: () => onClose(assignmentId),
      });
-     if (!canProceed) return;
+     if (!gate.proceed) return;
      EventRegister.emit(
       'Wo status change',
       status,
@@ -108,7 +109,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                         justifyContent: 'space-between',
                         padding: 5,
                       }}>
-                      <View>
+                      <View style={styles.titleShrink}>
                         <Text style={styles.titleOfModal(fontSize)}>
                           {requiredCount > 0
                             ? 'Required Workflows Exist'
@@ -347,6 +348,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: Colors.E9EBEC,
   },
+  titleShrink: {flexShrink: 1},
   titleOfModal: fontSize => ({
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.black,

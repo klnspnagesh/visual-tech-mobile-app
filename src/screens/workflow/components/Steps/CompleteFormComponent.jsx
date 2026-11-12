@@ -9,6 +9,7 @@ import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import ViewFormButtonComponent from './ViewFormButtonComponent';
+import MultiWorkflowSection from './MultiWorkflowSection';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
@@ -18,6 +19,7 @@ import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import {theme} from '../../../../theme';
+import { workflowReferenceTypes } from '../../WorkflowParent';
 
 const CompleteFormComponent = ({ item, route, sono,
     navigation, assignmentId
@@ -113,7 +115,7 @@ const CompleteFormComponent = ({ item, route, sono,
             route,
             sono,
             reference_id:     MathTruncHandler(item?.workorder_step_id),
-            reference_type:   notesTagsTypes.work_order_step,
+            reference_type:   workflowReferenceTypes().step,
             handleimgChange:  callbacks.handleimgChange,
             handleTakeaPhoto: callbacks.handleTakeaPhoto,
             handleTakeaVideo: callbacks.handleTakeaVideo,
@@ -141,16 +143,18 @@ const CompleteFormComponent = ({ item, route, sono,
                 </Text>
             </View>
 
-            <ViewFormButtonComponent
-                item={item}
-                sono={sono}
-                completeStepLevel={completeStepLevel}
-                isCompleteFormComponent={true}
-                interfacenumber={route?.params?.interfacenumber}
-                navigation={navigation}
-                assignmentId={assignmentId}
-                onValidationError={(message) => setErrorModal({ visible: true, message })}
-            />
+            <MultiWorkflowSection item={item} sono={sono} assignmentId={assignmentId}>
+                <ViewFormButtonComponent
+                    item={item}
+                    sono={sono}
+                    completeStepLevel={completeStepLevel}
+                    isCompleteFormComponent={true}
+                    interfacenumber={route?.params?.interfacenumber}
+                    navigation={navigation}
+                    assignmentId={assignmentId}
+                    onValidationError={(message) => setErrorModal({ visible: true, message })}
+                />
+            </MultiWorkflowSection>
 
 </>}
             <RenderNoteComponent

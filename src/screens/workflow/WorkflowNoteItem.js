@@ -25,7 +25,7 @@ import { useNavigation } from '@react-navigation/native';
 import WorkflowNoteDeleteModal from '../notes/modals/WorkflowNoteDeteleModal';
 import { useFontSize } from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import { Avatar } from 'react-native-paper';
+import Avatar from '../../components/atoms/Avatar';
 
 const getInitials = name =>
   name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
@@ -40,6 +40,7 @@ import {
   UpdateForDeleteNote,
 } from '../../services/NotesService';
 import { generateUuidGlobal } from '../../services/Uuid';
+import { emitStepNotesUpdated } from '../notes/useWoStepNotes';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import DeleteIcon from '../../assets/Images/Delete.svg';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
@@ -136,6 +137,7 @@ const WorkflowNoteItem = ({
     await deleteNoteAsync(noteId, uuidNo);
     await deleteNoteOffline(noteId);
     await UpdateForDeleteNote(noteId);
+    emitStepNotesUpdated(sono);
     closeMessageModal();
     onReCreateNote?.();
   };
@@ -170,8 +172,9 @@ const WorkflowNoteItem = ({
           onPressOut={handlePressOut}
           onPress={handleNotePress}>
           <View style={WoDetailsStyles.IconNoteView}>
-            <View style={WoDetailsStyles.threeiconsView}>
-              <View style={WoDetailsStyles.oneView}>
+            {/* Wraps the date below the title at a large text size. */}
+            <View style={[WoDetailsStyles.threeiconsView, styles.wrapRow]}>
+              <View style={[WoDetailsStyles.oneView, styles.shrink]}>
                 <View style={styles.imageHW}>
                    {techname ? (
                   <Avatar.Text
@@ -191,7 +194,7 @@ const WorkflowNoteItem = ({
 
                 <View style={styles.itemTitle}>
                   <Text
-                    style={WoDetailsStyles.NoteSubjectView(fontSize)}
+                    style={[WoDetailsStyles.NoteSubjectView(fontSize), styles.shrink]}
                     numberOfLines={1}>
                     {item?.title ? item.title : techname}
                   </Text>
@@ -201,8 +204,8 @@ const WorkflowNoteItem = ({
                 </View>
               </View>
 
-              <View style={WoDetailsStyles.oneView}>
-                <View style={WoDetailsStyles.itemDateView}>
+              <View style={[WoDetailsStyles.oneView, styles.shrink]}>
+                <View style={[WoDetailsStyles.itemDateView, styles.shrink]}>
                   {item?.modified_date ? (
                     <Text style={WoDetailsStyles.reqDatesTxt(fontSize)}>
                       {moment(item?.modified_date).format(
@@ -291,6 +294,7 @@ const WorkflowNoteItem = ({
         noteId={item?.note_id ? item?.note_id : item?.id}
         removeNoteForStep={removeNoteForStep}
         wholeNoteItem={item}
+        sono={sono}
       />)}
 
       {isNoteModalVisible && (<AddEditNoteNewModal
@@ -335,7 +339,9 @@ const WorkflowNoteItem = ({
 const styles = StyleSheet.create({
   custContentView: { paddingHorizontal:2 },
   itemYou: { marginLeft: 7 },
-  itemTitle: { flexDirection: FlexProps.DIRECTIONROW },
+  itemTitle: { flexDirection: FlexProps.DIRECTIONROW, flexShrink: 1 },
+  wrapRow: { flexWrap: 'wrap', columnGap: 4 },
+  shrink: { flexShrink: 1 },
   SelectedNote: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -347,7 +353,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray5,
     padding: 8,
   },
-  imageHW: {height:30,width:30},
+  // A floor, not a fixed box: the avatar grows with the icon size, and a
+  // fixed 30x30 holder let it spill over the author name beside it.
+  imageHW: {minHeight: 30, minWidth: 30, marginRight: 4, alignItems: 'center', justifyContent: 'center'},
   mT5:{ marginTop: 5 }
 });
 

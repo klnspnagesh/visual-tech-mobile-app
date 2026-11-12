@@ -34,7 +34,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
 import {Platform, View} from 'react-native';
-import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
+import { syncCustomerTagsNotesFromServer } from '../../services/CustomerService';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
@@ -49,8 +49,14 @@ import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoD
 import { setRolePermissions, useLoginDetailsStore } from '../../store/globalStore';
 import CustomerModal from './modals/customermodal/CustomerModal';
 import WoDateFilterSection from './workorder/WoDateFilterSection';
+import { loadEstimatesForList } from '../estimate/data/estimateLocalData';
 import { canSyncFromErp, fetchUpdatedDataFromErp } from '../workorderdetails/DetailAsyncServices';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
+import { applyActivityLineSyncEvents, applyAttachmentSyncEvents, withoutDeletedWorkflowRows, withoutSocketRoutedTables } from '../../services/ModifiedWoSync';
+import { SocketChangesFunction } from '../../components/SocketChanges';
+
+const REFRESH_WINDOW_OVERLAP_MS = 2 * 60 * 1000;
+
 const Workorder = ({navigation}) => {
   const {fontSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
@@ -87,7 +93,6 @@ const Workorder = ({navigation}) => {
     }
   }, []);
 
-
     const getWorkoOrderPreferences = async () => {
       const setShowHideFields = useWorkOrderDetailsStore.getState().setShowHideFields;
     const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
@@ -107,7 +112,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     // store before it commits is what left this list empty after a login.
     // Background sync is not waited for.
     await waitForCriticalWrites();
-    await fetchOpenWoList();
+    // Estimates load behind the same skeleton so both card types show together.
+    await Promise.all([fetchOpenWoList(), loadEstimatesForList()]);
 
     if (isInitialLogin) {
       res = await initialworkorderListAsync();
@@ -246,21 +252,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
           for (const customer of uniqueCustomers) {
             try {
-              const refId = MathTruncHandler(customer?.Customer?.id);
-              const tagNoteMemoryData =
-                await getTagsNotesRecentViewsByReferenceId(refId);
-
-              const bulkInserts = [
-                { tableName: 'tag', objects: tagNoteMemoryData?.tags },
-                { tableName: 'note', objects: tagNoteMemoryData?.notes },
-                { tableName: 'recent_view', objects: tagNoteMemoryData?.recent_views },
-              ];
-
-              for (const item of bulkInserts) {
-                if (item.objects?.length) {
-                  insertOrReplaceBulkObjects(item);
-                }
-              }
+              await syncCustomerTagsNotesFromServer(MathTruncHandler(customer?.Customer?.id));
             } catch { }
           }
         } finally {
@@ -308,6 +300,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
         const interfaceNumbers = [
           ...new Set(
             Object.values(workOrdersById || {})
+              // Previews (date filter / search rows not on the device) aren't synced from the ERP.
+              .filter(wo => !wo?.isRemotePreview)
               .map(wo => wo?.interfacenumber || wo?.interface_number || wo?.id)
               .filter(Boolean)
               .map(String),
@@ -321,8 +315,16 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       const TechncianDate = await getLoginTimeStampStorageAsync(
         Strings.FORMATTEDLOGINDATE,
       );
+      const refreshStartedAt = Date.now();
       const res = await getModifiedWoByDate(0, TechncianDate);
-      await insertOrReplaceBulkObjects(res?.data);
+      await insertOrReplaceBulkObjects(await withoutDeletedWorkflowRows(withoutSocketRoutedTables(res?.data)));
+      await applyAttachmentSyncEvents(res, event => SocketChangesFunction(event, saveFlagForSocketRender))
+        .catch(error => console.warn('[Workorder] attachment sync failed', error?.message));
+      await applyActivityLineSyncEvents(res, event => saveFlagForSocketRender({ flag: true, data: event }))
+        .catch(error => console.warn('[Workorder] activity_line sync failed', error?.message));
+      if (res?.data) {
+        await formattedDateHandler(new Date(refreshStartedAt - REFRESH_WINDOW_OVERLAP_MS));
+      }
       refreshRolePermissions();
       // await Promise.all(
       //   allWoAssignAndWoIds?.map(async (item) => {
@@ -333,13 +335,11 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       //   }) || []
       // );
       // const Wores = await fetchWoList(TechId, loggedInSponsor);
-      await getAssaignmentViaOpen(true);
+      // Reload the list the user is on: "all" (fetchWoList) keeps DEPARTED assignments.
+      const assignmentFilterMode = useWorkOrderListStore.getState().assignmentFilterMode;
+      await getAssaignmentViaOpen(assignmentFilterMode !== 'all');
     } catch (error) {
     } finally {
-      setisRefreshing(false);
-          setTimeout(()=>{
-            formattedDateHandler()
-          },5000)
       setisRefreshing(false);
     }
   };
@@ -357,7 +357,10 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       // const network = await InternetConnectionCheck();
        const techId = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         useWorkOrderListStore.getState().setAssignmentFilterMode(flag ? 'open' : 'all');
-        flag ? await fetchOpenWoList(techId) : await fetchWoList(techId);
+        await Promise.all([
+          flag ? fetchOpenWoList(techId) : fetchWoList(techId),
+          loadEstimatesForList(),
+        ]);
        setLoading(false);
     } catch(error){
       console.error('Error in getAssaignmentViaOpen:', error);

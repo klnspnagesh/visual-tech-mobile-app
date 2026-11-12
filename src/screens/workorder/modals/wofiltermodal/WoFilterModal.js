@@ -34,10 +34,15 @@ const WORK_TYPE_ICONS = [
   {key: 'schedule', Icon: CalendarIcon},
 ];
 
-const DropdownField = ({label, value, placeholder, onPress}) => (
+const DropdownField = ({label, value, placeholder, onPress, testID}) => (
   <View style={styles.fieldGroup}>
     <Text style={styles.label}>{label}</Text>
-    <Pressable style={styles.dropdown} onPress={onPress}>
+    <Pressable
+      testID={testID}
+      accessible={true}
+      accessibilityLabel={testID}
+      style={styles.dropdown}
+      onPress={onPress}>
       <Text style={value ? styles.dropdownValue : styles.placeholder}>
         {value || placeholder}
       </Text>
@@ -132,6 +137,9 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
               {SORT_OPTIONS.map(item => (
                 <Pressable
                   key={item}
+                  testID={work_order_test_ids.work_order_list_filter_sort_option(item)}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.work_order_list_filter_sort_option(item)}
                   onPress={() => setSelectedSort(item)}
                   style={[styles.chip, selectedSort === item && styles.chipActive]}>
                   <Text
@@ -148,6 +156,9 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
             {/* Search */}
             <Text style={styles.sectionTitle}>Search</Text>
             <TextInput
+              testID={work_order_test_ids.work_order_list_filter_search_input}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_list_filter_search_input}
               value={search}
               onChangeText={setSearch}
               placeholder="Input Value"
@@ -159,6 +170,9 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
             <View style={styles.toggleRow}>
               <Text style={styles.toggleLabel}>Show all Filters</Text>
               <Switch
+                testID={work_order_test_ids.work_order_list_filter_show_all_toggle}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.work_order_list_filter_show_all_toggle}
                 value={showAllFilters}
                 onValueChange={setShowAllFilters}
                 trackColor={{true: Colors.blue7}}
@@ -173,6 +187,9 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
                   {WORK_TYPE_ICONS.map(({key, Icon: TypeIcon}) => (
                     <Pressable
                       key={key}
+                      testID={work_order_test_ids.work_order_list_filter_work_type_icon(key)}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_list_filter_work_type_icon(key)}
                       style={[
                         styles.workTypeIconBtn,
                         selectedWorkType === key && styles.workTypeIconBtnActive,
@@ -190,23 +207,29 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
                   value={workType}
                   placeholder="Select Type"
                   onPress={() => {}}
+                  testID={work_order_test_ids.work_order_list_filter_work_types_dropdown}
                 />
                 <DropdownField
                   label="Call Types"
                   value={callType}
                   placeholder="Select Type"
                   onPress={() => {}}
+                  testID={work_order_test_ids.work_order_list_filter_call_types_dropdown}
                 />
                 <DropdownField
                   label="Status"
                   value={status}
                   placeholder="Select Status"
                   onPress={() => {}}
+                  testID={work_order_test_ids.work_order_list_filter_status_dropdown}
                 />
 
                 {/* Date range */}
                 <View style={styles.dateRangeBar}>
                   <Pressable
+                    testID={work_order_test_ids.work_order_list_filter_start_date}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_list_filter_start_date}
                     style={styles.dateRangeField}
                     onPress={() => setActiveDateField('start')}>
                     <Text style={styles.dateRangeText}>
@@ -215,13 +238,20 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
                   </Pressable>
                   <Icon name="arrow-forward" size={scale(14)} color={Colors.white} />
                   <Pressable
+                    testID={work_order_test_ids.work_order_list_filter_end_date}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_list_filter_end_date}
                     style={styles.dateRangeField}
                     onPress={() => setActiveDateField('end')}>
                     <Text style={styles.dateRangeText}>
                       {endDate ? moment(endDate).format('MMM DD, YYYY') : 'End Date'}
                     </Text>
                   </Pressable>
-                  <Pressable onPress={() => { setStartDate(null); setEndDate(null); }}>
+                  <Pressable
+                    testID={work_order_test_ids.work_order_list_filter_date_reset}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_list_filter_date_reset}
+                    onPress={() => { setStartDate(null); setEndDate(null); }}>
                     <Text style={styles.resetLink}>Reset</Text>
                   </Pressable>
                 </View>
@@ -230,7 +260,12 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
           </ScrollView>
 
           {/* Search button */}
-          <Pressable style={styles.applyBtn} onPress={handleApply}>
+          <Pressable
+            testID={work_order_test_ids.work_order_list_filter_apply}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.work_order_list_filter_apply}
+            style={styles.applyBtn}
+            onPress={handleApply}>
             <Text style={styles.applyText}>Search</Text>
             <Icon name="search" size={scale(16)} color={Colors.black3} style={{marginLeft: scale(8)}} />
           </Pressable>
@@ -361,7 +396,7 @@ const styles = StyleSheet.create({
     marginBottom: scale(4),
   },
   dropdown: {
-    height: scale(42),
+    minHeight: scale(42),
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 8,
@@ -404,7 +439,7 @@ const styles = StyleSheet.create({
   applyBtn: {
     marginTop: scale(12),
     marginBottom: scale(8),
-    height: scale(48),
+    minHeight: scale(48),
     borderRadius: 24,
     borderWidth: 1,
     borderColor: Colors.gray4,

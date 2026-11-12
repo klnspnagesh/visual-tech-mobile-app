@@ -19,13 +19,13 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import GenericActionModal from './GenericActionModal';
 import {EventRegister} from 'react-native-event-listeners';
-import { getLicense } from '../../login/pinStore';
+import { getSharePin } from '../../login/pinStore';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import CryptoJS from 'crypto-js';
-import Environment, { secretKeys } from '../../../config/Environment';
+import Environment from '../../../config/Environment';
 
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
@@ -175,9 +175,11 @@ const WorkFlowHeaderModal = ({
     const company =  useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
-// const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-   const secretKeyforPin = secretKeys?.secretPin;
-    // const secretKeyforPin = pdfSecretPin;
+    const secretKeyforPin = getSharePin();
+    if (!secretKeyforPin) {
+      console.error('Secret key missing');
+      return;
+    }
 
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,
@@ -273,10 +275,10 @@ const WorkFlowHeaderModal = ({
                   testID={workflows_test_ids.workflow_menu_icon}
                   accessible={true}
                   accessibilityLabel={workflows_test_ids.workflow_menu_icon}
-                    style={ToggleSwitchStyles.headerModal}
+                    style={[ToggleSwitchStyles.headerModal, styles.menuRowShrink]}
                     onPress={() => handleShowInst()}>
                     <MenuIcon width={iconSizeValue} height={iconSizeValue} />
-                    <View style={{justifyContent:'center',alignItems:'center'}}>
+                    <View style={styles.menuLabelWrap}>
                     <Text
                       style={[
                         styles.shareText(fontSize),
@@ -297,7 +299,7 @@ const WorkFlowHeaderModal = ({
                     testID={workflows_test_ids.workflow_step_mode}
                     accessible={true}
                     accessibilityLabel={workflows_test_ids.workflow_step_mode}
-                    style={ToggleSwitchStyles.headerModal}
+                    style={[ToggleSwitchStyles.headerModal, styles.menuRowShrink]}
                     onPress={handleCycleStepMode}>
 
                     {/* Dynamic Icon */}
@@ -318,7 +320,7 @@ const WorkFlowHeaderModal = ({
                       />
                     )}
 
-                    <View style={{justifyContent:'center',alignItems:'center'}}>
+                    <View style={styles.menuLabelWrap}>
                     {/* Dynamic Text */}
                     <Text  style={[
                         styles.shareText(fontSize),
@@ -423,8 +425,15 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontFamily: theme.fontFamily.medium,
     letterSpacing: 0.5,
-    color:Colors.black
+    color:Colors.black,
+    // Wraps beside its icon at a large text size instead of running off
+    // the right edge of the popover.
+    flexShrink: 1,
   }),
+  // The labelled rows sit inside another row, so each level has to be
+  // allowed to shrink for the label to wrap.
+  menuRowShrink: {flexShrink: 1},
+  menuLabelWrap: {justifyContent: 'center', alignItems: 'center', flexShrink: 1},
     openText: fontSize => ({
     fontSize: theme.fontSize.base,
     marginLeft: 10,

@@ -10,6 +10,11 @@ import { getStyles } from "./LaborTimeSheetStyles";
 import { formatTo12Hour, calcDuration } from "./LaborTimeSheetShared";
 import { useFontSize } from "../../components/FontSizeContext";
 
+// Table cells hold short fixed-format values (times, durations, a status) in
+// fixed-width columns. At a large text size they shrink to fit their column
+// rather than truncate - "3:30 ..." hides the one thing the cell is for.
+const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5};
+
 /* =======================================================
     ROW COMPONENT — flat list row
 ======================================================= */
@@ -52,7 +57,7 @@ const Row = memo(
         {!hideActivity && (
           <View style={styles.colActivity(orientation)}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Text style={styles.activityText} numberOfLines={1} ellipsizeMode="tail">{displayStatus}</Text>
+              <Text style={styles.activityText} {...FIT_CELL}>{displayStatus}</Text>
             </View>
           </View>
         )}
@@ -66,9 +71,9 @@ const Row = memo(
           style={[styles.timeCol, flaggedStart && styles.timeColFlagged]}
         >
           {item?.start_time ? (
-            <Text style={styles.timeText} numberOfLines={1}>{formatTo12Hour(item.start_time)}</Text>
+            <Text style={styles.timeText} {...FIT_CELL}>{formatTo12Hour(item.start_time)}</Text>
           ) : (
-            <Text style={styles.timeText} numberOfLines={1}>---</Text>
+            <Text style={styles.timeText} {...FIT_CELL}>---</Text>
           )}
         </Pressable>
 
@@ -81,9 +86,9 @@ const Row = memo(
           style={[styles.timeCol, { marginLeft: 6 }, flaggedEnd && styles.timeColFlagged]}
         >
           {item?.end_time ? (
-            <Text style={styles.timeText} numberOfLines={1}>{formatTo12Hour(item.end_time)}</Text>
+            <Text style={styles.timeText} {...FIT_CELL}>{formatTo12Hour(item.end_time)}</Text>
           ) : (
-            <Text style={styles.timeText} numberOfLines={1}>---</Text>
+            <Text style={styles.timeText} {...FIT_CELL}>---</Text>
           )}
         </Pressable>
 
@@ -95,7 +100,7 @@ const Row = memo(
           onPress={() => canEditTotal && onEdit(item, "TOTAL")}
           disabled={!canEditTotal}
         >
-          <Text style={styles.totalColText} numberOfLines={1}>
+          <Text style={styles.totalColText} {...FIT_CELL}>
             {displayDuration ?? "---"}
           </Text>
         </Pressable>
@@ -158,13 +163,13 @@ function LaborTypeTime({
           </View>
           {/* <Text style={[styles.headerText, { flex: 2 }]}>Status</Text> */}
           <View style={{ width: 86, alignItems: "center" }}>
-            <Text style={styles.headerText}>Start</Text>
+            <Text style={styles.headerText} {...FIT_CELL}>Start</Text>
           </View>
           <View style={{ width: 86, marginLeft: 6, alignItems: "center" }}>
-            <Text style={styles.headerText}>End</Text>
+            <Text style={styles.headerText} {...FIT_CELL}>End</Text>
           </View>
           <View style={{ width: 90, marginLeft: 10, alignItems: "center" }}>
-            <Text style={styles.headerText}>Total</Text>
+            <Text style={styles.headerText} {...FIT_CELL}>Total</Text>
           </View>
         </View>
       )}

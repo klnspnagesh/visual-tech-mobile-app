@@ -4,6 +4,18 @@ import {notesTagsTypes, tableName, transactionType, transactionTypePriority} fro
 import {MathTruncStringHandler} from '../../components/MathTruncHandler';
 import db from '../SqliteMainDb';
 
+const queryRows = (sql, params = []) =>
+  new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        sql,
+        params,
+        (_, { rows }) => resolve(rows.raw()),
+        (_, error) => { reject(error); return true; },
+      );
+    });
+  });
+
 export const getTransactionIdFun = async clientId => {
   
   try {
@@ -28,6 +40,79 @@ export const getTransactionIdFun = async clientId => {
   } catch (error) {
     console.error('Error in getTransactionIdFun:', error);
     throw error;
+  }
+};
+const deletePendingTransactionRow = client_id =>
+  queryRows('DELETE FROM Transactions WHERE client_id = ? AND server_sync = 0', [client_id]);
+
+export const deletePendingTransactionByClientId = async (client_id, matchItem) => {
+  if (!client_id) { return; }
+
+  try {
+    if (!matchItem) {
+      await deletePendingTransactionRow(client_id);
+      return;
+    }
+
+    const rows = await queryRows(
+      'SELECT transaction_data FROM Transactions WHERE client_id = ? AND server_sync = 0',
+      [client_id],
+    );
+    if (!rows.length) { return; }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(rows[0].transaction_data);
+    } catch (e) {
+      parsed = null;
+    }
+    if (!Array.isArray(parsed)) {
+      await deletePendingTransactionRow(client_id);
+      return;
+    }
+
+    const remaining = parsed.filter(entry => !(
+      String(entry?.itemno ?? '') === String(matchItem.itemNo ?? '') &&
+      String(entry?.whscode ?? '') === String(matchItem.whsCode ?? '')
+    ));
+    if (remaining.length === 0) {
+      await deletePendingTransactionRow(client_id);
+    } else {
+      await UpdateReqBodyInTransactionBasedOnClientId(client_id, JSON.stringify(remaining));
+    }
+  } catch (error) {
+    console.error('deletePendingTransactionByClientId error:', error);
+  }
+};
+
+
+export const getUnsyncedRegistryCartEdits = async wono => {
+  if (!wono) { return []; }
+
+  try {
+    const rows = await queryRows(
+      'SELECT transaction_data FROM Transactions WHERE server_sync = 0 AND table_name = ? AND transaction_type = ? ORDER BY transaction_id ASC',
+      [tableName?.parts_cart, transactionType?.TYPE_ADD],
+    );
+    const edits = [];
+    rows.forEach(row => {
+      try {
+        const parsed = JSON.parse(row.transaction_data);
+        if (Array.isArray(parsed)) {
+          parsed.forEach(entry => {
+            if (entry?.line_item_id && String(entry?.wono) === String(wono)) {
+              edits.push(entry);
+            }
+          });
+        }
+      } catch (e) {
+        // skip malformed rows
+      }
+    });
+    return edits;
+  } catch (error) {
+    console.error('getUnsyncedRegistryCartEdits error:', error);
+    return [];
   }
 };
 
@@ -90,6 +175,7 @@ export const priorityValc = typeData => {
       case transactionType?.TYPE_ADD:
         return transactionTypePriority.Add;
       case transactionType?.TYPE_EDIT:
+      case transactionType?.TYPE_EDIT_ATTACHMENT:
         return transactionTypePriority.Edit;
       case transactionType?.TYPE_DELETE:
         return transactionTypePriority.Delete;
@@ -252,18 +338,6 @@ const normId = id => {
   const str = String(MathTruncStringHandler(id));
   return str === '0' ? '' : str;
 };
-
-const queryRows = (sql, params = []) =>
-  new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        sql,
-        params,
-        (_, { rows }) => resolve(rows.raw()),
-        (_, error) => { reject(error); return true; },
-      );
-    });
-  });
 
 const SQL_CHUNK = 500;
 const chunk = arr => {
