@@ -1,4 +1,4 @@
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import {FlexProps, alignProps} from '../../../utils/Values';
@@ -30,6 +30,9 @@ export const SearchStyles = StyleSheet.create({
     // Android adds font padding above the glyphs, which sits the text visibly
     // below the bar's middle. iOS has none and ignores this.
     includeFontPadding: false,
+    // Android's EditText insets its text from the icon on its own; iOS has no
+    // inset, so the text sat flush against the search icon.
+    paddingStart: Platform.OS === 'ios' ? 8 : undefined,
     paddingEnd: 8,
     color: Colors.searchColor,
     fontFamily: theme.fontFamily.bold,
