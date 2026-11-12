@@ -14,11 +14,11 @@ import useWorkflowDataStore from "../WorkflowStore/stores/WorkflowDataStore";
 import { generateUuiduuidv4 } from "../../../services/Uuid";
 import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from "../../../services/AttachmentServices";
 import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
-import { downloadFormAttribute } from "../../../services/WorkFlowService";
+import { downloadFormAttribute, parseList, sameId } from "../../../services/WorkFlowService";
 import { toLocalFileName } from "../../../services/LocalDeviceStorage";
 import NetInfo from '@react-native-community/netinfo';
 import Environment from "../../../config/Environment";
-import { ensureFieldAppearances, findStepForField, isFormMarkerField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
+import { ensureFieldAppearances, extractFormFields, findStepForField, readFormMarkers, removeFormMarkerFields } from "../../../utils/pdfFormMarkers";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -58,6 +58,69 @@ const buildWorkflowMaps = workOrderWorkflowStep => {
       workOrderWorkflowStep.map(s => [s.workflow_step_id, s]),
     ),
   };
+};
+
+// work_order_workflow_ids recorded on the opened step's attribute-level associated_workflow
+const getLinkedWoWorkflowIds = (workOrderWorkflowStep, wostepid) => {
+  const row = workOrderWorkflowStep.find(s => sameId(s?.work_order_workflow_step_id, wostepid));
+  let associated = [];
+  try {
+    associated = parseList(JSON.parse(row?.attribute)?.[0]?.associated_workflow);
+  } catch {}
+  return associated.map(wf => wf?.work_order_workflow_id).filter(Boolean);
+};
+
+// work_order_workflow_step rows of the workflows added from the opened step
+// (wostepid, one of workOrderWorkflowStep): their steps have their own fields on
+// the step's form, filled from and read back into those rows.
+export const getLinkedWorkflowSteps = async (workorderId, workOrderWorkflowStep, wostepid) => {
+  const linkedWoWorkflowIds = getLinkedWoWorkflowIds(workOrderWorkflowStep, wostepid);
+  const linkedSteps = linkedWoWorkflowIds.length
+    ? await getAll(
+        `SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id IN (${linkedWoWorkflowIds.map(() => '?').join(',')})`,
+        [MathTruncStringHandler(workorderId) || 0, ...linkedWoWorkflowIds.map(id => MathTruncStringHandler(id))],
+      )
+    : [];
+  return { linkedWoWorkflowIds, linkedSteps };
+};
+
+// { equipment, manufacturer } per linked workflow, in the given order. A failure here
+// only drops the extra slots, so the opened workflow's form still fills as before.
+const getLinkedEquipmentSlots = async linkedWoWorkflowIds => {
+  if (!linkedWoWorkflowIds.length) return [];
+  try {
+    const rows = await getAll(
+      `SELECT wow.work_order_workflow_id AS linked_wo_workflow_id, e.* FROM work_order_workflow wow
+       JOIN equipment e ON wow.equipment_id = e.equipment_id
+       WHERE wow.work_order_workflow_id IN (${linkedWoWorkflowIds.map(() => '?').join(',')})`,
+      linkedWoWorkflowIds.map(id => MathTruncStringHandler(id)),
+    );
+    return await Promise.all(
+      linkedWoWorkflowIds.map(async id => {
+        const row = rows.find(r => sameId(r?.linked_wo_workflow_id, id));
+        if (!row) return { equipment: null, manufacturer: null };
+        const { linked_wo_workflow_id, ...equipment } = row;
+        const manufacturer = equipment.manufacturer_code
+          ? await getOne('SELECT * FROM manufacturer WHERE manufacturer_code = ?', [equipment.manufacturer_code])
+          : null;
+        return { equipment, manufacturer };
+      }),
+    );
+  } catch (error) {
+    console.error('Error loading linked workflow equipment:', error);
+    return [];
+  }
+};
+
+// Whether a work order step is answered with a choice (Yes/No, dropdown, ...):
+// its choice_attribute lists the options.
+const hasStepChoices = woStep => {
+  try {
+    const parsed = JSON.parse(woStep?.choice_attribute || '[]');
+    return Array.isArray(parsed) && parsed.length > 0;
+  } catch {
+    return false;
+  }
 };
 
 const buildChoiceMap = (workOrderWorkflowStep, map) => {
@@ -173,25 +236,161 @@ const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFile
   return { newFileName, newFilePath };
 };
 
+// Mapped tables that repeat once per linked workflow: "Serial" / "Serial_1" is the
+// opened workflow's equipment, "Serial_2" the first linked workflow's, and so on.
+const EQUIPMENT_SLOT_TABLES = new Set(['equipment', 'manufacturer']);
+
+// The equipment-slot mapping for a "<base>_<n>" field, or null when the name has no
+// slot suffix, its base isn't an equipment mapping, or its own exact mapping points
+// somewhere else (a field that just happens to end in _<n>).
+const getEquipmentSlotMapping = (localMap, key) => {
+  const [, base, slotNo] = key.match(/^(.+)_([1-9]\d*)$/) ?? [];
+  const slotted = base && localMap.get(base);
+  if (!slotted || !EQUIPMENT_SLOT_TABLES.has(slotted.table_name)) return null;
+  const exact = localMap.get(key);
+  if (exact && (exact.table_name !== slotted.table_name || exact.field_name !== slotted.field_name)) {
+    return null;
+  }
+  return { mapping: slotted, slot: Number(slotNo) };
+};
+
+// The data a master (dot-less) field fills from, for extractFormFields:
+// source is "local" (tableName.fieldName of dataSources), "calculation"
+// (caliculation_data[fieldName]), "remote" (masterData[fieldName]) or null.
+// equipmentSlot is the per-linked-workflow equipment mapping of a "<base>_<n>"
+// field; fillSimpleFields uses it only when linked workflows exist.
+const resolveMasterMapping = ({ localMap, calcMap, remoteMap }, pdfName) => {
+  const key = pdfName.toLowerCase();
+  const slotted = getEquipmentSlotMapping(localMap, key);
+  const equipmentSlot = slotted
+    ? { slot: slotted.slot, tableName: slotted.mapping.table_name, fieldName: slotted.mapping.field_name }
+    : null;
+
+  if (localMap.has(key)) {
+    const f = localMap.get(key);
+    return { source: 'local', tableName: f.table_name, fieldName: f.field_name, equipmentSlot };
+  }
+  if (calcMap.has(key)) {
+    return { source: 'calculation', tableName: null, fieldName: calcMap.get(key).field_name, equipmentSlot };
+  }
+  if (remoteMap.has(key)) {
+    return { source: 'remote', tableName: null, fieldName: remoteMap.get(key).pdf_field, equipmentSlot };
+  }
+  // Not mapped: only an equipment slot (used when linked workflows exist) can fill it
+  return equipmentSlot ? { source: null, tableName: null, fieldName: null, equipmentSlot } : null;
+};
+
+// A step attribute plus the work order step row it belongs to, the shape
+// extractFormFields' findStep returns.
+const withStepRow = (attr, row) => ({
+  ...attr,
+  work_order_workflow_step_id: row?.work_order_workflow_step_id ?? null,
+  work_order_workflow_id: row?.work_order_workflow_id ?? null,
+});
+
+// Ties a field to a step by master_form_field only, to the exact work order step
+// row: the first of `steps` (work_order_workflow_step rows) that names it.
+const buildMasterFormFieldFinder = steps => {
+  const rows = steps
+    .map(row => {
+      try {
+        return { attr: JSON.parse(row.attribute)?.[0], row };
+      } catch {
+        return null;
+      }
+    })
+    .filter(entry => entry?.attr);
+
+  return (_pdfName, name) => {
+    const key = name.trim().toLowerCase();
+    const match = rows.find(
+      ({ attr }) =>
+        typeof attr.master_form_field === 'string' &&
+        attr.master_form_field.trim().toLowerCase() === key,
+    );
+    return match ? withStepRow(match.attr, match.row) : null;
+  };
+};
+
+// The findStep for extractFormFields on a form opened from ownSteps' workflow.
+// Alone, a field is tied as it always was: its "__step_<id>" marker, then
+// master_form_field (findStepForField). Linked workflows' steps can share
+// workflow_step_id (and so markers) with the opened workflow's, so with them a
+// field is tied by master_form_field only, the opened workflow's rows first.
+export const buildStepFinder = (ownSteps, linkedSteps, markers) => {
+  if (linkedSteps?.length) return buildMasterFormFieldFinder([...ownSteps, ...linkedSteps]);
+  const { workflowSteps, woStepMap } = buildWorkflowMaps(ownSteps);
+  return (pdfName, name) => {
+    const step = findStepForField(workflowSteps, markers, pdfName, name);
+    return step ? withStepRow(step, woStepMap.get(step.workflow_step_id)) : null;
+  };
+};
+
+// Work order step rows by work_order_workflow_step_id, for a field's workOrderWorkflowStepId.
+export const buildStepRowMap = rows =>
+  new Map(rows.map(row => [String(row.work_order_workflow_step_id), row]));
+
+// The fields of a form tied to one work order step row, by its master_form_field
+// (as signing has always matched them), with or without a choice suffix.
+const findStepRowFields = (pdfDoc, form, stepRow) =>
+  stepRow
+    ? extractFormFields(pdfDoc, form, { findStep: buildMasterFormFieldFinder([stepRow]) }).filter(
+        descriptor => descriptor.bindingType === 'step',
+      )
+    : [];
+
+// Choices a Signature step offers that hold text, not the signature (the API's
+// generatePdfByStep skips the same ones when it draws a signature).
+const TEXT_CHOICES = new Set(['note', 'inputvalue', 'checkbox']);
+// Field types a signature can sit on when the field has no choice suffix
+const SIGNATURE_SLOT_TYPES = new Set(['text', 'signature', 'image', 'button']);
+
+// Whether a field tied to a Signature step shows its signature
+const isSignatureSlot = descriptor =>
+  descriptor.choice == null
+    ? SIGNATURE_SLOT_TYPES.has(descriptor.type)
+    : !TEXT_CHOICES.has(descriptor.choice.toLowerCase());
+
+// The rectangle of a field's first widget and the page it is on (page 1 when
+// unknown, where signatures were always drawn).
+const getWidgetPlacement = (pdfDoc, descriptor) => {
+  const pages = pdfDoc.getPages();
+  const rect = descriptor.field.acroField.getWidgets()[0]?.getRectangle();
+  return { rect, page: pages[descriptor.page ?? 0] ?? pages[0] };
+};
+
+// { choice_result } of a work order step, stored as JSON text or already parsed.
+const parseChoiceResult = woStep => {
+  const value = woStep?.choice_result;
+  if (value && typeof value === 'object') return value;
+  try {
+    return JSON.parse(value || '{}') ?? {};
+  } catch {
+    return {};
+  }
+};
+
 const fillSimpleFields = ({
   form,
-  localMap,
-  calcMap,
-  remoteMap,
+  fields,
   dataSources,
   masterData,
   caliculation_data,
   markers,
+  equipmentSlots = [],
 }) => {
-  for (const field of form.getFields()) {
-    const name = field.getName();
-    if (!name || name.includes('.') || isFormMarkerField(name)) continue;
+  for (const descriptor of fields) {
+    // Mapped fields, plus the unbound ones without a choice suffix (locked and
+    // left blank, as before); an unbound "<base>.<Choice>" field stays untouched.
+    const unbound = descriptor.bindingType === 'none' && descriptor.choice == null;
+    if (descriptor.bindingType !== 'master' && !unbound) continue;
+    const { pdfName } = descriptor;
 
     // Unbound checkboxes, radios, etc. from the Form Builder have no dot either;
     // getTextField throws on them, which used to abort every field after it.
     let tf;
     try {
-      tf = form.getTextField(name);
+      tf = form.getTextField(pdfName);
     } catch {
       continue;
     }
@@ -199,30 +398,26 @@ const fillSimpleFields = ({
 
     tf.enableReadOnly();
     // An image/attachment/barcode slot is not a text value.
-    if (markers?.nonTextFields.has(name)) continue;
+    if (markers?.nonTextFields.has(pdfName)) continue;
     tf.setFontSize(10);
-    const key = name.toLowerCase();
 
-    if (localMap.has(key)) {
-      const f = localMap.get(key);
+    // Only when linked workflows exist; otherwise every field fills exactly as before.
+    if (equipmentSlots.length > 1 && descriptor.equipmentSlot) {
+      const { slot, tableName, fieldName } = descriptor.equipmentSlot;
       tf.setText(
-        String(formatIfDate(dataSources[f.table_name]?.[f.field_name] ?? '')),
+        String(formatIfDate(equipmentSlots[slot - 1]?.[tableName]?.[fieldName] ?? '')),
       );
-    } else if (calcMap.has(key)) {
+    } else if (descriptor.source === 'local') {
       tf.setText(
-        String(
-          formatIfDate(
-            caliculation_data?.[calcMap.get(key).field_name] ?? '',
-          ),
-        ),
+        String(formatIfDate(dataSources[descriptor.tableName]?.[descriptor.fieldName] ?? '')),
       );
-    } else if (remoteMap.has(key)) {
+    } else if (descriptor.source === 'calculation') {
       tf.setText(
-        String(
-          formatIfDate(
-            masterData?.[remoteMap.get(key).pdf_field] ?? '',
-          ),
-        ),
+        String(formatIfDate(caliculation_data?.[descriptor.fieldName] ?? '')),
+      );
+    } else if (descriptor.source === 'remote') {
+      tf.setText(
+        String(formatIfDate(masterData?.[descriptor.fieldName] ?? '')),
       );
     }
   }
@@ -230,23 +425,17 @@ const fillSimpleFields = ({
 
 const fillStepFields = async ({
   form,
-  workflowSteps,
-  woStepMap,
+  fields,
+  woStepByRowId,
   choiceMap,
   noteSummary,
   markers,
 }) => {
-  for (const field of form.getFields()) {
-    const actual = field.getName();
-    if (!actual || !actual.includes('.') || isFormMarkerField(actual)) continue;
-    const dot = actual.lastIndexOf('.');
-    const base = actual.substring(0, dot);
-    const type = actual.substring(dot + 1);
+  for (const descriptor of fields) {
+    if (descriptor.bindingType !== 'step') continue;
+    const { field, pdfName: actual, name: base, choice: type, stepType } = descriptor;
 
-    const matchedStep = findStepForField(workflowSteps, markers, actual, base);
-    if (!matchedStep) continue;
-
-    const woStep = woStepMap.get(matchedStep.workflow_step_id);
+    const woStep = woStepByRowId.get(String(descriptor.workOrderWorkflowStepId));
     if (!woStep) continue;
 
     if (field.constructor.name === 'PDFTextField') {
@@ -254,8 +443,22 @@ const fillStepFields = async ({
       // The Form Builder registers signature and image/attachment/barcode slots
       // as text fields. They take no typed text: the signature is drawn over
       // the field, so lock them rather than fill them with the step's note.
-      if (type === 'Signature' || markers?.nonTextFields.has(actual)) {
+      // Without a choice suffix the step type says so instead.
+      const isMediaSlot =
+        type === 'Signature' ||
+        markers?.nonTextFields.has(actual) ||
+        (type == null && (stepType === 'Signature' || stepType === 'Attach Content'));
+      if (isMediaSlot) {
         textField.enableReadOnly();
+        continue;
+      }
+      // Without a choice suffix, a text field on a choice step (Yes/No,
+      // dropdown) has no text of the step's to show, and saving one back would
+      // send an empty choice_result. Locked and left as it is, as before such
+      // fields were tied to steps.
+      if (type == null && hasStepChoices(woStep)) {
+        textField.enableReadOnly();
+        textField.setFontSize(10);
         continue;
       }
       await HandleUpdateFields(
@@ -265,6 +468,17 @@ const fillStepFields = async ({
         noteSummary,
         woStep.work_order_workflow_step_id,
       );
+    }
+
+    if (field.constructor.name === 'PDFCheckBox' && type == null) {
+      // No choice suffix, so no option to compare a Yes/No answer with: same rule
+      // as the API (generatePdfByStep), checked once a step with no recorded
+      // choice (a Check Box step) is complete. Never unchecked, so a box ticked
+      // by hand in the viewer stays.
+      if (String(woStep.step_complete) === '1' && !parseChoiceResult(woStep)?.choice_result) {
+        await HandleUpdateCheckBox(form.getCheckBox(actual), true, base);
+      }
+      continue;
     }
 
     if (field.constructor.name === 'PDFCheckBox') {
@@ -352,13 +566,20 @@ export const getPdfmapping_fields = async (
       ]),
       getOne('SELECT * FROM sponsor WHERE sponsor_id = ?', [sponsor_id ? sponsor_id : 0]),
     ]);
-    const {
-      workflowSteps,
-      workflowStepMap,
-      woStepMap,
-    } = buildWorkflowMaps(workOrderWorkflowStep);
+    // Steps of the workflows added from this step (associated_workflow entries with a
+    // work_order_workflow_id) fill their own fields on the form too.
+    const { linkedWoWorkflowIds, linkedSteps } = await getLinkedWorkflowSteps(
+      workorderId,
+      workOrderWorkflowStep,
+      wostepid,
+    );
+    const formSteps = [...linkedSteps, ...workOrderWorkflowStep];
+
+    const woStepByRowId = buildStepRowMap(formSteps);
+    // The opened step's master_form is looked up in its own workflow only
+    const { workflowStepMap } = buildWorkflowMaps(workOrderWorkflowStep);
     const map = new Map();
-    const choiceMap = buildChoiceMap(workOrderWorkflowStep, map);
+    const choiceMap = buildChoiceMap(formSteps, map);
     const { localMap, calcMap, remoteMap } = buildFieldMaps(
       localFields,
       calculationFields,
@@ -404,6 +625,13 @@ export const getPdfmapping_fields = async (
     const divisionData = divisionRaw
       ? { ...divisionRaw, name: divisionRaw.division_name }
       : null;
+
+    // Slot 1 is the opened workflow's equipment; slots 2.. follow the linked workflows
+    // in associated_workflow order (blank when one has no equipment yet).
+    const equipmentSlots = [
+      { equipment: equipmentData, manufacturer: manufacturerData },
+      ...(await getLinkedEquipmentSlots(linkedWoWorkflowIds)),
+    ];
 
     const dataSources = {
       customer: customerData,
@@ -458,25 +686,30 @@ export const getPdfmapping_fields = async (
       // (filling, marker removal, saving) works on a field without one.
       await ensureFieldAppearances(pdfDoc, form);
       const markers = readFormMarkers(form);
+      // Every real field with its layout and binding: step fields carry their
+      // workflow step, master fields their data mapping.
+      const fields = extractFormFields(pdfDoc, form, {
+        resolveMaster: pdfName => resolveMasterMapping({ localMap, calcMap, remoteMap }, pdfName),
+        findStep: buildStepFinder(workOrderWorkflowStep, linkedSteps, markers),
+      });
 
       try {
         fillSimpleFields({
           form,
-          localMap,
-          calcMap,
-          remoteMap,
+          fields,
           dataSources,
           masterData,
           caliculation_data,
           markers,
+          equipmentSlots,
         });
       } catch (err) {
       }
       try{
       await fillStepFields({
         form,
-        workflowSteps,
-        woStepMap,
+        fields,
+        woStepByRowId,
         choiceMap,
         noteSummary,
         markers,
@@ -604,144 +837,78 @@ export const getSignFormMappings = async (
     await RNFS.readFile(newFilePath, 'base64'),
   );
   const form = existingPdfDoc.getForm();
-  const formFields = form
-    .getFields()
-    .filter(field => field.getName()?.includes('.') && !isFormMarkerField(field.getName()));
-  // One field at a time, so the signature is drawn before the PDF is saved below
-  // (forEach with an async callback saved it before embedPng finished).
-  for (const field of formFields) {
 
-      let fieldName = field.getName();
-      let field_stepType;
+  // The fields tied to the signature step (by its master_form_field) that show
+  // a signature; only a Signature step draws one.
+  const signatureStepRow = workOrderWorkflowStep.find(
+    step => String(step?.work_order_workflow_step_id) === String(workorder_step_id),
+  );
+  const signatureFields =
+    signatureStep?.choice_attribute?.step_type === 'Signature'
+      ? findStepRowFields(existingPdfDoc, form, signatureStepRow).filter(isSignatureSlot)
+      : [];
+  const woStep = workOrderWorkflowStep.find(
+    step => step?.workflow_step_id === signatureStep?.choice_attribute?.workflow_step_id,
+  );
 
-      if (fieldName?.includes('.')) {
-        const lastDotIndex = fieldName.lastIndexOf('.');
-        const fieldBase = fieldName.substring(0, lastDotIndex);
-        const fieldStepType = fieldName.substring(lastDotIndex + 1);
-
-        fieldName = fieldBase;
-        field_stepType = fieldStepType;
-      } else {
-        fieldName = fieldName;
-      }
-      // compare fieldname with master form field of the desired signature step
-      const fieldNameMatched = signatureStep?.choice_attribute.master_form_field?.trim().toLowerCase() ===
-        fieldName?.trim().toLowerCase();
-      const matchedStep = fieldNameMatched ? signatureStep : null;
-      if (!matchedStep) {
-        continue; // skip to next field
-      }
-      if (matchedStep.choice_attribute.step_type === 'Signature') {
-        const stepId = matchedStep ? matchedStep?.choice_attribute.workflow_step_id : null;
-        const woStep = workOrderWorkflowStep.find(
-          step => step?.workflow_step_id === stepId,
+  if (signatureFields.length > 0 && woStep) {
+    try {
+      // Use signature base64 directly if provided, otherwise look for attachment
+      let signatureData = signatureBase64;
+      if (!signatureData) {
+        const signatureAttachment = currentAttachments?.find(
+          attachment =>
+            attachment?.reference_id === woStep?.work_order_workflow_step_id &&
+            attachment?.reference_type === notesTagsTypes.work_order_step &&
+            (attachment?.filename?.toLowerCase().includes('signature') ||
+              attachment?.attachment_name?.toLowerCase().includes('signature'))
         );
-
-        if (!woStep) {
-          continue;
+        const signatureImagePath = signatureAttachment?.file_path || signatureAttachment?.original_file_path;
+        if (signatureImagePath && await RNFS.exists(signatureImagePath)) {
+          signatureData = await RNFS.readFile(signatureImagePath, 'base64');
         }
-
-        // Get signature coordinates from pdf_mappings and add signature to PDF
-        try {
-          let rect = null;
-          // Fallback to extracting coordinates from PDF field
-          const acro = typeof field.getAcroField === 'function' ? field.getAcroField() : field.acroField;
-          if (acro && typeof acro.getWidgets === 'function') {
-            const widgets = acro.getWidgets();
-            if (widgets && widgets.length > 0) {
-              rect = widgets[0].getRectangle && widgets[0].getRectangle();
-
-            }
-          }
-
-          if (rect) {
-
-            // Use signature base64 directly if provided, otherwise look for attachment
-            let signatureData = null;
-            let signatureImageBuffer = null;
-
-            if (signatureBase64) {
-              // Use the signature base64 directly
-              signatureData = signatureBase64;
-            } else {
-              // Fallback to looking for signature attachment
-              const signatureAttachment = currentAttachments?.find(
-                attachment =>
-                  attachment?.reference_id === woStep?.work_order_workflow_step_id &&
-                  attachment?.reference_type === notesTagsTypes.work_order_step &&
-                  (attachment?.filename?.toLowerCase().includes('signature') ||
-                    attachment?.attachment_name?.toLowerCase().includes('signature'))
-              );
-
-              if (signatureAttachment) {
-                // Read the signature image from attachment
-                const signatureImagePath = signatureAttachment.file_path || signatureAttachment.original_file_path;
-                if (signatureImagePath && await RNFS.exists(signatureImagePath)) {
-                  const signatureImageBytes = await RNFS.readFile(signatureImagePath, 'base64');
-                  signatureData = signatureImageBytes;
-                }
-              }
-            }
-
-            if (signatureData) {
-              try {
-                // Validate that we have valid image data
-                if (!signatureData || signatureData.length === 0) {
-                  continue;
-                }
-
-                // Convert base64 to buffer (the attachment's image when no base64 was passed)
-                const signatureImageBuffer = Buffer.from(signatureData, 'base64');
-
-                // Validate buffer size
-                if (signatureImageBuffer.length === 0) {
-                  continue;
-                }
-
-                // Embed the signature image in the PDF
-                const pngImage = await existingPdfDoc.embedPng(signatureImageBuffer);
-
-                // Get the first page (assuming single page form)
-                const pages = existingPdfDoc.getPages();
-                if (pages) {
-                  const pageIndex = Number(field.pageNumber) - 1;
-
-                  const page = pages[0];
-
-                  // Fit signature within the PDF field while preserving aspect ratio
-                  const imgW = pngImage.width;
-                  const imgH = pngImage.height;
-                  const scale = Math.min(rect.width / imgW, rect.height / imgH);
-                  const drawWidth = imgW * scale;
-                  const drawHeight = imgH * scale;
-
-                  // Center within the field
-                  const xOffset = (rect.width - drawWidth) / 2;
-                  const yOffset = (rect.height - drawHeight) / 2;
-
-                  if (drawWidth > 0 && drawHeight > 0 && rect.x >= 0 && rect.y >= 0) {
-                    // White background to clear the "SIGN HERE" label
-                    page.drawRectangle({
-                      x: rect.x,
-                      y: rect.y,
-                      width: rect.width,
-                      height: rect.height,
-                      color: rgb(1, 1, 1),
-                    });
-                    page.drawImage(pngImage, {
-                      x: rect.x + xOffset,
-                      y: rect.y + yOffset,
-                      width: drawWidth,
-                      height: drawHeight,
-                    });
-                  }
-                }
-              } catch (signatureError) {}
-            }
-          }
-        } catch (coordErr) {}
-
       }
+
+      const signatureImageBuffer = signatureData ? Buffer.from(signatureData, 'base64') : null;
+      if (signatureImageBuffer?.length > 0) {
+        const pngImage = await existingPdfDoc.embedPng(signatureImageBuffer);
+
+        for (const descriptor of signatureFields) {
+          const { rect, page } = getWidgetPlacement(existingPdfDoc, descriptor);
+          if (!rect || !page) continue;
+
+          // Fit signature within the PDF field while preserving aspect ratio
+          const imgW = pngImage.width;
+          const imgH = pngImage.height;
+          const scale = Math.min(rect.width / imgW, rect.height / imgH);
+          const drawWidth = imgW * scale;
+          const drawHeight = imgH * scale;
+
+          // Center within the field
+          const xOffset = (rect.width - drawWidth) / 2;
+          const yOffset = (rect.height - drawHeight) / 2;
+
+          if (drawWidth > 0 && drawHeight > 0 && rect.x >= 0 && rect.y >= 0) {
+            // White background to clear the "SIGN HERE" label
+            page.drawRectangle({
+              x: rect.x,
+              y: rect.y,
+              width: rect.width,
+              height: rect.height,
+              color: rgb(1, 1, 1),
+            });
+            page.drawImage(pngImage, {
+              x: rect.x + xOffset,
+              y: rect.y + yOffset,
+              width: drawWidth,
+              height: drawHeight,
+            });
+          }
+        }
+      }
+    } catch (signatureError) {
+      console.error('Error drawing signature on form:', signatureError);
+    }
   }
 
   // Save the PDF with embedded signatures
@@ -1042,65 +1209,39 @@ export const removeSignatureFromThegeneratedPdf = async (
     await RNFS.readFile(newFilePath, 'base64'),
   );
   const form = existingPdfDoc.getForm();
-  
-  form
-    .getFields()
-    .filter(field => field.getName()?.includes('.') && !isFormMarkerField(field.getName()))
-    .forEach(async field => {
 
-      let fieldName = field.getName();
-      let field_stepType;
+  // Every field getSignFormMappings draws this step's signature on, plus any
+  // ".Signature" field tied to it whatever the step type.
+  const isSignatureStep = stepAttribute?.[0]?.step_type === 'Signature';
+  const signatureFields = findStepRowFields(existingPdfDoc, form, workOrderWorkflowStep[0]).filter(
+    descriptor => descriptor.choice === 'Signature' || (isSignatureStep && isSignatureSlot(descriptor)),
+  );
 
-      if (fieldName?.includes('.')) {
-        const lastDotIndex = fieldName.lastIndexOf('.');
-        const fieldBase = fieldName.substring(0, lastDotIndex);
-        const fieldStepType = fieldName.substring(lastDotIndex + 1);
+  for (const descriptor of signatureFields) {
+    try {
+      const { rect, page } = getWidgetPlacement(existingPdfDoc, descriptor);
+      if (!rect || !page) continue;
 
-        fieldName = fieldBase;
-        field_stepType = fieldStepType;
-      } else {
-        fieldName = fieldName;
-      }
+      // Draw white rectangle to clear the signature
+      page.drawRectangle({
+        x: rect.x,
+        y: rect.y,
+        width: rect.width,
+        height: rect.height,
+        color: rgb(1, 1, 1),
+      });
 
-      if (field_stepType === 'Signature' && fieldName === stepAttribute?.[0]?.master_form_field) {
-        try {
-          const acro = typeof field.getAcroField === 'function' ? field.getAcroField() : field.acroField;
-
-          if (acro && typeof acro.getWidgets === 'function') {
-            const widgets = acro.getWidgets();
-
-            if (widgets && widgets.length > 0) {
-              const rect = widgets[0].getRectangle && widgets[0].getRectangle();
-
-              if (rect) {
-                const pages = existingPdfDoc.getPages();
-                const page = pages[0];
-
-                // Draw white rectangle to clear the signature
-                page.drawRectangle({
-                  x: rect.x,
-                  y: rect.y,
-                  width: rect.width,
-                  height: rect.height,
-                  color: rgb(1, 1, 1),
-                });
-
-                // Draw "SIGN HERE" label back
-                // page.drawText('SIGN HERE', {
-                //   x: rect.x + rect.width / 2 - 25,
-                //   y: rect.y + rect.height / 2 - 5,
-                //   size: 8,
-                //   color: rgb(0.6, 0.6, 0.6),
-                // });
-              }
-            }
-          }
-        } catch (err) {
-          console.error('Error removing signature:', err);
-        }
-      }
-
-    })
+      // Draw "SIGN HERE" label back
+      // page.drawText('SIGN HERE', {
+      //   x: rect.x + rect.width / 2 - 25,
+      //   y: rect.y + rect.height / 2 - 5,
+      //   size: 8,
+      //   color: rgb(0.6, 0.6, 0.6),
+      // });
+    } catch (err) {
+      console.error('Error removing signature:', err);
+    }
+  }
 
     const pdfBytes = await existingPdfDoc.save();
     const updatedPdfBase64 = Buffer.from(pdfBytes).toString('base64');

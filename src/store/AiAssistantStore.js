@@ -57,6 +57,22 @@ export const getRecentRecords = async () => {
     .map(({ type, id, viewed_at }) => ({ type, id, viewed_at }));
 };
 
+// The button's place and visibility, shared by the button and the Settings
+// switch. Neither is stored: each launch starts with the button shown in its
+// default corner, and so does showing it again after it was hidden.
+export const useAiFabStore = create(set => ({
+  // { side: 'left' | 'right', fromBottom: number, tucked: boolean }, or null
+  // for the default corner.
+  position: null,
+  fabHidden: false,
+  handleFromBottom: null,
+  setFabHidden: fabHidden => set({ fabHidden, position: null }),
+  setPosition: position => set({ position }),
+  setHandleFromBottom: handleFromBottom => set({ handleFromBottom }),
+  // Shown again at `position` (from the edge handle).
+  showFabAt: position => set({ fabHidden: false, position }),
+}));
+
 export const useAiAssistantStore = create(set => ({
   // Most recent last: going back from a pushed screen reveals the one below.
   contexts: [],
