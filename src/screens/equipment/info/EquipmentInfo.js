@@ -842,6 +842,7 @@ const EquipmentInfo = ({route, navigation}) => {
         <ScrollView
           testID={equipment_test_ids.equipment_info_refresh}
           accessibilityLabel={equipment_test_ids.equipment_info_refresh}
+          keyboardShouldPersistTaps="handled"
           refreshControl={
             isConnected ? (
               <RefreshControl refreshing={refreshing} onRefresh={handlePullToRefresh} />
