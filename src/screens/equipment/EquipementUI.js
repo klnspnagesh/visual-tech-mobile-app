@@ -1568,12 +1568,8 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       const noteVal = canSetNote ? resultObject['Note'] ?? '' : '';
       const locationVal = canSetLocation ? resultObject['Location'] ?? '' : '';
 
-      setScanEquipErrors(prev => ({
-        ...prev,
-        ...(aiEquipmentType && { equipment_type: '' }),
-        ...(aiManufacturer && { manufacturer: '' }),
-        ...(aiModelNumber && canSetModel && { model: '' }),
-      }));
+      // Each scan starts with a clean slate; errors from a previous scan don't carry over.
+      setScanEquipErrors({});
 
       // The additional fields on screen; replaced when the scan loads a new equipment type.
       let scanAdditionalFields = addtionalFields;
