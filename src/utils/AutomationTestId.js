@@ -473,6 +473,7 @@ export const workflows_test_ids = {
   workflow_expanded_attachment_item: (id) => `workflow_expanded_attachment_item_${id}`,
   workflow_expanded_attachments_collapse: 'workflow_expanded_attachments_collapse',
   workflow_view_form_button: (id) => `workflow_view_form_button_${id}`,
+  workflow_multi_workflow_button: (id) => `workflow_multi_workflow_button_${id}`,
   workflow_signature_card_edit_image: (id) => `workflow_signature_card_edit_image_${id}`,
   workflow_signature_card_edit: (id) => `workflow_signature_card_edit_${id}`,
   workflow_signature_card_delete: (id) => `workflow_signature_card_delete_${id}`,
@@ -1145,6 +1146,7 @@ export const settings_modal_test_ids = {
 
 export const estimate_details_test_ids = {
   back_button: 'estimate_details_back_button',
+  header_title: 'estimate_details_header_title',
   info_section: 'estimate_details_info_section',
   site: 'estimate_details_site',
   billing: 'estimate_details_billing',

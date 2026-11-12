@@ -21,3 +21,12 @@ export const WorkflowProvider = ({ children }) => {
 };
 
 export const useWorkflowContext = () => useContext(WorkflowContext);
+
+// Whether the Workflow tab is the one on screen. Tab hosts that put the
+// workflow beside other tabs (TopTabsNavigation) provide it; anywhere else the
+// workflow is the only thing on its screen, so it defaults to visible.
+const WorkflowTabVisibleContext = createContext(true);
+
+export const WorkflowTabVisibleProvider = WorkflowTabVisibleContext.Provider;
+
+export const useWorkflowTabVisible = () => useContext(WorkflowTabVisibleContext);

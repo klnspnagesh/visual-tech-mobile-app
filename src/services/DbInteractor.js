@@ -135,6 +135,54 @@ const repointOfflineLaborId = (oldId, newId, { jsonKeys, column, quoteNew = fals
   });
 };
 
+// "Multi Workflow" copies added offline reference uuids: a queued copy's linked_wo_step_id
+// (the step it was added from, when that step was made offline too) and the root step's
+// associated_workflow entry for the copy. Swap the real ids in once those sync. Failures are
+// only logged, so the workflow's own sync never fails on them.
+const repointLinkedWoStepIds = steps => {
+  const offlineSteps = steps.filter(({ uuid, serverId }) => uuid && serverId != null && String(uuid) !== String(serverId));
+  if (!offlineSteps.length) return Promise.resolve();
+  return new Promise(resolve => {
+    db.transaction(
+      tx => {
+        offlineSteps.forEach(({ uuid, serverId }) => {
+          tx.executeSql(
+            'UPDATE Transactions SET transaction_data = REPLACE(transaction_data, ?, ?) WHERE server_sync = 0 AND table_name = ?',
+            [`"linked_wo_step_id":"${uuid}"`, `"linked_wo_step_id":${Number(serverId)}`, tableName.work_order_workflow],
+          );
+        });
+      },
+      error => {
+        console.error('Repointing linked_wo_step_id failed:', error);
+        resolve();
+      },
+      () => resolve(),
+    );
+  });
+};
+
+const repointAssociatedWorkflowId = (clientWfId, serverWfId) => {
+  if (!clientWfId || serverWfId == null || String(clientWfId) === String(serverWfId)) {
+    return Promise.resolve();
+  }
+  const offlineEntry = `"work_order_workflow_id":"${clientWfId}"`;
+  return new Promise(resolve => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE work_order_workflow_step SET attribute = REPLACE(attribute, ?, ?) WHERE attribute LIKE ?',
+          [offlineEntry, `"work_order_workflow_id":${Number(serverWfId)}`, `%${offlineEntry}%`],
+        );
+      },
+      error => {
+        console.error('Repointing associated_workflow failed:', error);
+        resolve();
+      },
+      () => resolve(),
+    );
+  });
+};
+
 // Excludes offline placeholder assignments (see updateAssignments) — they are re-keyed by
 // their own pending labor call's sync, not by the work order's.
 const PENDING_LABOR_CLIENT_IDS_SQL = `SELECT client_id FROM Transactions
@@ -677,6 +725,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateTransactionInUUID(data, transID, clientId);
       await UpdateWorkFlowAfterServerDataSync(workflowData);
       await UpdateWorkFlowStepsAfterServerDataSync(workflowData);
+      await repointAssociatedWorkflowId(clientId, serverWfId);
       await UpdateWork_Order_WorkflowDependency(clientId, workflowData);
       await updateDependcyEndPointsMemoryBoard(clientId, serverWfId);
       await updateDependcyEndPointsWorkFlowEquipment(clientId, serverWfId);
@@ -2763,6 +2812,9 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
   }
 
   await UpdateWorkFlowStepsFunction(updates);
+  await repointLinkedWoStepIds(
+    updates.map(update => ({ uuid: update?.uuid_id, serverId: update?.work_order_workflow_step_id })),
+  );
 };
 
 const getWorkFlowUnsyncData = (workflowId, workOrderId) => {

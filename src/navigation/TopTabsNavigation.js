@@ -36,6 +36,7 @@ import { getRemoteDownload, getRemoteDownloadResult, holdRemotePreview, isRemote
 import { getReadOnlyParams } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import WoSignatureHost from '../components/signature/WoSignatureHost';
 import { useWoCompletionSignatureMissing, useWoSignatureMissing, useWoSignatureStore } from '../store/WoSignatureStore';
+import { WorkflowTabVisibleProvider } from '../screens/workflow/WorkflowContext';
 
 const PREVIEW_DOWNLOAD_TIMEOUT_MS = 15000;
 
@@ -530,6 +531,7 @@ const renderScene = useCallback(
         onReadOnlyPress={isPreviewPending ? undefined : handleReadOnlyHalt}
       />
 
+      <WorkflowTabVisibleProvider value={routes[index]?.key === 'workflow'}>
       <TabView
         key={tabViewKey}
         navigationState={{ index, routes }}
@@ -590,6 +592,7 @@ const renderScene = useCallback(
         }}
         style={{ backgroundColor: Colors.white }}
       />
+      </WorkflowTabVisibleProvider>
 
       {params && !isPreviewPending && (
         <TopSocketSyncHandler
