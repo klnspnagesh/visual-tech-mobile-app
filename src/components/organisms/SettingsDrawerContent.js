@@ -57,6 +57,8 @@ import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore } from '../..
 import { calculateTotalSeconds, formatHM } from '../../screens/Labors/laborTotals';
 import { useWalkthroughStore } from '../../store/walkthroughStore';
 import { WALKTHROUGH_LABELS } from './walkthrough/walkthroughText';
+import { useAiFabStore } from '../../store/AiAssistantStore';
+import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
 
 
@@ -73,6 +75,9 @@ const SettingsDrawerContent = props => {
   const [currentMode, setCurrentMode] = useState('production');
   const [forceOffline, setForceOfflineState] = useState(isForceOffline());
   const [thirdPartySyncLoading, setThirdPartySyncLoading] = useState(false);
+  const {subscribedPackages} = UseAppContext();
+  const aiFabHidden = useAiFabStore(state => state.fabHidden);
+  const setAiFabHidden = useAiFabStore(state => state.setFabHidden);
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
   const userDetails = useLoginDetailsStore.getState()?.userDetails;
@@ -697,6 +702,23 @@ const SettingsDrawerContent = props => {
               showToast(WALKTHROUGH_LABELS.MENU_RESET_DONE);
             },
           )}
+
+          {/* Brings back the AI button after it was dragged onto its X. */}
+          {subscribedPackages?.hasAI ? (
+            <View style={styles.firstView}>
+              <View style={styles.menuRowLeft}>
+                <Icon name="sparkles-outline" size={theme.iconSize.sm} color={Colors.black3} />
+                <CustomText txtStyle={styles.innerTextView(fontSize)} text={Strings.SHOW_AI_BUTTON} />
+              </View>
+              <Switch
+                testID={settings_modal_test_ids.settings_modal_show_ai_button}
+                accessible={true}
+                accessibilityLabel={settings_modal_test_ids.settings_modal_show_ai_button}
+                value={!aiFabHidden}
+                onValueChange={show => setAiFabHidden(!show)}
+              />
+            </View>
+          ) : null}
 
           {menuRow(
             settings_modal_test_ids.settings_modal_pin_manager,

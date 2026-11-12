@@ -50,8 +50,8 @@ import useLabourStore from '../TopDetailLabour/LabourStore';
 import Strings from '../../utils/Strings';
 import { scale, moderateScale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
-import Orientation from 'react-native-orientation-locker';
-import { shareFun } from '../../services/WorkOrderService';
+import { buildShareUrl } from '../../services/WorkOrderService';
+import SharingOptionsModal from '../../screens/workorder/workorder/modals/SharingOptionsModal';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { useWalkthroughTarget } from '../organisms/walkthrough/walkthroughRegistry';
 
@@ -286,24 +286,18 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
     stopRecordingHandler()
   };
 
+  // The Share modal, as for a work order: the equipment's web link to copy,
+  // Quick Share (the system share sheet) or a QR code. The modal keeps the
+  // share sheet up across a rotation itself.
+  const [shareUrl, setShareUrl] = React.useState('');
+  const [sharingModal, setSharingModal] = React.useState(false);
+  const shareEquipObj = route?.params?.equipObj;
+  const shareCustId = route?.params?.custNo ?? route?.params?.custNum ?? route?.params?.customer_id;
   const handleShare = async () => {
-    const equipObj = route?.params?.equipObj;
-    const custId = route?.params?.custNo ?? route?.params?.custNum ?? route?.params?.customer_id;
-    Orientation.getOrientation(async (orientation) => {
-      if (orientation.includes('LANDSCAPE')) {
-        Orientation.lockToLandscape();
-      } else {
-        Orientation.lockToPortrait();
-      }
-
-      try {
-        await shareFun(route?.params, custId, equipObj);
-      } finally {
-        setTimeout(() => {
-          Orientation.unlockAllOrientations();
-        }, 1500);
-      }
-    });
+    const url = await buildShareUrl(route?.params, shareCustId, shareEquipObj);
+    if (!url) return;
+    setShareUrl(url);
+    setSharingModal(true);
   };
 
   const handleBackButton = () => {
@@ -835,6 +829,16 @@ const handleimgChange = async (
           filenameConflictCallbackRef.current = null;
         }}
       />
+      {sharingModal ? (
+        <SharingOptionsModal
+          visible={sharingModal}
+          close={() => setSharingModal(false)}
+          url={shareUrl}
+          item={route?.params}
+          custId={shareCustId}
+          equipObj={shareEquipObj}
+        />
+      ) : null}
     </View>
   );
 };
