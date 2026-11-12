@@ -23,6 +23,11 @@ const MAX_ID_HOST_LENGTH = 1000;
 
 const isOfflineToken = token => /[A-Za-z]/.test(token) && /\d/.test(token);
 
+const BLOB_MIN_LENGTH = 1000;
+const isBinaryBlob = value =>
+  value.length >= BLOB_MIN_LENGTH &&
+  (/^data:[^,]{0,100};base64,/.test(value) || /^[A-Za-z0-9+/=\r\n]+$/.test(value));
+
 const queryFirst = (sql, params) =>
   new Promise(resolve => {
     db.transaction(tx => {
@@ -109,7 +114,9 @@ const hasPendingParent = async (token, transactionId, depth = 0) => {
 };
 
 const collectFromString = (value, tokens) => {
-  (String(value).match(TOKEN_PATTERN) || []).forEach(token => {
+  const text = String(value);
+  if (isBinaryBlob(text)) return;
+  (text.match(TOKEN_PATTERN) || []).forEach(token => {
     if (isOfflineToken(token)) tokens.add(token);
   });
 };
