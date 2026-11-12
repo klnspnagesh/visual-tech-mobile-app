@@ -1,10 +1,4 @@
-// The assistant's floating button. It can be dragged anywhere and settles on
-// the nearer side edge; let go right at an edge and it tucks half off the
-// screen, leaving a tab that slides it back out when tapped. Dragged on down
-// past its lowest resting place (onto the tab bar), an X appears there:
-// dropped on it, the button hides until the next launch or until it is
-// switched back on in Settings. Where it was left is not kept: it starts in
-// its default corner each launch (useAiFabStore).
+
 
 import React from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -13,6 +7,7 @@ import CloseXIcon from '../../assets/Images/CloseX.svg';
 import Colors from '../../utils/Colors';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import { useAiFabStore } from '../../store/AiAssistantStore';
+import AiFabEdgeHandle, { HANDLE_HEIGHT } from './AiFabEdgeHandle';
 
 const FAB_SIZE = 56;
 const ICON_SIZE = 26;
@@ -45,6 +40,9 @@ const AiAssistantFab = ({ onPress }) => {
   const fabHidden = useAiFabStore(state => state.fabHidden);
   const setPosition = useAiFabStore(state => state.setPosition);
   const setFabHidden = useAiFabStore(state => state.setFabHidden);
+  const handleFromBottom = useAiFabStore(state => state.handleFromBottom);
+  const setHandleFromBottom = useAiFabStore(state => state.setHandleFromBottom);
+  const showFabAt = useAiFabStore(state => state.showFabAt);
   const position = moved ?? DEFAULT_POSITION;
 
   // Anchored at the bottom left corner; `translate` moves it from there.
@@ -139,6 +137,23 @@ const AiAssistantFab = ({ onPress }) => {
     }),
   ).current;
 
+  const clampHandle = React.useCallback(
+    fromBottom =>
+      Math.min(Math.max(fromBottom, MIN_BOTTOM), Math.max(MIN_BOTTOM, height - HANDLE_HEIGHT - TOP_GAP)),
+    [height],
+  );
+  const handleBottom = clampHandle(handleFromBottom ?? height * 0.35);
+  // Swiped out of the handle: the button slides in from the right edge and
+  // rests beside where the handle was.
+  const restoreFromHandle = React.useCallback(
+    fromBottom => {
+      const bottom = clampBottom(fromBottom + (HANDLE_HEIGHT - FAB_SIZE) / 2);
+      translate.setValue({ x: width, y: -bottom });
+      showFabAt({ side: 'right', fromBottom: bottom, tucked: false });
+    },
+    [clampBottom, translate, width, showFabAt],
+  );
+
   // A tucked button's tap brings it back out; otherwise it opens the assistant.
   const press = () => {
     if (position.tucked) setPosition({ ...position, tucked: false });
@@ -158,7 +173,14 @@ const AiAssistantFab = ({ onPress }) => {
           <CloseXIcon width={24} height={24} />
         </View>
       ) : null}
-      {fabHidden ? null : (
+      {fabHidden ? (
+        <AiFabEdgeHandle
+          fromBottom={handleBottom}
+          clamp={clampHandle}
+          onRestore={restoreFromHandle}
+          onMove={setHandleFromBottom}
+        />
+      ) : (
         <Animated.View
           {...responder.panHandlers}
           style={[styles.fab, { transform: translate.getTranslateTransform() }]}

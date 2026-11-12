@@ -74,7 +74,10 @@ export const getWorkorderAttachments = async (
   }
 };
 
-export const shareFun = async (item, custId, equipObj = null) => {
+// The web link that opens this work order (or, with `equipObj`, this piece
+// of equipment) signed in as the current user. Null when it cannot be built
+// yet (the share key is still loading); the user has been told.
+export const buildShareUrl = async (item, custId, equipObj = null) => {
   const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
@@ -89,7 +92,7 @@ export const shareFun = async (item, custId, equipObj = null) => {
   if (!secretKeyforPin) {
     console.error('Secret key missing');
     Alert.alert('Unable to Share', 'Please try again in a moment.');
-    return;
+    return null;
   }
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
   const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
@@ -102,14 +105,10 @@ export const shareFun = async (item, custId, equipObj = null) => {
 
   if (equipObj) {
     const equipmentId = item?.equipmentId ?? item?.params?.equipmentId;
-    const message =
+    return (
       Environment.shareUrl +
-      `#/AddEquipments/${MathTruncStringHandler(equipmentId)}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`;
-    Share.share({ message }).catch((error) => {
-      console.error('[WorkOrderService] shareFun Share.share failed:', error);
-      Alert.alert('Unable to Share', 'Please try again.');
-    });
-    return;
+      `#/AddEquipments/${MathTruncStringHandler(equipmentId)}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`
+    );
   }
 
   const assignIdValue =
@@ -122,10 +121,16 @@ export const shareFun = async (item, custId, equipObj = null) => {
   );
 
   const customerId = item?.Customer?.id ? item.Customer.id : custId;
-  const message =
+  return (
     Environment.shareUrl +
-    `#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
+    `#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`
+  );
+};
 
+// The system share sheet with that link (Quick Share).
+export const shareFun = async (item, custId, equipObj = null) => {
+  const message = await buildShareUrl(item, custId, equipObj);
+  if (!message) return;
   Share.share({ message }).catch((error) => {
     console.error('[WorkOrderService] shareFun Share.share failed:', error);
     Alert.alert('Unable to Share', 'Please try again.');

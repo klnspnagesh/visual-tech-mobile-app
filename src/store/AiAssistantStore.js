@@ -65,8 +65,12 @@ export const useAiFabStore = create(set => ({
   // for the default corner.
   position: null,
   fabHidden: false,
+  handleFromBottom: null,
   setFabHidden: fabHidden => set({ fabHidden, position: null }),
   setPosition: position => set({ position }),
+  setHandleFromBottom: handleFromBottom => set({ handleFromBottom }),
+  // Shown again at `position` (from the edge handle).
+  showFabAt: position => set({ fabHidden: false, position }),
 }));
 
 export const useAiAssistantStore = create(set => ({

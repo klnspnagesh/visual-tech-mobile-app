@@ -1397,6 +1397,7 @@ export const ai_troubleshoot_test_ids = {
   fab_tucked: 'ai_assistant_fab_tucked',
   // The X shown while the button is dragged; dropped there it hides.
   fab_hide_target: 'ai_assistant_fab_hide_target',
+  fab_edge_handle: 'ai_assistant_fab_edge_handle',
   panel_close: 'ai_assistant_panel_close',
   history: 'ai_assistant_history_button',
   new_chat: 'ai_assistant_new_chat_button',
