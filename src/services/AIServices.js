@@ -540,7 +540,6 @@ export const sendTroubleshootToolResults = async ({ troubleshootSessionId, resul
 // Earlier conversations on a work order, or on a piece of equipment across all
 // its work orders, newest first.
 export const getTroubleshootSessions = async ({ workOrderId, equipmentId, customerId, limit = 10 }) => {
-  console.log({ workOrderId, equipmentId, customerId, limit }, 'dsrdydfgs');
   try {
     const response = await middlewareApi.get('/Equipment/ai/troubleshoot/sessions', {
       params: {

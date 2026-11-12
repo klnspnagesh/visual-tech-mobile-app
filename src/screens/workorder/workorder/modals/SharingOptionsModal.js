@@ -36,7 +36,9 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 const ROTATION_DEBOUNCE_MS = 400;
 const { ShareOverlayModule } = NativeModules;
 
-const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
+// `equipObj`: sharing a piece of equipment rather than a work order (Quick
+// Share then sends the equipment link).
+const SharingOptionsModal = ({ visible, close, url, item, custId, equipObj = null }) => {
   const { width, height } = useWindowDimensions();
 
   const isLandscape = width > height;
@@ -146,7 +148,7 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
 
 const handleQuickShare = async () => {
   quickShareActiveRef.current = true;
-  await shareFun(item, custId);
+  await shareFun(item, custId, equipObj);
 };
 
   return (

@@ -1135,6 +1135,7 @@ export const settings_modal_test_ids = {
   settings_modal_report_bug: 'settings_modal_report_bug',
   settings_modal_text_icon_setting: 'settings_modal_text_icon_setting',
   settings_modal_pin_manager: 'settings_modal_pin_manager',
+  settings_modal_show_ai_button: 'settings_modal_show_ai_button',
   settings_modal_sync_offline: 'settings_modal_sync_offline',
   settings_modal_sync_third_party: 'settings_modal_sync_third_party',
   settings_modal_network_logs_close: 'settings_modal_network_logs_close',
@@ -1394,6 +1395,11 @@ export const ai_troubleshoot_test_ids = {
   chat_message: id => `ai_troubleshoot_chat_message_${id}`,
   chat_open: 'ai_troubleshoot_chat_open_button',
   fab: 'ai_assistant_fab_button',
+  // The button tucked half off a side edge; a tap slides it back out.
+  fab_tucked: 'ai_assistant_fab_tucked',
+  // The X shown while the button is dragged; dropped there it hides.
+  fab_hide_target: 'ai_assistant_fab_hide_target',
+  fab_edge_handle: 'ai_assistant_fab_edge_handle',
   panel_close: 'ai_assistant_panel_close',
   history: 'ai_assistant_history_button',
   new_chat: 'ai_assistant_new_chat_button',
