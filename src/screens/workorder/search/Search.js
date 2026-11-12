@@ -9,8 +9,10 @@ import {
   IconNames,
   JustifyContentProps,
   alignProps,
+  scaleIconBox,
 } from '../../../utils/Values';
 import CustomIcon from '../../../components/atoms/CustomIcon';
+import {useFontSize} from '../../../components/FontSizeContext';
 import FilterIcon from '../../../assets/Images/Filter.svg';
 import InputPlaceholder, {
   showsPlaceholderOverlay,
@@ -69,6 +71,9 @@ const Search = ({
   // See atoms/InputPlaceholder: Android otherwise clips a placeholder longer
   // than the field ("Please input search" at a large text size). Drawn over
   // the input at the position it reports, so the input itself is untouched.
+  // Re-renders on the icon setting, so the PNG search icon below keeps up
+  // with the vector one (a PNG does not scale on its own).
+  useFontSize();
   const placeholderColor = placeholderTextColor || Colors.searchColor;
   const isControlled = value !== undefined && value !== null;
   const [typedEmpty, setTypedEmpty] = useState(true);
@@ -111,7 +116,10 @@ const Search = ({
       ) : (
         <CustomIcon
           imageUrl={require(GlobalSearchIcon)}
-          imageStyle={styles.settingsIcon(theme.iconSize.sm, theme.iconSize.sm)}
+          imageStyle={styles.settingsIcon(
+            scaleIconBox(theme.iconSize.sm),
+            scaleIconBox(theme.iconSize.sm),
+          )}
         />
       )}
       <TextInput
