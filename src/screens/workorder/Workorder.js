@@ -54,6 +54,8 @@ import { canSyncFromErp, fetchUpdatedDataFromErp } from '../workorderdetails/Det
 import { useWebSocket } from '../WebSocket/WebSocketContext';
 import { applyActivityLineSyncEvents, applyAttachmentSyncEvents, withoutDeletedWorkflowRows, withoutSocketRoutedTables } from '../../services/ModifiedWoSync';
 import { SocketChangesFunction } from '../../components/SocketChanges';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { WORK_ORDER_TOUR_ID, WORK_ORDER_WALKTHROUGH_STEPS } from './workorder/WorkOrderWalkthrough';
 
 const REFRESH_WINDOW_OVERLAP_MS = 2 * 60 * 1000;
 
@@ -384,6 +386,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           navigation={navigation}
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
+          walkthroughTourId={WORK_ORDER_TOUR_ID}
         />
         {!loading || !isFirstLoad.current ? (
           <>
@@ -418,6 +421,11 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           <WorkOrderSkeleton />
         )}
       </View>
+      <Walkthrough
+        tourId={WORK_ORDER_TOUR_ID}
+        steps={WORK_ORDER_WALKTHROUGH_STEPS}
+        ready={!loading}
+      />
     </View>
   );
 };

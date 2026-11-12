@@ -1140,6 +1140,8 @@ export const settings_modal_test_ids = {
   settings_modal_network_logs_close: 'settings_modal_network_logs_close',
   settings_modal_user_profile: 'settings_modal_user_profile',
   settings_modal_simulate_offline_switch: 'settings_modal_simulate_offline_switch',
+  settings_modal_page_tutorials_switch: 'settings_modal_page_tutorials_switch',
+  settings_modal_page_tutorials_reset: 'settings_modal_page_tutorials_reset',
   logout_modal_close: 'logout_modal_close_icon',
 };
 
@@ -1481,4 +1483,16 @@ export const pdf_share_options_modal_test_ids = {
   share: 'pdf_share_options_modal_share_option',
   send_email: 'pdf_share_options_modal_send_email_option',
   download: 'pdf_share_options_modal_download_option',
+};
+
+// Page tour (walkthrough) overlay, shared by every screen's tour.
+export const walkthrough_test_ids = {
+  popover: 'walkthrough_popover',
+  title: 'walkthrough_title',
+  body: 'walkthrough_body',
+  close: 'walkthrough_close',
+  dont_show: 'walkthrough_dont_show',
+  skip: 'walkthrough_skip',
+  back: 'walkthrough_back',
+  next: 'walkthrough_next',
 };

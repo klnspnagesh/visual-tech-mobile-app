@@ -56,6 +56,9 @@ import {refreshEstimateChildren} from '../estimate/data/estimateChildren';
 import { EventRegister } from 'react-native-event-listeners';
 import { AI_WORKFLOW_ADDED_EVENT } from '../../components/AiTroubleshoot/useAiTroubleshoot';
 import { WORKFLOW_SYNCED_EVENT } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { WORKFLOWS_TOUR_ID, WORKFLOWS_WALKTHROUGH_STEPS } from './WorkFlowWalkthrough';
 
 // Which work order / estimate the shared workflow store currently holds (kind:id),
 // so returning to a different one reloads instead of showing the other's workflows.
@@ -79,6 +82,9 @@ const WorkFlow = ({
   isReadOnly,
   onReadOnlyPress,
   parent,
+  // Page tour of this list. A host that shows it as one tab of several passes
+  // false while another tab is active (the tour only knows the stack screen).
+  walkthroughEnabled = true,
 }) => {
  
   const sono = route?.params?.sono;
@@ -284,6 +290,12 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       />
     </KeyboardAvoidingView>
     <KeyboardDoneOverlay/>
+    <Walkthrough
+      tourId={WORKFLOWS_TOUR_ID}
+      steps={WORKFLOWS_WALKTHROUGH_STEPS}
+      ready={!initialLoading}
+      enabled={walkthroughEnabled}
+    />
  </>
 
   );
@@ -336,13 +348,14 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     isReadOnly,
     onReadOnlyPress,
   }) => {
+    const stepTourRef = useWalkthroughTarget(WORKFLOWS_TOUR_ID, 'step');
     if (!item?.id) {
       return null;
     }
 
     return (
       <>
-        <View pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
+        <View ref={stepTourRef} collapsable={false} pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
           <RecursiveStep
             key={item.id}
             node={item}
@@ -393,6 +406,16 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     // jump (see stickyTopCompensation below).
     const fullHeaderHeightsRef = useRef({});
     const [compactStickyHeaderId, setCompactStickyHeaderId] = useState(null);
+
+    // The page tour scrolls the list to reach the status footer. A SectionList
+    // has no scrollTo of its own, so hand the tour its scroll view's;
+    // currentScrollY (kept by handleSectionScroll) is the offset it restores.
+    const tourScrollRef = useMemo(() => ({
+      current: {
+        scrollTo: options => sectionListRef.current?.getScrollResponder?.()?.scrollTo(options),
+      },
+    }), [sectionListRef]);
+    useWalkthroughScroller(WORKFLOWS_TOUR_ID, tourScrollRef, currentScrollY);
 
     // ---- Sticky-header handoff state ---------------------------------------
     // wfIds in render order, kept in sync with processedWorkflows. Used to

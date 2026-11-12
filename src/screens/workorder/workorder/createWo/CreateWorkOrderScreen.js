@@ -35,6 +35,9 @@ import { moderateScale, isTablet, scale } from '../../../../utils/Responsive';
 import Search from '../../search/Search';
 import { notesTagsTypes } from '../../../../utils/constants';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import Walkthrough from '../../../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import { CREATE_WORK_ORDER_TOUR_ID, CREATE_WORK_ORDER_WALKTHROUGH_STEPS } from './CreateWorkOrderWalkthrough';
 
 const getDisplayId = item => {
   const interfaceNo = Number(item?.interface_number);
@@ -47,8 +50,11 @@ const keyExtractor = (item, index) =>
 
 const DuplicateWoRow = React.memo(({item, fontSize, orientation, onPress}) => {
   const testId = work_order_test_ids.duplicate_wo_list_item(item?.work_order_id);
+  // Every row registers; the tour points at the topmost one on screen.
+  const duplicateTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_TOUR_ID, 'duplicate');
   return (
     <Pressable
+      ref={duplicateTourRef}
       testID={testId}
       accessible={true}
       accessibilityLabel={testId}
@@ -105,6 +111,9 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const {handleDuplicateModal, duplicateModalStatus} = WorkOrderUseContext();
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const syncTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_TOUR_ID, 'sync');
+  const createNewTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_TOUR_ID, 'createNew');
+  const searchTourRef = useWalkthroughTarget(CREATE_WORK_ORDER_TOUR_ID, 'search');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -201,9 +210,9 @@ const closeSyncErrorModal = () => {
             <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
           </Pressable>
         </View>
-        {!isConnected && <CommonSyncIcon
+        {!isConnected && <View ref={syncTourRef} collapsable={false}><CommonSyncIcon
           SyncErrorMsgModal={handleSyncPress}
-        />}   
+        /></View>}   
         <View style={styles.headerView}>
           <Text
             style={styles.headerTextView(fontSize)}
@@ -219,6 +228,7 @@ const closeSyncErrorModal = () => {
       />
 
       <Pressable
+        ref={createNewTourRef}
         testID={work_order_test_ids.duplicate_wo_list_create_new}
         accessible={true}
         accessibilityLabel={work_order_test_ids.duplicate_wo_list_create_new}
@@ -250,7 +260,7 @@ const closeSyncErrorModal = () => {
       </Pressable>
 
       {data?.length > 3 && (
-        <View style={{ width: '99%', marginTop: 8 }}>
+        <View ref={searchTourRef} collapsable={false} style={{ width: '99%', marginTop: 8 }}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
             placeholder={Strings.SEARCH}
@@ -307,6 +317,11 @@ const closeSyncErrorModal = () => {
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
+      <Walkthrough
+        tourId={CREATE_WORK_ORDER_TOUR_ID}
+        steps={CREATE_WORK_ORDER_WALKTHROUGH_STEPS}
+        ready={!loading}
+      />
     </View>
   );
 };

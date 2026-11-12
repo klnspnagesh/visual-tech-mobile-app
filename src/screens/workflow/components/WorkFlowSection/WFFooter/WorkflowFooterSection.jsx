@@ -10,6 +10,8 @@ import { theme } from "../../../../../theme";
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 import useWorkOrderDetailsStore from "../../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore";
+import { useWalkthroughTarget } from "../../../../../components/organisms/walkthrough/walkthroughRegistry";
+import { WORKFLOWS_TOUR_ID } from "../../../WorkFlowWalkthrough";
 
 function WorkflowFooterSection({
   workflows,
@@ -23,6 +25,7 @@ function WorkflowFooterSection({
     const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
     const statusData = useLabourStore(state => state.statusData);
     const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
+    const statusTourRef = useWalkthroughTarget(WORKFLOWS_TOUR_ID, 'statusFooter');
     if (!workflows || workflows.length === 0) return null;
     const statusPreference =
               showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
@@ -39,6 +42,7 @@ function WorkflowFooterSection({
       <View style={WorkFlowStyles.cmpltBtnMainView}>
         <View style={WorkFlowStyles.cmpltBtnSubView}>
           <Pressable
+            ref={statusTourRef}
             testID={workflows_test_ids.workflow_update_work_order_status}
             accessible={true}
             accessibilityLabel={workflows_test_ids.workflow_update_work_order_status}

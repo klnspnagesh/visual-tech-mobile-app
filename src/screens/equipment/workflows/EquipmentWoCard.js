@@ -9,13 +9,17 @@ import {equipment_test_ids, work_order_test_ids} from '../../../utils/Automation
 import WoCardStatsIconsRow from '../../workorder/workorder/WoCard/WoCardStatsIconsRow';
 import WoAssignmentsRow, {formatAssignmentTime} from '../../../components/WoAssignmentsRow';
 import DownloadIcon from '../../../assets/Images/download.svg';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
 
 const formatAddress = item =>
   [item.address, item.city, item.state, item.country, item.zip_code]
     .filter(Boolean)
     .join(', ');
 
-const EquipmentWoCard = ({item, fontSize, isFetching, onPress, onDownloadPress, isDownloading}) => {
+// walkthroughTourId: the page tour this card's 'card' step belongs to; null
+// (the default) registers nothing.
+const EquipmentWoCard = ({item, fontSize, isFetching, onPress, onDownloadPress, isDownloading, walkthroughTourId = null}) => {
+  const cardTourRef = useWalkthroughTarget(walkthroughTourId, 'card');
   const testID = equipment_test_ids.equipment_workflow_card(item?.interface_number);
   const downloadTestID = work_order_test_ids.work_order_list_download(item?.interface_number);
   const isAssignmentCard = item?.assignment_id != null;
@@ -26,7 +30,7 @@ const EquipmentWoCard = ({item, fontSize, isFetching, onPress, onDownloadPress, 
     : (item.work_order_date ? moment(item.work_order_date).format('h:mm A') : null);
 
   return (
-    <View style={Workorderstyles.listPageMainView}>
+    <View ref={cardTourRef} collapsable={false} style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
         testID={testID}
         accessible={true}

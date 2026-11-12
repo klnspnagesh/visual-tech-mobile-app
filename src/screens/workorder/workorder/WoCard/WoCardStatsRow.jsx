@@ -10,6 +10,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { shallow, useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
 
 const WoCardStatsRow = ({
   woId,
@@ -19,7 +20,9 @@ const WoCardStatsRow = ({
   description,
   isRemotePreview = false,
   previewMediaCount = 0,
+  walkthroughTourId = null,
 }) => {
+  const countsTourRef = useWalkthroughTarget(walkthroughTourId, 'counts');
   
   const [attachments, setAttachments] = useState([]);
   const [attachCount, setAttachCount] = useState(0);
@@ -95,6 +98,7 @@ useEffect(() => {
         onMediaPress={async () => {
           await navigateTo(MEDIA)();
         }}
+        tourRef={countsTourRef}
       />
       {description ? (
         <View style={Workorderstyles.descriptionView}>

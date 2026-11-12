@@ -30,13 +30,26 @@ import { scale } from '../utils/Responsive';
 import { getRolePermission } from '../utils/rolePermissions';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
 import { EQUIPMENT_SYNCED_EVENT } from '../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
+import { useWalkthroughTarget } from '../components/organisms/walkthrough/walkthroughRegistry';
+import { EQUIPMENT_DETAILS_TOUR_ID } from '../screens/equipment/info/EquipmentDetailsWalkthrough';
+import { EQUIPMENT_WORK_ORDERS_TOUR_ID } from '../screens/equipment/workflows/EquipmentWorkOrdersWalkthrough';
+import { EQUIPMENT_LIBRARY_TOUR_ID } from '../screens/equipment/library/EquipmentLibraryWalkthrough';
+
+// Each tab has its own page tour; the scene mounts it (see renderScene) and
+// the header and tab bar register their steps under the active tab's tour.
+const TAB_TOUR_IDS = {
+  details: EQUIPMENT_DETAILS_TOUR_ID,
+  workOrders: EQUIPMENT_WORK_ORDERS_TOUR_ID,
+  library: EQUIPMENT_LIBRARY_TOUR_ID,
+};
 
 // --------------------------------------------------
 // Custom Tab Bar (converted from MyTabBar)
 // --------------------------------------------------
 
-const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
+const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize, walkthroughTourId = null }) => {
   const { width } = useWindowDimensions();
+  const tabsTourRef = useWalkthroughTarget(walkthroughTourId, 'tabs');
   const IS_LARGE_SCREEN = width > 500;
 
   const translateX = useRef(new Animated.Value(0)).current;
@@ -69,7 +82,7 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
   };
 
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View ref={tabsTourRef} collapsable={false} style={{ flexDirection: 'row' }}>
       <Animated.View
         style={{
           position: 'absolute',
@@ -197,14 +210,19 @@ const TopEquipTabsNavigation = ({ route, navigation }) => {
     }
   }, [index, routes]);
 
+  // The scenes stay mounted once visited, so each tour runs only while its tab
+  // is the one on screen (the tour's own focus check only sees this stack screen).
+  const activeTabKey = routes[index]?.key;
+  const activeTourId = TAB_TOUR_IDS[activeTabKey] ?? null;
+
   const renderScene = ({ route }) => {
     switch (route.key) {
       case 'details':
-        return <EquipmentInfo route={{ params }} navigation={navigation} />;
+        return <EquipmentInfo route={{ params }} navigation={navigation} walkthroughActive={activeTabKey === 'details'} />;
       case 'workOrders':
-        return <EquipmentWorkFlows route={{ params }} navigation={navigation} />;
+        return <EquipmentWorkFlows route={{ params }} navigation={navigation} walkthroughActive={activeTabKey === 'workOrders'} />;
       case 'library':
-        return <EquipmentLibrary route={{ params }} navigation={navigation} />;
+        return <EquipmentLibrary route={{ params }} navigation={navigation} walkthroughActive={activeTabKey === 'library'} />;
       default:
         return null;
     }
@@ -223,6 +241,7 @@ const TopEquipTabsNavigation = ({ route, navigation }) => {
         navigation={navigation}
         scrName={scrName}
         libraryProp={libraryProp}
+        walkthroughTourId={activeTourId}
       />
 
       <TabView
@@ -236,6 +255,7 @@ const TopEquipTabsNavigation = ({ route, navigation }) => {
             {...props}
             fontSize={fontSize}
             iconSize={iconSize}
+            walkthroughTourId={activeTourId}
           />
         )}
       />

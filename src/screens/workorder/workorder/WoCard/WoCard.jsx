@@ -40,16 +40,19 @@ import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { canDownloadRemoteWorkOrder, downloadRemoteWorkOrder } from '../workOrderUtils/RemoteWorkOrderPreview';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
 
 
 
-const WoCard = ({assignmentId, params, navigation, openModal}) => {
+const WoCard = ({assignmentId, params, navigation, openModal, walkthroughTourId = null}) => {
   const item = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId],
     shallow
   );
  const { subscribedPackages } = UseAppContext();
  const canDeleteWoListTag = getRolePermission('workOrders.list.tags.delete');
+  const cardTourRef = useWalkthroughTarget(walkthroughTourId, 'card');
+  const tagsTourRef = useWalkthroughTarget(walkthroughTourId, 'tags');
 
   const orientation = HandleModeChange();
 
@@ -196,7 +199,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
   }, [item, isRemotePreview, Customer, assignmentId, params, navigation, workorderPreferences, subscribedPackages]);
 
   return (
-    <View style={styles.listPageMainView}>
+    <View ref={cardTourRef} collapsable={false} style={styles.listPageMainView}>
       <TouchableHighlight
         testID={work_order_test_ids.work_order_card_click}
         accessible={true}
@@ -222,6 +225,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
               assignId={assignmentId}
               address={item?.woAdress}
               statusData={item?.status_data}
+              walkthroughTourId={walkthroughTourId}
             />
 
             <WoCardSchedule
@@ -233,10 +237,12 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
               interfaceNumber={item?.interfacenumber}
               item={item}
               isRemotePreview={isRemotePreview}
+              walkthroughTourId={walkthroughTourId}
             />
 
             {woViewExpanded && (
               <View>
+                <View ref={tagsTourRef} collapsable={false}>
                 <DynamicTagRow
                   tags={tagsById}
                   expanded={expanded}
@@ -248,6 +254,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
                   onLongPressTag={handlerLongClick}
                   instanceId={assignmentId}
                 />
+                </View>
                 <WoCardStatsRow
                   woId={item?.id}
                   assignId={assignmentId}
@@ -256,6 +263,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
                   description={item?.description}
                   isRemotePreview={isRemotePreview}
                   previewMediaCount={item?.media_count}
+                  walkthroughTourId={walkthroughTourId}
                 />
               </View>
             )}

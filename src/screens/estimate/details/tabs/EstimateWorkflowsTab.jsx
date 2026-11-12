@@ -15,6 +15,9 @@ import Colors from '../../../../utils/Colors';
  * Shown with estimates.details.tabs.workflows.view (EstimateDetailsScreen). Adding a
  * workflow is the header "+" (EstimateDetailsScreen, estimates.details.tabs.workflows.create),
  * as on the work order Workflows tab.
+ *
+ * isActive: this tab is the open one. WorkFlow's page tour only runs then (the
+ * tour only knows the stack screen is focused, not which tab is showing).
  */
 
 /** The route params WorkFlow.js and AddWorkFlowPage read (sono = the parent's id). */
@@ -27,7 +30,7 @@ export const estimateWorkflowParams = (estimateId, row) => ({
   woObject: {interface_number: row?.interface_number, description: row?.description},
 });
 
-const EstimateWorkflowsTab = ({estimateId, row, navigation}) => {
+const EstimateWorkflowsTab = ({estimateId, row, navigation, isActive = false}) => {
   const route = useMemo(
     () => ({params: estimateWorkflowParams(estimateId, row)}),
     // only the fields the params use
@@ -37,7 +40,12 @@ const EstimateWorkflowsTab = ({estimateId, row, navigation}) => {
 
   return (
     <View style={styles.screen}>
-      <WorkFlow route={route} navigation={navigation} parent={ESTIMATE_PARENT} />
+      <WorkFlow
+        route={route}
+        navigation={navigation}
+        parent={ESTIMATE_PARENT}
+        walkthroughEnabled={isActive}
+      />
     </View>
   );
 };

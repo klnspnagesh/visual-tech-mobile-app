@@ -85,6 +85,7 @@ import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
 import useEquipmentCardStore from './EquipmentCardStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import { useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
 import { gateStepAction } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 
 const EMPTY_TAGS = [];
@@ -112,7 +113,13 @@ const EquipmentCard = ({
   pushOnNavigate = false,
   // When given, long-press calls this (e.g. unlink) instead of the remove-equipment flow.
   onLongPress,
+  // Page tour whose card steps point at this card; only the work order
+  // Equipment screen passes it, so the other callers register nothing.
+  walkthroughTourId = null,
 }) => {
+  const cardTourRef = useWalkthroughTarget(walkthroughTourId, 'card');
+  const memoryTourRef = useWalkthroughTarget(walkthroughTourId, 'memory');
+  const tagsTourRef = useWalkthroughTarget(walkthroughTourId, 'tags');
   // Applies to every caller of this shared card (unlike the list-scoped props above) -
   // navigating into equipment details is gated the same way regardless of entry point.
   const canViewEquipmentDetails = getRolePermission('equipment.details.view');
@@ -868,6 +875,7 @@ const handleEquipNav = () => {
 
   const addTagButton = canCreateTag && !hideActionIcons ? (
     <Pressable
+    ref={tagsTourRef}
     testID={equipment_test_ids.equipment_add_tag}
       accessible={true}
       accessibilityLabel={equipment_test_ids.equipment_add_tag}
@@ -947,6 +955,7 @@ const goToEquipLink = async () => {
     <>
     <View style={EquipmentStyles.equipViewDetails}>
       <Pressable
+        ref={cardTourRef}
         testID={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         accessible={true}
         accessibilityLabel={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
@@ -1030,6 +1039,7 @@ const goToEquipLink = async () => {
                      {!hideActionIcons && (isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
                   <Pressable
+                    ref={memoryTourRef}
                     testID={equipment_test_ids.equipment_add_to_memory_board_blue}
                     accessible={true}
                     accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board_blue}
@@ -1047,6 +1057,7 @@ const goToEquipLink = async () => {
                 </View>
               ) : (
                 <Pressable
+                 ref={memoryTourRef}
                  testID={equipment_test_ids.equipment_add_to_memory_board}
                  accessible={true}
                  accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board}

@@ -14,6 +14,8 @@ import TrashIcon from '../../../../assets/Images/CounterTrash.svg';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import EyeClosedIcon from '../../../../assets/Images/EyeClosed.svg';
 import menuStyles from './proposalMenu.styles';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {ESTIMATE_EDIT_SECTIONS_TOUR_ID} from '../EstimateEditSectionsWalkthrough';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
 const NAME_FIELD_WIDTH = 240;
@@ -35,13 +37,15 @@ const ProposalSectionHeader = ({
   onGeneratePdf,
   showPdfAction = true,
 }) => {
+  const nameTourRef = useWalkthroughTarget(ESTIMATE_EDIT_SECTIONS_TOUR_ID, 'name');
+  const actionsTourRef = useWalkthroughTarget(ESTIMATE_EDIT_SECTIONS_TOUR_ID, 'actions');
   const showNameOverlay = showsPlaceholderOverlay({
     placeholder: NAME_PLACEHOLDER,
     isEmpty: !name,
   });
   return (
     <View style={styles.header}>
-      <View style={[formStyles.fieldBox, styles.nameField]}>
+      <View ref={nameTourRef} collapsable={false} style={[formStyles.fieldBox, styles.nameField]}>
         <View style={styles.nameInputWrap}>
           <TextInput
             value={name}
@@ -65,7 +69,7 @@ const ProposalSectionHeader = ({
         {canEdit && <PencilIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />}
       </View>
 
-      <View style={styles.actions}>
+      <View ref={actionsTourRef} collapsable={false} style={styles.actions}>
         {/* Figma "Customer View Toggle" - icon shows the action, like the line menu. */}
         {canEdit && (
           <Pressable

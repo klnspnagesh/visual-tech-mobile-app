@@ -38,6 +38,8 @@ import { getFeatureFlags } from '../../../../login/pinStore';
 import { MathTruncHandler } from '../../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../../utils/rolePermissions';
 import { workflowPermission } from '../../../WorkflowParent';
+import { useWalkthroughTarget } from '../../../../../components/organisms/walkthrough/walkthroughRegistry';
+import { WORKFLOWS_TOUR_ID } from '../../../WorkFlowWalkthrough';
 
 const SectionHeaderMainRow = ({
     section,
@@ -73,6 +75,7 @@ const SectionHeaderMainRow = ({
     const canConfirmRequiredSteps = getRolePermission(workflowPermission('requiredSteps.confirm'));
     const canViewWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.view'));
     const canCreateWorkflowMemoryBoard = getRolePermission(workflowPermission('memoryBoard.create'));
+    const completeTourRef = useWalkthroughTarget(WORKFLOWS_TOUR_ID, 'complete');
     /* <=== REQUIRED STEPS MODAL SECTION START ===================================>*/
     const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] = useState(false);
     const [requiredCountWorkflow, setRequiredCountWorkflow] = useState(null);
@@ -505,6 +508,7 @@ const safePressIn = useCallback((action) => {
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                             <Pressable
+                            ref={completeTourRef}
                             testID={workflows_test_ids.workflow_status_checkbox}
                             accessible={true}
                             accessibilityLabel={workflows_test_ids.workflow_status_checkbox}

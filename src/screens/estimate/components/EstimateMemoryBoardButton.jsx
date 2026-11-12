@@ -14,7 +14,14 @@ import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
  * modal: edit, remove). The note is a recent_view row with reference_type 110 and
  * no work order. Used on the estimate card and in Estimate Details > Info.
  */
-const EstimateMemoryBoardButton = ({row, navigation, testID, hitSlop, size = theme.iconSize.base}) => {
+const EstimateMemoryBoardButton = ({
+  row,
+  navigation,
+  testID,
+  hitSlop,
+  size = theme.iconSize.base,
+  tourRef, // optional page tour target ref (Estimate Details)
+}) => {
   const estimateId = row?.estimate_id;
   const note = useEstimateChildren(estimateId).memoryBoardNote;
   const [addVisible, setAddVisible] = useState(false);
@@ -42,6 +49,7 @@ const EstimateMemoryBoardButton = ({row, navigation, testID, hitSlop, size = the
   return (
     <>
       <Pressable
+        ref={tourRef}
         testID={testID}
         accessible={true}
         accessibilityLabel={testID}

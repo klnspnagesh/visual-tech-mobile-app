@@ -53,6 +53,7 @@ import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import Orientation from 'react-native-orientation-locker';
 import { shareFun } from '../../services/WorkOrderService';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useWalkthroughTarget } from '../organisms/walkthrough/walkthroughRegistry';
 
 const EquipDynamicHeader = ({
   route,
@@ -60,7 +61,14 @@ const EquipDynamicHeader = ({
   scrName,
   libraryProp,
   navigateToDuplicateScreen,
+  // Page tour of the equipment tab on screen; only TopEquipTabsNavigation
+  // passes it, so the Equipment list screen sharing this header registers nothing.
+  walkthroughTourId = null,
 }) => {
+  const titleTourRef = useWalkthroughTarget(walkthroughTourId, 'title');
+  const customerTourRef = useWalkthroughTarget(walkthroughTourId, 'customer');
+  const actionsTourRef = useWalkthroughTarget(walkthroughTourId, 'actions');
+  const attachTourRef = useWalkthroughTarget(walkthroughTourId, 'attach');
   const canEditEquipment = getRolePermission('equipment.details.edit');
   const statusData = useLabourStore(state => state.statusData);
 
@@ -558,6 +566,7 @@ const handleimgChange = async (
             </Pressable>
           </View>
           <Pressable
+            ref={titleTourRef}
             testID={equipment_test_ids.equipment_header_title_toggle}
             accessible={true}
             accessibilityLabel={equipment_test_ids.equipment_header_title_toggle}
@@ -662,7 +671,10 @@ const handleimgChange = async (
               ) : (
                 statusData?.complete_status != 1 &&
                 scrName && (
-                  <View style={{flexDirection: 'row', alignItems: 'center', gap: 0}}>
+                  <View
+                    ref={actionsTourRef}
+                    collapsable={false}
+                    style={{flexDirection: 'row', alignItems: 'center', gap: 0}}>
                     {canEditEquipment && (
                       <Pressable
                         testID={equipment_test_ids.equipment_edit}
@@ -689,6 +701,7 @@ const handleimgChange = async (
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
                 <Pressable
+                  ref={attachTourRef}
                   testID={equipment_test_ids.equipment_header_attachment_add_icon}
                   accessible={true}
                   accessibilityLabel={equipment_test_ids.equipment_header_attachment_add_icon}
@@ -704,6 +717,7 @@ const handleimgChange = async (
 
         <View style={styles.eqinfoDetails}>
           <Pressable
+            ref={customerTourRef}
             testID={equipment_test_ids.equipment_header_customer_name}
             accessible={true}
             accessibilityLabel={equipment_test_ids.equipment_header_customer_name}

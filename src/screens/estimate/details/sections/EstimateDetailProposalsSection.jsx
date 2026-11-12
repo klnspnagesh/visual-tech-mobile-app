@@ -11,6 +11,8 @@ import {DEFAULT_SECTION_NAME} from '../../proposals/useProposalDraft';
 import ProposalIcon from '../../../../assets/Images/ProposalMain.svg';
 import PencilIcon from '../../../../assets/Images/PencilMain.svg';
 import PdfIcon from '../../../../assets/Images/File.svg';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {ESTIMATE_REGISTRY_TOUR_ID} from '../EstimateRegistryWalkthrough';
 
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
 const THUMBNAIL_SIZE = 28;
@@ -21,7 +23,10 @@ const PLACEHOLDER_THUMBNAIL = require('../../../../assets/Images/ProposalThumbna
  * Figma "Estimate Proposals Mob": Proposals title with "+" (new section) and
  * one card per saved section with its total and an edit pencil.
  */
-const EstimateDetailProposalsSection = ({sections = [], onAdd, onEdit, onGeneratePdf}) => (
+const EstimateDetailProposalsSection = ({sections = [], onAdd, onEdit, onGeneratePdf}) => {
+  const addTourRef = useWalkthroughTarget(ESTIMATE_REGISTRY_TOUR_ID, 'addProposal');
+
+  return (
   <FormSection
     title={RegistryCategories.PROPOSALS}
     Icon={ProposalIcon}
@@ -29,10 +34,12 @@ const EstimateDetailProposalsSection = ({sections = [], onAdd, onEdit, onGenerat
     testID={estimate_details_test_ids.proposals_section}
     rightAccessory={
       onAdd ? (
-        <FormSectionAddButton
-          onPress={onAdd}
-          testID={estimate_details_test_ids.proposals_add_button}
-        />
+        <View ref={addTourRef} collapsable={false}>
+          <FormSectionAddButton
+            onPress={onAdd}
+            testID={estimate_details_test_ids.proposals_add_button}
+          />
+        </View>
       ) : null
     }>
     {sections.map(section => (
@@ -69,7 +76,8 @@ const EstimateDetailProposalsSection = ({sections = [], onAdd, onEdit, onGenerat
       </View>
     ))}
   </FormSection>
-);
+  );
+};
 
 export default React.memo(EstimateDetailProposalsSection);
 

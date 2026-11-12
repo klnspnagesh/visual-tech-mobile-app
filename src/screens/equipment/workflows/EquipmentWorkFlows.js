@@ -57,6 +57,12 @@ import {
   findStoredAssignmentKey,
 } from '../../workorder/workorder/workOrderUtils/StoredWorkOrderNav';
 import CheckRing from '../../../assets/Images/CheckRing.svg';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {
+  EQUIPMENT_WORK_ORDERS_TOUR_ID,
+  EQUIPMENT_WORK_ORDERS_WALKTHROUGH_STEPS,
+} from './EquipmentWorkOrdersWalkthrough';
 
 const SEARCH_DEBOUNCE_DELAY = 1200;
 
@@ -78,7 +84,12 @@ const EquipmentWorkFlows = ({
   route,
   navigation,
   handleWoStatusFun,
+  // Passed by TopEquipTabsNavigation (true while the Work Orders tab is on
+  // screen). Left out, the page tour registers nothing and stays off.
+  walkthroughActive,
 }) => {
+  const workOrdersTourId = walkthroughActive == null ? null : EQUIPMENT_WORK_ORDERS_TOUR_ID;
+  const searchTourRef = useWalkthroughTarget(workOrdersTourId, 'search');
   const isConnected = useIsConnected();
   const {fontSize} = useFontSize();
   const abortApiCall = useRef(false)
@@ -503,6 +514,7 @@ const EquipmentWorkFlows = ({
       fontSize={fontSize}
       isFetching={fetchingKeys.has(item.interface_number)}
       onPress={handleCardPress}
+      walkthroughTourId={workOrdersTourId}
     />
   );
 
@@ -527,7 +539,7 @@ const EquipmentWorkFlows = ({
       ) : (
         <>
             <View style={{marginTop: 8}}>
-              <View style={styles.toolsRow}>
+              <View ref={searchTourRef} collapsable={false} style={styles.toolsRow}>
                   <View style={styles.searchWrapper}>
                     <Search
                       onChangeText={text => searchFilterFunction(text)}
@@ -608,6 +620,14 @@ const EquipmentWorkFlows = ({
           multipleActions={false}
           primaryResponseButton={Strings.BTNPOSITIVE}
           primaryButtonIcon={CheckRing}
+        />
+      )}
+      {workOrdersTourId && (
+        <Walkthrough
+          tourId={workOrdersTourId}
+          steps={EQUIPMENT_WORK_ORDERS_WALKTHROUGH_STEPS}
+          ready={!loading}
+          enabled={walkthroughActive}
         />
       )}
             </>

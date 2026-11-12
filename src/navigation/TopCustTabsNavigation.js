@@ -24,6 +24,10 @@ import {theme} from '../theme';
 import { useRegisterAiContext } from '../store/AiAssistantStore';
 import { getRolePermission } from '../utils/rolePermissions';
 import { top_tabs_test_ids } from '../utils/AutomationTestId';
+import { useWalkthroughTarget } from '../components/organisms/walkthrough/walkthroughRegistry';
+import { CUST_INFO_TOUR_ID } from '../screens/customer/info/CustInfoWalkthrough';
+import { CUST_WORK_ORDERS_TOUR_ID } from '../screens/customer/settings/CustWorkOrdersWalkthrough';
+import { CUST_LIBRARY_TOUR_ID } from '../screens/customer/library/CustLibraryWalkthrough';
 
 // --------------------------------------------------
 
@@ -32,6 +36,17 @@ const ICONS = {
   settings: [BriefCaseIcon, BriefCaseOutlineIcon],
   equipments: [EqptIcon, EqptOutlineIcon],
   library: [BookShelfIcon, BookShelfOutlineIcon],
+};
+
+// Page tour of each tab, by route key. Each tab mounts its own <Walkthrough>,
+// enabled only while it is the active tab (TabView keeps visited tabs mounted,
+// and the tour's useIsFocused only knows the stack screen). The header and the
+// tab bar are shared, so they register their steps under the open tab's tour.
+// Equipments renders the shared Equipment screen and has no tour here.
+const TAB_TOUR_IDS = {
+  details: CUST_INFO_TOUR_ID,
+  settings: CUST_WORK_ORDERS_TOUR_ID,
+  library: CUST_LIBRARY_TOUR_ID,
 };
 
 // --------------------------------------------------
@@ -95,16 +110,20 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
     setTitle(routes[index]?.title);
   }, [index, routes]);
 
+  const activeTabKey = routes[index]?.key;
+  const activeTourId = TAB_TOUR_IDS[activeTabKey] ?? null;
+
   const renderScene = ({ route }) => {
+    const tourActive = route.key === activeTabKey;
     switch (route.key) {
       case 'details':
-        return <CustInfo route={{ params }} navigation={navigation} />;
+        return <CustInfo route={{ params }} navigation={navigation} tourActive={tourActive} />;
       case 'settings':
-        return <CustSettings route={{ params }} navigation={navigation} />;
+        return <CustSettings route={{ params }} navigation={navigation} tourActive={tourActive} />;
       case 'equipments':
         return <CustEquipments route={{ params }} navigation={navigation} />;
       case 'library':
-        return <CustLibrary route={{ params }} navigation={navigation} />;
+        return <CustLibrary route={{ params }} navigation={navigation} tourActive={tourActive} />;
       default:
         return null;
     }
@@ -122,6 +141,7 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
         route={params}
         navigation={navigation}
         reload=""
+        walkthroughTourId={activeTourId}
       />
 
       <TabView
@@ -135,6 +155,7 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
           <CustomerTabBar
             {...props}
             isLargeScreen={IS_LARGE_SCREEN}
+            walkthroughTourId={activeTourId}
           />
         )}
       />
@@ -149,8 +170,9 @@ export default TopCustTabsNavigation;
 // Custom Tab Bar (mirrors existing UI)
 // --------------------------------------------------
 
-const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
+const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen, walkthroughTourId = null }) => {
 
+  const tabsTourRef = useWalkthroughTarget(walkthroughTourId, 'tabs');
   const translateX = useRef(new Animated.Value(0)).current;
   const [tabWidth, setTabWidth] = useState(0);
 
@@ -169,7 +191,7 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
   }, [navigationState.index, tabWidth]);
 
   return (
-    <View onLayout={onLayout} style={styles.tabBarContainer}>
+    <View ref={tabsTourRef} collapsable={false} onLayout={onLayout} style={styles.tabBarContainer}>
 
       {/* 🔥 Animated underline */}
       {tabWidth > 0 && (

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -74,6 +74,8 @@ import DetailContactsSection from './WorkorderContainer/DetailSection/DetailCont
 import { moderateScale, scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { WORK_ORDER_DETAILS_TOUR_ID } from './WorkOrderDetailsWalkthrough';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { getAssignmentStatus } from '../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
@@ -93,6 +95,18 @@ const WorkOrderDetails = ({ route, navigation, isPreviewPending = false, isReadO
     woObject,
   } = route?.params;
 const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
+  // Page tour (TopTabsNavigation): the sections it points at, and this
+  // ScrollView so it can scroll down to them.
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(WORK_ORDER_DETAILS_TOUR_ID, scrollRef, tourScrollYRef);
+  const infoTourRef = useWalkthroughTarget(WORK_ORDER_DETAILS_TOUR_ID, 'info');
+  const contactsTourRef = useWalkthroughTarget(WORK_ORDER_DETAILS_TOUR_ID, 'contacts');
+  const equipmentTourRef = useWalkthroughTarget(WORK_ORDER_DETAILS_TOUR_ID, 'equipment');
+  const notesTourRef = useWalkthroughTarget(WORK_ORDER_DETAILS_TOUR_ID, 'notes');
+  const handleScroll = useCallback(e => {
+    tourScrollYRef.current = e.nativeEvent.contentOffset.y;
+    onScrollUpdate(e);
+  }, [onScrollUpdate]);
   const { fontSize, iconSize } = useFontSize();
   const { saveFlagForSocketRender } = useWebSocket();
   const iconSizeValue = 20;
@@ -270,7 +284,7 @@ style={{flex:1}}
     <ScrollView
       ref={scrollRef}
       style={WoDetailsStyles.mainView}
-      onScroll={onScrollUpdate}
+      onScroll={handleScroll}
       scrollEventThrottle={16}
        contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
       keyboardShouldPersistTaps="handled"
@@ -291,7 +305,7 @@ style={{flex:1}}
           {/* Rendered outside the blocked/overlaid region below: its own signature
               pencil + memory-board icons stay tappable even while the rest of the
               Details page is gated behind the pre-work signature requirement. */}
-          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} isWoCompleted={statusData?.complete_status == 1 || isWoCompleted} />}
+          {canViewInfoTab && <View ref={infoTourRef} collapsable={false}><DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} isReadOnly={statusData?.complete_status == 1 || isReadOnly} isGeneralLockdown={statusData?.complete_status == 1 || isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} isWoCompleted={statusData?.complete_status == 1 || isWoCompleted} /></View>}
 
           {isPreviewPending ? (
             <View style={styles.previewSectionsLoader}>
@@ -299,15 +313,15 @@ style={{flex:1}}
             </View>
           ) : (
           <>
-          {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} onInputFocus={onInputFocus}/>}
+          {isContactVisible && <View ref={contactsTourRef} collapsable={false}><DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} onInputFocus={onInputFocus}/></View>}
           <AdditionalFields
             additionalFieldsRes={additionalFields}
             assignmentId={assignmentId}
           />
 
-          {canViewEquipmentTab && <DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} onInputFocus={onInputFocus} />}
+          {canViewEquipmentTab && <View ref={equipmentTourRef} collapsable={false}><DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} onInputFocus={onInputFocus} /></View>}
 
-          <DetailNotesSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} statusData={statusData}/>
+          <View ref={notesTourRef} collapsable={false}><DetailNotesSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} statusData={statusData}/></View>
             {canViewCommunicationTab && subscribedPackages?.hasCommunications !== false && (
               <Collapse
                 isExpanded={!CommunicationsExpanded}

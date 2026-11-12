@@ -33,6 +33,9 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import { getPartsByWarehouse, getAllWarehousesParts, applyPendingReservations } from '../../sqlDatabase/LocalDbComponents/DbParts';
 import { getPendingReservationsByWarehouse } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { PARTS_TOUR_ID, PARTS_WALKTHROUGH_STEPS } from './PartsWalkthrough';
 
 const TRACK_WIDTH = 48;
 const TRACK_HEIGHT = 28;
@@ -122,6 +125,10 @@ const PartsScreen = ({ navigation, route }) => {
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const debounceRef = useRef(null);
   const searchIdRef = useRef(0);
+  // Page tour: the header (scan, cart, save) and the search row. The view
+  // toggle and filter steps register in PartsSearch.
+  const headerTourRef = useWalkthroughTarget(PARTS_TOUR_ID, 'header');
+  const searchTourRef = useWalkthroughTarget(PARTS_TOUR_ID, 'search');
 
   const startRotation = () => {
     Animated.loop(
@@ -360,17 +367,19 @@ const searchFilterFunction = useCallback((text) => {
 
   return (
     <View style={styles.container}>
-      <DynamicScreenHeader
-        navigation={navigation}
-        headerTitle={'Parts Catalog'}
-        onBarcodeScanned={handleBarcodeScanned}
-        disableSave={disableSave}
-        warehouseChecked={warehouseChecked}
-        onWarehouseToggle={() => setWarehouseChecked(prev => !prev)}
-        filteredData={filteredData}
-      />
+      <View ref={headerTourRef} collapsable={false}>
+        <DynamicScreenHeader
+          navigation={navigation}
+          headerTitle={'Parts Catalog'}
+          onBarcodeScanned={handleBarcodeScanned}
+          disableSave={disableSave}
+          warehouseChecked={warehouseChecked}
+          onWarehouseToggle={() => setWarehouseChecked(prev => !prev)}
+          filteredData={filteredData}
+        />
+      </View>
       <View style={styles.searchWrapper}>
-        <View style={styles.searchView}>
+        <View ref={searchTourRef} collapsable={false} style={styles.searchView}>
           <PartsSearch
             onChangeText={searchFilterFunction}
             value={search}
@@ -380,6 +389,7 @@ const searchFilterFunction = useCallback((text) => {
             onBlur={() => setSearchFocused(false)}
             onFilterPress={() => setfilterModal(true)}
             isOffline={isOffline}
+            walkthroughTourId={PARTS_TOUR_ID}
           />
         </View>
       </View>
@@ -441,6 +451,7 @@ const searchFilterFunction = useCallback((text) => {
           }
         />
       )}
+      <Walkthrough tourId={PARTS_TOUR_ID} steps={PARTS_WALKTHROUGH_STEPS} />
     </View>
   );
 };

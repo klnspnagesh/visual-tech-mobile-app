@@ -20,6 +20,9 @@ import LaborCatalogCard from './LaborCatalogCard';
 import LaborCatalogTable from './LaborCatalogTable';
 import LaborCatalogFiltersSheet from './LaborCatalogFiltersSheet';
 import {serviceCatalogOfRoute, switchCatalog} from '../catalogTypes';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {LABOR_CATALOG_TOUR_ID, LABOR_CATALOG_WALKTHROUGH_STEPS} from './LaborCatalogWalkthrough';
 
 const LEAVE = {SAVE: 'save', DISCARD: 'discard'};
 
@@ -42,6 +45,12 @@ const LaborCatalogScreen = ({navigation, route}) => {
   const [leaveReason, setLeaveReason] = useState(null);
 
   const [isFiltersVisible, setIsFiltersVisible] = useState(false);
+
+  // Page tour: header, cart count and filter bar; the card steps register in
+  // LaborCatalogCard.
+  const headerTourRef = useWalkthroughTarget(LABOR_CATALOG_TOUR_ID, 'header');
+  const cartTourRef = useWalkthroughTarget(LABOR_CATALOG_TOUR_ID, 'cart');
+  const filtersTourRef = useWalkthroughTarget(LABOR_CATALOG_TOUR_ID, 'filters');
 
   const catalog = useLaborCatalog(serviceCatalog);
   const {setFilters} = catalog;
@@ -142,30 +151,38 @@ const LaborCatalogScreen = ({navigation, route}) => {
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>
-      <FormScreenHeader
-        title={serviceCatalog.title}
-        onClose={() => navigation.goBack()}
-        onSave={handleSave}
-        saveDisabled={selectedItems.length === 0}
-        actions={<CatalogCartCount count={totalQuantity} testID={labor_catalog_test_ids.cart_count} />}
-        closeTestID={labor_catalog_test_ids.close_button}
-        saveTestID={labor_catalog_test_ids.save_button}
-      />
+      <View ref={headerTourRef} collapsable={false}>
+        <FormScreenHeader
+          title={serviceCatalog.title}
+          onClose={() => navigation.goBack()}
+          onSave={handleSave}
+          saveDisabled={selectedItems.length === 0}
+          actions={
+            <View ref={cartTourRef} collapsable={false}>
+              <CatalogCartCount count={totalQuantity} testID={labor_catalog_test_ids.cart_count} />
+            </View>
+          }
+          closeTestID={labor_catalog_test_ids.close_button}
+          saveTestID={labor_catalog_test_ids.save_button}
+        />
+      </View>
 
       <View style={styles.content}>
-        <CatalogFilterBar
-          viewMode={viewMode}
-          onViewModeChange={setViewMode}
-          searchValue={catalog.filters.search}
-          onSearchChange={catalog.setSearch}
-          onFilterPress={() => setIsFiltersVisible(true)}
-          testIDs={{
-            rowView: labor_catalog_test_ids.row_view,
-            tableView: labor_catalog_test_ids.table_view,
-            search: labor_catalog_test_ids.search,
-            filter: labor_catalog_test_ids.filter,
-          }}
-        />
+        <View ref={filtersTourRef} collapsable={false}>
+          <CatalogFilterBar
+            viewMode={viewMode}
+            onViewModeChange={setViewMode}
+            searchValue={catalog.filters.search}
+            onSearchChange={catalog.setSearch}
+            onFilterPress={() => setIsFiltersVisible(true)}
+            testIDs={{
+              rowView: labor_catalog_test_ids.row_view,
+              tableView: labor_catalog_test_ids.table_view,
+              search: labor_catalog_test_ids.search,
+              filter: labor_catalog_test_ids.filter,
+            }}
+          />
+        </View>
 
         {viewMode === CATALOG_VIEW_MODE.TABLE ? (
           <LaborCatalogTable
@@ -221,6 +238,12 @@ const LaborCatalogScreen = ({navigation, route}) => {
           onDiscard={() => setLeaveReason(LEAVE.DISCARD)}
         />
       ) : null}
+
+      <Walkthrough
+        tourId={LABOR_CATALOG_TOUR_ID}
+        steps={LABOR_CATALOG_WALKTHROUGH_STEPS}
+        ready={!catalog.isLoading}
+      />
     </SafeAreaView>
   );
 };

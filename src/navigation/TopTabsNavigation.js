@@ -37,6 +37,21 @@ import { getReadOnlyParams } from '../screens/workorder/workorder/workOrderUtils
 import WoSignatureHost from '../components/signature/WoSignatureHost';
 import { useWoCompletionSignatureMissing, useWoSignatureMissing, useWoSignatureStore } from '../store/WoSignatureStore';
 import { WorkflowTabVisibleProvider } from '../screens/workflow/WorkflowContext';
+import Walkthrough from '../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../components/organisms/walkthrough/walkthroughRegistry';
+import { WORK_ORDER_DETAILS_TOUR_ID, WORK_ORDER_DETAILS_WALKTHROUGH_STEPS } from '../screens/workorderdetails/WorkOrderDetailsWalkthrough';
+import { WORKFLOWS_TOUR_ID } from '../screens/workflow/WorkFlowWalkthrough';
+import { MEDIA_TOUR_ID } from '../screens/library/LibraryWalkthrough';
+import { REGISTRY_TOUR_ID } from '../screens/Registry/RegistryWalkthrough';
+
+// The page tour each tab runs; the header (DynamicHeader) registers its title
+// and actions for the active tab's tour, since they change with the tab.
+const TAB_TOUR_IDS = {
+  details: WORK_ORDER_DETAILS_TOUR_ID,
+  workflow: WORKFLOWS_TOUR_ID,
+  media: MEDIA_TOUR_ID,
+  registry: REGISTRY_TOUR_ID,
+};
 
 const PREVIEW_DOWNLOAD_TIMEOUT_MS = 15000;
 
@@ -46,7 +61,7 @@ const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadO
   <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isPreviewPending={isPreviewPending} isReadOnly={isReadOnly} isWoCompleted={isWoCompleted}   isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={onReadOnlyPress} />
 ));
 
-const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
+const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress, walkthroughEnabled }) => {
   return (
     <View style={{marginTop:10,flex:1}}>
       <WorkFlow
@@ -54,13 +69,14 @@ const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOn
         navigation={navigation}
         isReadOnly={isReadOnly}
         onReadOnlyPress={onReadOnlyPress}
+        walkthroughEnabled={walkthroughEnabled}
       />
     </View>
   );
 });
 
-const LibraryComponent = ({ params, navigation, isReadOnly, onReadOnlyPress }) => (
-  <Library route={{params}} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress} />
+const LibraryComponent = ({ params, navigation, isReadOnly, onReadOnlyPress, walkthroughEnabled }) => (
+  <Library route={{params}} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress} walkthroughEnabled={walkthroughEnabled} />
 );
 
 // --------------------------------------------------
@@ -378,6 +394,22 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // Completed (e.g. COMPL from an ERP refresh) without the signature its completing status needs.
   const completionSignatureMissing = useWoCompletionSignatureMissing(params?.sono);
 
+  // Page tour of the Details tab. It waits until the work order is on the
+  // device and no signature prompt is due (WoSignatureHost opens one itself),
+  // and closes if the user moves to another tab.
+  const tabsTourRef = useWalkthroughTarget(WORK_ORDER_DETAILS_TOUR_ID, 'tabs');
+  const laborTourRef = useWalkthroughTarget(WORK_ORDER_DETAILS_TOUR_ID, 'labor');
+  const detailsTourReady = !isPreviewPending && signatureMissing !== true && !completionSignatureMissing;
+  const detailsTourEnabled = !!params && !isLunchTask && index === 0;
+  // The other tabs mount their own tours (WorkFlow, Library, Registry); each
+  // runs only while its tab is the active one, and waits like Details does.
+  const activeTabKey = routes[index]?.key;
+  const tabTourEnabled = key => detailsTourReady && !isLunchTask && activeTabKey === key;
+  const workflowTourEnabled = tabTourEnabled('workflow');
+  const mediaTourEnabled = tabTourEnabled('media');
+  const registryTourEnabled = tabTourEnabled('registry');
+  const headerTourId = TAB_TOUR_IDS[activeTabKey] ?? WORK_ORDER_DETAILS_TOUR_ID;
+
   const handleReadOnlyHalt = useCallback(() => {
     if (signatureLocked || completionSignatureMissing) {
       useWoSignatureStore.getState().promptWoSignatureRequired(params?.sono);
@@ -479,13 +511,13 @@ const renderScene = useCallback(
           content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={false} isWoCompleted={isWoCompleted} isGeneralLockdown={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
           break;
         case 'workflow':
-          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} />;
+          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyHalt} walkthroughEnabled={workflowTourEnabled} />;
           break;
         case 'media':
-          content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
+          content = <LibraryComponent params={params} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} walkthroughEnabled={mediaTourEnabled} />;
           break;
         case 'registry':
-          content = <Registry route={{ params }} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} />;
+          content = <Registry route={{ params }} navigation={navigation} isReadOnly={isGeneralLockdown} onReadOnlyPress={handleReadOnlyHalt} walkthroughEnabled={registryTourEnabled} />;
           break;
         default:
           return null;
@@ -498,7 +530,7 @@ const renderScene = useCallback(
       </View>
     );
   },
-  [params, navigation, isPreviewPending, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, isWoCompleted]);
+  [params, navigation, isPreviewPending, isReadOnly, isGeneralLockdown, handleReadOnlyHalt, isWoCompleted, workflowTourEnabled, mediaTourEnabled, registryTourEnabled]);
 
   // ---------- title sync ----------
   useEffect(() => {
@@ -529,6 +561,7 @@ const renderScene = useCallback(
         isReadOnly={isGeneralLockdown || isPreviewPending}
         isWorkflowLocked={signatureLocked}
         onReadOnlyPress={isPreviewPending ? undefined : handleReadOnlyHalt}
+        walkthroughTourId={headerTourId}
       />
 
       <WorkflowTabVisibleProvider value={routes[index]?.key === 'workflow'}>
@@ -553,7 +586,7 @@ const renderScene = useCallback(
           return (
           <View>
            {!isLunchTask && (
-            <View style={styles.tabBarShadowParent}>
+            <View ref={tabsTourRef} collapsable={false} style={styles.tabBarShadowParent}>
               <CustomTabBar
                 {...props}
                 jumpTo={guardedJumpTo}
@@ -567,7 +600,7 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View>
-                <View style={styles.statusBox} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
+                <View ref={laborTourRef} collapsable={false} style={styles.statusBox} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
                   <LabourStatusFilter
                     initialParams={route?.params?.params ?? route?.params}
                     navigation={navigation}
@@ -632,6 +665,13 @@ const renderScene = useCallback(
       />
 
       <Toast visible={toastVisible} message={toastMessage} duration={30000} />
+
+      <Walkthrough
+        tourId={WORK_ORDER_DETAILS_TOUR_ID}
+        steps={WORK_ORDER_DETAILS_WALKTHROUGH_STEPS}
+        ready={detailsTourReady}
+        enabled={detailsTourEnabled}
+      />
 
       {/* Transparent: Info still shows the preview and the details spinner, but nothing on the
           screen (header included) takes a tap until the download lands. */}

@@ -8,17 +8,22 @@ import { labor_test_ids } from "../../utils/AutomationTestId";
 import { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
 import { useFontSize } from "../../components/FontSizeContext";
 import {theme} from '../../theme';
+import { useWalkthroughTarget } from "../../components/organisms/walkthrough/walkthroughRegistry";
 
 const LaborDropdownHeader = memo(
-  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText, isClockingIn }) => {
+  // walkthroughTourId: the page tour that points at the filters and the clock
+  // button; null registers nothing.
+  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText, isClockingIn, walkthroughTourId = null }) => {
     const { fontSize } = useFontSize();
+    const viewTourRef = useWalkthroughTarget(walkthroughTourId, 'view');
+    const clockTourRef = useWalkthroughTarget(walkthroughTourId, 'clock');
     const styles = getStyles(fontSize);
     const iconSizeValue = 20;
     const closeIconSize = 18;
 
     return (
       <View style={styles.filterRow}>
-        <View style={[styles.filterLeftGroup, { pointerEvents: hasChanges ? 'none' : 'auto' }]}>
+        <View ref={viewTourRef} collapsable={false} style={[styles.filterLeftGroup, { pointerEvents: hasChanges ? 'none' : 'auto' }]}>
           <Pressable
             ref={timeBtnRef}
             testID={labor_test_ids.labor_time_filter_time}
@@ -64,6 +69,7 @@ const LaborDropdownHeader = memo(
         </View>
 
         <Pressable
+          ref={clockTourRef}
           testID={labor_test_ids.labor_time_filter_clock_in}
           accessible={true}
           accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}

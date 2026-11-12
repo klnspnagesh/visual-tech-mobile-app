@@ -5,17 +5,28 @@ import CustomText from '../../../components/atoms/CustomText';
 import {CommunicationListStyles} from './CommunicationListStyles';
 import {COM_TAB} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {COMMUNICATION_TOUR_ID} from '../CommunicationWalkthrough';
 
 const CommunicationList = React.memo(
   ({conversations, params, navigation, token}) => {
     const {fontSize} = useFontSize();
+    const dayTourRef = useWalkthroughTarget(COMMUNICATION_TOUR_ID, 'day');
 
+    // Only the first day's header is the tour target; the wrapper is a plain
+    // block in the list's column, so it doesn't move the header.
     const renderHeader = ({section}) => {
-      return (
+      const header = (
         <CustomText
           txtStyle={CommunicationListStyles.headerStyle(fontSize)}
           text={section.title}
         />
+      );
+      if (section !== conversations?.[0]) return header;
+      return (
+        <View ref={dayTourRef} collapsable={false}>
+          {header}
+        </View>
       );
     };
 

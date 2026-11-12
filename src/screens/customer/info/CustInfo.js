@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -82,6 +82,9 @@ import useCustInfoStore from './CustInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import { CUST_INFO_TOUR_ID, CUST_INFO_WALKTHROUGH_STEPS } from './CustInfoWalkthrough';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -93,6 +96,7 @@ const HeaderRightIcons = React.memo(({
   setAddMemoryBoardModalVisible,
   navigateToCommuncation,
   onPhonePress,
+  tourRef,
 }) => {
   const handleMapPress = useCallback(() => {
     if (mapUrl) Linking.openURL(mapUrl);
@@ -111,7 +115,7 @@ const HeaderRightIcons = React.memo(({
   }, [setAddMemoryBoardModalVisible]);
 
   return (
-    <View style={styles.rightContainer}>
+    <View ref={tourRef} collapsable={false} style={styles.rightContainer}>
       <View style={styles.iconRow}>
         <Pressable
           testID={customer_test_ids.customer_info_map_button}
@@ -168,7 +172,9 @@ const HeaderRightIcons = React.memo(({
   );
 });
 
-const CustInfo = ({ route, navigation }) => {
+// tourActive: TopCustTabsNavigation sets it while Info is the open tab, so the
+// page tour only runs there.
+const CustInfo = ({ route, navigation, tourActive = false }) => {
   const canViewNameField = getRolePermission('customers.details.fields.name.view');
   const canViewAddressField = getRolePermission('customers.details.fields.address.view');
   const canViewEmailField = getRolePermission('customers.details.fields.email.view');
@@ -233,6 +239,19 @@ const CustInfo = ({ route, navigation }) => {
   const [expanded, setExpanded] = React.useState(false);
   const [showDots, setShowDots] = React.useState(false);
   const orientation = HandleModeChange();
+
+  // Page tour: section targets, plus the ScrollView so it can scroll them into view.
+  const tourScrollRef = useRef(null);
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(CUST_INFO_TOUR_ID, tourScrollRef, tourScrollYRef);
+  const infoTourRef = useWalkthroughTarget(CUST_INFO_TOUR_ID, 'info');
+  const quickActionsTourRef = useWalkthroughTarget(CUST_INFO_TOUR_ID, 'quickActions');
+  const tagsTourRef = useWalkthroughTarget(CUST_INFO_TOUR_ID, 'tags');
+  const contactsTourRef = useWalkthroughTarget(CUST_INFO_TOUR_ID, 'contacts');
+  const notesTourRef = useWalkthroughTarget(CUST_INFO_TOUR_ID, 'notes');
+  const handleTourScroll = useCallback(e => {
+    tourScrollYRef.current = e.nativeEvent.contentOffset.y;
+  }, []);
  const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
@@ -861,7 +880,7 @@ const navigateToCommuncation = useCallback(() => {
         accessibilityLabel={customer_test_ids.customer_tag_add_button}
         onPress={handleTagPress}
       >
-        <View style={styles.addTagView}>
+        <View ref={tagsTourRef} collapsable={false} style={styles.addTagView}>
           <Text style={styles.tagText(fontSize)}>Add Tag</Text>
           <Icon
             name={Strings.ADDPLUS}
@@ -1010,8 +1029,12 @@ const navigateToCommuncation = useCallback(() => {
     .slice(0, 3);
 
   return (
+    <>
     <ScrollView
       // style={WoDetailsStyles.mainView}
+      ref={tourScrollRef}
+      onScroll={handleTourScroll}
+      scrollEventThrottle={16}
       contentContainerStyle={{ paddingBottom: 60 }}
       keyboardShouldPersistTaps="always"
       testID={customer_test_ids.customer_info_refresh}
@@ -1029,7 +1052,7 @@ const navigateToCommuncation = useCallback(() => {
         <View style={{ paddingHorizontal: scale(4) }}>
 
           {/* ================= INFO SECTION ================= */}
-          <View>
+          <View ref={infoTourRef} collapsable={false}>
             <Pressable
             testID={customer_test_ids.customer_info_section_toggle}
             accessible={true}
@@ -1053,6 +1076,7 @@ const navigateToCommuncation = useCallback(() => {
                   setMemoryBoardPreview={setMemoryBoardPreview}
                   setAddMemoryBoardModalVisible={setAddMemoryBoardModalVisible}
                   navigateToCommuncation={navigateToCommuncation}
+                  tourRef={quickActionsTourRef}
                 />
               </View>
             </Pressable>
@@ -1073,7 +1097,7 @@ const navigateToCommuncation = useCallback(() => {
 
           {/* ================= CONTACTS ================= */}
           {isContactVisible && (
-            <View style={{marginTop:scale(2)}}>
+            <View ref={contactsTourRef} collapsable={false} style={{marginTop:scale(2)}}>
               <Pressable 
               onPress={() => setCollapseState('contacts', !collapseStates.contacts)}
                 testID={customer_test_ids.customer_contact_list}
@@ -1168,7 +1192,7 @@ const navigateToCommuncation = useCallback(() => {
 
           {/* ================= NOTES ================= */}
           {canViewNotes && (
-          <View>
+          <View ref={notesTourRef} collapsable={false}>
             <Pressable
             testID={customer_test_ids.customer_notes_section_toggle}
             accessible={true}
@@ -1337,6 +1361,13 @@ const navigateToCommuncation = useCallback(() => {
         <View style={{ marginBottom: 50 }}></View>
       </View>
     </ScrollView>
+    <Walkthrough
+      tourId={CUST_INFO_TOUR_ID}
+      steps={CUST_INFO_WALKTHROUGH_STEPS}
+      ready={!loading && customerData.length > 0}
+      enabled={tourActive}
+    />
+    </>
   );
 };
 

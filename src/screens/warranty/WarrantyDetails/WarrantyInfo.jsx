@@ -28,6 +28,9 @@ import { getInfoFields, formatDateDisplay, formatTimeDisplay, isWelbiltWarranty,
 import { getJobClaimNumber } from '../utils/WarrantyPayloads';
 import { scaleIconBox } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import { WARRANTY_INFO_TOUR_ID, WARRANTY_INFO_WALKTHROUGH_STEPS } from './WarrantyInfoWalkthrough';
 
 // Stands in for the Edit button (10px padding each side of its icon), so it
 // grows with that icon and the title stays centred at a large icon size.
@@ -150,6 +153,18 @@ const WarrantyInfo = ({ route, navigation }) => {
   // The poll below, settling to the last job seen (or null). Edit hands it to
   // the form, which takes the claim number from it once it lands.
   const pendingJobRef = useRef(null);
+  // Page tour: the edit button, the sections, and the ScrollView it scrolls
+  // to reach them.
+  const tourScrollRef = useRef(null);
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(WARRANTY_INFO_TOUR_ID, tourScrollRef, tourScrollYRef);
+  const editTourRef = useWalkthroughTarget(WARRANTY_INFO_TOUR_ID, 'edit');
+  const customerTourRef = useWalkthroughTarget(WARRANTY_INFO_TOUR_ID, 'customer');
+  const infoTourRef = useWalkthroughTarget(WARRANTY_INFO_TOUR_ID, 'info');
+  const registryTourRef = useWalkthroughTarget(WARRANTY_INFO_TOUR_ID, 'registry');
+  const handleTourScroll = e => {
+    tourScrollYRef.current = e.nativeEvent.contentOffset.y;
+  };
 
   // Opened from a card, nothing passes the logo in.
   useEffect(() => {
@@ -263,6 +278,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         </Text>
         {canEditWarranty ? (
           <Pressable
+            ref={editTourRef}
             onPress={handleEditPress}
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
             style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
@@ -278,13 +294,15 @@ const WarrantyInfo = ({ route, navigation }) => {
       </View>
 
       <KeyboardAwareScrollView
+        ref={tourScrollRef}
+        onScroll={handleTourScroll}
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
         {/* Customer Info */}
         {canViewWarrantyCustomer && (
-          <View style={styles.section}>
+          <View ref={customerTourRef} collapsable={false} style={styles.section}>
             <SectionTitle
               Icon={UserIcon}
               title="Customer Info"
@@ -366,7 +384,7 @@ const WarrantyInfo = ({ route, navigation }) => {
 
         {/* Info */}
         {canViewWarrantyInfo && (
-          <View style={styles.section}>
+          <View ref={infoTourRef} collapsable={false} style={styles.section}>
             <SectionTitle
               Icon={NoteIcon}
               title="Info"
@@ -386,7 +404,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         )}
 
         {/* Registry */}
-        <View style={styles.section}>
+        <View ref={registryTourRef} collapsable={false} style={styles.section}>
           <SectionTitle
             Icon={RegistryIcon}
             title="Registry"
@@ -430,6 +448,8 @@ const WarrantyInfo = ({ route, navigation }) => {
           ))}
         </View>
       </KeyboardAwareScrollView>
+
+      <Walkthrough tourId={WARRANTY_INFO_TOUR_ID} steps={WARRANTY_INFO_WALKTHROUGH_STEPS} />
     </View>
   );
 };

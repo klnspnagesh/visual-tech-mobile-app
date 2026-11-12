@@ -133,6 +133,19 @@ import AiWorkflowMark, { aiWorkflowName } from '../../components/AiTroubleshoot/
 import { insertWorkFlowlistFn } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { showGlobalToast } from '../../utils/GlobalToast';
 import { ESTIMATE_CHILD_OFFLINE_MESSAGE } from '../../services/EstimateService';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { ADD_WORKFLOW_TOUR_ID, ADD_WORKFLOW_WALKTHROUGH_STEPS } from './AddWorkFlowPageWalkthrough';
+
+// Registers a selected-workflow row as a page tour target. Each row needs its
+// own hook (a tour ref holds one element), so the wrapper is a component; it is
+// a plain block child of the list cell, so the row lays out as before. Every
+// row gets it (registering nothing unless it is the first) so the tree stays
+// the same as rows move.
+const SelectedRowTourTarget = ({ isFirst, children }) => {
+  const tourRef = useWalkthroughTarget(isFirst ? ADD_WORKFLOW_TOUR_ID : null, 'row');
+  return <View ref={tourRef} collapsable={false}>{children}</View>;
+};
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkorderAttachments
@@ -204,6 +217,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const isAnyInputFocused = useRef(false);
   const dragOccurredRef = useRef(false);
   const isConnected = useIsConnected();
+  const backTourRef = useWalkthroughTarget(ADD_WORKFLOW_TOUR_ID, 'back');
+  const addTourRef = useWalkthroughTarget(ADD_WORKFLOW_TOUR_ID, 'add');
+  const searchTourRef = useWalkthroughTarget(ADD_WORKFLOW_TOUR_ID, 'search');
+  const selectedTourRef = useWalkthroughTarget(ADD_WORKFLOW_TOUR_ID, 'selected');
   
 
   NetInfo.fetch().then(state => {
@@ -1188,7 +1205,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       ? styles.labeltxt(isAttached, fontSize)
       : styles.selectedopts(fontSize);
 
+    const firstWorkflow = combinedWorkflows?.[0];
+    const isFirstRow = itemKey === (firstWorkflow?.work_order_workflow_id || firstWorkflow?.uuid_id);
+
     return (
+      <SelectedRowTourTarget isFirst={isFirstRow}>
       <Pressable
         testID={workflows_test_ids.workflow_row_drag(itemKey)}
         onLongPress={drag}
@@ -1335,6 +1356,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       
         </View>
       </Pressable>
+      </SelectedRowTourTarget>
     );
   };
 
@@ -1401,6 +1423,7 @@ const HandleWrkflwErrClose = () => {
                 {/* LEFT ICONS */}
                 <View style={styles.leftIcons}>
                   <Pressable
+                    ref={backTourRef}
                     testID={workflows_test_ids.add_workflows_button}
                     accessible={true}
                     accessibilityLabel={workflows_test_ids.add_workflows_button}
@@ -1422,7 +1445,7 @@ const HandleWrkflwErrClose = () => {
               <Text style={styles.addworkflowtext(fontSize)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>Add Workflow</Text>
             </View>
             {!spinnerSave ? (
-              <View style={{ width: 25, marginRight: 3 }}>
+              <View ref={addTourRef} collapsable={false} style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
                   isFolderDropdownOpen ? (
                     <Pressable
@@ -1450,7 +1473,7 @@ const HandleWrkflwErrClose = () => {
             style={[NotesStyles.bottomLine, { borderBottomColor: Colors.blue7 }]}
           />
           {specificWorkFlow?.length > 0 && (
-            <View>
+            <View ref={searchTourRef} collapsable={false}>
               <View style={styles.contentView}>
                 <Text style={styles.contentText1(fontSize)}>
                   Please select which work you would like to see. The workflow
@@ -1473,7 +1496,7 @@ const HandleWrkflwErrClose = () => {
   {/* Hidden while the folder dropdown is open — the list expands to fill the screen instead. */}
   {!isFolderDropdownOpen && combinedWorkflows?.length > 0 && (
     <View style={{flex:1}}>
-        <View style={styles.workflowName}>
+        <View ref={selectedTourRef} collapsable={false} style={styles.workflowName}>
       <View style={styles.workflowNameSub}>
         <Text style={styles.workflownametxt(fontSize)}>
           Selected Workflows
@@ -1526,6 +1549,11 @@ const HandleWrkflwErrClose = () => {
       )}
       </KeyboardAvoidingView>
       <KeyboardDoneOverlay/>
+      <Walkthrough
+        tourId={ADD_WORKFLOW_TOUR_ID}
+        steps={ADD_WORKFLOW_WALKTHROUGH_STEPS}
+        ready={!indicatorLoad && specificWorkFlow?.length > 0}
+      />
       {spinnerSave && (<Modal
         visible={spinnerSave}
         transparent

@@ -46,6 +46,9 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import {useFontSize} from '../../components/FontSizeContext';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { ADD_EDIT_NOTE_TOUR_ID, ADD_EDIT_NOTE_WALKTHROUGH_STEPS } from './AddEditNoteWalkthrough';
 
 const AddEditNote = ({navigation, route}) => {
   const {
@@ -87,6 +90,12 @@ const AddEditNote = ({navigation, route}) => {
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
+  // Page tour targets. Only one save / history icon renders at a time, so
+  // each ref goes on every variant of its icon.
+  const noteTourRef = useWalkthroughTarget(ADD_EDIT_NOTE_TOUR_ID, 'note');
+  const historyTourRef = useWalkthroughTarget(ADD_EDIT_NOTE_TOUR_ID, 'history');
+  const saveTourRef = useWalkthroughTarget(ADD_EDIT_NOTE_TOUR_ID, 'save');
+  const backTourRef = useWalkthroughTarget(ADD_EDIT_NOTE_TOUR_ID, 'back');
 
   const [internetConnection, setinternetConnection] = React.useState(true);
   const uuid = Uuid();
@@ -590,6 +599,7 @@ const AddEditNote = ({navigation, route}) => {
       <View style={NotesStyles.addEditNoteHeader}>
         <View style={NotesStyles.arrowMargin3}>
           <Pressable
+            ref={backTourRef}
             testID={notes_test_ids.add_edit_note_back}
             accessible={true}
             accessibilityLabel={notes_test_ids.add_edit_note_back}
@@ -687,6 +697,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
                   <Pressable
+                    ref={historyTourRef}
                     testID={notes_test_ids.add_edit_note_history}
                     accessible={true}
                     accessibilityLabel={notes_test_ids.add_edit_note_history}
@@ -704,6 +715,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : (
                 newFigmaScreens && (
                   <Pressable
+                    ref={historyTourRef}
                     testID={notes_test_ids.add_edit_note_history}
                     accessible={true}
                     accessibilityLabel={notes_test_ids.add_edit_note_history}
@@ -724,7 +736,7 @@ const AddEditNote = ({navigation, route}) => {
                 route.params.isWorkflows ? (
                   !noteLoading ? (
                     <Pressable
-                      testID={notes_test_ids.add_edit_note_save}
+                      ref={saveTourRef} testID={notes_test_ids.add_edit_note_save}
                       accessible={true}
                       accessibilityLabel={notes_test_ids.add_edit_note_save}
                       onPress={forWorkflowAddNote}
@@ -740,7 +752,7 @@ const AddEditNote = ({navigation, route}) => {
                   )
                 ) : !noteLoading ? (
                   <Pressable
-                    testID={notes_test_ids.add_edit_note_save}
+                    ref={saveTourRef} testID={notes_test_ids.add_edit_note_save}
                     accessible={true}
                     accessibilityLabel={notes_test_ids.add_edit_note_save}
                     onPress={addEditNoteFun}
@@ -757,7 +769,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
                   <Pressable
-                    testID={notes_test_ids.add_edit_note_save}
+                    ref={saveTourRef} testID={notes_test_ids.add_edit_note_save}
                     accessible={true}
                     accessibilityLabel={notes_test_ids.add_edit_note_save}
                     onPress={forWorkflowEditNote}
@@ -775,7 +787,7 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : !noteLoading ? (
                 <Pressable
-                  testID={notes_test_ids.add_edit_note_save}
+                  ref={saveTourRef} testID={notes_test_ids.add_edit_note_save}
                   accessible={true}
                   accessibilityLabel={notes_test_ids.add_edit_note_save}
                   onPress={addEditNoteFun}
@@ -799,6 +811,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
                   <Pressable
+                    ref={historyTourRef}
                     testID={notes_test_ids.add_edit_note_history}
                     accessible={true}
                     accessibilityLabel={notes_test_ids.add_edit_note_history}
@@ -816,6 +829,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : (
                 newFigmaScreens && (
                   <Pressable
+                    ref={historyTourRef}
                     testID={notes_test_ids.add_edit_note_history}
                     accessible={true}
                     accessibilityLabel={notes_test_ids.add_edit_note_history}
@@ -836,7 +850,7 @@ const AddEditNote = ({navigation, route}) => {
                 route.params.isWorkflows ? (
                   !noteLoading ? (
                     <Pressable
-                      testID={notes_test_ids.add_edit_note_save}
+                      ref={saveTourRef} testID={notes_test_ids.add_edit_note_save}
                       accessible={true}
                       accessibilityLabel={notes_test_ids.add_edit_note_save}
                       onPress={forWorkflowAddNote}
@@ -854,7 +868,7 @@ const AddEditNote = ({navigation, route}) => {
                   )
                 ) : !noteLoading ? (
                   <Pressable
-                    testID={notes_test_ids.add_edit_note_save}
+                    ref={saveTourRef} testID={notes_test_ids.add_edit_note_save}
                     accessible={true}
                     accessibilityLabel={notes_test_ids.add_edit_note_save}
                     onPress={addEditNoteFun}
@@ -873,7 +887,7 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
                   <Pressable
-                    testID={notes_test_ids.add_edit_note_save}
+                    ref={saveTourRef} testID={notes_test_ids.add_edit_note_save}
                     accessible={true}
                     accessibilityLabel={notes_test_ids.add_edit_note_save}
                     onPress={forWorkflowEditNote}
@@ -891,7 +905,7 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : !noteLoading ? (
                 <Pressable
-                  testID={notes_test_ids.add_edit_note_save}
+                  ref={saveTourRef} testID={notes_test_ids.add_edit_note_save}
                   accessible={true}
                   accessibilityLabel={notes_test_ids.add_edit_note_save}
                   onPress={addEditNoteFun}
@@ -966,7 +980,7 @@ const AddEditNote = ({navigation, route}) => {
       </View>
       <View style={[styles.bottomLine(orientation)]} />
 
-      <View style={NotesStyles.descriptionView2}>
+      <View ref={noteTourRef} collapsable={false} style={NotesStyles.descriptionView2}>
         <TextInput
           testID={notes_test_ids.add_edit_note_description_input}
           accessible={true}
@@ -1002,6 +1016,8 @@ const AddEditNote = ({navigation, route}) => {
         navBack={true}
         wholeNoteItem={item}
       />
+
+      <Walkthrough tourId={ADD_EDIT_NOTE_TOUR_ID} steps={ADD_EDIT_NOTE_WALKTHROUGH_STEPS} />
     </View>
   );
 };

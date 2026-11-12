@@ -21,6 +21,8 @@ import DataSyncModal from '../../components/organisms/DataSyncModal';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { CREATE_EQUIPMENT_TOUR_ID } from './CreateEquipmentWalkthrough';
 const CreateEQHeader = ({
   route,
   title,
@@ -33,6 +35,8 @@ const CreateEQHeader = ({
    const { eqptScanLoading} = useTabData();
   const { fontSize, iconSize } = useFontSize();
   const canUploadEquipmentScan = getRolePermission('equipment.list.upload');
+  const scanTourRef = useWalkthroughTarget(CREATE_EQUIPMENT_TOUR_ID, 'scan');
+  const saveTourRef = useWalkthroughTarget(CREATE_EQUIPMENT_TOUR_ID, 'save');
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
     const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   let orientation = HandleModeChange();
@@ -121,6 +125,7 @@ const closeSyncErrorModal = () => {
                   <ActivityIndicator size="small" color={Colors.blue7} />
                 </View> :
                 canUploadEquipmentScan && <Pressable
+                  ref={scanTourRef}
                   testID={equipment_test_ids.equipment_create_header_camera}
                   accessible={true}
                   accessibilityLabel={equipment_test_ids.equipment_create_header_camera}
@@ -133,6 +138,7 @@ const closeSyncErrorModal = () => {
             <View style={styles.rightSideButton}>
               { !spinnerSave ? (
                 <Pressable
+                 ref={saveTourRef}
                  testID={equipment_test_ids.equipment_save}
                  accessible={true}
                  accessibilityLabel={equipment_test_ids.equipment_save}

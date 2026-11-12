@@ -7,13 +7,17 @@ import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import SortIcon from '../../../../assets/Images/SortList.svg';
 import { equipment_test_ids } from '../../../../utils/AutomationTestId';
+import { useWalkthroughTarget } from '../../../../components/organisms/walkthrough/walkthroughRegistry';
 
 
 const EquipmentFilters = ({
   handleWOnumberfilter,
   handleWODatefilter,
   handleStatusFilter,
+  // Page tour whose 'sort' step points at these buttons; null registers nothing.
+  walkthroughTourId = null,
 }) => {
+  const sortTourRef = useWalkthroughTarget(walkthroughTourId, 'sort');
   const {fontSize, iconSize} = useFontSize();
   const [serNobool, setSerNoBool] = React.useState(false);
   const [eqtypebool, seteqtypebool] = React.useState(false);
@@ -32,7 +36,7 @@ const EquipmentFilters = ({
     setmodalbool(!bool);
   };
   return (
-    <View style={EquipmentFilterStyles.container(orientation)}>
+    <View ref={sortTourRef} collapsable={false} style={EquipmentFilterStyles.container(orientation)}>
        <Pressable
         testID={equipment_test_ids.equipment_filter_id_sort}
         accessible={true}

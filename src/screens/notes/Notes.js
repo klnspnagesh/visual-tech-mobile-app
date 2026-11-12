@@ -42,6 +42,17 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { notes_test_ids } from '../../utils/AutomationTestId';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import useWoStepNotes, { compareNotesNewestFirst, stepNoteLabel } from './useWoStepNotes';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { NOTES_TOUR_ID, NOTES_WALKTHROUGH_STEPS } from './NotesWalkthrough';
+
+// Registers a note row as a page tour target. Each row needs its own hook (a
+// tour ref holds one element), so the wrapper is a component; it is a plain
+// block child of the list cell, so the row lays out as before.
+const NoteTourTarget = ({ children }) => {
+  const tourRef = useWalkthroughTarget(NOTES_TOUR_ID, 'note');
+  return <View ref={tourRef} collapsable={false}>{children}</View>;
+};
 
 const noteMatchesSearch = (item, text) => {
   if (!text) return true;
@@ -119,6 +130,14 @@ const Notes = ({route, navigation}) => {
     });
   }, [noteList, visibleStepNotes, custnotes]);
   const hasAnyNotes = noteListforFilter?.length > 0 || stepNotes.length > 0;
+
+  const addTourRef = useWalkthroughTarget(NOTES_TOUR_ID, 'add');
+  // The name only opens the customer from work order notes, with permission.
+  const customerTourRef = useWalkthroughTarget(
+    !isCustomerNotes && canViewCustomerDetails ? NOTES_TOUR_ID : null,
+    'customer',
+  );
+  const searchTourRef = useWalkthroughTarget(hasAnyNotes ? NOTES_TOUR_ID : null, 'search');
 
   const handleOpenModal = position => {
     setIconPosition(position);
@@ -482,6 +501,7 @@ const Notes = ({route, navigation}) => {
 
           {canCreateNote && (
           <Pressable
+            ref={addTourRef}
             testID={notes_test_ids.note_add_button}
             accessible={true}
             accessibilityLabel={notes_test_ids.note_add_button}
@@ -500,6 +520,7 @@ const Notes = ({route, navigation}) => {
             {/* {isCustomerNotes === true ? ( */}
               <View>
               <Pressable
+              ref={customerTourRef}
               testID={notes_test_ids.notes_customer_name_link}
               accessible={true}
               accessibilityLabel={notes_test_ids.notes_customer_name_link}
@@ -536,7 +557,7 @@ const Notes = ({route, navigation}) => {
           style={[NotesStyles.bottomLine, {borderBottomColor: Colors.blue7}]}
         />
       </View>
-      <View style={NotesStyles.mainViewButtom}>
+      <View ref={searchTourRef} collapsable={false} style={NotesStyles.mainViewButtom}>
         {hasAnyNotes && (
           <Search
             onChangeText={text => searchFilterFunction(text)}
@@ -568,6 +589,7 @@ const Notes = ({route, navigation}) => {
           keyExtractor={item => `${item.reference_type}-${item.note_id}`}
           initialNumToRender={displayedNotes.length}
           renderItem={({item}) => (
+            <NoteTourTarget>
             <NotesItem
               item={item}
               params={route.params}
@@ -589,6 +611,7 @@ const Notes = ({route, navigation}) => {
               }
               onReCreateNote={openNewNoteModal}
             />
+            </NoteTourTarget>
           )}
           keyboardShouldPersistTaps="always"
         />
@@ -627,6 +650,8 @@ const Notes = ({route, navigation}) => {
         isDetailsNotes={isDetailsNotes}
         handleCustomerSelectedNoteId={handleCustSelectedNoteId}
       />)}
+
+      <Walkthrough tourId={NOTES_TOUR_ID} steps={NOTES_WALKTHROUGH_STEPS} />
     </View>
   );
 };

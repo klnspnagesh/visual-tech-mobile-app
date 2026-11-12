@@ -32,6 +32,9 @@ import { deletePendingTransactionByClientId } from '../../sqlDatabase/LocalDbCom
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
 import PartImage, { usePartImage } from './PartImage';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { PARTS_DETAILS_TOUR_ID, PARTS_DETAILS_WALKTHROUGH_STEPS } from './PartsDetailsWalkthrough';
 
 const STATUS_OPTIONS = PARTS_STATUS_OPTIONS;
 
@@ -51,6 +54,17 @@ const PartsDetails = ({ navigation, route }) => {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const statusPillRef = useRef(null);
   const partImage = usePartImage(partDetails?.image_url);
+  // Page tour: the sections it points at, and the ScrollView it scrolls to reach them.
+  const tourScrollRef = useRef(null);
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(PARTS_DETAILS_TOUR_ID, tourScrollRef, tourScrollYRef);
+  const imageTourRef = useWalkthroughTarget(PARTS_DETAILS_TOUR_ID, 'image');
+  const infoTourRef = useWalkthroughTarget(PARTS_DETAILS_TOUR_ID, 'info');
+  const statusTourRef = useWalkthroughTarget(PARTS_DETAILS_TOUR_ID, 'status');
+  const quantityTourRef = useWalkthroughTarget(PARTS_DETAILS_TOUR_ID, 'quantity');
+  const handleTourScroll = e => {
+    tourScrollYRef.current = e.nativeEvent.contentOffset.y;
+  };
 
   // Items opened from the Registry cart (CartList) live in useRegistryStore,
   // keyed by line_item_id — they're already-saved order lines, unlike Parts
@@ -267,6 +281,9 @@ const PartsDetails = ({ navigation, route }) => {
       />
       {/* 🔄 Scrollable Content */}
       <ScrollView
+        ref={tourScrollRef}
+        onScroll={handleTourScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -274,6 +291,8 @@ const PartsDetails = ({ navigation, route }) => {
       >
         {/* IMAGE */}
         <View
+          ref={imageTourRef}
+          collapsable={false}
           style={[
             styles.imageContainer,
             { height: isLandscape ? 120 : 200 },
@@ -287,7 +306,7 @@ const PartsDetails = ({ navigation, route }) => {
         </View>
  
         {/* PRODUCT INFO */}
-        <View style={styles.section}>
+        <View ref={infoTourRef} collapsable={false} style={styles.section}>
           <View style={styles.productInfoHeaderRow}>
             <Text style={[styles.sectionTitle, { fontSize: sectionTitleSize }]}>
               Product Information
@@ -329,7 +348,7 @@ const PartsDetails = ({ navigation, route }) => {
         <View style={styles.section}>
           <View style={styles.qtyStatusRow}>
             {isRegistryItem ? null : (
-              <View style={styles.statusGroup}>
+              <View ref={statusTourRef} collapsable={false} style={styles.statusGroup}>
                 <Text style={styles.statusLabel}>Status:</Text>
                 <Pressable
                   ref={statusPillRef}
@@ -352,7 +371,7 @@ const PartsDetails = ({ navigation, route }) => {
               </View>
             )}
 
-            <View style={styles.qtyCounterAnchor}>
+            <View ref={quantityTourRef} collapsable={false} style={styles.qtyCounterAnchor}>
               <CartItemCounter
                 containerStyle={styles.counterInFlow}
                 floatingStyle={styles.counterInFlow}
@@ -454,6 +473,7 @@ const PartsDetails = ({ navigation, route }) => {
           <Text style={styles.manualTextStyle}>No Manuals Found</Text>
         </View> */}
       </ScrollView>
+      <Walkthrough tourId={PARTS_DETAILS_TOUR_ID} steps={PARTS_DETAILS_WALKTHROUGH_STEPS} />
     </View>
   );
 };

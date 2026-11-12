@@ -52,8 +52,13 @@ import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import TitleTooltipModal from './TitleTooltipModal';
+import { useWalkthroughTarget } from '../organisms/walkthrough/walkthroughRegistry';
 
-const CustDynamicHeader = ({route, navigation, title}) => {
+// walkthroughTourId: the page tour this header's steps ('title', 'action')
+// belong to; TopCustTabsNavigation passes the open tab's tour. Null registers nothing.
+const CustDynamicHeader = ({route, navigation, title, walkthroughTourId = null}) => {
+  const titleTourRef = useWalkthroughTarget(walkthroughTourId, 'title');
+  const actionTourRef = useWalkthroughTarget(walkthroughTourId, 'action');
   const canEditCustomer = getRolePermission('customers.details.edit');
   const collapseStates = useCustInfoStore(state => state.collapseStates);
   const setAllCollapsesState = useCustInfoStore(state => state.setAllCollapsesState);
@@ -612,6 +617,7 @@ const renderNameView = useCallback(
   const GetHeaderAction = ({
     title,
     routeStatus,
+    actionRef,
   }) => {
     if (routeStatus === 'COMPL') return null;
  
@@ -619,6 +625,7 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTINFO:
         return canEditCustomer ? (
           <Pressable
+            ref={actionRef}
             testID={customer_test_ids.customer_info_edit}
             accessible={true}
             accessibilityLabel={customer_test_ids.customer_info_edit}
@@ -630,6 +637,7 @@ const renderNameView = useCallback(
       case 'Library':
         return (
           <Pressable
+            ref={actionRef}
             testID={customer_test_ids.customer_library_add}
             accessible={true}
             accessibilityLabel={customer_test_ids.customer_library_add}
@@ -646,6 +654,7 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTEQUIPMENTS:
         return (
           <Pressable
+            ref={actionRef}
             testID={customer_test_ids.customer_equipment_add}
             accessible={true}
             accessibilityLabel={customer_test_ids.customer_equipment_add}
@@ -689,7 +698,7 @@ const closeSyncErrorModal = () => {
         </View>  
 
         {/* CENTER TITLE */}
-        <View style={styles.centerContainer}>
+        <View ref={titleTourRef} collapsable={false} style={styles.centerContainer}>
           {customerTotalData?.map((item, index) => {
             const content = renderNameView(item);
             const isEquipmentOrSettings =
@@ -718,6 +727,7 @@ const closeSyncErrorModal = () => {
           <GetHeaderAction
             title={title}
             routeStatus={route?.status}
+            actionRef={actionTourRef}
           />
         </View>
  

@@ -54,11 +54,36 @@ import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import { syncEquipmentAttachmentsFromServer } from '../../../services/AttachmentServices';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {
+  useWalkthroughScroller,
+  useWalkthroughTarget,
+} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {
+  EQUIPMENT_LIBRARY_TOUR_ID,
+  EQUIPMENT_LIBRARY_WALKTHROUGH_STEPS,
+} from './EquipmentLibraryWalkthrough';
 
 // How long a manual download must run before its progress overlay appears.
 const DOWNLOAD_OVERLAY_DELAY_MS = 400;
 
-const EquipmentLibrary = ({ route, navigation }) => {
+// walkthroughActive: passed by TopEquipTabsNavigation (true while the Library
+// tab is on screen). Left out, the page tour registers nothing and stays off.
+const EquipmentLibrary = ({ route, navigation, walkthroughActive }) => {
+  const libraryTourId = walkthroughActive == null ? null : EQUIPMENT_LIBRARY_TOUR_ID;
+  const galleryTourRef = useWalkthroughTarget(libraryTourId, 'gallery');
+  const documentsTourRef = useWalkthroughTarget(libraryTourId, 'documents');
+  const manualsTourRef = useWalkthroughTarget(libraryTourId, 'manuals');
+  const aiManualsTourRef = useWalkthroughTarget(libraryTourId, 'aiManuals');
+  // The tour scrolls with ScrollView's scrollTo; FlashList offers
+  // scrollToOffset, so hand the tour a small adapter over the list's ref.
+  const libraryListRef = useRef(null);
+  const libraryScrollOffsetRef = useRef(0);
+  const libraryScrollerRef = useRef({
+    scrollTo: ({ y, animated }) =>
+      libraryListRef.current?.scrollToOffset({ offset: y, animated }),
+  });
+  useWalkthroughScroller(libraryTourId, libraryScrollerRef, libraryScrollOffsetRef);
   const { fontSize, iconSize } = useFontSize();
   const canViewManuals = getRolePermission('manuals.view');
   const [manualsError, setManualsError] = useState(false);
@@ -730,7 +755,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
     [ITEM_SIZE, GRID_ITEM_WIDTH, GRID_COLUMNS]
   );
 
-  const renderItem = useCallback(({ item }) => (
+  const renderItem = useCallback(({ item }) => {
+    const row = (
     <AttachmentRenderItem
       item={item}
       galleryViewMode={galleryViewMode}
@@ -755,7 +781,19 @@ const EquipmentLibrary = ({ route, navigation }) => {
       logTag="EquipmentLibrary"
       headerContainerStyle={styles.compactHeaderContainer}
     />
-  ), [
+    );
+    if (item?.type !== 'header') return row;
+    // Page tour target for the section header. The header's own container is
+    // flex: 1, so the wrapper carries the same flex and the layout is unchanged.
+    return (
+      <View
+        ref={item.key === 'media_header' ? galleryTourRef : documentsTourRef}
+        collapsable={false}
+        style={styles.headerTourTarget}>
+        {row}
+      </View>
+    );
+  }, [
     galleryViewMode,
     docsViewMode,
     iconSize,
@@ -764,6 +802,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
     THUMB_SIZE,
     NavigateToImage,
     HandleAttachmentDeleteModal,
+    galleryTourRef,
+    documentsTourRef,
   ]);
 
   const getItemType = (item) => {
@@ -847,7 +887,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const showManualsError = manualsError || (internalManualItems.length === 0 && !manualsLoading);
 
   const ManualsFooter = useMemo(() => (
-    <View>
+    <View ref={manualsTourRef} collapsable={false}>
       <AttachmentSectionHeader
         testID={equipment_test_ids.equipment_library_manuals_toggle}
         onPress={() => setManualsExpanded(prev => !prev)}
@@ -879,10 +919,10 @@ const EquipmentLibrary = ({ route, navigation }) => {
         </View>
       )}
     </View>
-  ), [ManualsExpanded, internalManuals, manualsLoading, manualsError, internalManualItems, fontSize, iconSize, galleryViewMode]);
+  ), [ManualsExpanded, internalManuals, manualsLoading, manualsError, internalManualItems, fontSize, iconSize, galleryViewMode, manualsTourRef]);
 
   const AiManualsFooter = useMemo(() => (
-    <View>
+    <View ref={aiManualsTourRef} collapsable={false}>
       <AttachmentSectionHeader
         testID={equipment_test_ids.equipment_library_ai_manuals_toggle}
         onPress={() => setAiManualsExpanded(prev => !prev)}
@@ -929,7 +969,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
       )}
       <View style={EquipmentLibraryStyles.bottomLineTop} />
     </View>
-  ), [AiManualsExpanded, aiManualItems, aiManualsLoading, aiManualsError, aiSearchDone, fontSize, iconSize, manualPressed, galleryViewMode]);
+  ), [AiManualsExpanded, aiManualItems, aiManualsLoading, aiManualsError, aiSearchDone, fontSize, iconSize, manualPressed, galleryViewMode, aiManualsTourRef]);
 
   return (
     <View
@@ -944,6 +984,11 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
       {!loading ? (
         <FlashList
+          ref={libraryListRef}
+          onScroll={e => {
+            libraryScrollOffsetRef.current = e.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}
           data={listData}
           renderItem={renderItem}
           keyExtractor={(item) => item.key}
@@ -1026,11 +1071,22 @@ const EquipmentLibrary = ({ route, navigation }) => {
         />
       )}
       <View style={EquipmentLibraryStyles.bottomLine} />
+      {libraryTourId && (
+        <Walkthrough
+          tourId={libraryTourId}
+          steps={EQUIPMENT_LIBRARY_WALKTHROUGH_STEPS}
+          ready={!loading}
+          enabled={walkthroughActive}
+        />
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  headerTourTarget: {
+    flex: 1,
+  },
   compactHeaderContainer: {
     minHeight: 30,
     paddingVertical: 0,

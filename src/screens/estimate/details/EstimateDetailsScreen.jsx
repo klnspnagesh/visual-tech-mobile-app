@@ -37,6 +37,10 @@ import toEstimateFormValues from '../form/toEstimateFormValues';
 import {CREATE_ESTIMATE_MODE} from '../estimateConstants';
 import {deleteEstimateAsync} from '../../../services/EstimateService';
 import {deleteEstimateLocal} from '../../../sqlDatabase/LocalDbComponents/DbEstimateChildren';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {ESTIMATE_DETAILS_TOUR_ID, ESTIMATE_DETAILS_WALKTHROUGH_STEPS} from './EstimateDetailsWalkthrough';
+import {ESTIMATE_REGISTRY_TOUR_ID} from './EstimateRegistryWalkthrough';
 
 // Keys match CustomTabBar's icon map, so the work order tab bar is reused as
 // is. Order follows Figma "Estimate Registry". Workflows and Media are shown
@@ -123,7 +127,19 @@ const EstimateDetailsScreen = ({route, navigation}) => {
   // Workflows tab: the same ⋮ menu, plus a header "+" to add a workflow (work order Workflows tab)
   const isWorkflowTab = routes[safeIndex]?.key === WORKFLOW_ROUTE.key;
   const canCreateWorkflow = useRolePermission('estimates.details.tabs.workflows.create');
+  const isRegistryTab = routes[safeIndex]?.key === REGISTRY_ROUTE.key;
   const [busy, setBusy] = useState(false);
+
+  // Page tours, one per tab: Details (mounted below), Registry (in its tab) and
+  // Workflows / Media (WorkFlow.js's and Library.js's own, on while that tab is
+  // open). The header and the tab bar are shared, so they register with the
+  // Details or Registry tour while one of those tabs is open.
+  const activeTourId = isDetailsTab
+    ? ESTIMATE_DETAILS_TOUR_ID
+    : isRegistryTab
+    ? ESTIMATE_REGISTRY_TOUR_ID
+    : null;
+  const tabsTourRef = useWalkthroughTarget(activeTourId, 'tabs');
 
   const onEdit = useCallback(async () => {
     if (!row) {
@@ -239,28 +255,47 @@ const EstimateDetailsScreen = ({route, navigation}) => {
               estimateId={estimateId}
               catalogSelection={catalogSelection}
               navigation={navigation}
+              isActive={isRegistryTab}
             />
           );
         case 'workflow':
-          return <EstimateWorkflowsTab estimateId={estimateId} row={row} navigation={navigation} />;
+          return (
+            <EstimateWorkflowsTab
+              estimateId={estimateId}
+              row={row}
+              navigation={navigation}
+              isActive={isWorkflowTab}
+            />
+          );
         case 'media':
           return (
             <EstimateMediaTab
               estimateId={estimateId}
               navigation={navigation}
               reloadKey={mediaReloadKey}
+              isActive={isMediaTab}
             />
           );
         default:
           return null;
       }
     },
-    [row, details, estimateId, catalogSelection, navigation, mediaReloadKey],
+    [
+      row,
+      details,
+      estimateId,
+      catalogSelection,
+      navigation,
+      mediaReloadKey,
+      isRegistryTab,
+      isWorkflowTab,
+      isMediaTab,
+    ],
   );
 
   const renderTabBar = useCallback(
     props => (
-      <View style={styles.tabBarShadow}>
+      <View ref={tabsTourRef} collapsable={false} style={styles.tabBarShadow}>
         <CustomTabBar
           {...props}
           iconProps={TAB_ICON_PROPS}
@@ -269,7 +304,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
         />
       </View>
     ),
-    [layout.width],
+    [layout.width, tabsTourRef],
   );
 
   return (
@@ -283,6 +318,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
         onBack={() => navigation.goBack()}
         menuItems={headerMenuItems}
         addAction={headerAddAction}
+        walkthroughTourId={activeTourId}
       />
       {row ? (
         <TabView
@@ -306,6 +342,12 @@ const EstimateDetailsScreen = ({route, navigation}) => {
           onUploaded={onMediaUploaded}
         />
       ) : null}
+      <Walkthrough
+        tourId={ESTIMATE_DETAILS_TOUR_ID}
+        steps={ESTIMATE_DETAILS_WALKTHROUGH_STEPS}
+        ready={!!row}
+        enabled={isDetailsTab}
+      />
     </View>
   );
 };

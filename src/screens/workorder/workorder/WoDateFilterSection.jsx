@@ -8,6 +8,7 @@ import WoFilterModal from '../modals/wofiltermodal/WoFilterModal';
 import WoAssignmentCard from './WoAssignmentCard';
 import WoListSearchHeader from './WoListSearchHeader';
 import WoMainList from './WoMainList';
+import {WORK_ORDER_TOUR_ID} from './WorkOrderWalkthrough';
 import EstimateCard from '../../estimate/list/EstimateCard';
 import useEstimateStore from '../../estimate/store/useEstimateStore';
 import {getFilteredWoByDatesAsync, getSearchedWoByDatesAsync} from '../../../services/AuthService';
@@ -282,6 +283,7 @@ const WoDateFilterSection = ({
                 assignmentId={item.assignmentId}
                 navigation={navigation}
                 openModal={openModal}
+                walkthroughTourId={WORK_ORDER_TOUR_ID}
               />
             )
           }

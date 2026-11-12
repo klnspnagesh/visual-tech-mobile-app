@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -24,6 +24,9 @@ import Strings from '../../utils/Strings';
 import PaymentProcessModal from './PaymentModals/PaymentProcessModal';
 import { payments_test_ids } from '../../utils/AutomationTestId';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { PAYMENTS_TOUR_ID, PAYMENTS_WALKTHROUGH_STEPS } from './ApplyAndCollectPaymentsWalkthrough';
 
 const ApplyAndCollectPayments = ({ navigation, route }) => {
   const woObject = route?.params?.woObject;
@@ -36,6 +39,20 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const location = woObject?.woAdress;
 
   const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
+  // Page tour: the sections it points at, and this ScrollView so it can
+  // scroll to them. The customer step registers in DynamicHeader.
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(PAYMENTS_TOUR_ID, scrollRef, tourScrollYRef);
+  const invoiceTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'invoice');
+  const chargesTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'charges');
+  const balancesTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'balances');
+  const totalsTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'totals');
+  const payTourRef = useWalkthroughTarget(PAYMENTS_TOUR_ID, 'pay');
+  const [chargesLoading, setChargesLoading] = useState(true);
+  const handleScroll = useCallback(e => {
+    tourScrollYRef.current = e.nativeEvent.contentOffset.y;
+    onScrollUpdate(e);
+  }, [onScrollUpdate]);
 
   const [charges, setCharges] = useState([]);
   const [partsSaleAmt, setPartsSaleAmt] = useState('');
@@ -144,11 +161,12 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         assignmentId={assignmentId}
         hideRightIcons
         onClose={() => navigation.goBack()}
+        walkthroughTourId={PAYMENTS_TOUR_ID}
       />
 
       <ScrollView
         ref={scrollRef}
-        onScroll={onScrollUpdate}
+        onScroll={handleScroll}
         scrollEventThrottle={16}
         style={{}}
         stickyHeaderIndices={[0]}
@@ -164,7 +182,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         </View>
 
         {/* Invoices */}
-        <View style={styles.invoicesSection}>
+        <View ref={invoiceTourRef} collapsable={false} style={styles.invoicesSection}>
           <InvoiceCardData
             interfacenumber={interfacenumber}
             sono={sono}
@@ -182,40 +200,49 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         </View>
 
         {/* Additional Charges */}
-        <AdditionalChargesTable
-          interfacenumber={interfacenumber}
-          onChargesChange={handleChargesChange}
-          onDataLoaded={handleChargesLoaded}
-        />
+        <View ref={chargesTourRef} collapsable={false}>
+          <AdditionalChargesTable
+            interfacenumber={interfacenumber}
+            onChargesChange={handleChargesChange}
+            onDataLoaded={handleChargesLoaded}
+            onLoadingChange={setChargesLoading}
+          />
+        </View>
 
         {/* Balances */}
-        <BalanceChargeTable
-          previousAmount={previousAmount}
-          currentAmount={currentAmount}
-          remainingAmount={remainingAmount}
-          onCurrentAmountChange={handleCurrentAmountChange}
-          onInputFocus={onInputFocus}
-        />
+        <View ref={balancesTourRef} collapsable={false}>
+          <BalanceChargeTable
+            previousAmount={previousAmount}
+            currentAmount={currentAmount}
+            remainingAmount={remainingAmount}
+            onCurrentAmountChange={handleCurrentAmountChange}
+            onInputFocus={onInputFocus}
+          />
+        </View>
 
       </ScrollView>
 
       {/* Footer */}
       <View style={styles.footer}>
-        <TotalChargesTable
-          partsSaleAmt={partsSaleAmt}
-          laborAmt={laborAmt}
-          additionalChargeTotal={computedAdditionalChargeTotal}
-          saleOrderTotal={computedSaleOrderTotal}
-          taxAmt={taxAmt}
-          totalDeposits={computedTotalDeposits}
-        />
-        <DynamicButton
-          testID={payments_test_ids.go_to_payment_button}
-          title="Go To Payment"
-          Icon={CreditCardIcon}
-          onPress={handleCollectPayment}
-          style={styles.collectBtn}
-        />
+        <View ref={totalsTourRef} collapsable={false}>
+          <TotalChargesTable
+            partsSaleAmt={partsSaleAmt}
+            laborAmt={laborAmt}
+            additionalChargeTotal={computedAdditionalChargeTotal}
+            saleOrderTotal={computedSaleOrderTotal}
+            taxAmt={taxAmt}
+            totalDeposits={computedTotalDeposits}
+          />
+        </View>
+        <View ref={payTourRef} collapsable={false}>
+          <DynamicButton
+            testID={payments_test_ids.go_to_payment_button}
+            title="Go To Payment"
+            Icon={CreditCardIcon}
+            onPress={handleCollectPayment}
+            style={styles.collectBtn}
+          />
+        </View>
       </View>
 
       {messageModalVisible && (
@@ -257,6 +284,12 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
       />
 
       <KeyboardDoneOverlay/>
+
+      <Walkthrough
+        tourId={PAYMENTS_TOUR_ID}
+        steps={PAYMENTS_WALKTHROUGH_STEPS}
+        ready={!chargesLoading}
+      />
     </View>
   );
 };

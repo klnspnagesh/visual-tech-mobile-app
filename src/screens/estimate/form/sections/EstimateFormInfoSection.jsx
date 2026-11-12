@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useCallback} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {
   FormCheckbox,
@@ -21,6 +21,18 @@ import {create_estimate_test_ids} from '../../../../utils/AutomationTestId';
 import {theme} from '../../../../theme';
 import {moderateScale, scale} from '../../../../utils/Responsive';
 import ListIcon from '../../../../assets/Images/list.svg';
+import {useWalkthroughTarget} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {CREATE_ESTIMATE_TOUR_ID} from '../CreateEstimateWalkthrough';
+
+/** One callback ref feeding both the form's field scroll and the page tour. */
+const useBothRefs = (fieldRef, tourRef) =>
+  useCallback(
+    node => {
+      fieldRef(node);
+      tourRef(node);
+    },
+    [fieldRef, tourRef],
+  );
 
 /**
  * "Info" section, in the Figma "Estimate / Create" order: name, site customer,
@@ -39,14 +51,31 @@ const EstimateFormInfoSection = ({
   onPickCustomer,
   onPickAddress,
   onBlurCustomerField,
-}) => (
+}) => {
+  // Page tour (CreateEstimateWalkthrough) targets.
+  const nameRef = useBothRefs(
+    registerField(estimateFieldKey.NAME),
+    useWalkthroughTarget(CREATE_ESTIMATE_TOUR_ID, 'name'),
+  );
+  const siteCustomerRef = useBothRefs(
+    registerField(estimateFieldKey.customer(ESTIMATE_CUSTOMER_TYPE.SITE, 'customer')),
+    useWalkthroughTarget(CREATE_ESTIMATE_TOUR_ID, 'customer'),
+  );
+  const callTypeRef = useBothRefs(
+    registerField(estimateFieldKey.CALL_TYPE),
+    useWalkthroughTarget(CREATE_ESTIMATE_TOUR_ID, 'callType'),
+  );
+  const billingTourRef = useWalkthroughTarget(CREATE_ESTIMATE_TOUR_ID, 'billing');
+  const scheduleTourRef = useWalkthroughTarget(CREATE_ESTIMATE_TOUR_ID, 'schedule');
+
+  return (
   <FormSection
     title="Info"
     Icon={ListIcon}
     style={styles.section}
     testID={create_estimate_test_ids.info_section}>
     <FormField
-      ref={registerField(estimateFieldKey.NAME)}
+      ref={nameRef}
       label="Estimate Name"
       required={ESTIMATE_REQUIRED_FIELDS.name}>
       <FormTextInput
@@ -64,18 +93,22 @@ const EstimateFormInfoSection = ({
       customerDetails={values[ESTIMATE_CUSTOMER_TYPE.SITE]}
       errors={errors}
       registerField={registerField}
+      customerRef={siteCustomerRef}
       onPickCustomer={onPickCustomer}
       onPickAddress={onPickAddress}
       onChangeField={setCustomerField}
       onBlurField={onBlurCustomerField}
     />
 
-    <FormCheckbox
-      checked={values.useSiteForBilling}
-      onChange={checked => setField('useSiteForBilling', checked)}
-      label="Use same details for billing"
-      testID={create_estimate_test_ids.same_billing_checkbox}
-    />
+    {/* Hugs the checkbox (alignSelf as on its own row) so the tour ring does too. */}
+    <View ref={billingTourRef} collapsable={false} style={styles.billingCheckbox}>
+      <FormCheckbox
+        checked={values.useSiteForBilling}
+        onChange={checked => setField('useSiteForBilling', checked)}
+        label="Use same details for billing"
+        testID={create_estimate_test_ids.same_billing_checkbox}
+      />
+    </View>
 
     {/* Figma "Billing" group: 8 above the block, then the usual 4 between fields.
         Hidden while billing mirrors site; a "Same" tag below Date & Time says so. */}
@@ -95,7 +128,7 @@ const EstimateFormInfoSection = ({
     )}
 
     <FormField
-      ref={registerField(estimateFieldKey.CALL_TYPE)}
+      ref={callTypeRef}
       label="Call Type"
       labelBold
       required={ESTIMATE_REQUIRED_FIELDS.callTypeId}>
@@ -131,7 +164,7 @@ const EstimateFormInfoSection = ({
     </FormField>
 
     {/* Figma "Date&Time": two equal columns, 300 wide. */}
-    <View style={styles.dateTimeRow}>
+    <View ref={scheduleTourRef} collapsable={false} style={styles.dateTimeRow}>
       <FormField
         ref={registerField(estimateFieldKey.SCHEDULED_DATE)}
         label="Scheduled Date"
@@ -188,13 +221,17 @@ const EstimateFormInfoSection = ({
       />
     </FormField>
   </FormSection>
-);
+  );
+};
 
 export default React.memo(EstimateFormInfoSection);
 
 const styles = StyleSheet.create({
   section: {
     paddingBottom: scale(theme.spacing.base),
+  },
+  billingCheckbox: {
+    alignSelf: 'flex-start',
   },
   billing: {
     gap: scale(theme.spacing.xs),

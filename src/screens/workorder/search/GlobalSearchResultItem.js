@@ -11,6 +11,8 @@ import Workorderstyles from '../workorder/WorkorderStyles';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
 import WoAssignmentsRow from '../../../components/WoAssignmentsRow';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {GLOBAL_SEARCH_TOUR_ID} from './GlobalSearchWalkthrough';
 
 // Renders one row of the global search results list — either a section
 // header (Work Orders / Contacts / Customers / Equipment) or a result row.
@@ -19,11 +21,15 @@ import {useFontSize} from '../../../components/FontSizeContext';
 const GlobalSearchResultItem = React.memo(
   ({item, highlightQuery, isInDb, isDownloading, onPress, onDownloadPress, onToggleSection}) => {
     const {fontSize} = useFontSize();
+    const sectionTourRef = useWalkthroughTarget(GLOBAL_SEARCH_TOUR_ID, 'section');
+    const resultTourRef = useWalkthroughTarget(GLOBAL_SEARCH_TOUR_ID, 'result');
+    const downloadTourRef = useWalkthroughTarget(GLOBAL_SEARCH_TOUR_ID, 'download');
 
     if (item._type === 'section_header') {
       const HeaderIcon = SECTIONS.find(s => s.key === item._sectionKey)?.Icon;
       return (
         <Pressable
+          ref={sectionTourRef}
           testID={global_search_test_ids.global_search_section_header(item._sectionKey)}
           accessible={true}
           accessibilityLabel={`${item.label} section, ${item.isCollapsed ? 'collapsed' : 'expanded'}`}
@@ -75,7 +81,7 @@ const GlobalSearchResultItem = React.memo(
     }
 
     return (
-      <View style={styles.resultCard}>
+      <View ref={resultTourRef} collapsable={false} style={styles.resultCard}>
         <Pressable
           testID={global_search_test_ids.global_search_result_item(item?._key)}
           accessible={true}
@@ -190,6 +196,7 @@ const GlobalSearchResultItem = React.memo(
               </View>
             ) : (
               <Pressable
+                ref={downloadTourRef}
                 testID={global_search_test_ids.global_search_result_download(item?._key)}
                 accessible={true}
                 accessibilityLabel={global_search_test_ids.global_search_result_download(item?._key)}

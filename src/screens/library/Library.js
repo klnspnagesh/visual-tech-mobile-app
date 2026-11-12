@@ -45,6 +45,27 @@ import { insertAttachmentLinks } from '../../services/AttachmentServices';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getRolePermission } from '../../utils/rolePermissions';
 import { WORK_ORDER_PARENT, mediaPermission } from '../workflow/WorkflowParent';
+import Walkthrough from '../../components/organisms/walkthrough/Walkthrough';
+import { useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { MEDIA_TOUR_ID, MEDIA_WALKTHROUGH_STEPS } from './LibraryWalkthrough';
+
+// Registers a list row as a page tour target. Each row needs its own hook (a
+// tour ref holds one element), so the wrapper is a component. It is a plain
+// block child of the FlashList cell, so the row lays out as before, and every
+// row gets it (registering nothing without a step) so a recycled cell keeps
+// the same tree.
+const MediaTourTarget = ({ stepId, children }) => {
+  const tourRef = useWalkthroughTarget(stepId ? MEDIA_TOUR_ID : null, stepId);
+  return <View ref={tourRef} collapsable={false}>{children}</View>;
+};
+
+// Which tour step a list row is, if any: the section headers, and the first
+// file of either section (a list row, or the first grid row).
+const mediaTourStepFor = item => {
+  if (item?.type === 'header') return item.key === 'media_header' ? 'gallery' : 'documents';
+  if (item?.type === 'row') return item.items?.[0]?.index === 0 ? 'item' : null;
+  return item?.index === 0 ? 'item' : null;
+};
 
 
 const belongsToOtherWorkOrder = (attachment, workOrderId) => {
@@ -69,7 +90,9 @@ const toMediaList = attachments => {
   );
 };
 
-const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloadKey }) => {
+// walkthroughEnabled: a host that shows this as one tab of several passes false
+// while another tab is active (the page tour only knows the stack screen).
+const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloadKey, walkthroughEnabled = true }) => {
   const woIdRef = useRef(route?.params?.sono);
   woIdRef.current = route?.params?.sono;
   // Work order (default) or estimate Media tab: which reference types count as this
@@ -518,7 +541,8 @@ const overrideItemLayout = useCallback(
   }, [route?.params?.sono, refTypes]);
  
 
-  const renderItem = useCallback(({ item }) => (
+  const renderItem = useCallback(({ item }) => {
+    const row = (
     <AttachmentRenderItem
       item={item}
       galleryViewMode={galleryViewMode}
@@ -536,7 +560,9 @@ const overrideItemLayout = useCallback(
       onLongPress={handleItemLongPress}
       logTag="Library"
     />
-  ), [
+    );
+    return <MediaTourTarget stepId={mediaTourStepFor(item)}>{row}</MediaTourTarget>;
+  }, [
     galleryViewMode,
     docsViewMode,
     iconSize,
@@ -597,6 +623,12 @@ const overrideItemLayout = useCallback(
       )}
       <View style={LibraryStyles.bottomLine} />
     </View>
+    <Walkthrough
+      tourId={MEDIA_TOUR_ID}
+      steps={MEDIA_WALKTHROUGH_STEPS}
+      ready={!loading}
+      enabled={walkthroughEnabled}
+    />
     </>
   );
 };

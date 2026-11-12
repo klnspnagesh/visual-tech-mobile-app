@@ -8,6 +8,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import EstimateCard from '../../estimate/list/EstimateCard';
 import useEstimateStore from '../../estimate/store/useEstimateStore';
 import useEstimateListLoader from '../../estimate/list/useEstimateListLoader';
+import {WORK_ORDER_TOUR_ID} from './WorkOrderWalkthrough';
 
 const ESTIMATE_ITEM = 'estimate';
 
@@ -58,6 +59,7 @@ const WoMainList = ({
               assignmentId={item?.assignmentId}
               navigation={navigation}
               openModal={openModal}
+              walkthroughTourId={WORK_ORDER_TOUR_ID}
             />
           )
         }

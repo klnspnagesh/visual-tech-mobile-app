@@ -90,8 +90,29 @@ import {
   LINK_RELATION_UPDATED_EVENT,
   linkIdKey,
 } from '../../../sqlDatabase/LocalDbComponents/DbLinkRelation';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {
+  useWalkthroughScroller,
+  useWalkthroughTarget,
+} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {
+  EQUIPMENT_DETAILS_TOUR_ID,
+  EQUIPMENT_DETAILS_WALKTHROUGH_STEPS,
+} from './EquipmentDetailsWalkthrough';
 
-const EquipmentInfo = ({route, navigation}) => {
+// walkthroughActive: passed by TopEquipTabsNavigation (true while the Details
+// tab is on screen). Left out, the page tour registers nothing and stays off.
+const EquipmentInfo = ({route, navigation, walkthroughActive}) => {
+  const detailsTourId = walkthroughActive == null ? null : EQUIPMENT_DETAILS_TOUR_ID;
+  const detailsScrollRef = useRef(null);
+  const detailsScrollOffsetRef = useRef(0);
+  useWalkthroughScroller(detailsTourId, detailsScrollRef, detailsScrollOffsetRef);
+  const infoTourRef = useWalkthroughTarget(detailsTourId, 'info');
+  const tagsTourRef = useWalkthroughTarget(detailsTourId, 'tags');
+  const additionalTourRef = useWalkthroughTarget(detailsTourId, 'additional');
+  const linkedTourRef = useWalkthroughTarget(detailsTourId, 'linked');
+  const reportsTourRef = useWalkthroughTarget(detailsTourId, 'reports');
+  const warrantyTourRef = useWalkthroughTarget(detailsTourId, 'warranty');
   const canViewNoteField = getRolePermission('equipment.details.fields.note.view');
   const canViewLocationField = getRolePermission('equipment.details.fields.location.view');
   const canViewInstallDateField = getRolePermission('equipment.details.fields.install_date.view');
@@ -815,6 +836,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const addTagButton = (
     <Pressable
+      ref={tagsTourRef}
       testID={equipment_test_ids.equipment_info_tag_add}
       accessible={true}
       accessibilityLabel={equipment_test_ids.equipment_info_tag_add}
@@ -840,6 +862,11 @@ const EquipmentInfo = ({route, navigation}) => {
     <View style={EquipmentInfoStyles.topMainView}>
       <View style={EquipmentInfoStyles.container}>
         <ScrollView
+          ref={detailsScrollRef}
+          onScroll={e => {
+            detailsScrollOffsetRef.current = e.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}
           testID={equipment_test_ids.equipment_info_refresh}
           accessibilityLabel={equipment_test_ids.equipment_info_refresh}
           keyboardShouldPersistTaps="handled"
@@ -850,6 +877,7 @@ const EquipmentInfo = ({route, navigation}) => {
           }>
           <View>
             <Pressable
+              ref={infoTourRef}
               testID={equipment_test_ids.equipment_info_section_toggle}
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_info_section_toggle}
@@ -1039,6 +1067,7 @@ const EquipmentInfo = ({route, navigation}) => {
               </View>
             )}
             {filteredAdditionalFields?.length > 0 && (<Pressable
+              ref={additionalTourRef}
               testID={equipment_test_ids.equipment_additional_fields_toggle}
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_additional_fields_toggle}
@@ -1063,7 +1092,7 @@ const EquipmentInfo = ({route, navigation}) => {
        
               {canViewLinkedEquipments && (
               <View>
-                <View style={styles.linkedHeaderRow}>
+                <View ref={linkedTourRef} collapsable={false} style={styles.linkedHeaderRow}>
                   <Pressable
                     testID={equipment_test_ids.equipment_linked_equipments_toggle}
                     accessible={true}
@@ -1128,10 +1157,13 @@ const EquipmentInfo = ({route, navigation}) => {
               )}
           
             {canViewReportsTab && (
+              <View ref={reportsTourRef} collapsable={false}>
               <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}
               equiObject={equiObject}
               />
+              </View>
             )}
+            <View ref={warrantyTourRef} collapsable={false}>
             <EquipmentWarrantyClaims
               claimsList={claimsList}
               claimsNotFound={claimsNotFound}
@@ -1144,6 +1176,7 @@ const EquipmentInfo = ({route, navigation}) => {
               onAddClaim={handleAddWarrantyClaim}
               onPressClaim={canViewWarrantyDetails ? handleOpenWarrantyClaim : undefined}
             />
+            </View>
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>
@@ -1221,6 +1254,15 @@ const EquipmentInfo = ({route, navigation}) => {
       )}
 
       <View style={EquipmentInfoStyles.buttonSubView2} />
+
+      {detailsTourId && (
+        <Walkthrough
+          tourId={detailsTourId}
+          steps={EQUIPMENT_DETAILS_WALKTHROUGH_STEPS}
+          ready={!refreshing}
+          enabled={walkthroughActive}
+        />
+      )}
     </View>
   );
 };

@@ -9,11 +9,16 @@ import {scale} from '../../../utils/Responsive';
 import {work_order_test_ids} from '../../../utils/AutomationTestId';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import FilterIcon from '../../../assets/Images/Filter.svg';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {WORK_ORDER_TOUR_ID} from './WorkOrderWalkthrough';
 
 
-const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPress, isOnline}) => (
+const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPress, isOnline}) => {
+  const searchTourRef = useWalkthroughTarget(WORK_ORDER_TOUR_ID, 'search');
+  const calendarTourRef = useWalkthroughTarget(WORK_ORDER_TOUR_ID, 'calendar');
+  return (
   <View style={styles.listHeaderStyle}>
-    <View style={styles.searchRow}>
+    <View ref={searchTourRef} collapsable={false} style={styles.searchRow}>
       <Search
         onChangeText={onSearchChange}
         placeholder={Strings.SEARCH}
@@ -32,6 +37,7 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPr
       />
       {isOnline && (
         <Pressable
+          ref={calendarTourRef}
           testID={work_order_test_ids.work_order_list_calendar_button}
           accessible={true}
           accessibilityLabel={work_order_test_ids.work_order_list_calendar_button}
@@ -52,7 +58,8 @@ const WoListSearchHeader = ({search, onSearchChange, onCalendarPress, onFilterPr
       </Pressable> */}
     </View>
   </View>
-);
+  );
+};
 
 export default React.memo(WoListSearchHeader);
 

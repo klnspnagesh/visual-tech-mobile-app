@@ -43,6 +43,9 @@ import LaborTypeWO from "./LaborTypeWO";
 import LaborTypeActivity from "./LaborTypeActivity";
 import { useFontSize } from "../../components/FontSizeContext";
 import { calculateTotalSeconds, diffSecondsExact } from "./laborTotals";
+import Walkthrough from "../../components/organisms/walkthrough/Walkthrough";
+import { useWalkthroughTarget } from "../../components/organisms/walkthrough/walkthroughRegistry";
+import { LABOR_TIME_SHEET_TOUR_ID, LABOR_TIME_SHEET_WALKTHROUGH_STEPS } from "./LaborTimeSheetWalkthrough";
 
 /* =======================================================
     MAIN COMPONENT
@@ -89,6 +92,12 @@ export default function LaborTimeSheet({ route, navigation }) {
   const [isClockingIn, setIsClockingIn] = useState(false);
   const clockInLockRef = useRef(false);
   const isShareOpenRef = useRef(false);
+  // Page tour: share, lock, list and total here; the filters and clock button
+  // register in LaborDropdownHeader.
+  const shareTourRef = useWalkthroughTarget(LABOR_TIME_SHEET_TOUR_ID, 'share');
+  const lockTourRef = useWalkthroughTarget(LABOR_TIME_SHEET_TOUR_ID, 'lock');
+  const listTourRef = useWalkthroughTarget(LABOR_TIME_SHEET_TOUR_ID, 'list');
+  const totalTourRef = useWalkthroughTarget(LABOR_TIME_SHEET_TOUR_ID, 'total');
 
   useEffect(() => {
     fetchData();
@@ -728,6 +737,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           onLayout={e => setHeaderRightWidth(Math.ceil(e.nativeEvent.layout.width))}>
         {filteredData.length > 0 && (
           <Pressable
+            ref={shareTourRef}
             testID={labor_test_ids.labor_time_sheet_share}
             accessible={true}
             accessibilityLabel={labor_test_ids.labor_time_sheet_share}
@@ -739,6 +749,7 @@ export default function LaborTimeSheet({ route, navigation }) {
 
         {selectedFilterType === "time" && (
           <Pressable
+            ref={lockTourRef}
             testID={labor_test_ids.labor_time_sheet_lock_toggle}
             accessible={true}
             accessibilityLabel={labor_test_ids.labor_time_sheet_lock_toggle}
@@ -786,11 +797,17 @@ export default function LaborTimeSheet({ route, navigation }) {
           onClockIn={handleClockIn}
           clockText={clockText}
           isClockingIn={isClockingIn}
+          walkthroughTourId={LABOR_TIME_SHEET_TOUR_ID}
         />
       )}
 
       {/* Table */}
-      <View style={[styles.tableWrapper, { flex: 1 }]}>
+      {/* Registered for the tour only while it holds entries, not the loader
+          or the empty message. */}
+      <View
+        ref={!loading && filteredData.length > 0 ? listTourRef : undefined}
+        collapsable={false}
+        style={[styles.tableWrapper, { flex: 1 }]}>
         {loading ? (
           <View style={WorkFlowStyles.loaderStyle}>
             <Loader />
@@ -840,7 +857,7 @@ export default function LaborTimeSheet({ route, navigation }) {
               <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
             </View>
           )} */}
-          <Animated.View entering={SlideInRight.duration(800)} style={styles.floatingBottom}>
+          <Animated.View ref={totalTourRef} entering={SlideInRight.duration(800)} style={styles.floatingBottom}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               {!isLocked &&
               (<Pressable
@@ -949,6 +966,12 @@ export default function LaborTimeSheet({ route, navigation }) {
           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
         />
       )}
+
+      <Walkthrough
+        tourId={LABOR_TIME_SHEET_TOUR_ID}
+        steps={LABOR_TIME_SHEET_WALKTHROUGH_STEPS}
+        ready={!loading}
+      />
     </View>
   );
 }

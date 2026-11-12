@@ -1,5 +1,5 @@
-import React, {useMemo} from 'react';
-import {ScrollView, StyleSheet} from 'react-native';
+import React, {useCallback, useMemo, useRef} from 'react';
+import {ScrollView, StyleSheet, View} from 'react-native';
 import {theme} from '../../../../theme';
 import {scale} from '../../../../utils/Responsive';
 import {useAuthStore} from '../../../../store/globalStore';
@@ -11,6 +11,11 @@ import EstimateDetailContactsSection from '../sections/EstimateDetailContactsSec
 // import EstimateDetailWorkOrdersSection from '../sections/EstimateDetailWorkOrdersSection';
 import EstimateDetailEquipmentSection from '../sections/EstimateDetailEquipmentSection';
 import {useRolePermission} from '../../../../utils/rolePermissions';
+import {
+  useWalkthroughScroller,
+  useWalkthroughTarget,
+} from '../../../../components/organisms/walkthrough/walkthroughRegistry';
+import {ESTIMATE_DETAILS_TOUR_ID} from '../EstimateDetailsWalkthrough';
 
 const EMPTY_LIST = [];
 
@@ -40,12 +45,37 @@ const EstimateDetailsTab = ({row, details, navigation}) => {
     [preferences, row],
   );
 
+  // Page tour (EstimateDetailsScreen): the sections it points at, and this
+  // ScrollView so it can scroll down to them. The Info section registers its own.
+  const scrollRef = useRef(null);
+  const tourScrollYRef = useRef(0);
+  useWalkthroughScroller(ESTIMATE_DETAILS_TOUR_ID, scrollRef, tourScrollYRef);
+  const additionalFieldsTourRef = useWalkthroughTarget(ESTIMATE_DETAILS_TOUR_ID, 'additionalFields');
+  const contactsTourRef = useWalkthroughTarget(ESTIMATE_DETAILS_TOUR_ID, 'contacts');
+  const equipmentTourRef = useWalkthroughTarget(ESTIMATE_DETAILS_TOUR_ID, 'equipment');
+  const handleScroll = useCallback(event => {
+    tourScrollYRef.current = event.nativeEvent.contentOffset.y;
+  }, []);
+
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      ref={scrollRef}
+      onScroll={handleScroll}
+      scrollEventThrottle={16}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
       <EstimateDetailInfoSection row={row} details={details} navigation={navigation} />
-      <AdditionalFields additionalFieldsRes={additionalFields} />
-      <EstimateDetailContactsSection row={row} navigation={navigation} />
-      {canViewEquipment ? <EstimateDetailEquipmentSection row={row} navigation={navigation} /> : null}
+      <View ref={additionalFieldsTourRef} collapsable={false}>
+        <AdditionalFields additionalFieldsRes={additionalFields} />
+      </View>
+      <View ref={contactsTourRef} collapsable={false}>
+        <EstimateDetailContactsSection row={row} navigation={navigation} />
+      </View>
+      {canViewEquipment ? (
+        <View ref={equipmentTourRef} collapsable={false}>
+          <EstimateDetailEquipmentSection row={row} navigation={navigation} />
+        </View>
+      ) : null}
       {/* Work Orders tied to the estimate: hidden until estimates link to work orders
       <EstimateDetailWorkOrdersSection navigation={navigation} /> */}
     </ScrollView>

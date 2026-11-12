@@ -124,6 +124,8 @@ import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import AttachmentThumbnail from '../../components/molecules/AttachmentThumbnail';
 import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { useWalkthroughScroller, useWalkthroughTarget } from '../../components/organisms/walkthrough/walkthroughRegistry';
+import { CREATE_EQUIPMENT_TOUR_ID } from './CreateEquipmentWalkthrough';
 
 
 const EquipementUI = ({
@@ -196,6 +198,13 @@ const EquipementUI = ({
   const [getData, setGetData] = React.useState({});
   const equipObject = data?.equipObj && CommonEquipObj(data?.equipObj);
   const scrollRef = useRef(null);
+  // Page tour (mounted by CreateEquipment): section targets, and the scroll
+  // view it scrolls to reach them.
+  const scrollOffsetRef = useRef(0);
+  useWalkthroughScroller(CREATE_EQUIPMENT_TOUR_ID, scrollRef, scrollOffsetRef);
+  const infoTourRef = useWalkthroughTarget(CREATE_EQUIPMENT_TOUR_ID, 'info');
+  const additionalTourRef = useWalkthroughTarget(CREATE_EQUIPMENT_TOUR_ID, 'additional');
+  const galleryTourRef = useWalkthroughTarget(CREATE_EQUIPMENT_TOUR_ID, 'gallery');
   const fieldRefs = useRef({});
   const dropdownRefs = {
     equipmentType: useRef(null),
@@ -2575,6 +2584,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       scrollEnabled={!dropdownScrollDisable}
       nestedScrollEnabled={!dropdownScrollDisable}
       ref={scrollRef}
+      onScroll={e => {
+        scrollOffsetRef.current = e.nativeEvent.contentOffset.y;
+      }}
     >
       <TouchableWithoutFeedback
       onPress={Keyboard.dismiss}
@@ -2583,6 +2595,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
       <View style={styles.afterKeybordAvaidView}>
           <View style={styles.marginView} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
             <Pressable
+              ref={infoTourRef}
               testID={equipment_test_ids.equipment_info_section_toggle}
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_info_section_toggle}
@@ -2947,6 +2960,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
             )}
 
             {filteredAdditionalFields?.length > 0 && (<Pressable
+              ref={additionalTourRef}
               testID={equipment_test_ids.equipment_additional_fields_toggle}
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_additional_fields_toggle}
@@ -2976,6 +2990,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 .map((item, idx) => renderItemFun(item, idx))}
 
             {galleryAttachments?.length > 0 && (<Pressable
+              ref={galleryTourRef}
               testID={equipment_test_ids.equipment_gallery_toggle}
               accessible={true}
               accessibilityLabel={equipment_test_ids.equipment_gallery_toggle}

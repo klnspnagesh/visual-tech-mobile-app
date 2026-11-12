@@ -30,6 +30,7 @@ const WoCardStatsIconsRow = ({
   onWorkflowPress,
   onEquipmentPress,
   onMediaPress,
+  tourRef, // optional page-tour target ref (Work Orders list only)
 }) => {
   // One definition for all three, so they cannot drift apart again.
   const stats = [
@@ -60,7 +61,7 @@ const WoCardStatsIconsRow = ({
   ];
 
   return (
-    <View style={styles.statsGroup}>
+    <View ref={tourRef} collapsable={false} style={styles.statsGroup}>
       {stats.map(({ key, testID, Icon, label, count, onPress }) => (
         <Pressable
           key={key}

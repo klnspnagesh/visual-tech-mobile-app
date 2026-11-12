@@ -64,6 +64,7 @@ import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { workflows_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
+import { useWalkthroughTarget } from '../organisms/walkthrough/walkthroughRegistry';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import useRegistryStore from '../../store/RegistryStore';
 import usePartsStore from '../../store/PartsStore';
@@ -103,8 +104,15 @@ const DynamicHeader = ({
   onGoToWorkflow,
   hideRightIcons,
   onClose,
+  // Page tour that points at this header; only work order details passes it,
+  // so the other screens sharing this header register nothing.
+  walkthroughTourId = null,
 }) => {
   const {fontSize} = useFontSize();
+  const titleTourRef = useWalkthroughTarget(walkthroughTourId, 'title');
+  const customerTourRef = useWalkthroughTarget(walkthroughTourId, 'customer');
+  const statusTourRef = useWalkthroughTarget(walkthroughTourId, 'status');
+  const actionsTourRef = useWalkthroughTarget(walkthroughTourId, 'actions');
   // Icon scale inside the limited header bar (see HEADER_SCALE_LIMIT).
   const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
   const woStatus = useWorkOrderListStore(
@@ -867,6 +875,7 @@ const closeSyncErrorModal = () => {
 
    {config && (
   <Pressable
+    ref={titleTourRef}
     testID={work_order_test_ids.work_order_name_on_header}
     accessible={true}
     accessibilityLabel={work_order_test_ids.work_order_name_on_header}
@@ -922,6 +931,8 @@ const closeSyncErrorModal = () => {
         </View>
         
         {!isLunchTask && !hideRightIcons && <View
+          ref={actionsTourRef}
+          collapsable={false}
           style={styles.filterMainTop}>
         <View pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
           {RenderTitleAction()}
@@ -945,6 +956,7 @@ const closeSyncErrorModal = () => {
       <View style={styles.woView}>
         <View style={styles.direction}>
           <Pressable
+          ref={customerTourRef}
           hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
           testID={work_order_test_ids.work_order_header_customer_name}
           accessible={true}
@@ -957,7 +969,7 @@ const closeSyncErrorModal = () => {
             </Text>
           </Pressable>
         </View>
-        <View>
+        <View ref={statusTourRef} collapsable={false}>
           <Text
             style={{
               alignSelf: alignProps.FLEXEND,

@@ -25,6 +25,9 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { reusable_component_test_ids } from '../../../utils/AutomationTestId';
 import { Varaitions } from '../../../utils/constants';
+import Walkthrough from '../../../components/organisms/walkthrough/Walkthrough';
+import {useWalkthroughTarget} from '../../../components/organisms/walkthrough/walkthroughRegistry';
+import {TAG_SEARCH_TOUR_ID, TAG_SEARCH_WALKTHROUGH_STEPS} from './TagSearchWalkthrough';
 const FilterMain = '../../../assets/Images/Calender.png';
 const BackArrow = '../../../assets/Images/BackArrow.png';
 
@@ -36,6 +39,7 @@ const TagSearch = ({navigation, route}) => {
   const [search, setSearch] = useState('');
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
+  const searchTourRef = useWalkthroughTarget(TAG_SEARCH_TOUR_ID, 'search');
 
   const showDatePicker = () => {
     setDatePickerVisibility(true);
@@ -133,22 +137,25 @@ const TagSearch = ({navigation, route}) => {
         <View style={TagSearchStyles.borderLine(orientation)} />
       </View>
 
-      <Search
-        onChangeText={text => getTags(text)}
-        placeholder="Enter Search"
-        value={search}
-        width={SearchDimensions.WIDTH}
-        height={42}
-        backgroundColor={Colors.white}
-        borderWidth={1}
-        borderColor={Colors.gray4}
-        // elevation={5}
-        inputStyle={styles.tagsearchInput}
-        borderBottomWidth={4}
-        borderBottomColor={Colors.shadowColor}
-        isIconVisible
-        isSearch="GLOBAL_SEARCH"
-      />
+      {/* Block wrapper in the screen's column, for the page tour only. */}
+      <View ref={searchTourRef} collapsable={false}>
+        <Search
+          onChangeText={text => getTags(text)}
+          placeholder="Enter Search"
+          value={search}
+          width={SearchDimensions.WIDTH}
+          height={42}
+          backgroundColor={Colors.white}
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          // elevation={5}
+          inputStyle={styles.tagsearchInput}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible
+          isSearch="GLOBAL_SEARCH"
+        />
+      </View>
 
       {loading ? (
         <Loader />
@@ -200,6 +207,11 @@ const TagSearch = ({navigation, route}) => {
           />
         </View>
       )}
+      <Walkthrough
+        tourId={TAG_SEARCH_TOUR_ID}
+        steps={TAG_SEARCH_WALKTHROUGH_STEPS}
+        ready={!loading}
+      />
     </View>
   );
 };

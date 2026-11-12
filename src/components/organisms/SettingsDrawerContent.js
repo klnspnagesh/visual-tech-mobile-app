@@ -55,6 +55,8 @@ import { getTechWoRefreshAync } from '../../services/TechnicianService';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
 import { calculateTotalSeconds, formatHM } from '../../screens/Labors/laborTotals';
+import { useWalkthroughStore } from '../../store/walkthroughStore';
+import { WALKTHROUGH_LABELS } from './walkthrough/walkthroughText';
 
 
 
@@ -83,6 +85,13 @@ const SettingsDrawerContent = props => {
   const [userAvatar, setUserAvatar] = useState(null);
   const isConnected = useIsConnected();
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
+  // Page Tutorials: the user's own switch for every page tour, saved in their
+  // settings and shared with the web (see store/walkthroughStore.js).
+  const tutorialsOn = useWalkthroughStore(state => state.enabled);
+  const hasDismissedTutorials = useWalkthroughStore(state => state.dismissed.length > 0);
+  const setTutorialsOn = useWalkthroughStore(state => state.setEnabled);
+  const resetDismissedTutorials = useWalkthroughStore(state => state.resetDismissed);
+  const ensureTutorialsLoaded = useWalkthroughStore(state => state.ensureLoaded);
 
   const getUserFromStorage = async () => {
    const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
@@ -236,6 +245,10 @@ const SettingsDrawerContent = props => {
       fetchClockText();
     }
   }, [isDrawerOpen, isConnected]);
+
+  useEffect(() => {
+    if (isDrawerOpen) ensureTutorialsLoaded();
+  }, [isDrawerOpen, ensureTutorialsLoaded]);
 
   const fetchActiveWo = async () => {
     setActiveWoLoading(true);
@@ -657,6 +670,32 @@ const SettingsDrawerContent = props => {
             'text-outline',
             Strings.TEXT_ICON_SETTING,
             handleOpenTextManagerModal,
+          )}
+
+          <View style={styles.firstView}>
+            <View style={styles.menuRowLeft}>
+              <Icon name="help-circle-outline" size={theme.iconSize.sm} color={Colors.black3} />
+              <CustomText txtStyle={styles.innerTextView(fontSize)} text={WALKTHROUGH_LABELS.MENU_TITLE} />
+            </View>
+            <Switch
+              testID={settings_modal_test_ids.settings_modal_page_tutorials_switch}
+              accessible={true}
+              accessibilityLabel={settings_modal_test_ids.settings_modal_page_tutorials_switch}
+              value={tutorialsOn}
+              onValueChange={setTutorialsOn}
+              trackColor={{ false: Colors.gray4, true: Colors.blue7 }}
+              thumbColor={Colors.white}
+            />
+          </View>
+
+          {tutorialsOn && hasDismissedTutorials && menuRow(
+            settings_modal_test_ids.settings_modal_page_tutorials_reset,
+            'refresh-outline',
+            WALKTHROUGH_LABELS.MENU_RESET,
+            () => {
+              resetDismissedTutorials();
+              showToast(WALKTHROUGH_LABELS.MENU_RESET_DONE);
+            },
           )}
 
           {menuRow(
