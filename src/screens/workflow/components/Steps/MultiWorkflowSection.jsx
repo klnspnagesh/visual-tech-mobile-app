@@ -34,6 +34,8 @@ import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 export const isMultiWorkflowStep = item => !!getMultiWorkflowSource(item);
 
 const ADD_FAILED_MESSAGE = 'Unable to add the workflow. Please try again.';
+const DROPDOWN_ROW_HEIGHT = 36;
+const DROPDOWN_MAX_HEIGHT = 220;
 
 // Resolves { workflowId, woWorkflowId } of the added copy and the newWorkflowIds to load,
 // or { reason } when it wasn't added.
@@ -174,6 +176,15 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
     () => parseList(multiWorkflowSource?.associated_workflow).filter(wf => !wf?.work_order_workflow_id),
     [multiWorkflowSource],
   );
+  // FlashList inside the scrolling workflow list needs an explicit height on iOS
+  // (maxHeight alone renders it collapsed), sized to the options up to the cap.
+  const dropdownListStyle = useMemo(
+    () => ({
+      height: Math.min(associatedWorkflows.length * DROPDOWN_ROW_HEIGHT + theme.spacing.sm, DROPDOWN_MAX_HEIGHT),
+      maxHeight: DROPDOWN_MAX_HEIGHT,
+    }),
+    [associatedWorkflows.length],
+  );
   // TODO: gate on canAddMultiWorkflow once the API sends
   // workOrders.details.tabs.workflows.multiWorkflow.create in role permissions.
   const showButton = !!multiWorkflowSource;
@@ -259,7 +270,7 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
               onDropDownActive={setActiveDropdownId}
               activeDropdownId={activeDropdownId}
               setActiveDropdownId={setActiveDropdownId}
-              dropdownContainerStyle={styles.dropdownList}
+              dropdownContainerStyle={dropdownListStyle}
             />
           </View>
         )
@@ -307,9 +318,6 @@ const styles = StyleSheet.create({
   dropdown: {
     marginHorizontal: theme.spacing.sm,
     marginBottom: theme.spacing.sm,
-  },
-  dropdownList: {
-    maxHeight: 220,
   },
   emptyTxt: {
     alignSelf: 'center',
