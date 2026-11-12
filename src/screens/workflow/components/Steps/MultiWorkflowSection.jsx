@@ -29,12 +29,17 @@ import { useRolePermission } from '../../../../utils/rolePermissions';
 import { isEstimateParent, workflowPermission, workflowReferenceTypes } from '../../WorkflowParent';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import { theme } from '../../../../theme';
+import { combinedTextScale } from '../../../../theme/scaleConfig';
+import { selectFontScale, selectOsTextScale, useAppScaleStore } from '../../../../theme/scaleStore';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 
 export const isMultiWorkflowStep = item => !!getMultiWorkflowSource(item);
 
 const ADD_FAILED_MESSAGE = 'Unable to add the workflow. Please try again.';
-const DROPDOWN_ROW_HEIGHT = 36;
+// One option row at the default text size: CustomSearchDropdown's item margin (4)
+// + vertical padding (4 + 4) + a line of 14px text.
+const DROPDOWN_ROW_HEIGHT = 30;
+const DROPDOWN_LIST_PADDING = 8; // the list's bottom content padding
 const DROPDOWN_MAX_HEIGHT = 220;
 
 // Resolves { workflowId, woWorkflowId } of the added copy and the newWorkflowIds to load,
@@ -159,6 +164,11 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
   const [message, setMessage] = useState('');
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const dropdownKey = `multi_workflow_${item?.workorder_step_id}`;
+  // Rows grow with the text size, so the list height has to as well.
+  const textScale = combinedTextScale(
+    useAppScaleStore(selectFontScale),
+    useAppScaleStore(selectOsTextScale),
+  );
 
   // Opens the dropdown already expanded; a second tap hides it.
   const toggleDropdown = () => {
@@ -178,12 +188,21 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
   );
   // FlashList inside the scrolling workflow list needs an explicit height on iOS
   // (maxHeight alone renders it collapsed), sized to the options up to the cap.
+  // A thin border instead of the shared list's shadow: iOS clips a scroll view's
+  // own shadow, so it showed a flat edge-less list where Android drew one.
   const dropdownListStyle = useMemo(
     () => ({
-      height: Math.min(associatedWorkflows.length * DROPDOWN_ROW_HEIGHT + theme.spacing.sm, DROPDOWN_MAX_HEIGHT),
+      height: Math.min(
+        associatedWorkflows.length * DROPDOWN_ROW_HEIGHT * textScale + DROPDOWN_LIST_PADDING,
+        DROPDOWN_MAX_HEIGHT,
+      ),
       maxHeight: DROPDOWN_MAX_HEIGHT,
+      elevation: 0,
+      shadowOpacity: 0,
+      borderWidth: 1,
+      borderColor: Colors.TXTINPT,
     }),
-    [associatedWorkflows.length],
+    [associatedWorkflows.length, textScale],
   );
   // TODO: gate on canAddMultiWorkflow once the API sends
   // workOrders.details.tabs.workflows.multiWorkflow.create in role permissions.
@@ -271,6 +290,10 @@ const MultiWorkflowSection = ({ item, sono, assignmentId, children }) => {
               activeDropdownId={activeDropdownId}
               setActiveDropdownId={setActiveDropdownId}
               dropdownContainerStyle={dropdownListStyle}
+              // One field height on both platforms: iOS had a 40 minimum, while
+              // Android's input padding made the field taller.
+              fieldStyle={styles.dropdownField}
+              inputStyle={styles.dropdownInput}
             />
           </View>
         )
@@ -318,6 +341,12 @@ const styles = StyleSheet.create({
   dropdown: {
     marginHorizontal: theme.spacing.sm,
     marginBottom: theme.spacing.sm,
+  },
+  dropdownField: {
+    minHeight: 40,
+  },
+  dropdownInput: {
+    paddingVertical: 0,
   },
   emptyTxt: {
     alignSelf: 'center',
