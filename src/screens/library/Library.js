@@ -47,14 +47,19 @@ import { getRolePermission } from '../../utils/rolePermissions';
 import { WORK_ORDER_PARENT, mediaPermission } from '../workflow/WorkflowParent';
 
 
-const belongsToOtherWorkOrder = (attachment, workOrderId) => {
-  const woKey = normalizeId(workOrderId);
-  if (woKey == null || woKey === '') return false;
+// The 'Library add' channel is app-wide: every open Library hears events for every
+// work order (e.g. background download completions from login sync). Only append an
+// attachment when it positively belongs to this parent; one that carries no owner
+// fields at all used to slip through and show up under Documents.
+const provablyBelongsToParent = (attachment, parentId, parentRefType) => {
+  const parentKey = normalizeId(parentId);
+  if (parentKey == null || parentKey === '') return false;
   const attachmentWo = normalizeId(attachment?.work_order_id ?? attachment?.workorder_id);
-  if (attachmentWo != null && attachmentWo !== '' && attachmentWo !== '0' && attachmentWo !== woKey) return true;
-  if (Number(attachment?.reference_type) === notesTagsTypes.work_order && attachment?.reference_id != null) {
-    const refKey = normalizeId(attachment.reference_id);
-    if (refKey != null && refKey !== '' && refKey !== woKey) return true;
+  if (attachmentWo != null && attachmentWo !== '' && attachmentWo !== '0') {
+    return attachmentWo === parentKey;
+  }
+  if (Number(attachment?.reference_type) === Number(parentRefType ?? notesTagsTypes.work_order)) {
+    return normalizeId(attachment?.reference_id) === parentKey;
   }
   return false;
 };
@@ -259,7 +264,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
             Number(newRefType) !== Number(refTypes.parent) &&
             Number(newRefType) !== Number(refTypes.step);
           if (isForeignRefType) return prev;
-          if (belongsToOtherWorkOrder(newAttachment, woIdRef.current)) return prev;
+          if (!provablyBelongsToParent(newAttachment, woIdRef.current, refTypes.parent)) return prev;
           const existsIndex = prev.findIndex(item =>
             ((item.id || item.attachment_id) === newAttachment.local_id) ||
             (item?.attachment_name && item.attachment_name === newAttachment.attachment_name)
