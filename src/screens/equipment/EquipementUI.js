@@ -1738,12 +1738,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             // Narrowing the dropdowns to the model only makes sense when the model is filled in.
             if (canSetModel) {
               const newEquipTypeArr = backupEquipTypeArr?.filter(
-                item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+                item => modalsResponse?.some(it => it?.equip_type?.toLowerCase() === item?.equipment_code?.toLowerCase())
               );
               setEquipTypeArr(newEquipTypeArr);
 
               const newManfArr = backupManfacturerArr?.filter(
-                item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+                item => modalsResponse?.some(it => it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase())
               );
               setManfArr(newManfArr);
 
@@ -2254,7 +2254,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
         // if (equipType?.equipment_code && existedEquipType) {
           const equipModelArr = modalsResponse?.filter((it) =>
-            it?.brand.toLowerCase() === item?.manufacturer_code?.toLowerCase()
+            it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase()
             // && it?.equip_type.toLowerCase() === equipType?.equipment_code?.toLowerCase()
           )
           updateModelNumber(equipModelArr,equipType?.equipment_code);
@@ -2326,7 +2326,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
         // if (manufactureID?.manufacturer_code && existedManufacturerType) {
           const equipModelArr = modalsResponse?.filter((it) =>
             // it?.brand.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase() && 
-            it?.equip_type.toLowerCase() === item?.equipment_code?.toLowerCase()
+            it?.equip_type?.toLowerCase() === item?.equipment_code?.toLowerCase()
           )
           updateModelNumber(equipModelArr,manufactureID?.manufacturer_code);
           setEquipModels(equipModelArr);
@@ -2483,9 +2483,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       await setAddFieldsDynamic(item?.equip_type);
     }
     if (modalsResponse?.length > 0) {
-      const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === modalsResponse[0]?.equip_type.toLowerCase())
+      const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code?.toLowerCase() === modalsResponse[0]?.equip_type?.toLowerCase())
       const newEquipTypeArr = backupEquipTypeArr?.filter(
-        item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+        item => modalsResponse?.some(it => it?.equip_type?.toLowerCase() === item?.equipment_code?.toLowerCase())
       )
       if (eqipTypeNotExisted) {
         setEquipType(
@@ -2500,9 +2500,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       setEquipTypeArr(newEquipTypeArr);
 
       const manfNotExisted = Object.keys(manufactureID || {})?.length <= 0
-      const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code.toLowerCase() === modalsResponse[0]?.brand.toLowerCase());
+      const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code?.toLowerCase() === modalsResponse[0]?.brand?.toLowerCase());
       const newManfArr = backupManfacturerArr?.filter(
-        item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+        item => modalsResponse?.some(it => it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase())
       )
       if (manfNotExisted) {
         setManfactureID((modalsResponse?.length == 1 || newManfArr?.length === 1) ? manfCode : {});
