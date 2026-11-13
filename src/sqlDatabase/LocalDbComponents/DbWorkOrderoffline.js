@@ -1376,13 +1376,6 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (
   workOrderId,
   previousSubReferenceId = null,
 ) => {
-  console.log('[WO COLUMN NOTE DEBUG]', {
-    type: noteObj?.type,
-    subReferenceId: noteObj?.sub_reference_id,
-    previousSubReferenceId,
-    note: noteObj?.note,
-  });
-
   try {
     const columnMap = {
       'Wo Comment': 'description',
@@ -1398,14 +1391,6 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (
       noteObj?.sub_reference_id == null ||
       String(noteObj.sub_reference_id).trim() === ''
     ) {
-      console.error(
-        '[updateWoColumnsBasedOnNoteAddEdit] Missing sub_reference_id',
-        {
-          type: noteObj?.type,
-          note_id: noteObj?.note_id,
-          workOrderId,
-        },
-      );
       return;
     }
 
@@ -1427,7 +1412,9 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (
             const newSubRefId = String(noteObj.sub_reference_id);
 
             const oldSubRefId =
-              previousSubReferenceId != null
+              previousSubReferenceId != null &&
+              String(previousSubReferenceId).trim() !== '' &&
+              String(previousSubReferenceId) !== newSubRefId
                 ? String(previousSubReferenceId)
                 : null;
 
@@ -1449,17 +1436,35 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (
               ? createEntryRegex(oldSubRefId)
               : null;
 
+            const hasNewEntry = newEntryRegex.test(existingValue);
+            const hasOldEntry = oldEntryRegex
+              ? oldEntryRegex.test(existingValue)
+              : false;
+
             let updatedValue;
 
-            if (newEntryRegex.test(existingValue)) {
-              // Update existing server ID entry.
+            if (hasOldEntry && !hasNewEntry) {
+              // Sync of an offline note: rename the temporary UUID to the
+              // server sub_reference_id but keep the local text, which may
+              // hold offline edits that sync after this Add.
               updatedValue = existingValue
-                .replace(newEntryRegex, formattedNote)
+                .replace(
+                  oldEntryRegex,
+                  match =>
+                    `[${newSubRefId}${match.slice(1 + oldSubRefId.length)}`,
+                )
                 .trim();
-            } else if (oldEntryRegex?.test(existingValue)) {
-              // Replace temporary UUID with server ID.
-              updatedValue = existingValue
-                .replace(oldEntryRegex, formattedNote)
+            } else if (hasNewEntry) {
+              // Update the server ID entry, and drop a stale UUID copy left
+              // over from an earlier sync so the note is never listed twice.
+              const withoutOld = hasOldEntry
+                ? existingValue.replace(
+                    new RegExp(`${oldEntryRegex.source}\\s*`),
+                    '',
+                  )
+                : existingValue;
+              updatedValue = withoutOld
+                .replace(newEntryRegex, formattedNote)
                 .trim();
             } else {
               // Insert note if neither ID exists.
@@ -1516,10 +1521,6 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (
       });
     });
   } catch (error) {
-    console.error(
-      '[updateWoColumnsBasedOnNoteAddEdit] Error:',
-      error,
-    );
     throw error;
   }
 };

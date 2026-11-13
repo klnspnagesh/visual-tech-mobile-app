@@ -641,14 +641,26 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   );
 
   if (
+    syncedNote?.reference_type === notesTagsTypes.work_order ||
+    syncedNote?.reference_type === notesTagsTypes.work_order_workflow_step
+  ) {
+    // Offline the WO description/comment entry was keyed by the note's UUID
+    // (clientId); the server assigns a new numeric sub_reference_id. Rename
+    // that entry instead of adding a second one.
+    try {
+      await updateWoColumnsBasedOnNoteAddEdit(
+        syncedNote,
+        syncedNote?.work_order_id,
+        clientId ?? syncedNote?.uuid_id,
+      );
+    } catch {
+      // A missing local WO row must not fail the note sync.
+    }
+  }
+
+  if (
     syncedNote?.reference_type === notesTagsTypes.work_order
   ) {
-    // Reconcile the Work Order description/comment after server sync.
-    await updateWoColumnsBasedOnNoteAddEdit(
-      syncedNote,
-      syncedNote?.work_order_id,
-    );
-
     const { upsertNotesById } = useWorkOrderListStore.getState();
 
     upsertNotesById(

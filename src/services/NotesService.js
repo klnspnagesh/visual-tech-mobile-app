@@ -160,12 +160,6 @@ export const addWorkFlowNotesAsync = async (
 
         const woId = res?.data?.notesResponse?.workorder_id
         if (ReferenceType == notesTagsTypes.work_order || ReferenceType == notesTagsTypes.work_order_workflow_step) {
-          console.log('[OFFLINE NOTE DEBUG]', {
-  noteId: res?.data?.notesResponse?.note_id,
-  uuid: res?.data?.notesResponse?.uuid_id,
-  subReferenceId: res?.data?.notesResponse?.sub_reference_id,
-  note: res?.data?.notesResponse?.note,
-});
           await updateWoColumnsBasedOnNoteAddEdit(res?.data?.notesResponse, woId);
         }
       return res;
