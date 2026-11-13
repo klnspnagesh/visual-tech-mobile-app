@@ -264,7 +264,20 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
             Number(newRefType) !== Number(refTypes.parent) &&
             Number(newRefType) !== Number(refTypes.step);
           if (isForeignRefType) return prev;
-          if (!provablyBelongsToParent(newAttachment, woIdRef.current, refTypes.parent)) return prev;
+          if (!provablyBelongsToParent(newAttachment, woIdRef.current, refTypes.parent)) {
+            const ownerWo = normalizeId(newAttachment?.work_order_id ?? newAttachment?.workorder_id);
+            const hasOwner = newRefType != null || (ownerWo != null && ownerWo !== '' && ownerWo !== '0');
+            if (hasOwner) return prev;
+            const newKey = normalizeId(newAttachment?.id ?? newAttachment?.attachment_id);
+            if (newKey == null || newKey === '') return prev;
+            const cachedIndex = prev.findIndex(
+              item => normalizeId(item?.id ?? item?.attachment_id) === newKey,
+            );
+            if (cachedIndex === -1) return prev;
+            const updated = [...prev];
+            updated[cachedIndex] = { ...prev[cachedIndex], ...newAttachment };
+            return updated;
+          }
           const existsIndex = prev.findIndex(item =>
             ((item.id || item.attachment_id) === newAttachment.local_id) ||
             (item?.attachment_name && item.attachment_name === newAttachment.attachment_name)
