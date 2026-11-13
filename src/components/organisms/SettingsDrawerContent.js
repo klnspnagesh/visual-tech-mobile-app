@@ -13,6 +13,7 @@ import { VERSION } from '@env';
 import {
   LABORTIMESHEET,
   RESET_PASSWORD,
+  SURVEY_FORMS,
   TOP_TABS_NAVIGATION,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -30,6 +31,9 @@ import Strings from '../../utils/Strings';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import TextManagerModal from './TextManagerModal';
 import { SubNavigation} from '../../navigation/SubNavigation';
+import {useCanOpenSurveyForms} from '../../screens/survey/SurveyFormsScreen';
+import SurveyFormsIcon from '../../assets/Images/SurveyForms.svg';
+import {SURVEY_FORMS as SURVEY_FORMS_TEXT} from '../../screens/survey/surveyKioskStrings';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -74,6 +78,7 @@ const SettingsDrawerContent = props => {
   const [forceOffline, setForceOfflineState] = useState(isForceOffline());
   const [thirdPartySyncLoading, setThirdPartySyncLoading] = useState(false);
   const {subscribedPackages} = UseAppContext();
+  const canOpenSurveyForms = useCanOpenSurveyForms();
   const aiFabHidden = useAiFabStore(state => state.fabHidden);
   const setAiFabHidden = useAiFabStore(state => state.setFabHidden);
   const workOrderState = WorkOrderUseContext();
@@ -378,7 +383,15 @@ const SettingsDrawerContent = props => {
       onPress={onPress}
       style={styles.firstView}>
       <View style={styles.menuRowLeft}>
-        <Icon name={icon} size={theme.iconSize.sm} color={Colors.black3} />
+        {typeof icon === 'string' ? (
+          <Icon name={icon} size={theme.iconSize.sm} color={Colors.black3} />
+        ) : (
+          React.createElement(icon, {
+            width: theme.iconSize.sm,
+            height: theme.iconSize.sm,
+            color: Colors.black3,
+          })
+        )}
         <CustomText txtStyle={styles.innerTextView(fontSize)} text={text} />
       </View>
     </Pressable>
@@ -608,6 +621,17 @@ const SettingsDrawerContent = props => {
             Strings.TRANSACTIONLOG,
             transactionFun,
           )}
+
+          {canOpenSurveyForms &&
+            menuRow(
+              settings_modal_test_ids.settings_modal_survey_forms,
+              SurveyFormsIcon,
+              SURVEY_FORMS_TEXT.TITLE,
+              () => {
+                handleModal();
+                navigation.navigate(SURVEY_FORMS);
+              },
+            )}
 
           {/* Sync */}
           <Pressable
