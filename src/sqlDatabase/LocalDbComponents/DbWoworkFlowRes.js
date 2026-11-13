@@ -93,7 +93,7 @@ export const getWoWorkFlow = async (sono, parent) => {
              OR CAST(response_workflow_id AS INTEGER) < 1
              OR CAST(response_workflow_id AS INTEGER) = workflow_id
            )
-           ORDER BY line_number ASC`,
+           ORDER BY line_number ASC, rowid ASC`,
           [MathTruncStringHandler(sono), Number(loggedInSponsor)],
           (_tx, res) => {
             try {
