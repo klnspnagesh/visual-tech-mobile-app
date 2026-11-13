@@ -6,18 +6,21 @@ const ENV = {
     middleWareUrl:
       'https://vt-middleware-dev.whiteocean-bada6c42.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://thankful-field-07bf45b0f.4.azurestaticapps.net/',
+    surveyUrl: 'https://visual-tech-survey.whiteocean-bada6c42.eastus.azurecontainerapps.io',
   },
   staging: {
     ninePackUrl: 'https://vtapi.jollyriver-ac70a079.eastus.azurecontainerapps.io',
     middleWareUrl:
       'https://vt-middleware.jollyriver-ac70a079.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://icy-bush-07c557d0f.4.azurestaticapps.net/',
+    surveyUrl: '',
   },
   production: {
     ninePackUrl:
       'https://pack-live-api-fvd2hmehf8a3d7ex.canadacentral-01.azurewebsites.net',
     middleWareUrl: 'https://visual-tech-middleware.happydesert-98590f98.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://www.9packvt.com/',
+    surveyUrl: '',
   },
 };
 
@@ -76,6 +79,9 @@ const Environment = {
   },
   get shareUrl() {
     return ENV[currentMode].shareUrl;
+  },
+  get surveyUrl() {
+    return ENV[currentMode].surveyUrl;
   },
   // Active environment name (dev/staging/production) — recorded on alias pushes.
   get mode() {

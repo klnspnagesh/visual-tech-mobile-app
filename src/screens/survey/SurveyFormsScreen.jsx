@@ -1,0 +1,320 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { WebView } from 'react-native-webview';
+import { useFocusEffect } from '@react-navigation/native';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import Colors from '../../utils/Colors';
+import { theme } from '../../theme';
+import { KIOSK_COLORS as C, kioskStyles as styles } from './surveyKioskStyles';
+import { SURVEY_FORMS } from './surveyKioskStrings';
+import { useHasSurveyPackage } from './components/CustomerSurveyMenuItem';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import Environment from '../../config/Environment';
+import { getToken, useRolePermissionsStore } from '../../store/globalStore';
+import { refreshAuthToken } from '../../services/AuthService';
+import { survey_forms_test_ids as ids } from '../../utils/AutomationTestId';
+
+const MESSAGE = {
+  READY: 'VTW_SURVEY_READY',
+  AUTH_EXPIRED: 'VTW_SURVEY_AUTH_EXPIRED',
+  OVERLAY: 'VTW_SURVEY_OVERLAY',
+  PULL_REFRESH: 'VTM_SURVEY_PULL_REFRESH',
+};
+
+const PULL_REFRESH_SCRIPT = `(function () {
+  if (window.__vtmPullRefresh) return;
+  window.__vtmPullRefresh = true;
+  var startX = null, startY = null, pulled = false;
+  var atTop = function (el) {
+    for (var n = el; n && n !== document.documentElement; n = n.parentElement) {
+      var style = getComputedStyle(n);
+      if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && n.scrollHeight > n.clientHeight && n.scrollTop > 0) return false;
+    }
+    var page = document.scrollingElement;
+    return !page || page.scrollTop <= 0;
+  };
+  document.addEventListener('touchstart', function (e) {
+    pulled = false;
+    if (e.touches.length !== 1 || document.body.classList.contains('modal-open') || !atTop(e.target)) {
+      startY = null;
+      return;
+    }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (startY === null) return;
+    var dy = e.touches[0].clientY - startY;
+    var dx = Math.abs(e.touches[0].clientX - startX);
+    pulled = dy > 90 && dy > dx * 2;
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (startY !== null && pulled && window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'VTM_SURVEY_PULL_REFRESH' }));
+    }
+    startY = null;
+    pulled = false;
+  }, { passive: true });
+})();
+true;`;
+
+const READY_TIMEOUT_MS = 20000;
+
+const originOf = url => (String(url || '').match(/^https?:\/\/[^/?#]+/i)?.[0] || '').toLowerCase();
+
+const catalogOf = settings => settings?.masterForm?.surveyCatalog ?? settings?.masterForm?.formCatalog;
+
+export const useCanOpenSurveyForms = () => {
+  const hasPackage = useHasSurveyPackage();
+  const settings = useRolePermissionsStore(state => state.rolePermissions?.settings);
+  return hasPackage && catalogOf(settings)?.details !== false;
+};
+
+export default function SurveyFormsScreen({ navigation }) {
+  const webViewRef = useRef(null);
+  const readyTimerRef = useRef(null);
+  const overlayOpenRef = useRef(false);
+  const canGoBackRef = useRef(false);
+  const isConnected = useIsConnected();
+  const settings = useRolePermissionsStore(state => state.rolePermissions?.settings);
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+
+  const surveyUrl = Environment.surveyUrl || '';
+  const surveyOrigin = originOf(surveyUrl);
+  const [status, setStatus] = useState(surveyUrl ? 'loading' : 'unconfigured');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const clearReadyTimer = () => {
+    if (readyTimerRef.current) {
+      clearTimeout(readyTimerRef.current);
+      readyTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => clearReadyTimer, []);
+
+  const reload = useCallback(() => {
+    if (!surveyUrl) return;
+    clearReadyTimer();
+    overlayOpenRef.current = false;
+    canGoBackRef.current = false;
+    setStatus('loading');
+    setReloadKey(key => key + 1);
+  }, [surveyUrl]);
+
+  const sendAuth = useCallback(() => {
+    const payload = {
+      token: getToken(),
+      middlewareUrl: Environment.middleWareUrl,
+      permissions: { settings: settingsRef.current || {} },
+      theme: 'light',
+      initialRoute: { path: '/Survey' },
+    };
+    webViewRef.current?.injectJavaScript(
+      `window.__ninepackSurveyReceiveAuth && window.__ninepackSurveyReceiveAuth(${JSON.stringify(payload)}); true;`,
+    );
+  }, []);
+
+  useEffect(() => {
+    if (status === 'ready') sendAuth();
+  }, [settings, status, sendAuth]);
+
+  const handleAuthExpired = useCallback(async () => {
+    const newToken = await refreshAuthToken();
+    if (newToken) sendAuth();
+  }, [sendAuth]);
+
+  const onMessage = useCallback(
+    event => {
+      let message;
+      try {
+        message = JSON.parse(event?.nativeEvent?.data);
+      } catch {
+        return;
+      }
+      switch (message?.type) {
+        case MESSAGE.READY:
+          clearReadyTimer();
+          sendAuth();
+          setStatus('ready');
+          break;
+        case MESSAGE.OVERLAY:
+          overlayOpenRef.current = !!message.open;
+          break;
+        case MESSAGE.AUTH_EXPIRED:
+          handleAuthExpired();
+          break;
+        case MESSAGE.PULL_REFRESH:
+          reload();
+          break;
+        default:
+          break;
+      }
+    },
+    [handleAuthExpired, reload, sendAuth],
+  );
+
+  const onLoadEnd = useCallback(() => {
+    if (status !== 'loading' || readyTimerRef.current) return;
+    readyTimerRef.current = setTimeout(() => {
+      readyTimerRef.current = null;
+      setStatus(current => (current === 'loading' ? 'error' : current));
+    }, READY_TIMEOUT_MS);
+  }, [status]);
+
+  const onLoadError = useCallback(() => {
+    clearReadyTimer();
+    setStatus('error');
+  }, []);
+
+  const onShouldStartLoadWithRequest = useCallback(
+    request => {
+      if (request.isTopFrame === false) return true;
+      const url = request?.url || '';
+      if (url.startsWith('about:') || originOf(url) === surveyOrigin) return true;
+      if (/^https?:/i.test(url)) Linking.openURL(url).catch(() => {});
+      return false;
+    },
+    [surveyOrigin],
+  );
+
+  const leave = useCallback(() => navigation.goBack(), [navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (overlayOpenRef.current) {
+          webViewRef.current?.injectJavaScript(
+            "document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); true;",
+          );
+          return true;
+        }
+        if (canGoBackRef.current) {
+          webViewRef.current?.goBack();
+          return true;
+        }
+        return false;
+      });
+      return () => subscription.remove();
+    }, []),
+  );
+
+  useEffect(() => {
+    if (isConnected && status === 'error') reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isConnected]);
+
+  const message =
+    status === 'unconfigured'
+      ? SURVEY_FORMS.NOT_CONFIGURED
+      : isConnected
+        ? SURVEY_FORMS.UNAVAILABLE
+        : SURVEY_FORMS.OFFLINE;
+
+  return (
+    <View style={styles.screen} testID={ids.screen}>
+      <View style={local.header}>
+        <View style={local.side}>
+          <Pressable
+            testID={ids.back}
+            accessible={true}
+            accessibilityLabel={ids.back}
+            accessibilityRole="button"
+            hitSlop={10}
+            onPress={leave}
+            style={local.back}>
+            <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
+          </Pressable>
+        </View>
+        <View style={local.titleWrap}>
+          <Text style={local.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+            {SURVEY_FORMS.TITLE}
+          </Text>
+        </View>
+        <View style={local.side} />
+      </View>
+      <View style={local.borderLine} />
+      <View style={styles.fill}>
+        {!!surveyUrl && (
+          <WebView
+            key={reloadKey}
+            ref={webViewRef}
+            testID={ids.web_view}
+            source={{ uri: surveyUrl }}
+            originWhitelist={['https://*', 'http://*', 'about:*']}
+            onMessage={onMessage}
+            onLoadEnd={onLoadEnd}
+            onError={onLoadError}
+            onHttpError={event => {
+              if (originOf(event?.nativeEvent?.url) === surveyOrigin) onLoadError();
+            }}
+            onNavigationStateChange={nav => {
+              canGoBackRef.current = !!nav?.canGoBack;
+            }}
+            onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+            injectedJavaScript={PULL_REFRESH_SCRIPT}
+            setSupportMultipleWindows={false}
+            domStorageEnabled
+            javaScriptEnabled
+            style={styles.fill}
+          />
+        )}
+        {status !== 'ready' && (
+          <View style={[styles.center, local.cover]}>
+            {status === 'loading' ? (
+              <ActivityIndicator size="large" color={C.primary} />
+            ) : (
+              <>
+                <Text style={styles.mutedText} testID={ids.message}>
+                  {message}
+                </Text>
+                {status !== 'unconfigured' && (
+                  <Pressable
+                    testID={ids.retry}
+                    accessible={true}
+                    accessibilityLabel={ids.retry}
+                    accessibilityRole="button"
+                    style={[styles.button, styles.singleButton]}
+                    onPress={reload}>
+                    <Text style={styles.buttonText}>{SURVEY_FORMS.RETRY}</Text>
+                  </Pressable>
+                )}
+                <Pressable
+                  testID={ids.close}
+                  accessible={true}
+                  accessibilityLabel={ids.close}
+                  accessibilityRole="button"
+                  style={[styles.button, styles.buttonSecondary, styles.singleButton]}
+                  onPress={leave}>
+                  <Text style={[styles.buttonText, styles.buttonTextSecondary]}>{SURVEY_FORMS.CLOSE}</Text>
+                </Pressable>
+              </>
+            )}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const local = StyleSheet.create({
+  cover: { ...StyleSheet.absoluteFillObject, backgroundColor: C.screen },
+  header: {
+    minHeight: 30,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 5,
+    backgroundColor: Colors.white,
+  },
+  side: { width: 40, flexDirection: 'row', alignItems: 'center' },
+  back: { width: 40, alignItems: 'center', justifyContent: 'center' },
+  titleWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  title: {
+    fontSize: theme.fontSize.base,
+    letterSpacing: 0.5,
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.black,
+  },
+  borderLine: { width: '100%', height: 2, backgroundColor: Colors.blue7 },
+});
