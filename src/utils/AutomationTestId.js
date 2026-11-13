@@ -1133,6 +1133,7 @@ export const settings_modal_test_ids = {
   settings_modal_time_log: 'settings_modal_time_log',
   settings_modal_time_log_icon: 'settings_modal_time_log_icon',
   settings_modal_transaction_log: 'settings_modal_transaction_log',
+  settings_modal_survey_forms: 'settings_modal_survey_forms',
   settings_modal_report_bug: 'settings_modal_report_bug',
   settings_modal_text_icon_setting: 'settings_modal_text_icon_setting',
   settings_modal_pin_manager: 'settings_modal_pin_manager',
@@ -1492,6 +1493,14 @@ export const pdf_share_options_modal_test_ids = {
 // Customer survey on device (kiosk): the survey picker and the survey itself.
 // Per-question ids use the question's position on its page and the choice's
 // position in its list, so they hold whatever the survey's texts are.
+export const survey_forms_test_ids = {
+  screen: 'survey_forms_screen',
+  close: 'survey_forms_close_button',
+  web_view: 'survey_forms_web_view',
+  message: 'survey_forms_message',
+  retry: 'survey_forms_retry_button',
+};
+
 export const survey_kiosk_test_ids = {
   list_screen: 'survey_kiosk_list_screen',
   list_back: 'survey_kiosk_list_back_button',

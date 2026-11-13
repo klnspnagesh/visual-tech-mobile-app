@@ -1,6 +1,14 @@
 // Fixed wording of the customer survey kiosk. The survey's own name,
 // questions, choices and thank-you / disqualification pages come from the
 // server (survey builder), never from here.
+export const SURVEY_FORMS = {
+  TITLE: 'Survey Forms',
+  UNAVAILABLE: 'Survey Forms could not be opened. Check your connection and try again.',
+  OFFLINE: 'No internet connection. Reconnect and tap Try again.',
+  NOT_CONFIGURED: 'Survey Forms is not available in this environment yet.',
+  RETRY: 'Try again',
+};
+
 export const SURVEY_KIOSK = {
   ACTION: 'Customer survey',
   LIST_TITLE: 'Customer survey',

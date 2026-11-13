@@ -52,6 +52,7 @@ import {
   APPLY_COLLECT_PAYMENTS,
   CUSTOMER_SURVEY_LIST,
   CUSTOMER_SURVEY_KIOSK,
+  SURVEY_FORMS,
 } from '../utils/constants';
 import EditLabourTimeScreen from '../screens/Labors/EditLabourTimeScreen';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
@@ -103,6 +104,7 @@ import LaborScreen from '../screens/Labors/LaborScreen';
 import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
 import CustomerSurveyListScreen from '../screens/survey/CustomerSurveyListScreen';
 import CustomerSurveyKioskScreen from '../screens/survey/CustomerSurveyKioskScreen';
+import SurveyFormsScreen from '../screens/survey/SurveyFormsScreen';
 import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
 import  { WoListImageScreen } from '../screens/workorder/modals/wolistimagemodal/WoListImageScreen';
@@ -207,6 +209,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={APPLY_COLLECT_PAYMENTS} component={ApplyAndCollectPayments} />
       <ProtectedStack.Screen name={CUSTOMER_SURVEY_LIST} component={CustomerSurveyListScreen} />
       <ProtectedStack.Screen name={CUSTOMER_SURVEY_KIOSK} component={CustomerSurveyKioskScreen} />
+      <ProtectedStack.Screen name={SURVEY_FORMS} component={SurveyFormsScreen} />
       <ProtectedStack.Screen name={NETWORKLOGS} component={NetworkLogsScreen} />
 
       

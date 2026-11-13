@@ -13,6 +13,7 @@ import { VERSION } from '@env';
 import {
   LABORTIMESHEET,
   RESET_PASSWORD,
+  SURVEY_FORMS,
   TOP_TABS_NAVIGATION,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -30,6 +31,8 @@ import Strings from '../../utils/Strings';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import TextManagerModal from './TextManagerModal';
 import { SubNavigation} from '../../navigation/SubNavigation';
+import {useCanOpenSurveyForms} from '../../screens/survey/SurveyFormsScreen';
+import {SURVEY_FORMS as SURVEY_FORMS_TEXT} from '../../screens/survey/surveyKioskStrings';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -74,6 +77,7 @@ const SettingsDrawerContent = props => {
   const [forceOffline, setForceOfflineState] = useState(isForceOffline());
   const [thirdPartySyncLoading, setThirdPartySyncLoading] = useState(false);
   const {subscribedPackages} = UseAppContext();
+  const canOpenSurveyForms = useCanOpenSurveyForms();
   const aiFabHidden = useAiFabStore(state => state.fabHidden);
   const setAiFabHidden = useAiFabStore(state => state.setFabHidden);
   const workOrderState = WorkOrderUseContext();
@@ -605,6 +609,17 @@ const SettingsDrawerContent = props => {
             Strings.TRANSACTIONLOG,
             transactionFun,
           )}
+
+          {canOpenSurveyForms &&
+            menuRow(
+              settings_modal_test_ids.settings_modal_survey_forms,
+              'clipboard-outline',
+              SURVEY_FORMS_TEXT.TITLE,
+              () => {
+                handleModal();
+                navigation.navigate(SURVEY_FORMS);
+              },
+            )}
 
           {/* Sync */}
           <Pressable
