@@ -14,7 +14,13 @@ import { DetailModalStyles } from './DetailModalStyles';
 import {
   ModalPositions,
 } from '../../../utils/Values';
-import { DocumentPickerTabs, ORIGINALWOMASTERFIELDS, PDFCOMVIEW } from '../../../utils/constants';
+import {
+  CUSTOMER_SURVEY_LIST,
+  DocumentPickerTabs,
+  ORIGINALWOMASTERFIELDS,
+  PDFCOMVIEW,
+} from '../../../utils/constants';
+import CustomerSurveyMenuItem from '../../survey/components/CustomerSurveyMenuItem';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { generateWorkOrderSummaryPdf } from '../WorkorderContainer/DetailSection/WorkOrderSummaryPdf';
 import MediaAddModal from './MediaAddModal';
@@ -111,6 +117,21 @@ const DetailHeaderModal = ({
     if (!canChangeWorkOrderStatus) return;
     setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
+  };
+
+  // Customer survey on device: the tech hands the device to the customer.
+  // CustomerSurveyMenuItem renders only with the Survey package + permission.
+  const handleCustomerSurvey = () => {
+    handleWorkFlowHeaderModal();
+    SubNavigation({
+      to: CUSTOMER_SURVEY_LIST,
+      navigation,
+      params: {
+        workOrderId: route?.sono,
+        customerId: route?.custNo,
+        customerName: route?.customerName,
+      },
+    });
   };
 
   const handleTakeaPhoto = () => {
@@ -576,6 +597,12 @@ return (
                       Summary
                     </Text>
                   </Pressable>
+
+                <CustomerSurveyMenuItem
+                  onPress={handleCustomerSurvey}
+                  style={DetailModalStyles.headerModal}
+                  textStyle={DetailModalStyles.sharetxt(fontSize)}
+                />
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({

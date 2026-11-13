@@ -280,6 +280,7 @@ export const buildSavedClaimInfoParams = (claim, warrantyName) => {
     formValues: { ...customerValues, ...infoValues },
     selectedEquipment: viewData?.selectedEquipment || {},
     registryParts: Array.isArray(viewData?.parts) ? viewData.parts : [],
+    laborLines: Array.isArray(viewData?.labor) ? viewData.labor : [],
     custNo: viewData?.selectedCustomerId ?? null,
     customerName: customerValues.customerName,
     warrantyId: Number(claim?.warranty_id) || null,
@@ -287,27 +288,50 @@ export const buildSavedClaimInfoParams = (claim, warrantyName) => {
   };
 };
 
-const buildHatcoClaimPayload = ({ formValues, customerRaw, registryParts }) => ({
-  submit: formValues.submitToPortal === 'Yes',
-  details: {
-    serialNumber: formValues.serialNumber || '',
-    modelNumber: formValues.modelNumber || '',
-    serviceInvoiceNumber: formValues.serviceInvoice || '',
-    purchaseDate: formValues.purchaseDate || '',
-    serviceDate: formValues.serviceDate || '',
-  },
-  owner: {
-    company: customerRaw.name || formValues.customerName || '',
-    ownerEmail: customerRaw.email || formValues.customerEmail || '',
-    ownerPhone: customerRaw.phone || formValues.customerPhone || '',
-    address1: customerRaw.address1 || '',
-    city: customerRaw.city || '',
-    state: customerRaw.state || '',
-    zip: customerRaw.zip || '',
-    equipmentSameAsOwner: true,
-  },
-  lines: buildClaimLines(registryParts),
-});
+// POST /warranty/claims?vendor=Hatco body (matches VTWeb's Hatco "Create New
+// Claim"). Blank values are left out (undefined), as VTWeb sends them.
+const buildHatcoClaimPayload = ({ formValues, customerRaw, registryParts, primaryContact }) => {
+  const contactName = primaryContact?.name
+    || `${primaryContact?.first_name ?? ''} ${primaryContact?.last_name ?? ''}`.trim();
+  const [firstName, ...lastNameParts] = contactName.split(/\s+/).filter(Boolean);
+
+  return {
+    // OLD: submit: formValues.submitToPortal === 'Yes',
+    // Hatco has no Submit To Portal field (VTWeb hides it), so never submitted.
+    submit: false,
+    details: {
+      serialNumber: formValues.serialNumber || undefined,
+      modelNumber: formValues.modelNumber || undefined,
+      serviceInvoiceNumber: formValues.serviceInvoice || undefined,
+      purchaseDate: toStoredDate(formValues.purchaseDate) || undefined,
+      serviceDate: toStoredDate(formValues.serviceDate) || undefined,
+    },
+    owner: {
+      company: customerRaw.name || formValues.customerName || undefined,
+      firstName: firstName || undefined,
+      lastName: lastNameParts.join(' ') || undefined,
+      ownerEmail: primaryContact?.email || customerRaw.email || formValues.customerEmail || undefined,
+      ownerPhone: customerRaw.phone || formValues.customerPhone || undefined,
+      address1: customerRaw.address1 || '',
+      city: customerRaw.city || '',
+      state: customerRaw.state || '',
+      zip: customerRaw.zip || '',
+      equipmentSameAsOwner: true,
+    },
+    // VTWeb's claim lines: every part is causal, with the same fixed
+    // complaint / failure mode / corrective action.
+    lines: registryParts.map(part => ({
+      type: 'part',
+      partNumber: part.part_number ? String(part.part_number) : undefined,
+      causalPart: true,
+      complaint: 'No heat',
+      failureMode: 'SEIZED',
+      correctiveAction: 'REPLACED',
+      qty: Number(part.line_item_count ?? 1),
+      requestedRate: Number(part.net_price ?? part.unit_price ?? 0),
+    })),
+  };
+};
 
 const round2 = n => Math.round(n * 100) / 100;
 
