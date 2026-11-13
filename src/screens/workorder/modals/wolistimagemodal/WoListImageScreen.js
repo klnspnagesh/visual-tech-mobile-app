@@ -811,8 +811,8 @@ export const WoListImageScreen = memo((props) => {
            al.reference_type AS reference_type
          FROM attachment a
          LEFT JOIN attachment_link al
-           ON (CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER)
-               OR CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT))
+           ON REPLACE(CAST(a.id AS TEXT), '.0', '')
+            = REPLACE(CAST(al.attachment_id AS TEXT), '.0', '')
          WHERE a.id = ?
          LIMIT 1`,
         [attachmentId],

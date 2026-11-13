@@ -94,7 +94,6 @@ export const work_order_test_ids = {
   work_order_header_update_status: 'work_order_header_update_status',
   work_order_header_share: 'work_order_header_share',
   work_order_header_summary: 'work_order_header_summary',
-  work_order_header_customer_survey: 'work_order_header_customer_survey',
   work_order_header_modal_backdrop: 'work_order_header_modal_backdrop',
   tag_item: (id) => `tag_item_${id}`,
   wo_attachment_item: (assignId, id) => `wo_attachment_item_${assignId}_${id}`,

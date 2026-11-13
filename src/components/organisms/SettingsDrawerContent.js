@@ -58,7 +58,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import { getTechWoRefreshAync } from '../../services/TechnicianService';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
-import { calculateTotalSeconds, formatHM } from '../../screens/Labors/laborTotals';
+import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 import { useAiFabStore } from '../../store/AiAssistantStore';
 import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
@@ -87,7 +87,7 @@ const SettingsDrawerContent = props => {
   const [activeWo, setActiveWo] = useState({});
   const [activeWoLoading, setActiveWoLoading] = useState(false);
   const [clockText, setClockText] = useState('');
-  const [totalHours, setTotalHours] = useState('');
+  const [activityLines, setActivityLines] = useState([]);
   const [clockActionLoading, setClockActionLoading] = useState(false);
   const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
   const [userAvatar, setUserAvatar] = useState(null);
@@ -264,8 +264,7 @@ const SettingsDrawerContent = props => {
     try {
       const res = await getActivityLines();
       setClockText(res?.Clock || '');
-      const activityLines = res?.data || [];
-      setTotalHours(activityLines.length > 0 ? formatHM(calculateTotalSeconds(activityLines)) : '');
+      setActivityLines(res?.data || []);
     } catch (err) {
       console.error('fetchClockText error:', err);
     }
@@ -582,10 +581,14 @@ const SettingsDrawerContent = props => {
           )}
 
           {/* TOTAL HOURS — same look as the LaborTimeSheet total bar */}
-          {!!totalHours && (
+          {activityLines.length > 0 && (
             <View style={styles.totalHoursBar}>
               <Text style={styles.totalHoursLabel}>Total Hours:</Text>
-              <Text style={styles.totalHoursValue}>{totalHours}</Text>
+              <LaborTotalHoursText
+                items={activityLines}
+                enabled={isDrawerOpen}
+                style={styles.totalHoursValue}
+              />
             </View>
           )}
 
