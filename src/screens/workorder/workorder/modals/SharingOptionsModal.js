@@ -291,7 +291,10 @@ const styles = StyleSheet.create({
   }),
   // Takes what the copy icon leaves, so a larger copy icon is not pushed out.
   textclipStyle: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   copyContainer: {
     flexDirection: 'row',
@@ -301,6 +304,7 @@ const styles = StyleSheet.create({
   },
   copyIconWrapper: {
     alignSelf: 'center',
+    flexShrink: 0,
   },
   buttonsView: {
     flexDirection: 'row',
