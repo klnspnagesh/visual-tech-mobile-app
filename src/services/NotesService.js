@@ -154,11 +154,18 @@ export const addWorkFlowNotesAsync = async (
         MathTruncHandler(id),
         ReferenceType,
         MathTruncHandler(referenceId),
-        user_details ?? useLoginDetailsStore.getState()?.userDetails
+        user_details ?? useLoginDetailsStore.getState()?.userDetails,
+        
       );
 
         const woId = res?.data?.notesResponse?.workorder_id
         if (ReferenceType == notesTagsTypes.work_order || ReferenceType == notesTagsTypes.work_order_workflow_step) {
+          console.log('[OFFLINE NOTE DEBUG]', {
+  noteId: res?.data?.notesResponse?.note_id,
+  uuid: res?.data?.notesResponse?.uuid_id,
+  subReferenceId: res?.data?.notesResponse?.sub_reference_id,
+  note: res?.data?.notesResponse?.note,
+});
           await updateWoColumnsBasedOnNoteAddEdit(res?.data?.notesResponse, woId);
         }
       return res;
@@ -230,7 +237,8 @@ export const offlinenote = async (
             reference_id: res[0]?.reference_id,
             transaction_id: res[0]?.transaction_id,
             id: res[0]?.id,
-            userDetails: res[0]?.userDetails ? JSON.parse(res[0]?.userDetails) : {}
+            userDetails: res[0]?.userDetails ? JSON.parse(res[0]?.userDetails) : {},
+            sub_reference_id: res[0]?.sub_reference_id ?? InputNoteitem[0]?.sub_reference_id,
           },
         },
       };

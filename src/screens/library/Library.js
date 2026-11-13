@@ -254,6 +254,11 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
             updated[sameIdIndex] = newAttachment;
             return updated;
           }
+          const newRefType = newAttachment?.reference_type;
+          const isForeignRefType = newRefType != null &&
+            Number(newRefType) !== Number(refTypes.parent) &&
+            Number(newRefType) !== Number(refTypes.step);
+          if (isForeignRefType) return prev;
           if (belongsToOtherWorkOrder(newAttachment, woIdRef.current)) return prev;
           const existsIndex = prev.findIndex(item =>
             ((item.id || item.attachment_id) === newAttachment.local_id) ||
@@ -271,7 +276,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
     return () => {
       EventRegister.removeEventListener(listener);
     };
-  }, []);
+  }, [refTypes]);
  
  
  

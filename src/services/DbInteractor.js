@@ -8,7 +8,7 @@ import {
   updateWorkOrderDb,
   getAssignIdsViaOnWoId,
 } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
-import {customerContactDetail, fetchDetails, insertSingleAssignmentWithDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {customerContactDetail, fetchDetails, insertSingleAssignmentWithDetails, updateWoColumnsBasedOnNoteAddEdit,} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {useWorkOrderListStore} from '../screens/workorder/Store/WorkOrderListStore';
 import usePartsStore from '../store/PartsStore';
 import { clearRegistryCartByClientId } from '../sqlDatabase/LocalDbComponents/DbRegistryCart';
@@ -615,26 +615,50 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
-    case transactionType.TYPE_ADD_NOTES:
-      await UpdateTransactionFun(
-        transID,
-        JSON.stringify(data),
-        data?.notesResponse?.note_id,
-        data?.mobileTranslog?.transaction_id
-      );
-      await UpdateTransactionInUUID(data, transID, clientId);
-      await upDateNotesAfterAsyn(transID, data?.notesResponse, clientId, type);
-      await EditTransactionFun(
-        clientId,
-        tableName,
-        data?.notesResponse?.note_id,
-      );
-      // zustand call
-      if (data?.notesResponse?.reference_type === notesTagsTypes.work_order) {
-        const { upsertNotesById } = useWorkOrderListStore.getState();
-        upsertNotesById([data?.notesResponse], data?.notesResponse?.work_order_id);
-      }
-      break;
+   case transactionType.TYPE_ADD_NOTES: {
+  const syncedNote = data?.notesResponse;
+
+  await UpdateTransactionFun(
+    transID,
+    JSON.stringify(data),
+    syncedNote?.note_id,
+    data?.mobileTranslog?.transaction_id,
+  );
+
+  await UpdateTransactionInUUID(data, transID, clientId);
+
+  await upDateNotesAfterAsyn(
+    transID,
+    syncedNote,
+    clientId,
+    type,
+  );
+
+  await EditTransactionFun(
+    clientId,
+    tableName,
+    syncedNote?.note_id,
+  );
+
+  if (
+    syncedNote?.reference_type === notesTagsTypes.work_order
+  ) {
+    // Reconcile the Work Order description/comment after server sync.
+    await updateWoColumnsBasedOnNoteAddEdit(
+      syncedNote,
+      syncedNote?.work_order_id,
+    );
+
+    const { upsertNotesById } = useWorkOrderListStore.getState();
+
+    upsertNotesById(
+      [syncedNote],
+      syncedNote?.work_order_id,
+    );
+  }
+
+  break;
+}
 
     case transactionType.TYPE_EDIT_NOTES:
       await UpdateTransactionFun(
