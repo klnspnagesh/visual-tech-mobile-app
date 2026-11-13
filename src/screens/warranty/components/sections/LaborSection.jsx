@@ -17,7 +17,8 @@ const iconCircleSize = () => {
   return { width: size, height: size, borderRadius: size / 2 };
 };
 
-const LaborLineSection = React.memo(function LaborLineSection({ line, activeDropdownId, onRemove, readOnly }) {
+// Exported for WarrantyInfo's read-only Labor list.
+export const LaborLineSection = React.memo(function LaborLineSection({ line, activeDropdownId, onRemove, readOnly }) {
   // Re-renders on an icon size change so the circle keeps fitting its icon.
   useFontSize();
   const removeTestID = create_warranty_screen_test_ids.labor_remove_button(
