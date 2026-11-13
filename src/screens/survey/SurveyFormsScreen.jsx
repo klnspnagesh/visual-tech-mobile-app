@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useFocusEffect } from '@react-navigation/native';
-import KioskHeader from './components/KioskHeader';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import Colors from '../../utils/Colors';
+import { theme } from '../../theme';
 import { KIOSK_COLORS as C, kioskStyles as styles } from './surveyKioskStyles';
 import { SURVEY_FORMS } from './surveyKioskStrings';
 import { useHasSurveyPackage } from './components/CustomerSurveyMenuItem';
@@ -16,7 +18,45 @@ const MESSAGE = {
   READY: 'VTW_SURVEY_READY',
   AUTH_EXPIRED: 'VTW_SURVEY_AUTH_EXPIRED',
   OVERLAY: 'VTW_SURVEY_OVERLAY',
+  PULL_REFRESH: 'VTM_SURVEY_PULL_REFRESH',
 };
+
+const PULL_REFRESH_SCRIPT = `(function () {
+  if (window.__vtmPullRefresh) return;
+  window.__vtmPullRefresh = true;
+  var startX = null, startY = null, pulled = false;
+  var atTop = function (el) {
+    for (var n = el; n && n !== document.documentElement; n = n.parentElement) {
+      var style = getComputedStyle(n);
+      if ((style.overflowY === 'auto' || style.overflowY === 'scroll') && n.scrollHeight > n.clientHeight && n.scrollTop > 0) return false;
+    }
+    var page = document.scrollingElement;
+    return !page || page.scrollTop <= 0;
+  };
+  document.addEventListener('touchstart', function (e) {
+    pulled = false;
+    if (e.touches.length !== 1 || document.body.classList.contains('modal-open') || !atTop(e.target)) {
+      startY = null;
+      return;
+    }
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (startY === null) return;
+    var dy = e.touches[0].clientY - startY;
+    var dx = Math.abs(e.touches[0].clientX - startX);
+    pulled = dy > 90 && dy > dx * 2;
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (startY !== null && pulled && window.ReactNativeWebView) {
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'VTM_SURVEY_PULL_REFRESH' }));
+    }
+    startY = null;
+    pulled = false;
+  }, { passive: true });
+})();
+true;`;
 
 const READY_TIMEOUT_MS = 20000;
 
@@ -105,11 +145,14 @@ export default function SurveyFormsScreen({ navigation }) {
         case MESSAGE.AUTH_EXPIRED:
           handleAuthExpired();
           break;
+        case MESSAGE.PULL_REFRESH:
+          reload();
+          break;
         default:
           break;
       }
     },
-    [handleAuthExpired, sendAuth],
+    [handleAuthExpired, reload, sendAuth],
   );
 
   const onLoadEnd = useCallback(() => {
@@ -171,7 +214,27 @@ export default function SurveyFormsScreen({ navigation }) {
 
   return (
     <View style={styles.screen} testID={ids.screen}>
-      <KioskHeader title={SURVEY_FORMS.TITLE} onClose={leave} closeTestID={ids.close} closeIcon="close" />
+      <View style={local.header}>
+        <View style={local.side}>
+          <Pressable
+            testID={ids.back}
+            accessible={true}
+            accessibilityLabel={ids.back}
+            accessibilityRole="button"
+            hitSlop={10}
+            onPress={leave}
+            style={local.back}>
+            <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
+          </Pressable>
+        </View>
+        <View style={local.titleWrap}>
+          <Text style={local.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+            {SURVEY_FORMS.TITLE}
+          </Text>
+        </View>
+        <View style={local.side} />
+      </View>
+      <View style={local.borderLine} />
       <View style={styles.fill}>
         {!!surveyUrl && (
           <WebView
@@ -190,6 +253,7 @@ export default function SurveyFormsScreen({ navigation }) {
               canGoBackRef.current = !!nav?.canGoBack;
             }}
             onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+            injectedJavaScript={PULL_REFRESH_SCRIPT}
             setSupportMultipleWindows={false}
             domStorageEnabled
             javaScriptEnabled
@@ -216,6 +280,15 @@ export default function SurveyFormsScreen({ navigation }) {
                     <Text style={styles.buttonText}>{SURVEY_FORMS.RETRY}</Text>
                   </Pressable>
                 )}
+                <Pressable
+                  testID={ids.close}
+                  accessible={true}
+                  accessibilityLabel={ids.close}
+                  accessibilityRole="button"
+                  style={[styles.button, styles.buttonSecondary, styles.singleButton]}
+                  onPress={leave}>
+                  <Text style={[styles.buttonText, styles.buttonTextSecondary]}>{SURVEY_FORMS.CLOSE}</Text>
+                </Pressable>
               </>
             )}
           </View>
@@ -227,4 +300,21 @@ export default function SurveyFormsScreen({ navigation }) {
 
 const local = StyleSheet.create({
   cover: { ...StyleSheet.absoluteFillObject, backgroundColor: C.screen },
+  header: {
+    minHeight: 30,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 5,
+    backgroundColor: Colors.white,
+  },
+  side: { width: 40, flexDirection: 'row', alignItems: 'center' },
+  back: { width: 40, alignItems: 'center', justifyContent: 'center' },
+  titleWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  title: {
+    fontSize: theme.fontSize.base,
+    letterSpacing: 0.5,
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.black,
+  },
+  borderLine: { width: '100%', height: 2, backgroundColor: Colors.blue7 },
 });

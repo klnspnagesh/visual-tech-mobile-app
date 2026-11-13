@@ -1496,6 +1496,7 @@ export const pdf_share_options_modal_test_ids = {
 export const survey_forms_test_ids = {
   screen: 'survey_forms_screen',
   close: 'survey_forms_close_button',
+  back: 'survey_forms_back_button',
   web_view: 'survey_forms_web_view',
   message: 'survey_forms_message',
   retry: 'survey_forms_retry_button',

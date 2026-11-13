@@ -2,11 +2,12 @@
 // questions, choices and thank-you / disqualification pages come from the
 // server (survey builder), never from here.
 export const SURVEY_FORMS = {
-  TITLE: 'Survey Forms',
+  TITLE: 'Survey',
   UNAVAILABLE: 'Survey Forms could not be opened. Check your connection and try again.',
   OFFLINE: 'No internet connection. Reconnect and tap Try again.',
   NOT_CONFIGURED: 'Survey Forms is not available in this environment yet.',
   RETRY: 'Try again',
+  CLOSE: 'Close',
 };
 
 export const SURVEY_KIOSK = {

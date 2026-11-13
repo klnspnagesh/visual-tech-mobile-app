@@ -32,6 +32,7 @@ import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import TextManagerModal from './TextManagerModal';
 import { SubNavigation} from '../../navigation/SubNavigation';
 import {useCanOpenSurveyForms} from '../../screens/survey/SurveyFormsScreen';
+import SurveyFormsIcon from '../../assets/Images/SurveyForms.svg';
 import {SURVEY_FORMS as SURVEY_FORMS_TEXT} from '../../screens/survey/surveyKioskStrings';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
@@ -383,7 +384,15 @@ const SettingsDrawerContent = props => {
       onPress={onPress}
       style={styles.firstView}>
       <View style={styles.menuRowLeft}>
-        <Icon name={icon} size={theme.iconSize.sm} color={Colors.black3} />
+        {typeof icon === 'string' ? (
+          <Icon name={icon} size={theme.iconSize.sm} color={Colors.black3} />
+        ) : (
+          React.createElement(icon, {
+            width: theme.iconSize.sm,
+            height: theme.iconSize.sm,
+            color: Colors.black3,
+          })
+        )}
         <CustomText txtStyle={styles.innerTextView(fontSize)} text={text} />
       </View>
     </Pressable>
@@ -613,7 +622,7 @@ const SettingsDrawerContent = props => {
           {canOpenSurveyForms &&
             menuRow(
               settings_modal_test_ids.settings_modal_survey_forms,
-              'clipboard-outline',
+              SurveyFormsIcon,
               SURVEY_FORMS_TEXT.TITLE,
               () => {
                 handleModal();
