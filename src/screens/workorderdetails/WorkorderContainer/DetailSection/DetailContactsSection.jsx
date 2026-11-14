@@ -358,6 +358,9 @@ const searchFilterFunction = (text) => {
             </>
             )}
 
+            {/* Additional Contacts: hidden for now, pending input on how they should work with
+                is_work_order_contact. The data is still loaded (additionalContacts / filteredContacts);
+                uncomment this block to show the section again.
             <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
               {`Additional Contacts(${additionalContacts?.length})`}:
             </Text>
@@ -403,6 +406,7 @@ const searchFilterFunction = (text) => {
             ) : (
               <EmptyListView message={Strings.NO_CONTACTS} />
             )}
+            */}
             </>
             )}
           </CollapseBody>

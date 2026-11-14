@@ -446,7 +446,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         sanitizedInpObj,
         uuid,
         route,
-        MathTruncStringHandler(customerContact?.contact_id),
+        MathTruncStringHandler(customerContact?.contact_id) || contactListToSend?.[0],
       );
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
@@ -561,7 +561,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       return res;
     } catch (error) {
       setSpinnerSave(false);
-      if (!customerContact?.contact_id && customerContact?.contact_id !== 0) {
+      if (!customerContact?.contact_id && customerContact?.contact_id !== 0 && woContacts.length === 0) {
         Alert.alert('Contact is required');
       } else {
         Alert.alert(error.message);
@@ -917,6 +917,16 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
               setWoContacts(existingWoContacts);
               if (creationType === creationTypes.DUPLICATE && existingWoContacts.length > 0) {
                 setWoContactIds(toContactIds(existingWoContacts));
+              }
+              // No primary on the work order (contact_id is sent as 0, so it can be empty) but it has
+              // contacts: the first is the primary, as on create, so the required-contact check passes
+              // on edit and duplicate alike.
+              const firstWoContact = existingWoContacts[0];
+              if (!(Number(workOrderDetails.contact_id) > 0) && firstWoContact) {
+                const formattedPhone = await fetchFormattedPhone(firstWoContact);
+                setcustomerContact({ ...firstWoContact, telephone: formattedPhone });
+                setWorkOrderData(prev => ({ ...prev, contact_id: firstWoContact.contact_id }));
+                setiscontactEmpty(false);
               }
             },
             _error => console.error('SQLite query error')
@@ -1420,7 +1430,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         Errormsg = Errormsg + 1;
       }
 
-      if (workOrderData.contact_id === 0 && woShowHideValidation(ORIGINALWOMASTERFIELDS.CONTACT)) {
+      // Valid with a picked primary or with work order contacts and none picked.
+      if (workOrderData.contact_id === 0 && woContacts.length === 0 && woShowHideValidation(ORIGINALWOMASTERFIELDS.CONTACT)) {
         setiscontactEmpty(true);
         setModalErrors(prevState => [...prevState, 'Contact']);
         Errormsg = Errormsg + 1;
@@ -2942,7 +2953,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                     <View>
                       <View style={CreateWoUiStyles.contactNameView}>
                         <View>
-                          {!customerContact && (
+                          {!customerContact && woContacts.length === 0 && (
                             <EmptyListView
                               message={Strings.NO_PRIMARY_CONTACT}
                             />
