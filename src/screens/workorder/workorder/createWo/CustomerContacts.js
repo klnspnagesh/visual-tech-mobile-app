@@ -21,7 +21,7 @@ import {
   alignProps,
 } from '../../../../utils/Values';
 import CreateContactModal from './CreateContactModal';
-import { getContactList, isWorkOrderContact, saveLocalContactList, toContactIds } from '../../../../services/CreateWoService';
+import { getContactList } from '../../../../services/CreateWoService';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
 import { getSponsorCountry} from '../../../../services/LocalStorage';
@@ -71,8 +71,6 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const isConnected = useIsConnected();
   const searchDebounceRef = useRef(null);
   const erpSearch = useLoginDetailsStore(state => state.erp_search);
-
-  const onlyWorkOrderContacts = !!route?.params?.onlyWorkOrderContacts;
 
   const filterContacts = (list, query) => {
     if (!query) {
@@ -124,7 +122,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
 
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
 
-    if (!text || !isConnected || !erpSearch || onlyWorkOrderContacts) {
+    if (!text || !isConnected || !erpSearch) {
       fetchFormattedPhone(filterContacts(customerAllContactsList, text));
       return;
     }
@@ -137,7 +135,7 @@ const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const searchSubmitFunction = () => {
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
 
-    if (!searchQuery || !isConnected || !erpSearch || onlyWorkOrderContacts) {
+    if (!searchQuery || !isConnected || !erpSearch) {
       fetchFormattedPhone(filterContacts(customerAllContactsList, searchQuery));
       return;
     }
@@ -178,8 +176,7 @@ const fetchFormattedPhone = async (contactList) => {
 
   const getCustomerContactsList = React.useCallback(async () => {
     try {
-      const allContacts = await getContactList(route?.params?.customerIdforContact);
-      const res = onlyWorkOrderContacts ? allContacts.filter(isWorkOrderContact) : allContacts;
+      const res = await getContactList(route?.params?.customerIdforContact);
       const storeContactsById = useWorkOrderListStore.getState().contactsById;
       const merged = res.map(contact => {
         const storeContact = storeContactsById[contact.contact_id];
@@ -192,7 +189,7 @@ const fetchFormattedPhone = async (contactList) => {
       setcustomerAllContactsList(reversed);
       fetchFormattedPhone(filterContacts(reversed, ''));
     } catch (error) { }
-  }, [route?.params?.customerIdforContact, onlyWorkOrderContacts]);
+  }, [route?.params?.customerIdforContact]);
 
   useEffect(() => {
     getCustomerContactsList();
@@ -252,14 +249,7 @@ const fetchFormattedPhone = async (contactList) => {
       setCreateContactModal(false);
       // update contact for the work order from workorder details
       if (route?.params?.newPrimaryContact != null) {
-        const woContactList = toContactIds([selectedItem]);
-        const responseData = await updateWoPrimaryContact(
-          route?.params?.woNo,
-          selectedItem.contact_id,
-          isConnected,
-          woContactList,
-        );
-        await saveLocalContactList(woContactList, null, MathTruncStringHandler(route?.params?.woNo));
+        const responseData = await updateWoPrimaryContact(route?.params?.woNo, selectedItem.contact_id, isConnected);
         const dbResponse = await updateWorkOrderContactId(
           MathTruncStringHandler(route?.params?.woNo),
           MathTruncStringHandler(responseData?.data?.contact_id || selectedItem.contact_id)

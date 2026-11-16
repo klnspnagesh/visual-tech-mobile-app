@@ -73,7 +73,6 @@ export const work_order_test_ids = {
   work_order_details_notes_toggle: 'work_order_details_notes_toggle',
   work_order_details_contacts_toggle: 'work_order_details_contacts_toggle',
   work_order_details_add_contact: 'work_order_details_add_contact',
-  work_order_details_wo_contacts: 'work_order_details_wo_contacts',
   work_order_details_equipment_toggle: 'work_order_details_equipment_toggle',
   work_order_details_additional_fields_toggle: 'work_order_details_additional_fields_toggle',
   work_order_tag_modal_backdrop: 'work_order_tag_modal_backdrop',
