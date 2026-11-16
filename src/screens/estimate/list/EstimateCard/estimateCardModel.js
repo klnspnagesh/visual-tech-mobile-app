@@ -40,7 +40,11 @@ const formatDate = value => {
 /** estimate table row (+ its child-table values) -> what the card renders. */
 export const toEstimateCardModel = (row, children = EMPTY_ESTIMATE_CARD_CHILDREN) => ({
   id: row?.estimate_id,
-  title: `Estimate #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
+  // Name and number render as two texts (like WoCardHeader) so a long name
+  // ellipsizes while the number stays visible.
+  titleName: row?.name || 'Estimate',
+  titleNumber: `#${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
+  title: `${row?.name || 'Estimate'} #${MathTruncStringHandler(row?.interface_number || row?.estimate_id || '')}`,
   status: row?.status || '',
   customerName: row?.customer_name || '',
   date: formatDate(row?.estimate_date),
