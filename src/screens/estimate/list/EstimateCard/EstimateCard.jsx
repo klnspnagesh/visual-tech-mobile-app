@@ -190,7 +190,10 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
           </View> */}
 
           {card.description ? (
-            <Text style={[Workorderstyles.reqDate(), styles.line]}>{card.description}</Text>
+            <Text style={[Workorderstyles.reqDate(), styles.line]}>
+              <Text style={Workorderstyles.woCardFieldLabel}>Description : </Text>
+              {card.description}
+            </Text>
           ) : null}
         </View>
       </TouchableHighlight>

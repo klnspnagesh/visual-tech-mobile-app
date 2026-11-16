@@ -56,6 +56,8 @@ export const work_order_test_ids = {
   work_order_card_equipment: 'work_order_card_equipment',
   work_order_card_media: 'work_order_card_media',
   work_order_card_description: 'work_order_card_description',
+  work_order_card_work_comment: 'work_order_card_work_comment',
+  work_order_card_bill_comment: 'work_order_card_bill_comment',
   work_order_creation : 'work_order_creation',
   work_order_details_location_icon: 'work_order_details_location_icon',
   work_order_details_info_toggle: 'work_order_details_info_toggle',

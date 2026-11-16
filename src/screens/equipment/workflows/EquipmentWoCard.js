@@ -103,15 +103,6 @@ const EquipmentWoCard = ({item, fontSize, isFetching, onPress, onDownloadPress, 
             </View>
           ) : null}
 
-      {isAssignmentCard ? (
-        <WoCardStatsIconsRow 
-          workflowCount={item.workflow_count || 0}
-          equipmentCount={item.equipment_count || 0}
-          mediaCount={item.media_count || 0}/>
-      ) : (
-        <WoAssignmentsRow assignments={item?.assignments} />
-      )}
-
           {/* Description — WoCardStatsRow */}
           {item.description || item.work_comment || item.bill_comment ? (
             <View style={[Workorderstyles.descriptionView, styles.descriptionBottom]}>
@@ -135,6 +126,15 @@ const EquipmentWoCard = ({item, fontSize, isFetching, onPress, onDownloadPress, 
               ) : null}
             </View>
           ) : null}
+
+      {isAssignmentCard ? (
+        <WoCardStatsIconsRow
+          workflowCount={item.workflow_count || 0}
+          equipmentCount={item.equipment_count || 0}
+          mediaCount={item.media_count || 0}/>
+      ) : (
+        <WoAssignmentsRow assignments={item?.assignments} />
+      )}
         </View>
       </TouchableHighlight>
 

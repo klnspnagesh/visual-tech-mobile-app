@@ -269,6 +269,11 @@ const Workorderstyles = StyleSheet.create({
     letterSpacing: theme.letterSpacing.loose,
   },
   descriptionView: {paddingHorizontal: 8, marginTop: 3},
+  // "Description :" / "Work Comment :" / "Bill Comment :" labels on work order cards.
+  woCardFieldLabel: {
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.black2,
+  },
   descTextView: {
     fontSize: theme.fontSize.sm,
     color: Colors.black3,

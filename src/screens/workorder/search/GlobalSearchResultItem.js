@@ -148,13 +148,26 @@ const GlobalSearchResultItem = React.memo(
                   </View>
                 )}
 
-                {!!item.description && (
+                {(!!item.description || !!item.work_comment || !!item.bill_comment) && (
                   <View style={[Workorderstyles.descriptionView, styles.noHorizontalPadding]}>
-                    <HighlightText
-                      style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}
-                      text={item.description}
-                      highlight={highlightQuery}
-                    />
+                    {!!item.description && (
+                      <Text style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}>
+                        <Text style={Workorderstyles.woCardFieldLabel}>Description : </Text>
+                        <HighlightText text={item.description} highlight={highlightQuery} />
+                      </Text>
+                    )}
+                    {!!item.work_comment && (
+                      <Text style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}>
+                        <Text style={Workorderstyles.woCardFieldLabel}>Work Comment : </Text>
+                        <HighlightText text={item.work_comment} highlight={highlightQuery} />
+                      </Text>
+                    )}
+                    {!!item.bill_comment && (
+                      <Text style={[Workorderstyles.reqDate(fontSize), styles.woDetailSize]}>
+                        <Text style={Workorderstyles.woCardFieldLabel}>Bill Comment : </Text>
+                        <HighlightText text={item.bill_comment} highlight={highlightQuery} />
+                      </Text>
+                    )}
                   </View>
                 )}
               </>
