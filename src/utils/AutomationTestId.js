@@ -1366,9 +1366,15 @@ export const payments_test_ids = {
   invoice_card_line_toggle: (wo, line) => `invoice_card_line_toggle_${wo}_${line}`,
   invoice_card_parts_search_input: 'invoice_card_parts_search_input',
   invoice_card_parts_search_close: 'invoice_card_parts_search_close',
+  invoice_card_parts_catalog_close: 'invoice_card_parts_catalog_close',
+  invoice_card_parts_catalog_save: 'invoice_card_parts_catalog_save',
+  invoice_card_parts_catalog_row: (key) => `invoice_card_parts_catalog_row_${key}`,
+  invoice_card_parts_catalog_serial_toggle: (key) => `invoice_card_parts_catalog_serial_toggle_${key}`,
   invoice_card_parts_add_button: (wo) => `invoice_card_parts_add_button_${wo}`,
   invoice_card_line_checkbox: (wo, line) => `invoice_card_line_checkbox_${wo}_${line}`,
   invoice_card_item_checkbox: (wo, line, id) => `invoice_card_item_checkbox_${wo}_${line}_${id}`,
+  invoice_card_part_serials: (wo, id) => `invoice_card_part_serials_${wo}_${id}`,
+  invoice_card_part_row: (wo, id) => `invoice_card_part_row_${wo}_${id}`,
 };
 
 export const cart_counter_test_ids = {

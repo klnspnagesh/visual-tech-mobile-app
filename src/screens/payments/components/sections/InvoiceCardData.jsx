@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-// import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../utils/Colors';
@@ -7,7 +6,9 @@ import {theme} from '../../../../theme';
 import { getRegistryDataAync } from '../../../../services/PartsService';
 import { getCompanyLogoSource } from '../../../../services/LocalDeviceStorage';
 import { getTimeSheetServiceBySponser } from '../../../../services/StatusChangeService';
-import PartsCatalogCard from '../../../Parts/PartsCatalogCard';
+import PartsCatalogDropdown from './PartsCatalogDropdown';
+import InvoicePartRow from './InvoicePartRow';
+import SerialCatalogCard from '../../../Parts/SerialCatalogCard';
 import PartsOutlineIcon from '../../../../assets/Images/parts_Outline.svg';
 import TechnicianIcon from '../../../../assets/Images/Technician.svg';
 import MiscOutlineIcon from '../../../../assets/Images/miscoutline.svg';
@@ -15,10 +16,15 @@ import { payments_test_ids } from '../../../../utils/AutomationTestId';
 import FormCheckbox from '../../../../components/form/FormCheckbox';
 import usePartsStore from '../../../../store/PartsStore';
 import { useRolePermission } from '../../../../utils/rolePermissions';
-import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { PARTSSCREEN } from '../../../../utils/constants';
+import { partsCostMethod } from '../../../../utils/constants';
 
 export const INVOICE_LINE_KEYS = ['parts', 'labor', 'misc'];
+
+// A serial part's serials on this work order line: the registry marks them matched.
+const checkedSerials = part =>
+  partsCostMethod.includes(String(part?.cost_method)) && Array.isArray(part?.data)
+    ? part.data.filter(s => s?.matched)
+    : [];
 
 const InvoiceCardData = ({
   interfacenumber,
@@ -32,6 +38,7 @@ const InvoiceCardData = ({
   custNo,
   customerName,
   assignmentId,
+  onCatalogListTouch,
 }) => {
   const [internalExpandedLines, setInternalExpandedLines] = useState({});
   const expandedLines = expandedLinesProp ?? internalExpandedLines;
@@ -43,6 +50,7 @@ const InvoiceCardData = ({
   const canAddToCart = useRolePermission('parts.cart.add');
   const canViewPartsList = useRolePermission('parts.list.view');
   const canAddParts = canAddToCart && canViewPartsList;
+  const canSaveCart = useRolePermission('parts.cart.save');
 
   const loadParts = useCallback(
     () =>
@@ -67,12 +75,6 @@ const InvoiceCardData = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs per signal only
   }, [partsChangeSignal]);
 
-  const openPartsScreen = () =>
-    SubNavigation({
-      to: PARTSSCREEN,
-      navigation,
-      params: { woObject, sono, custNo, customerName, assignmentId, interfacenumber, fromRegistry: true },
-    });
 
   useEffect(() => {
     if (!interfacenumber) return;
@@ -113,8 +115,7 @@ const InvoiceCardData = ({
     { key: 'misc', label: 'Additional', count: miscItems.length, subtotal: `$${miscSubtotal.toFixed(2)}`, SvgIcon: MiscOutlineIcon },
   ];
 
-  // Checkbox selection, all checked by default. Keys: '<line>' for a line with no items,
-  // '<line>:<itemId>' for an item. A line is checked when all of its items are.
+
   const [unchecked, setUnchecked] = useState({});
   const lineItemIds = {
     parts: parts.map(p => p?.line_item_id),
@@ -138,6 +139,8 @@ const InvoiceCardData = ({
 
   // Parts search: filters the parts already on this work order (name, part number, manufacturer).
   const [partsQuery, setPartsQuery] = useState('');
+  // How far the open catalog dropdown reaches below the top of the search row (0 when closed).
+  const [catalogOverlayHeight, setCatalogOverlayHeight] = useState(0);
   const query = partsQuery.trim().toLowerCase();
   const filteredParts = query
     ? parts.filter(p =>
@@ -149,6 +152,19 @@ const InvoiceCardData = ({
     setPartsQuery('');
     setExpandedLines(prev => ({ ...prev, parts: false }));
   };
+
+  const closePartsLink = (
+    <Pressable
+      onPress={closeParts}
+      hitSlop={8}
+      style={styles.closeBtn}
+      testID={payments_test_ids.invoice_card_parts_search_close}
+      accessible={true}
+      accessibilityLabel={payments_test_ids.invoice_card_parts_search_close}
+    >
+      <Text style={styles.closeText}>Close</Text>
+    </Pressable>
+  );
 
   const toggleLineExpand = key =>
     setExpandedLines(prev => ({ ...prev, [key]: !prev[key] }));
@@ -188,29 +204,6 @@ const InvoiceCardData = ({
         {LINE_ITEMS?.map(item => (
           // <View key={item?.key}>
           <View key={item?.key} style={styles.lineGroup}>
-            {/* <View style={styles.lineRow}>
-              <Pressable
-                style={styles.lineIconCircle}
-                onPress={() => toggleLineExpand(item?.key)}
-                testID={payments_test_ids.invoice_card_line_icon_toggle(interfacenumber ?? sono, item?.key)}
-                accessible={true}
-                accessibilityLabel={payments_test_ids.invoice_card_line_icon_toggle(interfacenumber ?? sono, item?.key)}
-              >
-                <item.SvgIcon width={theme.iconSize.px14} height={theme.iconSize.px14} />
-              </Pressable>
-              <Pressable
-                style={styles.lineTypePressable}
-                onPress={() => toggleLineExpand(item?.key)}
-                testID={payments_test_ids.invoice_card_line_toggle(interfacenumber ?? sono, item?.key)}
-                accessible={true}
-                accessibilityLabel={payments_test_ids.invoice_card_line_toggle(interfacenumber ?? sono, item?.key)}
-              >
-                <Text style={styles.lineType}>
-                  {item?.label} ({item.count}){'  '}
-                  <Text style={styles.lineSubtotal}>Subtotal {item?.subtotal}</Text>
-                </Text>
-              </Pressable>
-            </View> */}
             <View style={styles.lineRow}>
               <FormCheckbox
                 checked={isLineChecked(item?.key)}
@@ -243,30 +236,19 @@ const InvoiceCardData = ({
                   color={Colors.black3}
                 />
               </Pressable>
-              {item.key === 'parts' && expandedLines.parts && canAddParts && (
-                <Pressable
-                  onPress={openPartsScreen}
-                  hitSlop={8}
-                  testID={payments_test_ids.invoice_card_parts_add_button(woRef)}
-                  accessible={true}
-                  accessibilityLabel={payments_test_ids.invoice_card_parts_add_button(woRef)}
-                >
-                  <Icon name="add" size={theme.iconSize.sm} color={Colors.black3} />
-                </Pressable>
-              )}
             </View>
             {item.key === 'parts' && expandedLines.parts && parts?.length > 0 && (
-              <View style={styles.partsExpandedList}>
-                {/* {parts?.map(p => (
-                  <PartsCatalogCard
-                    key={p?.line_item_id}
-                    product={p}
-                    value={p?.line_item_count || 0}
-                    partslogo={partslogo}
-                    screenName="Invoice"
-                    readOnly
+              // At least as tall as the floating catalog dropdown, so it never hangs past the
+              // end of the page or under the Labors section when the work order has few parts.
+              <View style={[styles.partsExpandedList, { minHeight: catalogOverlayHeight }]}>
+                {canAddParts && canSaveCart ? (
+                  <PartsCatalogDropdown
+                    sono={sono}
+                    custNo={custNo}
+                    onListTouch={onCatalogListTouch}
+                    onOverlayHeightChange={setCatalogOverlayHeight}
                   />
-                ))} */}
+                ) : (
                 <View style={styles.searchRow}>
                   <View style={styles.searchBox}>
                     <Icon name="search-outline" size={theme.iconSize.xs} color={Colors.gray6} />
@@ -282,35 +264,54 @@ const InvoiceCardData = ({
                       returnKeyType="search"
                     />
                   </View>
-                  <Pressable
-                    onPress={closeParts}
-                    hitSlop={8}
-                    testID={payments_test_ids.invoice_card_parts_search_close}
-                    accessible={true}
-                    accessibilityLabel={payments_test_ids.invoice_card_parts_search_close}
-                  >
-                    <Text style={styles.closeText}>Close</Text>
-                  </Pressable>
+                  {closePartsLink}
                 </View>
+                )}
                 {filteredParts.length === 0 && <Text style={styles.noResults}>No parts found</Text>}
                 {/* {parts?.map(p => ( */}
                 {filteredParts.map(p => (
-                  <View key={p?.line_item_id} style={styles.itemRow}>
-                    <FormCheckbox
-                      checked={isItemChecked('parts', p?.line_item_id)}
-                      onChange={() => toggleItem('parts', p?.line_item_id)}
-                      testID={payments_test_ids.invoice_card_item_checkbox(woRef, 'parts', p?.line_item_id)}
-                    />
-                    <View style={styles.itemBody}>
-                      <PartsCatalogCard
-                        product={p}
-                        value={p?.line_item_count || 0}
+                      <InvoicePartRow
+                        key={p?.line_item_id}
+                        part={p}
                         partslogo={partslogo}
-                        screenName="Invoice"
-                        readOnly
-                      />
-                    </View>
-                  </View>
+                        testID={payments_test_ids.invoice_card_part_row(woRef, p?.line_item_id)}
+                        leading={
+                          <FormCheckbox
+                            checked={isItemChecked('parts', p?.line_item_id)}
+                            onChange={() => toggleItem('parts', p?.line_item_id)}
+                            testID={payments_test_ids.invoice_card_item_checkbox(woRef, 'parts', p?.line_item_id)}
+                          />
+                        }
+                      >
+                      
+                      {checkedSerials(p).length > 0 && (
+                        <View
+                          style={styles.serialContainer}
+                          testID={payments_test_ids.invoice_card_part_serials(woRef, p?.line_item_id)}
+                        >
+                          <View style={styles.serialHeaderBar}>
+                            <Text style={styles.serialHeaderText}>Serial Parts</Text>
+                          </View>
+                          {checkedSerials(p).map((s, index, list) => (
+                            <SerialCatalogCard
+                              key={s.serialNo ?? index}
+                              serialNo={s.serialNo}
+                              isLastItem={index === list.length - 1}
+                              checked
+                              // Cost method 7 serials show their edited cost / total cost
+                              // under the serial, as the Registry does; read-only here.
+                              costMethod={String(p?.cost_method)}
+                              cost={s?.cost}
+                              editCost={s?.edit_cost ?? ''}
+                              readOnly
+                              titleStyle={styles.serialNoText}
+                            />
+                          ))}
+                        </View>
+                      )}
+                      </InvoicePartRow>
+                  //   </View>
+                  // </View>
                 ))}
               </View>
             )}
@@ -368,16 +369,12 @@ const styles = StyleSheet.create({
   invoiceCard: {
     borderColor: Colors.gray5,
     borderRadius: 6,
-    // marginBottom: 10,
-    // paddingTop: 8,
     paddingTop: 6,
     // paddingBottom: 6,
     backgroundColor: Colors.white,
   },
   woBox: {
     borderRadius: 4,
-    // paddingHorizontal: 10,
-    // paddingVertical: 8,
   },
   woTitleRow: {
     flexDirection: 'row',
@@ -392,13 +389,6 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.base,
     color: Colors.black3,
   },
-  // lineRow: {
-  //   flexDirection: 'row',
-  //   alignItems: 'center',
-  //   marginBottom: 6,
-  //   gap: 6,
-  // },
-  // One border around a line and its expanded items, so the items sit inside their section.
   lineGroup: {
     borderWidth: 1,
     borderColor: Colors.gray4,
@@ -411,11 +401,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    // borderWidth: 1,
-    // borderColor: Colors.gray4,
-    // borderRadius: 6,
-    // backgroundColor: Colors.white,
-    // paddingHorizontal: 8,
     paddingVertical: 8,
     // marginBottom: 6,
   },
@@ -454,6 +439,10 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 8,
   },
+  closeBtn: {
+    minHeight: theme.control.height.md,
+    justifyContent: 'center',
+  },
   searchBox: {
     flex: 1,
     flexDirection: 'row',
@@ -464,6 +453,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingHorizontal: 8,
     paddingVertical: 6,
+    minHeight: theme.control.height.md,
   },
   searchInput: {
     flex: 1,
@@ -493,6 +483,60 @@ const styles = StyleSheet.create({
   itemBody: {
     flex: 1,
     minWidth: 0,
+  },
+  // Inside the part's card, under its details.
+  serialBox: {
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    // marginBottom: 8,
+    marginTop: 6,
+    backgroundColor: Colors.white,
+  },
+  serialHeader: {
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
+    color: Colors.black3,
+    marginBottom: 4,
+  },
+  serialRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 3,
+  },
+  serialNo: {
+    flex: 1,
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.sm,
+    color: Colors.black3,
+  },
+  // Matches the Registry's serial list (PartsCatalogCard serialContainer / serialHeader).
+  serialContainer: {
+    borderWidth: 0.5,
+    borderColor: Colors.TXTINPT,
+    borderRadius: 8,
+    marginTop: 6,
+    overflow: 'hidden',
+    backgroundColor: Colors.white,
+  },
+  serialHeaderBar: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: Colors.gray6_5,
+    borderBottomWidth: 0.5,
+    borderBottomColor: Colors.TXTINPT,
+  },
+  serialHeaderText: {
+    fontFamily: theme.fontFamily.bold,
+    fontSize: theme.fontSize.sm,
+    color: Colors.blue7,
+  },
+  // Same size as the "Serial Parts" header above it.
+  serialNoText: {
+    fontSize: theme.fontSize.sm,
   },
   partsExpandedList: {
     marginTop: 2,
