@@ -469,8 +469,13 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         { setAssign: true }
       );
     },
-    [initialParams?.sono]
+    [initialParams?.sono, assignmentid]
   );
+  // StatusButton's memo ignores onPress, so the buttons call through this ref. Otherwise a screen
+  // opened on a search preview kept sending the preview's ids (assignmentid "remote:…", empty
+  // workorder_id) after the downloaded ids were swapped in.
+  const handleStatusChangeRef = useRef(handleStatusChange);
+  handleStatusChangeRef.current = handleStatusChange;
 
   // Activity status picked in ActivityLineStatusModal: same status change call as the
   // default labour status buttons, with the picked status as laborstatus
@@ -540,7 +545,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         laborstatus: STATUS_MAP['Done'],
         is_manual: isManual,
         starttime: rounded,
-        stoptime: null,
+        stoptime: rounded,
         reference_id: sono,
         reference_type: notesTagsTypes.work_order,
         uuid: await generateUUID(),
@@ -646,7 +651,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
                         onPress={() => (
                             signatureGateRef.current.signatureMissing && !STATUSES_ALLOWED_WITHOUT_SIGNATURE.includes(label)
                                 ? signatureGateRef.current.onSignatureRequired?.()
-                                : handleStatusChange(label)
+                                : handleStatusChangeRef.current(label)
                         )}
                     />
                 ))}

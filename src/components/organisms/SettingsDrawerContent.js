@@ -13,6 +13,7 @@ import { VERSION } from '@env';
 import {
   LABORTIMESHEET,
   RESET_PASSWORD,
+  SURVEY_FORMS,
   TOP_TABS_NAVIGATION,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -30,6 +31,9 @@ import Strings from '../../utils/Strings';
 import MessageDialog from '../../technician/profile/modals/MessageDialog';
 import TextManagerModal from './TextManagerModal';
 import { SubNavigation} from '../../navigation/SubNavigation';
+import {useCanOpenSurveyForms} from '../../screens/survey/SurveyFormsScreen';
+import SurveyFormsIcon from '../../assets/Images/SurveyForms.svg';
+import {SURVEY_FORMS as SURVEY_FORMS_TEXT} from '../../screens/survey/surveyKioskStrings';
 import {useFontSize} from '../FontSizeContext';
 import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -54,7 +58,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import { getTechWoRefreshAync } from '../../services/TechnicianService';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { useAuthStore, useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
-import { calculateTotalSeconds, formatHM } from '../../screens/Labors/laborTotals';
+import LaborTotalHoursText from '../../screens/Labors/LaborTotalHoursText';
 import { useAiFabStore } from '../../store/AiAssistantStore';
 import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 
@@ -74,6 +78,7 @@ const SettingsDrawerContent = props => {
   const [forceOffline, setForceOfflineState] = useState(isForceOffline());
   const [thirdPartySyncLoading, setThirdPartySyncLoading] = useState(false);
   const {subscribedPackages} = UseAppContext();
+  const canOpenSurveyForms = useCanOpenSurveyForms();
   const aiFabHidden = useAiFabStore(state => state.fabHidden);
   const setAiFabHidden = useAiFabStore(state => state.setFabHidden);
   const workOrderState = WorkOrderUseContext();
@@ -82,7 +87,7 @@ const SettingsDrawerContent = props => {
   const [activeWo, setActiveWo] = useState({});
   const [activeWoLoading, setActiveWoLoading] = useState(false);
   const [clockText, setClockText] = useState('');
-  const [totalHours, setTotalHours] = useState('');
+  const [activityLines, setActivityLines] = useState([]);
   const [clockActionLoading, setClockActionLoading] = useState(false);
   const [activeWoNavLoading, setActiveWoNavLoading] = useState(false);
   const [userAvatar, setUserAvatar] = useState(null);
@@ -259,8 +264,7 @@ const SettingsDrawerContent = props => {
     try {
       const res = await getActivityLines();
       setClockText(res?.Clock || '');
-      const activityLines = res?.data || [];
-      setTotalHours(activityLines.length > 0 ? formatHM(calculateTotalSeconds(activityLines)) : '');
+      setActivityLines(res?.data || []);
     } catch (err) {
       console.error('fetchClockText error:', err);
     }
@@ -379,7 +383,15 @@ const SettingsDrawerContent = props => {
       onPress={onPress}
       style={styles.firstView}>
       <View style={styles.menuRowLeft}>
-        <Icon name={icon} size={theme.iconSize.sm} color={Colors.black3} />
+        {typeof icon === 'string' ? (
+          <Icon name={icon} size={theme.iconSize.sm} color={Colors.black3} />
+        ) : (
+          React.createElement(icon, {
+            width: theme.iconSize.sm,
+            height: theme.iconSize.sm,
+            color: Colors.black3,
+          })
+        )}
         <CustomText txtStyle={styles.innerTextView(fontSize)} text={text} />
       </View>
     </Pressable>
@@ -569,10 +581,14 @@ const SettingsDrawerContent = props => {
           )}
 
           {/* TOTAL HOURS — same look as the LaborTimeSheet total bar */}
-          {!!totalHours && (
+          {activityLines.length > 0 && (
             <View style={styles.totalHoursBar}>
               <Text style={styles.totalHoursLabel}>Total Hours:</Text>
-              <Text style={styles.totalHoursValue}>{totalHours}</Text>
+              <LaborTotalHoursText
+                items={activityLines}
+                enabled={isDrawerOpen}
+                style={styles.totalHoursValue}
+              />
             </View>
           )}
 
@@ -605,6 +621,17 @@ const SettingsDrawerContent = props => {
             Strings.TRANSACTIONLOG,
             transactionFun,
           )}
+
+          {canOpenSurveyForms &&
+            menuRow(
+              settings_modal_test_ids.settings_modal_survey_forms,
+              SurveyFormsIcon,
+              SURVEY_FORMS_TEXT.TITLE,
+              () => {
+                handleModal();
+                navigation.navigate(SURVEY_FORMS);
+              },
+            )}
 
           {/* Sync */}
           <Pressable

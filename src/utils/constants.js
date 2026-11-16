@@ -423,6 +423,11 @@ export const PARTSSCREEN = 'Parts Screen';
 export const LABORSCREEN = 'Labor Screen';
 export const APPLY_COLLECT_PAYMENTS = 'Apply & Collect Payments';
 export const PAYMENT_PROCESS_SCREEN = 'Collect Payment';
+export const CUSTOMER_SURVEY_LIST = 'Customer Surveys';
+export const CUSTOMER_SURVEY_KIOSK = 'Customer Survey';
+export const SURVEY_FORMS = 'Survey Forms';
+// Role permission leaf for the work order "Customer survey" action (kiosk).
+export const CUSTOMER_SURVEY_PERMISSION = 'workOrders.details.customerSurvey';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';

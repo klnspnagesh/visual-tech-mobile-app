@@ -160,14 +160,18 @@ const loadLaborRows = async sono => {
       [workOrderId],
     );
 
+    const wallClock = value => {
+      const match = String(value ?? '').match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)/);
+      return match ? moment(`${match[1]} ${match[2]}`, ['YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD HH:mm'], true) : null;
+    };
+
     return (rows || []).map(r => {
-      const dateMoment = moment(r?.start_time);
-      const startMoment = moment(r?.start_time);
-      const endMoment = r?.end_time ? moment(r.end_time) : null;
+      const startMoment = wallClock(r?.start_time);
+      const endMoment = wallClock(r?.end_time);
 
       let hours = '';
       if (r?.start_time && r?.end_time) {
-        let seconds = moment(r.end_time).diff(moment(r.start_time), 'seconds');
+        let seconds = endMoment?.isValid() && startMoment?.isValid() ? endMoment.diff(startMoment, 'seconds') : 0;
         if (seconds < 0) seconds += 24 * 60 * 60;
         hours = (seconds / 3600).toFixed(2);
       }
@@ -177,8 +181,8 @@ const loadLaborRows = async sono => {
         technician_name: r?.technician_name ?? '',
         status: r?.status ?? '',
         workflow_name: r?.workflow_name ?? '',
-        date: dateMoment.isValid() ? dateMoment.format('MM/DD/YYYY') : '',
-        start: startMoment.isValid() ? startMoment.format('h:mm A') : '',
+        date: startMoment?.isValid() ? startMoment.format('MM/DD/YYYY') : '',
+        start: startMoment?.isValid() ? startMoment.format('h:mm A') : '',
         end: endMoment?.isValid() ? endMoment.format('h:mm A') : '',
         hours,
       };

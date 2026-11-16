@@ -161,7 +161,10 @@ export const useWoCompletionSignatureMissing = sono =>
   useWoSignatureStore(state => selectCompletionSignatureMissing(state.byWoId[toWoId(sono)]));
 
 export const useWoSignatureMissing = sono =>
-  useWoSignatureStore(state => selectSignatureMissing(state.byWoId[toWoId(sono)]));
+  useWoSignatureStore(state => {
+    const woId = toWoId(sono);
+    return woId ? selectSignatureMissing(state.byWoId[woId]) : false;
+  });
 
 EventRegister.addEventListener(WO_SIGNATURE_UPDATED, payload => {
   useWoSignatureStore.getState().refreshWoSignatures(payload?.sono);
