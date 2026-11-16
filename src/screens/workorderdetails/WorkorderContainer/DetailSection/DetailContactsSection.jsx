@@ -1,5 +1,5 @@
 import React, { memo, useLayoutEffect, useEffect, useCallback, useRef, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
     Collapse,
@@ -72,8 +72,9 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   const [filteredContacts, setFilteredContacts] = useState([]);
 
   const [contactsLoaded, setContactsLoaded] = useState(false);
+  const [contactsRefreshing, setContactsRefreshing] = useState(false);
   const addContactHandler = () => {
-    if (!canCreateWoContacts) return;
+    if (!canCreateWoContacts || contactsRefreshing) return;
     SubNavigation({
       to: 'CustomerContacts',
       navigation: navigation,
@@ -198,7 +199,14 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   );
 
   useEffect(() => {
-    refreshWorkOrderContacts(sono, custNo);
+    let active = true;
+    setContactsRefreshing(true);
+    refreshWorkOrderContacts(sono, custNo)
+      .catch(() => {})
+      .finally(() => active && setContactsRefreshing(false));
+    return () => {
+      active = false;
+    };
   }, [sono, custNo]);
 
   useEffect(() => {
@@ -295,12 +303,17 @@ const searchFilterFunction = (text) => {
                   accessibilityLabel={work_order_test_ids.work_order_details_add_contact}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                   onPress={addContactHandler}
+                  disabled={contactsRefreshing}
                   style={WoDetailsStyles.touchWrapper}>
                   <View style={WoDetailsStyles.eqptViewlatest}>
-                    <AddIconSvg
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                    />
+                    {contactsRefreshing ? (
+                      <ActivityIndicator size="small" color={Colors.blue7} />
+                    ) : (
+                      <AddIconSvg
+                        width={iconSizeValue}
+                        height={iconSizeValue}
+                      />
+                    )}
                   </View>
                 </Pressable>
                 )}
