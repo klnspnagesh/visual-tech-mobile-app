@@ -67,9 +67,27 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
         onPress={() => navigateTo()}>
         <View style={styles.content}>
           <View style={styles.row}>
-            <Text style={styles.title} numberOfLines={1}>
+            {/* <Text style={styles.title} numberOfLines={1}>
               {card.title}
-            </Text>
+            </Text> */}
+            <View style={styles.titleRow}>
+              <Text
+                testID={estimate_card_test_ids.name(estimateId)}
+                accessible={true}
+                accessibilityLabel={estimate_card_test_ids.name(estimateId)}
+                style={styles.titleName}
+                numberOfLines={1}>
+                {card.titleName}
+              </Text>
+              <Text
+                testID={estimate_card_test_ids.number(estimateId)}
+                accessible={true}
+                accessibilityLabel={estimate_card_test_ids.number(estimateId)}
+                style={styles.titleNumber}
+                numberOfLines={1}>
+                {card.titleNumber}
+              </Text>
+            </View>
             {card.status ? (
               <View style={styles.statusPill}>
                 <Text

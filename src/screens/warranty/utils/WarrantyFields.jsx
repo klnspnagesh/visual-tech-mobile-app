@@ -191,13 +191,15 @@ const GLOBAL_INFO_FIELDS = [
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
 
+// VTWeb's hatcoInfoFields: only Serial is required there.
 const HATCO_INFO_FIELDS = [
   { key: 'serialNumber', label: 'Serial', required: true },
-  { key: 'modelNumber', label: 'Model', required: true },
-  { key: 'serviceInvoice', label: 'Service Invoice', required: true },
-  { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'serviceDate', label: 'Service Date', required: true, placeholder: 'Select Date', type: 'date' },
-  { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+  { key: 'modelNumber', label: 'Model' },
+  { key: 'serviceInvoice', label: 'Service Invoice' },
+  { key: 'purchaseDate', label: 'Purchase Date', placeholder: 'Select Date', type: 'date' },
+  { key: 'serviceDate', label: 'Service Date', placeholder: 'Select Date', type: 'date' },
+  // VTWeb hides "Submit to portal?" for Hatco, so its claim always goes out with submit: false.
+  // { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
 
 export const getInfoFields = warrantyName => {

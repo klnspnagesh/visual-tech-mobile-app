@@ -8,7 +8,7 @@ import { useFontSize } from '../../../components/FontSizeContext';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { WorkFlowModalStyles } from './WorkFlowModalStyles';
 import {theme} from '../../../theme';
-import { alignProps, FlexProps, JustifyContentProps, ModalPositions } from '../../../utils/Values';
+import { alignProps, FlexProps, JustifyContentProps, ModalPositions, scaleIconBox } from '../../../utils/Values';
 import { WINDOWHEIGHT } from '../../../utils/constants';
 import CheckRing from '../../../assets/Images/CheckRing.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
@@ -35,6 +35,9 @@ const ShowMessageModal = ({
     centerMessage,
 }) => {
   const {fontSize} = useFontSize();
+  // PNG button icons (e.g. the equipment delete trash) don't scale on their own
+  // like .svg icons do, so size them with the icon setting here.
+  const buttonImageSize = { width: scaleIconBox(20), height: scaleIconBox(20) };
 
   const orientation = HandleModeChange();
 
@@ -73,7 +76,7 @@ const ShowMessageModal = ({
                       textStyle={[styles.buttonText2(fontSize), styles.buttonTextMultiple]}
                       SvgIcon={secondaryButtonIcon ? secondaryButtonIcon : (!secondaryButtonImageUrl ? resolveButtonIcon(secondaryResponseButton) : null)}
                       imageUrl={secondaryButtonImageUrl ? secondaryButtonImageUrl : null}
-                      imageStyle={styles.buttonImageStyle}
+                      imageStyle={[styles.buttonImageStyle, buttonImageSize]}
                       iconStyle={styles.buttonIconStyle}
                     />
                   </View>
@@ -87,7 +90,7 @@ const ShowMessageModal = ({
                       textStyle={[styles.buttonText2(fontSize), multipleActions && styles.buttonTextMultiple]}
                       SvgIcon={primaryButtonIcon ? primaryButtonIcon : (!primaryButtonImageUrl ? resolveButtonIcon(primaryResponseButton) : null)}
                       imageUrl={primaryButtonImageUrl ? primaryButtonImageUrl : null}
-                      imageStyle={styles.buttonImageStyle}
+                      imageStyle={[styles.buttonImageStyle, buttonImageSize]}
                       iconStyle={styles.buttonIconStyle}
                     />
                   </View>
