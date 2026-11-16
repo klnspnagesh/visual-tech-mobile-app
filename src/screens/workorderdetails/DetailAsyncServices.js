@@ -19,6 +19,12 @@ const ERP_SYNC_TABLES = ['work_order', 'assignment'];
 // WoResetHost.setSocketUpdate.
 const applyErpSyncResponse = async (res, saveFlagForSocketRender) => {
   if (!res?.success || !Array.isArray(res?.data)) return;
+  const contactRecords = res.data
+    .filter(item => item?.tableName === 'contact' && item?.data)
+    .map(item => ({tableName: 'contact', objects: [item.data], operation: item.action}));
+  if (contactRecords.length > 0) {
+    await SocketChangesFunction(contactRecords);
+  }
   for (const entry of res.data.filter(item => ERP_SYNC_TABLES.includes(item?.tableName))) {
     await SocketChangesFunction(
       [{tableName: entry.tableName, objects: [entry.data], operation: entry.action, work_order_id: entry.data?.work_order_id}],

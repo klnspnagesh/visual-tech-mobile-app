@@ -28,7 +28,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { customerContactDelete, customerContactDeleteInLocalDb, refreshWorkOrderContacts } from '../../../../services/CustomerService';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
-import { getContactList, getWorkOrderContacts, isWorkOrderContact } from '../../../../services/CreateWoService';
+import { getContactList, getWorkOrderContacts, isExcludedFromWorkOrder, isWorkOrderContact } from '../../../../services/CreateWoService';
 import { scale } from '../../../../utils/Responsive';
 import { TextInput } from 'react-native-paper';
 import Search from '../../../workorder/search/Search';
@@ -216,8 +216,9 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
  const handleAdditionalContactsData = async () => {
   const seq = ++loadSeqRef.current;
   try {
-    const [contacts, woContacts] = await Promise.all([getContactList(custNo), getWorkOrderContacts(sono)]);
+    const [contacts, listedContacts] = await Promise.all([getContactList(custNo), getWorkOrderContacts(sono)]);
     if (seq !== loadSeqRef.current) return;
+    const woContacts = (listedContacts || []).filter(contact => !isExcludedFromWorkOrder(contact));
 
     const shownIds = new Set((woContacts || []).map(contact => String(contact?.contact_id)));
     const filtered = contacts?.filter(

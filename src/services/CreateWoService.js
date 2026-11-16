@@ -36,6 +36,12 @@ export const isWorkOrderContact = contact => {
 };
 
 
+export const isExcludedFromWorkOrder = contact => {
+  const value = contact?.is_work_order_contact;
+  return value === false || value === 0 || value === '0' || String(value).toLowerCase() === 'false';
+};
+
+
 export const toContactIds = contacts =>
   (contacts || [])
     .map(contact => Number(contact?.contact_id))
