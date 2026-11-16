@@ -113,9 +113,26 @@ const EquipmentWoCard = ({item, fontSize, isFetching, onPress, onDownloadPress, 
       )}
 
           {/* Description — WoCardStatsRow */}
-          {item.description ? (
+          {item.description || item.work_comment || item.bill_comment ? (
             <View style={[Workorderstyles.descriptionView, styles.descriptionBottom]}>
-              <Text style={Workorderstyles.reqDate(fontSize)}>{item.description}</Text>
+              {item.description ? (
+                <Text style={Workorderstyles.reqDate(fontSize)}>
+                  <Text style={styles.fieldLabel}>Description : </Text>
+                  {item.description}
+                </Text>
+              ) : null}
+              {item.work_comment ? (
+                <Text style={Workorderstyles.reqDate(fontSize)}>
+                  <Text style={styles.fieldLabel}>Work Comment : </Text>
+                  {item.work_comment}
+                </Text>
+              ) : null}
+              {item.bill_comment ? (
+                <Text style={Workorderstyles.reqDate(fontSize)}>
+                  <Text style={styles.fieldLabel}>Bill Comment : </Text>
+                  {item.bill_comment}
+                </Text>
+              ) : null}
             </View>
           ) : null}
         </View>
@@ -166,6 +183,10 @@ const styles = StyleSheet.create({
   },
   descriptionBottom: {
     marginBottom: scale(6),
+  },
+  fieldLabel: {
+    fontFamily: theme.fontFamily.bold,
+    color: Colors.black2,
   },
   downloadBtn: {
     marginLeft: scale(8),
