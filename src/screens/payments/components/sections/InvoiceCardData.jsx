@@ -237,7 +237,9 @@ const InvoiceCardData = ({
                 />
               </Pressable>
             </View>
-            {item.key === 'parts' && expandedLines.parts && parts?.length > 0 && (
+            {/* {item.key === 'parts' && expandedLines.parts && parts?.length > 0 && ( */}
+            {/* Opens with no parts too, so the catalog search can add the first one. */}
+            {item.key === 'parts' && expandedLines.parts && (
               // At least as tall as the floating catalog dropdown, so it never hangs past the
               // end of the page or under the Labors section when the work order has few parts.
               <View style={[styles.partsExpandedList, { minHeight: catalogOverlayHeight }]}>
@@ -267,7 +269,12 @@ const InvoiceCardData = ({
                   {closePartsLink}
                 </View>
                 )}
-                {filteredParts.length === 0 && <Text style={styles.noResults}>No parts found</Text>}
+                {/* {filteredParts.length === 0 && <Text style={styles.noResults}>No parts found</Text>} */}
+                {filteredParts.length === 0 && (
+                  <Text style={styles.noResults}>
+                    {parts?.length > 0 ? 'No parts found' : 'No parts added'}
+                  </Text>
+                )}
                 {/* {parts?.map(p => ( */}
                 {filteredParts.map(p => (
                       <InvoicePartRow
