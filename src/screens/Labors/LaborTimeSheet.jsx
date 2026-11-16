@@ -43,6 +43,7 @@ import LaborTypeWO from "./LaborTypeWO";
 import LaborTypeActivity from "./LaborTypeActivity";
 import { useFontSize } from "../../components/FontSizeContext";
 import { calculateTotalSeconds, diffSecondsExact } from "./laborTotals";
+import LaborTotalHoursText from "./LaborTotalHoursText";
 
 /* =======================================================
     MAIN COMPONENT
@@ -248,13 +249,6 @@ export default function LaborTimeSheet({ route, navigation }) {
     [dataForTotals],
   );
 
-
-  const getDisplayedTotalHours = useCallback(() => {
-    if (baselineTotalSeconds != null) {
-      return formatHMS(baselineTotalSeconds);
-    }
-    return calculateTotalHours();
-  }, [baselineTotalSeconds, calculateTotalHours]);
 
   /* ── workflow-level hours ── */
   const calcWorkflowHours = useCallback((items) => {
@@ -853,7 +847,11 @@ export default function LaborTimeSheet({ route, navigation }) {
               )}
               <Text style={styles.bottomLabel}>Total Hours</Text>
             </View>
-            <Text style={styles.bottomValue}>{getDisplayedTotalHours()}</Text>
+            <LaborTotalHoursText
+              items={dataForTotals}
+              baselineSeconds={baselineTotalSeconds}
+              style={styles.bottomValue}
+            />
           </Animated.View>
         </View>
       )}

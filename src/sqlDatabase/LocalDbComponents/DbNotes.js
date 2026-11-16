@@ -115,7 +115,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
               if (selectResults.rows.length > 0) {
                 // note_id exists, perform an update
                 tx.executeSql(
-                  'UPDATE note SET note_id = ? ,  work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, transaction_id = ?, userDetails = ? WHERE note_id = ?',
+                  'UPDATE note SET note_id = ? ,  work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, transaction_id = ?, userDetails = ?, sub_reference_id = COALESCE(?, sub_reference_id) WHERE note_id = ?',
                   [
                     it.note_id,
                     it.workorder_id,
@@ -130,6 +130,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                     it.modified_date || '',
                     it.transaction_id,
                     it?.userDetails,
+                    it?.sub_reference_id ?? null,
                     it.note_id,
                   ],
                   (txupdate, updateResults) => {
@@ -300,7 +301,7 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
               })
             : null;
         tx.executeSql(
-          `UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?, sub_reference_id = ?,
+          `UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?, sub_reference_id = COALESCE(?, sub_reference_id),
              created_by = CASE WHEN created_by IS NULL OR created_by = '' THEN ? ELSE created_by END,
              userDetails = CASE WHEN userDetails IS NULL OR userDetails = '' THEN ? ELSE userDetails END
            WHERE transaction_id=? OR note_id = ? OR uuid_id = ?`,

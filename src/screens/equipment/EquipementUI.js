@@ -1349,6 +1349,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       const parsedName = String(fields.manufacturerName || '').trim().toLowerCase();
       const parsedIsKnown = parsedName.length > 0 && backupManfacturerArr?.some(mfg =>
         String(mfg?.manufacturer_code || '').trim().toLowerCase() === parsedName ||
+        String(mfg?.manufacturer_name || '').trim().toLowerCase() === parsedName ||
         String(mfg?.manufacturer_description || '').trim().toLowerCase() === parsedName,
       );
       if (!parsedIsKnown) {
@@ -1610,33 +1611,46 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         let bestSize = Infinity;
         let bestKey = '';
         let ambiguous = false;
+        // getTarget may return several values (e.g. code, name and description); each is
+        // scored on its own, and only a tie between different items is ambiguous.
         (items || []).forEach(item => {
-          const targetSet = new Set(toWords(getTarget(item)));
-          if (!targetSet.size) return;
-          const targetWords = [...targetSet];
-          const targetKey = [...targetWords].sort().join(' ');
-          const isMatch =
-            targetWords.every(word => searchSet.has(word)) ||
-            [...searchSet].every(word => targetSet.has(word));
-          if (!isMatch) return;
-          const shared = targetWords.filter(word => searchSet.has(word)).length;
-          if (shared > bestShared || (shared === bestShared && targetSet.size < bestSize)) {
-            best = item;
-            bestShared = shared;
-            bestSize = targetSet.size;
-            bestKey = targetKey;
-            ambiguous = false;
-          } else if (shared === bestShared && targetSet.size === bestSize && targetKey !== bestKey) {
-            ambiguous = true;
-          }
+          [].concat(getTarget(item)).forEach(target => {
+            const targetSet = new Set(toWords(target));
+            if (!targetSet.size) return;
+            const targetWords = [...targetSet];
+            const targetKey = [...targetWords].sort().join(' ');
+            const isMatch =
+              targetWords.every(word => searchSet.has(word)) ||
+              [...searchSet].every(word => targetSet.has(word));
+            if (!isMatch) return;
+            const shared = targetWords.filter(word => searchSet.has(word)).length;
+            if (shared > bestShared || (shared === bestShared && targetSet.size < bestSize)) {
+              best = item;
+              bestShared = shared;
+              bestSize = targetSet.size;
+              bestKey = targetKey;
+              ambiguous = false;
+            } else if (
+              shared === bestShared &&
+              targetSet.size === bestSize &&
+              targetKey !== bestKey &&
+              item !== best
+            ) {
+              ambiguous = true;
+            }
+          });
         });
         return ambiguous ? { ambiguous } : { item: best };
       };
 
       if (aiManufacturer) {
-        const matchedManufacturer = backupManfacturerArr?.find(mfg =>
-          matchLike(aiManufacturer, mfg?.manufacturer_code)
-        );
+        // Exact match on code, then name, then description; failing that, a word match
+        // across all three (a typo in one, e.g. the description, is covered by the others).
+        let matchedManufacturer;
+        for (const field of ['manufacturer_code', 'manufacturer_name', 'manufacturer_description']) {
+          matchedManufacturer = backupManfacturerArr?.find(mfg => matchLike(aiManufacturer, mfg?.[field]));
+          if (matchedManufacturer) break;
+        }
         if (matchedManufacturer) {
           setManfactureID(matchedManufacturer);
           aiManufacturerMatched = true;
@@ -1644,7 +1658,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           const { item: wordMatchedManufacturer, ambiguous } = findWordMatch(
             aiManufacturer,
             backupManfacturerArr,
-            mfg => mfg?.manufacturer_description,
+            mfg => [mfg?.manufacturer_description, mfg?.manufacturer_name, mfg?.manufacturer_code],
           );
           aiManufacturerAmbiguous = !!ambiguous;
           if (wordMatchedManufacturer) {
@@ -1655,9 +1669,13 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       }
 
       if (aiEquipmentType) {
-        const matchedEquipType = backupEquipTypeArr?.find(eqType =>
-          matchLike(aiEquipmentType, eqType?.equipment_code)
-        );
+        // Same as the manufacturer: exact match on code, then name, then description;
+        // failing that, a word match across all three.
+        let matchedEquipType;
+        for (const field of ['equipment_code', 'equipment_type_name', 'equipment_description']) {
+          matchedEquipType = backupEquipTypeArr?.find(eqType => matchLike(aiEquipmentType, eqType?.[field]));
+          if (matchedEquipType) break;
+        }
         if (matchedEquipType) {
           setEquipType(matchedEquipType);
           aiEquipmentTypeMatched = true;
@@ -1667,7 +1685,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           const { item: wordMatchedEquipType, ambiguous } = findWordMatch(
             aiEquipmentType,
             backupEquipTypeArr,
-            eqType => eqType?.equipment_description,
+            eqType => [eqType?.equipment_description, eqType?.equipment_type_name, eqType?.equipment_code],
           );
           aiEquipmentTypeAmbiguous = !!ambiguous;
           if (wordMatchedEquipType) {
@@ -1720,12 +1738,12 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             // Narrowing the dropdowns to the model only makes sense when the model is filled in.
             if (canSetModel) {
               const newEquipTypeArr = backupEquipTypeArr?.filter(
-                item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+                item => modalsResponse?.some(it => it?.equip_type?.toLowerCase() === item?.equipment_code?.toLowerCase())
               );
               setEquipTypeArr(newEquipTypeArr);
 
               const newManfArr = backupManfacturerArr?.filter(
-                item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+                item => modalsResponse?.some(it => it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase())
               );
               setManfArr(newManfArr);
 
@@ -2236,7 +2254,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
         // if (equipType?.equipment_code && existedEquipType) {
           const equipModelArr = modalsResponse?.filter((it) =>
-            it?.brand.toLowerCase() === item?.manufacturer_code?.toLowerCase()
+            it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase()
             // && it?.equip_type.toLowerCase() === equipType?.equipment_code?.toLowerCase()
           )
           updateModelNumber(equipModelArr,equipType?.equipment_code);
@@ -2308,7 +2326,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
         // if (manufactureID?.manufacturer_code && existedManufacturerType) {
           const equipModelArr = modalsResponse?.filter((it) =>
             // it?.brand.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase() && 
-            it?.equip_type.toLowerCase() === item?.equipment_code?.toLowerCase()
+            it?.equip_type?.toLowerCase() === item?.equipment_code?.toLowerCase()
           )
           updateModelNumber(equipModelArr,manufactureID?.manufacturer_code);
           setEquipModels(equipModelArr);
@@ -2465,9 +2483,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       await setAddFieldsDynamic(item?.equip_type);
     }
     if (modalsResponse?.length > 0) {
-      const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === modalsResponse[0]?.equip_type.toLowerCase())
+      const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code?.toLowerCase() === modalsResponse[0]?.equip_type?.toLowerCase())
       const newEquipTypeArr = backupEquipTypeArr?.filter(
-        item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+        item => modalsResponse?.some(it => it?.equip_type?.toLowerCase() === item?.equipment_code?.toLowerCase())
       )
       if (eqipTypeNotExisted) {
         setEquipType(
@@ -2482,9 +2500,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       setEquipTypeArr(newEquipTypeArr);
 
       const manfNotExisted = Object.keys(manufactureID || {})?.length <= 0
-      const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code.toLowerCase() === modalsResponse[0]?.brand.toLowerCase());
+      const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code?.toLowerCase() === modalsResponse[0]?.brand?.toLowerCase());
       const newManfArr = backupManfacturerArr?.filter(
-        item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
+        item => modalsResponse?.some(it => it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase())
       )
       if (manfNotExisted) {
         setManfactureID((modalsResponse?.length == 1 || newManfArr?.length === 1) ? manfCode : {});
