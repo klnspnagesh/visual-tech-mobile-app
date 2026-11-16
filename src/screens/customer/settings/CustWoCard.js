@@ -78,9 +78,26 @@ const CustWoCard = ({item, fontSize, isFetching, custName, onPress}) => {
           ) : null}
 
           {/* Description — WoCardStatsRow */}
-          {item.description ? (
+          {item.description || item.work_comment || item.bill_comment ? (
             <View style={[Workorderstyles.descriptionView, styles.descriptionBottom]}>
-              <Text style={Workorderstyles.reqDate(fontSize)}>{item.description}</Text>
+              {item.description ? (
+                <Text style={Workorderstyles.reqDate(fontSize)}>
+                  <Text style={Workorderstyles.woCardFieldLabel}>Description : </Text>
+                  {item.description}
+                </Text>
+              ) : null}
+              {item.work_comment ? (
+                <Text style={Workorderstyles.reqDate(fontSize)}>
+                  <Text style={Workorderstyles.woCardFieldLabel}>Work Comment : </Text>
+                  {item.work_comment}
+                </Text>
+              ) : null}
+              {item.bill_comment ? (
+                <Text style={Workorderstyles.reqDate(fontSize)}>
+                  <Text style={Workorderstyles.woCardFieldLabel}>Bill Comment : </Text>
+                  {item.bill_comment}
+                </Text>
+              ) : null}
             </View>
           ) : null}
         </View>
