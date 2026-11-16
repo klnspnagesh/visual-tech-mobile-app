@@ -35,6 +35,32 @@ export default StyleSheet.create({
     letterSpacing: theme.letterSpacing.tight,
     color: Colors.black2,
   },
+  // Name + number, as WoCardHeader's namenumView: the name shrinks and
+  // ellipsizes, the number is capped so the status pill stays on screen.
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+  },
+  titleName: {
+    flexShrink: 1,
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
+    letterSpacing: theme.letterSpacing.tight,
+    color: Colors.black2,
+  },
+  titleNumber: {
+    flexShrink: 0,
+    maxWidth: '60%',
+    marginLeft: scale(4),
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
+    letterSpacing: theme.letterSpacing.tight,
+    color: Colors.black2,
+  },
   statusPill: {
     borderWidth: 1,
     borderColor: Colors.green,

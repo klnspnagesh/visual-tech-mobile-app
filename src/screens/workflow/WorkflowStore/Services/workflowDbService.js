@@ -36,7 +36,7 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
     const stepsByWorkflowId = {};
 
     await Promise.all(
-      workordworkflowarray.map(async (woworkflowitem) => {
+      workordworkflowarray.map(async (woworkflowitem, index) => {
 
         const wfId = MathTruncHandler(woworkflowitem.work_order_workflow_id);
 
@@ -249,9 +249,10 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
         ]);
         
         // -----------------------------------------------------------------
-        // 5. Push the final workflow object
+        // 5. Store the final workflow object at its query position, not in the
+        //    order the parallel loads finish (ties on line_number keep query order)
         // -----------------------------------------------------------------
-        workflows.push({
+        workflows[index] = {
           workflow_id: workflow_parse?.workflow_id,
           sponsor_id: workflow_parse?.sponsor_id,
           work_order_workflow_id: wfId,
@@ -278,7 +279,7 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
           Equipments: woEquipment,
           workflow_complete: woworkflowitem.workflow_complete,
           is_started_workflow: isStartedWorkflow || false,
-        });
+        };
       })
     );
 

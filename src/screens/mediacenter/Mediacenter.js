@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import MediacenterStyles from './MediacenterStyles';
 import Strings from '../../utils/Strings';
+import { notesTagsTypes } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Header from '../../components/molecules/Header';
 import { CommunicationsStyles } from '../communication/CommunicationStyles';
@@ -145,28 +146,50 @@ const Mediacenter = ({ navigation }) => {
     const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
     const { startDate, endDate } = getDateRange(getDateRelativeToToday(viewLimit));
 
+    const linkToWorkOrder = `
+      SELECT al.attachment_id, al.reference_id AS wo_id, al.sponsor_id
+        FROM attachment_link al
+       WHERE CAST(al.reference_type AS INTEGER) = ${notesTagsTypes.work_order}
+      UNION ALL
+      SELECT al.attachment_id, st.work_order_id AS wo_id, al.sponsor_id
+        FROM attachment_link al
+        JOIN work_order_workflow_step st
+          ON REPLACE(CAST(st.work_order_workflow_step_id AS TEXT), '.0', '')
+           = REPLACE(CAST(al.reference_id AS TEXT), '.0', '')
+       WHERE CAST(al.reference_type AS INTEGER) = ${notesTagsTypes.work_order_step}
+      UNION ALL
+      SELECT al.attachment_id, we.work_order_id AS wo_id, al.sponsor_id
+        FROM attachment_link al
+        JOIN work_order_equipment we
+          ON REPLACE(CAST(we.equipment_id AS TEXT), '.0', '')
+           = REPLACE(CAST(al.reference_id AS TEXT), '.0', '')
+       WHERE CAST(al.reference_type AS INTEGER) = ${notesTagsTypes.equipment}
+    `;
+
+    const buildQuery = fileTypeClause => `
+      SELECT DISTINCT a.* FROM attachment a
+      INNER JOIN (${linkToWorkOrder}) al
+        ON REPLACE(CAST(a.id AS TEXT), '.0', '')
+         = REPLACE(CAST(al.attachment_id AS TEXT), '.0', '')
+      INNER JOIN assignment asgn
+        ON REPLACE(CAST(asgn.work_order_id AS TEXT), '.0', '')
+         = REPLACE(CAST(al.wo_id AS TEXT), '.0', '')
+      WHERE al.sponsor_id = ?
+      AND asgn.technician_code = ?
+      AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
+      AND ${fileTypeClause}
+      AND a.file_type NOT LIKE 'signature%'
+    `;
+
+    const params = [String(sponsor_id), Tech_Id, startDate, endDate];
+
     return new Promise((resolve) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT DISTINCT a.* FROM attachment a
-           INNER JOIN attachment_link al ON (
-             CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
-             CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT) OR
-             a.id = al.attachment_id
-           )
-           INNER JOIN assignment asgn ON (
-             CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
-             CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
-             asgn.work_order_id = al.reference_id
-           )
-           WHERE al.sponsor_id = ?
-           AND asgn.technician_code = ?
-           AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
-           AND (a.file_type LIKE 'image%'
+          buildQuery(`(a.file_type LIKE 'image%'
              OR a.file_type LIKE 'video%'
-             OR a.file_type LIKE 'audio%')
-           AND a.file_type NOT LIKE 'signature%'`,
-          [String(sponsor_id), Tech_Id, startDate, endDate],
+             OR a.file_type LIKE 'audio%')`),
+          params,
           (_, results) => {
             const gallery = [];
             for (let i = 0; i < results.rows.length; i++) {
@@ -177,24 +200,9 @@ const Mediacenter = ({ navigation }) => {
         );
 
         tx.executeSql(
-          `SELECT DISTINCT a.* FROM attachment a
-           INNER JOIN attachment_link al ON (
-             CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
-             CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT) OR
-             a.id = al.attachment_id
-           )
-           INNER JOIN assignment asgn ON (
-             CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
-             CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
-             asgn.work_order_id = al.reference_id
-           )
-           WHERE al.sponsor_id = ?
-           AND asgn.technician_code = ?
-           AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
-           AND (a.file_type LIKE 'application%'
-             OR a.file_type LIKE 'text/plain%')
-           AND a.file_type NOT LIKE 'signature%'`,
-          [String(sponsor_id), Tech_Id, startDate, endDate],
+          buildQuery(`(a.file_type LIKE 'application%'
+             OR a.file_type LIKE 'text/plain%')`),
+          params,
           (_, results) => {
             const docs = [];
             for (let i = 0; i < results.rows.length; i++) {

@@ -282,7 +282,7 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
               note, line_number, equipment_id, response_workflow_id
               FROM work_order_workflow
               WHERE work_order_id = ? AND sponsor_id = ?
-              ORDER BY line_number ASC`,
+              ORDER BY line_number ASC, rowid ASC`,
             [MathTruncStringHandler(id), Number(loggedInSponsor)],
             async (_, res) => {
               const woWorkflowResponse = [];

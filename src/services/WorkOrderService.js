@@ -688,7 +688,7 @@ export const getLocalAssignmentDetails = async (referenceId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT a.work_order_id, a.interface_number, wo.customer_id
+        `SELECT a.assignment_id, a.work_order_id, a.interface_number, wo.customer_id
          FROM assignment a
          LEFT JOIN work_order wo ON wo.work_order_id = a.work_order_id
          WHERE a.reference_id IN (${attachmentIdPlaceholders(variants)})
