@@ -187,12 +187,18 @@ const DynamicHeader = ({
   const isConnected = useIsConnected();
   const leftZoneWidth = BACK_BUTTON_WIDTH + (isConnected ? 0 : SYNC_ICON_WIDTH);
   // Shift that centres the title on the screen, capped at the free space on
-  // its right inside the padded row, so a long title never moves under the
-  // right-hand icons.
+  // either side of it inside the padded row, so a long title never moves under
+  // the right-hand icons - nor, offline, where the left zone (back + sync) can
+  // be the wider one and the shift is leftward, under the sync icon.
   const titleCenterOffset = (rightZoneWidth - leftZoneWidth) / 2;
-  const titleFreeRight =
-    (titleRowWidth - leftZoneWidth - rightZoneWidth - titleWidth) / 2;
-  const titleShift = Math.max(0, Math.min(titleCenterOffset, titleFreeRight));
+  const titleFreeRight = Math.max(
+    0,
+    (titleRowWidth - leftZoneWidth - rightZoneWidth - titleWidth) / 2,
+  );
+  const titleShift = Math.max(
+    -titleFreeRight,
+    Math.min(titleCenterOffset, titleFreeRight),
+  );
 
   useEffect(() => {
     if (!showTitleTooltip) {

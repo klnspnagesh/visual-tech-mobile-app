@@ -36,7 +36,9 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 const ROTATION_DEBOUNCE_MS = 400;
 const { ShareOverlayModule } = NativeModules;
 
-const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
+// `equipObj`: sharing a piece of equipment rather than a work order (Quick
+// Share then sends the equipment link).
+const SharingOptionsModal = ({ visible, close, url, item, custId, equipObj = null }) => {
   const { width, height } = useWindowDimensions();
 
   const isLandscape = width > height;
@@ -146,7 +148,7 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
 
 const handleQuickShare = async () => {
   quickShareActiveRef.current = true;
-  await shareFun(item, custId);
+  await shareFun(item, custId, equipObj);
 };
 
   return (
@@ -289,7 +291,10 @@ const styles = StyleSheet.create({
   }),
   // Takes what the copy icon leaves, so a larger copy icon is not pushed out.
   textclipStyle: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   copyContainer: {
     flexDirection: 'row',
@@ -299,6 +304,7 @@ const styles = StyleSheet.create({
   },
   copyIconWrapper: {
     alignSelf: 'center',
+    flexShrink: 0,
   },
   buttonsView: {
     flexDirection: 'row',

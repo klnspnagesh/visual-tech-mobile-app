@@ -728,7 +728,6 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     // A size as wide as the measuring layer was not sized to its text: don't trust it.
     const unmeasured = ({ size }) => !size || size.width >= styles.infoMeasureLayer.width - 1;
     if (!infoRowWidth || !left.length || [...left, ...right].some(unmeasured)) {
-      console.log('[InfoWidths] fallback', JSON.stringify({ row: infoRowWidth, left, right }));
       return null;
     }
     // Wraps a value word by word at `width`, counting each character at the
@@ -786,13 +785,6 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     });
     const widestLeftLine = Math.max(...left.map(entry => wrap(entry, best.leftWidth).widest));
     const leftWidth = Math.min(best.leftWidth, Math.ceil(widestLeftLine) + 2);
-    console.log('[InfoWidths]', JSON.stringify({
-      row: infoRowWidth,
-      left: left.map(({ item, size }) => [item.text, size]),
-      right: right.map(({ item, size }) => [item.text, size]),
-      best,
-      leftWidth,
-    }));
     return { leftWidth, rightWidth: infoRowWidth - leftWidth };
   })();
   const onInfoRowLayout = event => {

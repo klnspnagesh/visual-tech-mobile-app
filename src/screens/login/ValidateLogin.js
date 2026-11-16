@@ -6,6 +6,7 @@ import {Platform} from 'react-native';
 import { getPersistentDeviceId } from '../../utils/Values';
 import * as Keychain from 'react-native-keychain';
 import { addTransactionInUUID } from '../../services/uuidOperations';
+import { withSurveyFlag } from '../survey/surveyPackage';
 const FEATURE_FLAGS_SERVICE = 'ninepack_feature_flags_v1';
 
 export const LoginValidation = async (username, password, companyId,uuidNo, traningCheck) => {
@@ -36,6 +37,10 @@ export const LoginValidation = async (username, password, companyId,uuidNo, tran
       const res = await loginAsync(username, password, companyId,uuidNo, inpObj, traningCheck);
       if(!res?.success) {
           return res?.success === false ? res : false
+      }
+      // hasSurvey from the login's user_packages when packageAccess has no survey flag
+      if (res?.data) {
+        res.data.packageAccess = withSurveyFlag(res.data.packageAccess, res.data.user_packages);
       }
      await Keychain.setGenericPassword(
   'feature_flags',

@@ -242,6 +242,30 @@ export const reconcileCachedAttachments = async () => {
         } catch (e) {}
       }
     }
+
+    if (isLocal(row.thumbnail_url)) {
+      const current = row.thumbnail_url.replace(/^file:\/\//, '');
+      const baseName = current.slice(current.lastIndexOf('/') + 1);
+      if (current.includes('/ninepack/') && baseName.includes('_thumb_') && !IMAGE_FILE_EXT_RE.test(baseName)) {
+        const target = `${current}.jpg`;
+        try {
+          const hasTarget = await RNFS.exists(target).catch(() => false);
+          const hasCurrent = await RNFS.exists(current).catch(() => false);
+          if (!hasTarget && hasCurrent) {
+            await RNFS.moveFile(current, target);
+          } else if (hasTarget && hasCurrent) {
+            await RNFS.unlink(current).catch(() => {});
+          }
+          if (hasTarget || hasCurrent) {
+            await updateAttachmentThumbnailPath(
+              row.id,
+              row.thumbnail_url.startsWith('file://') ? `file://${target}` : target,
+            );
+            thumbnailsRecorded++;
+          }
+        } catch (e) {}
+      }
+    }
   }
 
 
@@ -420,6 +444,11 @@ const IMAGE_FILE_EXT_RE = /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i;
 
 export const thumbnailFileName = (name, originalName = name) =>
   IMAGE_FILE_EXT_RE.test(String(originalName)) ? name : `${name}.jpg`;
+
+export const ninepackThumbName = (attachmentId, fileName) => {
+  const safe = ninepackSafeName(fileName, `attachment_${attachmentId}`);
+  return `${attachmentId}_thumb_${thumbnailFileName(safe)}`;
+};
 
 const createLocalVideoThumbnail = async (videoPath, attachmentId, fileName) => {
   try {
@@ -883,7 +912,7 @@ export const queueAttachmentsForDownload = async (attachments, options = {}) => 
 
       // Queue THUMBNAIL download if available (all files - images & videos)
       if (thumbnailUrl) {
-        const thumbnailFilename = `${cacheId}_thumb_${sanitized}`;
+        const thumbnailFilename = ninepackThumbName(cacheId, filename);
         const thumbnailLocalPath = `${ninepackDir}/${thumbnailFilename}`;
 
         const thumbExists = !forceRefresh && await RNFS.exists(thumbnailLocalPath).catch(() => false);
@@ -2508,7 +2537,11 @@ const removeStaleCachedCopies = async (attachmentId, fileName) => {
     legacyThumbnailPath(attachmentId, fileName),
   ];
   new Set([fileName, sanitizeDisplayName(fileName), ninepackSafeName(fileName)]).forEach(name => {
-    paths.push(`${ninepackDir}/${attachmentId}_${name}`, `${ninepackDir}/${attachmentId}_thumb_${name}`);
+    paths.push(
+      `${ninepackDir}/${attachmentId}_${name}`,
+      `${ninepackDir}/${attachmentId}_thumb_${name}`,
+      `${ninepackDir}/${attachmentId}_thumb_${thumbnailFileName(name)}`,
+    );
   });
   await Promise.all(paths.map(path => RNFS.unlink(path).catch(() => {})));
 };
@@ -2605,7 +2638,8 @@ export const moveRenamedCacheFiles = async (attachmentId, oldFileName, newFileNa
   const oldNames = [...new Set([ninepackSafeName(oldFileName), oldFileName, sanitizeDisplayName(oldFileName)])];
   const candidates = [
     ...oldNames.map(name => [ninepackDir, `${attachmentId}_${name}`, `${attachmentId}_${newSafeName}`]),
-    ...oldNames.map(name => [ninepackDir, `${attachmentId}_thumb_${name}`, `${attachmentId}_thumb_${newSafeName}`]),
+    ...oldNames.map(name => [ninepackDir, `${attachmentId}_thumb_${thumbnailFileName(name)}`, ninepackThumbName(attachmentId, newFileName)]),
+    ...oldNames.map(name => [ninepackDir, `${attachmentId}_thumb_${name}`, ninepackThumbName(attachmentId, newFileName)]),
     [documentsDir, documentsName(localAttachmentPath(attachmentId, oldFileName)), documentsName(localAttachmentPath(attachmentId, newFileName))],
     [documentsDir, documentsName(localThumbnailPath(attachmentId, oldFileName)), documentsName(localThumbnailPath(attachmentId, newFileName))],
     [documentsDir, documentsName(legacyThumbnailPath(attachmentId, oldFileName)), documentsName(localThumbnailPath(attachmentId, newFileName))],

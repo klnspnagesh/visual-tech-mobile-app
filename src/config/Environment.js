@@ -8,6 +8,7 @@ const ENV = {
       'https://vt-middleware-dev.whiteocean-bada6c42.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://thankful-field-07bf45b0f.4.azurestaticapps.net/',
     dashboardUrl: 'https://pack-dashboard.whiteocean-bada6c42.eastus.azurecontainerapps.io',
+    surveyUrl: 'https://visual-tech-survey.whiteocean-bada6c42.eastus.azurecontainerapps.io',
   },
   staging: {
     ninePackUrl: 'https://vtapi.jollyriver-ac70a079.eastus.azurecontainerapps.io',
@@ -15,6 +16,7 @@ const ENV = {
       'https://vt-middleware.jollyriver-ac70a079.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://icy-bush-07c557d0f.4.azurestaticapps.net/',
     dashboardUrl: 'https://pack-dashboard-qa.jollyriver-ac70a079.eastus.azurecontainerapps.io',
+    surveyUrl: '',
   },
   production: {
     ninePackUrl:
@@ -22,6 +24,7 @@ const ENV = {
     middleWareUrl: 'https://visual-tech-middleware.happydesert-98590f98.eastus.azurecontainerapps.io/api',
     shareUrl: 'https://www.9packvt.com/',
     dashboardUrl: 'https://pack-dashboard-live.happydesert-98590f98.eastus.azurecontainerapps.io',
+    surveyUrl: '',
   },
 };
 
@@ -90,6 +93,9 @@ const Environment = {
       return DASHBOARD_URL;
     }
     return ENV[currentMode].dashboardUrl;
+  },
+  get surveyUrl() {
+    return ENV[currentMode].surveyUrl;
   },
   // Active environment name (dev/staging/production) — recorded on alias pushes.
   get mode() {
