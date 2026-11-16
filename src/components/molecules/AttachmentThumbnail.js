@@ -6,7 +6,7 @@ import Colors from '../../utils/Colors';
 import { PICK_MEDIA } from '../../utils/constants';
 import { IconNames, scaleIconBox } from '../../utils/Values';
 import { useFontSize } from '../FontSizeContext';
-import { AttachmentImage, buildEditedImageSource, getStaticFileIcon, resolveImageSource } from './AttachmentUtils';
+import { AttachmentImage, buildEditedImageSource, getStaticFileIcon, resolveImageSource, resolveLocalImageFallback } from './AttachmentUtils';
 import { FileBadge, ThumbnailPreview, iconBadgeFor, useThumbnailPreview } from './ThumbnailReaders';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 
@@ -30,8 +30,15 @@ const AttachmentThumbnail = ({
   const showFallback = isServerThumb && failedUri === sourceUri;
   const hasServerPhoto = fileType === PICK_MEDIA.IMAGE || (isServerThumb && !showFallback);
 
+  // A remote photo thumbnail that fails (offline, never cached) switches to the
+  // downloaded original. Online, the remote thumbnail loads and this never runs.
+  const isRemotePhoto = fileType === PICK_MEDIA.IMAGE && /^https?:\/\//.test(sourceUri ?? '');
+  const localPhotoSource = isRemotePhoto && failedUri === sourceUri
+    ? buildEditedImageSource(resolveLocalImageFallback(item), item?.editTime)
+    : null;
+
   const handleError = e => {
-    if (isServerThumb) setFailedUri(sourceUri);
+    if (isServerThumb || isRemotePhoto) setFailedUri(sourceUri);
     onError?.(e);
   };
 
@@ -76,7 +83,7 @@ const AttachmentThumbnail = ({
         {...(showsStaticIcon
           ? { testID: reusable_component_test_ids.attachment_thumbnail_icon(attachmentId ?? 'unknown') }
           : {})}
-        source={showFallback ? getStaticFileIcon(fileType) : source}
+        source={showFallback ? getStaticFileIcon(fileType) : (localPhotoSource ?? source)}
         style={style}
         onError={handleError}
       />

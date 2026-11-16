@@ -84,6 +84,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import NetInfo from '@react-native-community/netinfo';
 import LogOutIcon from '../assets/Images/logout-white.svg';
 import { useGlobalSessionStore } from '../store/globalStore';
+import { runInitialWorkOrderSync } from '../services/InitialWorkOrderSync';
 
 const Tab = createBottomTabNavigator();
 
@@ -124,7 +125,20 @@ const withSyncOverlap = since =>
 
 const BottomtabsNavigation = ({navigation, _route}) => {
 
-  const {isCommunicationTabEnable, handleResetAppContext} = UseAppContext();
+  const {isCommunicationTabEnable, handleResetAppContext, isInitialLogin, handleSetInitialLogin} = UseAppContext();
+
+  // First-login work order sync (timesheets, equipment, the attachments the
+  // work order cards show offline). Started here, not in the Work Orders tab:
+  // the tabs are lazy, so landing on the Dashboard and going offline before
+  // opening Work Orders used to skip it. Runs once per login - the flag is
+  // cleared here and only Login sets it.
+  useEffect(() => {
+    if (!isInitialLogin) return;
+    runInitialWorkOrderSync().catch(error =>
+      console.warn('[BottomTabs] initial work order sync failed', error?.message),
+    );
+    handleSetInitialLogin(false);
+  }, [isInitialLogin, handleSetInitialLogin]);
   // Read reactively: permissions rehydrate from AsyncStorage and are refetched
   // after login/pin unlock, both of which resolve after this mounts.
   const permissionsReady = useRolePermissionsReady();

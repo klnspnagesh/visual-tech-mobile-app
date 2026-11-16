@@ -561,6 +561,21 @@ export const resolveImageSource = (
   return toCachedSource(uri);
 };
 
+// originalWoDownLoadAttachments keeps the REMOTE thumbnail_url in the DB on
+// purpose (iOS edit refresh, see its comment), so offline a photo tile only
+// loads if FastImage cached it while online. A card first shown offline (e.g.
+// the user stayed on the Dashboard until the signal dropped) never was, so
+// fall back to the downloaded original. local_file_path is skipped: it carries
+// a '?v=' cache-buster, and a '?query' on a file:// URI blanks it on iOS.
+const LOCAL_IMAGE_FALLBACK_FIELDS = ['original_file_path', 'original_path_url', 'file_path', 'path_url'];
+
+export const resolveLocalImageFallback = attachment => {
+  const path = LOCAL_IMAGE_FALLBACK_FIELDS
+    .map(field => attachment?.[field])
+    .find(p => isLocalFilePath(p) && !p.endsWith('/undefined'));
+  return path ? toCachedSource(path) : null;
+};
+
 
 
 
