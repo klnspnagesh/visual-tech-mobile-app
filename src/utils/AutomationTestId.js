@@ -1291,12 +1291,18 @@ export const molecules_common_test_ids = {
 
 export const payments_test_ids = {
   go_to_payment_button: 'go_to_payment_button',
+  show_items_toggle: 'payments_show_items_toggle',
   additional_charge_amount_input: (id) => `additional_charge_amount_input_${id}`,
   balance_current_amount_input: 'balance_current_amount_input',
   collect_payment_button: 'collect_payment_button',
   payment_process_modal_close: 'payment_process_modal_close_icon',
   payment_methods_apply_multiple_toggle: 'payment_methods_apply_multiple_toggle',
   payment_methods_apply_multiple_icon: 'payment_methods_apply_multiple_icon',
+  payment_split_method_dropdown: (index) => `payment_split_method_dropdown_${index}`,
+  payment_split_method_option: (index, key) => `payment_split_method_option_${index}_${String(key).replace(/\s+/g, '_').toLowerCase()}`,
+  payment_split_amount_input: (index) => `payment_split_amount_input_${index}`,
+  payment_split_remove_button: (index) => `payment_split_remove_button_${index}`,
+  payment_split_add_button: 'payment_split_add_button',
   payment_methods_header_toggle: 'payment_methods_header_toggle',
   payment_methods_change_button: 'payment_methods_change_button',
   payment_methods_radio_option: (option) => `payment_methods_radio_option_${String(option).replace(/\s+/g, '_').toLowerCase()}`,
@@ -1360,6 +1366,17 @@ export const payments_test_ids = {
   invoice_card_title_toggle: (wo) => `invoice_card_title_toggle_${wo}`,
   invoice_card_line_icon_toggle: (wo, line) => `invoice_card_line_icon_toggle_${wo}_${line}`,
   invoice_card_line_toggle: (wo, line) => `invoice_card_line_toggle_${wo}_${line}`,
+  invoice_card_parts_search_input: 'invoice_card_parts_search_input',
+  invoice_card_parts_search_close: 'invoice_card_parts_search_close',
+  invoice_card_parts_catalog_close: 'invoice_card_parts_catalog_close',
+  invoice_card_parts_catalog_save: 'invoice_card_parts_catalog_save',
+  invoice_card_parts_catalog_row: (key) => `invoice_card_parts_catalog_row_${key}`,
+  invoice_card_parts_catalog_serial_toggle: (key) => `invoice_card_parts_catalog_serial_toggle_${key}`,
+  invoice_card_parts_add_button: (wo) => `invoice_card_parts_add_button_${wo}`,
+  invoice_card_line_checkbox: (wo, line) => `invoice_card_line_checkbox_${wo}_${line}`,
+  invoice_card_item_checkbox: (wo, line, id) => `invoice_card_item_checkbox_${wo}_${line}_${id}`,
+  invoice_card_part_serials: (wo, id) => `invoice_card_part_serials_${wo}_${id}`,
+  invoice_card_part_row: (wo, id) => `invoice_card_part_row_${wo}_${id}`,
 };
 
 export const cart_counter_test_ids = {

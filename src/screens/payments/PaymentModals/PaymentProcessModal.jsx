@@ -9,7 +9,8 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+// import Icon from 'react-native-vector-icons/Ionicons';
+import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import DynamicButton from '../../../components/DynamicButton';
@@ -271,7 +272,8 @@ const PaymentProcessModal = ({
                 accessible={true}
                 accessibilityLabel={payments_test_ids.payment_process_modal_close}
               >
-                <Icon name="close" size={theme.iconSize.base} color={Colors.black3} />
+                {/* <Icon name="close" size={theme.iconSize.base} color={Colors.black3} /> */}
+                <CloseOverlay width={theme.iconSize.px22} height={theme.iconSize.px22} />
               </Pressable>
             </View>
 

@@ -323,6 +323,24 @@ const PartsCatalogCard = ({
               </Text>
             )}
  
+            {/* Collect Payment (screenName "Invoice"): Part # and Warehouse on one row. */}
+            {screenName === 'Invoice' ? (
+              (!!itemType || !!product?.WhsCode) && (
+                <View style={styles.partWhsRow}>
+                  {!!itemType && (
+                    <Text style={[styles.subtitle, styles.partWhsText]} numberOfLines={1}>
+                      Part # : {itemType}
+                    </Text>
+                  )}
+                  {!!product?.WhsCode && (
+                    <Text style={[styles.subtitle, styles.partWhsText]} numberOfLines={1}>
+                      Warehouse : {product?.WhsCode}
+                    </Text>
+                  )}
+                </View>
+              )
+            ) : (
+              <>
             {itemType && (
               <Text style={styles.subtitle}>
                 Part # : {itemType}
@@ -333,6 +351,8 @@ const PartsCatalogCard = ({
                 Warehouse : {product?.WhsCode}
               </Text>
             }
+              </>
+            )}
  
             <View style={styles.NetPriceView}>
               {screenName === 'Registry' && (
@@ -350,7 +370,9 @@ const PartsCatalogCard = ({
             }
  
            
-          {description && (
+          {/* {description && ( */}
+          {/* Not on the Collect Payment parts cards (screenName "Invoice"). */}
+          {description && screenName !== 'Invoice' && (
             <View>
               <Text style={styles.subtitle}>
                 Description  : {description}
@@ -562,6 +584,16 @@ const styles = StyleSheet.create({
   floatingContainer: {
     marginLeft: 'auto',
     marginRight: 5,
+  },
+  partWhsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  // Each side shrinks (with an ellipsis) rather than pushing the other off the card.
+  partWhsText: {
+    flexShrink: 1,
   },
   counterInFlow: {
     flex: 0,
