@@ -179,8 +179,8 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   }, [forwardedAssignmentId]);
 
   // Opened on a date-filter / search preview (not on the device yet): its download is already
-  // running. When it lands, the real ids go into the route params once; the tabs stay mounted
-  // (see tabViewKey) and the store-backed sections pick up the real assignment in place.
+  // running. When it lands, the real ids go into the route params once and the tabs remount on
+  // them (see tabViewKey).
   // If the download fails, go back to the list.
   // While the download runs the screen can't be left (see the beforeRemove guard); this lets the
   // failure / timeout paths through.
@@ -370,18 +370,10 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       if (!canLeavePreviewRef.current) event.preventDefault();
     });
   }, [navigation, isPreviewPending]);
-  // The preview this screen opened on. The tabs keep its key once the downloaded ids are swapped in,
-  // so the swap fills the open Details screen instead of remounting (and reloading) it.
-  const [openedOnPreview] = useState(() => (isRemotePreviewKey(initialAssignmentId) ? initialAssignmentId : null));
-  const tabViewKey =
-    openedOnPreview &&
-    (currentAssignmentId === openedOnPreview ||
-      String(currentAssignmentId) === String(getRemoteDownloadResult(openedOnPreview)))
-      ? openedOnPreview
-      : currentAssignmentId;
+  const tabViewKey = currentAssignmentId;
   const woStatus = useWorkOrderListStore(state => state.workOrdersById[currentAssignmentId]?.status);
   const isWoCompleted = completedStatus.includes(woStatus);
-
+  
   // General lockdown (labour halted / WO completed) blocks everything with no
   // exceptions. The signature gate is narrower — DetailInfoSection carves the
   // pencil + memory-board icons out of it — so keep the two reasons distinguishable.
@@ -600,7 +592,7 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View>
-                <View ref={laborTourRef} collapsable={false} style={styles.statusBox} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
+                <View ref={laborTourRef} collapsable={false} style={[styles.statusBox, isPreviewPending && styles.statusBoxPending]} pointerEvents={isPreviewPending || isWoCompleted || signatureMissing == null ? 'none' : 'auto'}>
                   <LabourStatusFilter
                     initialParams={route?.params?.params ?? route?.params}
                     navigation={navigation}
@@ -705,6 +697,9 @@ const styles = StyleSheet.create({
   iconStyle: {
     padding: 0,
     marginTop:isTablet() ? 5 :0
+  },
+  statusBoxPending: {
+    opacity: 0.4,
   },
   statusBox: {
     width: '100%',

@@ -99,6 +99,10 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   const linksClaimNumber = isWelbilt
     || isHoshizaki
     || normalizedName.includes(WARRANTY_TYPES.GLOBAL);
+  // Vendors whose saved row keeps customer/view_data in warranty_details, so the claim
+  // opened from its card shows its form, parts and labor. Hatco has no claim number to
+  // link, but its card view needs view_data all the same.
+  const savesViewData = linksClaimNumber || normalizedName.includes(WARRANTY_TYPES.HATCO);
 
   // A saved claim opened from its card (Records/Fetch row): shown read-only,
   // filled from warranty_details.view_data. Edit (Welbilt only) updates that
@@ -249,6 +253,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     editFromInfo,
     isWelbilt,
     linksClaimNumber,
+    savesViewData,
     savedWarrantyId,
     existingClaimNumber,
     editingSavedClaim,
@@ -633,7 +638,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     });
   }, []);
 
-  // warranty_details for Welbilt/Hoshizaki/Global: the claim response plus
+  // warranty_details for Welbilt/Hoshizaki/Global/Hatco: the claim response plus
   // what the claim view (here and VTWeb's) reads back - customer, and
   // view_data with the whole form, equipment, parts and labor. The posted
   // payload stays in it too - equipment's warranty claims list reads
@@ -695,12 +700,13 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       warrantyName, partslogo, sono, interfacenumber, workOrdersById, assignmentId, assignmentIdParam,
       isWelbilt,
     } = latestRef.current;
-    const { customerValues, infoValues, selectedEquipment, registryParts, customerId } = formState ?? latestRef.current;
+    const { customerValues, infoValues, selectedEquipment, registryParts, laborLines, customerId } = formState ?? latestRef.current;
     navigation.navigate(WARRANTYINFO, {
       warrantyName,
       formValues: { ...customerValues, ...infoValues },
       selectedEquipment,
       registryParts,
+      laborLines,
       partslogo,
       claimResult: result,
       sono,
@@ -721,11 +727,12 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   // editFromInfo: back to the WarrantyInfo it was opened from, showing the
   // saved claim as just saved (and polling its job). Its other params stay.
   const returnToWarrantyInfo = useCallback(({ result, savedClaim }) => {
-    const { customerValues, infoValues, selectedEquipment, registryParts, customerId, partslogo } = latestRef.current;
+    const { customerValues, infoValues, selectedEquipment, registryParts, laborLines, customerId, partslogo } = latestRef.current;
     navigation.popTo(WARRANTYINFO, {
       formValues: { ...customerValues, ...infoValues },
       selectedEquipment,
       registryParts,
+      laborLines,
       partslogo,
       claimResult: result,
       custNo: customerId,
@@ -754,7 +761,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     const {
       submittingClaim, canSaveWarranty, warrantyName, infoValues,
       customerValues, primaryContact, workOrdersById, assignmentId,
-      workorder_step_id, sono, isWelbilt, linksClaimNumber, savedWarrantyId,
+      workorder_step_id, sono, isWelbilt, linksClaimNumber, savesViewData, savedWarrantyId,
       existingClaimNumber, editingSavedClaim, viewWarranty, editFromInfo,
       registryParts, laborLines,
     } = latestRef.current;
@@ -879,7 +886,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     try {
       const payload = buildWarrantyClaimPayload();
       const response = await createWarrantyClaim(payload, warrantyName);
-      const warrantyDetails = linksClaimNumber ? buildSavedWarrantyDetails(payload, response) : payload;
+      // const warrantyDetails = linksClaimNumber ? buildSavedWarrantyDetails(payload, response) : payload;
+      const warrantyDetails = savesViewData ? buildSavedWarrantyDetails(payload, response) : payload;
 
       let newWarrantyId = null;
       try {

@@ -8,6 +8,8 @@ import UserIcon from '../../../assets/Images/user.svg';
 import EquipmentIcon from '../../../assets/Images/equipment.svg';
 import NoteIcon from '../../../assets/Images/Note.svg';
 import RegistryIcon from '../../../assets/Images/CartFilled.svg';
+import LaborIcon from '../../../assets/Images/Technician.svg';
+import { LaborLineSection } from '../components/sections/LaborSection';
 import LockIcon from '../../../assets/Images/lock_main.svg';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
 import ClockIcon from '../../../assets/Images/clock.svg';
@@ -98,6 +100,8 @@ const WarrantyInfo = ({ route, navigation }) => {
     formValues = {},
     selectedEquipment = {},
     registryParts = [],
+    // Labor lines added on CreateWarrantyScreen (or a saved claim's view_data.labor).
+    laborLines = [],
     partslogo: partslogoParam = null,
     claimResult: initialClaimResult = null,
     sono,
@@ -150,6 +154,7 @@ const WarrantyInfo = ({ route, navigation }) => {
   const [equipmentExpanded, setEquipmentExpanded] = useState(true);
   const [infoExpanded, setInfoExpanded] = useState(true);
   const [registryExpanded, setRegistryExpanded] = useState(true);
+  const [laborExpanded, setLaborExpanded] = useState(true);
   // The poll below, settling to the last job seen (or null). Edit hands it to
   // the form, which takes the claim number from it once it lands.
   const pendingJobRef = useRef(null);
@@ -443,6 +448,30 @@ const WarrantyInfo = ({ route, navigation }) => {
                 onEditCost={() => {}}
                 section={part}
                 sectionId={part.line_item_id}
+              />
+            ))
+          ))}
+        </View>
+
+        {/* Labor: the claim's labor lines, read-only (CreateWarrantyScreen's LaborSection rows). */}
+        <View style={styles.section}>
+          <SectionTitle
+            Icon={LaborIcon}
+            title="Labor"
+            expanded={laborExpanded}
+            onToggle={() => setLaborExpanded(v => !v)}
+          />
+          {laborExpanded && (laborLines.length === 0 ? (
+            <View style={styles.equipmentEmptyCard}>
+              <LockIcon width={theme.iconSize.xxl} height={theme.iconSize.xxl} />
+              <Text style={styles.equipmentEmptyTitle}>No labor entries</Text>
+            </View>
+          ) : (
+            laborLines.map((line, index) => (
+              <LaborLineSection
+                key={String(line.work_order_timesheet_id ?? line.interface_number ?? index)}
+                line={line}
+                readOnly
               />
             ))
           ))}

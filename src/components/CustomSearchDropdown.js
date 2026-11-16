@@ -78,6 +78,10 @@ const CustomSearchDropdown = forwardRef(
       getDisplayValue,
       maxLength,
       dropdownContainerStyle,
+      // Optional per-screen overrides for the closed field and its input,
+      // merged after the defaults (e.g. one height on Android and iOS).
+      fieldStyle,
+      inputStyle,
     },
     ref,
   ) => {
@@ -269,7 +273,7 @@ const CustomSearchDropdown = forwardRef(
           testID={reusable_component_test_ids.custom_dropdown_field(dropDownLabel)}
           accessible={true}
           accessibilityLabel={reusable_component_test_ids.custom_dropdown_field(dropDownLabel)}
-          style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
+          style={[styles.textInputContainer(isHighlight, handleDropdown, isDisabled), fieldStyle]}
           onPress={dropdownHandlerFromTextField}
           disabled={handleDropdown ? false : pointerEvents}>
           {!handleDropdown && textInput?.includes(' - ') ? (
@@ -289,11 +293,10 @@ const CustomSearchDropdown = forwardRef(
             onLayout={onLayout}
             value={textInput}
             onChangeText={textInputHandler}
-            style={styles.inputSearchStyle(
-              fontSize,
-              handleDropdown,
-              isLabelRequired,
-            )}
+            style={[
+              styles.inputSearchStyle(fontSize, handleDropdown, isLabelRequired),
+              inputStyle,
+            ]}
             placeholder={showPlaceholderOverlay ? undefined : placeholder}
             placeholderTextColor={Colors.black}
             ref={textInputRef}
@@ -323,7 +326,7 @@ const CustomSearchDropdown = forwardRef(
           {showPlaceholderOverlay && (
             <InputPlaceholder
               text={placeholder}
-              style={styles.inputSearchStyle(fontSize, handleDropdown, isLabelRequired)}
+              style={[styles.inputSearchStyle(fontSize, handleDropdown, isLabelRequired), inputStyle]}
               color={Colors.black}
             />
           )}

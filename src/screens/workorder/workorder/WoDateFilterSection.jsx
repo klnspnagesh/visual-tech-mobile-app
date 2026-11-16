@@ -33,7 +33,7 @@ const WoDateFilterSection = ({
   listRef,
   getAssaignmentViaOpen
 }) => {
-  const {workOrdersById} = useWorkOrderListStore.getState();
+  const {workOrdersById, techniciansById} = useWorkOrderListStore.getState();
   // Subscribed (not getState) so today's rows track downloads/status changes.
   const allWoAssignAndWoIdsMaster = useWorkOrderListStore(state => state.allWoAssignAndWoIdsMaster);
   const network = useIsConnected();
@@ -246,7 +246,7 @@ const WoDateFilterSection = ({
       const assignments = wo?.assignments?.length ? wo.assignments : [null];
       assignments.forEach((assignment, idx) => {
         // Downloaded rows use their real assignment; the rest use the preview seedRemotePreviews stored.
-        const downloadedKey = findDownloadedAssignmentKey(workOrdersById, wo?.interface_number, assignment?.assignment_id);
+        const downloadedKey = findDownloadedAssignmentKey(workOrdersById, wo?.interface_number, assignment?.assignment_id, techniciansById);
         flattened.push({
           assignmentId: downloadedKey ?? remotePreviewKey(wo, assignment),
           // Changes once the row is downloaded, so the card remounts on its real data.
@@ -255,7 +255,7 @@ const WoDateFilterSection = ({
       });
     }
     return flattened;
-  }, [isDateFiltered, dateFilteredResults, workOrdersById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById]);
+  }, [isDateFiltered, dateFilteredResults, workOrdersById, techniciansById, dateFilterIncludesToday, allWoAssignAndWoIdsMaster, selectedDates, search, estimateIds, estimatesById]);
 
   return (
     <View style={styles.container}>

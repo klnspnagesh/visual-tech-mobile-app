@@ -40,7 +40,7 @@ export const completeWoDoneStatus = async ({
       LunchStatus: isLunchTask ? 'Lunch' : null,
       is_manual: isManual,
       starttime: isLunchTask ? null : rounded,
-      stoptime: isLunchTask ? rounded : null,
+      stoptime:  rounded,
       reference_id: isLunchTask ? interface_number : sono,
       reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
       uuid: await generateUUID(),

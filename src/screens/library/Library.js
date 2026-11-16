@@ -68,14 +68,19 @@ const mediaTourStepFor = item => {
 };
 
 
-const belongsToOtherWorkOrder = (attachment, workOrderId) => {
-  const woKey = normalizeId(workOrderId);
-  if (woKey == null || woKey === '') return false;
+// The 'Library add' channel is app-wide: every open Library hears events for every
+// work order (e.g. background download completions from login sync). Only append an
+// attachment when it positively belongs to this parent; one that carries no owner
+// fields at all used to slip through and show up under Documents.
+const provablyBelongsToParent = (attachment, parentId, parentRefType) => {
+  const parentKey = normalizeId(parentId);
+  if (parentKey == null || parentKey === '') return false;
   const attachmentWo = normalizeId(attachment?.work_order_id ?? attachment?.workorder_id);
-  if (attachmentWo != null && attachmentWo !== '' && attachmentWo !== '0' && attachmentWo !== woKey) return true;
-  if (Number(attachment?.reference_type) === notesTagsTypes.work_order && attachment?.reference_id != null) {
-    const refKey = normalizeId(attachment.reference_id);
-    if (refKey != null && refKey !== '' && refKey !== woKey) return true;
+  if (attachmentWo != null && attachmentWo !== '' && attachmentWo !== '0') {
+    return attachmentWo === parentKey;
+  }
+  if (Number(attachment?.reference_type) === Number(parentRefType ?? notesTagsTypes.work_order)) {
+    return normalizeId(attachment?.reference_id) === parentKey;
   }
   return false;
 };
@@ -277,7 +282,25 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
             updated[sameIdIndex] = newAttachment;
             return updated;
           }
-          if (belongsToOtherWorkOrder(newAttachment, woIdRef.current)) return prev;
+          const newRefType = newAttachment?.reference_type;
+          const isForeignRefType = newRefType != null &&
+            Number(newRefType) !== Number(refTypes.parent) &&
+            Number(newRefType) !== Number(refTypes.step);
+          if (isForeignRefType) return prev;
+          if (!provablyBelongsToParent(newAttachment, woIdRef.current, refTypes.parent)) {
+            const ownerWo = normalizeId(newAttachment?.work_order_id ?? newAttachment?.workorder_id);
+            const hasOwner = newRefType != null || (ownerWo != null && ownerWo !== '' && ownerWo !== '0');
+            if (hasOwner) return prev;
+            const newKey = normalizeId(newAttachment?.id ?? newAttachment?.attachment_id);
+            if (newKey == null || newKey === '') return prev;
+            const cachedIndex = prev.findIndex(
+              item => normalizeId(item?.id ?? item?.attachment_id) === newKey,
+            );
+            if (cachedIndex === -1) return prev;
+            const updated = [...prev];
+            updated[cachedIndex] = { ...prev[cachedIndex], ...newAttachment };
+            return updated;
+          }
           const existsIndex = prev.findIndex(item =>
             ((item.id || item.attachment_id) === newAttachment.local_id) ||
             (item?.attachment_name && item.attachment_name === newAttachment.attachment_name)
@@ -294,7 +317,7 @@ const Library = ({ route, navigation, isReadOnly, onReadOnlyPress, parent, reloa
     return () => {
       EventRegister.removeEventListener(listener);
     };
-  }, []);
+  }, [refTypes]);
  
  
  

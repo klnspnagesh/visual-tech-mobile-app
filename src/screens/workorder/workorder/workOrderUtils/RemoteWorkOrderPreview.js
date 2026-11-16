@@ -11,7 +11,7 @@ import {
 } from '../../../../services/WorkOrderService';
 import insertOrReplaceBulkObjects, {WritePriority} from '../../../../sqlDatabase/DownloadWoData';
 import {fetchDetails, getStatusData} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import {MathTruncStringHandler} from '../../../../components/MathTruncHandler';
+import {MathTruncStringHandler, numericIdOrRaw} from '../../../../components/MathTruncHandler';
 
 // Work orders returned by the date filter / search API that aren't on the device yet are put
 // in the list store as "previews" so the regular WoCard can render them. They live under their
@@ -27,18 +27,32 @@ const heldPreviews = new Set();
 export const remotePreviewKey = (wo, assignment) =>
   `${REMOTE_PREVIEW_PREFIX}${assignment?.assignment_id ?? `wo-${wo?.interface_number}`}`;
 
+// Ids can come back as numbers, strings or "123.0" floats depending on source and platform.
+const sameId = (a, b) => a != null && b != null && (String(a) === String(b) || Number(a) === Number(b));
+
 // Store key of the downloaded assignment for this API row, or undefined when it isn't on the device.
-export const findDownloadedAssignmentKey = (workOrdersById, interfaceNumber, assignmentId) =>
+// The API's assignment_id is the ERP's id, which the device keeps as the assignment's reference_id;
+// the store (like the socket sync) keys the assignment by its own assignment_id.
+export const findDownloadedAssignmentKey = (workOrdersById, interfaceNumber, assignmentId, techniciansById) =>
   Object.entries(workOrdersById || {}).find(([storeAssignmentId, wo]) => {
     if (wo?.isRemotePreview) return false;
     const stored = wo?.interfacenumber ?? wo?.interface_number;
     if (String(stored) !== String(interfaceNumber)) return false;
     if (assignmentId == null) return true;
     return (
-      String(storeAssignmentId) === String(assignmentId) ||
-      String(wo?.assignmentId) === String(assignmentId)
+      sameId(storeAssignmentId, assignmentId) ||
+      sameId(wo?.assignmentId, assignmentId) ||
+      sameId(techniciansById?.[storeAssignmentId]?.reference_id, assignmentId)
     );
   })?.[0];
+
+// The assignment ProcessTechDataSync saved for the tapped row. The search API's ids are only for
+// rendering the preview; the saved row (its reference_id is the ERP id) is what the device uses.
+const findSyncedAssignmentId = (tables, remoteAssignmentId) => {
+  const rows = tables?.find(({tableName}) => tableName === 'assignment')?.objects ?? [];
+  const row = rows.length === 1 ? rows[0] : rows.find(r => sameId(r?.reference_id, remoteAssignmentId));
+  return row?.assignment_id;
+};
 
 // The request body ProcessTechDataSync expects: the API work order with the assignment's fields on top.
 const buildAssignmentWorkOrder = (wo, assignment) => ({
@@ -129,11 +143,11 @@ const buildRemotePreview = (wo, assignment, statusData) => {
 // results' previews. Await it before rendering the rows so no card mounts without its data.
 // isCurrent: lets a superseded search skip the replace, so it can't wipe the newer rows' previews.
 export const seedRemotePreviews = async (results, {isCurrent = () => true} = {}) => {
-  const {workOrdersById, replaceRemotePreviews} = useWorkOrderListStore.getState();
+  const {workOrdersById, techniciansById, replaceRemotePreviews} = useWorkOrderListStore.getState();
   const rows = [];
   (Array.isArray(results) ? results : []).forEach(wo => {
     (wo?.assignments?.length ? wo.assignments : [null]).forEach(assignment => {
-      if (!findDownloadedAssignmentKey(workOrdersById, wo?.interface_number, assignment?.assignment_id)) {
+      if (!findDownloadedAssignmentKey(workOrdersById, wo?.interface_number, assignment?.assignment_id, techniciansById)) {
         rows.push({wo, assignment});
       }
     });
@@ -216,6 +230,9 @@ export const downloadRemoteWorkOrder = previewKey => {
       let workOrderId = localAssignment?.work_order_id;
       let customerId = localAssignment?.customer_id ?? item?.customer_id;
       let interfaceNumber = localAssignment?.interface_number ?? woNo;
+      // item.assignment_id is the ERP's id. Keying the store by it instead of the device's
+      // assignment_id put a second card in the list when the socket sync added the same assignment.
+      let assignmentId = localAssignment?.assignment_id;
       if (!localAssignment) {
         const enrichedData = await ProcessTechEnrichedDataApi(item, {includeData: true});
         if (!enrichedData?.success) {
@@ -246,17 +263,24 @@ export const downloadRemoteWorkOrder = previewKey => {
         workOrderId = workOrderObjects[0]?.work_order_id;
         customerId = workOrderObjects[0]?.customer_id;
         interfaceNumber = workOrderObjects[0]?.interface_number;
+        assignmentId = findSyncedAssignmentId(workFlowRes.data, item.assignment_id);
+      }
+      if (assignmentId == null) {
+        Alert.alert('', 'No assignment found for this work order.');
+        return null;
       }
 
+      // Same id form the socket sync uses (the server's numbers), whether the ids came from the
+      // sync response or a local row (which can read back as "80903.0"), so both key one card.
       const navWoData = await fetchDetails(
-        workOrderId,
-        customerId,
+        numericIdOrRaw(workOrderId),
+        numericIdOrRaw(customerId),
         interfaceNumber,
         item?.status,
-        item.assignment_id,
+        numericIdOrRaw(assignmentId),
         null,
       );
-      const assignmentKey = MathTruncStringHandler(navWoData?.assignmentId ?? item.assignment_id);
+      const assignmentKey = MathTruncStringHandler(navWoData?.assignmentId ?? numericIdOrRaw(assignmentId));
       const latest = useWorkOrderListStore.getState();
       latest.setHasAdHocDownloads(true);
       if (!latest.assignments[assignmentKey]) {

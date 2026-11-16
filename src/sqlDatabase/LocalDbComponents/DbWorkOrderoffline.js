@@ -1370,7 +1370,12 @@ export const getNoteBySubReferenceId = async (subReferenceId, workOrderId, type)
   });
 };
 
-export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) => {
+
+export const updateWoColumnsBasedOnNoteAddEdit = async (
+  noteObj,
+  workOrderId,
+  previousSubReferenceId = null,
+) => {
   try {
     const columnMap = {
       'Wo Comment': 'description',
@@ -1379,7 +1384,15 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) =>
     };
 
     const columnToUpdate = columnMap[noteObj?.type];
+
     if (!columnToUpdate) return;
+
+    if (
+      noteObj?.sub_reference_id == null ||
+      String(noteObj.sub_reference_id).trim() === ''
+    ) {
+      return;
+    }
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -1388,6 +1401,7 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) =>
           [MathTruncStringHandler(workOrderId)],
           (_, { rows }) => {
             const workOrder = rows.item(0);
+
             if (!workOrder) {
               reject(new Error('Work order not found'));
               return;
@@ -1395,27 +1409,68 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) =>
 
             const existingValue = workOrder[columnToUpdate] || '';
 
-            const escapedSubRefId = String(noteObj?.sub_reference_id).replace(
-              /[.*+?^${}()|[\]\\]/g,
-              '\\$&',
-            );
-            const entryRegex = new RegExp(`\\[${escapedSubRefId}\\s[^\\]]*\\]`);
-            const subRefExists = entryRegex.test(existingValue);
+            const newSubRefId = String(noteObj.sub_reference_id);
 
-            // ✅ insert sub_reference_id after the opening bracket of the note
+            const oldSubRefId =
+              previousSubReferenceId != null &&
+              String(previousSubReferenceId).trim() !== '' &&
+              String(previousSubReferenceId) !== newSubRefId
+                ? String(previousSubReferenceId)
+                : null;
+
+            const escapeRegex = value =>
+              value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+            const createEntryRegex = subRefId =>
+              new RegExp(
+                `\\[${escapeRegex(subRefId)}\\s[^\\]]*\\]`,
+              );
+
             const formattedNote = noteObj?.note?.startsWith('[')
-              ? `[${noteObj?.sub_reference_id} ${noteObj?.note.slice(1)}`
-              : `[${noteObj?.sub_reference_id} ${noteObj?.note}]`;
+              ? `[${newSubRefId} ${noteObj.note.slice(1)}`
+              : `[${newSubRefId} ${noteObj?.note ?? ''}]`;
 
-            const newEntry = formattedNote;
+            const newEntryRegex = createEntryRegex(newSubRefId);
+
+            const oldEntryRegex = oldSubRefId
+              ? createEntryRegex(oldSubRefId)
+              : null;
+
+            const hasNewEntry = newEntryRegex.test(existingValue);
+            const hasOldEntry = oldEntryRegex
+              ? oldEntryRegex.test(existingValue)
+              : false;
+
             let updatedValue;
 
-            if (subRefExists) {
-              updatedValue = existingValue.replace(entryRegex, newEntry).trim();
-            } else {
+            if (hasOldEntry && !hasNewEntry) {
+              // Sync of an offline note: rename the temporary UUID to the
+              // server sub_reference_id but keep the local text, which may
+              // hold offline edits that sync after this Add.
               updatedValue = existingValue
-                ? `${newEntry} ${existingValue}`
-                : newEntry;
+                .replace(
+                  oldEntryRegex,
+                  match =>
+                    `[${newSubRefId}${match.slice(1 + oldSubRefId.length)}`,
+                )
+                .trim();
+            } else if (hasNewEntry) {
+              // Update the server ID entry, and drop a stale UUID copy left
+              // over from an earlier sync so the note is never listed twice.
+              const withoutOld = hasOldEntry
+                ? existingValue.replace(
+                    new RegExp(`${oldEntryRegex.source}\\s*`),
+                    '',
+                  )
+                : existingValue;
+              updatedValue = withoutOld
+                .replace(newEntryRegex, formattedNote)
+                .trim();
+            } else {
+              // Insert note if neither ID exists.
+              updatedValue = existingValue
+                ? `${formattedNote} ${existingValue}`
+                : formattedNote;
             }
 
             tx.executeSql(
@@ -1427,11 +1482,20 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) =>
                     'SELECT assignment_id FROM assignment WHERE work_order_id = ?',
                     [MathTruncStringHandler(workOrderId)],
                     (_, { rows }) => {
-                      const { updateWorkOrderField } = useWorkOrderListStore.getState();
+                      const { updateWorkOrderField } =
+                        useWorkOrderListStore.getState();
+
                       for (let i = 0; i < rows.length; i++) {
-                        const assignmentId = rows.item(i)?.assignment_id;
-                        updateWorkOrderField(assignmentId, columnToUpdate, updatedValue);
+                        const assignmentId =
+                          rows.item(i)?.assignment_id;
+
+                        updateWorkOrderField(
+                          assignmentId,
+                          columnToUpdate,
+                          updatedValue,
+                        );
                       }
+
                       resolve(result);
                     },
                     (_, error) => {
@@ -1443,10 +1507,16 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) =>
                   resolve(result);
                 }
               },
-              (_, error) => reject(error),
+              (_, error) => {
+                reject(error);
+                return true;
+              },
             );
           },
-          (_, error) => reject(error),
+          (_, error) => {
+            reject(error);
+            return true;
+          },
         );
       });
     });
@@ -1454,6 +1524,7 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) =>
     throw error;
   }
 };
+
 
 export const updateWoColumnsBasedOnNoteDelete = async (noteObj, workOrderId) => {
   try {
