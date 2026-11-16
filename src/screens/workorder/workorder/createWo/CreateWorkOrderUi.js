@@ -38,6 +38,9 @@ import {
   createWorkOrderasync,
   getDbContactdata,
   getContactList,
+  getWorkOrderContacts,
+  isWorkOrderContact,
+  toContactIds,
 } from '../../../../services/CreateWoService';
 import { getSponsorCountry, getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Strings from '../../../../utils/Strings';
@@ -170,6 +173,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [customername, setcustomerName] = useState('');
   const [Technicianname, setTechnicianName] = useState('');
   const [customerContact, setcustomerContact] = useState('');
+  const [woContacts, setWoContacts] = useState([]);
+  const [woContactIds, setWoContactIds] = useState(null);
   const storeContactsById = useWorkOrderListStore(state => state.contactsById);
   const [spinnerSave, setSpinnerSave] = useState(false);
   const [errorModal, setErrorModal] = useState(false);
@@ -403,7 +408,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         scheduled_time: formattedscheduledTime,
         created_date: moment().format('YYYY-MM-DD'),
         description: workOrderData.description,
-        contact_id: String(MathTruncStringHandler(customerContact?.contact_id)) ?? 0,
+        contact_id: 0,
         uuid_id: newWorkorder
           ? uuid
           : existed_uuid,
@@ -425,14 +430,24 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         });
         return sanitized;
       };
+      const contactListToSend = Array.isArray(woContactIds)
+        ? woContactIds
+        : isAddOrDuplicate && customerContact?.contact_id
+          ? toContactIds([customerContact])
+          : null;
       const sanitizedInpObj = {
         ...sanitizeInput(createWorkOrderData),
-        // The API reads these as nullable numbers, so keep them null rather
-        // than the '' sanitizeInput would turn them into.
+        ...(contactListToSend ? { contact_list: contactListToSend } : {}),
         latitude: workOrderData?.latitude || null,
         longitude: workOrderData?.longitude || null,
       };
-      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
+
+      const res = await createWorkOrderasync(
+        sanitizedInpObj,
+        uuid,
+        route,
+        MathTruncStringHandler(customerContact?.contact_id) || contactListToSend?.[0],
+      );
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
@@ -546,7 +561,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       return res;
     } catch (error) {
       setSpinnerSave(false);
-      if (!customerContact?.contact_id && customerContact?.contact_id !== 0) {
+      if (!customerContact?.contact_id && customerContact?.contact_id !== 0 && woContacts.length === 0) {
         Alert.alert('Contact is required');
       } else {
         Alert.alert(error.message);
@@ -580,6 +595,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         onPrimaryContactUpdated,
         primaryContactId: customerContact?.contact_id,
         customerIdforContact: CustomerId,
+        // Only the customer's work order contacts are offered; the one picked becomes the only contact.
+        onlyWorkOrderContacts: true,
       },
     });
   };
@@ -893,6 +910,24 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                 );
                 setiscontactEmpty(false);
               }
+
+              // The work order's contacts (work_order.contact_list), shown with the primary contact. A
+              // duplicate carries them over to the new work order.
+              const existingWoContacts = await getWorkOrderContacts(route?.params?.sono);
+              setWoContacts(existingWoContacts);
+              if (creationType === creationTypes.DUPLICATE && existingWoContacts.length > 0) {
+                setWoContactIds(toContactIds(existingWoContacts));
+              }
+              // No primary on the work order (contact_id is sent as 0, so it can be empty) but it has
+              // contacts: the first is the primary, as on create, so the required-contact check passes
+              // on edit and duplicate alike.
+              const firstWoContact = existingWoContacts[0];
+              if (!(Number(workOrderDetails.contact_id) > 0) && firstWoContact) {
+                const formattedPhone = await fetchFormattedPhone(firstWoContact);
+                setcustomerContact({ ...firstWoContact, telephone: formattedPhone });
+                setWorkOrderData(prev => ({ ...prev, contact_id: firstWoContact.contact_id }));
+                setiscontactEmpty(false);
+              }
             },
             _error => console.error('SQLite query error')
           );
@@ -968,9 +1003,32 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       ...prev,
       contact_id: item?.contact_id,
     }));
+    // Picked on +: this contact becomes the work order's only contact.
+    setWoContacts(item ? [item] : []);
+    setWoContactIds(toContactIds(item ? [item] : []));
     setiscontactEmpty(false);
     setdataChanged(true);
   });
+
+
+  const applyCustomerWorkOrderContacts = React.useCallback(async customerId => {
+    if (!customerId) return;
+    try {
+      const customerContacts = await getContactList(customerId);
+      const workOrderContactList = (customerContacts || []).filter(isWorkOrderContact);
+      setWoContacts(workOrderContactList);
+      setWoContactIds(workOrderContactList.length ? toContactIds(workOrderContactList) : null);
+      const primary = workOrderContactList[0];
+      if (primary) {
+        const formattedPhone = await fetchFormattedPhone(primary);
+        setcustomerContact({ ...primary, telephone: formattedPhone });
+        setWorkOrderData(prev => ({ ...prev, contact_id: primary?.contact_id }));
+        setiscontactEmpty(false);
+      }
+    } catch (error) {
+      console.warn('Error loading the customer\'s work order contacts:', error);
+    }
+  }, []);
 
   const getUserFromStorage = React.useCallback(async (item) => {
     const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.DIVISION_COUNTRY];
@@ -1013,6 +1071,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     );
     setCityTypeObj(matchedCity || {});
 
+    await applyCustomerWorkOrderContacts(item?.customer_id);
+
     // Clear validation errors
     setvalidationErrors(prev => ({
       ...prev,
@@ -1023,7 +1083,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
       city_Err: false,
       zip_code_Err: false,
     }));
-  }, [countryArry, stateArry, cityArry]);
+  }, [countryArry, stateArry, cityArry, applyCustomerWorkOrderContacts]);
 
   const handlePressAllCustomers = React.useCallback(() => {
     SubNavigation({
@@ -1370,7 +1430,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
         Errormsg = Errormsg + 1;
       }
 
-      if (workOrderData.contact_id === 0 && woShowHideValidation(ORIGINALWOMASTERFIELDS.CONTACT)) {
+      // Valid with a picked primary or with work order contacts and none picked.
+      if (workOrderData.contact_id === 0 && woContacts.length === 0 && woShowHideValidation(ORIGINALWOMASTERFIELDS.CONTACT)) {
         setiscontactEmpty(true);
         setModalErrors(prevState => [...prevState, 'Contact']);
         Errormsg = Errormsg + 1;
@@ -1836,6 +1897,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                   setiscontactEmpty(false);
                 }
               }
+              await applyCustomerWorkOrderContacts(defaultCustomer?.customer_id);
             } catch (e) {
               console.warn('Failed to parse default_value for customer_name:', e);
             }
@@ -2306,8 +2368,12 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   }
 
   const deletePrimaryContact = () => {
+    const removedId = String(customerContact?.contact_id);
     setcustomerContact('');
     setWorkOrderData({ ...workOrderData, contact_id: 0 });
+    const remaining = woContacts.filter(contact => String(contact?.contact_id) !== removedId);
+    setWoContacts(remaining);
+    setWoContactIds(toContactIds(remaining));
     handleContactDeleteModal();
     setdataChanged(true);
   }
@@ -2887,7 +2953,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                     <View>
                       <View style={CreateWoUiStyles.contactNameView}>
                         <View>
-                          {!customerContact && (
+                          {!customerContact && woContacts.length === 0 && (
                             <EmptyListView
                               message={Strings.NO_PRIMARY_CONTACT}
                             />
@@ -2912,6 +2978,23 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
                         ) : (
                           ''
                         )}
+                        {/* The work order's other contacts (contact_list), under the primary. */}
+                        {woContacts
+                          ?.filter(contact => String(contact?.contact_id) !== String(customerContact?.contact_id))
+                          .map(contact => (
+                            <ContactCard
+                              key={`wo-contact-${contact?.contact_id}`}
+                              item={{
+                                ...contact,
+                                picture:
+                                  storeContactsById[contact?.contact_id]?.picture || contact?.picture,
+                              }}
+                              size={{ avatar: 30, icon: 22 }}
+                              onPressEdit={handleCustomerContacts}
+                              navigation={navigation}
+                              disabled={Boolean(activeDropdownId)}
+                            />
+                          ))}
                       </View>
                     </View>
                   )}

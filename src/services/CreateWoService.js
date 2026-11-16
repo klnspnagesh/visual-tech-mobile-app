@@ -29,13 +29,55 @@ import { Alert } from 'react-native';
 import { MathTruncHandler } from '../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../store/globalStore';
 
+
+export const isWorkOrderContact = contact => {
+  const value = contact?.is_work_order_contact;
+  return value === true || value === 1 || value === '1' || String(value).toLowerCase() === 'true';
+};
+
+
+export const toContactIds = contacts =>
+  (contacts || [])
+    .map(contact => Number(contact?.contact_id))
+    .filter(id => Number.isInteger(id) && id > 0);
+
+
+export const saveLocalContactList = (contactList, uuidId, workOrderId) =>
+  new Promise(resolve => {
+    if (!Array.isArray(contactList)) {
+      resolve(false);
+      return;
+    }
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'UPDATE work_order SET contact_list = ? WHERE (uuid_id = ? AND uuid_id IS NOT NULL) OR (work_order_id = ? AND work_order_id IS NOT NULL)',
+          [JSON.stringify(contactList), uuidId || null, workOrderId || null],
+          () => resolve(true),
+          () => {
+            resolve(false);
+            return false;
+          },
+        );
+      },
+      () => resolve(false),
+    );
+  });
+
+
 export const createWorkOrderasync = async (
   createWorkOrderData,
   uuid,
   route,
+  localContactId,
 ) => {
   let transaction_object;
   let isConnected;
+  const localPrimaryId = Number(localContactId) > 0 ? Number(localContactId) : null;
+  const withLocalContact = workOrder =>
+    localPrimaryId && !(Number(workOrder?.contact_id) > 0)
+      ? { ...workOrder, contact_id: localPrimaryId }
+      : workOrder;
   try {
     isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
@@ -69,12 +111,17 @@ export const createWorkOrderasync = async (
     if (!isConnected) {
       transactionResultId = await insertTransactionFromObject(transaction_object, null, isConnected);
       const res = await insertWorkOrderOfflineDb(
-        createWorkOrderData,
+        withLocalContact(createWorkOrderData),
         transactionResultId,
         createWorkOrderData?.scheduled,
         createWorkOrderData?.scheduled_time,
         createWorkOrderData?.technician_code,
          route?.params?.woObject?.assignmentId || route?.params?.assignmentId// assignment_id,
+      );
+      await saveLocalContactList(
+        createWorkOrderData?.contact_list,
+        createWorkOrderData?.uuid_id,
+        createWorkOrderData?.work_order_id,
       );
 
       return res;
@@ -87,12 +134,17 @@ export const createWorkOrderasync = async (
         item?.technician_code == techId
       )
         await createandUpdateWoFn(
-          responseData?.data?.workOrderResponse?.data,
+          withLocalContact(responseData?.data?.workOrderResponse?.data),
           createWorkOrderData.scheduled,
           createWorkOrderData.scheduled_time,
           createWorkOrderData.technician_code,
           response_assignment?.assignment_id,
           responseData?.data?.workOrderResponse?.data?.assignmentData
+        );
+        await saveLocalContactList(
+          createWorkOrderData?.contact_list,
+          createWorkOrderData?.uuid_id,
+          responseData?.data?.workOrderResponse?.data?.work_order_id,
         );
 
         await insertTransactionFromObject({
@@ -196,6 +248,51 @@ export const getContactList = async cusID => {
     throw error;
   }
 };
+
+
+export const getWorkOrderContacts = woId =>
+  new Promise(resolve => {
+    const sponsor_id = Number(useLoginDetailsStore.getState()?.[Strings.SPONSOR]);
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'SELECT contact_list FROM work_order WHERE (work_order_id = ? OR interface_number = ?) AND sponsor_id = ? LIMIT 1',
+          [woId, String(woId), sponsor_id],
+          (_, {rows}) => {
+            let ids = [];
+            try {
+              const raw = rows.raw()[0]?.contact_list;
+              const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+              ids = Array.isArray(parsed) ? parsed.map(Number).filter(Number.isFinite) : [];
+            } catch {
+              ids = [];
+            }
+            if (ids.length === 0) {
+              resolve([]);
+              return;
+            }
+            tx.executeSql(
+              `SELECT * FROM contact WHERE sponsor_id = ? AND contact_id IN (${ids.map(() => '?').join(', ')})`,
+              [sponsor_id, ...ids],
+              (__, result) => {
+                const byId = new Map(result.rows.raw().map(contact => [Number(contact.contact_id), contact]));
+                resolve(ids.map(id => byId.get(id)).filter(Boolean));
+              },
+              () => {
+                resolve([]);
+                return false;
+              },
+            );
+          },
+          () => {
+            resolve([]);
+            return false;
+          },
+        );
+      },
+      () => resolve([]),
+    );
+  });
 
 export const getDbContactdata = async contactId => {
   try {

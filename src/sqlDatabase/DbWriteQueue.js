@@ -167,6 +167,67 @@ const buildStatements = (tableName, objects) => {
   return statements;
 };
 
+
+const tableColumnsCache = new Map();
+export const clearTableColumnsCache = () => tableColumnsCache.clear();
+
+const readTableColumns = tableName =>
+  new Promise(resolve => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          `PRAGMA table_info(${tableName})`,
+          [],
+          (_, resultSet) => {
+            const columns = new Set();
+            for (let i = 0; i < resultSet.rows.length; i++) {
+              columns.add(resultSet.rows.item(i).name.toLowerCase());
+            }
+            resolve(columns);
+          },
+          () => {
+            resolve(null);
+            return false;
+          },
+        );
+      },
+      () => resolve(null),
+    );
+  });
+
+const tableColumns = async tableName => {
+  // Table names come from the payload; only plain identifiers are looked up.
+  if (!/^[A-Za-z0-9_]+$/.test(tableName)) {
+    return null;
+  }
+  if (!tableColumnsCache.has(tableName)) {
+    const columns = await readTableColumns(tableName);
+    if (!columns || columns.size === 0) {
+      return null;
+    }
+    tableColumnsCache.set(tableName, columns);
+  }
+  return tableColumnsCache.get(tableName);
+};
+
+const keepKnownColumns = (objects, columns) => {
+  if (!columns) {
+    return objects;
+  }
+  return objects.map(object => {
+    if (!object) {
+      return object;
+    }
+    const kept = {};
+    for (const key of Object.keys(object)) {
+      if (columns.has(key.toLowerCase())) {
+        kept[key] = object[key];
+      }
+    }
+    return kept;
+  });
+};
+
 // Complete Form steps with no form linked are never stored: drop them from the
 // payload and delete any copy already on the device (from before this filter).
 const filterUnlinkedFormSteps = (tableName, objects) => {
@@ -251,7 +312,7 @@ export const enqueueBulkUpsert = (
       if (skipTables.includes(tableName)) {
         continue;
       }
-      const statements = buildStatements(tableName, objects);
+      const statements = buildStatements(tableName, keepKnownColumns(objects, await tableColumns(tableName)));
       if (statements.length === 0) {
         continue;
       }
