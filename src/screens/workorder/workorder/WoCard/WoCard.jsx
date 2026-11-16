@@ -254,6 +254,8 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
                   navigation={navigation}
                   navigateTo={navigateTo}
                   description={item?.description}
+                  workComment={item?.work_comment}
+                  billComment={item?.bill_comment}
                   isRemotePreview={isRemotePreview}
                   previewMediaCount={item?.media_count}
                 />
