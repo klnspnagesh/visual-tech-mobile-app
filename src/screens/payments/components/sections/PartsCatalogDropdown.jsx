@@ -1,13 +1,14 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
   Pressable,
-  ScrollView,
+  // ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import Colors from '../../../../utils/Colors';
 import { theme } from '../../../../theme';
 import Strings from '../../../../utils/Strings';
@@ -419,8 +420,65 @@ const PartsCatalogDropdown = ({
       ? Math.max(1, Math.floor(LIST_MAX_H / rowHeight)) * rowHeight
       : LIST_MAX_H;
 
+  // FlashList fills its parent (flex: 1) and ignores maxHeight, so it gets an explicit height:
+  // its content height, capped at listMaxHeight. The height is kept with the results it was
+  // measured for, so new results start at listMaxHeight instead of the previous list's height.
+  const [measured, setMeasured] = useState({ list: null, height: 0 });
+  const handleContentSizeChange = useCallback(
+    (_w, h) => setMeasured({ list: results, height: h }),
+    [results],
+  );
+  const contentHeight = measured.list === results ? measured.height : 0;
+  const listHeight =
+    contentHeight > 0 ? Math.min(listMaxHeight, contentHeight) : listMaxHeight;
+
   // Part number whose qty box has focus (CartItemCounter's own editing flag).
   const [editingPartNumber, setEditingPartNumber] = useState(null);
+
+  // Rows hold no local state, so FlashList can recycle them; serial rows have an extra bar.
+  const getItemType = useCallback(
+    item => (isSerialPart(item) ? 'serial' : 'part'),
+    [],
+  );
+  const listExtraData = useMemo(
+    () => ({ picked, openSerialKeys, editingPartNumber }),
+    [picked, openSerialKeys, editingPartNumber],
+  );
+  const renderCatalogRow = useCallback(
+    ({ item, index }) => (
+      <CatalogRow
+        onRowLayout={index === 0 ? handleRowLayout : undefined}
+        item={item}
+        count={picked.get(rowKey(item))?.count ?? 0}
+        onAdd={addItem}
+        onIncrement={incrementItem}
+        onDecrement={decrementItem}
+        onSetCount={setItemCount}
+        onDelete={deleteItem}
+        editingPartNumber={editingPartNumber}
+        setEditingPartNumber={setEditingPartNumber}
+        serialPicks={picked.get(rowKey(item))?.serials}
+        serialsOpen={!!openSerialKeys[rowKey(item)]}
+        onToggleSerials={toggleSerials}
+        onSerialCheck={checkSerial}
+        onSerialCost={editSerialCost}
+      />
+    ),
+    [
+      handleRowLayout,
+      picked,
+      addItem,
+      incrementItem,
+      decrementItem,
+      setItemCount,
+      deleteItem,
+      editingPartNumber,
+      openSerialKeys,
+      toggleSerials,
+      checkSerial,
+      editSerialCost,
+    ],
+  );
 
   const closeDropdown = useCallback(() => {
     clearTimeout(debounceRef.current);
@@ -580,7 +638,33 @@ const PartsCatalogDropdown = ({
               <ActivityIndicator size="small" color={Colors.blue7} />
             </View>
           ) : (
-            <ScrollView
+            <FlashList
+              style={{ height: listHeight }}
+              data={results}
+              renderItem={renderCatalogRow}
+              keyExtractor={rowKey}
+              getItemType={getItemType}
+              extraData={listExtraData}
+              onContentSizeChange={handleContentSizeChange}
+              nestedScrollEnabled
+              persistentScrollbar
+              showsVerticalScrollIndicator
+              keyboardShouldPersistTaps="handled"
+              onTouchStart={holdListTouch}
+              onTouchEnd={releaseListTouch}
+              onTouchCancel={releaseListTouch}
+              onScrollEndDrag={releaseListTouch}
+              // Blur a focused qty box before its row scrolls out and is recycled for another part.
+              onScrollBeginDrag={editingPartNumber ? Keyboard.dismiss : undefined}
+              ListEmptyComponent={
+                <Text style={styles.emptyText}>
+                  {query.trim()
+                    ? 'No parts found'
+                    : 'Type a part number or description'}
+                </Text>
+              }
+            />
+            /* <ScrollView
               style={{ maxHeight: listMaxHeight }}
               nestedScrollEnabled
               persistentScrollbar
@@ -619,7 +703,7 @@ const PartsCatalogDropdown = ({
                   />
                 ))
               )}
-            </ScrollView>
+            </ScrollView> */
           )}
           
         </View>
@@ -737,16 +821,18 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px13,
     color: Colors.blue7,
   },
+  // Serial numbers use the "Serial Parts" bar's font and size; 'normal' drops the card's bold.
+  serialNoText: {
+    fontFamily: theme.fontFamily.medium,
+    fontSize: theme.fontSize.px13,
+    fontWeight: 'normal',
+  },
   serialList: {
     marginHorizontal: 10,
     marginBottom: 6,
     borderWidth: 1,
     borderColor: Colors.gray5,
     borderRadius: 8,
-  },
-  // Same size as the part name in the row above.
-  serialNoText: {
-    fontSize: theme.fontSize.sm,
   },
   disabled: {
     opacity: 0.35,

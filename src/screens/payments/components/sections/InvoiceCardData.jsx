@@ -201,7 +201,9 @@ const InvoiceCardData = ({
 
       <View style={styles.woBox}>
        
-        {LINE_ITEMS?.map(item => (
+        {LINE_ITEMS?.map(item => {
+          const LineIcon = item.SvgIcon;
+          return (
           // <View key={item?.key}>
           <View key={item?.key} style={styles.lineGroup}>
             <View style={styles.lineRow}>
@@ -217,7 +219,7 @@ const InvoiceCardData = ({
                 accessible={true}
                 accessibilityLabel={payments_test_ids.invoice_card_line_toggle(interfacenumber ?? sono, item?.key)}
               >
-                <item.SvgIcon width={theme.iconSize.xs} height={theme.iconSize.xs} />
+                <LineIcon width={theme.iconSize.xs} height={theme.iconSize.xs} />
                 <Text style={styles.lineType} numberOfLines={1}>
                   {item?.label} ({item.count}){'  '}
                   <Text style={styles.lineSubtotal}>Subtotal {item?.subtotal}</Text>
@@ -364,7 +366,8 @@ const InvoiceCardData = ({
               </View>
             )}
           </View>
-        ))}
+        );
+        })}
       </View>
     </View>
   );

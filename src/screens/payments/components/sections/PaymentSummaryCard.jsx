@@ -95,9 +95,9 @@ const PaymentSummaryCard = ({
           </View>
         </AmountCell>
       </View>
-      {isExceedingRemaining ? (
+      {isExceedingRemaining && (
         <Text style={styles.errorText}>Amount cannot exceed $ {maxAllowedAmount}</Text>
-      ) : null}
+      )}
 
       <View style={styles.divider} />
 
