@@ -1246,6 +1246,8 @@ export const labor_catalog_test_ids = {
 
 export const estimate_card_test_ids = {
   card: id => `estimate_card_${id}`,
+  name: id => `estimate_card_name_${id}`,
+  number: id => `estimate_card_number_${id}`,
   location: id => `estimate_card_location_${id}`,
   add_tag: id => `estimate_card_add_tag_${id}`,
   memory_board: id => `estimate_card_memory_board_${id}`,
