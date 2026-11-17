@@ -30,6 +30,7 @@ import { LoginValidation } from '../screens/login/ValidateLogin';
 import { applyFreshSchema } from '../sqlDatabase/LocalDbComponents/DbSchema';
 import { initComPDF } from '../utils/ComPDFService';
 import { syncEstimatesFromServer } from '../screens/estimate/data/estimateLocalData';
+import { loadScreenPreferences } from './ScreenPreferenceService';
 
 const FORM_ATTRIBUTE_DOWNLOAD_BATCH_SIZE = 5;
 
@@ -129,6 +130,8 @@ const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
     withStep('Sync parts data', () => syncPartsData());
   });
   await Promise.all([
+    // Screen names / visibility (integration -> sponsor -> division; role/user came with the permissions).
+    withStep('Load screen preferences', () => loadScreenPreferences()),
     withStep('Sync step choices', () => localdbStepChoice(undefined)),
     withStep('Download preferences', () => downloadPreferences()),
     withStep('Download master fields', () => downloadMasterFields()),

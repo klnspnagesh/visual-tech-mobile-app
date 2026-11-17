@@ -6,6 +6,7 @@ import {
   Pressable,
 } from 'react-native';
 import { PART_SEARCH_BY } from '../../utils/partSearch';
+import { useScreenPreferences } from '../../store/screenPreferencesStore';
 
 import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
@@ -59,11 +60,16 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
     </View>
   );
 
-  // Optional "Search by" chips -- All (default) / Part # / Description / Mfg. Never required: All searches
-  // every field, exactly as before.
+  // Optional "Search by" chips. Their names come from screen preferences (parts.searchBy.*); a chip no
+  // level names is not shown, and with no field chip named the row is not shown at all. Never required:
+  // nothing picked searches every field. Tapping the picked chip again goes back to every field.
+  const { label: screenLabel, visible: screenVisible } = useScreenPreferences();
+  const searchByOptions = PART_SEARCH_BY.filter((opt) => screenVisible(opt.key));
+  const showSearchBy = searchByOptions.some((opt) => opt.value !== '');
+
   const renderSearchBy = () => (
     <View style={styles.searchByRow}>
-      {PART_SEARCH_BY.map((opt) => {
+      {searchByOptions.map((opt) => {
         const active = (searchBy || '') === opt.value;
         const id = `parts_search_by_${opt.value || 'all'}`;
         return (
@@ -74,9 +80,9 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
             accessibilityLabel={id}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
-            onPress={() => onSearchByChange?.(opt.value)}
+            onPress={() => onSearchByChange?.(active ? '' : opt.value)}
             style={[styles.searchByChip, active && styles.searchByChipActive]}>
-            <Text style={[styles.searchByText, active && styles.searchByTextActive]}>{opt.label}</Text>
+            <Text style={[styles.searchByText, active && styles.searchByTextActive]}>{screenLabel(opt.key)}</Text>
           </Pressable>
         );
       })}
@@ -122,7 +128,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
         </Pressable>
       )}
     </View>
-    {onSearchByChange && renderSearchBy()}
+    {onSearchByChange && showSearchBy && renderSearchBy()}
     </View>
   );
 };

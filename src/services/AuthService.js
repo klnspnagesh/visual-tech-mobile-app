@@ -33,6 +33,7 @@ import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { secretAuthKey, VERSION } from '@env';
 import { ninePackApi, middlewareApi } from './ApiClient';
+import { updateScreenPreferenceLevels } from '../store/screenPreferencesStore';
 export { getWoAttachmentsWithLinks,  originalWoDownLoadAttachments } from './AttachmentServices';
 
 export const loginAsync = async (username, password, companyId, uuidNo, inpObj, traningCheck) => {
@@ -131,6 +132,15 @@ export const refreshAuthToken = async () => {
 export const fetchRolePermissionsAsync = async (userId) => {
   try {
     const res = await middlewareApi.get(`/Maintenance/user/role_permissions/fetch?user_id=${userId}`);
+    // The same answer carries the role's and the user's screen preferences, the two most specific
+    // levels (the web reads them the same way, permissions_service.js).
+    const body = res?.data;
+    if (body && ('role_screen_preferences' in body || 'user_screen_preferences' in body)) {
+      updateScreenPreferenceLevels({
+        role: body.role_screen_preferences ?? null,
+        user: body.user_screen_preferences ?? null,
+      });
+    }
     // null vs {} is meaningful to the caller: null means the API never
     // answered (offline, HTTP error) so the cached permissions stand, while {}
     // means it answered and this role is granted nothing - every check false.
