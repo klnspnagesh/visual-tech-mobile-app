@@ -17,6 +17,7 @@ import {
   LABORTIMESHEET,
   RESET_PASSWORD,
   TOP_TABS_NAVIGATION,
+  USERSCREEN,
   notesTagsTypes,
   settingsTechName,
   Varaitions,
@@ -547,6 +548,25 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
           )}
 
           {/* OPTIONS */}
+
+          
+               <Pressable
+            testID={settings_modal_test_ids.settings_modal_user_profile}
+            accessible={true}
+            accessibilityLabel={settings_modal_test_ids.settings_modal_user_profile}
+            onPress={() => {
+              handleModal();
+              navigation.navigate(USERSCREEN);
+            }}
+          >
+            <View style={styles.firstView}>
+              <CustomText
+                txtStyle={styles.innerTextView(fontSize)}
+                text={Strings.PROFILE}
+              />
+            </View>
+          </Pressable>
+          
           <Pressable
             testID={settings_modal_test_ids.settings_modal_change_password}
             accessible={true}

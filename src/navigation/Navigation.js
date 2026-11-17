@@ -46,6 +46,7 @@ import {
   LABORDETAILS,
   PARTSSCREEN,
   LABORSCREEN,
+  USERSCREEN,
   LABORTIMESHEET,
   EDITLABORTIMESHEET,
   GLOBALSEARCH,
@@ -101,6 +102,7 @@ import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
+import UserTopTabsNavigation from './UserTopTabsNavigation';
 import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
 // import CustomerSurveyListScreen from '../screens/survey/CustomerSurveyListScreen';
 // import CustomerSurveyKioskScreen from '../screens/survey/CustomerSurveyKioskScreen';
@@ -172,6 +174,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={LABORDETAILS} component={LaborDetails} />
       <ProtectedStack.Screen name={PARTSSCREEN} component={PartsScreen} />
       <ProtectedStack.Screen name={LABORSCREEN} component={LaborScreen} />
+      <ProtectedStack.Screen name={USERSCREEN} component={UserTopTabsNavigation} />
       <ProtectedStack.Screen name={Strings.EQUIPMENT_INFO} component={EquipmentInfo} />
       <ProtectedStack.Screen name={Strings.CHART_FULLSCREEN} component={ChartFullScreen} />
       <ProtectedStack.Screen name={Strings.WOLISTIMAGESCREEN} component={WoListImageScreen} />
