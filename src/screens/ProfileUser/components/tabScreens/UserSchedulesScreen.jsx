@@ -13,6 +13,8 @@ import { UserMainHeader } from '../utils/UserMainHeader';
 import { user_profile_test_ids } from '../../../../utils/AutomationTestId';
 import Loader from '../../../../utils/Loader';
 import { WorkFlowStyles } from '../../../workflow/WorkFlowStyles';
+import { selectFontScale, selectOsTextScale, useAppScaleStore } from '../../../../theme/scaleStore';
+import { combinedTextScale } from '../../../../theme/scaleConfig';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -65,6 +67,12 @@ const findOverlappingPair = shifts => {
   return null;
 };
 
+// About what one of the three Start / End / Break columns needs at the default
+// text size. Above it the columns get this much per unit of text scale, so they
+// wrap onto their own rows instead of clipping their times; at the default size
+// (or smaller) there is no minimum and the row is unchanged.
+const SCHEDULE_FIELD_MIN_WIDTH = 96;
+
 const renderCalendarLogo = () => <CalendarIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />;
 const NOOP = () => {};
 
@@ -75,6 +83,13 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
   const [activeShiftIndex, setActiveShiftIndex] = useState(null);
   const [activeField, setActiveField] = useState(null);
   const [pickerDate, setPickerDate] = useState(() => new Date());
+  const textScale = combinedTextScale(
+    useAppScaleStore(selectFontScale),
+    useAppScaleStore(selectOsTextScale),
+  );
+  const scheduleFieldWidth = {
+    minWidth: textScale > 1 ? Math.round(SCHEDULE_FIELD_MIN_WIDTH * textScale) : 0,
+  };
 
   const getShifts = day => {
     const shifts = schedule[day]?.shifts;
@@ -167,17 +182,23 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             style={styles.overlapButton}
             onPress={() => endFirstBlockEarly(day, earlierIndex, laterIndex)}
             testID={user_profile_test_ids.schedule_overlap_end_first(day)}
+            accessible={true}
             accessibilityLabel={user_profile_test_ids.schedule_overlap_end_first(day)}
           >
-            <Text style={styles.overlapButtonText}>End first block at {formatDisplayTime(shifts[laterIndex].startTime)}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.overlapButtonText}>
+              End first block at {formatDisplayTime(shifts[laterIndex].startTime)}
+            </Text>
           </Pressable>
           <Pressable
             style={styles.overlapButton}
             onPress={() => mergeIntoOneBlock(day, indexA, indexB)}
             testID={user_profile_test_ids.schedule_overlap_merge(day)}
+            accessible={true}
             accessibilityLabel={user_profile_test_ids.schedule_overlap_merge(day)}
           >
-            <Text style={styles.overlapButtonText}>Merge into one block</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.overlapButtonText}>
+              Merge into one block
+            </Text>
           </Pressable>
         </View>
       </View>
@@ -187,8 +208,14 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
   const renderShiftCard = (day, shift, shiftIndex, isConflict) => (
     <View key={shiftIndex} style={styles.card}>
       <View style={styles.scheduleRow}>
-        <Pressable style={styles.scheduleRowItem} onPress={() => openTimePicker(day, shiftIndex, 'startTime')}>
+        <Pressable
+          style={[styles.scheduleRowItem, scheduleFieldWidth]}
+          onPress={() => openTimePicker(day, shiftIndex, 'startTime')}
+          testID={user_profile_test_ids.schedule_start_time_field(day, shiftIndex)}
+          accessible={false}
+        >
           <CustomTextInputField
+            testID={user_profile_test_ids.schedule_start_time_input(day, shiftIndex)}
             label="Start Time"
             placeholder="Select"
             value={formatDisplayTime(shift.startTime)}
@@ -200,8 +227,14 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             LogoComponent={renderCalendarLogo}
           />
         </Pressable>
-        <Pressable style={styles.scheduleRowItem} onPress={() => openTimePicker(day, shiftIndex, 'endTime')}>
+        <Pressable
+          style={[styles.scheduleRowItem, scheduleFieldWidth]}
+          onPress={() => openTimePicker(day, shiftIndex, 'endTime')}
+          testID={user_profile_test_ids.schedule_end_time_field(day, shiftIndex)}
+          accessible={false}
+        >
           <CustomTextInputField
+            testID={user_profile_test_ids.schedule_end_time_input(day, shiftIndex)}
             label="End Time"
             placeholder="Select"
             value={formatDisplayTime(shift.endTime)}
@@ -213,8 +246,9 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             LogoComponent={renderCalendarLogo}
           />
         </Pressable>
-        <View style={styles.scheduleRowItem}>
+        <View style={[styles.scheduleRowItem, scheduleFieldWidth]}>
           <CustomTextInputField
+            testID={user_profile_test_ids.schedule_break_input(day, shiftIndex)}
             label="Break"
             // Free text like the web ("1h", "30m") - both apps store the same string.
             placeholder="1h"
@@ -227,6 +261,7 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
       <View style={styles.noteRow}>
         <View style={styles.noteField}>
           <CustomTextInputField
+            testID={user_profile_test_ids.schedule_note_input(day, shiftIndex)}
             label="Note"
             placeholder="Add a note"
             value={shift.note ?? ''}
@@ -238,6 +273,9 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
           onPress={() => removeShift(day, shiftIndex)}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           style={styles.deleteButton}
+          testID={user_profile_test_ids.schedule_delete_block(day, shiftIndex)}
+          accessible={true}
+          accessibilityLabel={user_profile_test_ids.schedule_delete_block(day, shiftIndex)}
         >
           <DeleteIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
         </Pressable>
@@ -255,10 +293,15 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
             value={!!dayData.enabled}
             onValueChange={val => toggleDay(day, val)}
             label={day}
+            testID={user_profile_test_ids.schedule_day_checkbox(day)}
           />
           <Pressable
             onPress={() => clearDay(day)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            style={styles.clearDayButton}
+            testID={user_profile_test_ids.schedule_clear_day(day)}
+            accessible={true}
+            accessibilityLabel={user_profile_test_ids.schedule_clear_day(day)}
           >
             <DeleteIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
           </Pressable>
@@ -275,6 +318,7 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
               onPress={() => addShift(day)}
               btnSizeValue={16}
               style={styles.addTimeBlockButton}
+              testID={user_profile_test_ids.schedule_add_time_block(day)}
             />
           </>
         )}
@@ -308,6 +352,9 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
               value={!!autoClockInEnabled}
               onValueChange={onAutoClockInChange}
               trackColor={{ true: Colors.blue7 }}
+              testID={user_profile_test_ids.schedule_auto_clock_in_switch}
+              accessible={true}
+              accessibilityLabel={user_profile_test_ids.schedule_auto_clock_in_switch}
             />
           </View>
         }
@@ -358,10 +405,14 @@ const styles = StyleSheet.create({
   },
   scheduleRow: {
     flexDirection: 'row',
+    // Columns drop to the next row once their minWidth (scheduleFieldWidth) no longer fits.
+    flexWrap: 'wrap',
     gap: 8,
   },
   scheduleRowItem: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
   },
   noteRow: {
     flexDirection: 'row',
@@ -369,10 +420,17 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   noteField: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
   },
   deleteButton: {
     marginTop: 18,
+    flexShrink: 0,
+  },
+  clearDayButton: {
+    flexShrink: 0,
   },
   overlapBox: {
     marginTop: 8,
@@ -393,6 +451,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   overlapButton: {
+    // Keeps a long label inside the box so it can shrink to fit.
+    maxWidth: '100%',
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 6,
@@ -411,8 +471,10 @@ const styles = StyleSheet.create({
   autoClockInRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
   },
   autoClockInLabel: {
+    flexShrink: 1,
     marginRight: 8,
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.medium,

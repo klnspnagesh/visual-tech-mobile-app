@@ -817,6 +817,7 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   serialBarText: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.px13,
     color: Colors.blue7,

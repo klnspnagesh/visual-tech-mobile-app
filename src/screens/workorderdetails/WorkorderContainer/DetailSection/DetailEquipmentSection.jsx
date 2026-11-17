@@ -231,7 +231,9 @@ useEffect(() => {
         <CollapseHeader>
           <Pressable
             testID={work_order_test_ids.work_order_details_equipment_toggle}
-            accessible={true}
+            // Not accessible: it wraps the header's own icon buttons, and an accessible
+            // container hides its children (and their testIDs) from iOS automation.
+            accessible={false}
             accessibilityLabel={work_order_test_ids.work_order_details_equipment_toggle}
             onPress={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}
             style={WoDetailsStyles.collapseHeaderView}>

@@ -841,8 +841,10 @@ export default function LaborTimeSheet({ route, navigation }) {
               <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
             </View>
           )} */}
-          <Animated.View entering={SlideInRight.duration(800)} style={styles.floatingBottom}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          {/* flexShrink: the bar stays inside floatingRow at a large text size; the
+              label gives way (shrinks to fit) and the running total keeps its size. */}
+          <Animated.View entering={SlideInRight.duration(800)} style={[styles.floatingBottom, styles.shrink]}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 }}>
               {!isLocked && canEditTimeLog &&
               (<Pressable
                 testID={labor_test_ids.labor_time_sheet_total_lock_toggle}
@@ -852,7 +854,13 @@ export default function LaborTimeSheet({ route, navigation }) {
                 {isTotalTimeEditable ? <LockIcon width={theme.iconSize.px18} height={theme.iconSize.px18} color="#fff" /> : <UnlockIcon width={theme.iconSize.px18} height={theme.iconSize.px18} color="#fff" />}
               </Pressable>
               )}
-              <Text style={styles.bottomLabel}>Total Hours</Text>
+              <Text
+                style={[styles.bottomLabel, styles.shrink]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}>
+                Total Hours
+              </Text>
             </View>
             <LaborTotalHoursText
               items={dataForTotals}

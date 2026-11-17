@@ -22,13 +22,33 @@ import PaymentProcessModal from './PaymentModals/PaymentProcessModal';
 import { payments_test_ids } from '../../utils/AutomationTestId';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import usePartsStore from '../../store/PartsStore';
+import { scaleIconBox } from '../../utils/Values';
+import { useFontSize } from '../../components/FontSizeContext';
+import { ScaleLimit } from '../../theme/ScaleLimit';
 
 // $ in a circle for the Collect button; DynamicButton sizes it through width/height.
-const DollarCircleIcon = ({ width, height, style }) => (
-  <View style={[styles.dollarCircle, { width, height, borderRadius: width / 2 }, style]}>
-    <Text style={[styles.dollarCircleText, { fontSize: width * 0.6 }]}>$</Text>
-  </View>
-);
+// It is an icon, so the circle grows with the icon-size setting (scaleIconBox, re-rendered by
+// useFontSize) and the $ is held to that same scale rather than the text setting, so it never
+// outgrows the circle.
+const DollarCircleIcon = ({ width, height, style }) => {
+  useFontSize();
+  const boxWidth = scaleIconBox(width);
+  const boxHeight = scaleIconBox(height);
+  const glyphScale = width > 0 ? boxWidth / width : 1;
+  return (
+    <View
+      style={[
+        styles.dollarCircle,
+        { width: boxWidth, height: boxHeight, borderRadius: boxWidth / 2 },
+        style,
+      ]}
+    >
+      <ScaleLimit text={glyphScale} icon={glyphScale} exact>
+        <Text style={[styles.dollarCircleText, { fontSize: width * 0.6 }]}>$</Text>
+      </ScaleLimit>
+    </View>
+  );
+};
 
 const ApplyAndCollectPayments = ({ navigation, route }) => {
   const woObject = route?.params?.woObject;

@@ -271,7 +271,9 @@ const searchFilterFunction = (text) => {
           <CollapseHeader>
             <Pressable
               testID={work_order_test_ids.work_order_details_contacts_toggle}
-              accessible={true}
+              // Not accessible: it wraps the contacts icon and add-contact
+              // buttons, which iOS would otherwise hide from Appium.
+              accessible={false}
               accessibilityLabel={work_order_test_ids.work_order_details_contacts_toggle}
               onPress={() => toggleCollapse(Strings.WODETAILSCONTACTS)}
               style={WoDetailsStyles.collapseHeaderView}>

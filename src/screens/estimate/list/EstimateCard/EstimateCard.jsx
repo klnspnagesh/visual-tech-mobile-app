@@ -59,7 +59,10 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
     <View style={styles.card}>
       <TouchableHighlight
         testID={estimate_card_test_ids.card(estimateId)}
-        accessible={true}
+        // Not one accessibility element: the card holds its own buttons
+        // (memory board, contact, location, tags, stats), which iOS would
+        // otherwise hide from Appium.
+        accessible={false}
         accessibilityLabel={estimate_card_test_ids.card(estimateId)}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
@@ -76,7 +79,8 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
                 accessible={true}
                 accessibilityLabel={estimate_card_test_ids.name(estimateId)}
                 style={styles.titleName}
-                numberOfLines={1}>
+                numberOfLines={1}
+                ellipsizeMode="tail">
                 {card.titleName}
               </Text>
               <Text
@@ -84,7 +88,8 @@ const EstimateCard = ({estimateId, navigation, openModal}) => {
                 accessible={true}
                 accessibilityLabel={estimate_card_test_ids.number(estimateId)}
                 style={styles.titleNumber}
-                numberOfLines={1}>
+                numberOfLines={1}
+                ellipsizeMode="tail">
                 {card.titleNumber}
               </Text>
             </View>

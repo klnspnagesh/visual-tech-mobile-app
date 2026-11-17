@@ -199,7 +199,9 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     <View style={styles.listPageMainView}>
       <TouchableHighlight
         testID={work_order_test_ids.work_order_card_click}
-        accessible={true}
+        // Not one accessibility element: the card holds its own buttons and
+        // labelled fields, which iOS would otherwise hide from Appium.
+        accessible={false}
         accessibilityLabel={work_order_test_ids.work_order_card_click}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}

@@ -41,9 +41,13 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    // The "Use default colors" switch drops below the title at a large text size.
+    flexWrap: 'wrap',
+    rowGap: 4,
     marginTop: 8,
   },
   colorsHeaderTitle: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black,
@@ -51,8 +55,10 @@ export const styles = StyleSheet.create({
   useDefaultColorsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexShrink: 1,
   },
   useDefaultColorsLabel: {
+    flexShrink: 1,
     marginRight: 8,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.xs,
@@ -80,8 +86,10 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.gray5,
     marginRight: 10,
+    flexShrink: 0,
   },
   colorHexText: {
+    flexShrink: 1,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black,
@@ -109,7 +117,10 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
   },
   toggleTextBlock: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     paddingRight: 12,
   },
   toggleTitle: {
@@ -122,5 +133,8 @@ export const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     color: Colors.gray3,
     marginTop: 2,
+  },
+  toggleSwitch: {
+    flexShrink: 0,
   },
 });
