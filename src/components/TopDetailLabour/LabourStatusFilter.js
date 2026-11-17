@@ -79,9 +79,13 @@ const StatusButton = memo(
                 ]}
                 onPress={onPress}
             >
-                {loading && active ? (
-                    <ActivityIndicator size="small" color="#fff" style={{ marginRight: 6 }} />
-                ) 
+                {loading ? (
+                    <ActivityIndicator
+                        size="small"
+                        color={active ? "#fff" : "#555"}
+                        style={{ marginRight: active ? 6 : 4 }}
+                    />
+                )
                 : (
                     iconName && (
                         <Icon
@@ -126,6 +130,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
     const [startedInfoModalVisible, setStartedInfoModalVisible] = useState(false);
     const [startedInfoMessage, setStartedInfoMessage] = useState('');
     const [assignmentScheduleModalVisible, setAssignmentScheduleModalVisible] = useState(false);
+    const [undoTravelInProgress, setUndoTravelInProgress] = useState(false);
 
   const isLunchTask = useMemo(() => {
     return Boolean(
@@ -346,11 +351,60 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
         return;
       }
 
-      // Undo Travel → open the Create Assignment Record Schedule overlay.
-      // The previous assignment is closed (marked Done) from the modal's Save
-      // flow, right before it creates the new assignment — see closePreviousAssignmentOnUndoTravel.
       if (uiStatus === 'Undo Travel') {
-        setAssignmentScheduleModalVisible(true);
+        // The button spinner stays on from the Addlabourlines call until the replace fires; on
+        // success this screen unmounts with it still on, so it is only cleared on a failure path.
+        setUndoTravelInProgress(true);
+        let navigating = false;
+        try {
+          const undoRes = await closePreviousAssignmentOnUndoTravel();
+          if (!undoRes) return;
+
+          const customer_id =
+            useWorkOrderListStore.getState().assignments[assignmentid]?.customerId ?? initialParams?.custNo;
+          const navWoData = await fetchDetails(
+            sono,
+            customer_id,
+            interface_number,
+            undoRes?.assignment_status || '',
+            assignmentid,
+            initialParams?.woObject?.Technician?.reference_type ?? notesTagsTypes.work_order
+          );
+          if (!navWoData) return;
+
+          navigating = true;
+          InteractionManager.runAfterInteractions(() => {
+            try {
+              clearZustData();
+              replaceNavigation({
+                to: TOP_TABS_NAVIGATION,
+                params: {
+                  sono: navWoData?.id,
+                  interfacenumber: navWoData?.interfacenumber,
+                  custNo: navWoData?.Customer?.id,
+                  customerName: navWoData?.Customer?.name,
+                  customerDesc: navWoData?.Customer?.description
+                    ? navWoData?.Customer?.description
+                    : '',
+                  cookies: '',
+                  attachment: navWoData?.attachments,
+                  woObject: navWoData,
+                  woName: navWoData?.name || '',
+                  screen: Strings.DETAILS,
+                  assignmentId: navWoData?.assignmentId ?? assignmentid,
+                },
+                navigation: navigation,
+              });
+            } catch (navError) {
+              console.error('Error re-opening assignment after undo travel:', navError);
+              setUndoTravelInProgress(false);
+            }
+          });
+        } catch (error) {
+          console.error('Error in undo travel:', error);
+        } finally {
+          if (!navigating) setUndoTravelInProgress(false);
+        }
         return;
       }
 
@@ -394,7 +448,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
     try {
       const res = await statusChangeApi({
         workorder_id: sono,
-        laborstatus: STATUS_MAP['Done'],
+        laborstatus: STATUS_MAP['Undo Travel'],
         is_manual: isManual,
         starttime: rounded,
         stoptime: rounded,
@@ -491,7 +545,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow, signature
                         key={label}
                         label={label}
                         active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
-                        loading={loadingStatus === label}
+                        loading={loadingStatus === label || (label === 'Undo Travel' && undoTravelInProgress)}
                         onPress={() => (
                             signatureGateRef.current.signatureMissing && !STATUSES_ALLOWED_WITHOUT_SIGNATURE.includes(label)
                                 ? signatureGateRef.current.onSignatureRequired?.()

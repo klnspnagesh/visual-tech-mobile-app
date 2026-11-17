@@ -6,6 +6,7 @@ import { ensureAiAliasTable } from './DbAiAlias';
 import { ensureDataplateOcrHistoryTable } from './DbDataplateOcrHistory';
 import { ensurePartsTable } from './DbParts';
 import { ensureRegistryCartTable, ensureRegistryCartSnapshotTable } from './DbRegistryCart';
+import { clearTableColumnsCache } from '../DbWriteQueue';
 
 const DEVICE_OWNED_TABLES = [
   ['ai_alias', ensureAiAliasTable],
@@ -49,13 +50,7 @@ const dropLocalTables = tableNames =>
     );
   });
 
-// Login always re-authenticates and re-downloads everything anyway (logout()
-// has already emptied every table), so there's nothing to gain from comparing
-// schemas here. Every server-defined table is dropped and recreated: the
-// statements are all CREATE TABLE IF NOT EXISTS, which never alters a table
-// that already exists, so without the drop an added/changed column would never
-// reach a device that already has the table. Also records the app version as
-// the baseline that checkAndApplySchemaUpdate() below compares against later.
+
 export const applyFreshSchema = async () => {
   const schema = await fetchMobileSchemaAsync();
   const tableNames = [...schema.maintenancequeries, ...schema.transactionqueries]
@@ -65,6 +60,7 @@ export const applyFreshSchema = async () => {
 
   await dropLocalTables(tableNames);
   await createLocalTables(schema.transactionqueries, schema.maintenancequeries);
+  clearTableColumnsCache();
   const serverTables = new Set(tableNames.map(name => name.toLowerCase()));
   await Promise.all(
     DEVICE_OWNED_TABLES
