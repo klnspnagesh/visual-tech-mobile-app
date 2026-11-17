@@ -283,6 +283,9 @@ const PartsDetails = ({ navigation, route }) => {
             image={partImage}
             fallbackSource={partDetails?.partslogo}
             style={styles.productImage}
+            // logoSize={theme.iconSize.giant}
+            // Fills the 70% image box: 140px tall in portrait, 84px in landscape.
+            logoSize={isLandscape ? theme.iconSize.giant : theme.iconSize.giant * 2}
           />
         </View>
  

@@ -124,7 +124,6 @@ export const useWorkOrderListStore = create(
           technicianIds: Technician.map((t) => t.assignment_id),
           tagIds: tags.map((t) => t.id),
         };
-
         if (Customer?.id) state.customersById[Customer.id] = Customer;
         if (contact?.contact_id) {
           const existingContact = state.contactsById[contact.contact_id] || {};
@@ -339,6 +338,11 @@ export const useWorkOrderListStore = create(
         if (!tag || tag_id == null) return;
 
         const tagId = MathTruncStringHandler(tag_id);
+        // A tag added offline is keyed by its uuid until it syncs; drop that key
+        // when the server id arrives so the tag isn't shown twice.
+        const staleKey =
+          tag.uuid_id && String(tag.uuid_id) !== String(tagId) ? String(tag.uuid_id) : null;
+        if (staleKey != null) delete state.tagsById[staleKey];
         state.tagsById[tagId] = tag;
 
         // After upserting tag, ensure the assignment's tagIds are in sync
@@ -348,12 +352,15 @@ export const useWorkOrderListStore = create(
 
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
-          const existingTagIds = new Set(assignment.tagIds);
+          const existingTagIds = new Set(
+            assignment.tagIds.filter(tid => String(tid) !== staleKey)
+          );
           existingTagIds.add(tagId);
           state.assignments[assignmentId] = {
             ...assignment,
             tagIds: Array.from(existingTagIds),
           };
+
         } else {
           console.warn(`No assignment found for woId ${woId} when upserting tag.`);
         }
@@ -490,6 +497,11 @@ export const useWorkOrderListStore = create(
           }
           state.contactsById[id] = {...existingContact, ...incomingContact};
         });
+        state.contactsSyncVersion += 1;
+      }),
+
+    bumpContactsSyncVersion: () =>
+      set((state) => {
         state.contactsSyncVersion += 1;
       }),
 

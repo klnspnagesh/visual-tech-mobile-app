@@ -19,12 +19,12 @@ const FIT_CELL = {numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale
     ROW COMPONENT — flat list row
 ======================================================= */
 const Row = memo(
-  ({ item, rowId, onEdit, orientation, inCard, hideActivity, flaggedStart, flaggedEnd, isLocked, isTotalTimeEditable }) => {
+  ({ item, rowId, onEdit, canEdit = true, orientation, inCard, hideActivity, flaggedStart, flaggedEnd, isLocked, isTotalTimeEditable }) => {
     const { fontSize, iconSize } = useFontSize();
     const styles = getStyles(fontSize, iconSize);
     const duration = calcDuration(item?.start_time, item?.end_time);
     const displayDuration = duration ? duration.slice(0, 5) : duration;
-    const canEditTotal = !isLocked && !!item?.start_time;
+    const canEditTotal = canEdit && !isLocked && !!item?.start_time;
     const isClockEntry = /clock/i.test(item?.status || '');
     const isWorkflowEntry = !item?.status && item?.work_order_workflow_id;
     const workflowStatus = isWorkflowEntry
@@ -67,7 +67,7 @@ const Row = memo(
           accessible={true}
           accessibilityLabel={labor_test_ids.labor_time_sheet_start_time(rowId)}
           onPress={() => onEdit(item, "START")}
-          disabled={!item?.start_time}
+          disabled={!canEdit || !item?.start_time}
           style={[styles.timeCol, flaggedStart && styles.timeColFlagged]}
         >
           {item?.start_time ? (
@@ -82,7 +82,7 @@ const Row = memo(
           accessible={true}
           accessibilityLabel={labor_test_ids.labor_time_sheet_end_time(rowId)}
           onPress={() => onEdit(item, "END")}
-          disabled={!item?.end_time}
+          disabled={!canEdit || !item?.end_time}
           style={[styles.timeCol, { marginLeft: 6 }, flaggedEnd && styles.timeColFlagged]}
         >
           {item?.end_time ? (
@@ -111,6 +111,7 @@ const Row = memo(
   (prev, next) =>
     prev.item === next.item &&
     prev.rowId === next.rowId &&
+    prev.canEdit === next.canEdit &&
     prev.orientation === next.orientation &&
     prev.inCard === next.inCard &&
     prev.hideActivity === next.hideActivity &&
@@ -126,6 +127,7 @@ const Row = memo(
 function LaborTypeTime({
   sortedData,
   onEdit,
+  canEdit = true,
   orientation,
   flaggedIds,
   isLocked,
@@ -144,6 +146,7 @@ function LaborTypeTime({
         item={item}
         rowId={item?.workflow_activity_id ?? item?.work_order_timesheet_id ?? index}
         onEdit={onEdit}
+        canEdit={canEdit}
         orientation={orientation}
         flaggedStart={flaggedIds.has(`${item?.workflow_activity_id}:start`)}
         flaggedEnd={flaggedIds.has(`${item?.workflow_activity_id}:end`)}
@@ -151,7 +154,7 @@ function LaborTypeTime({
         isTotalTimeEditable={isTotalTimeEditable}
       />
     ),
-    [onEdit, orientation, flaggedIds, isLocked, isTotalTimeEditable]
+    [onEdit, canEdit, orientation, flaggedIds, isLocked, isTotalTimeEditable]
   );
 
   return (

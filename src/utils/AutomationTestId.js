@@ -75,6 +75,7 @@ export const work_order_test_ids = {
   work_order_details_notes_toggle: 'work_order_details_notes_toggle',
   work_order_details_contacts_toggle: 'work_order_details_contacts_toggle',
   work_order_details_add_contact: 'work_order_details_add_contact',
+  work_order_details_wo_contacts: 'work_order_details_wo_contacts',
   work_order_details_equipment_toggle: 'work_order_details_equipment_toggle',
   work_order_details_additional_fields_toggle: 'work_order_details_additional_fields_toggle',
   work_order_tag_modal_backdrop: 'work_order_tag_modal_backdrop',
@@ -708,6 +709,7 @@ export const parts_test_ids = {
   parts_filter_modal_cancel: 'parts_filter_modal_cancel_button',
   parts_filter_modal_apply: 'parts_filter_modal_apply_button',
   parts_filter_modal_part_number: 'parts_filter_modal_part_number_input',
+  parts_filter_modal_warehouse_error: 'parts_filter_modal_warehouse_error_text',
   parts_serial_card_cost_input: (serialNo) => `parts_serial_card_cost_input_${serialNo}`,
   parts_catalog_card_status_backdrop: (partNumber) => `parts_catalog_card_status_backdrop_${partNumber}`,
   parts_table_status_backdrop: (partNumber) => `parts_table_status_backdrop_${partNumber}`,
@@ -827,6 +829,11 @@ export const add_warranty_labor_modal_test_ids = {
   rate_input: 'add_warranty_labor_modal_rate_input',
   cancel_button: 'add_warranty_labor_modal_cancel_button',
   save_button: 'add_warranty_labor_modal_save_button',
+};
+
+export const user_main_header_test_ids = {
+  section_header: title => `user_main_header_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
+  section_header_add_button: title => `user_main_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
 };
 
 export const reason_for_delay_modal_test_ids = {
@@ -1132,6 +1139,7 @@ export const settings_modal_test_ids = {
   settings_modal_active_work_order: 'settings_modal_active_work_order',
   settings_modal_lunch_icon: 'settings_modal_lunch_icon',
   settings_modal_change_password: 'settings_modal_change_password',
+   settings_modal_user_profile: 'settings_modal_user_profile',
   settings_modal_time_log: 'settings_modal_time_log',
   settings_modal_time_log_icon: 'settings_modal_time_log_icon',
   settings_modal_transaction_log: 'settings_modal_transaction_log',
@@ -1562,4 +1570,14 @@ export const survey_kiosk_test_ids = {
   done_title: 'survey_kiosk_done_title',
   done_message: 'survey_kiosk_done_message',
   hand_back: 'survey_kiosk_hand_back_button',
+};
+
+export const user_profile_test_ids = {
+  signature_field: 'user_profile_signature_field',
+  signature_image: 'user_profile_signature_image',
+  address_field: 'user_profile_address_field',
+  avatar_edit: 'user_profile_avatar_edit',
+  change_image_button: 'user_profile_change_image_button',
+  schedule_overlap_end_first: day => `user_profile_schedule_overlap_end_first_${day}`,
+  schedule_overlap_merge: day => `user_profile_schedule_overlap_merge_${day}`,
 };

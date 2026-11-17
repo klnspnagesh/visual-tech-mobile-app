@@ -107,6 +107,8 @@ const PartsScreen = ({ navigation, route }) => {
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
+  // Last saved filter values, restored when the filter modal reopens
+  const [appliedFilters, setAppliedFilters] = useState(null);
   const [disableSave, setDisableSave] = useState(false);
   const [warehouseChecked, setWarehouseChecked] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -351,8 +353,16 @@ const searchFilterFunction = useCallback((text) => {
     getPartsList(search, 1, warehouseChecked);
   }, [search, warehouseChecked]);
 
-  const handleFilterApply = ({ partNumber, warehouseList, WarehouseCode, inHandCount = true }) => {
+  const handleFilterApply = ({
+    partNumber,
+    warehouseList,
+    WarehouseCode,
+    inHandCount = true,
+    selectedWarehouses,
+    selectedStock,
+  }) => {
     setfilterModal(false);
+    setAppliedFilters({ partNumber, selectedWarehouses, selectedStock });
     const searchText = partNumber?.trim() || search;
     if (searchText !== search) setSearch(searchText);
     setPage(1);
@@ -445,6 +455,7 @@ const searchFilterFunction = useCallback((text) => {
           visible={filterModal}
           onClose={() => setfilterModal(false)}
           onApply={handleFilterApply}
+          initialFilters={appliedFilters}
           // Picking for another screen (e.g. a proposal): allow switching catalogs.
           onCatalogSelect={
             route?.params?.returnTo
