@@ -1,0 +1,177 @@
+import RNFS from 'react-native-fs';
+import Environment from '../config/Environment';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, notesTagsTypes } from '../utils/constants';
+import Strings from '../utils/Strings';
+import { getAttachmentsByReferenceIdAndType } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { uploadMediaToBlob, getFileTimestamp } from './AttachmentServices';
+import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
+import { generateUuidGlobal } from './Uuid';
+
+export const getUserSettingAsync = async () => {
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl + `/Maintenance/usersetting/fetch?sponsor_id=${sponsor_id}&user_id=${user_id}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) throw new Error('Failed to fetch user setting');
+    const resJson = await response.json();
+    console.log('User setting fetched successfully:', resJson);
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+// The full user record (role, division, teams, packages, permissions, flags...)
+// that maintenance/user/setup expects back on save - same source the web's
+// profile page and admin User Setup modal use.
+export const getUserSetupAsync = async () => {
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+  const response = await fetch(
+    Environment.middleWareUrl + `/Maintenance/user/setup/fetch?sponsorId=${sponsor_id}`,
+    {
+      method: APIMETHODS.GET,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${getToken()}`,
+      },
+    },
+  );
+  if (!response.ok) throw new Error('Failed to fetch user setup');
+  const resJson = await response.json();
+  const users = Array.isArray(resJson?.data) ? resJson.data : [];
+  return users.find(user => String(user?.user_id) === String(user_id)) ?? null;
+};
+
+const postJson = async (url, payload, fallbackMessage) => {
+  const response = await fetch(url, {
+    method: APIMETHODS.POST,
+    headers: {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `${BEARER_VALUE} ${getToken()}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const resJson = await response.json().catch(() => null);
+  if (!response.ok || resJson?.success === false) {
+    throw new Error(resJson?.message || resJson?.reason || fallbackMessage);
+  }
+  return resJson;
+};
+
+// Details tab save - the user record itself.
+export const saveUserSetupAsync = payload =>
+  postJson(Environment.ninePackUrl + '/maintenance/user/setup', payload, 'Unable to save user');
+
+// Schedule tab save - setting_data holds one key per section (currently "schedule").
+export const saveUserSettingAsync = payload =>
+  postJson(Environment.middleWareUrl + '/Maintenance/usersetting/add', payload, 'Unable to save schedule');
+
+// Profile signature and image - attachments (reference_type user, reference_id
+// user_id), same as the web. Both share the reference type, so the file name
+// prefix (also the web's) tells them apart.
+export const USER_SIGNATURE_PREFIX = 'user_signature_';
+export const USER_IMAGE_PREFIX = 'user_image_';
+
+// Latest profile row with this prefix in the local DB, a pending offline save included.
+export const getLocalUserAttachmentAsync = async (userId, prefix) => {
+  const rows = await getAttachmentsByReferenceIdAndType(userId, notesTagsTypes.user).catch(() => []);
+  return [...(rows || [])]
+    .filter(row => String(row?.file_name ?? '').startsWith(prefix))
+    .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))[0] || null;
+};
+
+// Same flow as WoSignatureService's saveWoSignature: uploadMediaToBlob - online
+// it uploads, registers and writes the attachment/link rows; offline it writes a
+// pending row and queues the upload.
+const uploadUserAttachment = async ({ userId, prefix, fileType, localPath, fileName, existingAttachmentId }) => {
+  const previous = await getLocalUserAttachmentAsync(userId, prefix);
+
+  // Only a real numeric server id updates that record in place - an unsynced
+  // row's id is a temporary uuid the server doesn't know.
+  const isServerId = /^\d+$/.test(String(existingAttachmentId ?? ''));
+  const result = await uploadMediaToBlob(localPath, {
+    reference_id: userId,
+    reference_type: notesTagsTypes.user,
+    work_order_id: 0,
+    uuid_uuid: await generateUuidGlobal(),
+    file_type: fileType,
+    file_name: fileName,
+    existing_attachment_id: isServerId ? existingAttachmentId : null,
+  });
+
+  // The previous file's cached copy would otherwise stay on the device.
+  // Skipped while that row is still pending (local path_url): its queued
+  // upload reads that file.
+  const oldPath = previous?.original_path_url;
+  if (oldPath && !previous.local_file_path && !oldPath.startsWith('http')) {
+    await RNFS.unlink(oldPath.startsWith('file://') ? oldPath.slice(7) : oldPath).catch(() => {});
+  }
+  return result;
+};
+
+// The drawn PNG is written to device storage first, then uploaded.
+export const saveUserSignatureAsync = async ({ userId, signatureData, existingAttachmentId }) => {
+  const fileName = `${USER_SIGNATURE_PREFIX}${userId}_${getFileTimestamp()}.png`;
+  const localPath = await storeLocalDeviceAttachments('original_' + fileName, signatureData.split(',')[1]);
+  return uploadUserAttachment({
+    userId,
+    prefix: USER_SIGNATURE_PREFIX,
+    fileType: 'Signature',
+    localPath,
+    fileName,
+    existingAttachmentId,
+  });
+};
+
+// localUri: the picked/captured photo (file://...).
+export const saveUserImageAsync = async ({ userId, localUri, existingAttachmentId }) => {
+  const ext = /\.([a-z0-9]+)$/i.exec(localUri.split('?')[0])?.[1]?.toLowerCase() || 'jpg';
+  const fileName = `${USER_IMAGE_PREFIX}${userId}_${getFileTimestamp()}.${ext}`;
+  return uploadUserAttachment({
+    userId,
+    prefix: USER_IMAGE_PREFIX,
+    fileType: 'Image',
+    localPath: localUri,
+    fileName,
+    existingAttachmentId,
+  });
+};
+
+export const getUserDetailsAsync = async () => {
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl + `/Maintenance/get/user?userid=${user_id}&sponsorId=${sponsor_id}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) throw new Error('Failed to fetch user setting');
+    const resJson = await response.json();
+    console.log('User setting fetched successfully:', resJson);
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
