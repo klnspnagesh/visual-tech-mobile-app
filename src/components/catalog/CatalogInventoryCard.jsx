@@ -7,6 +7,7 @@ import {scaleIconBox} from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
 import {catalogColors, catalogTextStyles} from './catalog.styles';
 import ShareIcon from '../../assets/Images/share.svg';
+import NinePackLogo, {isNinePackLogo} from '../atoms/NinePackLogo';
 
 const IMAGE_SIZE = 70;
 const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
@@ -16,7 +17,7 @@ const HIT_SLOP = {top: 8, bottom: 8, left: 8, right: 8};
  * optional image, title link, a status tag on the right (e.g. "16 in Stock"),
  * detail lines, price, share and the quantity box.
  *
- * imageSource: omit for items without an image slot (labor)
+ * imageSource: omit for items without an image slot (labor); NINE_PACK_LOGO draws <NinePackLogo>
  * tag:         { label, color? }
  * lines:       detail strings under the title
  * footerLine:  detail string above the price (e.g. "Warehouse: 152")
@@ -42,7 +43,16 @@ const CatalogInventoryCard = ({
     <View style={styles.card} testID={testID}>
       {imageSource ? (
         <View style={styles.imageFrame}>
-          <Image source={imageSource} style={styles.image} resizeMode="contain" />
+          {isNinePackLogo(imageSource) ? (
+            <View style={styles.logo}>
+              <NinePackLogo
+                width={scale(theme.iconSize.xl)}
+                height={scale(theme.iconSize.xxl)}
+              />
+            </View>
+          ) : (
+            <Image source={imageSource} style={styles.image} resizeMode="contain" />
+          )}
         </View>
       ) : null}
 
@@ -130,6 +140,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: moderateScale(theme.radius.base),
+  },
+  logo: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     flex: 1,
