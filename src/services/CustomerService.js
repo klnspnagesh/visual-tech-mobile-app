@@ -315,23 +315,25 @@ export const CreateWoDuplicate = async data => {
 
 
 
-export const updateWoPrimaryContact= async (woId, contactId, isConnected) => {
+
+export const updateWoPrimaryContact= async (woId, contactId, isConnected, contactList) => {
   let transaction_object;
   try {
     const uuidNo = await generateUuiduuidv4();
     const requestPath = `/workorder/primarycontactupdate/${MathTruncStringHandler(woId)}/${MathTruncStringHandler(contactId)}`;
     const url = Environment.ninePackUrl + requestPath;
+    const body = Array.isArray(contactList) ? { contact_list: contactList } : {};
     transaction_object = {
       table_name: tableName?.update_workorder_primary_contact,
       transaction_type: transactionType.TYPE_PUT,
       server_sync: false,
       client_id: uuidNo,
       request_uri: url,
-      transaction_data: JSON.stringify({}),
+      transaction_data: JSON.stringify(body),
       priority: priorityValc(transactionType.TYPE_PUT),
     }
     if (isConnected) {
-      const response = await ninePackApi.put(requestPath);
+      const response = await ninePackApi.put(requestPath, Array.isArray(contactList) ? body : undefined);
       const responseData = response.data;
       if (responseData?.success) {
         await insertTransactionFromObject(
