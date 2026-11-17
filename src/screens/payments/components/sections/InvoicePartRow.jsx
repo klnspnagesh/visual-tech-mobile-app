@@ -27,6 +27,7 @@ const InvoicePartRow = ({ part, partslogo, testID, leading, children }) => {
           image={partImage}
           fallbackSource={partslogo}
           style={styles.image}
+          logoSize={theme.iconSize.lg}
         />
         <View style={styles.body}>
 
