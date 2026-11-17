@@ -5,6 +5,7 @@ import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import { getRegistryDataAync } from '../../../../services/PartsService';
 import { getCompanyLogoSource } from '../../../../services/LocalDeviceStorage';
+import { NINE_PACK_LOGO } from '../../../../components/atoms/NinePackLogo';
 import { getTimeSheetServiceBySponser } from '../../../../services/StatusChangeService';
 import PartsCatalogDropdown from './PartsCatalogDropdown';
 import InvoicePartRow from './InvoicePartRow';
@@ -45,7 +46,8 @@ const InvoiceCardData = ({
   const setExpandedLines = onExpandedLinesChange ?? setInternalExpandedLines;
   const [parts, setParts] = useState([]);
   const [timesheets, setTimesheets] = useState([]);
-  const [partslogo, setPartslogo] = useState(require('../../../../assets/Images/nlogo.png'));
+  // const [partslogo, setPartslogo] = useState(require('../../../../assets/Images/nlogo.png'));
+  const [partslogo, setPartslogo] = useState(NINE_PACK_LOGO);
 
   const canAddToCart = useRolePermission('parts.cart.add');
   const canViewPartsList = useRolePermission('parts.list.view');

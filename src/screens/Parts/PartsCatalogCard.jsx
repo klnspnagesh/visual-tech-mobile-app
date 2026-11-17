@@ -20,7 +20,8 @@ import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import SerialCatalogCard from './SerialCatalogCard';
 import PartImage, { isSvgUrl, usePartImage } from './PartImage';
-import { getCompanyLogoPath } from '../../services/LocalDeviceStorage';
+import { getCompanyLogoPath, getNinePackLogoFileUri } from '../../services/LocalDeviceStorage';
+import { isNinePackLogo } from '../../components/atoms/NinePackLogo';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
 import EmptyListView from '../../components/molecules/EmptyListView';
@@ -144,12 +145,18 @@ const PartsCatalogCard = ({
   };
  
   const handleImagePress = async () => {
-    // partslogo is either a { uri } object (downloaded company logo, a data
-    // URI when it's an SVG) or a bundled require() asset — resolveAssetSource
-    // normalizes both to a uri. The viewer renders SVG itself; it's told so via
+    // partslogo is a { uri } object (downloaded company logo, a data URI when
+    // it's an SVG), or NINE_PACK_LOGO (or '' before it loads) when there's no
+    // company logo — the card shows <NinePackLogo> then, so the viewer opens
+    // that logo's file. The viewer renders SVG itself; it's told so via
     // file_type because <Image> can't decode it.
     const fallbackSource = partImage.showRemote ? { uri: partImage.url } : partslogo;
-    let uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
+    // if (isNinePackLogo(fallbackSource)) return;
+    // let uri = fallbackSource ? Image.resolveAssetSource(fallbackSource)?.uri : null;
+    let uri =
+      !fallbackSource || isNinePackLogo(fallbackSource)
+        ? await getNinePackLogoFileUri()
+        : Image.resolveAssetSource(fallbackSource)?.uri;
     if (!uri) return;
     const isSvg = isSvgUrl(uri);
     // Hand the viewer the logo's file rather than an inline data URI, so its
@@ -309,6 +316,7 @@ const PartsCatalogCard = ({
               image={partImage}
               fallbackSource={partslogo}
               style={{ height: 64, width: 64 }}
+              logoSize={theme.iconSize.giant}
             />
           </Pressable>
  
