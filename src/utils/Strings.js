@@ -684,6 +684,7 @@ export default {
   NO_FOLDERS_OR_FILES_FOUND: 'No folders or files found.',
   NO_PARTS_ADDED_YET: 'No parts added yet',
   NO_PRIMARY_CONTACT: 'No Primary Contact',
+  WORK_ORDER_CONTACTS: 'Work Order Contacts',
   CONTACT_REQUIRED: 'At least one contact is required.',
   NO_CONTACTS_FOUND: 'No Contacts Found',
   NO_WORK_ORDERS_CAP: 'No Work Orders',
