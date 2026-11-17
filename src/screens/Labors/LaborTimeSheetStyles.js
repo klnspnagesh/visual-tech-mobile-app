@@ -189,7 +189,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     shadowColor: "#000",
     shadowOpacity: 0.15,
     shadowRadius: 4,
-    elevation: 5,
+    // elevation: 5,
   },
 
   /* ── floating current total bar (unlock mode) — sits to the left of floatingBottom ── */

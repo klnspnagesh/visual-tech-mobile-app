@@ -124,6 +124,7 @@ export default {
   // settings......
   SETTINGS: 'Settings',
   CHANGEPSWD: 'Change Password',
+  PROFILE:'Profile',
   TEXT_ICON_SETTING: 'Text and Icon Manager',
   SHOW_AI_BUTTON: 'Show AI Assistant Button',
   LOGOUT: 'Log Out',
