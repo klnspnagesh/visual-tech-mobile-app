@@ -37,7 +37,11 @@ describe('parts search (offline, and the rules the server uses)', () => {
     expect(searchLocalParts([{ part_number: null }], '67')).toEqual([]);
   });
 
-  it('the chips start with All (empty = no searchBy sent)', () => {
-    expect(PART_SEARCH_BY[0]).toEqual({ value: '', label: 'All' });
+  it('the chips are keys only (names come from screen preferences); All = empty = no searchBy sent', () => {
+    expect(PART_SEARCH_BY[0]).toEqual({ value: '', key: 'parts.searchBy.all' });
+    PART_SEARCH_BY.forEach((opt) => {
+      expect(opt.key).toMatch(/^parts\.searchBy\./);
+      expect(opt).not.toHaveProperty('label');
+    });
   });
 });

@@ -22,7 +22,7 @@ import FilterIcon from '../../assets/Images/Filter.svg';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress, isOffline, searchBy = '', onSearchByChange }) => {
+const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress, isOffline, searchBy = '', onSearchByChange, searchByLabel }) => {
   const canFilterPartsList = getRolePermission('parts.list.filters') && !isOffline;
   // Re-renders on an icon size change so the button boxes grow with their icons.
   useFontSize();
@@ -59,11 +59,18 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
     </View>
   );
 
-  // Optional "Search by" chips -- All (default) / Part # / Description / Mfg. Never required: All searches
-  // every field, exactly as before.
+  // Optional "Search by" chips. No name is written here: each chip's name comes from `searchByLabel`
+  // (key -> name; screen preferences, keys parts.searchBy.*), and a chip without a name is not shown --
+  // so with no names given, there are no chips. Never required: nothing picked searches every field;
+  // tapping the picked chip again goes back to every field.
+  const searchByOptions = PART_SEARCH_BY
+    .map((opt) => ({ ...opt, name: (searchByLabel?.(opt.key) || '').trim() }))
+    .filter((opt) => opt.name);
+  const showSearchBy = searchByOptions.some((opt) => opt.value !== '');
+
   const renderSearchBy = () => (
     <View style={styles.searchByRow}>
-      {PART_SEARCH_BY.map((opt) => {
+      {searchByOptions.map((opt) => {
         const active = (searchBy || '') === opt.value;
         const id = `parts_search_by_${opt.value || 'all'}`;
         return (
@@ -74,9 +81,9 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
             accessibilityLabel={id}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
-            onPress={() => onSearchByChange?.(opt.value)}
+            onPress={() => onSearchByChange?.(active ? '' : opt.value)}
             style={[styles.searchByChip, active && styles.searchByChipActive]}>
-            <Text style={[styles.searchByText, active && styles.searchByTextActive]}>{opt.label}</Text>
+            <Text style={[styles.searchByText, active && styles.searchByTextActive]}>{opt.name}</Text>
           </Pressable>
         );
       })}
@@ -122,7 +129,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
         </Pressable>
       )}
     </View>
-    {onSearchByChange && renderSearchBy()}
+    {onSearchByChange && showSearchBy && renderSearchBy()}
     </View>
   );
 };
