@@ -17,6 +17,7 @@ import {
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import {theme} from '../../../theme';
 
 
@@ -196,7 +197,19 @@ const CustomCalendarModal = ({
               ? styles.modalContainer
               : styles.daymodalContainer(orientation)
           }>
-          <Text style={styles.modalTitle}>{`Select ${numericUnit}`}</Text>
+          {/* <Text style={styles.modalTitle}>{`Select ${numericUnit}`}</Text> */}
+          <ModalHeader
+            title={`Select ${numericUnit}`}
+            centerTitle
+            inset={{top: 10, horizontal: 15}}
+            radius={12}
+            style={styles.modalHeaderBar}
+          />
+          {/* <View style={styles.header}> */}
+          {/*   <Text style={[styles.modalTitle, styles.headerText]}> */}
+          {/*     {`Select ${numericUnit}`} */}
+          {/*   </Text> */}
+          {/* </View> */}
           <View style={styles.pickerRow}>
             {numericUnit === 'Day of the week' ||
             numericUnit === 'Day of the week selection' ? (
@@ -313,7 +326,26 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
     textAlign: 'center',
+    // marginBottom: 10,
+  },
+  // Keeps the old title's gap above the pickers.
+  modalHeaderBar: {
     marginBottom: 10,
+  },
+  // Red header bar, pulled out over the container's padding (paddingVertical
+  // 10, paddingHorizontal 15) so it runs edge to edge.
+  header: {
+    marginTop: -10,
+    marginHorizontal: -15,
+    marginBottom: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
   },
   pickerRow: {
     flexShrink: 1,

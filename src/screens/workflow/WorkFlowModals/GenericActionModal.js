@@ -16,6 +16,7 @@ import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
 import { ModalActions } from './ModalStrings';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const GenericActionModal = ({
   modalVisible = false,
@@ -71,22 +72,29 @@ const GenericActionModal = ({
       <View style={styles.overlay}>
         <View style={styles.container}>
           {/* ===== Header ===== */}
-          <View style={styles.header}>
-            <Text style={[styles.headerTitle, { fontSize: theme.fontSize.lg }]}>
-              {title}
-            </Text>
-            <Pressable
-              testID={workflow_modal_test_ids.workflow_generic_action_close}
-              accessible={true}
-              accessibilityLabel={workflow_modal_test_ids.workflow_generic_action_close}
-              onPress={handleClose} hitSlop={10}>
-              <CloseIcon
-                width={iconSizeValue}
-                height={iconSizeValue}
-                color={Colors.black}
-              />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title={title}
+            numberOfLines={0}
+            onClose={handleClose}
+            closeTestID={workflow_modal_test_ids.workflow_generic_action_close}
+            radius={10}
+          />
+          {/* <View style={styles.header}> */}
+            {/* <Text style={[styles.headerTitle, { fontSize: theme.fontSize.lg }]}> */}
+              {/* {title} */}
+            {/* </Text> */}
+            {/* <Pressable */}
+              {/* testID={workflow_modal_test_ids.workflow_generic_action_close} */}
+              {/* accessible={true} */}
+              {/* accessibilityLabel={workflow_modal_test_ids.workflow_generic_action_close} */}
+              {/* onPress={handleClose} hitSlop={10}> */}
+              {/* <CloseIcon */}
+                {/* width={iconSizeValue} */}
+                {/* height={iconSizeValue} */}
+                {/* color={Colors.black} */}
+              {/* /> */}
+            {/* </Pressable> */}
+          {/* </View> */}
 
           {/* ===== Body ===== */}
           {description ? (
@@ -142,14 +150,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    marginTop: 6,
+    // marginTop: 6,
     // paddingVertical: 6,
+    // Red bar runs edge to edge: no top gap, own vertical padding instead.
+    paddingVertical: 8,
     // borderBottomWidth: 1,
     borderColor: '#ddd',
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
   },
   headerTitle: {
     fontSize: theme.fontSize.lg,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
     flex: 1,
   },

@@ -24,6 +24,7 @@ import LogOutIcon from '../../assets/Images/logout.svg';
 import Avatar from '../../components/atoms/Avatar';
 import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import DynamicButton from '../../components/DynamicButton';
+import ModalHeader from '../../components/molecules/ModalHeader';
 import { scale } from '../../utils/Responsive';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
 
@@ -70,36 +71,53 @@ const modalWidth =
           <View style={styles.modalView(modalWidth)}>
 
             {/* Header */}
-            <View style={styles.headerRow(width)}>
-              <Avatar.Text
-                size={30}
-                label={getNameInitials(
-                  props?.technicianName,
-                )}
-                style={styles.avatar}
-                labelStyle={styles.avatarLabel}
-              />
-
-              <View style={styles.nameWrapper(width)}>
-                <CustomText
-                  txtStyle={styles.nameText(
-                    fontSize,
+            <ModalHeader
+              title={props.technicianName}
+              left={
+                <Avatar.Text
+                  size={30}
+                  label={getNameInitials(
+                    props?.technicianName,
                   )}
-                  text={props.technicianName}
+                  style={styles.avatar}
+                  labelStyle={styles.avatarLabel}
                 />
-              </View>
-              <Pressable
-                testID={technicians_test_ids.technician_modal_close}
-                accessible={true}
-                accessibilityLabel={technicians_test_ids.technician_modal_close}
-                onPress={props.props}
-                style={WoDetailsStyles.touchWrapper}>
-                <CloseIcon
-                  width={iconSizeValue}
-                  height={iconSizeValue}
-                />
-              </Pressable>
-            </View>
+              }
+              onClose={props.props}
+              closeTestID={technicians_test_ids.technician_modal_close}
+              inset={10}
+              radius={8}
+            />
+            {/* <View style={styles.headerRow(width)}> */}
+            {/*   <Avatar.Text */}
+            {/*     size={30} */}
+            {/*     label={getNameInitials( */}
+            {/*       props?.technicianName, */}
+            {/*     )} */}
+            {/*     style={styles.avatar} */}
+            {/*     labelStyle={styles.avatarLabel} */}
+            {/*   /> */}
+
+            {/*   <View style={styles.nameWrapper(width)}> */}
+            {/*     <CustomText */}
+            {/*       txtStyle={styles.nameText( */}
+            {/*         fontSize, */}
+            {/*       )} */}
+            {/*       text={props.technicianName} */}
+            {/*     /> */}
+            {/*   </View> */}
+            {/*   <Pressable */}
+            {/*     testID={technicians_test_ids.technician_modal_close} */}
+            {/*     accessible={true} */}
+            {/*     accessibilityLabel={technicians_test_ids.technician_modal_close} */}
+            {/*     onPress={props.props} */}
+            {/*     style={WoDetailsStyles.touchWrapper}> */}
+            {/*     <CloseIcon */}
+            {/*       width={iconSizeValue} */}
+            {/*       height={iconSizeValue} */}
+            {/*     /> */}
+            {/*   </Pressable> */}
+            {/* </View> */}
 
             
             {/* Buttons */}
@@ -151,6 +169,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: width * 0.02,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modal padding (10) so the red bar runs edge to edge.
+    marginTop: -10,
+    marginHorizontal: -10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
   }),
 
   avatar: {
@@ -168,6 +195,7 @@ const styles = StyleSheet.create({
 
   nameText: fontSize => ({
     fontSize: theme.fontSize.lg,
+    // color: Colors.modalHeaderText,
   }),
 
   buttonsRow: {

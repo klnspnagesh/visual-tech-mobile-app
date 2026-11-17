@@ -33,6 +33,7 @@ import DynamicButton from '../../../../components/DynamicButton';
 import Strings from '../../../../utils/Strings';
 import { isTablet, moderateScale } from '../../../../utils/Responsive';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -137,25 +138,33 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
         <TouchableWithoutFeedback>
           <View style={[styles.mainView, {width: modalWidth}]}>
             <View style={[styles.modalView, {width: modalWidth}]}>
-              <View
+              {/* <View
                 style={{
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                }}>
-                <View style={{flexShrink: 1}}>
-                  <Text style={styles.textStyleHeading}>
-                    QR Code Generation
-                  </Text>
-                </View>
+                }}> */}
+              <ModalHeader
+                title="QR Code Generation"
+                onClose={closeModal}
+                closeTestID={modal_test_ids.share_modal_close}
+                inset={8}
+                radius={8}
+              />
+              {/* <View style={styles.header}> */}
+              {/*   <View style={{flexShrink: 1}}> */}
+              {/*     <Text style={[styles.textStyleHeading, styles.headerText]}> */}
+              {/*       QR Code Generation */}
+              {/*     </Text> */}
+              {/*   </View> */}
 
-                <Pressable onPress={closeModal} 
-                 testID = {modal_test_ids.share_modal_close}
-                 accessible={true}
-                   accessibilityLabel={modal_test_ids.share_modal_close}
-                   hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
-                  <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                </Pressable>
-              </View>
+              {/*   <Pressable onPress={closeModal}  */}
+              {/*    testID = {modal_test_ids.share_modal_close} */}
+              {/*    accessible={true} */}
+              {/*      accessibilityLabel={modal_test_ids.share_modal_close} */}
+              {/*      hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}> */}
+              {/*     <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
+              {/*   </Pressable> */}
+              {/* </View> */}
               <View style={styles.qrImageView}>
                 <Image
                   ref={qrRef}
@@ -212,8 +221,28 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderRadius: 8,
     padding: 8,
-    justifyContent: 'space-around',
+    // space-around left a gap above the header bar; space-between pins it to the top.
+    // justifyContent: 'space-around',
+    justifyContent: 'space-between',
     minHeight: 290,
+  },
+  // Red header bar, pulled out over the card's padding (padding 8 in modalView)
+  // so it runs edge to edge.
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: -8,
+    marginHorizontal: -8,
+    marginBottom: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
   },
   qrImageView: {
     width: '95%',

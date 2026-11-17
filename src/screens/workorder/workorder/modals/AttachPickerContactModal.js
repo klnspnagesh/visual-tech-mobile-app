@@ -20,6 +20,7 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { scale } from '../../../../utils/Responsive';
 import RNFS from 'react-native-fs';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -134,6 +135,16 @@ const openDocumentPicker = async type => {
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
           <View style={styles.modalContent}>
+            <ModalHeader
+              title={Strings.ATTACH}
+              centerTitle
+              inset={{top: 0, horizontal: scale(20)}}
+              radius={50}
+              titleStyle={styles.headerTitle}
+            />
+            {/* <View style={styles.header}> */}
+              {/* <Text style={styles.headerText}>{Strings.ATTACH}</Text> */}
+            {/* </View> */}
             <View>
               {loading ? (
                 <View style={styles.loadingStyle}>
@@ -206,6 +217,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(20),
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
+  },
+  // Red header bar, pulled out over the sheet's horizontal padding
+  // (scale(20)) so it runs edge to edge, with the sheet's top corner radius.
+  // The title is centred so it stays clear of the rounded corners.
+  header: {
+    marginHorizontal: -scale(20),
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 50,
+    borderTopRightRadius: 50,
+  },
+  headerText: {
+    textAlign: 'center',
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
+    // color: Colors.modalHeaderText,
+  },
+  // The sheet is dark, so the default near-black header title is unreadable.
+  headerTitle: {
+    color: Colors.white,
   },
   viewStyles: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

@@ -23,6 +23,7 @@ import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { isTablet } from 'react-native-device-info';
 import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 // Read each field independently so a callback reference change (onProceed/onCancel)
 // doesn't trigger a re-render. Callbacks are read via getState() at invocation time.
@@ -93,16 +94,22 @@ const YesOrNoModal = memo(() => {
         onRequestClose={handleUndoPress}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent(orientation)}>
-            <View style={styles.confirmHeader}>
-              <Text style={styles.confirmTitle}>Change Selection?</Text>
-              <Pressable
-                testID={workflow_modal_test_ids.workflow_yesno_close}
-                accessible={true}
-                accessibilityLabel={workflow_modal_test_ids.workflow_yesno_close}
-                style={styles.closeMain} onPress={handleUndoPress}>
-                <CloseIcon width={theme.iconSize.px23} height={theme.iconSize.px23} style={{ marginRight: 5 }} />
-              </Pressable>
-            </View>
+            {/* <View style={styles.confirmHeader}> */}
+              {/* <Text style={styles.confirmTitle}>Change Selection?</Text> */}
+              {/* <Pressable */}
+                {/* testID={workflow_modal_test_ids.workflow_yesno_close} */}
+                {/* accessible={true} */}
+                {/* accessibilityLabel={workflow_modal_test_ids.workflow_yesno_close} */}
+                {/* style={styles.closeMain} onPress={handleUndoPress}> */}
+                {/* <CloseIcon width={theme.iconSize.px23} height={theme.iconSize.px23} style={{ marginRight: 5 }} /> */}
+              {/* </Pressable> */}
+            {/* </View> */}
+            <ModalHeader
+              title="Change Selection?"
+              onClose={handleUndoPress}
+              closeTestID={workflow_modal_test_ids.workflow_yesno_close}
+              radius={10}
+            />
 
             <Text style={styles.messageText}>
               {'Selecting '}
@@ -295,13 +302,19 @@ const styles = StyleSheet.create({
   confirmHeader: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    width: '99%',
+    // width: '99%',
+    // Full width so the red bar runs edge to edge.
+    paddingHorizontal: 4,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
   },
   confirmTitle: {
     flexShrink: 1,
     padding: 8,
     fontSize: theme.fontSize.lg,
     fontWeight: '600',
+    // color: Colors.modalHeaderText,
   },
   closeMain: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

@@ -8,6 +8,7 @@ import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { attachmentCachePath } from '../../../services/LocalDeviceStorage';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 /*
  * Fetches a manual that the app's native downloader is refused (HTTP 403 etc.)
@@ -302,23 +303,47 @@ const ManualWebFetcher = ({ url, fileName, title, onDone, onFailed, onCancel, on
       style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
       testID={equipment_test_ids.equipment_library_manual_web_modal}
     >
-      <View style={styles.header}>
-        {!!title && (
-          <Text style={styles.title} numberOfLines={2}>
-            {title}
-          </Text>
-        )}
-        <View style={styles.statusRow}>
-          {busy && <ActivityIndicator size="small" color={Colors.blue7} style={styles.spinner} />}
-          <Text
-            style={styles.statusText}
-            testID={equipment_test_ids.equipment_library_manual_web_status}
-            accessibilityLabel={equipment_test_ids.equipment_library_manual_web_status}
-          >
-            {statusText(status)}
-          </Text>
-        </View>
-      </View>
+      {/* <View style={styles.header}> */}
+        {/* {!!title && ( */}
+          {/* <Text style={styles.title} numberOfLines={2}> */}
+            {/* {title} */}
+          {/* </Text> */}
+        {/* )} */}
+        {/* <View style={styles.statusRow}> */}
+          {/* {busy && <ActivityIndicator size="small" color={Colors.blue7} style={styles.spinner} />} */}
+          {/* {busy && <ActivityIndicator size="small" color={Colors.modalHeaderText} style={styles.spinner} />} */}
+          {/* <Text */}
+            {/* style={styles.statusText} */}
+            {/* testID={equipment_test_ids.equipment_library_manual_web_status} */}
+            {/* accessibilityLabel={equipment_test_ids.equipment_library_manual_web_status} */}
+          {/* > */}
+            {/* {statusText(status)} */}
+          {/* </Text> */}
+        {/* </View> */}
+      {/* </View> */}
+      <ModalHeader
+        style={styles.modalHeaderBar}
+        // Title plus the live status line (it keeps its testID), so a node.
+        title={
+          <View>
+            {!!title && (
+              <Text style={[styles.title, styles.modalHeaderText]} numberOfLines={2}>
+                {title}
+              </Text>
+            )}
+            <View style={styles.statusRow}>
+              {busy && <ActivityIndicator size="small" color={Colors.modalHeaderText} style={styles.spinner} />}
+              <Text
+                style={[styles.statusText, styles.modalHeaderText]}
+                testID={equipment_test_ids.equipment_library_manual_web_status}
+                accessibilityLabel={equipment_test_ids.equipment_library_manual_web_status}
+              >
+                {statusText(status)}
+              </Text>
+            </View>
+          </View>
+        }
+      />
       <WebView
         ref={webRef}
         source={source}
@@ -387,11 +412,21 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: Colors.gray5,
+    // backgroundColor: Colors.modalHeaderBg,
+  },
+  modalHeaderBar: {
+    paddingHorizontal: theme.spacing.base,
+    paddingVertical: theme.spacing.sm,
+    marginBottom: 0,
+  },
+  modalHeaderText: {
+    color: Colors.modalHeaderText,
   },
   title: {
     fontSize: theme.fontSize.base,
     fontFamily: theme.fontFamily.bold,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
   },
   statusRow: {
     flexDirection: 'row',
@@ -406,6 +441,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.regular,
     color: Colors.gray6,
+    // color: Colors.modalHeaderText,
   },
   webview: {
     flex: 1,

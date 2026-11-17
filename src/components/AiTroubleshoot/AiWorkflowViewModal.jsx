@@ -24,6 +24,7 @@ import { theme } from '../../theme';
 import { ai_troubleshoot_test_ids } from '../../utils/AutomationTestId';
 import { buildTree } from './workflowTree';
 import AiWorkflowEditor from './AiWorkflowEditor';
+import ModalHeader from '../molecules/ModalHeader';
 
 const ICON_SIZE = 24;
 
@@ -110,32 +111,63 @@ const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow, canEd
             <AiWorkflowEditor workflow={workflow} onCancel={() => setEditing(false)} onSave={saveEdit} />
           ) : (
           <>
-          <View style={styles.header}>
-            <WrenchIcon width={ICON_SIZE} height={ICON_SIZE} />
-            <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-              {workflow?.name || 'AI workflow'}
-            </Text>
-            {canEdit && workflow && !loading ? (
-              <Pressable
-                testID={ai_troubleshoot_test_ids.workflow_edit}
-                accessible={true}
-                accessibilityLabel={ai_troubleshoot_test_ids.workflow_edit}
-                onPress={() => setEditing(true)}
-                hitSlop={10}
-              >
-                <Text style={styles.headerAction}>Edit</Text>
-              </Pressable>
-            ) : null}
-            <Pressable
-              testID={ai_troubleshoot_test_ids.workflow_view_close}
-              accessible={true}
-              accessibilityLabel={ai_troubleshoot_test_ids.workflow_view_close}
-              onPress={onClose}
-              hitSlop={10}
-            >
-              <CloseXIcon width={ICON_SIZE} height={ICON_SIZE} />
-            </Pressable>
-          </View>
+          {/* <View style={styles.header}> */}
+            {/* <WrenchIcon width={ICON_SIZE} height={ICON_SIZE} /> */}
+            {/* <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}> */}
+              {/* {workflow?.name || 'AI workflow'} */}
+            {/* </Text> */}
+            {/* {canEdit && workflow && !loading ? ( */}
+              {/* <Pressable */}
+                {/* testID={ai_troubleshoot_test_ids.workflow_edit} */}
+                {/* accessible={true} */}
+                {/* accessibilityLabel={ai_troubleshoot_test_ids.workflow_edit} */}
+                {/* onPress={() => setEditing(true)} */}
+                {/* hitSlop={10} */}
+              {/* > */}
+                {/* <Text style={styles.headerAction}>Edit</Text> */}
+              {/* </Pressable> */}
+            {/* ) : null} */}
+            {/* <Pressable */}
+              {/* testID={ai_troubleshoot_test_ids.workflow_view_close} */}
+              {/* accessible={true} */}
+              {/* accessibilityLabel={ai_troubleshoot_test_ids.workflow_view_close} */}
+              {/* onPress={onClose} */}
+              {/* hitSlop={10} */}
+            {/* > */}
+              {/* <CloseXIcon width={ICON_SIZE} height={ICON_SIZE} /> */}
+              {/* <CloseXIcon width={ICON_SIZE} height={ICON_SIZE} color={Colors.modalHeaderText} /> */}
+            {/* </Pressable> */}
+          {/* </View> */}
+          <ModalHeader
+            style={styles.headerBar}
+            left={<WrenchIcon width={ICON_SIZE} height={ICON_SIZE} />}
+            title={
+              <Text
+                style={[styles.title, styles.headerBarText]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}>
+                {workflow?.name || 'AI workflow'}
+              </Text>
+            }
+            right={
+              canEdit && workflow && !loading ? (
+                <Pressable
+                  testID={ai_troubleshoot_test_ids.workflow_edit}
+                  accessible={true}
+                  accessibilityLabel={ai_troubleshoot_test_ids.workflow_edit}
+                  onPress={() => setEditing(true)}
+                  hitSlop={10}>
+                  <Text style={[styles.headerAction, styles.headerBarText]}>Edit</Text>
+                </Pressable>
+              ) : null
+            }
+            onClose={onClose}
+            closeTestID={ai_troubleshoot_test_ids.workflow_view_close}
+            closeIcon={
+              <CloseXIcon width={ICON_SIZE} height={ICON_SIZE} color={Colors.modalHeaderText} />
+            }
+          />
           <ScrollView contentContainerStyle={styles.body}>
             {loading ? (
               <View style={styles.busy}>
@@ -184,6 +216,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: Colors.TXTINPT,
+    // backgroundColor: Colors.modalHeaderBg,
   },
   title: {
     flexGrow: 1,
@@ -192,12 +225,23 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.black,
   },
   headerAction: {
     fontSize: theme.fontSize.md,
     color: Colors.blue7,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.medium,
+  },
+  // ModalHeader overrides: keep the old bar's padding, no gap above the body.
+  headerBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 0,
+  },
+  headerBarText: {
+    color: Colors.modalHeaderText,
   },
   body: {
     padding: 16,

@@ -13,6 +13,7 @@ import Colors from '../utils/Colors';
 import {theme} from '../theme';
 import { FlexProps, JustifyContentProps } from '../utils/Values';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
+import ModalHeader from '../components/molecules/ModalHeader';
 import Strings from '../utils/Strings';
 import { VERSION } from '@env';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
@@ -62,16 +63,23 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
       <TouchableWithoutFeedback>
         <View style={styles.modalBackground}>
             <View style={styles.bottomSheet}>
-              <View style={styles.header}>
-                <Text style={styles.title}>Mode Switch</Text>
-                <Pressable
-                  testID={env_switch_modal_test_ids.env_switch_modal_close}
-                  accessible={true}
-                  accessibilityLabel={env_switch_modal_test_ids.env_switch_modal_close}
-                  onPress={onClose}>
-                  <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} style={{ color: Colors.black }} />
-                </Pressable>
-              </View>
+              <ModalHeader
+                title="Mode Switch"
+                onClose={onClose}
+                closeTestID={env_switch_modal_test_ids.env_switch_modal_close}
+                inset={10}
+                radius={20}
+              />
+              {/* <View style={styles.header}> */}
+              {/*   <Text style={styles.title}>Mode Switch</Text> */}
+              {/*   <Pressable */}
+              {/*     testID={env_switch_modal_test_ids.env_switch_modal_close} */}
+              {/*     accessible={true} */}
+              {/*     accessibilityLabel={env_switch_modal_test_ids.env_switch_modal_close} */}
+              {/*     onPress={onClose}> */}
+              {/*     <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} style={{ color: Colors.black }} /> */}
+              {/*   </Pressable> */}
+              {/* </View> */}
                 <View style={styles.envRow}>
                   {availableModes.map(env => (
                     <Pressable
@@ -113,12 +121,20 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    padding:15
+    padding:15,
+    // backgroundColor: Colors.modalHeaderBg,
+    // Cancel the bottomSheet padding so the red bar runs edge to edge.
+    marginTop: -10,
+    marginHorizontal: -10,
+    marginBottom: 8,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
   },
   title: {
     fontSize: theme.fontSize.lg,
     fontFamily: theme.fontFamily.medium,
     color:Colors.black,
+    // color: Colors.modalHeaderText,
   },
   envRow: {
     flexDirection: FlexProps.DIRECTIONROW,

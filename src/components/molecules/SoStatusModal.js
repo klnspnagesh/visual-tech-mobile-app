@@ -5,9 +5,13 @@ import {
   Modal,
   Pressable,
   TouchableWithoutFeedback,
+  StyleSheet,
 } from 'react-native';
+import Colors from '../../utils/Colors';
+import {theme} from '../../theme';
 import NoteDelete2Styles from '../../screens/notes/modals/NoteDeleteModalStyles';
 import CustomText from '../../components/atoms/CustomText';
+import ModalHeader from '../../components/molecules/ModalHeader';
 import Strings from '../../utils/Strings';
 import {Status} from '../../utils/constants';
 import {wostatusasync} from '../../services/WorkOrderService';
@@ -40,6 +44,10 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
         onPress={props.props}>
         <TouchableWithoutFeedback>
           <View style={NoteDelete2Styles.modalView3}>
+            <ModalHeader title={Strings.CHANGE_STATUS} inset={10} radius={3} />
+            {/* <View style={styles.header}> */}
+            {/*   <Text style={styles.headerText}>{Strings.CHANGE_STATUS}</Text> */}
+            {/* </View> */}
             <View>
               <View>
                 <View style={NoteDelete2Styles.textViewAlert}>
@@ -93,5 +101,26 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
     </Modal>
   );
 };
+
+// Red header bar, pulled out over the card's padding (10 in
+// NoteDeleteModalStyles.modalView3) so it runs edge to edge.
+const styles = StyleSheet.create({
+  header: {
+    alignSelf: 'stretch',
+    marginTop: -10,
+    marginHorizontal: -10,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 3,
+    borderTopRightRadius: 3,
+  },
+  headerText: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: 'bold',
+    // color: Colors.modalHeaderText,
+  },
+});
 
 export default SoStatusModal;

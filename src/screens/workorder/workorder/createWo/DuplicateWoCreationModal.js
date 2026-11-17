@@ -42,6 +42,7 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import DynamicButton from '../../../../components/DynamicButton';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { work_order_test_ids, utils_shared_test_ids } from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const DuplicateWoCreationModal = ({
   handleDuplicateModal,
@@ -218,41 +219,59 @@ const DuplicateWoCreationModal = ({
           <View style={CustomerModalStyles.viewAlign1(orientation)}>
             <View style={CustomerModalStyles.viewAlign2(orientation)}>
               <View>
-                <View style={{
+                {/* <View style={{
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                  paddingHorizontal:scale(4)}}>
+                  paddingHorizontal:scale(4)}}> */}
+                {/* <View style={styles.header}> */}
                   {/* Shrinks so a title wrapped by the text size leaves the close button on screen. */}
-                  <View style={{flexShrink: 1}}>
-                    <CustomText
-                      txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
-                      text={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
-                    />
-                  </View>
+                  {/* <View style={{flexShrink: 1}}> */}
+                    {/* <CustomText */}
+                      {/* // txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)} */}
+                      {/* txtStyle={[ */}
+                        {/* CustomerModalStyles.ImageGallerytxt(fontSize), */}
+                        {/* styles.headerText, */}
+                      {/* ]} */}
+                      {/* text={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`} */}
+                    {/* /> */}
+                  {/* </View> */}
              
 
-                <View>
-                  <Pressable disabled={loading}
-                    testID={work_order_test_ids.duplicate_wo_modal_close}
-                    accessible={true}
-                    accessibilityLabel={work_order_test_ids.duplicate_wo_modal_close}
-                    onPress={() => {
-                      handleDuplicateModal();
-                    }}
-                    style={
-                      {
-                        height: 30,
-                        width: 30,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }
-                    }>
-                      <View>
-                        <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
-                      </View>
-                  </Pressable>
-                </View>
-              </View>
+                {/* <View> */}
+                  {/* <Pressable disabled={loading} */}
+                    {/* testID={work_order_test_ids.duplicate_wo_modal_close} */}
+                    {/* accessible={true} */}
+                    {/* accessibilityLabel={work_order_test_ids.duplicate_wo_modal_close} */}
+                    {/* onPress={() => { */}
+                      {/* handleDuplicateModal(); */}
+                    {/* }} */}
+                    {/* style={ */}
+                      {/* { */}
+                        {/* height: 30, */}
+                        {/* width: 30, */}
+                        {/* justifyContent: 'center', */}
+                        {/* alignItems: 'center', */}
+                      {/* } */}
+                    {/* }> */}
+                      {/* <View> */}
+                        {/* <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} /> */}
+                      {/* </View> */}
+                  {/* </Pressable> */}
+                {/* </View> */}
+              {/* </View> */}
+                <ModalHeader
+                  title={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
+                  numberOfLines={2}
+                  onClose={handleDuplicateModal}
+                  closeDisabled={loading}
+                  closeTestID={work_order_test_ids.duplicate_wo_modal_close}
+                  closeIcon={
+                    <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+                  }
+                  inset={{top: 4, horizontal: 0}}
+                  radius={5}
+                  style={styles.modalHeaderBar}
+                />
                  </View>
 
               <View style={styles.copyNote}>
@@ -529,6 +548,26 @@ const DuplicateWoCreationModal = ({
 export default DuplicateWoCreationModal;
 
 const styles = StyleSheet.create({
+  // Red header bar, pulled up over the card's paddingTop 4
+  // (CustomerModalStyles.viewAlign2) so it runs edge to edge.
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: -4,
+    marginBottom: 6,
+    paddingHorizontal: scale(4),
+    paddingBottom: 4,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+  modalHeaderBar: {
+    marginBottom: 6,
+  },
   btn: {
     borderRadius: moderateScale(8),
     borderWidth: 1,

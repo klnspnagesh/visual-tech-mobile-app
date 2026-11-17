@@ -13,6 +13,7 @@ import { alignProps, JustifyContentProps } from '../../../utils/Values';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import EqptIcon from '../../../assets/Images/equipment.svg';
@@ -151,20 +152,27 @@ const modalHeight = useMemo(() => {
             ]}
           >
             {/* HEADER */}
-            <View style={styles.headerRow}>
-              <Text numberOfLines={1} style={styles.headerText}>
-                {equipmentData?.equipment_type} / {equipmentData?.manufacturer_code}
-              </Text>
+            <ModalHeader
+              title={`${equipmentData?.equipment_type ?? ''} / ${equipmentData?.manufacturer_code ?? ''}`}
+              onClose={handlecloseModal}
+              closeTestID={equipment_test_ids.equipment_info_modal_close_icon}
+              inset={0}
+              radius={moderateScale(12)}
+            />
+            {/* <View style={styles.headerRow}> */}
+            {/*   <Text numberOfLines={1} style={styles.headerText}> */}
+            {/*     {equipmentData?.equipment_type} / {equipmentData?.manufacturer_code} */}
+            {/*   </Text> */}
 
-              <Pressable
-                testID={equipment_test_ids.equipment_info_modal_close_icon}
-                accessible={true}
-                accessibilityLabel={equipment_test_ids.equipment_info_modal_close_icon}
-                onPress={handlecloseModal}
-                hitSlop={20}>
-                <CloseIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
-              </Pressable>
-            </View>
+            {/*   <Pressable */}
+            {/*     testID={equipment_test_ids.equipment_info_modal_close_icon} */}
+            {/*     accessible={true} */}
+            {/*     accessibilityLabel={equipment_test_ids.equipment_info_modal_close_icon} */}
+            {/*     onPress={handlecloseModal} */}
+            {/*     hitSlop={20}> */}
+            {/*     <CloseIcon width={theme.iconSize.px26} height={theme.iconSize.px26} /> */}
+            {/*   </Pressable> */}
+            {/* </View> */}
 
             {/* SCROLLABLE BODY */}
             <View style={{ flex: 1 }}>
@@ -247,6 +255,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     padding: 10,
+    // backgroundColor: Colors.modalHeaderBg,
   },
 
   headerText: {
@@ -254,6 +263,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.base,
     flexShrink: 1,
     color: '#000',
+    // color: Colors.modalHeaderText,
   },
   row: {
     flexDirection: 'row',

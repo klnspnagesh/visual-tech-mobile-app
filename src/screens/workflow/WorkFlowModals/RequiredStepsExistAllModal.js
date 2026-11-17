@@ -34,6 +34,7 @@ import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore'
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { getIsManualWorkflow } from '../../../utils/rolePermissions';
 import { numericIdOrRaw } from '../../../components/MathTruncHandler';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames }) => {
   const {fontSize} = useFontSize();
@@ -103,32 +104,47 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
               <View style={CustomerModalStyles.newView(orientation)}>
                 <View>
                   <View>
-                    <View
+                    {/* <View
                       style={{
                         flexDirection: 'row',
                         justifyContent: 'space-between',
                         padding: 5,
-                      }}>
-                      <View style={styles.titleShrink}>
-                        <Text style={styles.titleOfModal(fontSize)}>
-                          {requiredCount > 0
-                            ? 'Required Workflows Exist'
-                            : 'Open Workflows Remaining'}
-                        </Text>
-                      </View>
-                      <View>
-                        <Pressable
-                          testID={workflow_modal_test_ids.workflow_required_steps_all_close}
-                          accessible={true}
-                          accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_close}
-                          onPress={() => onClose(assignmentId)}>
-                          <CloseIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </Pressable>
-                      </View>
-                    </View>
+                      }}> */}
+                    <ModalHeader
+                      title={
+                        requiredCount > 0
+                          ? 'Required Workflows Exist'
+                          : 'Open Workflows Remaining'
+                      }
+                      onClose={() => onClose(assignmentId)}
+                      closeTestID={workflow_modal_test_ids.workflow_required_steps_all_close}
+                      radius={8}
+                    />
+                    {/* <View style={styles.header}> */}
+                    {/*   <View style={styles.titleShrink}> */}
+                    {/*     <Text */}
+                    {/*       style={[ */}
+                    {/*         styles.titleOfModal(fontSize), */}
+                    {/*         styles.headerText, */}
+                    {/*       ]}> */}
+                    {/*       {requiredCount > 0 */}
+                    {/*         ? 'Required Workflows Exist' */}
+                    {/*         : 'Open Workflows Remaining'} */}
+                    {/*     </Text> */}
+                    {/*   </View> */}
+                    {/*   <View> */}
+                    {/*     <Pressable */}
+                    {/*       testID={workflow_modal_test_ids.workflow_required_steps_all_close} */}
+                    {/*       accessible={true} */}
+                    {/*       accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_close} */}
+                    {/*       onPress={() => onClose(assignmentId)}> */}
+                    {/*       <CloseIcon */}
+                    {/*         width={iconSizeValue} */}
+                    {/*         height={iconSizeValue} */}
+                    {/*       /> */}
+                    {/*     </Pressable> */}
+                    {/*   </View> */}
+                    {/* </View> */}
                   </View>
 
                   {incompleteWorkflowNames && incompleteWorkflowNames.length > 0 && (
@@ -347,6 +363,22 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: Colors.E9EBEC,
+  },
+  // Red header bar. The card (CustomerModalStyles.newView) has no padding, so
+  // the row already runs edge to edge.
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 8,
+    marginBottom: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
   },
   titleShrink: {flexShrink: 1},
   titleOfModal: fontSize => ({

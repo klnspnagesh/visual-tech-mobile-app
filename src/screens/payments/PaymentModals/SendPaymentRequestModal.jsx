@@ -21,6 +21,7 @@ import {theme} from '../../../theme';
 import { WINDOWWIDTH } from '../../../utils/constants';
 import IncurredExpensesQRModal from './IncurredExpensesQRModal';
 import { payments_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const SendPaymentRequestModal = ({
   visible,
@@ -65,18 +66,25 @@ const SendPaymentRequestModal = ({
       >
         <View style={styles.container}>
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Send payment request</Text>
-            <Pressable
-              onPress={onClose}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              testID={payments_test_ids.send_payment_request_modal_close}
-              accessible={true}
-              accessibilityLabel={payments_test_ids.send_payment_request_modal_close}
-            >
-              <CloseOverlay width={theme.iconSize.px22} height={theme.iconSize.px22} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Send payment request"
+            onClose={onClose}
+            closeTestID={payments_test_ids.send_payment_request_modal_close}
+            radius={10}
+            style={styles.headerBar}
+          />
+          {/* <View style={styles.header}> */}
+          {/*   <Text style={styles.headerTitle}>Send payment request</Text> */}
+          {/*   <Pressable */}
+          {/*     onPress={onClose} */}
+          {/*     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} */}
+          {/*     testID={payments_test_ids.send_payment_request_modal_close} */}
+          {/*     accessible={true} */}
+          {/*     accessibilityLabel={payments_test_ids.send_payment_request_modal_close} */}
+          {/*   > */}
+          {/*     <CloseOverlay width={theme.iconSize.px22} height={theme.iconSize.px22} /> */}
+          {/*   </Pressable> */}
+          {/* </View> */}
 
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
           {/* Invoice card */}
@@ -210,12 +218,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
+    // backgroundColor: Colors.modalHeaderBg,
+  },
+  // ModalHeader override: keep the old header's padding, no gap below.
+  headerBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 0,
   },
   headerTitle: {
     flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
   },
   // Invoice card
   invoiceCard: {

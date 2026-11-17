@@ -12,6 +12,7 @@ import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 import { useGlobalSessionStore } from '../../store/globalStore';
 import { forgot_password_test_ids } from '../../utils/AutomationTestId';
+import ModalHeader from '../../components/molecules/ModalHeader';
 
 const PasswordResetModal = ({visible, closeModal}) => {
     const logout = useGlobalSessionStore((state)=>state.logout)
@@ -29,7 +30,15 @@ const PasswordResetModal = ({visible, closeModal}) => {
       onRequestClose={closeModal}>
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
-          <Text style={styles.title}>Password Reset</Text>
+          {/* <Text style={styles.title}>Password Reset</Text> */}
+          <ModalHeader
+            title="Password Reset"
+            inset={10}
+            radius={10}
+          />
+          {/* <View style={styles.header}> */}
+          {/*   <Text style={[styles.title, styles.headerText]}>Password Reset</Text> */}
+          {/* </View> */}
           {/* Scrolls once a large text size makes the message taller than
               the screen, so the button stays reachable. */}
           <ScrollView style={styles.body} bounces={false} alwaysBounceVertical={false}>
@@ -82,6 +91,23 @@ const styles = StyleSheet.create({
   },
   body: {
     alignSelf: 'stretch',
+  },
+  // Red header bar, pulled out over the card's padding (10 in modalContainer)
+  // so it runs edge to edge. alignSelf stretch: the card aligns children to
+  // flex-start.
+  header: {
+    alignSelf: 'stretch',
+    marginTop: -10,
+    marginHorizontal: -10,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
   },
   title: {
     fontSize: theme.fontSize.lg,

@@ -16,12 +16,14 @@ import {
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
+import Colors from '../../../utils/Colors';
 
 
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import {equipment_test_ids} from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -63,17 +65,31 @@ const EquipmentCannotBeSavedModal = ({
           onPress={onClose}>
             <TouchableWithoutFeedback>
               <View style={EquipmentCannotBeSavedModalStyles.modalView}>
-                <View
-                  style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}>
-                  <View style={EquipmentCannotBeSavedModalStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={
-                        EquipmentCannotBeSavedModalStyles.ImageGallerytxt
-                      }
-                      text={Strings.ECANNOTBESAVED}
-                    />
-                  </View>
-                </View>
+                {/* <View
+                  style={EquipmentCannotBeSavedModalStyles.ImageGalleryView}> */}
+                <ModalHeader
+                  title={Strings.ECANNOTBESAVED}
+                  inset={{top: 10, horizontal: 0}}
+                  radius={8}
+                />
+                {/* <View */}
+                {/*   style={[ */}
+                {/*     EquipmentCannotBeSavedModalStyles.ImageGalleryView, */}
+                {/*     styles.header, */}
+                {/*   ]}> */}
+                {/*   <View style={EquipmentCannotBeSavedModalStyles.fisrtView}> */}
+                {/*     <CustomText */}
+                {/*       // txtStyle={ */}
+                {/*       //   EquipmentCannotBeSavedModalStyles.ImageGallerytxt */}
+                {/*       // } */}
+                {/*       txtStyle={[ */}
+                {/*         EquipmentCannotBeSavedModalStyles.ImageGallerytxt, */}
+                {/*         styles.headerText, */}
+                {/*       ]} */}
+                {/*       text={Strings.ECANNOTBESAVED} */}
+                {/*     /> */}
+                {/*   </View> */}
+                {/* </View> */}
 
                 <View>
                   <Text
@@ -123,6 +139,20 @@ const EquipmentCannotBeSavedModal = ({
 export default EquipmentCannotBeSavedModal;
 
 const styles = StyleSheet.create({
+  // Red header bar, pulled up over the card's paddingVertical 10 (modalView)
+  // so it runs edge to edge; the card has no horizontal padding.
+  header: {
+    marginTop: -10,
+    marginBottom: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

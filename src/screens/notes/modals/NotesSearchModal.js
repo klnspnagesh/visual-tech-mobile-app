@@ -7,7 +7,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import styles from './NoteDeleteModalStyles';
 import NotesStyles from '../../notes/notesStyles';
 const CloseImg = '../../../assets/Images/close.png';
-import {SearchDimensions} from '../../../utils/Values';
+import {SearchDimensions, scaleIconBox} from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import NoteDelete2Styles from './NoteDeleteModalStyles';
@@ -17,6 +17,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { notes_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const NotesSearchModal = ({
   handleNotesHistoryModal,
@@ -62,22 +63,52 @@ const NotesSearchModal = ({
           <View style={styles.pswdmodalView2}>
             <View contentContainerStyle={styles.scrollViewContent}>
               <View style={styles.modalContent2}>
-                <View style={styles.close}>
-                  <CustomText
-                    txtStyle={styles.headertext(fontSize)}
-                    text={Strings.NOTEHISEARCH}
-                  />
-                  <Pressable
-                    testID={notes_test_ids.notes_search_modal_close}
-                    accessible={true}
-                    accessibilityLabel={notes_test_ids.notes_search_modal_close}
-                    onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}>
+                {/* <View style={styles.close}> */}
+                <ModalHeader
+                  title={Strings.NOTEHISEARCH}
+                  onClose={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}
+                  closeTestID={notes_test_ids.notes_search_modal_close}
+                  closeIcon={
                     <Image
                       source={require(CloseImg)}
-                      style={styles.img2(iconSize)}
+                      // style={{width: theme.iconSize.px22, height: theme.iconSize.px22}}
+                      // scaleIconBox so the image follows the user's icon size setting.
+                      style={{
+                        width: scaleIconBox(theme.iconSize.px22),
+                        height: scaleIconBox(theme.iconSize.px22),
+                      }}
                     />
-                  </Pressable>
-                </View>
+                  }
+                  radius={10}
+                />
+                {/* <View */}
+                {/*   style={[ */}
+                {/*     styles.close, */}
+                {/*     { */}
+                {/*       // backgroundColor: Colors.modalHeaderBg, */}
+                {/*       borderTopLeftRadius: 10, */}
+                {/*       borderTopRightRadius: 10, */}
+                {/*     }, */}
+                {/*   ]}> */}
+                {/*   <CustomText */}
+                {/*     // txtStyle={styles.headertext(fontSize)} */}
+                {/*     txtStyle={[ */}
+                {/*       styles.headertext(fontSize), */}
+                {/*       // {color: Colors.modalHeaderText}, */}
+                {/*     ]} */}
+                {/*     text={Strings.NOTEHISEARCH} */}
+                {/*   /> */}
+                {/*   <Pressable */}
+                {/*     testID={notes_test_ids.notes_search_modal_close} */}
+                {/*     accessible={true} */}
+                {/*     accessibilityLabel={notes_test_ids.notes_search_modal_close} */}
+                {/*     onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}> */}
+                {/*     <Image */}
+                {/*       source={require(CloseImg)} */}
+                {/*       style={styles.img2(iconSize)} */}
+                {/*     /> */}
+                {/*   </Pressable> */}
+                {/* </View> */}
                 <View style={NotesStyles.searchTop2}>
                   <Search
                     onChangeText={text => searchFilterFunction(text)}

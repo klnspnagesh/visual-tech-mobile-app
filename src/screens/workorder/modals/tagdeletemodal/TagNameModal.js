@@ -15,13 +15,14 @@ import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import {
   AttachmentDimensions,
-  FlexProps,
+  FlexProps,
   JustifyContentProps,
-  ModalPositions,
+  ModalPositions,
 } from '../../../../utils/Values';
 import {ErrorMsgModalStyles} from '../../../workflow/WorkFlowModals/ErrorMsgModalStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 const ForwardImg = '../../../../assets/Images/close.png';
 
 const TagNameModal = ({
@@ -50,15 +51,11 @@ const TagNameModal = ({
               style={WorkFlowModalStyles.tagnamemodalView}>
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View>
-                  <View style={styles.container}>
-                    <Text style={styles.taginfoTxt(fontSize)}>
-                      {Strings.TAGINFO}
-                    </Text>
-                    <Pressable
-                      testID={wo_list_modal_test_ids.tag_name_modal_close}
-                      accessible={true}
-                      accessibilityLabel={wo_list_modal_test_ids.tag_name_modal_close}
-                      onPress={handleTagNameModal}>
+                  <ModalHeader
+                    title={Strings.TAGINFO}
+                    onClose={handleTagNameModal}
+                    closeTestID={wo_list_modal_test_ids.tag_name_modal_close}
+                    closeIcon={
                       <View style={styles.closeimgView}>
                         <Image
                           source={require(ForwardImg)}
@@ -66,8 +63,29 @@ const TagNameModal = ({
                           style={ErrorMsgModalStyles.TAG(iconSize)}
                         />
                       </View>
-                    </Pressable>
-                  </View>
+                    }
+                    radius={10}
+                  />
+                  {/* <View style={styles.container}> */}
+                  {/* <View style={[styles.container, styles.header]}> */}
+                    {/* <Text style={styles.taginfoTxt(fontSize)}> */}
+                    {/* <Text style={[styles.taginfoTxt(fontSize), styles.headerText]}> */}
+                      {/* {Strings.TAGINFO} */}
+                    {/* </Text> */}
+                    {/* <Pressable */}
+                      {/* testID={wo_list_modal_test_ids.tag_name_modal_close} */}
+                      {/* accessible={true} */}
+                      {/* accessibilityLabel={wo_list_modal_test_ids.tag_name_modal_close} */}
+                      {/* onPress={handleTagNameModal}> */}
+                      {/* <View style={styles.closeimgView}> */}
+                        {/* <Image */}
+                          {/* source={require(ForwardImg)} */}
+                          {/* resizeMode={AttachmentDimensions.RESIZEMODE} */}
+                          {/* style={ErrorMsgModalStyles.TAG(iconSize)} */}
+                        {/* /> */}
+                      {/* </View> */}
+                    {/* </Pressable> */}
+                  {/* </View> */}
                   <Text style={styles.tagFullName(fontSize)}>
                     Name : {tagfullname.name}
                   </Text>
@@ -97,6 +115,18 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  // Red header bar. The card (WorkFlowModalStyles.DelTAGmodalView) has no
+  // padding, so the row already runs edge to edge.
+  header: {
+    alignItems: 'center',
+    paddingVertical: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
   },
   taginfoTxt: fontSize => ({
     fontSize: theme.fontSize.lg,

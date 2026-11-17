@@ -13,6 +13,7 @@ import { WINDOWHEIGHT } from '../../../utils/constants';
 import CheckRing from '../../../assets/Images/CheckRing.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const isOkLabel = label => typeof label === 'string' && label.trim().toLowerCase() === Strings.BTNPOSITIVE.toLowerCase();
 const isCancelLabel = label => typeof label === 'string' && label.trim().toLowerCase() === Strings.CANCEL.toLowerCase();
@@ -33,6 +34,9 @@ const ShowMessageModal = ({
     secondaryButtonImageUrl,
     isLoading,
     centerMessage,
+    // Optional header title; callers send all kinds of messages, so the
+    // header falls back to a generic "Message".
+    title,
 }) => {
   const {fontSize} = useFontSize();
   // PNG button icons (e.g. the equipment delete trash) don't scale on their own
@@ -53,6 +57,10 @@ const ShowMessageModal = ({
         <View style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
+              <ModalHeader title={title || Strings.MESSAGE} numberOfLines={0} radius={10} />
+              {/* <View style={styles.header}> */}
+                {/* <Text style={styles.headerText}>{title || Strings.MESSAGE}</Text> */}
+              {/* </View> */}
               <View style={styles.modalView}>
                 <View style={styles.contentView}>
                   {/* Scrolls a long message at a large text size instead of clipping it. */}
@@ -177,6 +185,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     justifyContent: JustifyContentProps.SPACEEVENLY,
     padding: 16,
+    // The ModalHeader above already leaves space under the title; the old
+    // top padding doubled it into a large gap.
+    paddingTop: 0,
     maxHeight: '80%',
   },
     customButtonView: {
@@ -222,5 +233,20 @@ const styles = StyleSheet.create({
   },
   buttonIconStyle: {
     marginLeft: 4
+  },
+  // Red header bar on the outer card (pswdmodalView, no padding, radius 10),
+  // so it spans the full card width rather than the 97%-wide inner modalView.
+  header: {
+    alignSelf: 'stretch',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  headerText: {
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
+    // color: Colors.modalHeaderText,
   },
 });

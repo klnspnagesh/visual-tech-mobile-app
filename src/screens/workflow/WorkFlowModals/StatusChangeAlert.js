@@ -26,6 +26,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import {useFontSize} from '../../../components/FontSizeContext';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const StatusChangeAlert = ({...props}) => {
@@ -50,32 +51,61 @@ const StatusChangeAlert = ({...props}) => {
             <TouchableWithoutFeedback>
               <View style={StatusChangeAlertStyles.viewAlign1}>
                 <View style={StatusChangeAlertStyles.viewAlign2}>
-                  <View style={StatusChangeAlertStyles.viewAlign3}>
-                    <View style={[StatusChangeAlertStyles.fisrtView, styles.titleShrink]}>
-                      <View style={styles.titleShrink}>
-                        <Text style={styles.titleOfModal(fontSize)}>
-                          Status Change:{' '}
-                          {props?.prvS || props?.jobStatus}
-                        </Text>
-                      </View>
-                    </View>
+                  {/* <View style={StatusChangeAlertStyles.viewAlign3}> */}
+                  <ModalHeader
+                    title={`Status Change: ${props?.prvS || props?.jobStatus || ''}`}
+                    numberOfLines={0}
+                    onClose={props?.props}
+                    closeTestID={workflow_modal_test_ids.workflow_status_change_close}
+                    closeIcon={
+                      <Image
+                        source={require(Close)}
+                        resizeMode={AttachmentDimensions.RESIZEMODE}
+                        style={[
+                          StatusChangeAlertStyles.closestepsIcon(iconSize),
+                          styles.headerClose,
+                        ]}
+                      />
+                    }
+                    inset={0}
+                    radius={5}
+                    style={styles.modalHeaderBar}
+                  />
+                  {/* <View */}
+                  {/*   style={[StatusChangeAlertStyles.viewAlign3, styles.header]}> */}
+                  {/*   <View style={[StatusChangeAlertStyles.fisrtView, styles.titleShrink]}> */}
+                  {/*     <View style={styles.titleShrink}> */}
+                  {/*       <Text */}
+                  {/*         style={[ */}
+                  {/*           styles.titleOfModal(fontSize), */}
+                  {/*           styles.headerText, */}
+                  {/*         ]}> */}
+                  {/*         Status Change:{' '} */}
+                  {/*         {props?.prvS || props?.jobStatus} */}
+                  {/*       </Text> */}
+                  {/*     </View> */}
+                  {/*   </View> */}
 
-                    <View>
-                      <Pressable
-                        testID={workflow_modal_test_ids.workflow_status_change_close}
-                        accessible={true}
-                        accessibilityLabel={workflow_modal_test_ids.workflow_status_change_close}
-                        onPress={props?.props}>
-                        <Image
-                          source={require(Close)}
-                          resizeMode={AttachmentDimensions.RESIZEMODE}
-                          style={StatusChangeAlertStyles.closestepsIcon(
-                            iconSize,
-                          )}
-                        />
-                      </Pressable>
-                    </View>
-                  </View>
+                  {/*   <View> */}
+                  {/*     <Pressable */}
+                  {/*       testID={workflow_modal_test_ids.workflow_status_change_close} */}
+                  {/*       accessible={true} */}
+                  {/*       accessibilityLabel={workflow_modal_test_ids.workflow_status_change_close} */}
+                  {/*       onPress={props?.props}> */}
+                  {/*       <Image */}
+                  {/*         source={require(Close)} */}
+                  {/*         resizeMode={AttachmentDimensions.RESIZEMODE} */}
+                  {/*         // style={StatusChangeAlertStyles.closestepsIcon( */}
+                  {/*         //   iconSize, */}
+                  {/*         // )} */}
+                  {/*         style={[ */}
+                  {/*           StatusChangeAlertStyles.closestepsIcon(iconSize), */}
+                  {/*           styles.headerClose, */}
+                  {/*         ]} */}
+                  {/*       /> */}
+                  {/*     </Pressable> */}
+                  {/*   </View> */}
+                  {/* </View> */}
 
                   <View>
                     <View style={styles.remainSteps}>
@@ -201,6 +231,29 @@ const styles = StyleSheet.create({
   remainSteps: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  // Red header bar. The card (viewAlign2) has no padding; the shared row
+  // (viewAlign3) is 90% wide, so widen it to run edge to edge.
+  header: {
+    width: 'auto',
+    alignItems: 'center',
+    marginBottom: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+  // The shared close icon is absolutely positioned 40 past the old 90% row;
+  // keep it in flow now that the row is full width.
+  headerClose: {
+    position: 'relative',
+    right: 0,
+  },
+  // Keeps the old header's gap below the shared ModalHeader.
+  modalHeaderBar: {
+    marginBottom: 6,
   },
   // Lets a long status name wrap instead of pushing the close icon off.
   titleShrink: {flexShrink: 1},

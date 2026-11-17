@@ -78,6 +78,7 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -735,23 +736,35 @@ const CreateContactModal = ({
 
   const renderContactHeader = () => {
     return (
-      <View style={styles.headerView}>
-        <Text style={styles.headerText(fontSize)}>
-          {editContactModal ? "Edit Contact" : "Create Contact"}
-        </Text>
+      <>
+      <ModalHeader
+        title={editContactModal ? "Edit Contact" : "Create Contact"}
+        onClose={() => {
+          closeModalAndNavigateBack();
+          resetFields();
+        }}
+        closeTestID={work_order_test_ids.contact_modal_close}
+        inset={{top: 18, horizontal: 10}}
+        radius={15}
+      />
+      {/* <View style={styles.headerView}> */}
+      {/*   <Text style={styles.headerText(fontSize)}> */}
+      {/*     {editContactModal ? "Edit Contact" : "Create Contact"} */}
+      {/*   </Text> */}
 
-        <Pressable
-          testID={work_order_test_ids.contact_modal_close}
-          accessible={true}
-          accessibilityLabel={work_order_test_ids.contact_modal_close}
-          onPress={() => {
-            closeModalAndNavigateBack();
-            resetFields();
-          }}
-        >
-          <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-        </Pressable>
-      </View>
+      {/*   <Pressable */}
+      {/*     testID={work_order_test_ids.contact_modal_close} */}
+      {/*     accessible={true} */}
+      {/*     accessibilityLabel={work_order_test_ids.contact_modal_close} */}
+      {/*     onPress={() => { */}
+      {/*       closeModalAndNavigateBack(); */}
+      {/*       resetFields(); */}
+      {/*     }} */}
+      {/*   > */}
+      {/*     <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
+      {/*   </Pressable> */}
+      {/* </View> */}
+      </>
     );
   };
 
@@ -839,9 +852,15 @@ const CreateContactModal = ({
       <View style={styles.centerWrapper}>
         <View style={styles.mediaModalContainer}>
 
-          <View style={styles.headerView}>
-            <Text style={styles.headerText(fontSize)}>Media Upload</Text>
-          </View>
+          {/* <View style={styles.headerView}> */}
+          <ModalHeader
+            title="Media Upload"
+            inset={16}
+            radius={14}
+          />
+          {/* <View style={[styles.headerView, styles.mediaHeaderView]}> */}
+          {/*   <Text style={styles.headerText(fontSize)}>Media Upload</Text> */}
+          {/* </View> */}
 
           <View style={styles.mediaMainView}>
             <View style={styles.mediaListView}>
@@ -1200,12 +1219,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modalContainer padding so the red bar runs edge to edge.
+    marginTop: -18,
+    marginHorizontal: -10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+  },
+
+  // Media Upload card uses padding: 16 / borderRadius: 14, so override the offsets.
+  mediaHeaderView: {
+    marginTop: -16,
+    marginHorizontal: -16,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
   },
 
   headerText: (fontSize) => ({
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
     color: '#050709',
+    // color: Colors.modalHeaderText,
     flexShrink: 1,
   }),
 

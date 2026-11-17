@@ -34,6 +34,9 @@ import { notesTagsTypes } from '../../../../utils/constants';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
+import Colors from '../../../../utils/Colors';
+import {theme} from '../../../../theme';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 // Confirmed via repeated on-device logcat traces: getAttachmentReferenceTypeById's
 // db.transaction() callback can be silently dropped by the native SQLite module under
@@ -240,6 +243,15 @@ else {
             <TouchableWithoutFeedback
               style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <View style={WorkFlowModalStyles.DelEqptmodalView(orientation)}>
+                <ModalHeader
+                  title={attachType === attachDeleteProp.contactProfile ? Strings.REMOVE_ATTACHMENT : Strings.DELETE_ATTACHMENT}
+                  radius={10}
+                />
+                {/* <View style={ErrorModalStyles.header}> */}
+                {/*   <Text style={ErrorModalStyles.headerText}> */}
+                {/*     {attachType === attachDeleteProp.contactProfile ? Strings.REMOVE_ATTACHMENT : Strings.DELETE_ATTACHMENT} */}
+                {/*   </Text> */}
+                {/* </View> */}
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                     {attachType === attachDeleteProp.contactProfile ? Strings.REMOVEATTACH : Strings.DELETEATTACH}
@@ -336,4 +348,20 @@ const ErrorModalStyles = StyleSheet.create({
     transform: [{rotate: '45deg'}],
   }),
   ThumbView: { height: 65, width: 65, borderRadius: 35 },
+  // Red header bar. The card (DelEqptmodalView) has no padding, so the bar
+  // sits flush with its edges and only needs the card's top corner radius.
+  header: {
+    alignSelf: 'stretch',
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  headerText: {
+    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.bold,
+    // color: Colors.modalHeaderText,
+  },
 });

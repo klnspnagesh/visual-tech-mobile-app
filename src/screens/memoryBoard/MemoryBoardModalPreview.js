@@ -53,6 +53,7 @@ import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
+import ModalHeader from '../../components/molecules/ModalHeader';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
@@ -439,28 +440,55 @@ useEffect(() => {
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
-                  <View style={styles.settingstxtView}>
-                    <View style={styles.memoryBoardHeaderName}>
-                      <Text style={styles.headertext(fontSize)} numberOfLines={2}>
-                        {preview?.name} #{''}
-                          {preview?.interfacenumber
-                            ? preview.interfacenumber
-                            : preview?.interface_number
-                              ? preview.interface_number
-                              : preview?.id}
-                      </Text>
-                    </View>
-                    <View>
+                  <ModalHeader
+                    title={`${preview?.name ?? ''} #${
+                      (preview?.interfacenumber
+                        ? preview.interfacenumber
+                        : preview?.interface_number
+                          ? preview.interface_number
+                          : preview?.id) ?? ''
+                    }`}
+                    numberOfLines={2}
+                    right={
                       <AiEnableDisableHandler
-                          isConnected={IsConnected}
-                          aiLoading={aiLoading}
-                          aiHandler={aiHandler}
-                          handleCancelButton={handleCancelButton}
-                          disabled={isRemoveProgress}
-                          iconSizeValue={22}
-                        />
-                    </View>
-                  </View>
+                        isConnected={IsConnected}
+                        aiLoading={aiLoading}
+                        aiHandler={aiHandler}
+                        handleCancelButton={handleCancelButton}
+                        disabled={isRemoveProgress}
+                        iconSizeValue={22}
+                      />
+                    }
+                    inset={10}
+                    radius={5}
+                  />
+                  {/* <View style={styles.settingstxtView}> */}
+                  {/* <View */}
+                  {/*   style={[ */}
+                  {/*     styles.settingstxtView, */}
+                  {/*     {borderTopLeftRadius: 5, borderTopRightRadius: 5}, */}
+                  {/*   ]}> */}
+                  {/*   <View style={styles.memoryBoardHeaderName}> */}
+                  {/*     <Text style={styles.headertext(fontSize)} numberOfLines={2}> */}
+                  {/*       {preview?.name} #{''} */}
+                  {/*         {preview?.interfacenumber */}
+                  {/*           ? preview.interfacenumber */}
+                  {/*           : preview?.interface_number */}
+                  {/*             ? preview.interface_number */}
+                  {/*             : preview?.id} */}
+                  {/*     </Text> */}
+                  {/*   </View> */}
+                  {/*   <View> */}
+                  {/*     <AiEnableDisableHandler */}
+                  {/*         isConnected={IsConnected} */}
+                  {/*         aiLoading={aiLoading} */}
+                  {/*         aiHandler={aiHandler} */}
+                  {/*         handleCancelButton={handleCancelButton} */}
+                  {/*         disabled={isRemoveProgress} */}
+                  {/*         iconSizeValue={22} */}
+                  {/*       /> */}
+                  {/*   </View> */}
+                  {/* </View> */}
 
                   <View>
                     <Text
@@ -634,27 +662,47 @@ useEffect(() => {
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
-                  <View style={styles.settingstxtView}>
-                    <View style={styles.memoryBoardHeaderName}>
-                      <Text
-                        style={styles.headertext(fontSize)}
-                        numberOfLines={2}>
-                        {preview?.workflow_name
-                          ? preview?.workflow_name
-                          : preview?.label}
-                      </Text>
-                    </View>
-                      <View>
-                        <AiEnableDisableHandler
-                          isConnected={IsConnected}
-                          aiLoading={aiLoading}
-                          aiHandler={aiHandler}
-                          handleCancelButton={handleCancelButton}
-                          disabled={isRemoveProgress}
-                          iconSizeValue={22}
-                        />
-                      </View>
-                  </View>
+                  <ModalHeader
+                    title={
+                      (preview?.workflow_name
+                        ? preview?.workflow_name
+                        : preview?.label) ?? ''
+                    }
+                    numberOfLines={2}
+                    right={
+                      <AiEnableDisableHandler
+                        isConnected={IsConnected}
+                        aiLoading={aiLoading}
+                        aiHandler={aiHandler}
+                        handleCancelButton={handleCancelButton}
+                        disabled={isRemoveProgress}
+                        iconSizeValue={22}
+                      />
+                    }
+                    inset={10}
+                    radius={8}
+                  />
+                  {/* <View style={styles.settingstxtView}> */}
+                  {/*   <View style={styles.memoryBoardHeaderName}> */}
+                  {/*     <Text */}
+                  {/*       style={styles.headertext(fontSize)} */}
+                  {/*       numberOfLines={2}> */}
+                  {/*       {preview?.workflow_name */}
+                  {/*         ? preview?.workflow_name */}
+                  {/*         : preview?.label} */}
+                  {/*     </Text> */}
+                  {/*   </View> */}
+                  {/*     <View> */}
+                  {/*       <AiEnableDisableHandler */}
+                  {/*         isConnected={IsConnected} */}
+                  {/*         aiLoading={aiLoading} */}
+                  {/*         aiHandler={aiHandler} */}
+                  {/*         handleCancelButton={handleCancelButton} */}
+                  {/*         disabled={isRemoveProgress} */}
+                  {/*         iconSizeValue={22} */}
+                  {/*       /> */}
+                  {/*     </View> */}
+                  {/* </View> */}
 
                   <View>
                     <Text
@@ -829,28 +877,48 @@ useEffect(() => {
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
-                  <View style={styles.settingstxtView}>
-                    <View style={styles.memoryBoardHeaderName}>
-                      <Text
-                        style={styles.headertextid(fontSize)}
-                        numberOfLines={2}>
-                        {preview?.equipment_type}/
-                        {preview?.manufacturer?.manufacturer_name
-                          ? preview?.manufacturer?.manufacturer_name
-                          : preview?.manufacturer_code}
-                      </Text>
-                    </View>
-                  <View>
-                  <AiEnableDisableHandler
-                    isConnected={IsConnected}
-                    aiLoading={aiLoading}
-                    aiHandler={aiHandler}
-                    handleCancelButton={handleCancelButton}
-                    disabled={isRemoveProgress}
-                    iconSizeValue={22} // optional
+                  <ModalHeader
+                    title={`${preview?.equipment_type ?? ''}/${
+                      (preview?.manufacturer?.manufacturer_name
+                        ? preview?.manufacturer?.manufacturer_name
+                        : preview?.manufacturer_code) ?? ''
+                    }`}
+                    numberOfLines={2}
+                    right={
+                      <AiEnableDisableHandler
+                        isConnected={IsConnected}
+                        aiLoading={aiLoading}
+                        aiHandler={aiHandler}
+                        handleCancelButton={handleCancelButton}
+                        disabled={isRemoveProgress}
+                        iconSizeValue={22} // optional
+                      />
+                    }
+                    inset={10}
+                    radius={8}
                   />
-                  </View>
-                  </View>
+                  {/* <View style={styles.settingstxtView}> */}
+                  {/*   <View style={styles.memoryBoardHeaderName}> */}
+                  {/*     <Text */}
+                  {/*       style={styles.headertextid(fontSize)} */}
+                  {/*       numberOfLines={2}> */}
+                  {/*       {preview?.equipment_type}/ */}
+                  {/*       {preview?.manufacturer?.manufacturer_name */}
+                  {/*         ? preview?.manufacturer?.manufacturer_name */}
+                  {/*         : preview?.manufacturer_code} */}
+                  {/*     </Text> */}
+                  {/*   </View> */}
+                  {/* <View> */}
+                  {/* <AiEnableDisableHandler */}
+                  {/*   isConnected={IsConnected} */}
+                  {/*   aiLoading={aiLoading} */}
+                  {/*   aiHandler={aiHandler} */}
+                  {/*   handleCancelButton={handleCancelButton} */}
+                  {/*   disabled={isRemoveProgress} */}
+                  {/*   iconSizeValue={22} // optional */}
+                  {/* /> */}
+                  {/* </View> */}
+                  {/* </View> */}
                   <View style={{paddingHorizontal: 3}}>
                     <Text
                       style={{
@@ -1037,28 +1105,48 @@ useEffect(() => {
                     alignSelf: 'center', // Centers the modal
                     justifyContent: 'center', // Evenly distributes content
                   }}>
-                  <View style={styles.settingstxtView}>
-                    <View style={styles.memoryBoardHeaderName}>
-                      <Text
-                        style={styles.headertext(fontSize)}
-                        numberOfLines={2}>
-                        {preview?.customer_name
-                          ? preview?.customer_name
-                          : preview?.name}
-                      </Text>
-                    </View>
-                 
-                 <View>
-                  <AiEnableDisableHandler
-                    isConnected={IsConnected}
-                    aiLoading={aiLoading}
-                    aiHandler={aiHandler}
-                    handleCancelButton={handleCancelButton}
-                    disabled={isRemoveProgress}
-                    iconSizeValue={22} // optional
+                  <ModalHeader
+                    title={
+                      (preview?.customer_name
+                        ? preview?.customer_name
+                        : preview?.name) ?? ''
+                    }
+                    numberOfLines={2}
+                    right={
+                      <AiEnableDisableHandler
+                        isConnected={IsConnected}
+                        aiLoading={aiLoading}
+                        aiHandler={aiHandler}
+                        handleCancelButton={handleCancelButton}
+                        disabled={isRemoveProgress}
+                        iconSizeValue={22} // optional
+                      />
+                    }
+                    inset={10}
+                    radius={8}
                   />
-                  </View>
-                  </View>
+                  {/* <View style={styles.settingstxtView}> */}
+                  {/*   <View style={styles.memoryBoardHeaderName}> */}
+                  {/*     <Text */}
+                  {/*       style={styles.headertext(fontSize)} */}
+                  {/*       numberOfLines={2}> */}
+                  {/*       {preview?.customer_name */}
+                  {/*         ? preview?.customer_name */}
+                  {/*         : preview?.name} */}
+                  {/*     </Text> */}
+                  {/*   </View> */}
+
+                  {/* <View> */}
+                  {/*  <AiEnableDisableHandler */}
+                  {/*    isConnected={IsConnected} */}
+                  {/*    aiLoading={aiLoading} */}
+                  {/*    aiHandler={aiHandler} */}
+                  {/*    handleCancelButton={handleCancelButton} */}
+                  {/*    disabled={isRemoveProgress} */}
+                  {/*    iconSizeValue={22} // optional */}
+                  {/*  /> */}
+                  {/*  </View> */}
+                  {/*  </View> */}
                   <View>
                     <Text
                       style={{
@@ -1261,6 +1349,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     // maxWidth: 250,
     fontFamily: theme.fontFamily.bold,
   }),
@@ -1268,6 +1357,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     // paddingHorizontal: 3,
     // maxWidth: 250,
     fontFamily: theme.fontFamily.bold,
@@ -1275,8 +1365,18 @@ const styles = StyleSheet.create({
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'flex-start',
-    width: '100%',
-    paddingTop: 8,
+    // width: '100%',
+    // paddingTop: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the card padding (10) so the red bar runs edge to edge.
+    marginTop: -10,
+    marginHorizontal: -10,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
   },
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,

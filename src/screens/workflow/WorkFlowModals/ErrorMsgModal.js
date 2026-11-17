@@ -22,6 +22,7 @@ import { WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const ErrorMsgModal = ({...props}) => {
   let list = props?.message;
@@ -41,32 +42,41 @@ const ErrorMsgModal = ({...props}) => {
           <View style={styles.centeredView}>
             <View style={styles.statusupdatemodalView(orientation)}>
               <View style={styles.statusupdatemodalView(orientation)}>
-                <View style={styles.settingstxtView}>
-                  <View style={styles.filterIconView}>
-                    <View style={styles.headerTextView}>
-                      <CustomText
-                        txtStyle={
-                          styles.errMsg(fontSize)
-                        }
-                        text={`Error - Work Order# ${props?.woId}`}
-                      />
-                    </View>
-                    <View style={styles.handleModalstyle}>
-                      <Pressable
-                        testID={workflow_modal_test_ids.workflow_error_msg_close}
-                        accessible={true}
-                        accessibilityLabel={workflow_modal_test_ids.workflow_error_msg_close}
-                        style={{}}
-                        onPress={props.props}
-                        hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
-                        <CloseIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </Pressable>
-                    </View>
-                  </View>
-                </View>
+                {/* <View style={styles.settingstxtView}> */}
+                  {/* <View style={styles.filterIconView}> */}
+                    {/* <View style={styles.headerTextView}> */}
+                      {/* <CustomText */}
+                        {/* txtStyle={ */}
+                          {/* styles.errMsg(fontSize) */}
+                        {/* } */}
+                        {/* text={`Error - Work Order# ${props?.woId}`} */}
+                      {/* /> */}
+                    {/* </View> */}
+                    {/* <View style={styles.handleModalstyle}> */}
+                      {/* <Pressable */}
+                        {/* testID={workflow_modal_test_ids.workflow_error_msg_close} */}
+                        {/* accessible={true} */}
+                        {/* accessibilityLabel={workflow_modal_test_ids.workflow_error_msg_close} */}
+                        {/* style={{}} */}
+                        {/* onPress={props.props} */}
+                        {/* hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}> */}
+                        {/* <CloseIcon */}
+                          {/* width={iconSizeValue} */}
+                          {/* height={iconSizeValue} */}
+                        {/* /> */}
+                      {/* </Pressable> */}
+                    {/* </View> */}
+                  {/* </View> */}
+                {/* </View> */}
+                <ModalHeader
+                  title={`Error - Work Order# ${props?.woId}`}
+                  onClose={props.props}
+                  closeTestID={workflow_modal_test_ids.workflow_error_msg_close}
+                  closeIcon={
+                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                  }
+                  radius={3}
+                />
                 <ScrollView style={styles.errScrollView}>
                   <View>
                     {list?.map((error, index) => (
@@ -115,6 +125,9 @@ const styles = StyleSheet.create({
   },
   settingstxtView: {
     padding: 7,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 3,
+    borderTopRightRadius: 3,
   },
   statusupdatemodalView: orientation => ({
     backgroundColor: Colors.white,
@@ -153,6 +166,7 @@ const styles = StyleSheet.create({
   errMsg: fontSize => ({
     paddingHorizontal: 5,
     color: '#260105',
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
     marginLeft: 5,

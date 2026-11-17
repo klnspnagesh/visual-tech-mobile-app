@@ -14,6 +14,7 @@ import { appLoginMode } from '../../utils/constants';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { reset_password_test_ids } from '../../utils/AutomationTestId';
+import ModalHeader from '../../components/molecules/ModalHeader';
 
 const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
   const [selectedOption, setSelectedOption] = useState(appLoginMode.both);
@@ -44,7 +45,20 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
           {/* Title */}
-          <Text style={styles.title}>Password Sync Confirmation</Text>
+          {/* <Text style={styles.title}>Password Sync Confirmation</Text> */}
+          {/* <View style={styles.header}> */}
+            {/* <Text style={[styles.title, styles.headerText]}> */}
+              {/* Password Sync Confirmation */}
+            {/* </Text> */}
+          {/* </View> */}
+          <ModalHeader
+            title="Password Sync Confirmation"
+            centerTitle
+            numberOfLines={2}
+            inset={20}
+            radius={12}
+            style={styles.modalHeaderBar}
+          />
           <Text style={styles.subtitle}>
             Where would you like to update this new password?
           </Text>
@@ -139,6 +153,27 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: 'center',
     elevation: 5,
+  },
+  // Red header bar, pulled out over the card's padding (20 in modalContainer)
+  // so it runs edge to edge. alignSelf stretch: the card centres its children.
+  header: {
+    alignSelf: 'stretch',
+    marginTop: -20,
+    marginHorizontal: -20,
+    marginBottom: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
+  modalHeaderBar: {
+    marginBottom: 12,
+  },
+  // title's marginBottom 8 would pad the bar; its marginBottom spaces it now.
+  headerText: {
+    marginBottom: 0,
+    // color: Colors.modalHeaderText,
   },
   title: {
     fontSize: theme.fontSize.lg,

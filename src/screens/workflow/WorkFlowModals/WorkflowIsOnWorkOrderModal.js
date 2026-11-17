@@ -6,6 +6,7 @@ import {
   Modal,
   Pressable,
   TouchableWithoutFeedback,
+  StyleSheet,
 } from 'react-native';
 import {
   ModalPositions,
@@ -19,6 +20,8 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import Strings from '../../../utils/Strings';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import Colors from '../../../utils/Colors';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 
 const WorkflowIsOnWorkOrderModal = ({
@@ -47,24 +50,42 @@ const WorkflowIsOnWorkOrderModal = ({
           <View>
             <TouchableWithoutFeedback>
               <View style={WorkflowIsOnWorkOrderModalStyles.modalView}>
-                <View style={WorkflowIsOnWorkOrderModalStyles.ImageGalleryView}>
-                  <View style={WorkflowIsOnWorkOrderModalStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={WorkflowIsOnWorkOrderModalStyles.ImageGallerytxt(
-                        fontSize,
-                      )}
-                      text={'Workflow is on Work Order'}
-                    />
-                      <Pressable
-                        testID={workflow_modal_test_ids.workflow_ison_wo_close}
-                        accessible={true}
-                        accessibilityLabel={workflow_modal_test_ids.workflow_ison_wo_close}
-                        onPress={onClose}>
-                        <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-                      </Pressable>
-                   
-                  </View>
-                </View>
+                <ModalHeader
+                  title="Workflow is on Work Order"
+                  onClose={onClose}
+                  closeTestID={workflow_modal_test_ids.workflow_ison_wo_close}
+                  inset={8}
+                  radius={8}
+                />
+                {/* <View style={WorkflowIsOnWorkOrderModalStyles.ImageGalleryView}> */}
+                {/* <View */}
+                  {/* style={[ */}
+                    {/* WorkflowIsOnWorkOrderModalStyles.ImageGalleryView, */}
+                    {/* styles.header, */}
+                  {/* ]}> */}
+                  {/* <View style={WorkflowIsOnWorkOrderModalStyles.fisrtView}> */}
+                    {/* <CustomText */}
+                      {/* // txtStyle={WorkflowIsOnWorkOrderModalStyles.ImageGallerytxt( */}
+                      {/* //   fontSize, */}
+                      {/* // )} */}
+                      {/* txtStyle={[ */}
+                        {/* WorkflowIsOnWorkOrderModalStyles.ImageGallerytxt( */}
+                          {/* fontSize, */}
+                        {/* ), */}
+                        {/* styles.headerText, */}
+                      {/* ]} */}
+                      {/* text={'Workflow is on Work Order'} */}
+                    {/* /> */}
+                      {/* <Pressable */}
+                        {/* testID={workflow_modal_test_ids.workflow_ison_wo_close} */}
+                        {/* accessible={true} */}
+                        {/* accessibilityLabel={workflow_modal_test_ids.workflow_ison_wo_close} */}
+                        {/* onPress={onClose}> */}
+                        {/* <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
+                      {/* </Pressable> */}
+                   {/*  */}
+                  {/* </View> */}
+                {/* </View> */}
 
                 <View>
                   <Text
@@ -130,3 +151,22 @@ const WorkflowIsOnWorkOrderModal = ({
 };
 
 export default WorkflowIsOnWorkOrderModal;
+
+// Red header bar, pulled out over the card's padding (padding 8 in
+// WorkflowIsOnWorkOrderModalStyles.modalView) so it runs edge to edge.
+const styles = StyleSheet.create({
+  header: {
+    alignItems: 'center',
+    marginTop: -8,
+    marginHorizontal: -8,
+    marginBottom: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+});

@@ -6,6 +6,7 @@ import CloseOverlayIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import { workflows_test_ids } from '../../../utils/AutomationTestId';
 import DynamicButton from '../../../components/DynamicButton';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const ClaimNotAllowedModal = ({ visible, vendorName, onClose }) => {
   return (
@@ -18,18 +19,24 @@ const ClaimNotAllowedModal = ({ visible, vendorName, onClose }) => {
     >
       <View style={styles.overlay}>
         <View style={styles.container}>
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Claim Not Allowed</Text>
-            <Pressable
-              testID={workflows_test_ids.claim_not_allowed_modal_close}
-              accessible={true}
-              accessibilityLabel={workflows_test_ids.claim_not_allowed_modal_close}
-              onPress={onClose}
-              hitSlop={10}
-            >
-              <CloseOverlayIcon width={theme.iconSize.px23} height={theme.iconSize.px23} />
-            </Pressable>
-          </View>
+          {/* <View style={styles.header}> */}
+            {/* <Text style={styles.headerTitle}>Claim Not Allowed</Text> */}
+            {/* <Pressable */}
+              {/* testID={workflows_test_ids.claim_not_allowed_modal_close} */}
+              {/* accessible={true} */}
+              {/* accessibilityLabel={workflows_test_ids.claim_not_allowed_modal_close} */}
+              {/* onPress={onClose} */}
+              {/* hitSlop={10} */}
+            {/* > */}
+              {/* <CloseOverlayIcon width={theme.iconSize.px23} height={theme.iconSize.px23} /> */}
+            {/* </Pressable> */}
+          {/* </View> */}
+          <ModalHeader
+            title="Claim Not Allowed"
+            onClose={onClose}
+            closeTestID={workflows_test_ids.claim_not_allowed_modal_close}
+            radius={10}
+          />
 
           <View style={styles.body}>
             <Text style={styles.message}>
@@ -77,11 +84,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 10,
     // paddingVertical: 14,
+    // backgroundColor: Colors.modalHeaderBg,
   },
   headerTitle: {
     flex: 1,
     // marginRight: 10,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.base,
   },

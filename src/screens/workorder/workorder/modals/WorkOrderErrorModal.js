@@ -20,6 +20,7 @@ const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const WorkOrderErrorModal = ({
   errorModal,
@@ -61,16 +62,23 @@ const WorkOrderErrorModal = ({
         visible={errorModal}>
         <View style={styles.modalContainer}>
           <View style={styles.modalMain}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.header}>Error Details</Text>
-              <Pressable
-                testID={wo_list_modal_test_ids.work_order_error_modal_close}
-                accessible={true}
-                accessibilityLabel={wo_list_modal_test_ids.work_order_error_modal_close}
-                onPress={HandleCloseErrorModal}>
-                <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-              </Pressable>
-            </View>
+            <ModalHeader
+              title="Error Details"
+              onClose={HandleCloseErrorModal}
+              closeTestID={wo_list_modal_test_ids.work_order_error_modal_close}
+              inset={7}
+              radius={4}
+            />
+            {/* <View style={styles.modalHeader}> */}
+              {/* <Text style={styles.header}>Error Details</Text> */}
+              {/* <Pressable */}
+                {/* testID={wo_list_modal_test_ids.work_order_error_modal_close} */}
+                {/* accessible={true} */}
+                {/* accessibilityLabel={wo_list_modal_test_ids.work_order_error_modal_close} */}
+                {/* onPress={HandleCloseErrorModal}> */}
+                {/* <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
+              {/* </Pressable> */}
+            {/* </View> */}
             <ScrollView style={styles.errorList}>
               {modalErrors?.length > 0 &&
                 modalErrors?.map((error, index) => (
@@ -122,12 +130,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 5,
+    // padding: 5,
+    // backgroundColor: Colors.modalHeaderBg,
+    // Cancel the modalMain padding so the red bar runs edge to edge
+    // (inside the card's 1px border; radius = card radius - border).
+    marginTop: -7,
+    marginHorizontal: -7,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
   },
   header: {
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',
     color:Colors.black
+    // color: Colors.modalHeaderText,
   },
   errorText: {
     color: 'red',

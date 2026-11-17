@@ -14,6 +14,7 @@ import {theme} from '../../../theme';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
 
 const Row = ({label, value}) => {
@@ -55,17 +56,25 @@ const GlobalSearchContactModal = ({visible, onClose, loading, contactData}) => {
       <SafeAreaView style={styles.backdrop}>
         <View style={styles.card}>
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle}>Contact Details</Text>
-            <Pressable
-              testID={global_search_test_ids.global_search_contact_modal_close}
-              accessible={true}
-              accessibilityLabel={global_search_test_ids.global_search_contact_modal_close}
-              onPress={onClose}
-              hitSlop={8}>
-              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Contact Details"
+            onClose={onClose}
+            closeTestID={global_search_test_ids.global_search_contact_modal_close}
+            inset={{top: 18, horizontal: 16}}
+            radius={16}
+            style={styles.modalHeaderBar}
+          />
+          {/* <View style={styles.header}> */}
+          {/*   <Text style={styles.headerTitle}>Contact Details</Text> */}
+          {/*   <Pressable */}
+          {/*     testID={global_search_test_ids.global_search_contact_modal_close} */}
+          {/*     accessible={true} */}
+          {/*     accessibilityLabel={global_search_test_ids.global_search_contact_modal_close} */}
+          {/*     onPress={onClose} */}
+          {/*     hitSlop={8}> */}
+          {/*     <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
+          {/*   </Pressable> */}
+          {/* </View> */}
 
           {loading ? (
             <ActivityIndicator
@@ -166,11 +175,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 12,
+    // paddingHorizontal: 8,
+    // Cancel the card padding so the red bar runs edge to edge.
+    marginTop: -18,
+    marginHorizontal: -16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    // backgroundColor: Colors.modalHeaderBg,
+  },
+  // Keeps the old header's gap above the body.
+  modalHeaderBar: {
+    marginBottom: 12,
   },
   headerTitle: {
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
   },
   loader: {
     marginVertical: 40,

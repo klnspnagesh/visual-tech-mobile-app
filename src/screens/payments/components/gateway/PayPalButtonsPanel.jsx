@@ -18,6 +18,7 @@ import {
 } from '../../../../services/PaymentGatewayService';
 import { payments_test_ids } from '../../../../utils/AutomationTestId';
 import DynamicButton from '../../../../components/DynamicButton';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const formatUsd = n => `$ ${(Number(n) || 0).toFixed(2)}`;
 
@@ -325,30 +326,55 @@ const PayPalButtonsPanel = ({
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            <View style={styles.modalHeader}>
-              <Text
-                style={styles.modalTitle}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.5}
-              >
-                PayPal Checkout
-              </Text>
-              <Pressable
-                onPress={cancel}
-                disabled={state === 'capturing'}
-                hitSlop={8}
-                testID={payments_test_ids.paypal_cancel_button}
-                accessible
-                accessibilityLabel={payments_test_ids.paypal_cancel_button}
-              >
+            {/* <View style={styles.modalHeader}> */}
+              {/* <Text */}
+                {/* style={styles.modalTitle} */}
+                {/* numberOfLines={1} */}
+                {/* adjustsFontSizeToFit */}
+                {/* minimumFontScale={0.5} */}
+              {/* > */}
+                {/* PayPal Checkout */}
+              {/* </Text> */}
+              {/* <Pressable */}
+                {/* onPress={cancel} */}
+                {/* disabled={state === 'capturing'} */}
+                {/* hitSlop={8} */}
+                {/* testID={payments_test_ids.paypal_cancel_button} */}
+                {/* accessible */}
+                {/* accessibilityLabel={payments_test_ids.paypal_cancel_button} */}
+              {/* > */}
+                {/* <Icon */}
+                  {/* name="close" */}
+                  {/* size={theme.iconSize.base} */}
+                  {/* color={Colors.black3} */}
+                  {/* // color={Colors.modalHeaderText} */}
+                {/* /> */}
+              {/* </Pressable> */}
+            {/* </View> */}
+            <ModalHeader
+              radius={16}
+              style={styles.modalHeaderBar}
+              title={
+                <Text
+                  style={[styles.modalTitle, styles.modalHeaderText]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.5}
+                >
+                  PayPal Checkout
+                </Text>
+              }
+              onClose={cancel}
+              closeDisabled={state === 'capturing'}
+              closeTestID={payments_test_ids.paypal_cancel_button}
+              closeIcon={
                 <Icon
                   name="close"
                   size={theme.iconSize.base}
-                  color={Colors.black3}
+                  color={Colors.modalHeaderText}
                 />
-              </Pressable>
-            </View>
+              }
+            />
             {webViewSource && (
               <WebView
                 ref={webViewRef}
@@ -508,12 +534,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingVertical: 12,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  modalHeaderBar: {
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 0,
+  },
+  modalHeaderText: {
+    color: Colors.modalHeaderText,
   },
   modalTitle: {
     flexShrink: 1,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
   },
   webview: {
     flex: 1,

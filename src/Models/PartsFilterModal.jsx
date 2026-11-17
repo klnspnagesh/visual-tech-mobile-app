@@ -24,6 +24,7 @@ import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
 import { parts_test_ids } from '../utils/AutomationTestId';
 import CatalogTypeChips from '../components/catalog/CatalogTypeChips';
+import ModalHeader from '../components/molecules/ModalHeader';
 import { CATALOG_TYPE, CATALOG_TYPES } from '../screens/catalogs/catalogTypes';
 
 /**
@@ -130,17 +131,24 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
         <View style={styles.container}>
 
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.title}>Filters</Text>
-            <Pressable
-              testID={parts_test_ids.parts_filter_modal_close}
-              accessible={true}
-              accessibilityLabel={parts_test_ids.parts_filter_modal_close}
-              onPress={onClose}
-              hitSlop={8}>
-              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Filters"
+            onClose={onClose}
+            closeTestID={parts_test_ids.parts_filter_modal_close}
+            inset={scale(10)}
+            radius={scale(16)}
+          />
+          {/* <View style={styles.header}> */}
+          {/*   <Text style={styles.title}>Filters</Text> */}
+          {/*   <Pressable */}
+          {/*     testID={parts_test_ids.parts_filter_modal_close} */}
+          {/*     accessible={true} */}
+          {/*     accessibilityLabel={parts_test_ids.parts_filter_modal_close} */}
+          {/*     onPress={onClose} */}
+          {/*     hitSlop={8}> */}
+          {/*     <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
+          {/*   </Pressable> */}
+          {/* </View> */}
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -291,10 +299,21 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     // marginBottom: scale(12),
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the container padding so the red bar runs edge to edge.
+    marginTop: -scale(10),
+    marginHorizontal: -scale(10),
+    marginBottom: scale(8),
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(8),
+    borderTopLeftRadius: scale(16),
+    borderTopRightRadius: scale(16),
   },
   title: {
       fontSize: theme.fontSize.lg,
     fontWeight: '600',
+    // color: Colors.modalHeaderText,
   },
   sectionHeaderRow: {
     flexDirection: 'row',

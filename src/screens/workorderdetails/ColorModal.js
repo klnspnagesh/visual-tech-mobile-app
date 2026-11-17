@@ -42,6 +42,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { modal_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
+import ModalHeader from '../../components/molecules/ModalHeader';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -317,24 +318,31 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
           <View style={styles.modalBackground}>
        <View style={styles.centeredView(orientation, keyboardVisible)}>
             <View style={styles.modalContent(orientation)}>
-              <View style={styles.headerContainer}>
-                <View style={{ flexDirection: 'row' }}>
-                  <CustomText
-                    txtStyle={styles.headerText(fontSize)}
-                    text={'Add Tag'}
-                  />
-                </View>
-                <Pressable
-                hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}}
-                testID={modal_test_ids.tag_modal_close_icon}
-                accessible={true}
-                accessibilityLabel={modal_test_ids.tag_modal_close_icon}
-                onPress={handleCancelColor} style={styles.touchWrapper}>
-                  <View>
-                    <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                  </View>
-                </Pressable>
-              </View>
+              <ModalHeader
+                title={'Add Tag'}
+                onClose={handleCancelColor}
+                closeTestID={modal_test_ids.tag_modal_close_icon}
+                inset={10}
+                radius={10}
+              />
+              {/* <View style={styles.headerContainer}> */}
+              {/*   <View style={{ flexDirection: 'row' }}> */}
+              {/*     <CustomText */}
+              {/*       txtStyle={styles.headerText(fontSize)} */}
+              {/*       text={'Add Tag'} */}
+              {/*     /> */}
+              {/*   </View> */}
+              {/*   <Pressable */}
+              {/*   hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} */}
+              {/*   testID={modal_test_ids.tag_modal_close_icon} */}
+              {/*   accessible={true} */}
+              {/*   accessibilityLabel={modal_test_ids.tag_modal_close_icon} */}
+              {/*   onPress={handleCancelColor} style={styles.touchWrapper}> */}
+              {/*     <View> */}
+              {/*       <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
+              {/*     </View> */}
+              {/*   </Pressable> */}
+              {/* </View> */}
 
               <View>
                 {isValid && !title && (
@@ -517,12 +525,23 @@ const styles = StyleSheet.create({
   headerContainer: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // paddingHorizontal: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    // Cancel the modalContent padding so the red bar runs edge to edge.
+    marginTop: -10,
+    marginHorizontal: -10,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
   },
   headerText: fontSize => ({
     fontSize: theme.fontSize.base,
     letterSpacing: theme.letterSpacing.wide,
     fontFamily: theme.fontFamily.bold,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
   }),
   textInput: (fontSize, _orientation) => ({
     height: 'auto',

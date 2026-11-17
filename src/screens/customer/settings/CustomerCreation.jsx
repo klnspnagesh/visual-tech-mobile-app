@@ -27,6 +27,7 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import MapModal from '../../../components/molecules/MapModal';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
 import {
   parsePhoneNumberFromString,
@@ -321,18 +322,25 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
           <View style={[styles.centerWrapper, isLandscape && styles.centerWrapperLandscape]}>
             <View style={styles.modalCard}>
 
-              <View style={[styles.header, isLandscape && styles.headerLandscape]}>
-                <Text style={styles.headerText(headerFontSize)}>
-                  Create Customer
-                </Text>
-                <Pressable
-                testID={customer_test_ids.customer_creation_close}
-                accessible={true}
-                accessibilityLabel={customer_test_ids.customer_creation_close}
-                onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <CloseMainIcon width={closeIconSize} height={closeIconSize}  />
-                </Pressable>
-              </View>
+              <ModalHeader
+                title="Create Customer"
+                onClose={handleClose}
+                closeTestID={customer_test_ids.customer_creation_close}
+                inset={0}
+                radius={10}
+              />
+              {/* <View style={[styles.header, isLandscape && styles.headerLandscape]}> */}
+              {/*   <Text style={styles.headerText(headerFontSize)}> */}
+              {/*     Create Customer */}
+              {/*   </Text> */}
+              {/*   <Pressable */}
+              {/*   testID={customer_test_ids.customer_creation_close} */}
+              {/*   accessible={true} */}
+              {/*   accessibilityLabel={customer_test_ids.customer_creation_close} */}
+              {/*   onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}> */}
+              {/*   <CloseMainIcon width={closeIconSize} height={closeIconSize}  /> */}
+              {/*   </Pressable> */}
+              {/* </View> */}
 
               <ScrollView
                 style={isLandscape && { maxHeight: height * (Platform.OS === 'ios' ? 0.45 : 0.55) }}
@@ -465,12 +473,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: scale(10),
     paddingVertical: scale(3),
+    // backgroundColor: Colors.modalHeaderBg,
   },
   headerLandscape: {
     paddingVertical: scale(3),
   },
   headerText: (fontSize) => ({
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.medium,
     fontSize,
     flexShrink: 1,

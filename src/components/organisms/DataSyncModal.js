@@ -26,6 +26,7 @@ import CustomIcon from '../atoms/CustomIcon';
 import {useFontSize} from '../FontSizeContext';
 import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 import LogsIcon from '../../assets/Images/logs.svg';
+import ModalHeader from '../molecules/ModalHeader';
 
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
@@ -57,22 +58,35 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}>
               <View style={styles.settingsmodalView(orientation)}>
-                <View style={styles.settingstxtView}>
-                  <CustomText
-                    txtStyle={styles.headertext(fontSize)}
-                    text={`Data Sync`}
-                  />
-                  <Pressable
-                    testID={settings_modal_test_ids.data_sync_modal_close}
-                    accessible={true}
-                    accessibilityLabel={settings_modal_test_ids.data_sync_modal_close}
-                    onPress={ModalVisible}>
+                <ModalHeader
+                  title="Data Sync"
+                  onClose={ModalVisible}
+                  closeTestID={settings_modal_test_ids.data_sync_modal_close}
+                  closeIcon={
                     <CustomIcon
                       imageUrl={CloseImg}
                       imageStyle={styles.closeImgStyle(iconSize)}
                     />
-                  </Pressable>
-                </View>
+                  }
+                  inset={10}
+                  radius={10}
+                />
+                {/* <View style={styles.settingstxtView}> */}
+                {/*   <CustomText */}
+                {/*     txtStyle={styles.headertext(fontSize)} */}
+                {/*     text={`Data Sync`} */}
+                {/*   /> */}
+                {/*   <Pressable */}
+                {/*     testID={settings_modal_test_ids.data_sync_modal_close} */}
+                {/*     accessible={true} */}
+                {/*     accessibilityLabel={settings_modal_test_ids.data_sync_modal_close} */}
+                {/*     onPress={ModalVisible}> */}
+                {/*     <CustomIcon */}
+                {/*       imageUrl={CloseImg} */}
+                {/*       imageStyle={styles.closeImgStyle(iconSize)} */}
+                {/*     /> */}
+                {/*   </Pressable> */}
+                {/* </View> */}
                 {/* Scrolls once a large text size makes the message taller
                     than the screen (landscape especially). */}
                 <ScrollView bounces={false} alwaysBounceVertical={false}>
@@ -113,11 +127,21 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
   }),
   settingstxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the settingsmodalView padding so the red bar runs edge to edge.
+    marginTop: -10,
+    marginHorizontal: -10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
   },
   settingsmodalView: orientation => ({
     backgroundColor: Colors.white,

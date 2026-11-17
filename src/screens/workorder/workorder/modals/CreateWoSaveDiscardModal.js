@@ -14,7 +14,9 @@ import {
   alignProps,
   FlexProps,
 } from '../../../../utils/Values';
+import {scale} from '../../../../utils/Responsive';
 import CustomText from '../../../../components/atoms/CustomText';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 import Strings from '../../../../utils/Strings';
 import {CreateWoSaveDiscardStyles} from './CreateWoSaveDiscardStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
@@ -46,24 +48,40 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
           <View>
             <TouchableWithoutFeedback>
               <View style={CreateWoSaveDiscardStyles.modalView}>
-                <View style={CreateWoSaveDiscardStyles.ImageGalleryView}>
-                  <View style={CreateWoSaveDiscardStyles.fisrtView}>
-                    <CustomText
-                      txtStyle={CreateWoSaveDiscardStyles.ImageGallerytxt(
-                        fontSize,
-                      )}
-                      text={Strings.DISCARDCHANGES}
-                    />
-                    <Pressable
-                       testID={wo_list_modal_test_ids.create_wo_discard_modal_close}
-                       accessible={true}
-                       accessibilityLabel={wo_list_modal_test_ids.create_wo_discard_modal_close}
-                       onPress={onClose}
-                       hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
-                  </View>
-                </View>
+                {/* <View style={CreateWoSaveDiscardStyles.ImageGalleryView}> */}
+                <ModalHeader
+                  title={Strings.DISCARDCHANGES}
+                  onClose={onClose}
+                  closeTestID={wo_list_modal_test_ids.create_wo_discard_modal_close}
+                  inset={scale(6)}
+                  radius={8}
+                />
+                {/* <View */}
+                {/*   style={[ */}
+                {/*     CreateWoSaveDiscardStyles.ImageGalleryView, */}
+                {/*     styles.header, */}
+                {/*   ]}> */}
+                {/*   <View style={CreateWoSaveDiscardStyles.fisrtView}> */}
+                {/*     <CustomText */}
+                {/*       // txtStyle={CreateWoSaveDiscardStyles.ImageGallerytxt( */}
+                {/*       //   fontSize, */}
+                {/*       // )} */}
+                {/*       txtStyle={[ */}
+                {/*         CreateWoSaveDiscardStyles.ImageGallerytxt(fontSize), */}
+                {/*         styles.headerText, */}
+                {/*       ]} */}
+                {/*       text={Strings.DISCARDCHANGES} */}
+                {/*     /> */}
+                {/*     <Pressable */}
+                {/*        testID={wo_list_modal_test_ids.create_wo_discard_modal_close} */}
+                {/*        accessible={true} */}
+                {/*        accessibilityLabel={wo_list_modal_test_ids.create_wo_discard_modal_close} */}
+                {/*        onPress={onClose} */}
+                {/*        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}> */}
+                {/*       <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
+                {/*     </Pressable> */}
+                {/*   </View> */}
+                {/* </View> */}
 
                 <View>
                   <Text
@@ -104,6 +122,22 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
 
 export default CreateWoSaveDiscardModal;
 const styles = StyleSheet.create({
+  // Red header bar, pulled out over the card's padding (padding scale(6) in
+  // CreateWoSaveDiscardStyles.modalView) so it runs edge to edge.
+  header: {
+    alignItems: 'center',
+    marginTop: -scale(6),
+    marginHorizontal: -scale(6),
+    marginBottom: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

@@ -8,6 +8,7 @@ import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import {WoAssignmentCard} from '../../../components/WoAssignmentsRow';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 // Asks which assignment of a work order to open when it has more than one.
 // The choice drives both the GetTechData download (technician + date) and the
@@ -24,24 +25,32 @@ const GlobalSearchAssignmentPickerModal = ({visible, workOrder, assignments, onS
       onRequestClose={onClose}>
       <SafeAreaView style={styles.backdrop}>
         <View style={styles.card}>
-          <View style={styles.header}>
-            <View style={styles.headerText}>
-              <Text style={styles.headerTitle}>Select Assignment</Text>
-              {!!(workOrder?.name || woNumber) && (
-                <Text style={styles.headerSubtitle} numberOfLines={1}>
-                  {[workOrder?.name, woNumber && `#${woNumber}`].filter(Boolean).join(' · ')}
-                </Text>
-              )}
-            </View>
-            <Pressable
-              testID={global_search_test_ids.global_search_assignment_picker_close}
-              accessible={true}
-              accessibilityLabel={global_search_test_ids.global_search_assignment_picker_close}
-              onPress={onClose}
-              hitSlop={8}>
-              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Select Assignment"
+            subtitle={[workOrder?.name, woNumber && `#${woNumber}`].filter(Boolean).join(' · ')}
+            onClose={onClose}
+            closeTestID={global_search_test_ids.global_search_assignment_picker_close}
+            inset={{top: 18, horizontal: 16}}
+            radius={16}
+          />
+          {/* <View style={styles.header}> */}
+            {/* <View style={styles.headerText}> */}
+              {/* <Text style={styles.headerTitle}>Select Assignment</Text> */}
+              {/* {!!(workOrder?.name || woNumber) && ( */}
+                {/* <Text style={styles.headerSubtitle} numberOfLines={1}> */}
+                  {/* {[workOrder?.name, woNumber && `#${woNumber}`].filter(Boolean).join(' · ')} */}
+                {/* </Text> */}
+              {/* )} */}
+            {/* </View> */}
+            {/* <Pressable */}
+              {/* testID={global_search_test_ids.global_search_assignment_picker_close} */}
+              {/* accessible={true} */}
+              {/* accessibilityLabel={global_search_test_ids.global_search_assignment_picker_close} */}
+              {/* onPress={onClose} */}
+              {/* hitSlop={8}> */}
+              {/* <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
+            {/* </Pressable> */}
+          {/* </View> */}
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
             {assignments?.map((assignment, i) => (
@@ -102,6 +111,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
     gap: 12,
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the card padding so the red bar runs edge to edge.
+    marginTop: -18,
+    marginHorizontal: -16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
   },
   headerText: {
     flex: 1,
@@ -110,11 +128,13 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
   },
   headerSubtitle: {
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.xs,
     color: Colors.gray3,
+    // color: Colors.modalHeaderText,
     marginTop: 2,
   },
   list: {

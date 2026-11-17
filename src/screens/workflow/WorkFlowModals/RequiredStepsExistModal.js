@@ -25,6 +25,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StepTableComponent from '../../../utils/StepTableComponent';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import StepIcon from '../../../assets/Images/AllSteps.svg';
 import CheckIcon from '../../../assets/Images/tick_fill.svg';
@@ -48,29 +49,43 @@ const RequiredStepsExistModal = ({ ...props }) => {
         visible={props.onVisible}>
           <View  style={CustomerModalStyles.mainView}>
               <View style={CustomerModalStyles.newView(orientation)}>
-                  <View
-                    style={styles.headerText}>
-                    <View style={styles.titleShrink}>
-                      <Text style={styles.titleOfModal(fontSize)}>
-                        {props?.requiredCountWorkflow > 0
-                          ? 'Required Steps Exist'
-                          : 'Open Steps Remaining'}
-                      </Text>
-                    </View>
-                    <View>
-                      <Pressable
-                        testID={workflow_modal_test_ids.workflow_required_steps_close}
-                        accessible={true}
-                        accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_close}
-                        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                      onPress={props.onClose}>
-                        <CloseIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </Pressable>
-                    </View>
-                  </View>
+                  {/* <View */}
+                    {/* style={styles.headerText}> */}
+                    {/* <View style={styles.titleShrink}> */}
+                      {/* <Text style={styles.titleOfModal(fontSize)}> */}
+                        {/* {props?.requiredCountWorkflow > 0 */}
+                          {/* ? 'Required Steps Exist' */}
+                          {/* : 'Open Steps Remaining'} */}
+                      {/* </Text> */}
+                    {/* </View> */}
+                    {/* <View> */}
+                      {/* <Pressable */}
+                        {/* testID={workflow_modal_test_ids.workflow_required_steps_close} */}
+                        {/* accessible={true} */}
+                        {/* accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_close} */}
+                        {/* hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }} */}
+                      {/* onPress={props.onClose}> */}
+                        {/* <CloseIcon */}
+                          {/* width={iconSizeValue} */}
+                          {/* height={iconSizeValue} */}
+                        {/* /> */}
+                      {/* </Pressable> */}
+                    {/* </View> */}
+                  {/* </View> */}
+                  <ModalHeader
+                    title={
+                      props?.requiredCountWorkflow > 0
+                        ? 'Required Steps Exist'
+                        : 'Open Steps Remaining'
+                    }
+                    numberOfLines={2}
+                    onClose={props.onClose}
+                    closeTestID={workflow_modal_test_ids.workflow_required_steps_close}
+                    closeIcon={
+                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+                    }
+                    radius={8}
+                  />
             <StepTableComponent tableData={props?.workflowStepType} />
                   <View
                     style={styles.stepTable}>
@@ -191,6 +206,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     paddingHorizontal:5,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
 
   }),
   stepTable: {
@@ -208,7 +224,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 5,
     borderTopRightRadius: 8,
-    borderTopLeftRadius: 8
+    borderTopLeftRadius: 8,
+    // backgroundColor: Colors.modalHeaderBg,
   }
 });
  

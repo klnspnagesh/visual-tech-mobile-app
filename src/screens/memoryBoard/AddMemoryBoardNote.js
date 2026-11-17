@@ -37,6 +37,7 @@ import DynamicButton from '../../components/DynamicButton';
 import { isTablet } from '../../utils/Responsive';
 import { workflows_test_ids, memory_board_test_ids } from '../../utils/AutomationTestId';
 import { isEstimateParent, workflowReferenceTypes } from '../workflow/WorkflowParent';
+import ModalHeader from '../../components/molecules/ModalHeader';
  
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -251,21 +252,35 @@ const AddMemoryBoardNote = ({
                 pointerEvents={ loading || aiLoading ? 'none' : 'auto'}>
                 {/* HEADER */}
  
-                <View style={styles.settingstxtView}>
-                  <View style={styles.headerTitle}>
-                    <CustomText
-                      txtStyle={styles.headertext(fontSize)}
-                      text="Add Memory Board Note"
+                <ModalHeader
+                  title="Add Memory Board Note"
+                  right={
+                    <AiEnableDisableHandler
+                      isConnected={isConnected}
+                      aiLoading={aiLoading}
+                      aiHandler={aiHandler}
+                      handleCancelButton={handleCancelButton}
+                      iconSizeValue={22}
                     />
-                  </View>
-                  <AiEnableDisableHandler
-                    isConnected={isConnected}
-                    aiLoading={aiLoading}
-                    aiHandler={aiHandler}
-                    handleCancelButton={handleCancelButton}
-                    iconSizeValue={22}
-                  />
-                </View>
+                  }
+                  inset={10}
+                  radius={10}
+                />
+                {/* <View style={styles.settingstxtView}> */}
+                  {/* <View style={styles.headerTitle}> */}
+                    {/* <CustomText */}
+                      {/* txtStyle={styles.headertext(fontSize)} */}
+                      {/* text="Add Memory Board Note" */}
+                    {/* /> */}
+                  {/* </View> */}
+                  {/* <AiEnableDisableHandler */}
+                    {/* isConnected={isConnected} */}
+                    {/* aiLoading={aiLoading} */}
+                    {/* aiHandler={aiHandler} */}
+                    {/* handleCancelButton={handleCancelButton} */}
+                    {/* iconSizeValue={22} */}
+                  {/* /> */}
+                {/* </View> */}
  
                 <Text style={styles.label}>
                   Note :
@@ -391,12 +406,23 @@ const styles = StyleSheet.create({
     alignItems:'center',
     minHeight:25,
     overflow:'hidden',
+    // paddingHorizontal:8,
+    // backgroundColor:Colors.modalHeaderBg,
+    // Cancel the card padding so the red bar runs edge to edge.
+    marginTop:-10,
+    marginHorizontal:-10,
+    marginBottom:8,
+    paddingHorizontal:12,
+    paddingVertical:8,
+    borderTopLeftRadius:10,
+    borderTopRightRadius:10,
   },
   headerTitle:{flexShrink:1},
- 
+
   headertext:fontSize=>({
     fontSize:theme.fontSize.sm,
     fontFamily:theme.fontFamily.bold,
+    // color:Colors.modalHeaderText,
   }),
  
   label:{

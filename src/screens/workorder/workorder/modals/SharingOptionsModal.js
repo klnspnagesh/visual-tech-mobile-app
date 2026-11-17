@@ -32,6 +32,7 @@ import DynamicButton from '../../../../components/DynamicButton';
 import ShareIcon from '../../../../assets/Images/share.svg';
 import QrIcon from '../../../../assets/Images/QrCode.svg';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const ROTATION_DEBOUNCE_MS = 400;
 const { ShareOverlayModule } = NativeModules;
@@ -166,19 +167,28 @@ const handleQuickShare = async () => {
         <TouchableWithoutFeedback>
           <View style={[styles.modalWrapper, { width: modalWidth }]}>
             <View style={[styles.modalView, { width: modalWidth }]}>
-              <View style={styles.headerRow}>
-                <Text style={styles.textStyleHeading(fontSize)}>Share
-                </Text>
-              </View>
+              {/* <View style={styles.headerRow}> */}
+                {/* <Text style={styles.textStyleHeading(fontSize)}>Share */}
+                {/* </Text> */}
+              {/* </View> */}
 
-              <Pressable testID={modal_test_ids.share_modal_close}
-                accessible={true}
-                accessibilityLabel={modal_test_ids.share_modal_close}
-                onPress={close}
-                hitSlop={styles.hitSlop}
-                style={styles.touchWrapper}>
-                <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-              </Pressable>
+              {/* <Pressable testID={modal_test_ids.share_modal_close} */}
+                {/* accessible={true} */}
+                {/* accessibilityLabel={modal_test_ids.share_modal_close} */}
+                {/* onPress={close} */}
+                {/* hitSlop={styles.hitSlop} */}
+                {/* style={styles.touchWrapper}> */}
+                {/* <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
+              {/* </Pressable> */}
+              <ModalHeader
+                title="Share"
+                onClose={close}
+                closeTestID={modal_test_ids.share_modal_close}
+                closeIcon={<CloseIcon width={iconSizeValue} height={iconSizeValue} />}
+                inset={moderateScale(6)}
+                radius={moderateScale(8)}
+                style={styles.modalHeaderBar}
+              />
               <View style={styles.copyContainer}>
                 <Pressable
                   testID={wo_list_modal_test_ids.sharing_options_copy_link}
@@ -266,6 +276,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: moderateScale(6),
+    // backgroundColor: Colors.modalHeaderBg,
+    // paddingHorizontal: 8,
+    // Cancel the modalView padding so the red bar runs edge to edge.
+    marginTop: -moderateScale(6),
+    marginHorizontal: -moderateScale(6),
+    paddingHorizontal: moderateScale(12),
+    paddingVertical: moderateScale(8),
+    borderTopLeftRadius: moderateScale(8),
+    borderTopRightRadius: moderateScale(8),
+  },
+
+  modalHeaderBar: {
+    marginBottom: moderateScale(6),
   },
 
   hitSlop: {
@@ -320,6 +343,7 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: 0.5,
     color: 'black',
+    // color: Colors.modalHeaderText,
   }),
       touchWrapper: {
       position: 'absolute',

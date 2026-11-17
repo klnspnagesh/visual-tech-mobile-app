@@ -20,6 +20,7 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import { getTechnicianAync } from '../../../services/TechnicianService';
 import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
 import { add_warranty_labor_modal_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
   const [technicianList, setTechnicianList] = useState([]);
@@ -124,20 +125,28 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
         style={styles.overlay}
       >
         <View style={styles.container}>
-          <View style={styles.header}>
-            <Text style={styles.headerText}>Add Labor</Text>
-            <Pressable
-              onPress={handleCancel}
-              disabled={Boolean(activeDropdownId)}
-              hitSlop={8}
-              // style={styles.closeButton}
-              testID={add_warranty_labor_modal_test_ids.close_button}
-              accessible={true}
-              accessibilityLabel={add_warranty_labor_modal_test_ids.close_button}
-            >
-              <CloseIcon width={24} height={24} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Add Labor"
+            onClose={handleCancel}
+            closeDisabled={Boolean(activeDropdownId)}
+            closeTestID={add_warranty_labor_modal_test_ids.close_button}
+            radius={10}
+            style={styles.headerBar}
+          />
+          {/* <View style={styles.header}> */}
+          {/*   <Text style={styles.headerText}>Add Labor</Text> */}
+          {/*   <Pressable */}
+          {/*     onPress={handleCancel} */}
+          {/*     disabled={Boolean(activeDropdownId)} */}
+          {/*     hitSlop={8} */}
+          {/*     // style={styles.closeButton} */}
+          {/*     testID={add_warranty_labor_modal_test_ids.close_button} */}
+          {/*     accessible={true} */}
+          {/*     accessibilityLabel={add_warranty_labor_modal_test_ids.close_button} */}
+          {/*   > */}
+          {/*     <CloseIcon width={24} height={24} /> */}
+          {/*   </Pressable> */}
+          {/* </View> */}
 
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
             <View style={styles.dropdownSection}>
@@ -257,12 +266,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding:10,
     // backgroundColor: Colors.blue7,
+    // backgroundColor: Colors.modalHeaderBg,
     // paddingVertical: 14,
     // paddingHorizontal: 16,
+  },
+  // ModalHeader override: keep the old header's padding, no gap below.
+  headerBar: {
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    marginBottom: 0,
   },
   headerText: {
     flexShrink: 1,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.lg,
   },

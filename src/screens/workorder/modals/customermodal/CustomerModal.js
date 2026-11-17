@@ -33,6 +33,7 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -91,47 +92,81 @@ const CustomerModal = ({
           <TouchableWithoutFeedback>
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
-                <View style={CustomerModalStyles.viewAlignNOte3(orientation)}>
-                  
+                {/* <View style={CustomerModalStyles.viewAlignNOte3(orientation)}> */}
+                <ModalHeader
+                  left={
+                    contactAvatar?.uri ? (
+                      <Image
+                        source={{uri: contactAvatar.uri}}
+                        style={CustomerModalStyles.contactUserPic(iconSize)}
+                      />
+                    ) : (
+                      <Avatar.Text
+                        size={25}
+                        label={getNameInitials(primary_contact_name)}
+                        style={styles.avatar}
+                        labelStyle={styles.labelStyles}
+                      />
+                    )
+                  }
+                  title={primary_contact_name}
+                  onClose={handleCustomerCloseModal}
+                  closeTestID={wo_list_modal_test_ids.customer_modal_close}
+                  inset={{top: 4, horizontal: 10}}
+                  radius={5}
+                />
+                {/* <View */}
+                {/*   style={[ */}
+                {/*     CustomerModalStyles.viewAlignNOte3(orientation), */}
+                {/*     styles.header, */}
+                {/*   ]}> */}
+
                   {/* Header */}
-                  <View style={CustomerModalStyles.fisrtView(orientation)}>
-                    <View>
-                      {contactAvatar?.uri ? (
-                        <Image
-                          source={{uri: contactAvatar.uri}}
-                          style={CustomerModalStyles.contactUserPic(iconSize)}
-                        />
-                      ) : (
-                        <Avatar.Text
-                          size={25}
-                          label={getNameInitials(primary_contact_name)}
-                          style={styles.avatar}
-                          labelStyle={styles.labelStyles}
-                        />
-                      )}
-                    </View>
-                    <CustomText
-                      txtStyle={CustomerModalStyles.ImageGallerytxt(
-                        fontSize,
-                        orientation,
-                      )}
-                      text={primary_contact_name}
-                    />
-                  </View>
+                {/*   <View style={CustomerModalStyles.fisrtView(orientation)}> */}
+                {/*     <View> */}
+                {/*       {contactAvatar?.uri ? ( */}
+                {/*         <Image */}
+                {/*           source={{uri: contactAvatar.uri}} */}
+                {/*           style={CustomerModalStyles.contactUserPic(iconSize)} */}
+                {/*         /> */}
+                {/*       ) : ( */}
+                {/*         <Avatar.Text */}
+                {/*           size={25} */}
+                {/*           label={getNameInitials(primary_contact_name)} */}
+                {/*           style={styles.avatar} */}
+                {/*           labelStyle={styles.labelStyles} */}
+                {/*         /> */}
+                {/*       )} */}
+                {/*     </View> */}
+                {/*     <CustomText */}
+                {/*       // txtStyle={CustomerModalStyles.ImageGallerytxt( */}
+                {/*       //   fontSize, */}
+                {/*       //   orientation, */}
+                {/*       // )} */}
+                {/*       txtStyle={[ */}
+                {/*         CustomerModalStyles.ImageGallerytxt( */}
+                {/*           fontSize, */}
+                {/*           orientation, */}
+                {/*         ), */}
+                {/*         styles.headerText, */}
+                {/*       ]} */}
+                {/*       text={primary_contact_name} */}
+                {/*     /> */}
+                {/*   </View> */}
 
                   {/* Close */}
-                  <View style={styles.closeWrapper}>
-                    <Pressable
-                      testID={wo_list_modal_test_ids.customer_modal_close}
-                      accessible={true}
-                      accessibilityLabel={wo_list_modal_test_ids.customer_modal_close}
-                      hitSlop={styles.hitSlop}
-                      style={styles.touchWrapper}
-                      onPress={handleCustomerCloseModal}>
-                      <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
-                  </View>
-                </View>
+                {/*   <View style={styles.closeWrapper}> */}
+                {/*     <Pressable */}
+                {/*       testID={wo_list_modal_test_ids.customer_modal_close} */}
+                {/*       accessible={true} */}
+                {/*       accessibilityLabel={wo_list_modal_test_ids.customer_modal_close} */}
+                {/*       hitSlop={styles.hitSlop} */}
+                {/*       style={styles.touchWrapper} */}
+                {/*       onPress={handleCustomerCloseModal}> */}
+                {/*       <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
+                {/*     </Pressable> */}
+                {/*   </View> */}
+                {/* </View> */}
 
                 {/* Note */}
                 {primaryContact?.note?.trim()?.length > 0 && (
@@ -219,6 +254,22 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  // Red header bar, pulled out over the card's padding (paddingHorizontal 10,
+  // paddingTop 4 in customerviewAlign2) so it runs edge to edge.
+  header: {
+    width: 'auto',
+    marginTop: -4,
+    marginHorizontal: -10,
+    marginBottom: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
   },
   closeWrapper: {
     marginTop: 3,

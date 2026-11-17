@@ -23,6 +23,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Search from '../../workorder/search/Search';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const EquipmentSelectionModal = ({
   visible,
@@ -120,20 +121,29 @@ const EquipmentSelectionModal = ({
           ]}
         >
           <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <View style={{ flexShrink: 1 }}>
-                <Text style={styles.title}>Please select equipment</Text>
-              </View>
-              <View>
-                <Pressable
-                  testID={equipment_test_ids.equipment_selection_modal_close}
-                  accessible={true}
-                  accessibilityLabel={equipment_test_ids.equipment_selection_modal_close}
-                  onPress={onClose}>
-                  <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-                </Pressable>
-              </View>
-            </View>
+            <ModalHeader
+              title="Please select equipment"
+              onClose={onClose}
+              closeTestID={equipment_test_ids.equipment_selection_modal_close}
+              inset={6}
+              radius={8}
+            />
+            {/* <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}> */}
+            {/* <View style={[{ flexDirection: 'row', justifyContent: 'space-between' }, styles.header]}> */}
+              {/* <View style={{ flexShrink: 1 }}> */}
+                {/* <Text style={styles.title}>Please select equipment</Text> */}
+                {/* <Text style={[styles.title, styles.headerText]}>Please select equipment</Text> */}
+              {/* </View> */}
+              {/* <View> */}
+                {/* <Pressable */}
+                  {/* testID={equipment_test_ids.equipment_selection_modal_close} */}
+                  {/* accessible={true} */}
+                  {/* accessibilityLabel={equipment_test_ids.equipment_selection_modal_close} */}
+                  {/* onPress={onClose}> */}
+                  {/* <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
+                {/* </Pressable> */}
+              {/* </View> */}
+            {/* </View> */}
             <View style={{flex: 1}}>
               {equipList?.length > 3 && (
               <View style={{ width: '99%' }}>
@@ -205,6 +215,25 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 6,
     elevation: 5,
+  },
+  // Red header bar, pulled out over the card's padding (6 in modalContainer)
+  // so it runs edge to edge.
+  header: {
+    alignItems: 'center',
+    marginTop: -6,
+    marginHorizontal: -6,
+    marginBottom: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  // marginBottom 16 on title spaced it from the list; the bar's own
+  // marginBottom does that now.
+  headerText: {
+    marginBottom: 0,
+    // color: Colors.modalHeaderText,
   },
   title: {
     fontSize: theme.fontSize.lg,

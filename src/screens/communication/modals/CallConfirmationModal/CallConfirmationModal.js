@@ -1,4 +1,4 @@
-import {View, Modal} from 'react-native';
+import {View, Modal, Text, StyleSheet} from 'react-native';
 import React from 'react';
 import {CallConfirmationModalStyle} from './CallConfirmationModalStyle';
 import CustomText from '../../../../components/atoms/CustomText';
@@ -6,6 +6,10 @@ import CustomButton from '../../../../components/atoms/CustomButton';
 import {COFIRMATION_COMMUNICATION_TYPE} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {communication_test_ids} from '../../../../utils/AutomationTestId';
+import Colors from '../../../../utils/Colors';
+import Strings from '../../../../utils/Strings';
+import {theme} from '../../../../theme';
+import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const VOICE_CALL = require('../../../../assets/Images/Call.png');
 const VIDEO_CALL = require('../../../../assets/Images/videocam.png');
@@ -23,6 +27,10 @@ const CallConfirmationModal = ({Visible, closeModal, addTechnicianCallFun}) => {
         onRequestClose={closeModal}>
         <View style={CallConfirmationModalStyle.container}>
           <View style={CallConfirmationModalStyle.modalView}>
+            <ModalHeader title={Strings.CALL} radius={8} />
+            {/* <View style={styles.header}> */}
+            {/*   <Text style={styles.headerText}>{Strings.CALL}</Text> */}
+            {/* </View> */}
             <View style={CallConfirmationModalStyle.confirmTextView}>
               <CustomText
                 text={COFIRMATION_COMMUNICATION_TYPE}
@@ -56,5 +64,24 @@ const CallConfirmationModal = ({Visible, closeModal, addTechnicianCallFun}) => {
     </View>
   );
 };
+
+// Red header bar across the top of the card (CallConfirmationModalStyle.modalView
+// has no padding, so no negative margins are needed).
+const styles = StyleSheet.create({
+  header: {
+    alignSelf: 'stretch',
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  headerText: {
+    fontSize: theme.fontSize.lg,
+    fontWeight: 'bold',
+    // color: Colors.modalHeaderText,
+  },
+});
 
 export default CallConfirmationModal;

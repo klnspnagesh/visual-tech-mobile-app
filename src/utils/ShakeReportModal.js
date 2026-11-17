@@ -15,6 +15,7 @@ import QuestionIcon from '../assets/Images/Question.svg';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import Strings from "./Strings";
 import {utils_shared_test_ids} from "./AutomationTestId";
+import ModalHeader from '../components/molecules/ModalHeader';
 
 export default function ShakeReportModal({
   visible,
@@ -37,22 +38,35 @@ const handleReportBugPress = () => {
         <View style={styles.modalBackground}>
           <TouchableWithoutFeedback>
             <View style={styles.bottomSheet}>
-              <View style={{flexDirection:'row',justifyContent:'space-between'}}>
-                <Text style={styles.title}>Report a Problem</Text>
-                <Pressable
-                  testID={utils_shared_test_ids.shake_report_modal_close}
-                  accessible={true}
-                  accessibilityLabel={utils_shared_test_ids.shake_report_modal_close}
-                  onPress={onClose}>
-              <View style={{ paddingHorizontal: 5 }}>
-                  <CloseIcon
-                    width={theme.iconSize.sm}
-                    height={theme.iconSize.sm}
-                    style={{ color: Colors.black }}
-                  />
-                </View>
-                </Pressable>
-              </View>
+              {/* <View style={{flexDirection:'row',justifyContent:'space-between'}}> */}
+              {/* <View style={styles.header}> */}
+                {/* <Text style={styles.title}>Report a Problem</Text> */}
+                {/* <Text style={[styles.title, styles.headerText]}>Report a Problem</Text> */}
+                {/* <Pressable */}
+                  {/* testID={utils_shared_test_ids.shake_report_modal_close} */}
+                  {/* accessible={true} */}
+                  {/* accessibilityLabel={utils_shared_test_ids.shake_report_modal_close} */}
+                  {/* onPress={onClose}> */}
+              {/* <View style={{ paddingHorizontal: 5 }}> */}
+                  {/* <CloseIcon */}
+                    {/* width={theme.iconSize.sm} */}
+                    {/* height={theme.iconSize.sm} */}
+                    {/* style={{ color: Colors.black }} */}
+                  {/* /> */}
+                {/* </View> */}
+                {/* </Pressable> */}
+              {/* </View> */}
+              <ModalHeader
+                title="Report a Problem"
+                onClose={onClose}
+                closeTestID={utils_shared_test_ids.shake_report_modal_close}
+                closeIcon={
+                  <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} />
+                }
+                inset={20}
+                radius={20}
+                style={styles.modalHeaderBar}
+              />
               {/* Everything under the title scrolls: at a large text size the
                   sheet can be taller than the screen. */}
               <ScrollView bounces={false} alwaysBounceVertical={false}>
@@ -117,7 +131,28 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: theme.fontSize.lg,
     fontFamily:theme.fontFamily.medium,
-    marginBottom: 10,
+    // marginBottom: 10,
+  },
+  // Red header bar, pulled out over the sheet's padding (padding 20) so it
+  // runs edge to edge.
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: -20,
+    marginHorizontal: -20,
+    marginBottom: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+  modalHeaderBar: {
+    marginBottom: 12,
   },
   desc: {
     fontSize: theme.fontSize.sm,

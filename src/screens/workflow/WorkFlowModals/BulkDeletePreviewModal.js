@@ -19,6 +19,7 @@ import Strings from '../../../utils/Strings';
 import { moderateScale } from '../../../utils/Responsive';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => {
   const { fontSize } = useFontSize();
@@ -37,7 +38,18 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
         style={styles.overlay} onPress={onCancel}>
         <TouchableWithoutFeedback>
           <View style={styles.container}>
-            <Text style={styles.title(fontSize)}>Delete Workflow</Text>
+            {/* <Text style={styles.title(fontSize)}>Delete Workflow</Text> */}
+            {/* <View style={styles.header}> */}
+              {/* <Text style={[styles.title(fontSize), styles.headerText]}> */}
+                {/* Delete Workflow */}
+              {/* </Text> */}
+            {/* </View> */}
+            <ModalHeader
+              title="Delete Workflow"
+              inset={16}
+              radius={8}
+              style={styles.modalHeaderBar}
+            />
             <Text style={styles.subtitle(fontSize)}>
               {'Deleting: '}
               <Text style={styles.parentName(fontSize)}>
@@ -111,8 +123,26 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.base,
     color: Colors.black3,
-    marginBottom: 8,
+    // marginBottom: 8,
   }),
+  // Red header bar, pulled out over the container's padding (padding 16) so it
+  // runs edge to edge.
+  header: {
+    marginTop: -16,
+    marginHorizontal: -16,
+    marginBottom: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+  },
+  headerText: {
+    // color: Colors.modalHeaderText,
+  },
+  modalHeaderBar: {
+    marginBottom: 10,
+  },
   subtitle: fontSize => ({
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,

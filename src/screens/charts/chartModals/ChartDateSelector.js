@@ -17,6 +17,7 @@ import CancelIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import Colors from '../../../utils/Colors';
 import {charts_test_ids} from '../../../utils/AutomationTestId';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const formatDisplay = date => {
   if (!date) return 'MM/DD/YYYY';
@@ -122,16 +123,23 @@ const ChartDateSelector = ({
       <View style={styles.backdrop}>
         <View style={styles.container}>
           {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerTitle(fontSize)}>Date Range Selection</Text>
-            <Pressable
-              testID={charts_test_ids.chart_date_selector_close}
-              accessible={true}
-              accessibilityLabel={charts_test_ids.chart_date_selector_close}
-              onPress={handleClose} hitSlop={8}>
-              <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />
-            </Pressable>
-          </View>
+          <ModalHeader
+            title="Date Range Selection"
+            onClose={handleClose}
+            closeTestID={charts_test_ids.chart_date_selector_close}
+            radius={12}
+            style={styles.headerBar}
+          />
+          {/* <View style={styles.header}> */}
+          {/*   <Text style={styles.headerTitle(fontSize)}>Date Range Selection</Text> */}
+          {/*   <Pressable */}
+          {/*     testID={charts_test_ids.chart_date_selector_close} */}
+          {/*     accessible={true} */}
+          {/*     accessibilityLabel={charts_test_ids.chart_date_selector_close} */}
+          {/*     onPress={handleClose} hitSlop={8}> */}
+          {/*     <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
+          {/*   </Pressable> */}
+          {/* </View> */}
 
           {/* Body: scrolls when large text makes it taller than the screen */}
           <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
@@ -292,12 +300,22 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1.5,
     borderBottomColor: Colors.gray5,
+    // backgroundColor: Colors.modalHeaderBg,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+  },
+  // ModalHeader override: keep the old header's padding, no gap below.
+  headerBar: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 0,
   },
   headerTitle: fontSize => ({
     flex: 1,
     fontFamily: theme.fontFamily.medium,
     fontSize: theme.fontSize.lg,
     color: Colors.black,
+    // color: Colors.modalHeaderText,
   }),
   bodyScroll: {
     flexGrow: 0,

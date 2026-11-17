@@ -48,6 +48,7 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ModalHeader from '../../../components/molecules/ModalHeader';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import StatusUpdateFailedModal from './StatusUpdateFailedModal';
 
@@ -313,28 +314,39 @@ useEffect(() => {
 
   const WoStatusModalHeader = ({ fontSize, iconSizeValue, onClose }) => {
     return (
-      <View style={styles.settingstxtView}>
-        <View style={styles.filterIconView}>
+      <>
+      <ModalHeader
+        title={Strings.WORKORDERSTATUS}
+        // onClose is undefined while saving: keep the button, just disabled.
+        onClose={onClose || (() => {})}
+        closeDisabled={!onClose}
+        closeTestID={modal_test_ids.update_work_order_status_modal_close}
+        inset={{top: 5, horizontal: 0}}
+        radius={5}
+      />
+      {/* <View style={styles.settingstxtView}> */}
+      {/*   <View style={styles.filterIconView}> */}
           {/* Title */}
-          <View style={styles.headerTextView}>
-            <CustomText
-              txtStyle={styles.headertext(fontSize)}
-              text={Strings.WORKORDERSTATUS}
-            />
-          </View>
+      {/*     <View style={styles.headerTextView}> */}
+      {/*       <CustomText */}
+      {/*         txtStyle={styles.headertext(fontSize)} */}
+      {/*         text={Strings.WORKORDERSTATUS} */}
+      {/*       /> */}
+      {/*     </View> */}
 
           {/* Close Button */}
-          <View>
-            <Pressable testID={modal_test_ids.update_work_order_status_modal_close}
-              accessible={true}
-              accessibilityLabel={modal_test_ids.update_work_order_status_modal_close}
-              hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
-              onPress={onClose}>
-              <CloseIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          </View>
-        </View>
-      </View>
+      {/*     <View> */}
+      {/*       <Pressable testID={modal_test_ids.update_work_order_status_modal_close} */}
+      {/*         accessible={true} */}
+      {/*         accessibilityLabel={modal_test_ids.update_work_order_status_modal_close} */}
+      {/*         hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }} */}
+      {/*         onPress={onClose}> */}
+      {/*         <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
+      {/*       </Pressable> */}
+      {/*     </View> */}
+      {/*   </View> */}
+      {/* </View> */}
+      </>
     );
   };
 
@@ -545,11 +557,17 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.px17,
     letterSpacing: theme.letterSpacing.wide,
     color: Colors.black3,
+    // color: Colors.modalHeaderText,
     fontFamily: theme.fontFamily.bold,
     paddingHorizontal: 5,
   }),
   settingstxtView: {
     padding: 8,
+    // backgroundColor: Colors.modalHeaderBg,
+    // Cancel the card's paddingVertical so the red bar sits flush at the top.
+    marginTop: -5,
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
   },
   statusupdatemodalView: () => ({
     backgroundColor: Colors.white,
