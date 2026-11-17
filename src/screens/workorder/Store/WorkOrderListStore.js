@@ -493,6 +493,11 @@ export const useWorkOrderListStore = create(
         state.contactsSyncVersion += 1;
       }),
 
+    bumpContactsSyncVersion: () =>
+      set((state) => {
+        state.contactsSyncVersion += 1;
+      }),
+
     remapContactId: (oldContactId, newContactId) =>
       set((state) => {
         const oldId = MathTruncStringHandler(oldContactId);
