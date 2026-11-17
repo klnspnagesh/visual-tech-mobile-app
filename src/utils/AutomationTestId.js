@@ -709,6 +709,7 @@ export const parts_test_ids = {
   parts_filter_modal_cancel: 'parts_filter_modal_cancel_button',
   parts_filter_modal_apply: 'parts_filter_modal_apply_button',
   parts_filter_modal_part_number: 'parts_filter_modal_part_number_input',
+  parts_filter_modal_warehouse_error: 'parts_filter_modal_warehouse_error_text',
   parts_serial_card_cost_input: (serialNo) => `parts_serial_card_cost_input_${serialNo}`,
   parts_catalog_card_status_backdrop: (partNumber) => `parts_catalog_card_status_backdrop_${partNumber}`,
   parts_table_status_backdrop: (partNumber) => `parts_table_status_backdrop_${partNumber}`,
