@@ -7,6 +7,8 @@ import {
   Animated,
   ScrollView,
   useWindowDimensions,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { TabView } from 'react-native-tab-view';
 
@@ -25,14 +27,23 @@ import {theme} from '../theme';
 import { scale } from '../utils/Responsive';
 import { dynamic_screen_header_test_ids } from '../utils/AutomationTestId';
 
-import { getUserSettingAsync } from '../services/UserService';
+import {
+  getUserSettingAsync,
+  getUserSetupAsync,
+  saveUserSetupAsync,
+  saveUserSettingAsync,
+  getLocalUserAttachmentAsync,
+  saveUserSignatureAsync,
+  saveUserImageAsync,
+  USER_SIGNATURE_PREFIX,
+  USER_IMAGE_PREFIX,
+} from '../services/UserService';
 import { loginUserDataAsync } from '../services/AuthService';
 import { useLoginDetailsStore } from '../store/globalStore';
 
 import UserDetailsScreen from '../screens/ProfileUser/components/tabScreens/UserDetailsScreen';
 import UserSchedulesScreen from '../screens/ProfileUser/components/tabScreens/UserSchedulesScreen';
-import UserPreferencesScreen from '../screens/ProfileUser/components/tabScreens/UserPreferencesScreen';
-import UserWorkFlowsScreen from '../screens/ProfileUser/components/tabScreens/UserWorkFlowsScreen';
+import UserComingSoon from '../screens/ProfileUser/components/utils/UserComingSoon';
 import UserPaymentScreen from '../screens/ProfileUser/components/tabScreens/UserPaymentScreen';
 
 // --------------------------------------------------
@@ -66,6 +77,125 @@ const ICONS = {
 const FOCUSED_ICONS = {
   workflows: WorkflowIconFocused,
 };
+
+// --------------------------------------------------
+// Save payloads - same shapes the web's User Profile Settings page sends.
+
+// "09:00" / "9:00 AM" -> "09:00" (usersetting/add expects 24-hour "HH:mm").
+const to24HourTime = value => {
+  const match = /^(\d{1,2}):(\d{2})\s*([AaPp][Mm])?$/.exec(String(value ?? '').trim());
+  if (!match) return value;
+  let hours = parseInt(match[1], 10);
+  const period = match[3]?.toUpperCase();
+  if (period) hours = (hours % 12) + (period === 'PM' ? 12 : 0);
+  return `${String(hours).padStart(2, '0')}:${match[2]}`;
+};
+
+// usersetting/fetch's { monday: [{startTime, stopTime, breakTime, note}], ... }
+// -> this screen's { Monday: { enabled, shifts: [{startTime, endTime, breakMinutes, note}] } }
+const mapApiSchedule = apiSchedule => {
+  const schedule = {};
+  DAY_KEY_MAP.forEach(([apiKey, dayKey]) => {
+    const shifts = apiSchedule?.[apiKey];
+    if (Array.isArray(shifts) && shifts.length) {
+      schedule[dayKey] = {
+        enabled: true,
+        shifts: shifts.map(shift => ({
+          startTime: shift.startTime ?? '',
+          endTime: shift.stopTime ?? '',
+          breakMinutes: shift.breakTime ?? '',
+          note: shift.note ?? '',
+        })),
+      };
+    }
+  });
+  return schedule;
+};
+
+const hasShiftData = shift => Object.values(shift ?? {}).some(v => v?.toString().trim());
+
+// Reverse of mapApiSchedule. Like the web, the day checkbox doesn't decide what
+// is saved - every day's blocks go out; a day is removed with its trash icon.
+// Fully empty blocks are dropped.
+const buildSchedulePayload = (schedule, autoClockInEnabled) => {
+  const payload = { autoClockInEnabled: !!autoClockInEnabled };
+  DAY_KEY_MAP.forEach(([apiKey, dayKey]) => {
+    const day = schedule?.[dayKey];
+    const blocks = (day?.shifts ?? []).filter(hasShiftData).map(shift => ({
+      startTime: to24HourTime(shift.startTime),
+      breakTime: shift.breakMinutes ?? '',
+      stopTime: to24HourTime(shift.endTime),
+      note: shift.note ?? '',
+    }));
+    if (blocks.length) payload[apiKey] = blocks;
+  });
+  return payload;
+};
+
+// First day (ticked or not - both are saved) with a block missing its start or end time.
+const findIncompleteDay = schedule =>
+  DAY_KEY_MAP.find(([, dayKey]) =>
+    (schedule?.[dayKey]?.shifts ?? []).some(s => hasShiftData(s) && (!s.startTime || !s.endTime)),
+  )?.[1];
+
+const pickDetails = values => ({
+  firstName: values?.firstName ?? '',
+  lastName: values?.lastName ?? '',
+  email: values?.email ?? '',
+  phoneNumber: values?.phoneNumber ?? '',
+});
+
+// user/setup/fetch returns user_image / user_signature as attachment rows with a
+// SAS url - same pick order as the web's ensureValidImageSrc.
+const attachmentUrl = attachment => {
+  if (typeof attachment === 'string') return attachment;
+  if (!attachment || attachment.active === false) return '';
+  return attachment.attachmentsas || attachment.thumbnail_url || attachment.path_url || '';
+};
+
+// A local attachment row's image; bare local paths need file:// for Android's Image.
+const localAttachmentUri = row => {
+  const uri = row?.original_file_path || row?.file_path || '';
+  return !uri || /^(https?:|file:|content:|data:)/.test(uri) ? uri : `file://${uri}`;
+};
+
+// A profile attachment to show: a pending offline save (local path_url) beats
+// the server's; with no server value (offline) the last synced local row is used.
+const pickAttachmentUri = (localRow, serverAttachment) =>
+  localRow?.local_file_path
+    ? localAttachmentUri(localRow)
+    : attachmentUrl(serverAttachment) || localAttachmentUri(localRow);
+
+const flag = value => (value === true || Boolean(+value) ? '1' : '0');
+
+// maintenance/user/setup is the admin user-save endpoint and expects the full
+// record: everything this screen doesn't edit is sent back exactly as
+// user/setup/fetch returned it. Image/signature are not part of this API.
+const buildUserSetupPayload = (record, details, sponsorId) => ({
+  first_name: details.firstName.trim(),
+  last_name: details.lastName.trim(),
+  email_id: details.email.trim(),
+  active: flag(record?.active),
+  telephone: details.phoneNumber?.trim()?.replace(/^\+\d+\s*/, '')?.replace(/\s+/g, ''),
+  password: record?.password || '',
+  user_id: `${record?.user_id}`,
+  teams_id: record?.team?.length > 0 ? record.team.map(t => ({ id: t?.team_id })) : [],
+  create_equipment: flag(record?.create_equipment),
+  communication_enable: flag(record?.communication_enable),
+  create_work_order: flag(record?.create_work_order),
+  create_customer: flag(record?.create_customer),
+  create_contact: flag(record?.create_contact),
+  view_limit: record?.view_limit,
+  user_name: record?.user_name || '',
+  technician_code: record?.technician_code || '',
+  division_id: record?.division_id ? Number(record.division_id) || record.division_id : '',
+  description: record?.user_packages?.map(p => p?.description) || [],
+  user_packages: record?.user_packages?.map(p => p?.sponsor_package_id) || [],
+  pdf_enabled: flag(record?.pdf_enabled),
+  permissions: record?.permissions && typeof record.permissions === 'object' ? record.permissions : {},
+  role_id: record?.role_id || '',
+  sponsor_id: sponsorId || record?.sponsor_id,
+});
 
 // --------------------------------------------------
 
@@ -130,66 +260,71 @@ const UserTopTabsNavigation = ({ navigation }) => {
   const [formValues, setFormValues] = useState({});
   const [detailsLoading, setDetailsLoading] = useState(true);
   const [scheduleLoading, setScheduleLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  // Linked to a technician_code -> name/email/phone are owned by the integration.
+  const [detailsLocked, setDetailsLocked] = useState(false);
+  // Full user/setup record - the base of the Details save payload.
+  const userRecordRef = useRef(null);
+  // What each tab last loaded, so Save only posts when that tab actually changed.
+  const loadedDetailsRef = useRef(JSON.stringify(pickDetails({})));
+  const loadedScheduleRef = useRef(JSON.stringify(buildSchedulePayload({}, false)));
+  // Signature shown on load - a newly drawn one is a different data: URL.
+  const loadedSignatureRef = useRef('');
+
+  // Also re-run after a successful save, so the tab shows what the server has.
+  const loadUserSetting = async () => {
+    const resp = await getUserSettingAsync();
+    const data = resp?.data ?? resp;
+    const apiSchedule = data?.setting_data?.schedule;
+    const schedule = mapApiSchedule(apiSchedule);
+    // On unless a saved schedule says otherwise - same default as the web.
+    const autoClockInEnabled =
+      typeof apiSchedule?.autoClockInEnabled === 'boolean' ? apiSchedule.autoClockInEnabled : true;
+    loadedScheduleRef.current = JSON.stringify(buildSchedulePayload(schedule, autoClockInEnabled));
+    setFormValues(prev => ({ ...prev, schedule, autoClockInEnabled }));
+  };
+
+  const loadUserDetails = async () => {
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+    const [resp, record, localSignature, localImage] = await Promise.all([
+      loginUserDataAsync(userId, sponsorId),
+      getUserSetupAsync().catch(error => {
+        console.log(error, 'UserTopTabsNavigation - user/setup fetch error');
+        return null;
+      }),
+      getLocalUserAttachmentAsync(userId, USER_SIGNATURE_PREFIX),
+      getLocalUserAttachmentAsync(userId, USER_IMAGE_PREFIX),
+    ]);
+    const data = resp?.data;
+    userRecordRef.current = record;
+    const details = pickDetails({
+      firstName: record?.first_name ?? data?.first_name,
+      lastName: record?.last_name ?? data?.last_name,
+      email: record?.email_id ?? data?.email_id ?? data?.email,
+      phoneNumber: record?.telephone ?? data?.telephone,
+    });
+    loadedDetailsRef.current = JSON.stringify(details);
+    const signature = pickAttachmentUri(localSignature, record?.user_signature);
+    loadedSignatureRef.current = signature;
+    // getUserData's user_image is the older source - only used when there is no attachment.
+    const userImage =
+      (localImage?.local_file_path && localAttachmentUri(localImage)) ||
+      attachmentUrl(record?.user_image) ||
+      attachmentUrl(data?.user_image) ||
+      localAttachmentUri(localImage);
+    setDetailsLocked(Boolean(record?.technician_code ?? data?.technician_code));
+    // newUserImage: a picked photo not saved yet - cleared once reloaded.
+    setFormValues(prev => ({ ...prev, ...details, signature, userImage, newUserImage: null }));
+  };
 
   useEffect(() => {
-    const fetchUserSetting = async () => {
-      try {
-        const resp = await getUserSettingAsync();
-        const data = resp?.data ?? resp;
-        const apiSchedule = data?.setting_data?.schedule;
-        if (apiSchedule) {
-          const schedule = {};
-          DAY_KEY_MAP.forEach(([apiKey, dayKey]) => {
-            const shifts = apiSchedule[apiKey];
-            if (Array.isArray(shifts) && shifts.length) {
-              schedule[dayKey] = {
-                enabled: true,
-                shifts: shifts.map(shift => ({
-                  startTime: shift.startTime ?? '',
-                  endTime: shift.stopTime ?? '',
-                  breakMinutes: shift.breakTime ?? '',
-                  note: shift.note ?? '',
-                })),
-              };
-            }
-          });
-          setFormValues(prev => ({
-            ...prev,
-            schedule,
-            autoClockInEnabled: apiSchedule.autoClockInEnabled ?? prev.autoClockInEnabled,
-          }));
-        }
-      } catch (error) {
-        console.log(error, 'UserTopTabsNavigation - usersetting fetch error');
-      } finally {
-        setScheduleLoading(false);
-      }
-    };
-    fetchUserSetting();
-
-    const fetchUserData = async () => {
-      try {
-        const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-        const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
-        const resp = await loginUserDataAsync(userId, sponsorId);
-        const data = resp?.data;
-        if (data) {
-          setFormValues(prev => ({
-            ...prev,
-            firstName: data.first_name ?? prev.firstName,
-            lastName: data.last_name ?? prev.lastName,
-            email: data.email ?? prev.email,
-            phoneNumber: data.telephone ?? prev.phoneNumber,
-            userImage: data.user_image ?? prev.userImage,
-          }));
-        }
-      } catch (error) {
-        console.log(error, 'UserTopTabsNavigation - getUserData fetch error');
-      } finally {
-        setDetailsLoading(false);
-      }
-    };
-    fetchUserData();
+    loadUserSetting()
+      .catch(error => console.log(error, 'UserTopTabsNavigation - usersetting fetch error'))
+      .finally(() => setScheduleLoading(false));
+    loadUserDetails()
+      .catch(error => console.log(error, 'UserTopTabsNavigation - getUserData fetch error'))
+      .finally(() => setDetailsLoading(false));
   }, []);
 
   const handleChange = (key, value) => setFormValues(prev => ({ ...prev, [key]: value }));
@@ -206,8 +341,86 @@ const UserTopTabsNavigation = ({ navigation }) => {
       },
     }));
 
-  const handleSave = () => {
-    console.log(formValues, 'UserTopTabsNavigation - save pressed');
+  // User record first (user/setup), then the signature attachment - same order as
+  // the web. Each only goes out when it changed, so a signature-only change
+  // skips user/setup and also works offline.
+  const saveDetails = async () => {
+    const details = pickDetails(formValues);
+    const fieldsChanged = JSON.stringify(details) !== loadedDetailsRef.current;
+    const signatureChanged =
+      !!formValues.signature?.startsWith('data:') && formValues.signature !== loadedSignatureRef.current;
+    const imageChanged = !!formValues.newUserImage?.uri;
+    if (!fieldsChanged && !signatureChanged && !imageChanged) return;
+    if (fieldsChanged) {
+      if (!details.firstName.trim() || !details.lastName.trim()) {
+        Alert.alert('Details', 'First Name and Last Name are required.');
+        return;
+      }
+      if (!userRecordRef.current) {
+        Alert.alert('Details', 'Unable to load your user record. Please try again.');
+        return;
+      }
+      const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+      await saveUserSetupAsync(buildUserSetupPayload(userRecordRef.current, details, sponsorId));
+    }
+    const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+    let uploadPending = false;
+    if (signatureChanged) {
+      const result = await saveUserSignatureAsync({
+        userId,
+        signatureData: formValues.signature,
+        existingAttachmentId: userRecordRef.current?.user_signature?.attachment_id,
+      });
+      uploadPending = !!result?.isPending;
+    }
+    if (imageChanged) {
+      const result = await saveUserImageAsync({
+        userId,
+        localUri: formValues.newUserImage.uri,
+        existingAttachmentId: userRecordRef.current?.user_image?.attachment_id,
+      });
+      uploadPending = uploadPending || !!result?.isPending;
+    }
+    await loadUserDetails();
+    Alert.alert(
+      'Details',
+      uploadPending ? 'Saved. Your changes will upload when you are back online.' : 'Details saved.',
+    );
+  };
+
+  const saveSchedule = async () => {
+    const schedulePayload = buildSchedulePayload(formValues.schedule, formValues.autoClockInEnabled);
+    if (JSON.stringify(schedulePayload) === loadedScheduleRef.current) return;
+    const incompleteDay = findIncompleteDay(formValues.schedule);
+    if (incompleteDay) {
+      Alert.alert('Schedule', `Select a start and end time for every time block on ${incompleteDay}.`);
+      return;
+    }
+    await saveUserSettingAsync({
+      user_id: Number(useLoginDetailsStore.getState()?.[Strings.USER_ID]) || 0,
+      sponsor_id: `${useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? ''}`,
+      setting_type: 0,
+      description: '',
+      setting_data: { schedule: schedulePayload },
+    });
+    await loadUserSetting();
+    Alert.alert('Schedule', 'Schedule saved.');
+  };
+
+  // Saves only the tab that is currently open.
+  const SAVE_HANDLERS = { details: saveDetails, schedule: saveSchedule };
+
+  const handleSave = async () => {
+    const save = SAVE_HANDLERS[ROUTES[index]?.key];
+    if (!save || saving) return;
+    setSaving(true);
+    try {
+      await save();
+    } catch (error) {
+      Alert.alert(ROUTES[index]?.title, error?.message || 'Unable to save');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const title = ROUTES[index]?.title;
@@ -222,6 +435,7 @@ const UserTopTabsNavigation = ({ navigation }) => {
               onChange={handleChange}
               expanded
               loading={detailsLoading}
+              fieldsLocked={detailsLocked}
             />
           </ScrollView>
         );
@@ -239,9 +453,9 @@ const UserTopTabsNavigation = ({ navigation }) => {
           </ScrollView>
         );
       case 'preferences':
-        return <UserPreferencesScreen />;
+        return <UserComingSoon feature="Preferences" />;
       case 'workflows':
-        return <UserWorkFlowsScreen />;
+        return <UserComingSoon feature="Workflows" />;
       case 'payment':
         return <UserPaymentScreen />;
       default:
@@ -265,13 +479,18 @@ const UserTopTabsNavigation = ({ navigation }) => {
         <Text style={styles.headerTitle}>{title}</Text>
         <Pressable
           onPress={handleSave}
+          disabled={saving}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
           testID={dynamic_screen_header_test_ids.save_button}
           accessible
           accessibilityLabel={dynamic_screen_header_test_ids.save_button}
         >
-          <SaveIcon width={24} height={24} />
+          {saving ? (
+            <ActivityIndicator size="small" color={Colors.blue7} style={styles.savingIndicator} />
+          ) : (
+            <SaveIcon width={24} height={24} />
+          )}
         </Pressable>
       </View>
 
@@ -320,6 +539,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.5,
+  },
+  savingIndicator: {
+    width: 24,
+    height: 24,
   },
   headerTitle: {
     flex: 1,

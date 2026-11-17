@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, ActivityIndicator, StyleSheet, Switch } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Switch } from 'react-native';
 import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
 import AddIcon from '../../../../assets/Images/AddIcon.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
@@ -10,10 +10,60 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import { UserMainHeader } from '../utils/UserMainHeader';
+import { user_profile_test_ids } from '../../../../utils/AutomationTestId';
+import Loader from '../../../../utils/Loader';
+import { WorkFlowStyles } from '../../../workflow/WorkFlowStyles';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 const emptyShift = () => ({ startTime: '', endTime: '', breakMinutes: '', note: '' });
+
+// "09:00" / "9:00 AM" -> minutes since midnight, null when unset/unparseable.
+const toMinutes = value => {
+  const match = /^(\d{1,2}):(\d{2})\s*([AaPp][Mm])?$/.exec(String(value ?? '').trim());
+  if (!match) return null;
+  let hours = parseInt(match[1], 10);
+  const period = match[3]?.toUpperCase();
+  if (period) hours = (hours % 12) + (period === 'PM' ? 12 : 0);
+  return hours * 60 + parseInt(match[2], 10);
+};
+
+// Minutes since midnight -> 24-hour "HH:mm" (the format the picker stores).
+const minutesToTime = minutes =>
+  `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+// Display only: "16:00" -> "4:00 PM" (same style as the web). The stored value
+// stays 24-hour "HH:mm", which is what usersetting/add expects.
+const formatDisplayTime = value => {
+  const minutes = toMinutes(value);
+  if (minutes === null) return value ?? '';
+  const hours24 = Math.floor(minutes / 60) % 24;
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  return `${hours12}:${String(minutes % 60).padStart(2, '0')} ${hours24 >= 12 ? 'PM' : 'AM'}`;
+};
+
+// The block's own time as a Date for the picker; now when the field is empty.
+const timeToDate = value => {
+  const minutes = toMinutes(value);
+  const date = new Date();
+  if (minutes !== null) date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+  return date;
+};
+
+// Indexes of the first two blocks whose [start, end) ranges intersect - same
+// check as the web's schedule section. Blocks without both times are skipped.
+const findOverlappingPair = shifts => {
+  const ranges = shifts.map(shift => ({ start: toMinutes(shift.startTime), end: toMinutes(shift.endTime) }));
+  const isValid = r => r.start !== null && r.end !== null && r.end > r.start;
+  for (let i = 0; i < ranges.length; i++) {
+    if (!isValid(ranges[i])) continue;
+    for (let j = i + 1; j < ranges.length; j++) {
+      if (!isValid(ranges[j])) continue;
+      if (ranges[i].start < ranges[j].end && ranges[j].start < ranges[i].end) return [i, j];
+    }
+  }
+  return null;
+};
 
 const renderCalendarLogo = () => <CalendarIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />;
 const NOOP = () => {};
@@ -24,6 +74,7 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
   const [activeDay, setActiveDay] = useState(null);
   const [activeShiftIndex, setActiveShiftIndex] = useState(null);
   const [activeField, setActiveField] = useState(null);
+  const [pickerDate, setPickerDate] = useState(() => new Date());
 
   const getShifts = day => {
     const shifts = schedule[day]?.shifts;
@@ -31,6 +82,8 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
   };
 
   const openTimePicker = (day, shiftIndex, field) => {
+    // Open on the block's current time, not the clock's.
+    setPickerDate(timeToDate(getShifts(day)[shiftIndex]?.[field]));
     setActiveDay(day);
     setActiveShiftIndex(shiftIndex);
     setActiveField(field);
@@ -38,7 +91,8 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
   };
 
   const handleTimeConfirm = date => {
-    const formatted = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    // 24-hour "HH:mm" - the format usersetting/fetch returns and usersetting/add expects.
+    const formatted = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
     if (activeDay && activeShiftIndex !== null && activeField) {
       updateShift(activeDay, activeShiftIndex, activeField, formatted);
     }
@@ -76,17 +130,72 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
     }
   };
 
-  const renderShiftCard = (day, shift, shiftIndex) => (
+  // Overlap fixes - same two options the web offers.
+  const endFirstBlockEarly = (day, earlierIndex, laterIndex) => {
+    const shifts = getShifts(day);
+    const laterStart = shifts[laterIndex].startTime;
+    onChange(
+      day,
+      'shifts',
+      shifts.map((shift, i) => (i === earlierIndex ? { ...shift, endTime: laterStart } : shift)),
+    );
+  };
+
+  const mergeIntoOneBlock = (day, indexA, indexB) => {
+    const shifts = getShifts(day);
+    const blockA = shifts[indexA];
+    const blockB = shifts[indexB];
+    const merged = {
+      startTime: minutesToTime(Math.min(toMinutes(blockA.startTime), toMinutes(blockB.startTime))),
+      endTime: minutesToTime(Math.max(toMinutes(blockA.endTime), toMinutes(blockB.endTime))),
+      breakMinutes: blockA.breakMinutes || blockB.breakMinutes || '',
+      note: blockA.note || blockB.note || '',
+    };
+    onChange(day, 'shifts', [merged, ...shifts.filter((_, i) => i !== indexA && i !== indexB)]);
+  };
+
+  const renderOverlapWarning = (day, [indexA, indexB]) => {
+    const shifts = getShifts(day);
+    const aFirst = toMinutes(shifts[indexA].startTime) <= toMinutes(shifts[indexB].startTime);
+    const earlierIndex = aFirst ? indexA : indexB;
+    const laterIndex = aFirst ? indexB : indexA;
+    return (
+      <View style={styles.overlapBox}>
+        <Text style={styles.overlapText}>Time blocks overlap. Choose a fix:</Text>
+        <View style={styles.overlapActions}>
+          <Pressable
+            style={styles.overlapButton}
+            onPress={() => endFirstBlockEarly(day, earlierIndex, laterIndex)}
+            testID={user_profile_test_ids.schedule_overlap_end_first(day)}
+            accessibilityLabel={user_profile_test_ids.schedule_overlap_end_first(day)}
+          >
+            <Text style={styles.overlapButtonText}>End first block at {formatDisplayTime(shifts[laterIndex].startTime)}</Text>
+          </Pressable>
+          <Pressable
+            style={styles.overlapButton}
+            onPress={() => mergeIntoOneBlock(day, indexA, indexB)}
+            testID={user_profile_test_ids.schedule_overlap_merge(day)}
+            accessibilityLabel={user_profile_test_ids.schedule_overlap_merge(day)}
+          >
+            <Text style={styles.overlapButtonText}>Merge into one block</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  };
+
+  const renderShiftCard = (day, shift, shiftIndex, isConflict) => (
     <View key={shiftIndex} style={styles.card}>
       <View style={styles.scheduleRow}>
         <Pressable style={styles.scheduleRowItem} onPress={() => openTimePicker(day, shiftIndex, 'startTime')}>
           <CustomTextInputField
             label="Start Time"
             placeholder="Select"
-            value={shift.startTime ?? ''}
+            value={formatDisplayTime(shift.startTime)}
             onChangeText={NOOP}
             multiline={false}
             editable={false}
+            errorBorder={isConflict}
             rightIconRequire
             LogoComponent={renderCalendarLogo}
           />
@@ -95,10 +204,11 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
           <CustomTextInputField
             label="End Time"
             placeholder="Select"
-            value={shift.endTime ?? ''}
+            value={formatDisplayTime(shift.endTime)}
             onChangeText={NOOP}
             multiline={false}
             editable={false}
+            errorBorder={isConflict}
             rightIconRequire
             LogoComponent={renderCalendarLogo}
           />
@@ -106,10 +216,10 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
         <View style={styles.scheduleRowItem}>
           <CustomTextInputField
             label="Break"
-            placeholder="Mins"
+            // Free text like the web ("1h", "30m") - both apps store the same string.
+            placeholder="1h"
             value={shift.breakMinutes ?? ''}
             onChangeText={val => updateShift(day, shiftIndex, 'breakMinutes', val)}
-            keyboardType="numeric"
             multiline={false}
           />
         </View>
@@ -137,6 +247,7 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
 
   const renderDayRow = day => {
     const dayData = schedule[day] ?? {};
+    const overlappingPair = dayData.enabled ? findOverlappingPair(getShifts(day)) : null;
     return (
       <View key={day} style={styles.dayBlock}>
         <View style={styles.dayHeaderRow}>
@@ -154,7 +265,10 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
         </View>
         {dayData.enabled && (
           <>
-            {getShifts(day).map((shift, index) => renderShiftCard(day, shift, index))}
+            {getShifts(day).map((shift, index) =>
+              renderShiftCard(day, shift, index, !!overlappingPair?.includes(index)),
+            )}
+            {overlappingPair && renderOverlapWarning(day, overlappingPair)}
             <DynamicButton
               title="Add Time Block"
               Icon={AddIcon}
@@ -170,10 +284,11 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
 
   if (!expanded) return null;
 
+  // Same loader as the work order details screen.
   if (loading) {
     return (
-      <View style={styles.loaderContainer}>
-        <ActivityIndicator size="large" color={Colors.blue7} />
+      <View style={WorkFlowStyles.loaderStyle}>
+        <Loader />
       </View>
     );
   }
@@ -203,6 +318,7 @@ const UserSchedulesScreen = ({ schedule, onChange, expanded, loading, autoClockI
         <DateTimePickerModal
           isVisible={timePickerVisible}
           mode="time"
+          date={pickerDate}
           onConfirm={handleTimeConfirm}
           onCancel={() => setTimePickerVisible(false)}
         />
@@ -218,11 +334,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingTop: 4,
     paddingBottom: 8,
-  },
-  loaderContainer: {
-    paddingVertical: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   dayBlock: {
     paddingVertical: 8,
@@ -262,6 +373,36 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     marginTop: 18,
+  },
+  overlapBox: {
+    marginTop: 8,
+    padding: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.red,
+  },
+  overlapText: {
+    color: Colors.red,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
+  },
+  overlapActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 6,
+  },
+  overlapButton: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+  },
+  overlapButtonText: {
+    color: Colors.blue7,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.medium,
   },
   addTimeBlockButton: {
     width: '100%',

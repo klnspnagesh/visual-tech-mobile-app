@@ -1569,3 +1569,13 @@ export const survey_kiosk_test_ids = {
   done_message: 'survey_kiosk_done_message',
   hand_back: 'survey_kiosk_hand_back_button',
 };
+
+export const user_profile_test_ids = {
+  signature_field: 'user_profile_signature_field',
+  signature_image: 'user_profile_signature_image',
+  address_field: 'user_profile_address_field',
+  avatar_edit: 'user_profile_avatar_edit',
+  change_image_button: 'user_profile_change_image_button',
+  schedule_overlap_end_first: day => `user_profile_schedule_overlap_end_first_${day}`,
+  schedule_overlap_merge: day => `user_profile_schedule_overlap_merge_${day}`,
+};

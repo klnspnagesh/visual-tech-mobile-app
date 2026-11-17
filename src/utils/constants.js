@@ -922,6 +922,8 @@ export const notesTagsTypes = {
   company: 1,
   technician: 2,
   contact: 3,
+  // User image & signature (reference_id = user_id) - same value the web uses.
+  user: 41,
   customer: 10,
   equipment: 11,
   vendor: 20,
