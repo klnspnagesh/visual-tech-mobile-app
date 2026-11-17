@@ -76,6 +76,8 @@ yarn-error.log
 # Scratch/debug docs (AI-assisted troubleshooting write-ups) — not project docs
 *.md
 !README.md
+# Claude Code project skills (e.g. /ui-scaling-check) are shared with the team.
+!.claude/skills/**/SKILL.md
 
 # Attachment thumbnail test files: a .md sample and its README are fixtures, not docs.
 !__tests__/fixtures/attachment_thumbnails/*.md

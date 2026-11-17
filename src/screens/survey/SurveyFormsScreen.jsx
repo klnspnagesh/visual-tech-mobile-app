@@ -1,10 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  BackHandler,
+  Linking,
+  PixelRatio,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useFocusEffect } from '@react-navigation/native';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import Colors from '../../utils/Colors';
 import { theme } from '../../theme';
+import { applyLimit, HEADER_SCALE_LIMIT, ScaleLimit, useLimitedIconScale } from '../../theme/ScaleLimit';
 import { KIOSK_COLORS as C, kioskStyles as styles } from './surveyKioskStyles';
 import { SURVEY_FORMS } from './surveyKioskStrings';
 import { useHasSurveyPackage } from './components/CustomerSurveyMenuItem';
@@ -60,6 +71,9 @@ true;`;
 
 const READY_TIMEOUT_MS = 20000;
 
+// Designed width of the header's side slots (back arrow / balancing spacer).
+const HEADER_SIDE_WIDTH = 40;
+
 const originOf = url => (String(url || '').match(/^https?:\/\/[^/?#]+/i)?.[0] || '').toLowerCase();
 
 const catalogOf = settings => settings?.masterForm?.surveyCatalog ?? settings?.masterForm?.formCatalog;
@@ -84,6 +98,13 @@ export default function SurveyFormsScreen({ navigation }) {
   const surveyOrigin = originOf(surveyUrl);
   const [status, setStatus] = useState(surveyUrl ? 'loading' : 'unconfigured');
   const [reloadKey, setReloadKey] = useState(0);
+  // The header bar follows the icon setting only up to HEADER_SCALE_LIMIT, so
+  // its side slots grow with the (limited) back arrow and never squeeze it.
+  const barIconScale = applyLimit(useLimitedIconScale(), HEADER_SCALE_LIMIT);
+  const sideWidth = Math.max(
+    HEADER_SIDE_WIDTH,
+    PixelRatio.roundToNearestPixel(HEADER_SIDE_WIDTH * barIconScale),
+  );
 
   const clearReadyTimer = () => {
     if (readyTimerRef.current) {
@@ -214,26 +235,28 @@ export default function SurveyFormsScreen({ navigation }) {
 
   return (
     <View style={styles.screen} testID={ids.screen}>
-      <View style={local.header}>
-        <View style={local.side}>
-          <Pressable
-            testID={ids.back}
-            accessible={true}
-            accessibilityLabel={ids.back}
-            accessibilityRole="button"
-            hitSlop={10}
-            onPress={leave}
-            style={local.back}>
-            <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
-          </Pressable>
+      <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
+        <View style={local.header}>
+          <View style={[local.side, { width: sideWidth }]}>
+            <Pressable
+              testID={ids.back}
+              accessible={true}
+              accessibilityLabel={ids.back}
+              accessibilityRole="button"
+              hitSlop={10}
+              onPress={leave}
+              style={[local.back, { width: sideWidth }]}>
+              <ArrowIcon width={theme.iconSize.lg} height={theme.iconSize.lg} />
+            </Pressable>
+          </View>
+          <View style={local.titleWrap}>
+            <Text style={local.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+              {SURVEY_FORMS.TITLE}
+            </Text>
+          </View>
+          <View style={[local.side, { width: sideWidth }]} />
         </View>
-        <View style={local.titleWrap}>
-          <Text style={local.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
-            {SURVEY_FORMS.TITLE}
-          </Text>
-        </View>
-        <View style={local.side} />
-      </View>
+      </ScaleLimit>
       <View style={local.borderLine} />
       <View style={styles.fill}>
         {!!surveyUrl && (
@@ -261,7 +284,8 @@ export default function SurveyFormsScreen({ navigation }) {
           />
         )}
         {status !== 'ready' && (
-          <View style={[styles.center, local.cover]}>
+          // A ScrollView so the message and both buttons stay reachable at 2x text.
+          <ScrollView style={local.cover} contentContainerStyle={styles.center}>
             {status === 'loading' ? (
               <ActivityIndicator size="large" color={C.primary} />
             ) : (
@@ -277,7 +301,13 @@ export default function SurveyFormsScreen({ navigation }) {
                     accessibilityRole="button"
                     style={[styles.button, styles.singleButton]}
                     onPress={reload}>
-                    <Text style={styles.buttonText}>{SURVEY_FORMS.RETRY}</Text>
+                    <Text
+                      style={styles.buttonText}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.5}>
+                      {SURVEY_FORMS.RETRY}
+                    </Text>
                   </Pressable>
                 )}
                 <Pressable
@@ -287,11 +317,17 @@ export default function SurveyFormsScreen({ navigation }) {
                   accessibilityRole="button"
                   style={[styles.button, styles.buttonSecondary, styles.singleButton]}
                   onPress={leave}>
-                  <Text style={[styles.buttonText, styles.buttonTextSecondary]}>{SURVEY_FORMS.CLOSE}</Text>
+                  <Text
+                    style={[styles.buttonText, styles.buttonTextSecondary]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.5}>
+                    {SURVEY_FORMS.CLOSE}
+                  </Text>
                 </Pressable>
               </>
             )}
-          </View>
+          </ScrollView>
         )}
       </View>
     </View>
@@ -307,9 +343,9 @@ const local = StyleSheet.create({
     paddingHorizontal: 5,
     backgroundColor: Colors.white,
   },
-  side: { width: 40, flexDirection: 'row', alignItems: 'center' },
-  back: { width: 40, alignItems: 'center', justifyContent: 'center' },
-  titleWrap: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  side: { width: HEADER_SIDE_WIDTH, flexShrink: 0, flexDirection: 'row', alignItems: 'center' },
+  back: { width: HEADER_SIDE_WIDTH, alignItems: 'center', justifyContent: 'center' },
+  titleWrap: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, justifyContent: 'center', alignItems: 'center' },
   title: {
     fontSize: theme.fontSize.base,
     letterSpacing: 0.5,

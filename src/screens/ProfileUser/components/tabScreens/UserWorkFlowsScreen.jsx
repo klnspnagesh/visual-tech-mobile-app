@@ -5,6 +5,7 @@ import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import { UserMainHeader } from '../utils/UserMainHeader';
+import { user_profile_test_ids } from '../../../../utils/AutomationTestId';
 
 const INITIAL_WORKFLOWS = [
   { id: '1', name: 'Call Type - CAI - Master Form PDF Workflow' },
@@ -32,6 +33,10 @@ const UserWorkFlowsScreen = () => {
       <Pressable
         onPress={() => handleDelete(item.id)}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        style={styles.deleteButton}
+        testID={user_profile_test_ids.workflow_delete(item.id)}
+        accessible={true}
+        accessibilityLabel={user_profile_test_ids.workflow_delete(item.id)}
       >
         <DeleteIcon width={theme.iconSize.px18} height={theme.iconSize.px18} />
       </Pressable>
@@ -95,11 +100,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0,
   },
   rowText: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     marginRight: 12,
     fontSize: theme.fontSize.base,
     fontFamily: theme.fontFamily.regular,
     color: Colors.black,
+  },
+  deleteButton: {
+    flexShrink: 0,
   },
   emptyText: {
     fontSize: theme.fontSize.base,

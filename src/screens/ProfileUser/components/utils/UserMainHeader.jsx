@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { theme } from '../../../../theme';
 import { user_main_header_test_ids } from '../../../../utils/AutomationTestId';
 import AddIcon from '../../../../assets/Images/AddIcon.svg';
@@ -15,20 +15,23 @@ export const UserMainHeader = React.memo(function UserMainHeader({
   disabled,
   rightAccessory,
 }) {
+  // A header holding its own controls (a switch, the add button) must not be one
+  // accessibility element, or iOS hides those controls from Appium.
+  const containsControls = !!rightAccessory || !!showAdd;
   return (
     <Pressable
       onPress={onToggle}
       disabled={disabled}
-      style={({ pressed }) => [styles.sectionHeader, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.sectionHeader, localStyles.sectionHeaderWrap, pressed && styles.pressed]}
       testID={user_main_header_test_ids.section_header(title)}
-      accessible={true}
+      accessible={!containsControls}
       accessibilityLabel={user_main_header_test_ids.section_header(title)}
     >
       <View style={styles.sectionHeaderLeft}>
         <Icon width={theme.iconSize.base} height={theme.iconSize.base} />
         <Text style={styles.sectionTitle}>{title}</Text>
       </View>
-      <View style={styles.sectionHeaderRight}>
+      <View style={[styles.sectionHeaderRight, localStyles.sectionHeaderRightShrink]}>
         {rightAccessory}
         {showAdd && (
           <Pressable
@@ -49,3 +52,15 @@ export const UserMainHeader = React.memo(function UserMainHeader({
 });
 
 export default UserMainHeader;
+
+// At a large text size the right-hand controls drop below the title instead of
+// running off the screen; at the default size everything fits on one row.
+const localStyles = StyleSheet.create({
+  sectionHeaderWrap: {
+    flexWrap: 'wrap',
+    rowGap: 4,
+  },
+  sectionHeaderRightShrink: {
+    flexShrink: 1,
+  },
+});

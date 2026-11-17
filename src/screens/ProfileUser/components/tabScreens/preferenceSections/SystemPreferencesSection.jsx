@@ -6,6 +6,7 @@ import { UserMainHeader } from '../../utils/UserMainHeader';
 import { SYSTEM_DROPDOWN_FIELDS, COLOR_FIELDS } from '../../utils/UserPreferenceFields';
 import { PreferenceDropdownField } from './PreferenceDropdownField';
 import { styles } from './PreferenceStyles';
+import { user_profile_test_ids } from '../../../../../utils/AutomationTestId';
 
 export const SystemPreferencesSection = ({
   formValues,
@@ -47,6 +48,10 @@ export const SystemPreferencesSection = ({
                 value={formValues.useDefaultColors}
                 onValueChange={val => onChange('useDefaultColors', val)}
                 trackColor={{ true: Colors.blue7 }}
+                style={styles.toggleSwitch}
+                testID={user_profile_test_ids.use_default_colors_switch}
+                accessible={true}
+                accessibilityLabel={user_profile_test_ids.use_default_colors_switch}
               />
             </View>
           </View>

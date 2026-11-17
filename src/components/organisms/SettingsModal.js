@@ -939,6 +939,9 @@ const styles = StyleSheet.create({
   totalHoursBar: {
     justifyContent: 'center',
     flexDirection: 'row',
+    // The value drops under the label when both no longer fit the modal.
+    flexWrap: 'wrap',
+    rowGap: 2,
     alignItems: 'center',
     gap: 10,
     paddingVertical: 12,

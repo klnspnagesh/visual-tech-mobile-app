@@ -14,12 +14,18 @@ import PartsOutlineIcon from '../../../../assets/Images/parts_Outline.svg';
 import TechnicianIcon from '../../../../assets/Images/Technician.svg';
 import MiscOutlineIcon from '../../../../assets/Images/miscoutline.svg';
 import { payments_test_ids } from '../../../../utils/AutomationTestId';
+import { scaleIconBox } from '../../../../utils/Values';
+import { useFontSize } from '../../../../components/FontSizeContext';
+import InputPlaceholder, { showsPlaceholderOverlay } from '../../../../components/atoms/InputPlaceholder';
 import FormCheckbox from '../../../../components/form/FormCheckbox';
 import usePartsStore from '../../../../store/PartsStore';
 import { useRolePermission } from '../../../../utils/rolePermissions';
 import { partsCostMethod } from '../../../../utils/constants';
 
 export const INVOICE_LINE_KEYS = ['parts', 'labor', 'misc'];
+
+const PARTS_SEARCH_PLACEHOLDER = 'Catalog search';
+const LINE_ICON_CIRCLE = 26;
 
 // A serial part's serials on this work order line: the registry marks them matched.
 const checkedSerials = part =>
@@ -41,6 +47,13 @@ const InvoiceCardData = ({
   assignmentId,
   onCatalogListTouch,
 }) => {
+  // Re-renders on an icon size change so the icon circles below grow with their icons.
+  useFontSize();
+  const lineIconCircleSize = {
+    width: scaleIconBox(LINE_ICON_CIRCLE),
+    height: scaleIconBox(LINE_ICON_CIRCLE),
+    borderRadius: scaleIconBox(LINE_ICON_CIRCLE) / 2,
+  };
   const [internalExpandedLines, setInternalExpandedLines] = useState({});
   const expandedLines = expandedLinesProp ?? internalExpandedLines;
   const setExpandedLines = onExpandedLinesChange ?? setInternalExpandedLines;
@@ -144,6 +157,13 @@ const InvoiceCardData = ({
   // How far the open catalog dropdown reaches below the top of the search row (0 when closed).
   const [catalogOverlayHeight, setCatalogOverlayHeight] = useState(0);
   const query = partsQuery.trim().toLowerCase();
+  // See atoms/InputPlaceholder: Android wraps the placeholder onto a second line the box
+  // clips, at a large text size.
+  const showPartsSearchPlaceholder = showsPlaceholderOverlay({
+    placeholder: PARTS_SEARCH_PLACEHOLDER,
+    isEmpty: partsQuery === '',
+    multiline: false,
+  });
   const filteredParts = query
     ? parts.filter(p =>
         [p?.description, p?.part_number, p?.manufacturer_description]
@@ -164,7 +184,9 @@ const InvoiceCardData = ({
       accessible={true}
       accessibilityLabel={payments_test_ids.invoice_card_parts_search_close}
     >
-      <Text style={styles.closeText}>Close</Text>
+      <Text style={styles.closeText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+        Close
+      </Text>
     </Pressable>
   );
 
@@ -222,7 +244,8 @@ const InvoiceCardData = ({
                 accessibilityLabel={payments_test_ids.invoice_card_line_toggle(interfacenumber ?? sono, item?.key)}
               >
                 <LineIcon width={theme.iconSize.xs} height={theme.iconSize.xs} />
-                <Text style={styles.lineType} numberOfLines={1}>
+                {/* Wraps rather than truncating, so the subtotal stays visible at a large text size. */}
+                <Text style={styles.lineType}>
                   {item?.label} ({item.count}){'  '}
                   <Text style={styles.lineSubtotal}>Subtotal {item?.subtotal}</Text>
                 </Text>
@@ -258,17 +281,26 @@ const InvoiceCardData = ({
                 <View style={styles.searchRow}>
                   <View style={styles.searchBox}>
                     <Icon name="search-outline" size={theme.iconSize.xs} color={Colors.gray6} />
-                    <TextInput
-                      testID={payments_test_ids.invoice_card_parts_search_input}
-                      accessible={true}
-                      accessibilityLabel={payments_test_ids.invoice_card_parts_search_input}
-                      style={styles.searchInput}
-                      value={partsQuery}
-                      onChangeText={setPartsQuery}
-                      placeholder="Catalog search"
-                      placeholderTextColor={Colors.gray6}
-                      returnKeyType="search"
-                    />
+                    <View style={styles.searchInputWrap}>
+                      <TextInput
+                        testID={payments_test_ids.invoice_card_parts_search_input}
+                        accessible={true}
+                        accessibilityLabel={payments_test_ids.invoice_card_parts_search_input}
+                        style={styles.searchInput}
+                        value={partsQuery}
+                        onChangeText={setPartsQuery}
+                        placeholder={showPartsSearchPlaceholder ? undefined : PARTS_SEARCH_PLACEHOLDER}
+                        placeholderTextColor={Colors.gray6}
+                        returnKeyType="search"
+                      />
+                      {showPartsSearchPlaceholder && (
+                        <InputPlaceholder
+                          text={PARTS_SEARCH_PLACEHOLDER}
+                          style={styles.searchPlaceholder}
+                          color={Colors.gray6}
+                        />
+                      )}
+                    </View>
                   </View>
                   {closePartsLink}
                 </View>
@@ -335,7 +367,7 @@ const InvoiceCardData = ({
                       onChange={() => toggleItem('labor', t.work_order_timesheet_id)}
                       testID={payments_test_ids.invoice_card_item_checkbox(woRef, 'labor', t.work_order_timesheet_id)}
                     />
-                    <View style={styles.lineIconCircle}>
+                    <View style={[styles.lineIconCircle, lineIconCircleSize]}>
                       <Icon name="time-outline" size={theme.iconSize.px14} color={Colors.black3} />
                     </View>
                     <Text style={styles.laborInterfaceNumber} numberOfLines={1}>
@@ -358,7 +390,7 @@ const InvoiceCardData = ({
                       onChange={() => toggleItem('misc', c.id)}
                       testID={payments_test_ids.invoice_card_item_checkbox(woRef, 'misc', c.id)}
                     />
-                    <View style={styles.lineIconCircle}>
+                    <View style={[styles.lineIconCircle, lineIconCircleSize]}>
                       <Icon name="pricetag-outline" size={theme.iconSize.px14} color={Colors.black3} />
                     </View>
                     <Text style={styles.miscItemLabel} numberOfLines={1}>{c.label}</Text>
@@ -427,7 +459,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   lineTypePressable: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -467,13 +502,25 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     minHeight: theme.control.height.md,
   },
-  searchInput: {
-    flex: 1,
+  searchInputWrap: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
     minWidth: 0,
+    justifyContent: 'center',
+  },
+  searchInput: {
     padding: 0,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
+  },
+  // The input has no padding; edge paddings outrank the overlay's own inset.
+  searchPlaceholder: {
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
+    paddingLeft: 0,
+    paddingRight: 0,
   },
   closeText: {
     fontFamily: theme.fontFamily.regular,
