@@ -58,12 +58,14 @@ const DAY_KEY_MAP = [
   ['sunday', 'Sunday'],
 ];
 
+// Preferences, Workflows and Payment are hidden until they're built - add them
+// back here to show them (their icons and screens below are kept for that).
 const ROUTES = [
   { key: 'details', title: 'Details' },
   { key: 'schedule', title: 'Schedule' },
-  { key: 'preferences', title: 'Preferences' },
-  { key: 'workflows', title: 'Workflows' },
-  { key: 'payment', title: 'Payment' },
+  // { key: 'preferences', title: 'Preferences' },
+  // { key: 'workflows', title: 'Workflows' },
+  // { key: 'payment', title: 'Payment' },
 ];
 
 const ICONS = {
