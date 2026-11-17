@@ -25,9 +25,14 @@ export default function SerialCatalogCard({
   costMethod,
   costErrorMsg,
   isWoCompleted,
+  // Display only (Collect Payment's parts list): checkbox and cost field can't be changed.
+  readOnly = false,
+  // Overrides the serial number text (Collect Payment uses a smaller size).
+  titleStyle,
 }) {
   const isChecked = checked || (costMethod === "7" && !!editCost);
-  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
+  // const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
+  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted && !readOnly;
   // Re-renders on an icon size change so the checkbox grows with its tick.
   useFontSize();
   // See atoms/InputPlaceholder: the 100-wide cost field clipped "Enter Cost"
@@ -43,7 +48,8 @@ export default function SerialCatalogCard({
     <View style={[!isLastItem && styles.bottomBorder]}>
       <View style={styles.row}>
         <View style={styles.content}>
-          <Text style={styles.title}>{serialNo}</Text>
+          {/* <Text style={styles.title}>{serialNo}</Text> */}
+          <Text style={[styles.title, titleStyle]}>{serialNo}</Text>
         </View>
 
         <View style={styles.checkboxWrapper}>
