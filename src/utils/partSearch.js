@@ -4,13 +4,12 @@
 // The text is matched anywhere ("67" -> %67%) in the chosen field(s); results then go exact part number
 // first, part numbers that START with the text next, everything else after (in the order they came).
 
-// '' = every field. Values are the middleware's searchBy values; each chip's NAME is a screen preference
-// (key below) -- a chip no level names is not shown.
+// '' = every field. Values are the middleware's searchBy values.
 export const PART_SEARCH_BY = [
-  { value: '', key: 'parts.searchBy.all' },
-  { value: 'part_number', key: 'parts.searchBy.partNumber' },
-  { value: 'description', key: 'parts.searchBy.description' },
-  { value: 'mfg', key: 'parts.searchBy.mfg' },
+  { value: '', label: 'All' },
+  { value: 'part_number', label: 'Part #' },
+  { value: 'description', label: 'Description' },
+  { value: 'mfg', label: 'Mfg' },
 ];
 
 const FIELDS = {
