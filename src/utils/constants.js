@@ -428,6 +428,7 @@ export const CUSTOMER_SURVEY_KIOSK = 'Customer Survey';
 export const SURVEY_FORMS = 'Survey Forms';
 // Role permission leaf for the work order "Customer survey" action (kiosk).
 export const CUSTOMER_SURVEY_PERMISSION = 'workOrders.details.customerSurvey';
+export const TIME_LOG_EDIT_PERMISSION = 'workOrders.details.timeLog.edit';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';

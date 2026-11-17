@@ -24,7 +24,8 @@ import { generateTimeLogPdf } from "./generateTimeLogPdf";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
-import { EDITLABORTIMESHEET } from "../../utils/constants";
+import { EDITLABORTIMESHEET, TIME_LOG_EDIT_PERMISSION } from "../../utils/constants";
+import { useRolePermission } from "../../utils/rolePermissions";
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
@@ -53,6 +54,8 @@ export default function LaborTimeSheet({ route, navigation }) {
   const orientation = HandleModeChange();
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
+  // Without timeLog.edit the times are read-only: no time picker, no lock toggles
+  const canEditTimeLog = useRolePermission(TIME_LOG_EDIT_PERMISSION);
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -174,10 +177,11 @@ export default function LaborTimeSheet({ route, navigation }) {
   }, []);
 
   const onEdit = useCallback((item, type) => {
+    if (!canEditTimeLog) return;
     setSelectedItem(item);
     setSelectedType(type);
     setTimePickerVisible(true);
-  }, []);
+  }, [canEditTimeLog]);
 
   const toggleWorkflow = useCallback((key) => {
     setExpandedWorkflows((prev) => {
@@ -731,7 +735,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           </Pressable>
         )}
 
-        {selectedFilterType === "time" && (
+        {selectedFilterType === "time" && canEditTimeLog && (
           <Pressable
             testID={labor_test_ids.labor_time_sheet_lock_toggle}
             accessible={true}
@@ -797,6 +801,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             expandedWorkflows={expandedWorkflows}
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
+            canEdit={canEditTimeLog}
             flaggedIds={flaggedIds}
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -807,6 +812,7 @@ export default function LaborTimeSheet({ route, navigation }) {
             expandedWorkflows={expandedWorkflows}
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
+            canEdit={canEditTimeLog}
             flaggedIds={flaggedIds}
             refreshing={refreshing}
             onRefresh={onRefresh}
@@ -815,6 +821,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           <LaborTypeTime
             sortedData={sortedData}
             onEdit={onEdit}
+            canEdit={canEditTimeLog}
             orientation={orientation}
             flaggedIds={flaggedIds}
             isLocked={isLocked}
@@ -836,7 +843,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           )} */}
           <Animated.View entering={SlideInRight.duration(800)} style={styles.floatingBottom}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              {!isLocked &&
+              {!isLocked && canEditTimeLog &&
               (<Pressable
                 testID={labor_test_ids.labor_time_sheet_total_lock_toggle}
                 accessible={true}

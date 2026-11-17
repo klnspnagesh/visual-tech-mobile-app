@@ -50,6 +50,8 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
     initialFilters?.selectedStock ?? [STOCK_OPTIONS[0]],
   );
   // const [validationVisible, setValidationVisible] = useState(false);
+  // Inline error under the Warehouse dropdown, shown when Save is pressed with none checked
+  const [warehouseError, setWarehouseError] = useState(false);
   const warehouseFetchedRef = useRef(false);
   // Saved filters win over the login-warehouse preselect
   const hasSavedFiltersRef = useRef(initialFilters != null);
@@ -96,6 +98,13 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
     }
   }, [visible]);
 
+  // Clear the warehouse error as soon as a warehouse is checked
+  useEffect(() => {
+    if (selectedWarehouses.length > 0) {
+      setWarehouseError(false);
+    }
+  }, [selectedWarehouses]);
+
   const handleWarehouseSelect = (newItems) => {
     const prevHadAll = selectedWarehouses.some(w => w.id === null);
     const nowHasAll = newItems.some(w => w.id === null);
@@ -125,12 +134,10 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
     setSelectedStock(newlyAdded ? [newlyAdded] : [newItems[newItems.length - 1]]);
   };
 
-  // Save stays disabled until a warehouse is selected or a part number is entered
-  const isApplyDisabled = selectedWarehouses.length === 0 && partNumber.trim() === '';
-
   const handleApply = () => {
-    if (isApplyDisabled) {
-      // setValidationVisible(true);
+    // Save stays enabled; with no warehouse checked, show the inline error instead
+    if (selectedWarehouses.length === 0) {
+      setWarehouseError(true);
       return;
     }
     const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
@@ -226,6 +233,16 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
               />
             )}
 
+            {warehouseError && (
+              <Text
+                testID={parts_test_ids.parts_filter_modal_warehouse_error}
+                accessible={true}
+                accessibilityLabel={parts_test_ids.parts_filter_modal_warehouse_error}
+                style={styles.errorText}>
+                Please select at least one warehouse
+              </Text>
+            )}
+
             <View style={{ height: scale(5) }} />
 
             <CustomTextInputField
@@ -279,7 +296,6 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
               Icon={SaveIcon}
               btnSizeValue={20}
               onPress={handleApply}
-              disabled={isApplyDisabled}
               style={{
                 container: styles.cancelBtn,
                 text: styles.buttonText2,
@@ -289,7 +305,7 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect, initialF
           </View>
         </View>
       </KeyboardAvoidingView>
-      {/* Replaced by disabling Save when no warehouse / part number is set */}
+      {/* Replaced by the inline warehouse error under the dropdown */}
       {/* {validationVisible && (
         <ShowMessageModal
           messageModalVisible={validationVisible}
@@ -348,6 +364,12 @@ const styles = StyleSheet.create({
     fontSize: responsiveFont(12),
     color: '#4c7bd9',
     fontWeight: '500',
+  },
+  errorText: {
+    color: Colors.red,
+    fontSize: theme.fontSize.px13,
+    marginTop: 2,
+    marginLeft: 4,
   },
   footer: {
     flexDirection: 'row',
