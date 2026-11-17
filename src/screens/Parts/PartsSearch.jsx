@@ -1,9 +1,11 @@
 import React from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   Pressable,
 } from 'react-native';
+import { PART_SEARCH_BY } from '../../utils/partSearch';
 
 import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
@@ -20,7 +22,7 @@ import FilterIcon from '../../assets/Images/Filter.svg';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 
-const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress, isOffline }) => {
+const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress, isOffline, searchBy = '', onSearchByChange }) => {
   const canFilterPartsList = getRolePermission('parts.list.filters') && !isOffline;
   // Re-renders on an icon size change so the button boxes grow with their icons.
   useFontSize();
@@ -57,7 +59,32 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
     </View>
   );
 
+  // Optional "Search by" chips -- All (default) / Part # / Description / Mfg. Never required: All searches
+  // every field, exactly as before.
+  const renderSearchBy = () => (
+    <View style={styles.searchByRow}>
+      {PART_SEARCH_BY.map((opt) => {
+        const active = (searchBy || '') === opt.value;
+        const id = `parts_search_by_${opt.value || 'all'}`;
+        return (
+          <Pressable
+            key={id}
+            testID={id}
+            accessible={true}
+            accessibilityLabel={id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onPress={() => onSearchByChange?.(opt.value)}
+            style={[styles.searchByChip, active && styles.searchByChipActive]}>
+            <Text style={[styles.searchByText, active && styles.searchByTextActive]}>{opt.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
   return (
+    <View style={styles.outer}>
     <View style={styles.container}>
 
       {/* List / Grid Toggle */}
@@ -95,14 +122,45 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
         </Pressable>
       )}
     </View>
+    {onSearchByChange && renderSearchBy()}
+    </View>
   );
 };
 
 export default React.memo(PartsSearch);
 
 const styles = StyleSheet.create({
-  container: {
+  outer: {
     flex: 1,
+    backgroundColor: Colors.white,
+  },
+  searchByRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: scale(6),
+    paddingBottom: 6,
+  },
+  searchByChip: {
+    paddingHorizontal: scale(10),
+    paddingVertical: 4,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    backgroundColor: Colors.white,
+  },
+  searchByChipActive: {
+    borderColor: '#4189CD',
+    backgroundColor: '#EAF2FB',
+  },
+  searchByText: {
+    fontSize: theme.fontSize.sm,
+    color: '#757575',
+  },
+  searchByTextActive: {
+    color: '#1A1A1A',
+  },
+  // The search row. Its width comes from `outer` (flex: 1 in the screen's row); it only stretches here.
+  container: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(6),

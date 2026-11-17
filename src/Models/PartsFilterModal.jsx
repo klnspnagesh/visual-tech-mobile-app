@@ -61,6 +61,13 @@ const PartsFilterModal = ({ visible, onClose, onApply, onCatalogSelect }) => {
             })),
           ];
           setWarehouseData(mapped);
+          // Starts on the logged-in technician's own warehouse, or on All Warehouses when they have none.
+          // Still optional: it can be changed or cleared before Apply.
+          const own = String(useLoginDetailsStore.getState()[Strings.WAREHOUSECODE] ?? '').trim();
+          const ownItem = mapped.find(w => w.id === own);
+          setSelectedWarehouses(prev =>
+            prev.length ? prev : own ? [ownItem || { id: own, name: own }] : mapped,
+          );
         })
         .catch(() => {
           warehouseFetchedRef.current = false;
