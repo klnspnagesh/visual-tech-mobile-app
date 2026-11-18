@@ -151,7 +151,8 @@ const handleSerialPartdata = (partNumber, item) => {
           quantity_on_hand: item.quantity_on_hand,
           cost_method: item.costMethod,
           WhsCode: item.whscode,
-          LineStatus: item.lineStatus,
+          // Status picked on the card / Current Cart lives in lineStatusByKey.
+          LineStatus: lineStatusByKey[compositeKey] ?? item.lineStatus,
           data,
         };
       });
@@ -231,7 +232,8 @@ const handleSerialPartdata = (partNumber, item) => {
               itemno: filteredData?.find(s => String(s?.line_item_id) === lineItemId)?.part_number || '',
               description: item.description,
               whscode: item?.whscode,
-              lineStatus: item?.lineStatus,
+              // Only a changed status (see Registry.handleSave for why).
+              ...(item?.lineStatus !== item?.originalLineStatus && { lineStatus: item.lineStatus }),
               serialnumbers: [],
               qtyshipped: item.count,
               ...apiCommonData,
