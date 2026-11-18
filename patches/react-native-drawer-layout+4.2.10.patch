@@ -1,0 +1,243 @@
+diff --git a/node_modules/react-native-drawer-layout/lib/module/views/Drawer.native.js b/node_modules/react-native-drawer-layout/lib/module/views/Drawer.native.js
+index 263fb16..8c8181d 100644
+--- a/node_modules/react-native-drawer-layout/lib/module/views/Drawer.native.js
++++ b/node_modules/react-native-drawer-layout/lib/module/views/Drawer.native.js
+@@ -117,6 +117,10 @@ export function Drawer({
+   const touchX = useSharedValue(0);
+   const translationX = useSharedValue(getDrawerTranslationX(open));
+   const gestureState = useSharedValue(GestureState.UNDETERMINED);
++  // True while the drawer is closed and not moving. It is then not drawn
++  // (and the overlay stays clear), so a change of drawerWidth on rotation
++  // can never show it, whatever order the new width and position land in.
++  const isClosedAtRest = useSharedValue(!isOpen);
+   const onAnimationStart = useLatestCallback(open => {
+     onTransitionStart?.(!open);
+   });
+@@ -130,6 +134,9 @@ export function Drawer({
+     'worklet';
+ 
+     const translateX = getDrawerTranslationX(open);
++    if (open) {
++      isClosedAtRest.value = false;
++    }
+     if (velocity === undefined) {
+       runOnJS(onAnimationStart)(open);
+     }
+@@ -142,13 +149,18 @@ export function Drawer({
+       mass: 3,
+       overshootClamping: true,
+       reduceMotion: ReduceMotion.Never
+-    }, finished => runOnJS(onAnimationEnd)(open, finished));
++    }, finished => {
++      if (finished && !open) {
++        isClosedAtRest.value = true;
++      }
++      runOnJS(onAnimationEnd)(open, finished);
++    });
+     if (open) {
+       runOnJS(onOpen)();
+     } else {
+       runOnJS(onClose)();
+     }
+-  }, [getDrawerTranslationX, onAnimationEnd, onAnimationStart, onClose, onOpen, touchStartX, touchX, translationX]);
++  }, [getDrawerTranslationX, isClosedAtRest, onAnimationEnd, onAnimationStart, onClose, onOpen, touchStartX, touchX, translationX]);
+   const hasDrawerWidth = drawerWidth > 0;
+   const previousHasDrawerWidthRef = React.useRef(hasDrawerWidth);
+   const isHidden = useSharedValue(!isOpen && !hasDrawerWidth);
+@@ -164,7 +176,20 @@ export function Drawer({
+     }
+     previousHasDrawerWidthRef.current = hasDrawerWidth;
+   }, [getDrawerTranslationX, hasDrawerWidth, isHidden, open, translationX]);
+-  React.useLayoutEffect(() => toggleDrawer(open), [open, toggleDrawer]);
++  const previousDrawerWidthRef = React.useRef(drawerWidth);
++  React.useLayoutEffect(() => {
++    const widthChanged = previousDrawerWidthRef.current !== drawerWidth;
++    previousDrawerWidthRef.current = drawerWidth;
++    if (widthChanged && !open) {
++      // A percentage width changes on rotation. Springing the closed drawer
++      // from the old off-screen position to the new one slides it (and the
++      // overlay) into view, so jump straight to the new position instead.
++      translationX.value = getDrawerTranslationX(false);
++      isClosedAtRest.value = true;
++      return;
++    }
++    toggleDrawer(open);
++  }, [open, toggleDrawer, drawerWidth, getDrawerTranslationX, isClosedAtRest, translationX]);
+   const startX = useSharedValue(0);
+   const pan = React.useMemo(() => {
+     let panGesture = Gesture?.Pan().onBegin(event => {
+@@ -176,6 +201,8 @@ export function Drawer({
+     }).onStart(() => {
+       'worklet';
+ 
++      // A swipe is moving the drawer: draw it again.
++      isClosedAtRest.value = false;
+       runOnJS(onGestureBegin)();
+     }).onChange(event => {
+       'worklet';
+@@ -202,7 +229,7 @@ export function Drawer({
+       panGesture = configureGestureHandler(panGesture);
+     }
+     return panGesture;
+-  }, [configureGestureHandler, drawerPosition, drawerType, gestureState, hitSlop, onGestureBegin, onGestureAbort, onGestureFinish, open, startX, swipeEnabled, swipeMinDistance, swipeMinVelocity, toggleDrawer, touchStartX, touchX, translationX]);
++  }, [configureGestureHandler, drawerPosition, drawerType, gestureState, hitSlop, isClosedAtRest, onGestureBegin, onGestureAbort, onGestureFinish, open, startX, swipeEnabled, swipeMinDistance, swipeMinVelocity, toggleDrawer, touchStartX, touchX, translationX]);
+   const translateX = useDerivedValue(() => {
+     // Comment stolen from react-native-gesture-handler/DrawerLayout
+     //
+@@ -242,7 +269,7 @@ export function Drawer({
+       // For 'back' type: always keep drawer behind content (-1 when open, 0 when closed/animating)
+       // For other types: 0 when open, 1 when closed/animating
+       zIndex: drawerType === 'back' ? translateX.value === 0 ? -1 : 0 : translateX.value === 0 ? 0 : 1,
+-      display: isHidden.value ? 'none' : 'flex',
++      display: isHidden.value || isClosedAtRest.value ? 'none' : 'flex',
+       transform: drawerType === 'permanent' ?
+       // Reanimated needs the property to be present, but it results in Browser bug
+       // https://bugs.chromium.org/p/chromium/issues/detail?id=20574
+@@ -252,7 +279,7 @@ export function Drawer({
+         (drawerType === 'back' ? 0 : translateX.value) + (direction === 'rtl' ? drawerPosition === 'left' ? -distanceFromEdge : 0 : drawerPosition === 'left' ? 0 : distanceFromEdge)
+       }]
+     };
+-  }, [direction, drawerPosition, drawerType, drawerWidth, isHidden, layout.width, translateX]);
++  }, [direction, drawerPosition, drawerType, drawerWidth, isClosedAtRest, isHidden, layout.width, translateX]);
+   const contentAnimatedStyle = useAnimatedStyle(() => {
+     return {
+       // FIXME: Force Reanimated to commit to the shadow tree
+@@ -268,6 +295,9 @@ export function Drawer({
+     };
+   }, [drawerPosition, drawerType, drawerWidth, translateX]);
+   const progress = useDerivedValue(() => {
++    if (isClosedAtRest.value) {
++      return 0;
++    }
+     return drawerType === 'permanent' ? 1 : interpolate(translateX.value, [getDrawerTranslationX(false), getDrawerTranslationX(true)], [0, 1]);
+   });
+   const contentAnimatedProps = useAnimatedProps(() => {
+diff --git a/node_modules/react-native-drawer-layout/src/views/Drawer.native.tsx b/node_modules/react-native-drawer-layout/src/views/Drawer.native.tsx
+index e91f2a8..0662edb 100644
+--- a/node_modules/react-native-drawer-layout/src/views/Drawer.native.tsx
++++ b/node_modules/react-native-drawer-layout/src/views/Drawer.native.tsx
+@@ -163,6 +163,11 @@ export function Drawer({
+   const translationX = useSharedValue(getDrawerTranslationX(open));
+   const gestureState = useSharedValue<GestureState>(GestureState.UNDETERMINED);
+ 
++  // True while the drawer is closed and not moving. It is then not drawn
++  // (and the overlay stays clear), so a change of drawerWidth on rotation
++  // can never show it, whatever order the new width and position land in.
++  const isClosedAtRest = useSharedValue(!isOpen);
++
+   const onAnimationStart = useLatestCallback((open: boolean) => {
+     onTransitionStart?.(!open);
+   });
+@@ -183,6 +188,10 @@ export function Drawer({
+ 
+       const translateX = getDrawerTranslationX(open);
+ 
++      if (open) {
++        isClosedAtRest.value = false;
++      }
++
+       if (velocity === undefined) {
+         runOnJS(onAnimationStart)(open);
+       }
+@@ -199,7 +208,13 @@ export function Drawer({
+           overshootClamping: true,
+           reduceMotion: ReduceMotion.Never,
+         },
+-        (finished) => runOnJS(onAnimationEnd)(open, finished)
++        (finished) => {
++          if (finished && !open) {
++            isClosedAtRest.value = true;
++          }
++
++          runOnJS(onAnimationEnd)(open, finished);
++        }
+       );
+ 
+       if (open) {
+@@ -210,6 +225,7 @@ export function Drawer({
+     },
+     [
+       getDrawerTranslationX,
++      isClosedAtRest,
+       onAnimationEnd,
+       onAnimationStart,
+       onClose,
+@@ -242,7 +258,31 @@ export function Drawer({
+     previousHasDrawerWidthRef.current = hasDrawerWidth;
+   }, [getDrawerTranslationX, hasDrawerWidth, isHidden, open, translationX]);
+ 
+-  React.useLayoutEffect(() => toggleDrawer(open), [open, toggleDrawer]);
++  const previousDrawerWidthRef = React.useRef(drawerWidth);
++
++  React.useLayoutEffect(() => {
++    const widthChanged = previousDrawerWidthRef.current !== drawerWidth;
++
++    previousDrawerWidthRef.current = drawerWidth;
++
++    if (widthChanged && !open) {
++      // A percentage width changes on rotation. Springing the closed drawer
++      // from the old off-screen position to the new one slides it (and the
++      // overlay) into view, so jump straight to the new position instead.
++      translationX.value = getDrawerTranslationX(false);
++      isClosedAtRest.value = true;
++      return;
++    }
++
++    toggleDrawer(open);
++  }, [
++    open,
++    toggleDrawer,
++    drawerWidth,
++    getDrawerTranslationX,
++    isClosedAtRest,
++    translationX,
++  ]);
+ 
+   const startX = useSharedValue(0);
+ 
+@@ -258,6 +298,9 @@ export function Drawer({
+       .onStart(() => {
+         'worklet';
+ 
++        // A swipe is moving the drawer: draw it again.
++        isClosedAtRest.value = false;
++
+         runOnJS(onGestureBegin)();
+       })
+       .onChange((event) => {
+@@ -308,6 +351,7 @@ export function Drawer({
+     drawerType,
+     gestureState,
+     hitSlop,
++    isClosedAtRest,
+     onGestureBegin,
+     onGestureAbort,
+     onGestureFinish,
+@@ -384,7 +428,7 @@ export function Drawer({
+           : translateX.value === 0
+             ? 0
+             : 1,
+-      display: isHidden.value ? 'none' : 'flex',
++      display: isHidden.value || isClosedAtRest.value ? 'none' : 'flex',
+       transform:
+         drawerType === 'permanent'
+           ? // Reanimated needs the property to be present, but it results in Browser bug
+@@ -410,6 +454,7 @@ export function Drawer({
+     drawerPosition,
+     drawerType,
+     drawerWidth,
++    isClosedAtRest,
+     isHidden,
+     layout.width,
+     translateX,
+@@ -438,6 +483,10 @@ export function Drawer({
+   }, [drawerPosition, drawerType, drawerWidth, translateX]);
+ 
+   const progress = useDerivedValue(() => {
++    if (isClosedAtRest.value) {
++      return 0;
++    }
++
+     return drawerType === 'permanent'
+       ? 1
+       : interpolate(
