@@ -123,6 +123,48 @@ export const getActivityLines = async () => {
   }
 };
 
+/* Hand-added time lines from the Time Log "+" overlay. One middleware
+   /PartsAndLabour/LaborLine/Create call per line; the middleware forwards it to
+   the sponsor ERP's /PartsAndLabor/CreateLaborLine. Times are stored as local wall-clock in UTC form,
+   so they're read back with moment.utc. */
+export const toCreateLaborLinePayload = (line) => {
+  const start = moment.utc(line.start_time);
+  const end = moment.utc(line.end_time);
+  const hours = Math.max(0, end.diff(start, 'seconds')) / 3600;
+  return {
+    employee: String(line.technician_code ?? useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? ''),
+    actcode: '',
+    sono: String(line.work_order_interface_number ?? ''),
+    billstarttime: start.format('HH:mm'),
+    billstoptime: end.format('HH:mm'),
+    billhrs: String(Number(hours.toFixed(2))),
+    userid: String(useLoginDetailsStore.getState()?.[Strings.USER_ID] ?? ''),
+    schrowid: 0,
+    lineno: 0,
+  };
+};
+
+// Resolves with the ids that were and weren't created, so a failed line can be kept for a retry.
+export const ActivityLineCreate = async (lines = []) => {
+  const results = await Promise.allSettled(
+    lines.map((line) =>
+      middlewareApi.post('/PartsAndLabour/LaborLine/Create', toCreateLaborLinePayload(line))
+    )
+  );
+  const created = [];
+  const failed = [];
+  results.forEach((result, i) => {
+    const id = lines[i]?.workflow_activity_id;
+    if (result.status === 'fulfilled') {
+      created.push(id);
+    } else {
+      failed.push(id);
+      console.error('CreateLaborLine failed:', result.reason?.response?.data || result.reason?.message);
+    }
+  });
+  return { created, failed };
+};
+
 export const ActivityLineUpdate = async (payload) => {
   try {
       const response = await middlewareApi.post('/PartsAndLabour/ActivityLine/Update', payload);

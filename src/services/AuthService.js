@@ -420,6 +420,8 @@ export const getSearchedWoByDatesAsync = async (workOrderNum, page = 1, pageSize
     workorder_id: workOrderNum || null,
     Page: page,
     count: pageSize,
+    // the middleware's WorkOrderByIdSearchRequest reads the page size from `pagesize`
+    pagesize: pageSize,
   };
   try {
     // TODO: dummy route until the backend endpoint for date-filtered work orders is available

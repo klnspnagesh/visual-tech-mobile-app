@@ -6,6 +6,7 @@ import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
 
 import {
+  ActivityLineCreate,
   ActivityLineUpdate,
   clockInOut,
   fetchLabourTimeSheetFromdb,
@@ -29,6 +30,7 @@ import { useRolePermission } from "../../utils/rolePermissions";
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
+import AddTimeLineModal from "./Modals/AddTimeLineModal";
 import ShowMessageModal from "../workflow/WorkFlowModals/ShowMessageModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
 import { getLocalActivityLinesForToday } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
@@ -93,6 +95,7 @@ export default function LaborTimeSheet({ route, navigation }) {
   const [isClockingIn, setIsClockingIn] = useState(false);
   const clockInLockRef = useRef(false);
   const isShareOpenRef = useRef(false);
+  const [addLineVisible, setAddLineVisible] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -589,6 +592,42 @@ export default function LaborTimeSheet({ route, navigation }) {
     }
   }, [selectedItem, selectedType, data, isLocked, filteredData, baselineTotalSeconds]);
 
+  /* ── hand-added time lines ("+" in the filter row) ── */
+  const openAddLine = async () => {
+    // online only until the create API is final
+    const network = await InternetConnectionCheck();
+    if (!network) {
+      showAppMessage("No Connection", "Connect to the internet to add a time line.");
+      return;
+    }
+    setAddLineVisible(true);
+  };
+
+  const handleAddLine = (line) => {
+      setAddLineVisible(false);
+
+      // keep the list chronological so the new line sits where it happened
+      const insertSorted = (items) => {
+        const idx = items.findIndex(
+          (item) => item.start_time && moment(item.start_time).isAfter(moment(line.start_time))
+        );
+        return idx === -1 ? [...items, line] : [...items.slice(0, idx), line, ...items.slice(idx)];
+      };
+      setData((prev) => insertSorted(prev));
+      setAlteredRecords((prev) => [...prev, line]);
+      setHasChanges(true);
+
+      // a pending unlocked edit is reconciling against a baseline total; the new
+      // line's time is a deliberate addition, so move the baseline with it
+      if (baselineTotalSeconds != null) {
+        setBaselineTotalSeconds(baselineTotalSeconds + sumDurationSeconds([line]));
+      }
+      // same gap/overlap highlighting an unlocked edit gets
+      if (!isLocked) {
+        setFlaggedIds(computeBoundaryFlags(insertSorted(filteredData)));
+      }
+  };
+
   const showAppMessage = (title, message, onOk) => {
     setMessageModal({
       visible: true,
@@ -620,11 +659,45 @@ export default function LaborTimeSheet({ route, navigation }) {
     setIsSaving(true);
     try {
       if (alteredRecords?.length > 0) {
-        const response = await ActivityLineUpdate(alteredRecords);
-        const message = response?.message || response?.Message || 'Your time entries have been saved successfully.';
-        showAppMessage('Changes Saved', message, () => fetchData());
-        setHasChanges(false);
-        setAlteredRecords([]);
+        // hand-added lines go to the create call, with their latest times from data
+        const newIds = new Set(data.filter((i) => i.is_new).map(getEntryId));
+        const newLines = data.filter((i) => newIds.has(getEntryId(i)));
+        const updates = alteredRecords.filter((r) => !newIds.has(getEntryId(r)));
+
+        const messages = [];
+        if (updates.length > 0) {
+          const response = await ActivityLineUpdate(updates);
+          messages.push(response?.message || response?.Message || 'Your time entries have been saved successfully.');
+          // saved: a failed create below must not resend these
+          setAlteredRecords((prev) => prev.filter((r) => newIds.has(getEntryId(r))));
+        }
+
+        let failedLines = [];
+        if (newLines.length > 0) {
+          const { created, failed } = await ActivityLineCreate(newLines);
+          failedLines = newLines.filter((l) => failed.includes(getEntryId(l)));
+          if (created.length > 0) {
+            messages.push(`${created.length} new time line(s) added.`);
+          }
+        }
+
+        if (failedLines.length > 0) {
+          // refresh to pick up what did save, then put the failed lines back so they can be retried
+          await fetchData();
+          setData((prev) =>
+            [...prev, ...failedLines].sort((a, b) => moment(a.start_time).diff(moment(b.start_time)))
+          );
+          setAlteredRecords(failedLines);
+          setHasChanges(true);
+          showAppMessage(
+            'Some Lines Not Added',
+            [...messages, `${failedLines.length} new time line(s) couldn't be added. They're still in the list; tap Save to try again.`].join('\n\n')
+          );
+        } else {
+          showAppMessage('Changes Saved', messages.join('\n\n'), () => fetchData());
+          setHasChanges(false);
+          setAlteredRecords([]);
+        }
       } else {
         showAppMessage('No Changes to Save', "You haven't made any changes to these time entries.");
       }
@@ -784,6 +857,8 @@ export default function LaborTimeSheet({ route, navigation }) {
           onClockIn={handleClockIn}
           clockText={clockText}
           isClockingIn={isClockingIn}
+          // hand-added lines only from the Time view
+          onAddLine={selectedFilterType === "time" ? openAddLine : undefined}
         />
       )}
 
@@ -895,6 +970,16 @@ export default function LaborTimeSheet({ route, navigation }) {
           anchorLayout={timeBtnLayout}
           onSelect={setSelectedFilterType}
           onClose={() => setTypesModalVisible(false)}
+        />
+      )}
+
+      {/* Add time line overlay */}
+      {addLineVisible && (
+        <AddTimeLineModal
+          visible={addLineVisible}
+          lineDate={filterDate || new Date()}
+          onClose={() => setAddLineVisible(false)}
+          onAdd={handleAddLine}
         />
       )}
 
