@@ -43,6 +43,7 @@ import { removePassCodePin } from './pinStore';
 import { useGlobalSessionStore, useLoginDetailsStore, clearRolePermissions } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
+import NinePackLogo from '../../components/atoms/NinePackLogo';
 import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
@@ -441,11 +442,10 @@ const Login = ({ navigation }) => {
             onLongPress={() => setShowModal(true)}
             delayLongPress={2000} // 10 seconds
           >
-            <Image
-              source={require('../../assets/Images/nlogo.png')}
-              size={10}
-              style={styles.nlogo}
-              resizeMode="contain"
+   
+            <NinePackLogo
+              width={theme.iconSize.px45}
+              height={theme.iconSize.giant}
             />
             </Pressable>
           </View>

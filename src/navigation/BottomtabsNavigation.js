@@ -68,6 +68,7 @@ import {
 } from '../services/AuthService';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { applyModifiedWoResponse } from '../services/ModifiedWoSync';
+import { uploadTransactions } from '../services/TransactionUploader';
 import useIsConnected from '../components/atoms/useIsConnected';
 // Attachments are now synced after login - no need for individual sync calls
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
@@ -373,6 +374,12 @@ pullServerChangesRef.current = async since => {
   if (!pendingSyncSinceRef.current || isSyncing.current) return;
   isSyncing.current = true;
   try {
+    // Send this device's queued changes first (joining a run already in flight).
+    // Pulled before they land, the server still holds a row deleted offline and
+    // the pull writes it straight back.
+    await uploadTransactions().catch(err =>
+      console.warn('[BottomTab] Upload before sync failed:', err?.message),
+    );
     while (pendingSyncSinceRef.current) {
       const syncSince = pendingSyncSinceRef.current;
       pendingSyncSinceRef.current = null;

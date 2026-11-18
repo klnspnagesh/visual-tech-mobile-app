@@ -17,6 +17,7 @@ import {
   LABORTIMESHEET,
   RESET_PASSWORD,
   TOP_TABS_NAVIGATION,
+  USERSCREEN,
   notesTagsTypes,
   settingsTechName,
   Varaitions,
@@ -547,6 +548,25 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
           )}
 
           {/* OPTIONS */}
+
+          
+               <Pressable
+            testID={settings_modal_test_ids.settings_modal_user_profile}
+            accessible={true}
+            accessibilityLabel={settings_modal_test_ids.settings_modal_user_profile}
+            onPress={() => {
+              handleModal();
+              navigation.navigate(USERSCREEN);
+            }}
+          >
+            <View style={styles.firstView}>
+              <CustomText
+                txtStyle={styles.innerTextView(fontSize)}
+                text={Strings.PROFILE}
+              />
+            </View>
+          </Pressable>
+          
           <Pressable
             testID={settings_modal_test_ids.settings_modal_change_password}
             accessible={true}
@@ -919,6 +939,9 @@ const styles = StyleSheet.create({
   totalHoursBar: {
     justifyContent: 'center',
     flexDirection: 'row',
+    // The value drops under the label when both no longer fit the modal.
+    flexWrap: 'wrap',
+    rowGap: 2,
     alignItems: 'center',
     gap: 10,
     paddingVertical: 12,
