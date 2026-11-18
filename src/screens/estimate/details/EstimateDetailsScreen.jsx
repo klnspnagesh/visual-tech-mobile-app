@@ -22,7 +22,13 @@ import {useRolePermission} from '../../../utils/rolePermissions';
 import useWorkflowParentClaim from '../../workflow/useWorkflowParentClaim';
 import {ESTIMATE_PARENT} from '../../workflow/WorkflowParent';
 import ProposalMediaPicker from '../proposals/components/ProposalMediaPicker';
-import {ADD_WORKFLOW_PAGE, BOTTOM_TAB_NAVIGATION, notesTagsTypes} from '../../../utils/constants';
+import {ADD_WORKFLOW_PAGE, BOTTOM_TAB_NAVIGATION, PDFCOMVIEW, notesTagsTypes} from '../../../utils/constants';
+import ViewFormIcon from '../../../assets/Images/View_Form_Icon.svg';
+import {
+  MASTER_FORM_FLAGS,
+  generateEstimateSummaryPdf,
+  loadDivisionMasterForm,
+} from '../../workorderdetails/WorkorderContainer/DetailSection/WorkOrderSummaryPdf';
 import {estimate_details_test_ids, top_tabs_test_ids} from '../../../utils/AutomationTestId';
 import GalleryAddIcon from '../../../assets/Images/GalleryAdd.svg';
 import EyeIcon from '../../../assets/Images/Eye.svg';
@@ -124,6 +130,45 @@ const EstimateDetailsScreen = ({route, navigation}) => {
   const isWorkflowTab = routes[safeIndex]?.key === WORKFLOW_ROUTE.key;
   const canCreateWorkflow = useRolePermission('estimates.details.tabs.workflows.create');
   const [busy, setBusy] = useState(false);
+  const [hasSummaryForm, setHasSummaryForm] = useState(false);
+  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadDivisionMasterForm(MASTER_FORM_FLAGS.ESTIMATE)
+      .then(form => active && setHasSummaryForm(!!form))
+      .catch(() => active && setHasSummaryForm(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const onSummary = useCallback(async () => {
+    if (isGeneratingSummary) {
+      return;
+    }
+    setIsGeneratingSummary(true);
+    try {
+      const result = await generateEstimateSummaryPdf({estimateId});
+      if (!result?.success) {
+        Alert.alert('Error', result?.reason || 'Failed to generate the estimate summary PDF.');
+        return;
+      }
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation,
+        params: {
+          fileName: result.data.name,
+          filePath: result.data.path,
+          title: 'Estimate Summary',
+          action: 'view',
+          estimateId,
+        },
+      });
+    } finally {
+      setIsGeneratingSummary(false);
+    }
+  }, [isGeneratingSummary, estimateId, navigation]);
 
   const onEdit = useCallback(async () => {
     if (!row) {
@@ -184,6 +229,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
         ? [
             {key: 'edit', label: 'Edit', Icon: EditIcon, visible: canEdit, disabled: busy || !row, testID: estimate_details_test_ids.menu_edit, onPress: onEdit},
             {key: 'template', label: 'Template', Icon: TemplateIcon, disabled: true, testID: estimate_details_test_ids.menu_template},
+            {key: 'summary', label: 'Summary', Icon: ViewFormIcon, visible: hasSummaryForm, disabled: isGeneratingSummary || !row, testID: estimate_details_test_ids.menu_summary, onPress: onSummary},
             {key: 'customer_view', label: 'Customer View', Icon: EyeIcon, disabled: true, testID: estimate_details_test_ids.menu_customer_view},
             {key: 'share', label: 'Share', Icon: ShareIcon, disabled: true, testID: estimate_details_test_ids.menu_share},
             {key: 'search', label: 'Search', Icon: SearchIcon, disabled: true, testID: estimate_details_test_ids.menu_search},
@@ -205,7 +251,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
             {key: 'search', label: 'Search', Icon: SearchIcon, disabled: true, testID: estimate_details_test_ids.media_search},
           ]
         : undefined,
-    [isDetailsTab, isWorkflowTab, isMediaTab, canAddMedia, canEdit, canDelete, busy, row, onEdit, onDelete],
+    [isDetailsTab, isWorkflowTab, isMediaTab, canAddMedia, canEdit, canDelete, busy, row, onEdit, onDelete, hasSummaryForm, isGeneratingSummary, onSummary],
   );
   const headerAddAction = useMemo(
     () =>

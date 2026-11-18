@@ -143,7 +143,7 @@ const buildChoiceMap = (workOrderWorkflowStep, map) => {
 };
 
 
-const buildFieldMaps = (localFields, calculationFields, remoteFields) => ({
+export const buildFieldMaps = (localFields, calculationFields, remoteFields) => ({
   localMap: new Map(
     (localFields || []).map(f => [f.pdf_field.toLowerCase(), f]),
   ),
@@ -259,7 +259,7 @@ const getEquipmentSlotMapping = (localMap, key) => {
 // (caliculation_data[fieldName]), "remote" (masterData[fieldName]) or null.
 // equipmentSlot is the per-linked-workflow equipment mapping of a "<base>_<n>"
 // field; fillSimpleFields uses it only when linked workflows exist.
-const resolveMasterMapping = ({ localMap, calcMap, remoteMap }, pdfName) => {
+export const resolveMasterMapping = ({ localMap, calcMap, remoteMap }, pdfName) => {
   const key = pdfName.toLowerCase();
   const slotted = getEquipmentSlotMapping(localMap, key);
   const equipmentSlot = slotted
@@ -370,7 +370,7 @@ const parseChoiceResult = woStep => {
   }
 };
 
-const fillSimpleFields = ({
+export const fillSimpleFields = ({
   form,
   fields,
   dataSources,

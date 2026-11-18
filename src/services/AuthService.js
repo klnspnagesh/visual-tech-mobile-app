@@ -731,6 +731,21 @@ export const getMultiplePdfs = async () => {
 
 };
 
+export const getDivisionMasterForm = async divisionId => ({
+  success: true,
+  data: {
+    division_id: Number(divisionId),
+    master_form_id: 3245,
+    name: 'work order 1',
+    pdf_url: 'https://packstoragedev.blob.core.windows.net/masterform/167/3245_work_order_1_20261118093804296.pdf?sv=2026-02-06&se=3026-11-18T09%3A38%3A07Z&sr=b&sp=r&sig=jHZT%2FDPnXKTnAOJmi7HZekz3H2iDB9AVotbmuq15KSc%3D',
+    work_order_form: true,
+    estimate_form: true,
+    equipment_history_form: true,
+    proposal_form: false,
+  },
+  reason: '',
+});
+
 
 export const getSpecificUserDetails = id => {
   return new Promise((resolve, reject) => {

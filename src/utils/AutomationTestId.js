@@ -1196,6 +1196,7 @@ export const estimate_details_test_ids = {
   equipment_search: 'estimate_details_equipment_search',
   menu_edit: 'estimate_details_menu_edit',
   menu_template: 'estimate_details_menu_template',
+  menu_summary: 'estimate_details_menu_summary',
   menu_customer_view: 'estimate_details_menu_customer_view',
   menu_share: 'estimate_details_menu_share',
   menu_search: 'estimate_details_menu_search',
