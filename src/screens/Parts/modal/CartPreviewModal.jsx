@@ -211,36 +211,9 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           <View style={styles.itemDetails}>
             <View style={styles.itemTopRow}>
               <Text numberOfLines={2} style={styles.partName}>{item.manufacturer_description || item.description || item.part_number}</Text>
-              {/* Serialized lines carry no status (not sent on save), so only they keep the badge. */}
-              {!isSerialPart ? (
-                <Pressable
-                  ref={ref => { statusPillRefs.current[item.compositeKey] = ref; }}
-                  testID={parts_test_ids.cart_preview_status(item.part_number, item.whscode)}
-                  accessible={true}
-                  accessibilityLabel={parts_test_ids.cart_preview_status(item.part_number, item.whscode)}
-                  disabled={statusDisabled}
-                  style={[
-                    styles.statusPill,
-                    openStatusKey === item.compositeKey && styles.statusPillActive,
-                    statusDisabled && styles.statusPillDisabled,
-                  ]}
-                  onPress={() => openStatusMenu(item)}
-                >
-                  <Text
-                    style={[styles.statusPillText, openStatusKey === item.compositeKey && styles.statusPillTextActive]}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.5}
-                  >
-                    {item.lineStatus ?? 'Status'}
-                  </Text>
-                  <Icon
-                    name={openStatusKey === item.compositeKey ? 'chevron-up' : 'chevron-down'}
-                    size={theme.iconSize.xs}
-                    color={openStatusKey === item.compositeKey ? Colors.white : Colors.blue7}
-                  />
-                </Pressable>
-              ) : item.lineStatus ? (
+              {/* Serialized lines carry no status (not sent on save), so only they keep the badge;
+                  other lines edit it with the pill under the stock count. */}
+              {isSerialPart && item.lineStatus ? (
                 <View style={styles.lineStatusBadge}>
                   <Text style={styles.lineStatusText}>{item.lineStatus}</Text>
                 </View>
@@ -258,9 +231,41 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
               <Text style={styles.infoText}>Description : {item.description}</Text>
             ) : null}
             <View style={styles.stockCounterRow}>
-              {stock != null ? (
-                <Text style={styles.stockBadge}>{stock} in Stock</Text>
-              ) : <View />}
+              {/* Stock with the status pill under it, like PartsCatalogCard. */}
+              <View style={styles.stockStatusColumn}>
+                {stock != null ? (
+                  <Text style={styles.stockBadge}>{stock} in Stock</Text>
+                ) : null}
+                {!isSerialPart && (
+                  <Pressable
+                    ref={ref => { statusPillRefs.current[item.compositeKey] = ref; }}
+                    testID={parts_test_ids.cart_preview_status(item.part_number, item.whscode)}
+                    accessible={true}
+                    accessibilityLabel={parts_test_ids.cart_preview_status(item.part_number, item.whscode)}
+                    disabled={statusDisabled}
+                    style={[
+                      styles.statusPill,
+                      openStatusKey === item.compositeKey && styles.statusPillActive,
+                      statusDisabled && styles.statusPillDisabled,
+                    ]}
+                    onPress={() => openStatusMenu(item)}
+                  >
+                    <Text
+                      style={[styles.statusPillText, openStatusKey === item.compositeKey && styles.statusPillTextActive]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.5}
+                    >
+                      {item.lineStatus ?? 'Status'}
+                    </Text>
+                    <Icon
+                      name={openStatusKey === item.compositeKey ? 'chevron-up' : 'chevron-down'}
+                      size={theme.iconSize.xs}
+                      color={openStatusKey === item.compositeKey ? Colors.white : Colors.blue7}
+                    />
+                  </Pressable>
+                )}
+              </View>
               {!isSerialPart && (
                 <View style={styles.counterRow}>
                   <CartItemCounter
@@ -630,14 +635,17 @@ const styles = StyleSheet.create({
     marginTop: scale(2),
   },
 
-  // Status pill sits top-right beside the part name; keeps its width so the
-  // name wraps instead. Pill/list styles mirror PartsCatalogCard's.
+  stockStatusColumn: {
+    flexShrink: 1,
+  },
+
+  // Status pill under the stock count. Pill/list styles mirror PartsCatalogCard's.
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     alignSelf: 'flex-start',
-    flexShrink: 0,
+    marginTop: 2,
     minWidth: 110,
     borderWidth: 1,
     borderColor: Colors.blue7,

@@ -115,8 +115,7 @@ const PartsCatalogCard = ({
   // cards (warranty, workflow) keep the badge.
   const canEditRegistryStatus = screenName === 'Registry' && !readOnly && !!onStatusChange;
 
-  // Status pill: under the stock count on catalog cards, top-right under the
-  // info icon on Registry cards.
+  // Status pill, under the stock count (catalog and editable Registry lines).
   const renderStatusPill = (positionStyle) => (
     <Pressable
       ref={statusPillRef}
@@ -322,8 +321,6 @@ const PartsCatalogCard = ({
                 }
               </View>
             )}
-            {/* Registry: editable lines get the pill here, under the info icon. */}
-            {canEditRegistryStatus && !isCostMethod && renderStatusPill(styles.registryStatusPill)}
             {(screenName === 'Invoice' || (screenName === 'Registry' && !canEditRegistryStatus)) && product?.LineStatus && (
               <View style={styles.lineStatusBadge}>
                 <Text style={styles.lineStatusText}>{product.LineStatus}</Text>
@@ -423,8 +420,8 @@ const PartsCatalogCard = ({
               <Text style={styles.stock}>
                 {stock} in Stock
               </Text>
-              {/* Registry shows its pill top-right under the info icon instead. */}
-              {screenName !== 'Invoice' && screenName !== 'Registry' && !isCostMethod && renderStatusPill()}
+              {/* Registry lines get it only when editable (else the badge, top-right). */}
+              {screenName !== 'Invoice' && !isCostMethod && (screenName !== 'Registry' || canEditRegistryStatus) && renderStatusPill()}
             </View>
             {readOnly ? (
               <View style={[styles.floatingContainer, styles.readOnlyQtyDeleteRow]}>
@@ -740,11 +737,6 @@ const styles = StyleSheet.create({
     padding: 6,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  registryStatusPill: {
-    alignSelf: 'flex-end',
-    marginTop: 4,
-    marginRight: 4,
   },
   lineStatusBadge: {
     alignSelf: 'flex-end',
