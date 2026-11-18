@@ -8,9 +8,9 @@ import {
   StyleSheet,
   TextInput,
   Keyboard,
-  ActivityIndicator,
+  // ActivityIndicator, - the buttons use ButtonSpinner / ThemedPressable now.
   Platform,
-  Pressable
+  // Pressable
 } from 'react-native';
 import {
   TOP_TABS_NAVIGATION,
@@ -40,6 +40,11 @@ import {useFontSize} from '../../components/FontSizeContext';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {generateUuidGlobal} from '../../services/Uuid';
 import useIsConnected from '../../components/atoms/useIsConnected';
+// The action buttons are filled like web's buttons (tenant colour).
+import ThemedPressable, {
+  ButtonLabel,
+  ButtonSpinner,
+} from '../../components/atoms/ThemedPressable';
 import {useRef} from 'react';
 import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import SaveIcon from '../../assets/Images/save.svg';
@@ -338,7 +343,7 @@ useEffect(() => {
 
   const RemoveFromMemoryBoardContent = ({fontSize}) => (
     <View style={styles.mboardView}>
-      <Text
+      <ButtonLabel
         style={{
           fontSize: theme.fontSize.px13,
            fontFamily: theme.fontFamily.medium,
@@ -347,14 +352,14 @@ useEffect(() => {
           flexShrink: 1,
         }}>
         {'Remove from Memory Board'}
-      </Text>
+      </ButtonLabel>
       <BlueMemoryBoardIcon style={{marginLeft: 4}} />
     </View>
   );
 
   const SaveButtonContent = ({fontSize, iconSizeValue}) => (
     <View style={styles.mboardView}>
-      <Text
+      <ButtonLabel
         style={{
           fontSize: theme.fontSize.px13,
           fontFamily: theme.fontFamily.medium,
@@ -363,7 +368,7 @@ useEffect(() => {
           flexShrink: 1,
         }}>
         {'Save'}
-      </Text>
+      </ButtonLabel>
       <SaveIcon
         width={iconSizeValue}
         height={iconSizeValue}
@@ -374,7 +379,7 @@ useEffect(() => {
 
   const CancelButtonContent = ({fontSize, iconSizeValue}) => (
     <View style={styles.mboardView}>
-      <Text
+      <ButtonLabel
         style={{
           fontSize: theme.fontSize.px13,
           fontFamily: theme.fontFamily.medium,
@@ -383,7 +388,7 @@ useEffect(() => {
           flexShrink: 1,
         }}>
         {'Cancel'}
-      </Text>
+      </ButtonLabel>
       <CloseRoundIcon
         width={iconSizeValue}
         height={iconSizeValue}
@@ -536,7 +541,7 @@ useEffect(() => {
 
                   <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
-                      <Pressable
+                      <ThemedPressable
                         testID={memory_board_test_ids.memory_board_remove(previewId)}
                         accessible={true}
                         accessibilityLabel={memory_board_test_ids.memory_board_remove(previewId)}
@@ -556,20 +561,20 @@ useEffect(() => {
                         }}
                         style={styles.secondbtn3}>
                         {isRemoveProgress === true ? (
-                          <ActivityIndicator
+                          <ButtonSpinner
                             size="small"
                             color={Colors.blue7}
                           />
                         ) : (
                           <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
-                      </Pressable>
+                      </ThemedPressable>
                     </View>
 
                     <View>
                       <View style={styles.btnsView}>
                         {wodetails === true ? (
-                          <Pressable
+                          <ThemedPressable
                             testID={memory_board_test_ids.memory_board_cancel(previewId)}
                             accessible={true}
                             accessibilityLabel={memory_board_test_ids.memory_board_cancel(previewId)}
@@ -579,9 +584,9 @@ useEffect(() => {
                               fontSize={fontSize}
                               iconSizeValue={iconSizeValue}
                             />
-                          </Pressable>
+                          </ThemedPressable>
                         ) : (
-                          <Pressable
+                          <ThemedPressable
                             testID={memory_board_test_ids.memory_board_open_link(previewId)}
                             accessible={true}
                             accessibilityLabel={memory_board_test_ids.memory_board_open_link(previewId)}
@@ -601,19 +606,19 @@ useEffect(() => {
                             disabled={isRemoveProgress}
                             style={styles.secondbtn}>
                             <View style={{flexDirection: 'row', flexShrink: 1}}>
-                              <Text style={styles.nameView(fontSize)}>
+                              <ButtonLabel style={styles.nameView(fontSize)}>
                                 {'Open Work Order'}
-                              </Text>
+                              </ButtonLabel>
                               <ClipboardIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
                                 style={{marginLeft: 4}}
                               />
                             </View>
-                          </Pressable>
+                          </ThemedPressable>
                         )}
 
-                        <Pressable
+                        <ThemedPressable
                           testID={memory_board_test_ids.memory_board_save(previewId)}
                           accessible={true}
                           accessibilityLabel={memory_board_test_ids.memory_board_save(previewId)}
@@ -624,7 +629,7 @@ useEffect(() => {
                             editmbnote(memoryBoardNote, uuidNo);
                           }}>
                           {loading ? (
-                            <ActivityIndicator
+                            <ButtonSpinner
                               size="small"
                               color={Colors.blue7}
                             />
@@ -634,7 +639,7 @@ useEffect(() => {
                               iconSizeValue={iconSizeValue}
                             />
                           )}
-                        </Pressable>
+                        </ThemedPressable>
                       </View>
                     </View>
                   </View>
@@ -751,7 +756,7 @@ useEffect(() => {
 
                   <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
-                      <Pressable
+                      <ThemedPressable
                         testID={memory_board_test_ids.memory_board_remove(previewId)}
                         accessible={true}
                         accessibilityLabel={memory_board_test_ids.memory_board_remove(previewId)}
@@ -771,20 +776,20 @@ useEffect(() => {
                         }}
                         style={styles.secondbtn3}>
                         {isRemoveProgress === true ? (
-                          <ActivityIndicator
+                          <ButtonSpinner
                             size="small"
                             color={Colors.blue7}
                           />
                         ) : (
                           <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
-                      </Pressable>
+                      </ThemedPressable>
                     </View>
 
                     <View>
                       <View style={styles.btnsView}>
                         {workflowpreview === true ? (
-                          <Pressable
+                          <ThemedPressable
                             testID={memory_board_test_ids.memory_board_cancel(previewId)}
                             accessible={true}
                             accessibilityLabel={memory_board_test_ids.memory_board_cancel(previewId)}
@@ -794,9 +799,9 @@ useEffect(() => {
                               fontSize={fontSize}
                               iconSizeValue={iconSizeValue}
                             />
-                          </Pressable>
+                          </ThemedPressable>
                         ) : (
-                          <Pressable
+                          <ThemedPressable
                             testID={memory_board_test_ids.memory_board_open_link(previewId)}
                             accessible={true}
                             accessibilityLabel={memory_board_test_ids.memory_board_open_link(previewId)}
@@ -817,19 +822,19 @@ useEffect(() => {
                               },
                             })}>
                             <View style={{flexDirection: 'row', flexShrink: 1}}>
-                              <Text style={styles.nameView(fontSize)}>
+                              <ButtonLabel style={styles.nameView(fontSize)}>
                                 {'Open WorkFlow'}
-                              </Text>
+                              </ButtonLabel>
                               <WrenchIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
                                 style={{marginLeft: 4}}
                               />
                             </View>
-                          </Pressable>
+                          </ThemedPressable>
                         )}
 
-                        <Pressable
+                        <ThemedPressable
                           testID={memory_board_test_ids.memory_board_save(previewId)}
                           accessible={true}
                           accessibilityLabel={memory_board_test_ids.memory_board_save(previewId)}
@@ -839,7 +844,7 @@ useEffect(() => {
                             editmbnote(memoryBoardNote, uuidNo);
                           }}>
                           {loading ? (
-                            <ActivityIndicator
+                            <ButtonSpinner
                               size="small"
                               color={Colors.blue7}
                             />
@@ -849,7 +854,7 @@ useEffect(() => {
                               iconSizeValue={iconSizeValue}
                             />
                           )}
-                        </Pressable>
+                        </ThemedPressable>
                       </View>
                     </View>
                   </View>
@@ -972,7 +977,7 @@ useEffect(() => {
                   </View>
                   <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
-                      <Pressable
+                      <ThemedPressable
                         testID={memory_board_test_ids.memory_board_remove(previewId)}
                         accessible={true}
                         accessibilityLabel={memory_board_test_ids.memory_board_remove(previewId)}
@@ -988,19 +993,19 @@ useEffect(() => {
                         }}
                         style={styles.secondbtn3}>
                         {isRemoveProgress === true ? (
-                          <ActivityIndicator
+                          <ButtonSpinner
                             size="small"
                             color={Colors.blue7}
                           />
                         ) : (
                           <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
-                      </Pressable>
+                      </ThemedPressable>
                     </View>
 
                     <View style={styles.btnsView}>
                       {eqptinfo === true ? (
-                        <Pressable
+                        <ThemedPressable
                           testID={memory_board_test_ids.memory_board_cancel(previewId)}
                           accessible={true}
                           accessibilityLabel={memory_board_test_ids.memory_board_cancel(previewId)}
@@ -1010,9 +1015,9 @@ useEffect(() => {
                             fontSize={fontSize}
                             iconSizeValue={iconSizeValue}
                           />
-                        </Pressable>
+                        </ThemedPressable>
                       ) : canViewEquipmentDetails ? (
-                        <Pressable
+                        <ThemedPressable
                           testID={memory_board_test_ids.memory_board_open_link(previewId)}
                           accessible={true}
                           accessibilityLabel={memory_board_test_ids.memory_board_open_link(previewId)}
@@ -1046,19 +1051,19 @@ useEffect(() => {
                           }}
                           style={styles.secondbtn}>
                           <View style={{flexDirection: 'row', flexShrink: 1}}>
-                            <Text style={styles.nameView(fontSize)}>
+                            <ButtonLabel style={styles.nameView(fontSize)}>
                               {'Open Equipment'}
-                            </Text>
+                            </ButtonLabel>
                             <EquipmentIcon
                               width={iconSizeValue}
                               height={iconSizeValue}
                               style={{marginLeft: 4}}
                             />
                           </View>
-                        </Pressable>
+                        </ThemedPressable>
                       ) : null}
 
-                      <Pressable
+                      <ThemedPressable
                         testID={memory_board_test_ids.memory_board_save(previewId)}
                         accessible={true}
                         accessibilityLabel={memory_board_test_ids.memory_board_save(previewId)}
@@ -1068,7 +1073,7 @@ useEffect(() => {
                           editmbnote(memoryBoardNote, uuidNo);
                         }}>
                         {loading ? (
-                          <ActivityIndicator
+                          <ButtonSpinner
                             size="small"
                             color={Colors.blue7}
                           />
@@ -1078,7 +1083,7 @@ useEffect(() => {
                             iconSizeValue={iconSizeValue}
                           />
                         )}
-                      </Pressable>
+                      </ThemedPressable>
                     </View>
                   </View>
                 </View>
@@ -1203,7 +1208,7 @@ useEffect(() => {
 
                   <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
-                      <Pressable
+                      <ThemedPressable
                         testID={memory_board_test_ids.memory_board_remove(previewId)}
                         accessible={true}
                         accessibilityLabel={memory_board_test_ids.memory_board_remove(previewId)}
@@ -1219,19 +1224,19 @@ useEffect(() => {
                         }}
                         style={styles.secondbtn3}>
                         {isRemoveProgress === true ? (
-                          <ActivityIndicator
+                          <ButtonSpinner
                             size="small"
                             color={Colors.blue7}
                           />
                         ) : (
                           <RemoveFromMemoryBoardContent fontSize={fontSize} />
                         )}
-                      </Pressable>
+                      </ThemedPressable>
                     </View>
 
                     <View style={styles.btnsView}>
                       {custtype === true ? (
-                        <Pressable
+                        <ThemedPressable
                           testID={memory_board_test_ids.memory_board_cancel(previewId)}
                           accessible={true}
                           accessibilityLabel={memory_board_test_ids.memory_board_cancel(previewId)}
@@ -1241,9 +1246,9 @@ useEffect(() => {
                             fontSize={fontSize}
                             iconSizeValue={iconSizeValue}
                           />
-                        </Pressable>
+                        </ThemedPressable>
                       ) : canViewCustomerDetails ? (
-                        <Pressable
+                        <ThemedPressable
                           testID={memory_board_test_ids.memory_board_open_link(previewId)}
                           accessible={true}
                           accessibilityLabel={memory_board_test_ids.memory_board_open_link(previewId)}
@@ -1262,19 +1267,19 @@ useEffect(() => {
                           }}
                           style={styles.secondbtn}>
                           <View style={{flexDirection: 'row', flexShrink: 1}}>
-                            <Text style={styles.nameView(fontSize)}>
+                            <ButtonLabel style={styles.nameView(fontSize)}>
                               {'Open Customer'}
-                            </Text>
+                            </ButtonLabel>
                             <UserIcon
                               width={iconSizeValue}
                               height={iconSizeValue}
                               style={{marginLeft: 4}}
                             />
                           </View>
-                        </Pressable>
+                        </ThemedPressable>
                       ) : null}
 
-                      <Pressable
+                      <ThemedPressable
                         testID={memory_board_test_ids.memory_board_save(previewId)}
                         accessible={true}
                         accessibilityLabel={memory_board_test_ids.memory_board_save(previewId)}
@@ -1285,7 +1290,7 @@ useEffect(() => {
                           editmbnote(memoryBoardNote, uuidNo);
                         }}>
                         {loading ? (
-                          <ActivityIndicator
+                          <ButtonSpinner
                             size="small"
                             color={Colors.blue7}
                           />
@@ -1295,7 +1300,7 @@ useEffect(() => {
                             iconSizeValue={iconSizeValue}
                           />
                         )}
-                      </Pressable>
+                      </ThemedPressable>
                     </View>
                   </View>
                 </View>

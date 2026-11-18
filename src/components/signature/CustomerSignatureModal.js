@@ -7,7 +7,7 @@ import CloseOverlayIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveXIcon from '../../assets/Images/SaveX.svg';
 import DynamicButton from '../DynamicButton';
 import Colors from '../../utils/Colors';
-import { theme } from '../../theme';
+import { theme, SvgTint } from '../../theme';
 import { scale } from '../../utils/Responsive';
 import { WINDOWWIDTH } from '../../utils/constants';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
@@ -116,19 +116,23 @@ const CustomerSignatureModal = ({
             title="Signatures"
             radius={theme.radius.lg}
             // The close is a DynamicButton with its own testID, so it goes in `right`.
+            // SvgTint with no colour keeps the circled close icon as drawn on the
+            // themed bar, same as ModalHeader's own close.
             right={
-              <DynamicButton
-                testID={reusable_component_test_ids.customer_signature_close_button}
-                accessible={true}
-                accessibilityLabel={reusable_component_test_ids.customer_signature_close_button}
-                Icon={CloseOverlayIcon}
-                btnSizeValue={22}
-                onPress={onClose}
-                disabled={saving}
-                hitSlop={10}
-                style={styles.headerCloseButton}
-                textStyle={styles.iconOnlyText}
-              />
+              <SvgTint color={null}>
+                <DynamicButton
+                  testID={reusable_component_test_ids.customer_signature_close_button}
+                  accessible={true}
+                  accessibilityLabel={reusable_component_test_ids.customer_signature_close_button}
+                  Icon={CloseOverlayIcon}
+                  btnSizeValue={22}
+                  onPress={onClose}
+                  disabled={saving}
+                  hitSlop={10}
+                  style={styles.headerCloseButton}
+                  textStyle={styles.iconOnlyText}
+                />
+              </SvgTint>
             }
           />
 

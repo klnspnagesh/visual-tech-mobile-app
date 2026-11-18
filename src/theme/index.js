@@ -64,3 +64,13 @@ export {
 } from './scaleConfig';
 
 export {getFontScale, getIconScale, useAppScaleStore} from './scaleStore';
+
+// Tenant coloration: User -> Division -> Sponsor -> default (themeColors.js).
+export {
+  DEFAULT_THEME_COLORS,
+  DEFAULT_THEME_PALETTE,
+  buttonPaint,
+  getContrastTextColor,
+} from './themeColors';
+export {SvgTint, SvgTintReset} from './SvgTint';
+export {getThemeColors, useThemeColors} from '../store/themeColorStore';

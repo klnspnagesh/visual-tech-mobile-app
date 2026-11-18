@@ -22,8 +22,30 @@ const React = require('react');
 const RealSvgModule = require('react-native-svg');
 const { MAX_SCALED_SVG_PX } = require('./scaleConfig');
 const { useLimitedIconScale } = require('./ScaleLimit');
+const { SvgTintContext, tintProps, tintTree } = require('./SvgTint');
 
 const RealSvg = RealSvgModule.default;
+
+// Not ink: left whole when an icon is tinted (see SvgTint.js).
+const UNTINTED_TYPES = [
+  RealSvgModule.Defs,
+  RealSvgModule.LinearGradient,
+  RealSvgModule.RadialGradient,
+  RealSvgModule.Pattern,
+  RealSvgModule.Mask,
+  RealSvgModule.ClipPath,
+].filter(Boolean);
+
+/** Inside an <SvgTint>, the icon is repainted in the surface's colours. */
+const applyTint = (props, tint) => {
+  if (!tint) {
+    return props;
+  }
+  return {
+    ...tintProps(props, tint),
+    children: tintTree(props.children, tint, UNTINTED_TYPES),
+  };
+};
 
 const NUMERIC = /^\d+(\.\d+)?$/;
 
@@ -50,13 +72,14 @@ const scaleDimension = (value, scale) => {
 const ScaledSvg = props => {
   // The store's icon scale, held to the nearest ScaleLimit.
   const iconScale = useLimitedIconScale();
+  const tinted = applyTint(props, React.useContext(SvgTintContext));
 
   if (iconScale === 1) {
-    return React.createElement(RealSvg, props);
+    return React.createElement(RealSvg, tinted);
   }
 
   return React.createElement(RealSvg, {
-    ...props,
+    ...tinted,
     width: scaleDimension(props.width, iconScale),
     height: scaleDimension(props.height, iconScale),
   });

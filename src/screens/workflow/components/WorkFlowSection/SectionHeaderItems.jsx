@@ -25,12 +25,13 @@ import { isTablet } from 'react-native-device-info';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
-import Icon from 'react-native-vector-icons/Ionicons';
+// (unused since the Add Tag pill moved to AddTagFace) import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import { workflowReferenceTypes } from '../../WorkflowParent';
 import { workflowPermission } from '../../WorkflowParent';
+import {AddTagFace} from '../../../../components/molecules/AddTagChip';
 
 const SectionHeaderItems = ({
     workflowHeaderRouteParams,
@@ -209,15 +210,16 @@ const compactEquipmentMeta = [
          accessible={true}
          accessibilityLabel={workflows_test_ids.workflow_add_tag}
          onPressIn={() => isReadOnly ? onReadOnlyPress?.() : tagHandler(section?.work_order_workflow_id)}>
-          <View style={styles.addTagView}      
-          pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
-            <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-            <Icon
-              name={Strings.ADDPLUS}
-              size={theme.iconSize.sm}
-              color={'black'}
-            />
-          </View>
+          <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO} />
+          {/* <View style={styles.addTagView} */}
+          {/* pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}> */}
+          {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
+          {/* <Icon */}
+          {/* name={Strings.ADDPLUS} */}
+          {/* size={theme.iconSize.sm} */}
+          {/* color={'black'} */}
+          {/* /> */}
+          {/* </View> */}
         </Pressable>
       );
 

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { View, ActivityIndicator, Pressable } from 'react-native';
+import { SvgTint, SvgTintContext } from '../../theme/SvgTint';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import Colors from '../../utils/Colors';
@@ -18,13 +19,15 @@ const AiEnableDisableHandler = ({
   disabled 
 }) => {
   const {subscribedPackages} = UseAppContext()
+  // On a themed bar (ModalHeader's `right`), the bar's text colour.
+  const tint = useContext(SvgTintContext);
 
   return (
     <View style={WoDetailsStyles.aiHandle}>
       {isConnected && subscribedPackages?.hasAI && (
         <View>
           {aiLoading ? (
-            <ActivityIndicator size="small" color={Colors.blue7} />
+            <ActivityIndicator size="small" color={tint?.color || Colors.blue7} />
           ) : (
             <Pressable
             testID={modal_test_ids.multi_modal_ai_icon}
@@ -47,7 +50,11 @@ const AiEnableDisableHandler = ({
         accessibilityLabel={modal_test_ids.multi_modal_close_icon}
         style={WoDetailsStyles.touchWrapper}
         onPress={handleCancelButton}>
-          <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+          {/* The circled close icon carries its own disc, so it is kept as
+              drawn on a themed bar too - same as ModalHeader's close. */}
+          <SvgTint color={null}>
+            <CloseIcon width={iconSizeValue} height={iconSizeValue} />
+          </SvgTint>
         </Pressable>
       )}
     </View>

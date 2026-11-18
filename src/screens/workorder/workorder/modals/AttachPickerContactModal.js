@@ -236,8 +236,10 @@ const styles = StyleSheet.create({
     // color: Colors.modalHeaderText,
   },
   // The sheet is dark, so the default near-black header title is unreadable.
+  // Now the header bar is themed (ModalHeader, as on web), so its own computed
+  // text colour applies instead.
   headerTitle: {
-    color: Colors.white,
+    // color: Colors.white,
   },
   viewStyles: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

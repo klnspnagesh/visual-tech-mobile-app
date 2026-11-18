@@ -6,7 +6,7 @@ import { useFontSize } from "../../../../../components/FontSizeContext";
 import { WorkFlowStyles } from "../../../WorkFlowStyles";
 import { ORIGINALWOMASTERFIELDS, Status } from "../../../../../utils/constants";
 import { FlexProps, scaleIconBox } from "../../../../../utils/Values";
-import { theme } from "../../../../../theme";
+import { theme, buttonPaint, useThemeColors } from "../../../../../theme";
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 import useWorkOrderDetailsStore from "../../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore";
@@ -23,6 +23,12 @@ function WorkflowFooterSection({
     const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
     const statusData = useLabourStore(state => state.statusData);
     const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
+    // Painted like web's buttons (theme/themeColors buttonPaint). The bordered
+    // box is the View around the Pressable, so the pressed state is tracked
+    // here to repaint that box too.
+    const themeColors = useThemeColors();
+    const [pressed, setPressed] = useState(false);
+    const paint = buttonPaint(themeColors, pressed);
     if (!workflows || workflows.length === 0) return null;
     const statusPreference =
               showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
@@ -37,7 +43,13 @@ function WorkflowFooterSection({
       style={{opacity: isCompleted ? 0.5 : 1}}
     >
       <View style={WorkFlowStyles.cmpltBtnMainView}>
-        <View style={WorkFlowStyles.cmpltBtnSubView}>
+        <View
+          style={[
+            WorkFlowStyles.cmpltBtnSubView,
+            // The border takes the fill too, so no grey outline rings it.
+            { backgroundColor: paint.fill, borderColor: paint.fill },
+          ]}
+        >
           <Pressable
             testID={workflows_test_ids.workflow_update_work_order_status}
             accessible={true}
@@ -45,16 +57,25 @@ function WorkflowFooterSection({
             onPress={() =>
               setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
             }
+            onPressIn={() => setPressed(true)}
+            onPressOut={() => setPressed(false)}
             style={styles.flexIconRow}
           >
 
-            <Text style={[WorkFlowStyles.dropdownStatusTxt(fontSize), styles.label]}>
+            <Text
+              style={[
+                WorkFlowStyles.dropdownStatusTxt(fontSize),
+                styles.label,
+                { color: paint.text },
+              ]}
+            >
               Update Work Order Status
             </Text>
 
               <Image
               source={require("../../../../../assets/Images/UnFilledDoc.png")}
-              style={styles.UnFilledDoc(iconSize)}
+              // The doc icon is a black PNG; tint it to the label colour.
+              style={[styles.UnFilledDoc(iconSize), { tintColor: paint.text }]}
             />
           </Pressable>
         </View>

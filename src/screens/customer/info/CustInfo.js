@@ -52,7 +52,7 @@ import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 import { getSponsorCountry } from '../../../services/LocalStorage';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import Icon from 'react-native-vector-icons/Ionicons';
+// (unused since the Add Tag pill moved to AddTagFace) import Icon from 'react-native-vector-icons/Ionicons';
 
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import ListIcon from '../../../assets/Images/list.svg';
@@ -82,6 +82,7 @@ import useCustInfoStore from './CustInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import {AddTagFace} from '../../../components/molecules/AddTagChip';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -861,14 +862,15 @@ const navigateToCommuncation = useCallback(() => {
         accessibilityLabel={customer_test_ids.customer_tag_add_button}
         onPress={handleTagPress}
       >
-        <View style={styles.addTagView}>
-          <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-          <Icon
-            name={Strings.ADDPLUS}
-            size={theme.iconSize.sm}
-            color={'black'}
-          />
-        </View>
+        <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
+        {/* <View style={styles.addTagView}> */}
+        {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
+        {/* <Icon */}
+        {/* name={Strings.ADDPLUS} */}
+        {/* size={theme.iconSize.sm} */}
+        {/* color={'black'} */}
+        {/* /> */}
+        {/* </View> */}
       </Pressable>
     );
 

@@ -17,7 +17,7 @@ import ManualsIcon from '../assets/Images/Manuals.svg';
 import RegistryActive from "../assets/Images/RegistryActive.svg";
 import RegistryInActive from "../assets/Images/RegistryInActive.svg";
 import { scale,moderateScale,responsiveFont,isTablet } from '../utils/Responsive';
-import {theme} from '../theme';
+import {theme, SvgTint, useThemeColors} from '../theme';
 
 const ICONS = {
   details: [FileIcon, FileOutlineIcon],
@@ -30,6 +30,9 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
 
   const translateX = useRef(new Animated.Value(0)).current;
   const [tabWidth, setTabWidth] = useState(0);
+  // The active tab is the active nav state: the tenant's tertiary colour, as
+  // on web.
+  const themeColors = useThemeColors();
 
   const onLayout = (e) => {
     const width = e.nativeEvent.layout.width;
@@ -58,6 +61,7 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
           style={[
             styles.indicator,
             {
+              backgroundColor: themeColors.tertiary,
               width: tabWidth,
               transform: [{ translateX }],
             },
@@ -80,7 +84,13 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
               isLargeScreen && styles.landscapeItem,
             ]}
           >
-            <Icon {...iconProps} />
+            {focused ? (
+              <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+                <Icon {...iconProps} />
+              </SvgTint>
+            ) : (
+              <Icon {...iconProps} />
+            )}
             {/* A tab gets a quarter of the bar. The label follows the device
                 font size only so far, so all four stay one size and
                 "Workflows" still fits; shrink-to-fit is the fallback for

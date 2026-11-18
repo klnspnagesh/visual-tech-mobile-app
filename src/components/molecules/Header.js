@@ -8,6 +8,8 @@ import {
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {theme} from '../../theme';
+// Header colouring removed for now:
+// import {theme, SvgTint, useThemeColors} from '../../theme';
 import {ScaleLimit, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   AttachmentDimensions,
@@ -79,6 +81,9 @@ const Header = ({
   const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
   const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
+  // Header colouring removed for now; was: same as web's header bar, the
+  // tenant's secondary colour with text and icons in its contrast colour.
+  // const themeColors = useThemeColors();
 
   useEffect(() => {
     setAvatarImageFailed(false);
@@ -169,6 +174,7 @@ const Header = ({
             >
               {isFilterLoading ? (
                 <ActivityIndicator size={SMALL} color={Colors.blue7} />
+                // <ActivityIndicator size={SMALL} color={themeColors.headerText} />
               ) : filterOpen ? (
                 <AllWoIcon width={theme.iconSize.px26} height={theme.iconSize.px26} />
               ) : (
@@ -234,10 +240,12 @@ const closeSyncErrorModal = () => {
 
   return (
     <View>
+    {/* <View style={{backgroundColor: themeColors.header}}> */}
       {/* Chrome, not content: the bar grows a little with the text and icon
           settings and then stops, so its title and every action keep their
           place at any size (theme/ScaleLimit). */}
       <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
+      {/* <SvgTint color={themeColors.headerText} surface={themeColors.header}> */}
       <View style={headerStyle}>
         <View style={styles.backbtnIconStyle}>
             <View style={styles.mainView}>
@@ -279,11 +287,13 @@ const closeSyncErrorModal = () => {
                 >
                     <CommonSyncIcon
                       SyncErrorMsgModal={handleSyncPress}
-                    />  
+                      // tintColor={themeColors.headerText}
+                    />
                 </Pressable>
                   ) : (isOfflineSyncing || getIsWriting) && (
                     <View style={{marginLeft: 2}}>
                       <ActivityIndicator size={SMALL} color={Colors.blue7} />
+                      {/* <ActivityIndicator size={SMALL} color={themeColors.headerText} /> */}
                     </View>
                   )
               }
@@ -301,6 +311,7 @@ const closeSyncErrorModal = () => {
                 title to fit one line instead of wrapping the header. */}
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize)}
+              // txtStyle={styles.headerTextStyle(themeColors.headerText, textSize)}
               text={headerText}
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -310,8 +321,10 @@ const closeSyncErrorModal = () => {
         </View>
         <View style={styles.iconStyle}>{renderSearchIcon()}</View>
       </View>
+      {/* </SvgTint> */}
       </ScaleLimit>
       <View style={styles.borderLine} />
+      {/* <View style={[styles.borderLine, {backgroundColor: themeColors.tertiary}]} /> */}
 
       {/* {SettingsModalVisible && <SettingsModal
         handleModal={closeSettingsModal}

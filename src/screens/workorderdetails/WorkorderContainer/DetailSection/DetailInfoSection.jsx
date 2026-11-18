@@ -57,6 +57,7 @@ import { getRolePermission } from '../../../../utils/rolePermissions';
 import WoSignatureThumbnails from '../../../../components/signature/WoSignatureThumbnails';
 import { SIGNATURE_STAGES, isStageRequired } from '../../../../services/WoSignatureService';
 import { selectSignatureMissing, useWoSignatureEntry, useWoSignatureStore } from '../../../../store/WoSignatureStore';
+import {AddTagFace} from '../../../../components/molecules/AddTagChip';
 
 // Renders nothing without an assignment. The check lives here, not in the
 // content, so every hook below always runs in the same order.
@@ -513,14 +514,15 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
      accessibilityLabel={work_order_test_ids.work_order_tag_add_button}
       onPress={addTagHandler}
     >
-      <View style={styles.addTagView}>
-        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-        <Icon
-          name={Strings.ADDPLUS}
-          size={theme.iconSize.sm}
-          color={'black'}
-        />
-      </View>
+      <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
+      {/* <View style={styles.addTagView}> */}
+      {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
+      {/* <Icon */}
+      {/* name={Strings.ADDPLUS} */}
+      {/* size={theme.iconSize.sm} */}
+      {/* color={'black'} */}
+      {/* /> */}
+      {/* </View> */}
     </Pressable>
   ) : null;
 
@@ -1177,14 +1179,19 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                       onPress={handleAllTechnicians}
                       style={WoDetailsStyles.touchWrapper}>
-                      <View style={styles.addTagView}>
-                        <Text style={styles.tagText(fontSize)}>Add Technician</Text>
-                        <Icon
-                          name={Strings.ADDPLUS}
-                          size={theme.iconSize.sm}
-                          color={'black'}
-                        />
-                      </View>
+                      <AddTagFace
+                        label="Add Technician"
+                        style={styles.addTagView}
+                        textStyle={styles.tagText(fontSize)}
+                      />
+                      {/* <View style={styles.addTagView}> */}
+                      {/* <Text style={styles.tagText(fontSize)}>Add Technician</Text> */}
+                      {/* <Icon */}
+                      {/* name={Strings.ADDPLUS} */}
+                      {/* size={theme.iconSize.sm} */}
+                      {/* color={'black'} */}
+                      {/* /> */}
+                      {/* </View> */}
                     </Pressable>
                   </View>
               </View>

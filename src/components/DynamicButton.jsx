@@ -1,12 +1,22 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable,ActivityIndicator } from 'react-native';
 import Colors from '../utils/Colors';
-import {theme} from '../theme';
+import {theme, SvgTint, buttonPaint, useThemeColors} from '../theme';
 import {
   FlexProps,
   JustifyContentProps,
   alignProps,
 } from '../utils/Values';
+
+// Same as web's buttons (.cmnbtn / GlobalComponents/button.js): filled with the
+// tenant's header colour (color_secondary) with the contrast text colour for
+// it, and the tertiary colour while pressed (web's hover/press). The label and
+// .svg icon follow, so a caller's text colour is not used on a themed button.
+//
+// A caller that sets its own backgroundColor (a transparent icon-only button,
+// say) keeps all of its own colours.
+const hasOwnBackground = style =>
+  StyleSheet.flatten(style)?.backgroundColor !== undefined;
 
 const DynamicButton = ({
   testID,
@@ -24,13 +34,25 @@ const DynamicButton = ({
 
 }) => {
   const isDisabled = disabled || loading;
+  const themeColors = useThemeColors();
+  const themed = !hasOwnBackground(style);
+  // Fill and text colour for the current press state, or null when the caller
+  // owns the colours.
+  const paint = pressed => (themed ? buttonPaint(themeColors, pressed) : null);
+
   return (
     <Pressable
-      style={[
-        styles.buttonContainer,
-        isDisabled && styles.disabledBtn,
-        style,
-      ]}
+      style={({pressed}) => {
+        const p = paint(pressed && !isDisabled);
+        return [
+          styles.buttonContainer,
+          isDisabled && styles.disabledBtn,
+          style,
+          // After the caller's style: the default grey border some callers
+          // restate would otherwise ring the filled button.
+          p && {backgroundColor: p.fill, borderColor: p.fill},
+        ];
+      }}
       onPress={onPress}
       disabled={isDisabled}
       hitSlop={hitSlop}
@@ -38,28 +60,44 @@ const DynamicButton = ({
       accessible={true}
       accessibilityLabel={testID}
     >
-      <View style={styles.innerView}>
-        <Text
-          style={[
-            styles.buttonText,
-            titleStyle,
-            textStyle,
-            loading && { opacity: 0 },
-          ]}
-        >
-          {title}
-        </Text>
-        {Icon && !loading && (
-          <Icon width={btnSizeValue} height={btnSizeValue} style={iconStyle} />
-        )}
-      </View>
-      {loading && (
-        <ActivityIndicator
-          size="small"
-          color={Colors.blue7}
-          style={styles.loader}
-        />
-      )}
+      {({pressed}) => {
+        const p = paint(pressed && !isDisabled);
+        const content = (
+          <>
+            <View style={styles.innerView}>
+              <Text
+                style={[
+                  styles.buttonText,
+                  titleStyle,
+                  textStyle,
+                  p && { color: p.text },
+                  loading && { opacity: 0 },
+                ]}
+              >
+                {title}
+              </Text>
+              {Icon && !loading && (
+                <Icon width={btnSizeValue} height={btnSizeValue} style={iconStyle} />
+              )}
+            </View>
+            {loading && (
+              <ActivityIndicator
+                size="small"
+                color={p ? p.text : Colors.blue7}
+                style={styles.loader}
+              />
+            )}
+          </>
+        );
+        // A caller-coloured button is left to whatever surface it sits on.
+        return p ? (
+          <SvgTint color={p.text} surface={p.fill}>
+            {content}
+          </SvgTint>
+        ) : (
+          content
+        );
+      }}
     </Pressable>
   );
 };

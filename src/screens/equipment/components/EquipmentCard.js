@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
 import NetInfo from '@react-native-community/netinfo';
-import Icon from 'react-native-vector-icons/Ionicons';
+// (unused since the Add Tag pill moved to AddTagFace) import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
 import TagItems from '../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
@@ -86,6 +86,7 @@ import useEquipmentCardStore from './EquipmentCardStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 import { gateStepAction } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
+import {AddTagFace} from '../../../components/molecules/AddTagChip';
 
 const EMPTY_TAGS = [];
 
@@ -877,14 +878,15 @@ const handleEquipNav = () => {
         setEquipmentId(item?.equipment_id);
       }}
     >
-      <View style={styles.addTagView}>
-        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
-        <Icon
-          name={Strings.ADDPLUS}
-          size={theme.iconSize.sm}
-          color={'black'}
-        />
-      </View>
+      <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
+      {/* <View style={styles.addTagView}> */}
+      {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
+      {/* <Icon */}
+      {/* name={Strings.ADDPLUS} */}
+      {/* size={theme.iconSize.sm} */}
+      {/* color={'black'} */}
+      {/* /> */}
+      {/* </View> */}
     </Pressable>
   ) : null;
 

@@ -33,7 +33,7 @@ import {
 } from '../utils/constants';
 import Colors from '../utils/Colors';
 import Strings from '../utils/Strings';
-import {theme} from '../theme';
+import {theme, SvgTint, useThemeColors} from '../theme';
 import {
   FlexProps,
 } from '../utils/Values';
@@ -87,28 +87,34 @@ const Tab = createBottomTabNavigator();
 // the role grants none of the real tabs.
 const NO_TABS_ROUTE = 'NoTabAccess';
 
-const NoTabAccess = ({permissionsReady, onReturnToLogin}) => (
+const NoTabAccess = ({permissionsReady, onReturnToLogin}) => {
+  // A filled button: the tenant's header colour, as on web.
+  const themeColors = useThemeColors();
+  return (
   <View style={styles.noAccessContainer}>
     {permissionsReady ? (
       <>
         <Text style={styles.noAccessText}>
           Your role does not have access to any of these sections.
         </Text>
-        <CustomButton
-          text="Return to Login"
-          btnStyle={styles.returnLoginButton}
-          textStyle={styles.returnLoginButtonText}
-          onClick={onReturnToLogin}
-          testID={reusable_component_test_ids.bottomtab_no_access_return_login}
-          SvgIcon={LogOutIcon}
-          iconStyle={styles.returnLoginIcon}
-        />
+        <SvgTint color={themeColors.headerText} surface={themeColors.header}>
+          <CustomButton
+            text="Return to Login"
+            btnStyle={[styles.returnLoginButton, {backgroundColor: themeColors.header}]}
+            textStyle={[styles.returnLoginButtonText, {color: themeColors.headerText}]}
+            onClick={onReturnToLogin}
+            testID={reusable_component_test_ids.bottomtab_no_access_return_login}
+            SvgIcon={LogOutIcon}
+            iconStyle={styles.returnLoginIcon}
+          />
+        </SvgTint>
       </>
     ) : (
-      <ActivityIndicator size="large" color={Colors.blue7} />
+      <ActivityIndicator size="large" color={themeColors.tertiary} />
     )}
   </View>
-);
+  );
+};
 
 // Pull windows start 2 minutes early so a write committed just before the
 // outage was noticed (or with slight clock skew) is not missed.
@@ -155,6 +161,14 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {saveFlagForSocketRender} = useWebSocket();
   const dynamicSize = 25;
   const iconSizeValue = {width: dynamicSize, height: dynamicSize}
+  // The focused tab is the active nav state, which web paints in the tenant's
+  // tertiary colour; the tab bar itself stays white.
+  const themeColors = useThemeColors();
+  const renderActiveTabIcon = Icon => (
+    <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+      <Icon {...iconSizeValue} />
+    </SvgTint>
+  );
   const pullServerChangesRef = useRef(null);
   const isConnected = useIsConnected();
   const {initializeSocket, disconnectSocket, routeUpdateEvent} = useSocketInit(async data => {
@@ -442,7 +456,7 @@ useEffect(() => {
         component={Workorder}
         options={{
           tabBarButtonTestID: reusable_component_test_ids.bottomtab_work_orders,
-          tabBarIcon: ({focused}) => focused ? <ClipBoardIcon {...iconSizeValue} /> : <ClipBoardOutlineIcon {...iconSizeValue} />,
+          tabBarIcon: ({focused}) => focused ? renderActiveTabIcon(ClipBoardIcon) : <ClipBoardOutlineIcon {...iconSizeValue} />,
         }}
       />)}
           {isCommunicationTabEnable && canViewCommunication && ( <Tab.Screen
@@ -450,7 +464,7 @@ useEffect(() => {
             component={Communication}
             options={{
               tabBarButtonTestID: reusable_component_test_ids.bottomtab_communication,
-              tabBarIcon: ({focused}) => focused ? <ChatIcon {...iconSizeValue} /> : <ChatOutlineIcon {...iconSizeValue} />,
+              tabBarIcon: ({focused}) => focused ? renderActiveTabIcon(ChatIcon) : <ChatOutlineIcon {...iconSizeValue} />,
             }}
           />
         )}
@@ -460,7 +474,7 @@ useEffect(() => {
           component={Mediacenter}
           options={{
             tabBarButtonTestID: reusable_component_test_ids.bottomtab_media_center,
-            tabBarIcon: ({focused}) => focused ? <FileIcon {...iconSizeValue} /> : <FileOutlineIcon {...iconSizeValue} />,
+            tabBarIcon: ({focused}) => focused ? renderActiveTabIcon(FileIcon) : <FileOutlineIcon {...iconSizeValue} />,
           }}
         />
           )}

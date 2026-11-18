@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {CustomerModalStyles} from './CustomerModalStyles';
-import {theme} from '../../../../theme';
+import {theme, SvgTint, buttonPaint, useThemeColors} from '../../../../theme';
 import {
   ModalPositions,
 } from '../../../../utils/Values';
@@ -34,6 +34,20 @@ import { moderateScale, scale } from '../../../../utils/Responsive';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
+
+// An action button's face, filled like web's buttons: the tenant's button
+// colour, and the tertiary colour while pressed (theme/themeColors buttonPaint).
+const ButtonFace = ({pressed, label, Icon, iconSize, iconStyle, fontSize}) => {
+  const paint = buttonPaint(useThemeColors(), pressed);
+  return (
+    <SvgTint color={paint.text} surface={paint.fill}>
+      <View style={[styles.button, {backgroundColor: paint.fill, borderColor: paint.fill}]}>
+        <Text style={[styles.textStyle(fontSize), {color: paint.text}]}>{label}</Text>
+        <Icon width={iconSize} height={iconSize} style={iconStyle} />
+      </View>
+    </SvgTint>
+  );
+};
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -189,10 +203,20 @@ const CustomerModal = ({
                       accessible={true}
                       accessibilityLabel={wo_list_modal_test_ids.customer_modal_call}
                       onPress={() => callPhoneNumber(primaryContact?.telephone)}>
-                      <View style={styles.button}>
-                        <Text style={styles.textStyle(fontSize)}>Call</Text>
-                        <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
-                      </View>
+                      {({pressed}) => (
+                        <ButtonFace
+                          pressed={pressed}
+                          label="Call"
+                          Icon={PhoneIcon}
+                          iconSize={iconSizeValue}
+                          iconStyle={styles.iconSmall}
+                          fontSize={fontSize}
+                        />
+                      )}
+                      {/* <View style={styles.button}> */}
+                      {/*   <Text style={styles.textStyle(fontSize)}>Call</Text> */}
+                      {/*   <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/> */}
+                      {/* </View> */}
                     </Pressable>
                   )}
 
@@ -202,10 +226,20 @@ const CustomerModal = ({
                       accessible={true}
                       accessibilityLabel={wo_list_modal_test_ids.customer_modal_message}
                       onPress={() => messagePhoneNumber(primaryContact?.telephone)}>
-                      <View style={styles.button}>
-                        <Text style={styles.textStyle(fontSize)}>Message</Text>
-                        <ChatIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
-                      </View>
+                      {({pressed}) => (
+                        <ButtonFace
+                          pressed={pressed}
+                          label="Message"
+                          Icon={ChatIcon}
+                          iconSize={iconSizeValue}
+                          iconStyle={styles.iconSmall}
+                          fontSize={fontSize}
+                        />
+                      )}
+                      {/* <View style={styles.button}> */}
+                      {/*   <Text style={styles.textStyle(fontSize)}>Message</Text> */}
+                      {/*   <ChatIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/> */}
+                      {/* </View> */}
                     </Pressable>
                   )}
 
@@ -228,12 +262,22 @@ const CustomerModal = ({
                           assignmentId,
                         });
                       }}>
-                      <View style={styles.button}>
-                        <Text style={styles.textStyle(fontSize)}>
-                          See customer
-                        </Text>
-                        <LogOutIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconLarge}/>
-                      </View>
+                      {({pressed}) => (
+                        <ButtonFace
+                          pressed={pressed}
+                          label="See customer"
+                          Icon={LogOutIcon}
+                          iconSize={iconSizeValue}
+                          iconStyle={styles.iconLarge}
+                          fontSize={fontSize}
+                        />
+                      )}
+                      {/* <View style={styles.button}> */}
+                      {/*   <Text style={styles.textStyle(fontSize)}> */}
+                      {/*     See customer */}
+                      {/*   </Text> */}
+                      {/*   <LogOutIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconLarge}/> */}
+                      {/* </View> */}
                     </Pressable>
                   )}
                 </View>
