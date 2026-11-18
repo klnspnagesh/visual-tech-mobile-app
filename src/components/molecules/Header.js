@@ -61,6 +61,10 @@ const Header = ({
   isSearch,
   getAssaignmentViaOpen,
   onTitlePress,
+  // Right-side actions (work order filter, create work order, global search).
+  // Screens they don't apply to - the Dashboard tab - turn them off; the
+  // slot stays so the title remains centred.
+  showActions = true,
 }) => {
   const isFocused = useIsFocused();
   // const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
@@ -308,7 +312,7 @@ const closeSyncErrorModal = () => {
             />
           </Pressable>
         </View>
-        <View style={styles.iconStyle}>{renderSearchIcon()}</View>
+        <View style={styles.iconStyle}>{showActions ? renderSearchIcon() : null}</View>
       </View>
       </ScaleLimit>
       <View style={styles.borderLine} />
