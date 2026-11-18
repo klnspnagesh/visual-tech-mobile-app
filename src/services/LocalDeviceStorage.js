@@ -3,8 +3,10 @@ import RNFS from 'react-native-fs';
 import {Platform} from 'react-native';
 import {getUserFromStorageAsync} from './LocalStorage';
 import {rehomeIosPath, sniffImageMime} from '../utils/MediaUri';
+import {NINE_PACK_LOGO} from '../components/atoms/NinePackLogo';
+import {NINE_PACK_LOGO_SVG_STRING} from '../components/atoms/NinePackLogoSvgString';
 
-const DEFAULT_PARTS_LOGO = require('../assets/Images/nlogo.png');
+// const DEFAULT_PARTS_LOGO = require('../assets/Images/nlogo.png');
 
 // The company logo is written once at login (PostLoginSync.storeLogo) and its
 // absolute path is kept in AsyncStorage. On iOS that path names the app's
@@ -35,12 +37,14 @@ export const getCompanyLogoPath = async () => {
 };
 
 // Image source for the parts placeholder logo: the downloaded company logo,
-// or the bundled nlogo.png when there isn't one on this device. The logo is
+// or NINE_PACK_LOGO when there isn't one on this device (renderers draw
+// <NinePackLogo> for it). The logo is
 // often an SVG (saved under a .jpg name), which <Image> can't decode, so an
 // SVG comes back as a data URI that PartImage renders with react-native-svg.
 export const getCompanyLogoSource = async () => {
   const path = await getCompanyLogoPath();
-  if (!path) return DEFAULT_PARTS_LOGO;
+  // if (!path) return DEFAULT_PARTS_LOGO;
+  if (!path) return NINE_PACK_LOGO;
   try {
     const base64 = await RNFS.readFile(path, 'base64');
     if (sniffImageMime(base64) === 'image/svg+xml') {
@@ -50,6 +54,21 @@ export const getCompanyLogoSource = async () => {
     console.warn('getCompanyLogoSource failed:', error);
   }
   return {uri: `file://${path}`};
+};
+
+// The 9 Pack logo as a file:// URI, for the image viewer (WoListImageScreen),
+// which needs a real file to show, download and share. <NinePackLogo> is a
+// component, so its markup is written to the cache directory; rewritten each
+// time so it never lags behind NINE_PACK_LOGO_SVG_STRING.
+export const getNinePackLogoFileUri = async () => {
+  const path = `${RNFS.CachesDirectoryPath}/9PackLogo.svg`;
+  try {
+    await RNFS.writeFile(path, NINE_PACK_LOGO_SVG_STRING, 'utf8');
+    return `file://${path}`;
+  } catch (error) {
+    console.warn('getNinePackLogoFileUri failed:', error);
+    return null;
+  }
 };
 
 export const storeLocalDeviceAttachments = async (

@@ -20,6 +20,7 @@ function LaborTypeWO({
   expandedWorkflows,
   toggleWorkflow,
   onEdit,
+  canEdit = true,
   flaggedIds,
   refreshing,
   onRefresh,
@@ -89,6 +90,7 @@ function LaborTypeWO({
                           rowId={item.workflow_activity_id ?? idx}
                           item={item}
                           onEdit={onEdit}
+                          canEdit={canEdit}
                           flaggedStart={flaggedIds.has(`${item?.workflow_activity_id}:start`)}
                           flaggedEnd={flaggedIds.has(`${item?.workflow_activity_id}:end`)}
                         />
@@ -101,7 +103,7 @@ function LaborTypeWO({
         </View>
       </View>
     ),
-    [timeLogSections.length, expandedWorkflows, toggleWorkflow, onEdit, flaggedIds]
+    [timeLogSections.length, expandedWorkflows, toggleWorkflow, onEdit, canEdit, flaggedIds]
   );
 
   return (

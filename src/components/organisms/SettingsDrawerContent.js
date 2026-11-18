@@ -15,6 +15,7 @@ import {
   RESET_PASSWORD,
   SURVEY_FORMS,
   TOP_TABS_NAVIGATION,
+  USERSCREEN,
   notesTagsTypes,
 } from '../../utils/constants';
 import UpdateModal from './UpdateModal';
@@ -414,7 +415,10 @@ const SettingsDrawerContent = props => {
               accessible={true}
               accessibilityLabel={settings_modal_test_ids.settings_modal_user_profile}
               style={styles.headerProfileRow}
-              onPress={handleModal}
+              onPress={() => {
+                handleModal();
+                navigation.navigate(USERSCREEN);
+              }}
             >
               {userAvatar ? (
                 <Avatar.Image

@@ -426,6 +426,7 @@ const NEVER_PURGE_TABLES = [
   tableName.workflow_order,
   tableName.work_order,
   tableName.contact,
+  tableName.customer,
   tableName.login,
   tableName.update_workorder_status,
   tableName.update_workorder_primary_contact,

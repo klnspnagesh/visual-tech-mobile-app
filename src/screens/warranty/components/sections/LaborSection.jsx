@@ -17,6 +17,11 @@ const iconCircleSize = () => {
   return { width: size, height: size, borderRadius: size / 2 };
 };
 
+// The name takes what the circle and the amount/hours column leave, so at a
+// large text size it ellipsizes instead of pushing them off the card.
+const laborNameFill = { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0 };
+const laborFixed = { flexShrink: 0 };
+
 // Exported for WarrantyInfo's read-only Labor list.
 export const LaborLineSection = React.memo(function LaborLineSection({ line, activeDropdownId, onRemove, readOnly }) {
   // Re-renders on an icon size change so the circle keeps fitting its icon.
@@ -27,13 +32,13 @@ export const LaborLineSection = React.memo(function LaborLineSection({ line, act
   return (
     <View style={styles.dimWrapper}>
       <View style={styles.laborCard}>
-        <View style={[styles.laborIconCircle, iconCircleSize()]}>
+        <View style={[styles.laborIconCircle, iconCircleSize(), laborFixed]}>
           <Icon name="time-outline" size={theme.iconSize.xs} color={Colors.black3} />
         </View>
-        <Text style={styles.laborInterfaceNumber} numberOfLines={1}>
+        <Text style={[styles.laborInterfaceNumber, laborNameFill]} numberOfLines={1} ellipsizeMode="tail">
           {line.technician_name || line.interface_number}
         </Text>
-        <View style={styles.laborValuesCol}>
+        <View style={[styles.laborValuesCol, laborFixed]}>
           <Text style={styles.laborAmount}>
             $ {Number(line.charge_amount || 0).toFixed(2)}
           </Text>
@@ -46,7 +51,7 @@ export const LaborLineSection = React.memo(function LaborLineSection({ line, act
             testID={removeTestID}
             accessible={true}
             accessibilityLabel={removeTestID}
-            style={styles.laborDeleteButton}
+            style={[styles.laborDeleteButton, laborFixed]}
             onPress={() => onRemove(line.work_order_timesheet_id)}
             disabled={Boolean(activeDropdownId)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}

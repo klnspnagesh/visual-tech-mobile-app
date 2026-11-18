@@ -6,6 +6,11 @@ import { theme } from '../../../../theme';
 import CreditCardIcon from '../../../../assets/Images/Creditcard.svg';
 import { getWorkOrderPaymentContext } from '../../../../services/PaymentGatewayService';
 import { payments_test_ids } from '../../../../utils/AutomationTestId';
+import InputPlaceholder, { showsPlaceholderOverlay } from '../../../../components/atoms/InputPlaceholder';
+
+// Chrome labels (buttons, toggles): shrink to fit at a large text size instead of wrapping.
+const FIT_LABEL = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.5 };
+const AMOUNT_PLACEHOLDER = 'Input Value';
 
 const METHOD_TYPE_LABELS = { card: 'Credit Card', cash: 'Cash', check: 'Check' };
 
@@ -92,6 +97,13 @@ const PaymentDetailsSection = ({
 
   const renderSplitRow = (split, index) => {
     const isOpen = openSplitId === split.id;
+    // See atoms/InputPlaceholder: Android wraps "Input Value" onto a second line the narrow
+    // amount field clips, at a large text size.
+    const showAmountPlaceholder = showsPlaceholderOverlay({
+      placeholder: AMOUNT_PLACEHOLDER,
+      isEmpty: split.amount === '',
+      multiline: false,
+    });
     return (
       <View key={split.id} style={styles.splitBlock}>
         <View style={styles.splitRow}>
@@ -110,17 +122,26 @@ const PaymentDetailsSection = ({
             </Text>
             <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={theme.iconSize.sm} color={Colors.black3} />
           </Pressable>
-          <TextInput
-            style={styles.amountInput}
-            value={split.amount}
-            onChangeText={text => onAmountChange(split.id, text)}
-            placeholder="Input Value"
-            placeholderTextColor={Colors.gray3}
-            keyboardType="decimal-pad"
-            testID={payments_test_ids.payment_split_amount_input(index)}
-            accessible={true}
-            accessibilityLabel={payments_test_ids.payment_split_amount_input(index)}
-          />
+          <View style={styles.amountWrap}>
+            <TextInput
+              style={styles.amountInput}
+              value={split.amount}
+              onChangeText={text => onAmountChange(split.id, text)}
+              placeholder={showAmountPlaceholder ? undefined : AMOUNT_PLACEHOLDER}
+              placeholderTextColor={Colors.gray3}
+              keyboardType="decimal-pad"
+              testID={payments_test_ids.payment_split_amount_input(index)}
+              accessible={true}
+              accessibilityLabel={payments_test_ids.payment_split_amount_input(index)}
+            />
+            {showAmountPlaceholder && (
+              <InputPlaceholder
+                text={AMOUNT_PLACEHOLDER}
+                style={styles.amountPlaceholder}
+                color={Colors.gray3}
+              />
+            )}
+          </View>
           {index > 0 && (
             <Pressable
               onPress={() => removeSplit(split.id)}
@@ -173,7 +194,7 @@ const PaymentDetailsSection = ({
       <Text style={styles.sectionTitle}>Payment Details</Text>
 
       <View style={styles.previousPayments}>
-        <Text style={styles.boldText}>Previous Payments</Text>
+        <Text style={[styles.boldText, styles.shrinkLabel]}>Previous Payments</Text>
         <Text style={styles.previousAmount} numberOfLines={1}>
           {previousPaid > 0 ? '-' : ''}${previousPaid.toFixed(2)}
         </Text>
@@ -181,7 +202,9 @@ const PaymentDetailsSection = ({
 
       <View style={styles.methodCard}>
         <View style={styles.methodHeader}>
-          <Text style={styles.boldText}>{applyMultiple ? 'Saved Payment Methods' : 'Preferred Method'}</Text>
+          <Text style={[styles.boldText, styles.shrinkLabel]}>
+            {applyMultiple ? 'Saved Payment Methods' : 'Preferred Method'}
+          </Text>
           <Pressable
             onPress={() => onApplyMultipleChange?.(!applyMultiple)}
             style={({ pressed }) => [styles.applyMultiple, pressed && styles.pressed]}
@@ -192,7 +215,7 @@ const PaymentDetailsSection = ({
             accessibilityRole="checkbox"
             accessibilityState={{ checked: applyMultiple }}
           >
-            <Text style={styles.applyMultipleText}>Apply Multiple</Text>
+            <Text style={styles.applyMultipleText} {...FIT_LABEL}>Apply Multiple</Text>
             <Icon
               name={applyMultiple ? 'checkbox-outline' : 'square-outline'}
               size={theme.iconSize.base}
@@ -212,7 +235,7 @@ const PaymentDetailsSection = ({
               accessible={true}
               accessibilityLabel={payments_test_ids.payment_split_add_button}
             >
-              <Text style={styles.changeText}>Add</Text>
+              <Text style={styles.changeText} {...FIT_LABEL}>Add</Text>
               <Icon name="add" size={theme.iconSize.sm} color={Colors.black3} />
             </Pressable>
           </>
@@ -239,7 +262,7 @@ const PaymentDetailsSection = ({
               accessible={true}
               accessibilityLabel={payments_test_ids.payment_methods_change_button}
             >
-              <Text style={styles.changeText}>Change</Text>
+              <Text style={styles.changeText} {...FIT_LABEL}>Change</Text>
             </Pressable>
           </View>
         )}
@@ -277,8 +300,12 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
-  previousAmount: {
+  // The label beside an amount wraps; the amount itself stays whole.
+  shrinkLabel: {
     flexShrink: 1,
+  },
+  previousAmount: {
+    flexShrink: 0,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
@@ -293,11 +320,14 @@ const styles = StyleSheet.create({
   },
   methodHeader: {
     flexDirection: 'row',
+    // At a large text size the Apply Multiple toggle drops under the title.
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
   applyMultiple: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -320,6 +350,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   },
   changeButton: {
+    flexShrink: 0,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 6,
@@ -344,7 +375,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   dropdown: {
-    flex: 1.6,
+    flexGrow: 1.6,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -365,8 +399,13 @@ const styles = StyleSheet.create({
   placeholderText: {
     color: Colors.gray3,
   },
+  amountWrap: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
+  },
   amountInput: {
-    flex: 1,
     minHeight: theme.control.height.md,
     borderWidth: 1,
     borderColor: Colors.gray4,
@@ -377,6 +416,13 @@ const styles = StyleSheet.create({
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
     backgroundColor: Colors.white,
+  },
+  // Lines up with amountInput's text; edge paddings outrank the overlay's own inset.
+  amountPlaceholder: {
+    fontFamily: theme.fontFamily.regular,
+    fontSize: theme.fontSize.sm,
+    paddingLeft: 11,
+    paddingRight: 11,
   },
   optionList: {
     marginTop: 4,
@@ -394,7 +440,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   optionText: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontFamily: theme.fontFamily.regular,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,

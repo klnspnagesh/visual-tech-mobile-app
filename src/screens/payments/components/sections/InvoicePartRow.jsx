@@ -18,7 +18,9 @@ const InvoicePartRow = ({ part, partslogo, testID, leading, children }) => {
         </Text>
         {!!part?.LineStatus && (
           <View style={styles.statusBadge}>
-            <Text style={styles.statusText}>{part.LineStatus}</Text>
+            <Text style={styles.statusText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+              {part.LineStatus}
+            </Text>
           </View>
         )}
       </View>
@@ -27,6 +29,7 @@ const InvoicePartRow = ({ part, partslogo, testID, leading, children }) => {
           image={partImage}
           fallbackSource={partslogo}
           style={styles.image}
+          logoSize={theme.iconSize.lg}
         />
         <View style={styles.body}>
 
@@ -107,12 +110,16 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   title: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    minWidth: 0,
     fontFamily: theme.fontFamily.bold,
     fontSize: theme.fontSize.sm,
     color: Colors.black3,
   },
   statusBadge: {
+    flexShrink: 0,
     backgroundColor: Colors.blue7,
     borderRadius: 4,
     paddingHorizontal: 6,
@@ -152,6 +159,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   },
   qtyBadge: {
+    flexShrink: 0,
     minWidth: 32,
     borderWidth: 1.5,
     borderColor: Colors.blue7,

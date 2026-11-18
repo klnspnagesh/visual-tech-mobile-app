@@ -162,7 +162,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           {/* Image */}
           <View style={styles.imageWrapper}>
             {partslogo ? (
-              <PartImage image={NO_PART_IMAGE} fallbackSource={partslogo} style={styles.partImage} />
+              <PartImage image={NO_PART_IMAGE} fallbackSource={partslogo} style={styles.partImage} logoSize={scale(theme.iconSize.xl)} />
             ) : (
               <View style={styles.imagePlaceholder} />
             )}
