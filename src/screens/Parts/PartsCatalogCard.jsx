@@ -110,6 +110,33 @@ const PartsCatalogCard = ({
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
   const isCostMethod = partsCostMethod.includes(String(product?.cost_method))
+  // Registry lines get the editable pill only when CartList passes
+  // onStatusChange (it decides per line via canEditStatus); read-only registry
+  // cards (warranty, workflow) keep the badge.
+  const canEditRegistryStatus = screenName === 'Registry' && !readOnly && !!onStatusChange;
+
+  // Status pill: under the stock count on catalog cards, top-right under the
+  // info icon on Registry cards.
+  const renderStatusPill = (positionStyle) => (
+    <Pressable
+      ref={statusPillRef}
+      testID={parts_test_ids.parts_catalog_card_status(itemType)}
+      accessible={true}
+      accessibilityLabel={parts_test_ids.parts_catalog_card_status(itemType)}
+      disabled={isSavingCart}
+      style={[styles.statusPill, positionStyle, statusModalVisible && styles.statusPillActive]}
+      onPress={openStatusDropdown}
+    >
+      <Text style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]}>
+        {status ?? 'Status'}
+      </Text>
+      <Icon
+        name={statusModalVisible ? 'chevron-up' : 'chevron-down'}
+        size={theme.iconSize.xs}
+        color={statusModalVisible ? Colors.white : Colors.blue7}
+      />
+    </Pressable>
+  );
  
  
   const price =
@@ -295,7 +322,9 @@ const PartsCatalogCard = ({
                 }
               </View>
             )}
-            {(screenName === 'Registry' || screenName === 'Invoice') && product?.LineStatus && (
+            {/* Registry: editable lines get the pill here, under the info icon. */}
+            {canEditRegistryStatus && !isCostMethod && renderStatusPill(styles.registryStatusPill)}
+            {(screenName === 'Invoice' || (screenName === 'Registry' && !canEditRegistryStatus)) && product?.LineStatus && (
               <View style={styles.lineStatusBadge}>
                 <Text style={styles.lineStatusText}>{product.LineStatus}</Text>
               </View>
@@ -394,26 +423,8 @@ const PartsCatalogCard = ({
               <Text style={styles.stock}>
                 {stock} in Stock
               </Text>
-              {screenName !== 'Registry' && screenName !== 'Invoice' && !isCostMethod && (
-                <Pressable
-                  ref={statusPillRef}
-                  testID={parts_test_ids.parts_catalog_card_status(itemType)}
-                  accessible={true}
-                  accessibilityLabel={parts_test_ids.parts_catalog_card_status(itemType)}
-                  disabled={isSavingCart}
-                  style={[styles.statusPill, statusModalVisible && styles.statusPillActive]}
-                  onPress={openStatusDropdown}
-                >
-                  <Text style={[styles.statusPillText, statusModalVisible && styles.statusPillTextActive]}>
-                    {status ?? 'Status'}
-                  </Text>
-                  <Icon
-                    name={statusModalVisible ? 'chevron-up' : 'chevron-down'}
-                    size={theme.iconSize.xs}
-                    color={statusModalVisible ? Colors.white : Colors.blue7}
-                  />
-                </Pressable>
-              )}
+              {/* Registry shows its pill top-right under the info icon instead. */}
+              {screenName !== 'Invoice' && screenName !== 'Registry' && !isCostMethod && renderStatusPill()}
             </View>
             {readOnly ? (
               <View style={[styles.floatingContainer, styles.readOnlyQtyDeleteRow]}>
@@ -729,6 +740,11 @@ const styles = StyleSheet.create({
     padding: 6,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  registryStatusPill: {
+    alignSelf: 'flex-end',
+    marginTop: 4,
+    marginRight: 4,
   },
   lineStatusBadge: {
     alignSelf: 'flex-end',
