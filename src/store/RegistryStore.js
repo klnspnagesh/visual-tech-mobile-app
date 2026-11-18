@@ -7,6 +7,10 @@ const useRegistryStore = create((set) => ({
   RegistrySetCartCounter: (payload) => set((state) => {
     const { lineItemId, description, operation, quantity, isChange, costMethod, whscode, lineStatus } = payload;
 
+    // A status pick only edits an existing line; never create a count-0 entry
+    // (it would save as qtyshipped 0).
+    if (operation === 'STATUS' && !state.RegistrycartCounter[lineItemId]) return {};
+
     const currentItem = state.RegistrycartCounter[lineItemId] || { count: 0, description };
     const currentQty = currentItem.count;
 
@@ -20,11 +24,16 @@ const useRegistryStore = create((set) => ({
     else if (operation === 'INC') newQty = currentQty + 1;
     else if (operation === 'DEC') newQty = Math.max(0, currentQty - 1);
     else if (operation === 'INPUT') newQty = Math.max(0, quantity);
+    else if (operation === 'STATUS') newQty = currentQty; // status-only edit, count unchanged
 
     const becomingChanged = (isChange ?? false) && !currentItem.isChange;
     const originalCount = becomingChanged ? currentQty : currentItem.originalCount;
+    // Status is edited in place on the Registry (operation 'STATUS'), so it is
+    // tracked like the count: a line is only unchanged when both match.
+    const originalLineStatus = becomingChanged ? currentItem.lineStatus : currentItem.originalLineStatus;
+    const newLineStatus = lineStatus ?? currentItem.lineStatus;
 
-    const backToOriginal = originalCount !== undefined && newQty === originalCount;
+    const backToOriginal = originalCount !== undefined && newQty === originalCount && newLineStatus === originalLineStatus;
     const effectiveIsChange = backToOriginal ? false : (isChange ?? currentItem.isChange ?? false);
 
     return {
@@ -36,8 +45,8 @@ const useRegistryStore = create((set) => ({
           isChange: effectiveIsChange,
           costMethod: costMethod ?? currentItem.costMethod,
           whscode: whscode ?? currentItem.whscode,
-          lineStatus: lineStatus ?? currentItem.lineStatus,
-          ...(effectiveIsChange && originalCount !== undefined ? { originalCount } : {}),
+          lineStatus: newLineStatus,
+          ...(effectiveIsChange && originalCount !== undefined ? { originalCount, originalLineStatus } : {}),
         },
       },
     };
@@ -53,11 +62,11 @@ const useRegistryStore = create((set) => ({
       const { [lineItemId]: _, ...rest } = state.RegistrycartCounter;
       return { RegistrycartCounter: rest };
     }
-    const { originalCount, ...rest } = item;
+    const { originalCount, originalLineStatus, ...rest } = item;
     return {
       RegistrycartCounter: {
         ...state.RegistrycartCounter,
-        [lineItemId]: { ...rest, count: originalCount, isChange: false },
+        [lineItemId]: { ...rest, count: originalCount, lineStatus: originalLineStatus, isChange: false },
       },
     };
   }),
@@ -70,8 +79,8 @@ const useRegistryStore = create((set) => ({
             if (!item.isChange) return [id, item];
             // item existed before and was modified → restore original count
             if (item.originalCount !== undefined) {
-              const { originalCount, ...rest } = item;
-              return [id, { ...rest, count: originalCount, isChange: false }];
+              const { originalCount, originalLineStatus, ...rest } = item;
+              return [id, { ...rest, count: originalCount, lineStatus: originalLineStatus, isChange: false }];
             }
             // item was newly added → remove it
             return null;
@@ -86,7 +95,7 @@ const useRegistryStore = create((set) => ({
       const committed = Object.fromEntries(
         Object.entries(state.RegistrycartCounter).map(([id, item]) => {
           if (!item.isChange) return [id, item];
-          const { originalCount, ...rest } = item;
+          const { originalCount, originalLineStatus, ...rest } = item;
           return [id, { ...rest, isChange: false }];
         })
       );

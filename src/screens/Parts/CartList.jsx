@@ -7,7 +7,7 @@ import { deletePartAsync } from '../../services/PartsService';
 import { deleteRegistryCartItem, removeItemFromRegistryCartSnapshot } from '../../sqlDatabase/LocalDbComponents/DbRegistryCart';
 import { deletePendingTransactionByClientId } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
+import { completedStatus, notesTagsTypes, PARTSDETAILS, partsCostMethod } from '../../utils/constants';
 import usePartsStore from '../../store/PartsStore';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
@@ -15,7 +15,7 @@ import Strings from '../../utils/Strings';
 import { alignProps } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import PartsTableView from './PartsTableView';
-import { getRolePermission } from '../../utils/rolePermissions';
+import { getRolePermission, useRolePermission, useRolePermissionsReady } from '../../utils/rolePermissions';
 import EmptyListView from '../../components/molecules/EmptyListView';
 import PartsCancelDiscardModal from './modal/PartsCancelDiscardModal';
 
@@ -48,16 +48,50 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         getInitialData();
     }, [])
 
+    // Pending status pick (from the Status dropdown) wins over the saved LineStatus.
+    const getLineStatus = (item) => RegistrycartCounter[item.line_item_id]?.lineStatus ?? item?.LineStatus;
+
+    // Reactive reads: permissions can land after first paint. Until they do,
+    // keep the dropdown (not the "denied" badge); handleStatusChange re-checks.
+    const canEditCart = useRolePermission('parts.cart.edit');
+    const permissionsReady = useRolePermissionsReady();
+
+    // Single source for "is this line's status editable" — used by both the
+    // card (list) and the table (grid). Serialized lines and unsynced offline
+    // rows (Save only persists their count) keep the read-only badge.
+    const canEditStatus = (item) =>
+        (!permissionsReady || canEditCart)
+        && !isReadOnly
+        && !isWoCompleted
+        && !partsCostMethod.includes(String(item?.cost_method))
+        && !item?.pending;
+
+    const handleStatusChange = (item, newStatus) => {
+        if (isReadOnly) return onReadOnlyPress?.();
+        if (!getRolePermission('parts.cart.edit') || !canEditStatus(item)) return;
+        // Registry's Save refetches the cart when it lands, which would wipe a
+        // pick made while it was in flight.
+        if (usePartsStore.getState().isSavingCart) return;
+        RegistrySetCartCounter({
+            lineItemId: item.line_item_id,
+            operation: 'STATUS',
+            isChange: true,
+            costMethod: String(item.cost_method ?? ''),
+            whscode: item?.WhsCode,
+            lineStatus: newStatus,
+        });
+    };
+
     const handleIncrement = (item) => {
         if (isReadOnly) return onReadOnlyPress?.();
-        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode, lineStatus: item?.LineStatus });
+        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode, lineStatus: getLineStatus(item) });
     };
 
     const handleDecrement = (item) => {
         if (isReadOnly) return onReadOnlyPress?.();
         return RegistrycartCounter[item.line_item_id]?.count === 1
             ? deleteApiCallHandler(item)
-            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode, lineStatus: item?.LineStatus });
+            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode, lineStatus: getLineStatus(item) });
     };
 
     const deleteApiCallHandler = async (item) => {
@@ -140,7 +174,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             isChange: true,
             costMethod: String(item.cost_method ?? ''),
             whscode: item?.WhsCode,
-            lineStatus: item?.LineStatus,
+            lineStatus: getLineStatus(item),
         });
     };
 
@@ -154,7 +188,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 isChange: true,
                 costMethod: String(item.cost_method ?? ''),
                 whscode: item?.WhsCode,
-                lineStatus: item?.LineStatus,
+                lineStatus: getLineStatus(item),
             });
         }
 
@@ -167,7 +201,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 isChange: true,
                 costMethod: String(item.cost_method ?? ''),
                 whscode: item?.WhsCode,
-                lineStatus: item?.LineStatus,
+                lineStatus: getLineStatus(item),
             });
         }
     };
@@ -325,7 +359,9 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const navigateToPartsDetails = (partObj) => {
         const goToDetails = () => SubNavigation({
               to: PARTSDETAILS,
-              params: { ...partObj, partslogo, sono: route?.params?.sono },
+              // Same per-line rule the card/table use, so Part Details shows the
+              // status dropdown only where the Registry list would.
+              params: { ...partObj, partslogo, sono: route?.params?.sono, isStatusEditable: canEditStatus(partObj) },
               navigation
             });
 
@@ -464,6 +500,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                         sectionId={section?.line_item_id}
                         isWoCompleted={isWoCompleted}
                         isReadOnly={isReadOnly}
+                        status={getLineStatus(section)}
+                        onStatusChange={canEditStatus(section) ? (newStatus) => handleStatusChange(section, newStatus) : undefined}
                     />
                 )}
                 renderItem={() => null}
@@ -506,6 +544,9 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                             onEditCost={handleEditCost}
                             screenName={screenName}
                             isWoCompleted={isWoCompleted}
+                            getStatus={getLineStatus}
+                            onStatusChange={handleStatusChange}
+                            canEditStatus={canEditStatus}
                             refreshing={!!isRefresh}
                             onRefresh={onRefresh}
                         />
