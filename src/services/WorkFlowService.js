@@ -1452,3 +1452,34 @@ export const UpdateWork_Order_Workflow_Steps = (data, clientId) => {
     );
   });
 };
+
+// The middleware binds these as int?: whole numbers go as numbers ("82894.0"
+// -> 82894); anything else (an offline uuid) is left for ApiClient's offline
+// id resolver to swap before the request is sent.
+const toRequestId = value => {
+  if (value === null || value === undefined || value === '') return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.trunc(num) : value;
+};
+
+// Ties a contact to a Create Contact step, or clears it when contactId is null.
+// StepId is the step's work_order_workflow_step_id.
+// Answers { success, data: [{ work_order_workflow_step_id, contact_id }], reason };
+// a 400 carries the same shape with success false, so that is returned too.
+export const updateWorkflowStepContact = async ({ woId, woWfId, woStepId, contactId }) => {
+  const requestBody = {
+    WorkOrderId: toRequestId(woId),
+    WorkOrderWorkflowId: toRequestId(woWfId),
+    StepId: toRequestId(woStepId),
+    ContactId: toRequestId(contactId),
+  };
+  try {
+    const response = await middlewareApi.put('/WorkOrder/UpdateWorkflowStepContact', requestBody);
+    return response.data;
+  } catch (error) {
+    if (error?.response?.data && typeof error.response.data === 'object') {
+      return error.response.data;
+    }
+    throw error;
+  }
+};
