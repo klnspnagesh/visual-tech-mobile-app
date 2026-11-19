@@ -163,6 +163,8 @@ export const work_order_test_ids = {
   work_order_details_pre_work_signature_thumb: 'work_order_details_pre_work_signature_thumb',
   work_order_details_post_work_signature_edit: 'work_order_details_post_work_signature_edit',
   work_order_details_post_work_signature_thumb: 'work_order_details_post_work_signature_thumb',
+  work_order_details_pre_work_signature_signed_by: 'work_order_details_pre_work_signature_signed_by',
+  work_order_details_post_work_signature_signed_by: 'work_order_details_post_work_signature_signed_by',
 }
  
 export const equipment_test_ids = {
@@ -395,6 +397,8 @@ export const reusable_component_test_ids = {
   customer_signature_footer_close_button: 'customer_signature_footer_close_button',
   customer_signature_view_image: 'customer_signature_view_image',
   customer_signature_signed_by_input: 'customer_signature_signed_by_input',
+  customer_signature_signed_by_error: 'customer_signature_signed_by_error',
+  customer_signature_field_label: 'customer_signature_field_label',
   custom_dropdown_input: (label) => `custom_dropdown_input_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
   multi_select_dropdown_input: (label) => `multi_select_dropdown_input_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
   signature_clear_button: 'signature_clear_button',
@@ -1196,6 +1200,7 @@ export const estimate_details_test_ids = {
   equipment_search: 'estimate_details_equipment_search',
   menu_edit: 'estimate_details_menu_edit',
   menu_template: 'estimate_details_menu_template',
+  menu_summary: 'estimate_details_menu_summary',
   menu_customer_view: 'estimate_details_menu_customer_view',
   menu_share: 'estimate_details_menu_share',
   menu_search: 'estimate_details_menu_search',

@@ -1,15 +1,22 @@
-// Standalone "Work Order Summary" PDF — logo, service site, line items, labor
-// log and customer signature. Triggered from the TimeLog icon on the work
-// order details screen. Deliberately independent of the mapped-form PDF
-// pipeline used by workflow-step completion (checkoutForm/*), so changes here
-// never affect that flow.
+// "Work Order Summary" PDF from the header menu. When the division has a master
+// form flagged work_order_form, the server fills that form and the result is
+// cached for offline viewing; otherwise the built-in HTML layout (logo, service
+// site, line items, labor log, signatures) is used.
 
 import RNFS from 'react-native-fs';
+import NetInfo from '@react-native-community/netinfo';
 import { sniffImageMime } from '../../../../utils/MediaUri';
 import moment from 'moment';
 import { generatePDF } from 'react-native-html-to-pdf';
 import { getAll, getOne, getPdfFolderPath } from '../../../workflow/WorkFlowUtils/viewFormUtils';
-import { getCompanyLogoPath } from '../../../../services/LocalDeviceStorage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  attachmentCachePath,
+  downloadAttachmentToCache,
+  getCompanyLogoPath,
+  toLocalFileName,
+} from '../../../../services/LocalDeviceStorage';
+import { getDivisionMasterForm, getMasterFormFieldValues } from '../../../../services/AuthService';
 import { getRegistryDataAync } from '../../../../services/PartsService';
 import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
@@ -356,8 +363,140 @@ const buildHtml = ({ logo, woNo, division, customer, lineItems, materialTotal, l
 </html>`;
 };
 
+const isFormFlagOn = value => value === true || Number(value) === 1 || String(value ?? '').toLowerCase() === 'true';
+
+export const MASTER_FORM_FLAGS = {
+  WORK_ORDER: 'work_order_form',
+  ESTIMATE: 'estimate_form',
+};
+
+const hasFlagValue = value => value != null && String(value).trim() !== '';
+
+const loadLocalMasterForm = async (flagKey, masterFormId) => {
+  try {
+    if (masterFormId) {
+      return await getOne(`SELECT master_form_id, name, ${flagKey} AS flag FROM master_form WHERE master_form_id = ?`, [
+        MathTruncStringHandler(masterFormId) || 0,
+      ]);
+    }
+    const rows = await getAll(`SELECT master_form_id, name, ${flagKey} AS flag FROM master_form WHERE ${flagKey} IS NOT NULL`);
+    return rows.find(row => isFormFlagOn(row.flag)) ?? null;
+  } catch {
+    return null;
+  }
+};
+
+const divisionFormCacheKey = divisionId => `divisionMasterForm:${divisionId}`;
+const NO_DIVISION_FORM = 'none';
+
+const resolveFlaggedForm = async (flagKey, form) => {
+  const localRow = await loadLocalMasterForm(flagKey, form.master_form_id);
+  const enabled = hasFlagValue(localRow?.flag) ? isFormFlagOn(localRow.flag) : isFormFlagOn(form?.[flagKey]);
+  return enabled ? form : null;
+};
+
+const fetchDivisionMasterForm = async divisionId => {
+  const response = await getDivisionMasterForm(divisionId).catch(() => null);
+  if (!response) return { answered: false, form: null };
+  const form = response.success && response.data?.master_form_id ? response.data : null;
+  const cacheValue = form ? JSON.stringify({ ...form, pdf_url: undefined }) : NO_DIVISION_FORM;
+  await AsyncStorage.setItem(divisionFormCacheKey(divisionId), cacheValue).catch(() => {});
+  return { answered: true, form };
+};
+
+const loadOfflineMasterForm = async (flagKey, divisionId) => {
+  const cached = await AsyncStorage.getItem(divisionFormCacheKey(divisionId)).catch(() => null);
+  if (cached === NO_DIVISION_FORM) return null;
+  if (cached) {
+    try {
+      return await resolveFlaggedForm(flagKey, JSON.parse(cached));
+    } catch {
+      return null;
+    }
+  }
+  const localForm = await loadLocalMasterForm(flagKey);
+  return localForm
+    ? { master_form_id: localForm.master_form_id, name: String(localForm.name ?? '').replace(/^original_/i, '') }
+    : null;
+};
+
+const isOnline = async () => (await NetInfo.fetch()).isConnected !== false;
+
+export const loadDivisionMasterForm = async (flagKey, connected) => {
+  const divisionId = MathTruncStringHandler(useLoginDetailsStore.getState()?.[Strings.COMPANYID]);
+  const online = connected ?? (await isOnline());
+  const { answered, form } = online ? await fetchDivisionMasterForm(divisionId) : { answered: false, form: null };
+  if (!answered) {
+    return loadOfflineMasterForm(flagKey, divisionId);
+  }
+  return form ? resolveFlaggedForm(flagKey, form) : null;
+};
+
+const summaryCacheKey = recordIds =>
+  `summaryPdf:${Object.entries(recordIds)
+    .map(([key, value]) => `${key}:${value}`)
+    .join(':')}`;
+
+const loadCachedSummary = async recordIds => {
+  const fileName = await AsyncStorage.getItem(summaryCacheKey(recordIds)).catch(() => null);
+  if (!fileName) return null;
+  const filePath = await attachmentCachePath(fileName);
+  return (await RNFS.exists(filePath)) ? { name: fileName, path: filePath } : null;
+};
+
+const generateFromServer = async (form, recordIds) => {
+  const response = await getMasterFormFieldValues({ master_form_id: form.master_form_id, ...recordIds });
+  const file = response?.success ? response.data : null;
+  if (!file?.url) {
+    return { success: false, reason: response?.reason || Strings.SUMMARY_GENERATE_FAILED };
+  }
+  const recordSuffix = Object.values(recordIds).join('_');
+  const fileName = toLocalFileName(file.file_name || `${form.name}_${form.master_form_id}_${recordSuffix}.pdf`);
+  const filePath = await downloadAttachmentToCache(file.url, fileName, null, true);
+  await AsyncStorage.setItem(summaryCacheKey(recordIds), fileName).catch(() => {});
+  return { success: true, data: { name: fileName, path: filePath } };
+};
+
+const generateSummary = async (form, recordIds, connected) => {
+  const result = connected
+    ? await generateFromServer(form, recordIds).catch(error => ({ success: false, reason: error?.message }))
+    : { success: false, reason: Strings.SUMMARY_NOT_SAVED_OFFLINE };
+  if (result.success) return result;
+  const cached = await loadCachedSummary(recordIds);
+  return cached ? { success: true, data: cached, stale: connected } : result;
+};
+
 /** @returns {Promise<{ success: boolean, data?: { name: string, path: string }, reason?: string }>} */
 export const generateWorkOrderSummaryPdf = async ({ sono }) => {
+  try {
+    const connected = await isOnline();
+    const form = await loadDivisionMasterForm(MASTER_FORM_FLAGS.WORK_ORDER, connected);
+    if (form) {
+      return await generateSummary(form, { work_order_id: MathTruncStringHandler(sono) }, connected);
+    }
+    return await generateHtmlSummaryPdf({ sono });
+  } catch (error) {
+    console.error('Error generating work order summary PDF:', error);
+    return { success: false, reason: error?.message };
+  }
+};
+
+/** @returns {Promise<{ success: boolean, data?: { name: string, path: string }, reason?: string }>} */
+export const generateEstimateSummaryPdf = async ({ estimateId }) => {
+  try {
+    const connected = await isOnline();
+    const form = await loadDivisionMasterForm(MASTER_FORM_FLAGS.ESTIMATE, connected);
+    if (!form) {
+      return { success: false, reason: Strings.SUMMARY_NO_ESTIMATE_FORM };
+    }
+    return await generateSummary(form, { estimate_id: MathTruncStringHandler(estimateId) }, connected);
+  } catch (error) {
+    console.error('Error generating estimate summary PDF:', error);
+    return { success: false, reason: error?.message };
+  }
+};
+
+const generateHtmlSummaryPdf = async ({ sono }) => {
   try {
     const workOrder = await getOne('SELECT * FROM work_order WHERE work_order_id = ?', [
       MathTruncStringHandler(sono) || 0,
