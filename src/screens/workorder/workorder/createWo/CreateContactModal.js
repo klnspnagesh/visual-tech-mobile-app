@@ -54,7 +54,7 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import Avatar from '../../../../components/atoms/Avatar';
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
 const SaveIcon = require('../../../../assets/Images/saveLarge.png');

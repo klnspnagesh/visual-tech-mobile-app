@@ -6,7 +6,7 @@ import { useFontSize } from "../../../../../components/FontSizeContext";
 import { WorkFlowStyles } from "../../../WorkFlowStyles";
 import { ORIGINALWOMASTERFIELDS, Status } from "../../../../../utils/constants";
 import { FlexProps, scaleIconBox } from "../../../../../utils/Values";
-import { theme, buttonPaint, useThemeColors } from "../../../../../theme";
+import { theme, Surface, buttonPaint, useThemeColors } from "../../../../../theme";
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
 import useWorkOrderDetailsStore from "../../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore";
@@ -61,7 +61,7 @@ function WorkflowFooterSection({
             onPressOut={() => setPressed(false)}
             style={styles.flexIconRow}
           >
-
+            <Surface color={paint.fill}>
             <Text
               style={[
                 WorkFlowStyles.dropdownStatusTxt(fontSize),
@@ -77,6 +77,7 @@ function WorkflowFooterSection({
               // The doc icon is a black PNG; tint it to the label colour.
               style={[styles.UnFilledDoc(iconSize), { tintColor: paint.text }]}
             />
+            </Surface>
           </Pressable>
         </View>
       </View>

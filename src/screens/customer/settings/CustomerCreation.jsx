@@ -20,7 +20,7 @@ import DynamicButton from '../../../components/DynamicButton';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../assets/Images/save.svg';
-import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
 import LocationSVGIcon from '../../../assets/Images/location.svg';
 import { scale } from '../../../utils/Responsive';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -67,9 +67,9 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const isLandscape = width > height;
 
   const iconSizeValue = 22;
-  const headerFontSize = theme.fontSize.lg;
+  // const headerFontSize = theme.fontSize.lg;
   const locationIconSize = 20;
-  const closeIconSize = 22;
+  // const closeIconSize = 22;
 
   const addressDisplay = useMemo(
     () => [address, city, addrState, zipCode, country].filter(Boolean).join(', '),

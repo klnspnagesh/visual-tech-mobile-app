@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import {theme} from '../../../theme';
 import { alignProps, JustifyContentProps } from '../../../utils/Values';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';

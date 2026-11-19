@@ -43,7 +43,7 @@ import {uploadTransactions} from '../../services/TransactionUploader';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {getTransactions} from '../../services/DbInteractor';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import ModalHeader from '../molecules/ModalHeader';
 import LunchIcon from '../../assets/Images/LunchOutline.svg';
 import { fetchDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -287,7 +287,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     }
   };
 
-  const iconSizeValue = 24;
+  // const iconSizeValue = 24;
 
   const navigateToWo = async () => {
     if (!activeWo?.interface_number || activeWoNavLoading) return;

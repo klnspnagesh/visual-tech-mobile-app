@@ -1,10 +1,19 @@
 import React, { useEffect, useState } from 'react';
+// import {
+  // Modal,
+  // View,
+  // Text,
+  // StyleSheet,
+  // Pressable,
+  // KeyboardAvoidingView,
+  // ScrollView,
+  // Platform,
+// } from 'react-native';
 import {
   Modal,
   View,
   Text,
   StyleSheet,
-  Pressable,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
@@ -13,7 +22,7 @@ import Colors from '../../../utils/Colors';
 import { theme } from '../../../theme';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import { REASON_FOR_DELAY } from '../utils/WarrantyFields';

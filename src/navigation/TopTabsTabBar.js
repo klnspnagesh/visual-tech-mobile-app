@@ -17,7 +17,7 @@ import ManualsIcon from '../assets/Images/Manuals.svg';
 import RegistryActive from "../assets/Images/RegistryActive.svg";
 import RegistryInActive from "../assets/Images/RegistryInActive.svg";
 import { scale,moderateScale,responsiveFont,isTablet } from '../utils/Responsive';
-import {theme, SvgTint, useThemeColors} from '../theme';
+import {theme, BodySurface, SvgTint, useThemeColors} from '../theme';
 
 const ICONS = {
   details: [FileIcon, FileOutlineIcon],
@@ -54,7 +54,9 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
   }, [navigationState.index, tabWidth]);
 
   return (
-    <View onLayout={onLayout} style={styles.container}>
+    // The bar sits on the tenant's body colour, as web.
+    <View onLayout={onLayout} style={[styles.container, { backgroundColor: themeColors.body }]}>
+    <BodySurface>
 
       {tabWidth > 0 && (
         <Animated.View
@@ -85,7 +87,7 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
             ]}
           >
             {focused ? (
-              <SvgTint color={themeColors.tertiary} surface={Colors.white}>
+              <SvgTint color={themeColors.tertiary} surface={themeColors.body}>
                 <Icon {...iconProps} />
               </SvgTint>
             ) : (
@@ -111,6 +113,7 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
         );
       })}
 
+    </BodySurface>
     </View>
   );
 };

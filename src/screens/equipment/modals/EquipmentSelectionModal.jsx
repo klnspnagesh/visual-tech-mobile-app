@@ -1,11 +1,19 @@
 import React, { useEffect } from 'react';
+// import {
+  // Modal,
+  // View,
+  // Text,
+  // StyleSheet,
+  // useWindowDimensions,
+  // Pressable,
+  // FlatList,
+  // KeyboardAvoidingView,
+// } from 'react-native';
 import {
   Modal,
   View,
-  Text,
   StyleSheet,
   useWindowDimensions,
-  Pressable,
   FlatList,
   KeyboardAvoidingView,
 } from 'react-native';
@@ -20,7 +28,7 @@ import { ADD_WORKFLOW_PAGE, Varaitions } from '../../../utils/constants';
 import {theme} from '../../../theme';
 import { SearchDimensions } from '../../../utils/Values';
 import { HandleModeChange } from '../../../utils/OrientationChange';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Search from '../../workorder/search/Search';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import ModalHeader from '../../../components/molecules/ModalHeader';

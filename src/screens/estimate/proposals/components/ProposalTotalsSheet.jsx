@@ -10,9 +10,9 @@ import {estimate_edit_sections_test_ids} from '../../../../utils/AutomationTestI
 import textStyles from '../../details/estimateDetails.styles';
 import {formatMoney} from '../proposalTotals';
 import {DEFAULT_SECTION_NAME} from '../useProposalDraft';
-import CloseIcon from '../../../../assets/Images/HeaderClose.svg';
+// import CloseIcon from '../../../../assets/Images/HeaderClose.svg';
 
-const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
+// const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
 const LABEL_WIDTH = 120;
 
 const TotalRow = ({label, value, isStrong}) => (

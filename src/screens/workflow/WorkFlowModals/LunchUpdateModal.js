@@ -1,17 +1,24 @@
 import React, { useState } from 'react';
+// import {
+  // Modal,
+  // View,
+  // Text,
+  // Pressable,
+  // StyleSheet,
+  // ScrollView,
+// } from 'react-native';
 import {
   Modal,
   View,
   Text,
-  Pressable,
   StyleSheet,
   ScrollView,
 } from 'react-native';
 import IonIcon from 'react-native-vector-icons/Ionicons';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CancelButton from '../../../assets/Images/CloseMain.svg';
 import {theme} from '../../../theme';
-import Colors from '../../../utils/Colors';
+// import Colors from '../../../utils/Colors';
 import { update_modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';
@@ -33,7 +40,7 @@ const LunchUpdateModal = ({
   actions = [],
   isPrevAssignment
 }) => {
-  const iconSizeValue = 22;
+  // const iconSizeValue = 22;
   const [loadingKey, setLoadingKey] = useState(null);
 
   const handleAction = async (actionKey) => {

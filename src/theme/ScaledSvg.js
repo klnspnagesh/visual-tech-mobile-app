@@ -23,6 +23,7 @@ const RealSvgModule = require('react-native-svg');
 const { MAX_SCALED_SVG_PX } = require('./scaleConfig');
 const { useLimitedIconScale } = require('./ScaleLimit');
 const { SvgTintContext, tintProps, tintTree } = require('./SvgTint');
+const { SurfaceTintContext } = require('./SurfaceTint');
 
 const RealSvg = RealSvgModule.default;
 
@@ -72,7 +73,15 @@ const scaleDimension = (value, scale) => {
 const ScaledSvg = props => {
   // The store's icon scale, held to the nearest ScaleLimit.
   const iconScale = useLimitedIconScale();
-  const tinted = applyTint(props, React.useContext(SvgTintContext));
+  // An explicit <SvgTint> wins; otherwise a dark body surface repaints the
+  // icon's neutral paint (SurfaceTint.js).
+  const svgTint = React.useContext(SvgTintContext);
+  const surfaceTint = React.useContext(SurfaceTintContext);
+  const surfaceSvgTint = React.useMemo(
+    () => (surfaceTint ? { ...surfaceTint, neutralOnly: true } : null),
+    [surfaceTint],
+  );
+  const tinted = applyTint(props, svgTint || surfaceSvgTint);
 
   if (iconScale === 1) {
     return React.createElement(RealSvg, tinted);

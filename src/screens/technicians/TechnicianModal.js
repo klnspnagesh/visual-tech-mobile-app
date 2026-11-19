@@ -12,24 +12,24 @@ import {theme} from '../../theme';
 import {
   ModalPositions,
 } from '../../utils/Values';
-import CustomText from '../../components/atoms/CustomText';
+// import CustomText from '../../components/atoms/CustomText';
 import {Varaitions} from '../../utils/constants';
-import {useFontSize} from '../../components/FontSizeContext';
+// import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Colors from '../../utils/Colors';
 
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import LogOutIcon from '../../assets/Images/logout.svg';
 import Avatar from '../../components/atoms/Avatar';
-import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
+// import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import DynamicButton from '../../components/DynamicButton';
 import ModalHeader from '../../components/molecules/ModalHeader';
 import { scale } from '../../utils/Responsive';
 import { technicians_test_ids } from '../../utils/AutomationTestId';
 
 const TechnicianModal = ({...props}) => {
-  const {fontSize} = useFontSize();
+  // const {fontSize} = useFontSize();
   const orientation = HandleModeChange();
 
   const {width, height} = useWindowDimensions();

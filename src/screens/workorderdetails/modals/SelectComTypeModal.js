@@ -1,6 +1,14 @@
+// import {
+  // View,
+  // Text,
+  // Modal,
+  // TouchableWithoutFeedback,
+  // StyleSheet,
+  // Image,
+  // Pressable,
+// } from 'react-native';
 import {
   View,
-  Text,
   Modal,
   TouchableWithoutFeedback,
   StyleSheet,

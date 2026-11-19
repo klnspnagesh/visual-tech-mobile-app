@@ -5,7 +5,7 @@ import {
     CollapseHeader,
     CollapseBody,
 } from 'accordion-collapse-react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+// import Icon from 'react-native-vector-icons/Ionicons';
 import moment from 'moment';
 import Avatar from '../../../../components/atoms/Avatar';
 import ClipBoardIcon from '../../../../assets/Images/list.svg';
@@ -19,7 +19,7 @@ import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import {theme} from '../../../../theme';
+import {theme, Surface} from '../../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
@@ -1215,12 +1215,15 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>
                             <View style={styles.avatarSubView}>
-                              <Avatar.Text
-                                size={avatariconSizeValue}
-                                label={getNameInitials(item?.name)}
-                                style={styles.avatar}
-                                labelStyle={styles.labelStyles}
-                              />
+                              {/* A light grey circle: its own surface, dark initials. */}
+                              <Surface color={Colors.tochableColor}>
+                                <Avatar.Text
+                                  size={avatariconSizeValue}
+                                  label={getNameInitials(item?.name)}
+                                  style={styles.avatar}
+                                  labelStyle={styles.labelStyles}
+                                />
+                              </Surface>
                             </View>
                           </View>
 

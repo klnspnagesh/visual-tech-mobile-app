@@ -34,7 +34,7 @@ import { notesTagsTypes } from '../../../../utils/constants';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
-import Colors from '../../../../utils/Colors';
+// import Colors from '../../../../utils/Colors';
 import {theme} from '../../../../theme';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 

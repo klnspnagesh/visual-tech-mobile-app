@@ -18,7 +18,7 @@ import {
   alignProps,
   creationTypes,
 } from '../../../../utils/Values';
-import CustomText from '../../../../components/atoms/CustomText';
+// import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import Colors from '../../../../utils/Colors';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
@@ -27,7 +27,7 @@ import {
   getWorkOrderTech,
   getWorkOrderWorkFlow,
 } from '../../../../services/CreateWoService';
-import {useFontSize} from '../../../../components/FontSizeContext';
+// import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -52,7 +52,7 @@ const DuplicateWoCreationModal = ({
   navigation,
   customerId,
 }) => {
-  const {fontSize} = useFontSize();
+  // const {fontSize} = useFontSize();
   const iconSizeValue = 20;
   const [work, setWork] = useState([]);
   const [customerDetails, setCustomerDetails] = React.useState(null);

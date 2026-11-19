@@ -34,7 +34,7 @@ import { postTagsAsync } from '../../services/TagService';
 import DeviceInfo from 'react-native-device-info';
 import { HandleModeChange } from '../../utils/OrientationChange';
 
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';

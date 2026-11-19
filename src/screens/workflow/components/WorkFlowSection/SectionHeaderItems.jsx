@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native'
 import React, { useState, useCallback, useEffect} from 'react'
-import {theme} from '../../../../theme';
+import {theme, useThemeColors} from '../../../../theme';
 import { equipmentDeleteProp, FlexProps } from '../../../../utils/Values';
 import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
@@ -51,6 +51,7 @@ const SectionHeaderItems = ({
         state => (sectionWfId ? state.workflowsById[sectionWfId] : null)
     );
     const { fontSize } = useFontSize();
+    const themeColors = useThemeColors();
     const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
@@ -238,11 +239,15 @@ const compactEquipmentMeta = [
             testID="workflow-card"
             accessible={true}
             accessibilityLabel={"workflow-card"}
-            style={styles.sectionHeaderContainerStyles(
-                isCollapsed,
-                isStickyCompact,
-                inStickyOverlay,
-            )}>
+            style={[
+                styles.sectionHeaderContainerStyles(
+                    isCollapsed,
+                    isStickyCompact,
+                    inStickyOverlay,
+                ),
+                // A workflow card is the tenant's body colour, as web.
+                { backgroundColor: themeColors.body },
+            ]}>
             {inStickyOverlay ? (
                 <>
                     {/* Collapsed sticky view = title + equipment name. The overlay

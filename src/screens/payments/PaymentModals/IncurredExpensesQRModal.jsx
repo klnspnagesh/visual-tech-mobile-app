@@ -9,7 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import RNQRGenerator from 'rn-qr-generator';
-import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
+// import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
 import { payments_test_ids } from '../../../utils/AutomationTestId';

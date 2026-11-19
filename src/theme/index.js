@@ -73,4 +73,6 @@ export {
   getContrastTextColor,
 } from './themeColors';
 export {SvgTint, SvgTintReset} from './SvgTint';
+export {Surface, SurfaceTintReset} from './SurfaceTint';
+export {default as BodySurface} from './BodySurface';
 export {getThemeColors, useThemeColors} from '../store/themeColorStore';

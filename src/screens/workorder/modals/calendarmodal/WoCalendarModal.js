@@ -1,10 +1,17 @@
 import React, {useMemo, useState} from 'react';
+// import {
+  // Modal,
+  // View,
+  // Text,
+  // StyleSheet,
+  // Pressable,
+  // ScrollView,
+  // useWindowDimensions,
+// } from 'react-native';
 import {
   Modal,
   View,
-  Text,
   StyleSheet,
-  Pressable,
   ScrollView,
   useWindowDimensions,
 } from 'react-native';

@@ -12,7 +12,7 @@ import { setEnvironmentMode } from '../config/Environment';
 import Colors from '../utils/Colors';
 import {theme} from '../theme';
 import { FlexProps, JustifyContentProps } from '../utils/Values';
-import CloseIcon from '../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import ModalHeader from '../components/molecules/ModalHeader';
 import Strings from '../utils/Strings';
 import { VERSION } from '@env';

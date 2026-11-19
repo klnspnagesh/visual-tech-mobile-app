@@ -22,7 +22,7 @@ import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CheckIcon from '../../../assets/Images/tick_fill.svg';
 import StepIcon from '../../../assets/Images/AllSteps.svg';
 import { EventRegister } from 'react-native-event-listeners';

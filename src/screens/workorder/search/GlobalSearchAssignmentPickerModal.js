@@ -1,9 +1,10 @@
 import React from 'react';
-import {Modal, View, Text, Pressable, StyleSheet, ScrollView} from 'react-native';
+// import {Modal, View, Text, Pressable, StyleSheet, ScrollView} from 'react-native';
+import {Modal, View, Pressable, StyleSheet, ScrollView} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import {WoAssignmentCard} from '../../../components/WoAssignmentsRow';

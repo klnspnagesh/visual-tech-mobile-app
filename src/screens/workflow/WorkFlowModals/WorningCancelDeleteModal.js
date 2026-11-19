@@ -1,5 +1,5 @@
 import React from 'react';
-import {theme} from '../../../theme';
+// import {theme} from '../../../theme';
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import {
 import {
   ModalPositions,
 } from '../../../utils/Values';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -23,8 +23,8 @@ import DynamicButton from '../../../components/DynamicButton.jsx';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId.js';
 import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles.js';
 import Strings from '../../../utils/Strings.js';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
-import Colors from '../../../utils/Colors';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import Colors from '../../../utils/Colors';
 
 const WorningCancelDeleteModal = ({
   isVisible,

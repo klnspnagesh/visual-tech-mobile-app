@@ -17,6 +17,7 @@
  * Nothing outside an <SvgTint> changes, and ScaledSvg does no extra work there.
  */
 import React, {createContext, useMemo} from 'react';
+import {neutralInkTone} from './themeColors';
 
 export const SvgTintContext = createContext(null);
 
@@ -67,6 +68,13 @@ export const tintPaint = (value, tint) => {
   }
   if (v === 'currentcolor') {
     return tint.color;
+  }
+  // A body surface's tint (SurfaceTint.js) only repaints dark neutral ink, so
+  // a coloured icon (a status, a brand mark) keeps its meaning there, and a
+  // pale grey icon (an inactive tab) stays visible rather than taking the
+  // surface colour.
+  if (tint.neutralOnly) {
+    return neutralInkTone(value) === 'dark' ? tint.color : value;
   }
   return isLightPaint(value) ? tint.surface : tint.color;
 };

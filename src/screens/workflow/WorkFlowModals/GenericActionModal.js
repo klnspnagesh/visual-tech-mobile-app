@@ -1,12 +1,18 @@
 import React from 'react';
+// import {
+  // Modal,
+  // View,
+  // Text,
+  // Pressable,
+  // StyleSheet,
+// } from 'react-native';
 import {
   Modal,
   View,
   Text,
-  Pressable,
   StyleSheet,
 } from 'react-native';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import TimeLogIcon from '../../../assets/Images/TimeLog.svg';
 import DiscardIcon from '../../../assets/Images/Refresh.svg';
@@ -28,7 +34,7 @@ const GenericActionModal = ({
   handleModal,
   iconMap = {},
 }) => {
-  const iconSizeValue = 22;
+  // const iconSizeValue = 22;
   const buttonIconSize = 20;
 
   // Support both onClose and handleModal for backward compatibility

@@ -1,14 +1,21 @@
 import React from 'react';
+// import {
+  // View,
+  // Text,
+  // Modal,
+  // Pressable,
+  // TouchableWithoutFeedback,
+  // StyleSheet,
+// } from 'react-native';
 import {
   View,
   Text,
   Modal,
   Pressable,
   TouchableWithoutFeedback,
-  StyleSheet,
 } from 'react-native';
-import Colors from '../../utils/Colors';
-import {theme} from '../../theme';
+// import Colors from '../../utils/Colors';
+// import {theme} from '../../theme';
 import NoteDelete2Styles from '../../screens/notes/modals/NoteDeleteModalStyles';
 import CustomText from '../../components/atoms/CustomText';
 import ModalHeader from '../../components/molecules/ModalHeader';
@@ -104,23 +111,23 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
 
 // Red header bar, pulled out over the card's padding (10 in
 // NoteDeleteModalStyles.modalView3) so it runs edge to edge.
-const styles = StyleSheet.create({
-  header: {
-    alignSelf: 'stretch',
-    marginTop: -10,
-    marginHorizontal: -10,
-    marginBottom: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 3,
-    borderTopRightRadius: 3,
-  },
-  headerText: {
-    fontSize: theme.fontSize.lg,
-    fontWeight: 'bold',
-    // color: Colors.modalHeaderText,
-  },
-});
+// const styles = StyleSheet.create({
+  // header: {
+    // alignSelf: 'stretch',
+    // marginTop: -10,
+    // marginHorizontal: -10,
+    // marginBottom: 8,
+    // paddingHorizontal: 12,
+    // paddingVertical: 8,
+    // // backgroundColor: Colors.modalHeaderBg,
+    // borderTopLeftRadius: 3,
+    // borderTopRightRadius: 3,
+  // },
+  // headerText: {
+    // fontSize: theme.fontSize.lg,
+    // fontWeight: 'bold',
+    // // color: Colors.modalHeaderText,
+  // },
+// });
 
 export default SoStatusModal;

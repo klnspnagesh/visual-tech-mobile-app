@@ -1,22 +1,28 @@
 import React, {createContext, useContext} from 'react';
-import {ActivityIndicator, Pressable, Text} from 'react-native';
-import {SvgTint, buttonPaint, useThemeColors} from '../../theme';
+import {ActivityIndicator, Pressable, Text, View} from 'react-native';
+import {Surface, SvgTint, buttonPaint, useThemeColors} from '../../theme';
 
-/**
- * A hand-built button painted like web's buttons (.cmnbtn): the tenant's
- * button colour with its contrast text, and the tertiary colour while pressed
- * (theme/themeColors buttonPaint). A drop-in for <Pressable> on a button
- * that draws its own label and icon - the props are Pressable's.
- *
- * Inside it, .svg icons are repainted to the text colour, and <ButtonLabel> /
- * <ButtonSpinner> take that colour instead of the one they were given.
- * Use DynamicButton for a new button; this is for converting existing ones
- * without restructuring them (testIDs and layout stay as they were).
- */
+
 const ButtonPaintContext = createContext(null);
 
-/** { fill, text } of the ThemedPressable around this, or null outside one. */
+
 export const useButtonPaint = () => useContext(ButtonPaintContext);
+
+
+const fillStyle = paint => ({
+  backgroundColor: paint.fill,
+  borderColor: paint.fill,
+  borderTopColor: paint.fill,
+  borderRightColor: paint.fill,
+  borderBottomColor: paint.fill,
+  borderLeftColor: paint.fill,
+});
+
+/** The visible box of a `paintFace` ThemedPressable: a View in the button's fill. */
+export const ButtonFace = ({style, ...props}) => {
+  const paint = useButtonPaint();
+  return <View {...props} style={[style, paint && fillStyle(paint)]} />;
+};
 
 /** A Text in the button's text colour. */
 export const ButtonLabel = ({style, ...props}) => {
@@ -30,7 +36,7 @@ export const ButtonSpinner = ({color, ...props}) => {
   return <ActivityIndicator {...props} color={paint ? paint.text : color} />;
 };
 
-const ThemedPressable = ({style, children, disabled, ...props}) => {
+const ThemedPressable = ({style, children, disabled, paintFace = false, ...props}) => {
   const themeColors = useThemeColors();
   const paintFor = pressed => buttonPaint(themeColors, pressed && !disabled);
 
@@ -38,19 +44,19 @@ const ThemedPressable = ({style, children, disabled, ...props}) => {
     <Pressable
       {...props}
       disabled={disabled}
-      style={({pressed}) => {
-        const paint = paintFor(pressed);
-        // The border takes the fill too, so the old grey outline never rings
-        // the filled button and its size stays the same.
-        return [style, {backgroundColor: paint.fill, borderColor: paint.fill}];
-      }}>
+      style={
+        paintFace ? style : ({pressed}) => [style, fillStyle(paintFor(pressed))]
+      }>
       {({pressed}) => {
         const paint = paintFor(pressed);
         return (
           <ButtonPaintContext.Provider value={paint}>
-            <SvgTint color={paint.text} surface={paint.fill}>
-              {children}
-            </SvgTint>
+            {/* Its own surface: a body tint around it does not reach in. */}
+            <Surface color={paint.fill}>
+              <SvgTint color={paint.text} surface={paint.fill}>
+                {children}
+              </SvgTint>
+            </Surface>
           </ButtonPaintContext.Provider>
         );
       }}

@@ -15,14 +15,14 @@ import {
   FlexProps,
 } from '../../../../utils/Values';
 import {scale} from '../../../../utils/Responsive';
-import CustomText from '../../../../components/atoms/CustomText';
+// import CustomText from '../../../../components/atoms/CustomText';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 import Strings from '../../../../utils/Strings';
 import {CreateWoSaveDiscardStyles} from './CreateWoSaveDiscardStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import Colors from '../../../../utils/Colors';
 
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import DynamicButton from '../../../../components/DynamicButton';

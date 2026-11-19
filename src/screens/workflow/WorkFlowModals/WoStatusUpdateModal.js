@@ -22,7 +22,7 @@ import {
   alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
@@ -35,7 +35,7 @@ import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWork
 import { getRolePermission } from '../../../utils/rolePermissions';
 import {loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';

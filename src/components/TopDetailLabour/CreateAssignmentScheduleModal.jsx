@@ -20,7 +20,7 @@ import { notesTagsTypes, Varaitions } from '../../utils/constants';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import CustomTextInputField from '../CustomTextInputField';
 import DynamicButton from '../DynamicButton';
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../assets/Images/save.svg';
 import CalendarIcon from '../../assets/Images/calendarFilled.svg';

@@ -12,7 +12,7 @@ import {
   ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
+// import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import QrCodeIcon from '../../../assets/Images/QrCode.svg';
 import DynamicButton from '../../../components/DynamicButton';

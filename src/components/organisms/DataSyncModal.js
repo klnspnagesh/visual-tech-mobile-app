@@ -19,7 +19,7 @@ import {
   scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-import CustomText from '../atoms/CustomText';
+// import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../atoms/CustomIcon';

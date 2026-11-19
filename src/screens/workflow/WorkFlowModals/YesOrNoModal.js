@@ -17,7 +17,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import {theme} from '../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../utils/Values';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import UndoIcon from '../../../assets/Images/undo.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { isTablet } from 'react-native-device-info';

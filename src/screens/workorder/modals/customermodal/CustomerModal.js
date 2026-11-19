@@ -16,14 +16,14 @@ import {theme, SvgTint, buttonPaint, useThemeColors} from '../../../../theme';
 import {
   ModalPositions,
 } from '../../../../utils/Values';
-import CustomText from '../../../../components/atoms/CustomText';
+// import CustomText from '../../../../components/atoms/CustomText';
 import Strings from '../../../../utils/Strings';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {callPhoneNumber, messagePhoneNumber} from '../../../../utils/phoneLinks';
 import Colors from '../../../../utils/Colors';
 import { useContactAvatar } from '../../../../Hooks/useContactAvatar';
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
 import LogOutIcon from '../../../../assets/Images/logout.svg';

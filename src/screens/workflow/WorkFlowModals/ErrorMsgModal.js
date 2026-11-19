@@ -1,9 +1,16 @@
 import React from 'react';
+// import {
+  // View,
+  // Text,
+  // Modal,
+  // Pressable,
+  // StyleSheet,
+  // ScrollView,
+// } from 'react-native';
 import {
   View,
   Text,
   Modal,
-  Pressable,
   StyleSheet,
   ScrollView,
 } from 'react-native';
@@ -15,7 +22,7 @@ import {
   ModalPositions,
   alignProps,
 } from '../../../utils/Values';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';

@@ -1,20 +1,27 @@
 import React from 'react';
+// import {
+    // Modal,
+    // View,
+    // Text,
+    // StyleSheet,
+    // useWindowDimensions,
+    // Pressable,
+// } from 'react-native';
 import {
     Modal,
     View,
     Text,
     StyleSheet,
     useWindowDimensions,
-    Pressable,
 } from 'react-native';
 import { scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DiscardIcon from '../../../assets/Images/Refresh.svg';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import { parts_cancel_discard_modal_test_ids } from '../../../utils/AutomationTestId';
 import {theme} from '../../../theme';
-import Colors from '../../../utils/Colors';
+// import Colors from '../../../utils/Colors';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const PartsCancelDiscardModal = ({

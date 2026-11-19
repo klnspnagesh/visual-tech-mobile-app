@@ -9,12 +9,12 @@ import {
 import { CreateWoSaveDiscardStyles } from '../../workorder/workorder/modals/CreateWoSaveDiscardStyles';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { FlexProps, JustifyContentProps } from '../../../utils/Values';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import { labor_test_ids } from '../../../utils/AutomationTestId';
-import Colors from '../../../utils/Colors';
+// import Colors from '../../../utils/Colors';
 import { scale } from '../../../utils/Responsive';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 

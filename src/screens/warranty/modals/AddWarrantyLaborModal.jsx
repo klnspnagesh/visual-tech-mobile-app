@@ -1,10 +1,18 @@
 import React, { useRef, useState } from 'react';
+// import {
+  // Modal,
+  // View,
+  // Text,
+  // StyleSheet,
+  // Pressable,
+  // KeyboardAvoidingView,
+  // ScrollView,
+  // Platform,
+// } from 'react-native';
 import {
   Modal,
   View,
-  Text,
   StyleSheet,
-  Pressable,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
@@ -14,7 +22,7 @@ import { theme } from '../../../theme';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import { getTechnicianAync } from '../../../services/TechnicianService';

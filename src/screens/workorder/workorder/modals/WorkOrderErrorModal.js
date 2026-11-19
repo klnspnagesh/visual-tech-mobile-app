@@ -18,7 +18,7 @@ import {WINDOWWIDTH} from '../../../../utils/constants';
 import CustomIcon from '../../../../components/atoms/CustomIcon';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 
@@ -29,7 +29,7 @@ const WorkOrderErrorModal = ({
   modalErrors,
   onErrorPress,
 }) => {
-  const iconSizeValue = 22;
+  // const iconSizeValue = 22;
   const formatErrorLabel = (text) => {
   const map = {
     name: 'Name',

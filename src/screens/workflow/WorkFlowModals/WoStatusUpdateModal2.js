@@ -22,7 +22,7 @@ import {
   alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import { wostatusasync } from '../../../services/WorkOrderService';
 import { EventRegister } from 'react-native-event-listeners';

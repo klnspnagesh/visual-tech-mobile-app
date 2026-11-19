@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -5,6 +6,7 @@ import {
   DEFAULT_THEME_PALETTE,
   buildThemePalette,
   loginHasUserSetting,
+  pickThemeColors,
   resolveThemeColors,
   themeSourcesFromLogin,
 } from '../theme/themeColors';
@@ -55,6 +57,21 @@ export const setThemeColorsFromLogin = loginData => {
     sources.user = useThemeColorStore.getState().sources?.user ?? sources.user;
   }
   useThemeColorStore.getState().setThemeSources(sources);
+};
+
+/**
+ * The user's own colours after a User Profile save: the app re-themes at once,
+ * as web's setSessionUserColors does. Division and sponsor stay as they were.
+ */
+export const setUserThemeColors = colors => {
+  const { sources, setThemeSources } = useThemeColorStore.getState();
+  setThemeSources({ ...sources, user: pickThemeColors(colors) });
+};
+
+/** What applies without the user's colours: Division -> Sponsor -> default (web's userColorDefaults). */
+export const useUserColorDefaults = () => {
+  const sources = useThemeColorStore(state => state.sources);
+  return useMemo(() => resolveThemeColors({ ...sources, user: null }), [sources]);
 };
 
 export const clearThemeColors = () => {

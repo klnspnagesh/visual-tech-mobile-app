@@ -1,8 +1,18 @@
 import React, {useEffect, useRef, useState} from 'react';
+// import {
+  // View,
+  // Modal,
+  // Text,
+  // StyleSheet,
+  // Platform,
+  // TouchableWithoutFeedback,
+  // Image,
+  // Pressable,
+  // useWindowDimensions,
+// } from 'react-native';
 import {
   View,
   Modal,
-  Text,
   StyleSheet,
   Platform,
   TouchableWithoutFeedback,
@@ -25,7 +35,7 @@ import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
-import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
 import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';

@@ -7,18 +7,18 @@ import {
   Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import CustomText from '../atoms/CustomText';
+// import CustomText from '../atoms/CustomText';
 import Colors from '../../utils/Colors';
 import {theme} from '../../theme';
 
 import {WINDOWHEIGHT} from '../../utils/constants';
 import {UpdateAppModal} from '../../utils/Values';
-import {useFontSize} from '../FontSizeContext';
+// import {useFontSize} from '../FontSizeContext';
 import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 import ModalHeader from '../molecules/ModalHeader';
 
 const UpdateModal = ({handleUpdateModal, handleModal}) => {
-  const {fontSize} = useFontSize();
+  // const {fontSize} = useFontSize();
 
   return (
     <View>

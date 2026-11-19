@@ -1,9 +1,17 @@
 import React from 'react';
+// import {
+  // Modal,
+  // View,
+  // Text,
+  // Pressable,
+  // StyleSheet,
+  // ActivityIndicator,
+  // ScrollView,
+// } from 'react-native';
 import {
   Modal,
   View,
   Text,
-  Pressable,
   StyleSheet,
   ActivityIndicator,
   ScrollView,
@@ -11,7 +19,7 @@ import {
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
-import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';

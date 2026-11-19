@@ -12,7 +12,7 @@ import {
 import Colors from '../utils/Colors';
 import {theme} from '../theme';
 import { scale, responsiveFont } from '../utils/Responsive';
-import CloseIcon from '../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../assets/Images/CloseRound.svg';
 import SaveIcon from '../assets/Images/save.svg';
 import DynamicButton from '../components/DynamicButton';

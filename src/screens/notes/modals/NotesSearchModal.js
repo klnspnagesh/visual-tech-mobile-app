@@ -3,7 +3,7 @@ import {View, Modal, Text, Pressable, Image, Platform, TouchableWithoutFeedback,
 import {theme} from '../../../theme';
 import {ModalPositions} from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import styles from './NoteDeleteModalStyles';
 import NotesStyles from '../../notes/notesStyles';
 const CloseImg = '../../../assets/Images/close.png';
@@ -25,7 +25,8 @@ const NotesSearchModal = ({
   params,
   onOpen,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  // const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [search, setSearch] = React.useState('');
   const {sono, custNo} = params;
   const [noteListforFilter, setNoteListforFilter] = React.useState(null);

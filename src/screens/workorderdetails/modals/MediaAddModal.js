@@ -21,9 +21,9 @@ import {
   scaleIconBox,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {useFontSize} from '../../../components/FontSizeContext';
+// import {useFontSize} from '../../../components/FontSizeContext';
 import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
@@ -34,7 +34,7 @@ import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
-  const {fontSize} = useFontSize();
+  // const {fontSize} = useFontSize();
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [selectedImage, setSelectedImage] = useState([]);

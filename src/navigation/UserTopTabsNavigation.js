@@ -30,10 +30,17 @@ import { scale } from '../utils/Responsive';
 import { dynamic_screen_header_test_ids, top_tabs_test_ids } from '../utils/AutomationTestId';
 
 import {
+  pickThemeColors,
+  userColorsFromSettingData,
+  userColorsToSettingData,
+} from '../theme/themeColors';
+import { setUserThemeColors } from '../store/themeColorStore';
+
+import {
   getUserSettingAsync,
   getUserSetupAsync,
   saveUserSetupAsync,
-  saveUserSettingAsync,
+  mergeUserSettingAsync,
   getLocalUserAttachmentAsync,
   saveUserSignatureAsync,
   saveUserImageAsync,
@@ -172,6 +179,16 @@ const pickAttachmentUri = (localRow, serverAttachment) =>
 
 const flag = value => (value === true || Boolean(+value) ? '1' : '0');
 
+// usersetting/add body - setting_data holds just the sections being saved;
+// mergeUserSettingAsync keeps the rest of the stored blob.
+const userSettingPayload = settingData => ({
+  user_id: Number(useLoginDetailsStore.getState()?.[Strings.USER_ID]) || 0,
+  sponsor_id: `${useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? ''}`,
+  setting_type: 0,
+  description: '',
+  setting_data: settingData,
+});
+
 // maintenance/user/setup is the admin user-save endpoint and expects the full
 // record: everything this screen doesn't edit is sent back exactly as
 // user/setup/fetch returned it. Image/signature are not part of this API.
@@ -287,6 +304,7 @@ const UserTopTabsNavigation = ({ navigation }) => {
   // What each tab last loaded, so Save only posts when that tab actually changed.
   const loadedDetailsRef = useRef(JSON.stringify(pickDetails({})));
   const loadedScheduleRef = useRef(JSON.stringify(buildSchedulePayload({}, false)));
+  const loadedColorsRef = useRef(JSON.stringify(pickThemeColors(null)));
   // Signature shown on load - a newly drawn one is a different data: URL.
   const loadedSignatureRef = useRef('');
 
@@ -300,7 +318,10 @@ const UserTopTabsNavigation = ({ navigation }) => {
     const autoClockInEnabled =
       typeof apiSchedule?.autoClockInEnabled === 'boolean' ? apiSchedule.autoClockInEnabled : true;
     loadedScheduleRef.current = JSON.stringify(buildSchedulePayload(schedule, autoClockInEnabled));
-    setFormValues(prev => ({ ...prev, schedule, autoClockInEnabled }));
+    // The user's own colours (setting_data.colors) - shown on the Details tab.
+    const userColors = userColorsFromSettingData(data?.setting_data);
+    loadedColorsRef.current = JSON.stringify(userColors);
+    setFormValues(prev => ({ ...prev, schedule, autoClockInEnabled, userColors }));
   };
 
   const loadUserDetails = async () => {
@@ -369,7 +390,9 @@ const UserTopTabsNavigation = ({ navigation }) => {
     const signatureChanged =
       !!formValues.signature?.startsWith('data:') && formValues.signature !== loadedSignatureRef.current;
     const imageChanged = !!formValues.newUserImage?.uri;
-    if (!fieldsChanged && !signatureChanged && !imageChanged) return;
+    const userColors = pickThemeColors(formValues.userColors);
+    const colorsChanged = JSON.stringify(userColors) !== loadedColorsRef.current;
+    if (!fieldsChanged && !signatureChanged && !imageChanged && !colorsChanged) return;
     if (fieldsChanged) {
       if (!details.firstName.trim() || !details.lastName.trim()) {
         Alert.alert('Details', 'First Name and Last Name are required.');
@@ -400,7 +423,18 @@ const UserTopTabsNavigation = ({ navigation }) => {
       });
       uploadPending = uploadPending || !!result?.isPending;
     }
-    await loadUserDetails();
+    // Colours go to the user setting (setting_data.colors), then re-theme the
+    // app at once - same as the web's profile save. Not reloaded from the
+    // server: that would also reset unsaved Schedule edits.
+    if (colorsChanged) {
+      await mergeUserSettingAsync(
+        userSettingPayload({ colors: userColorsToSettingData(userColors) }),
+        'Unable to save colors',
+      );
+      loadedColorsRef.current = JSON.stringify(userColors);
+      setUserThemeColors(userColors);
+    }
+    if (fieldsChanged || signatureChanged || imageChanged) await loadUserDetails();
     Alert.alert(
       'Details',
       uploadPending ? 'Saved. Your changes will upload when you are back online.' : 'Details saved.',
@@ -415,13 +449,9 @@ const UserTopTabsNavigation = ({ navigation }) => {
       Alert.alert('Schedule', `Select a start and end time for every time block on ${incompleteDay}.`);
       return;
     }
-    await saveUserSettingAsync({
-      user_id: Number(useLoginDetailsStore.getState()?.[Strings.USER_ID]) || 0,
-      sponsor_id: `${useLoginDetailsStore.getState()?.[Strings.SPONSOR] ?? ''}`,
-      setting_type: 0,
-      description: '',
-      setting_data: { schedule: schedulePayload },
-    });
+    // Merged, not replaced: a plain usersetting/add wiped the user's colours
+    // (and the web's table settings) on every schedule save.
+    await mergeUserSettingAsync(userSettingPayload({ schedule: schedulePayload }), 'Unable to save schedule');
     await loadUserSetting();
     Alert.alert('Schedule', 'Schedule saved.');
   };
@@ -455,6 +485,7 @@ const UserTopTabsNavigation = ({ navigation }) => {
               expanded
               loading={detailsLoading}
               fieldsLocked={detailsLocked}
+              colorsLoading={scheduleLoading}
             />
           </ScrollView>
         );

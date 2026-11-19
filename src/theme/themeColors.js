@@ -1,26 +1,4 @@
-/**
- * =========================================================
- * TENANT COLORATION - User -> Division -> Sponsor -> default
- * =========================================================
- *
- * The mobile port of the web app's features/theme/theme.js. The login
- * response carries three sets of theme colours; per colour, the first valid
- * one of the user's, then the division's, then the sponsor's wins, and the
- * application default below fills in where none of them has one.
- *
- * Same three roles as web:
- *   color_primary   -> body: screen and card surfaces
- *   color_secondary -> header: the header bar and filled buttons
- *   color_tertiary  -> tertiary: the active nav state (tabs, underlines)
- * The text colour on each is never stored - it is computed for contrast
- * against the colour it sits on, so a dark tenant colour gets white text.
- *
- * Pure functions only. The store that holds the login's colours is
- * src/store/themeColorStore.js; screens read the result via useThemeColors().
- */
 
-// The application's own theme - what a colour falls back to when neither the
-// user, the division nor the sponsor has one. Matches web.
 export const DEFAULT_THEME_COLORS = Object.freeze({
   color_primary: '#FFFFFF',
   color_secondary: '#4189CD',
@@ -87,6 +65,34 @@ export const userColorsFromSettingData = settingData => {
     ]),
   );
 };
+
+/** The user's colours as setting_data.colors stores them, "" where unset (web's userColorsToSettingData). */
+export const userColorsToSettingData = colors =>
+  Object.fromEntries(
+    THEME_COLOR_KEYS.map(key => [USER_SETTING_COLOR_FIELDS[key], validThemeColor(colors?.[key])]),
+  );
+
+// The quick picks in the profile colour picker: the application defaults, then
+// the preset row of web's picker (react-color SketchPicker's presetColors).
+export const THEME_COLOR_PRESETS = Object.freeze([
+  '#4189CD',
+  '#1A60A3',
+  '#D0021B',
+  '#F5A623',
+  '#F8E71C',
+  '#8B572A',
+  '#7ED321',
+  '#417505',
+  '#BD10E0',
+  '#9013FE',
+  '#4A90E2',
+  '#50E3C2',
+  '#B8E986',
+  '#000000',
+  '#4A4A4A',
+  '#9B9B9B',
+  '#FFFFFF',
+]);
 
 /** Whether the login response says anything about the user's colours (web's `"user_setting" in loginData`). */
 export const loginHasUserSetting = loginData =>
@@ -181,6 +187,155 @@ export const withAlpha = (color, opacity) => {
 const isShadeOfWhite = (color, threshold = 240) => {
   const rgb = toRgb(color);
   return !!rgb && rgb.r >= threshold && rgb.g >= threshold && rgb.b >= threshold;
+};
+
+// Named colours the app writes as text/icon ink. Anything else unparseable is
+// treated as "not ink" and left alone.
+const NAMED_INK = Object.freeze({
+  black: '#000000',
+  dimgray: '#696969',
+  dimgrey: '#696969',
+  gray: '#808080',
+  grey: '#808080',
+  darkgray: '#A9A9A9',
+  darkgrey: '#A9A9A9',
+  darkslategray: '#2F4F4F',
+  darkslategrey: '#2F4F4F',
+  white: '#FFFFFF',
+});
+const RGB_FUNCTION = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i;
+const HEX_ANY = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+// The body-colour wrappers ask these about every style they paint, on every
+// render, and an app only ever writes a few dozen distinct colour strings - so
+// each answer is kept per string instead of re-running the regexes. Results
+// are shared: callers must not mutate them.
+const COLOUR_CACHE_MAX = 512;
+const cachedPerString = fn => {
+  const cache = new Map();
+  return value => {
+    if (typeof value !== 'string') {
+      return fn(value);
+    }
+    if (cache.has(value)) {
+      return cache.get(value);
+    }
+    if (cache.size >= COLOUR_CACHE_MAX) {
+      cache.clear();
+    }
+    const result = fn(value);
+    cache.set(value, result);
+    return result;
+  };
+};
+
+/**
+ * {r, g, b} of any colour string the app writes as ink - #rgb, #rrggbb,
+ * #rrggbbaa, rgb()/rgba() and a few names - or null. A fully transparent
+ * colour is null too: it draws nothing.
+ */
+export const parseInk = cachedPerString(value => {
+  if (typeof value !== 'string') {
+    return null;
+  }
+  const v = value.trim().toLowerCase();
+  if (NAMED_INK[v]) {
+    return toRgb(NAMED_INK[v]);
+  }
+  if (HEX_ANY.test(v)) {
+    if (v.length === 9 && v.slice(7) === '00') {
+      return null;
+    }
+    return toRgb(v.length === 9 ? v.slice(0, 7) : v);
+  }
+  const m = v.match(RGB_FUNCTION);
+  if (m) {
+    if (m[4] !== undefined && Number(m[4]) === 0) {
+      return null;
+    }
+    return {r: Number(m[1]), g: Number(m[2]), b: Number(m[3])};
+  }
+  return null;
+});
+
+// A neutral is black, white or a grey: its channels sit close together. The
+// fixed text colours (Colors.black, gray1, gray_7, '#555', ...) all are;
+// a status colour, a link blue or a required-field red is not.
+const NEUTRAL_SPREAD = 40;
+const DARK_INK_BRIGHTNESS = 160;
+
+/**
+ * 'dark' (black / mid grey), 'light' (white / pale grey) or null when the
+ * colour is not a neutral (or not parseable) and must keep its own meaning.
+ */
+export const neutralInkTone = cachedPerString(value => {
+  const rgb = parseInk(value);
+  if (!rgb) {
+    return null;
+  }
+  const {r, g, b} = rgb;
+  if (Math.max(r, g, b) - Math.min(r, g, b) > NEUTRAL_SPREAD) {
+    return null;
+  }
+  return brightness(rgb) < DARK_INK_BRIGHTNESS ? 'dark' : 'light';
+});
+
+/**
+ * Whether a background is the app's plain white surface - the one web paints
+ * with --bodycolor. Pale greys (#F2F2F2, #E0E0E0 chips) and any translucent
+ * white (an overlay, a highlight) are not: they keep their own colour.
+ */
+export const isOpaqueWhite = cachedPerString(value => {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  const v = value.trim().toLowerCase();
+  if (v === 'white') {
+    return true;
+  }
+  const alpha = v.match(/^rgba\(.*,\s*([\d.]+)\s*\)$/);
+  if (alpha && Number(alpha[1]) < 1) {
+    return false;
+  }
+  if (/^#[0-9a-f]{8}$/.test(v) && v.slice(7) !== 'ff') {
+    return false;
+  }
+  const rgb = parseInk(v);
+  return !!rgb && rgb.r >= 250 && rgb.g >= 250 && rgb.b >= 250;
+});
+
+const toHex = ({r, g, b}) =>
+  `#${[r, g, b]
+    .map(n => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
+    .join('')}`.toUpperCase();
+
+/**
+ * The tint for a surface painted `color`: { color, surface } where `color`
+ * is the ink that reads on it, or null when the app's default dark ink
+ * already reads there (a light surface) - nothing then needs repainting.
+ * undefined when `color` paints nothing (transparent, unset): the surface
+ * underneath still decides.
+ */
+// One object per colour, so a context carrying a tint keeps its identity
+// across renders and does not re-render every Text underneath.
+const surfaceTintCache = new Map();
+const SURFACE_TINT_CACHE_MAX = 256;
+
+export const surfaceTintFor = color => {
+  if (surfaceTintCache.has(color)) {
+    return surfaceTintCache.get(color);
+  }
+  const rgb = parseInk(color);
+  let tint;
+  if (rgb) {
+    const surface = toHex(rgb);
+    tint = getContrastTextColor(surface) === BLACK ? null : {color: WHITE, surface};
+  }
+  if (surfaceTintCache.size >= SURFACE_TINT_CACHE_MAX) {
+    surfaceTintCache.clear();
+  }
+  surfaceTintCache.set(color, tint);
+  return tint;
 };
 
 /**

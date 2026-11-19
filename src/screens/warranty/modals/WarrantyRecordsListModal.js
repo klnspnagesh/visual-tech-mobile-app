@@ -16,7 +16,7 @@ import {getSponsorWarrantyErpNames} from '../../../services/WarrantyService';
 import EmptyListView from '../../../components/molecules/EmptyListView';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 import Strings from '../../../utils/Strings';
-import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
 import Search from '../../workorder/search/Search';
 import ClaimNotAllowedModal from './ClaimNotAllowedModal';
 import {POST_CLAIMS_UNSUPPORTED_WARRANTY_TYPES} from '../utils/WarrantyFields';

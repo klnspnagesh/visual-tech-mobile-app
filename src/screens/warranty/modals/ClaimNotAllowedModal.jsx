@@ -1,8 +1,9 @@
 import React from 'react';
-import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
+// import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
+import { Modal, View, Text, StyleSheet } from 'react-native';
 import Colors from '../../../utils/Colors';
 import { theme } from '../../../theme';
-import CloseOverlayIcon from '../../../assets/Images/CloseOverlay.svg';
+// import CloseOverlayIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import { workflows_test_ids } from '../../../utils/AutomationTestId';
 import DynamicButton from '../../../components/DynamicButton';

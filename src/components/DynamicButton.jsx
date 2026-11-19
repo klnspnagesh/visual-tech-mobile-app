@@ -1,20 +1,14 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable,ActivityIndicator } from 'react-native';
 import Colors from '../utils/Colors';
-import {theme, SvgTint, buttonPaint, useThemeColors} from '../theme';
+import {theme, Surface, SvgTint, buttonPaint, useThemeColors} from '../theme';
 import {
   FlexProps,
   JustifyContentProps,
   alignProps,
 } from '../utils/Values';
 
-// Same as web's buttons (.cmnbtn / GlobalComponents/button.js): filled with the
-// tenant's header colour (color_secondary) with the contrast text colour for
-// it, and the tertiary colour while pressed (web's hover/press). The label and
-// .svg icon follow, so a caller's text colour is not used on a themed button.
-//
-// A caller that sets its own backgroundColor (a transparent icon-only button,
-// say) keeps all of its own colours.
+
 const hasOwnBackground = style =>
   StyleSheet.flatten(style)?.backgroundColor !== undefined;
 
@@ -89,13 +83,16 @@ const DynamicButton = ({
             )}
           </>
         );
-        // A caller-coloured button is left to whatever surface it sits on.
         return p ? (
-          <SvgTint color={p.text} surface={p.fill}>
-            {content}
-          </SvgTint>
+          <Surface color={p.fill}>
+            <SvgTint color={p.text} surface={p.fill}>
+              {content}
+            </SvgTint>
+          </Surface>
         ) : (
-          content
+          <Surface color={StyleSheet.flatten(style)?.backgroundColor}>
+            {content}
+          </Surface>
         );
       }}
     </Pressable>

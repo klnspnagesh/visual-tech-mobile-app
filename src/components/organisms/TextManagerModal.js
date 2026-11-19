@@ -22,7 +22,7 @@ import {textManagerModalValues} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import {isTablet, moderateScale, scale} from '../../utils/Responsive';
 
-import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import ArrowUpIcon from '../../assets/Images/ArrowUp.svg';

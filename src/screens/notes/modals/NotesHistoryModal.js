@@ -1,11 +1,18 @@
 import React from 'react';
+// import {
+  // View,
+  // Modal,
+  // Image,
+  // ScrollView,
+  // StyleSheet,
+  // Pressable
+// } from 'react-native';
 import {
   View,
   Modal,
   Image,
   ScrollView,
   StyleSheet,
-  Pressable
 } from 'react-native';
 import {theme} from '../../../theme';
 import {
@@ -31,7 +38,8 @@ const NotesHistoryModal = ({
   params,
   dateCreated,
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  // const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   return (
     <Modal
       animationType={ModalPositions.FADE}

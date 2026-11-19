@@ -16,11 +16,11 @@ import {
   ModalPositions,
   scaleIconBox,
 } from '../../../utils/Values';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {notes_test_ids} from '../../../utils/AutomationTestId';
-import Colors from '../../../utils/Colors';
+// import Colors from '../../../utils/Colors';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const NoteCannotBeSavedModal = ({...props}) => {

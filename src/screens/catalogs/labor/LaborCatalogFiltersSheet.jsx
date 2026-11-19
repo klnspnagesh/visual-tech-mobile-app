@@ -10,10 +10,10 @@ import {moderateScale, scale} from '../../../utils/Responsive';
 import {labor_catalog_test_ids} from '../../../utils/AutomationTestId';
 import {useRolePermission} from '../../../utils/rolePermissions';
 import {CATALOG_TYPE, CATALOG_TYPES} from '../catalogTypes';
-import CloseIcon from '../../../assets/Images/HeaderClose.svg';
+// import CloseIcon from '../../../assets/Images/HeaderClose.svg';
 import SearchIcon from '../../../assets/Images/SearchMain.svg';
 
-const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
+// const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
 
 
 

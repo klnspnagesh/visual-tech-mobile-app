@@ -1,4 +1,13 @@
 import React from 'react';
+// import {
+  // View,
+  // Text,
+  // Modal,
+  // Pressable,
+  // TouchableWithoutFeedback,
+  // Image,
+  // StyleSheet,
+// } from 'react-native';
 import {
   View,
   Text,
@@ -6,15 +15,14 @@ import {
   Pressable,
   TouchableWithoutFeedback,
   Image,
-  StyleSheet,
 } from 'react-native';
-import CustomText from '../../../components/atoms/CustomText';
+// import CustomText from '../../../components/atoms/CustomText';
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
-import Colors from '../../../utils/Colors';
+// import Colors from '../../../utils/Colors';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
@@ -108,19 +116,19 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
 
 // Red header bar. The card (pswdmodalView) has no padding, so the row only
 // needs to drop the shared txtView's 95% width to run edge to edge.
-const styles = StyleSheet.create({
-  header: {
-    width: 'auto',
-    alignSelf: 'stretch',
-    paddingBottom: 8,
-    marginBottom: 6,
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-  },
-  headerText: {
-    // color: Colors.modalHeaderText,
-  },
-});
+// const styles = StyleSheet.create({
+  // header: {
+    // width: 'auto',
+    // alignSelf: 'stretch',
+    // paddingBottom: 8,
+    // marginBottom: 6,
+    // // backgroundColor: Colors.modalHeaderBg,
+    // borderTopLeftRadius: 10,
+    // borderTopRightRadius: 10,
+  // },
+  // headerText: {
+    // // color: Colors.modalHeaderText,
+  // },
+// });
 
 export default CompleteWoModal;

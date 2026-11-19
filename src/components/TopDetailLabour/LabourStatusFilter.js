@@ -37,7 +37,7 @@ import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
 import { scale } from "../../utils/Responsive";
-import {theme, buttonPaint, useThemeColors} from '../../theme';
+import {theme, Surface, buttonPaint, useThemeColors} from '../../theme';
 import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
 import { useLoginDetailsStore } from "../../store/globalStore";
@@ -96,7 +96,7 @@ const StatusButton = memo(
                 {({ pressed }) => {
                     const paint = statusPaint(themeColors, active, pressed);
                     return (
-                        <>
+                        <Surface color={paint.fill}>
                             {loading ? (
                                 <ActivityIndicator
                                     size="small"
@@ -123,7 +123,7 @@ const StatusButton = memo(
                                     {label}
                                 </Text>
                             )}
-                        </>
+                        </Surface>
                     );
                 }}
             </Pressable>

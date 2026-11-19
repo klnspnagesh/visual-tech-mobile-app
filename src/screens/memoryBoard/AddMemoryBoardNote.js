@@ -19,12 +19,12 @@ import {
 } from '../../utils/Values';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Colors from '../../utils/Colors';
-import CustomText from '../../components/atoms/CustomText';
+// import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
 import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import { useFontSize } from '../../components/FontSizeContext';
+// import { useFontSize } from '../../components/FontSizeContext';
 import { generateUuidGlobal } from '../../services/Uuid';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
@@ -55,7 +55,7 @@ const AddMemoryBoardNote = ({
 }) => {
   const parentReferenceType = referenceType ?? workflowReferenceTypes().parent;
   const isEstimateRecord = isEstimateParent() || referenceType === notesTagsTypes.estimate;
-  const { fontSize } = useFontSize();
+  // const { fontSize } = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
   const [loading, setLoading] = useState(false);
