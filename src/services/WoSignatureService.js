@@ -146,7 +146,6 @@ export const readWoSignatures = async (woId, status, previousSettings = null) =>
     ...SIGNATURE_STAGES.map(stage => getLatestWoSignature(woId, stage.key)),
   ]);
   const signatures = {};
-  console.log('[SIGDBG] read', { woId, status, latest: SIGNATURE_STAGES.map((stage, i) => ({ stage: stage.key, id: latest[i]?.attachment_id ?? latest[i]?.id, file_name: latest[i]?.file_name, created: latest[i]?.created_date, signer: getSignatureSignerName(latest[i]) })) });
   await Promise.all(SIGNATURE_STAGES.map(async (stage, i) => {
     const attachment = latest[i];
     signatures[stage.key] = attachment
@@ -250,7 +249,6 @@ export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByN
   // an unsynced offline record's id is a temporary uuid the server doesn't know.
   const previousIsRealServerId = /^\d+$/.test(String(latestPreviousAttachment?.attachment_id ?? ''));
   const previousServerId = previousIsRealServerId ? latestPreviousAttachment.attachment_id : null;
-  console.log('[SIGDBG] save', { woId, stageKey, signedByName, filename, previousServerId, previous: (previousAttachments || []).map(a => ({ id: a.attachment_id ?? a.id, file_name: a.file_name, created: a.created_date })) });
   await uploadMediaToBlob(localPath, {
     reference_id: woId,
     reference_type: referenceType,

@@ -81,7 +81,6 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
   const handleSave = useCallback(async (signatureData, signedByName) => {
     let saved = false;
     let keepOpen = false;
-    console.log('[SIGDBG] host save', { woId, stage: request?.stage, typed: signedByName, customerName });
     try {
       setIsSaving(true);
       await saveWoSignature({
@@ -93,7 +92,6 @@ const WoSignatureHost = ({ sono, status, customerName, isGeneralLockdown, isWoCo
       await loadWoSignatures(woId);
       saved = true;
     } catch (error) {
-      console.log('[SIGDBG] host save error', { code: error?.code, message: error?.message });
       if (error?.code === 'FILENAME_EXISTS') {
         keepOpen = true;
         setNameError(Strings.SIGNED_BY_EXISTS);
