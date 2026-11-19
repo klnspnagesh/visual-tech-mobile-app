@@ -146,21 +146,7 @@ const PayraCheckoutPanel = ({
               radius={16}
               style={styles.modalHeaderBar}
             />
-            {/* <View style={styles.modalHeader}> */}
-              {/* <Text style={styles.modalTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}> */}
-                {/* Payra Checkout */}
-              {/* </Text> */}
-              {/* <Pressable */}
-                {/* onPress={cancel} */}
-                {/* hitSlop={8} */}
-                {/* testID={payments_test_ids.payra_cancel_button} */}
-                {/* accessible */}
-                {/* accessibilityLabel={payments_test_ids.payra_cancel_button} */}
-              {/* > */}
-                {/* <Icon name="close" size={theme.iconSize.base} color={Colors.black3} /> */}
-                {/* <Icon name="close" size={theme.iconSize.base} color={Colors.modalHeaderText} /> */}
-              {/* </Pressable> */}
-            {/* </View> */}
+           
             {webViewSource && (
               <WebView source={webViewSource} style={styles.webview} />
             )}

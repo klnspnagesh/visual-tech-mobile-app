@@ -62,9 +62,6 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
         <View style={WorkFlowModalStyles.centeredView}>
           <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
             <ModalHeader title={Strings.DELETE_NOTE} radius={10} />
-            {/* <View style={styles.header}> */}
-              {/* <Text style={styles.headerText}>{Strings.DELETE_NOTE}</Text> */}
-            {/* </View> */}
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
               <View style={WorkFlowModalStyles.completeWoView}>
                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
@@ -113,17 +110,6 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
 export default NoteDeleteModal;
 
 const styles = StyleSheet.create({
-  // Red header bar across the top of the card (pswdmodalView has no padding,
-  // so no negative margins are needed).
-  header: {
-    alignSelf: 'stretch',
-    marginBottom: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-  },
   headerText: {
     fontSize: theme.fontSize.lg,
     fontWeight: 'bold',

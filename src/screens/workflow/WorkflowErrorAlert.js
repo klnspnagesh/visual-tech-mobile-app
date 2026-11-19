@@ -36,17 +36,11 @@ return (
         styles.box,
         isLandscape && styles.boxLandscape
       ]}>
-        {/* {!!title && (
-            <Text style={styles.title}>{title}</Text>
-          )} */}
+
         {!!title && (
           <ModalHeader title={title} numberOfLines={0} inset={16} radius={12} />
         )}
-        {/* {!!title && ( */}
-          {/* <View style={styles.header}> */}
-            {/* <Text style={[styles.title, styles.headerText]}>{title}</Text> */}
-          {/* </View> */}
-        {/* )} */}
+
         <ScrollView
           style={styles.scroll}
           showsVerticalScrollIndicator={true}

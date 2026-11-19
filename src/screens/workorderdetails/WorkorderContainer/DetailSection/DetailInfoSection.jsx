@@ -515,14 +515,6 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
       onPress={addTagHandler}
     >
       <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
-      {/* <View style={styles.addTagView}> */}
-      {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
-      {/* <Icon */}
-      {/* name={Strings.ADDPLUS} */}
-      {/* size={theme.iconSize.sm} */}
-      {/* color={'black'} */}
-      {/* /> */}
-      {/* </View> */}
     </Pressable>
   ) : null;
 
@@ -694,13 +686,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
     </View>
   );
 
-  // Left values sit in a column beside the right values; each column stacks on
-  // its own, so a wrapped call type doesn't push the phone down. It starts with
-  // one left value per right value, then adjusts after layout: a left value that
-  // starts below the bottom of the right column moves out to full width, and
-  // while the left column is shorter the next value (email, address) moves in.
-  // A value can always move out, but never back into a count it was moved out
-  // of for the same values, so it can't loop. Column widths: infoColumnWidths.
+
   const infoSignature = JSON.stringify([
     infoLeftItems.map(item => item.text),
     infoRightItems.map(item => item.text),
@@ -715,13 +701,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
   const infoLeftIsShorter =
     infoLeftBeside.length > 0 && longestText(infoLeftBeside) <= longestText(infoRightItems);
 
-  // Column widths from each value's measured single-line size: try splits across
-  // the row and keep the one with the fewest lines in both columns together, then
-  // the one whose taller column is shortest. Left values that end up below the
-  // right column move out to full width (see adjustInfoBesideCount). The left
-  // column then shrinks to its widest wrapped line and
-  // the right column gets the rest. Until everything is measured, the
-  // length-based styles above are used.
+
   const infoColumnWidths = (() => {
     const rightPadding = 8;
     const sized = items => items.map(item => ({ item, size: infoNaturalSizes[item.key] }));
@@ -1184,14 +1164,7 @@ const DetailInfoSectionContent = ({ sono, assignmentId, customerName, navigation
                         style={styles.addTagView}
                         textStyle={styles.tagText(fontSize)}
                       />
-                      {/* <View style={styles.addTagView}> */}
-                      {/* <Text style={styles.tagText(fontSize)}>Add Technician</Text> */}
-                      {/* <Icon */}
-                      {/* name={Strings.ADDPLUS} */}
-                      {/* size={theme.iconSize.sm} */}
-                      {/* color={'black'} */}
-                      {/* /> */}
-                      {/* </View> */}
+                      
                     </Pressable>
                   </View>
               </View>

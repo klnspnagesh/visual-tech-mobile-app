@@ -4,44 +4,7 @@ import Colors from '../../utils/Colors';
 import {theme, SvgTint, useThemeColors} from '../../theme';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 
-/**
- * Shared header bar for modals: title on the left, optional close button on
- * the right. Same as web's .modal-header: the bar is the tenant's header
- * colour (color_secondary) and its title, subtitle and icons are the contrast
- * text colour computed for it (src/theme/themeColors.js), so every modal's
- * header changes from one place.
- *
- * Callers that draw their own header content (a node title, `right` actions,
- * a vector `closeIcon`) colour it with Colors.modalHeaderText; inside the bar
- * that token is swapped for the themed text colour (recolorHeaderText below),
- * and .svg icons are repainted by <SvgTint>.
- *
- * Props:
- * - title: header text.
- * - onClose: shows the close button when given.
- * - closeTestID: testID + accessibilityLabel for the close button (keep the
- *   modal's existing id from AutomationTestId.js so Appium tests still work).
- * - titleTestID: optional testID for the title.
- * - left: optional node before the title (avatar, back icon, ...).
- * - right: optional node before the close button (extra actions).
- * - inset: the padding of the card the header sits in. The header cancels it
- *   with negative margins so the bar runs edge to edge. A number, or
- *   {top, horizontal}.
- * - radius: the card's top corner radius, so the bar follows the corners.
- * - subtitle: optional smaller line under the title.
- * - centerTitle: centre the title (left/close still sit at the sides).
- * - closeDisabled: disables the close button (e.g. while saving).
- * - closeIcon: optional node to draw instead of the default close icon. Not
- *   repainted by the bar's tint: the close icons in use are the circled ones
- *   (CloseOverlay), which carry their own light disc and read on any bar as
- *   they are. A bare glyph should be coloured Colors.modalHeaderText.
- * - style / titleStyle / subtitleStyle: overrides.
- * A non-string title (e.g. a CustomText) is rendered as given.
- */
 
-// Walks a caller's node and points every `color` prop or style colour that is
-// Colors.modalHeaderText at the themed header text colour. Other colours (a
-// disabled grey, a status colour) are left as the caller chose them.
 const recolorHeaderText = (node, color) => {
   if (!React.isValidElement(node)) {
     return node;

@@ -30,17 +30,11 @@ const PasswordResetModal = ({visible, closeModal}) => {
       onRequestClose={closeModal}>
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
-          {/* <Text style={styles.title}>Password Reset</Text> */}
           <ModalHeader
             title="Password Reset"
             inset={10}
             radius={10}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={[styles.title, styles.headerText]}>Password Reset</Text> */}
-          {/* </View> */}
-          {/* Scrolls once a large text size makes the message taller than
-              the screen, so the button stays reachable. */}
           <ScrollView style={styles.body} bounces={false} alwaysBounceVertical={false}>
           <Text style={styles.message}>
             An email has been sent to the account associated with your request.

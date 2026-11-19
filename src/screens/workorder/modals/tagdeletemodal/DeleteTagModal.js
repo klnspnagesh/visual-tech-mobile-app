@@ -1,18 +1,10 @@
 import React from 'react';
-// import {
-  // View,
-  // Text,
-  // Modal,
-  // ScrollView,
-  // StyleSheet,
-// } from 'react-native';
 import {
   View,
   Text,
   Modal,
   ScrollView,
 } from 'react-native';
-// import {theme} from '../../../../theme';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import {
@@ -79,9 +71,6 @@ const DeleteTagModal = ({
         <View style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
-              {/* <View style={styles.header}> */}
-                {/* <Text style={styles.headerText}>{Strings.DELETE_TAG}</Text> */}
-              {/* </View> */}
               <ModalHeader title={Strings.DELETE_TAG} radius={10} />
               <View style={WorkFlowModalStyles.DelTAGmodalView}>
                 <View style={WorkFlowModalStyles.completeWoView}>
@@ -128,24 +117,5 @@ const DeleteTagModal = ({
     </View>
   );
 };
-
-// Red header bar on the outer card (pswdmodalView: no padding, radius 10), so
-// it spans the full card rather than the 94%-wide inner DelTAGmodalView.
-// const styles = StyleSheet.create({
-  // header: {
-    // alignSelf: 'stretch',
-    // marginBottom: 8,
-    // paddingHorizontal: 12,
-    // paddingVertical: 8,
-    // // backgroundColor: Colors.modalHeaderBg,
-    // borderTopLeftRadius: 10,
-    // borderTopRightRadius: 10,
-  // },
-  // headerText: {
-    // fontSize: theme.fontSize.lg,
-    // fontFamily: theme.fontFamily.bold,
-    // // color: Colors.modalHeaderText,
-  // },
-// });
 
 export default DeleteTagModal;

@@ -202,19 +202,7 @@ const AIModal = ({
             inset={7}
             radius={5}
           />
-          {/* <View style={styles.modalHeader}> */}
-          {/*   <Text style={styles.headerText}>AI Changes: {label[aux]}</Text> */}
-          {/*   <Pressable */}
-          {/*   testID={ai_modal_test_ids.ai_modal_close} */}
-          {/*   accessible={true} */}
-          {/*   accessibilityLabel={ai_modal_test_ids.ai_modal_close} */}
-          {/*   onPress={onClose}> */}
-          {/*     <CustomIcon */}
-          {/*       imageUrl={CloseImg} */}
-          {/*       imageStyle={styles.closeImgStyle(iconSize)} */}
-          {/*     /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
+          
           <ScrollView style={styles.modalBody}>
             {options ? (
               options.map((option, index) => (

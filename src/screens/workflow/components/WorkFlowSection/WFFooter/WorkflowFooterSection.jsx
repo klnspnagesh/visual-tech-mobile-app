@@ -23,9 +23,6 @@ function WorkflowFooterSection({
     const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
     const statusData = useLabourStore(state => state.statusData);
     const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
-    // Painted like web's buttons (theme/themeColors buttonPaint). The bordered
-    // box is the View around the Pressable, so the pressed state is tracked
-    // here to repaint that box too.
     const themeColors = useThemeColors();
     const [pressed, setPressed] = useState(false);
     const paint = buttonPaint(themeColors, pressed);
@@ -119,8 +116,6 @@ const styles = StyleSheet.create({
     marginRight: 5,
     resizeMode: 'contain',
   }),
-  // Fills the button so the whole padded area is tappable, and carries the
-  // horizontal padding that gives the label consistent breathing room.
   flexIconRow: {
     // flex: 1,
     flexShrink: 1,
@@ -130,8 +125,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.control.paddingX,
     paddingVertical: theme.spacing.xs,
   },
-  // Wraps centred beside the icon when the text is large, instead of running
-  // to the button's edges with "Status" stranded on the left.
   label: {
     flexShrink: 1,
     textAlign: 'center',

@@ -17,7 +17,6 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import {theme} from '../../../theme';
 import { alignProps, FlexProps, JustifyContentProps } from '../../../utils/Values';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
-// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import UndoIcon from '../../../assets/Images/undo.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { isTablet } from 'react-native-device-info';
@@ -25,8 +24,7 @@ import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
-// Read each field independently so a callback reference change (onProceed/onCancel)
-// doesn't trigger a re-render. Callbacks are read via getState() at invocation time.
+
 const YesOrNoModal = memo(() => {
   const orientation = HandleModeChange();
 
@@ -94,16 +92,7 @@ const YesOrNoModal = memo(() => {
         onRequestClose={handleUndoPress}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent(orientation)}>
-            {/* <View style={styles.confirmHeader}> */}
-              {/* <Text style={styles.confirmTitle}>Change Selection?</Text> */}
-              {/* <Pressable */}
-                {/* testID={workflow_modal_test_ids.workflow_yesno_close} */}
-                {/* accessible={true} */}
-                {/* accessibilityLabel={workflow_modal_test_ids.workflow_yesno_close} */}
-                {/* style={styles.closeMain} onPress={handleUndoPress}> */}
-                {/* <CloseIcon width={theme.iconSize.px23} height={theme.iconSize.px23} style={{ marginRight: 5 }} /> */}
-              {/* </Pressable> */}
-            {/* </View> */}
+         
             <ModalHeader
               title="Change Selection?"
               onClose={handleUndoPress}

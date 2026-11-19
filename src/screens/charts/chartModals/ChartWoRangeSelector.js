@@ -117,19 +117,7 @@ const ChartWoRangeSelector = ({
       onRequestClose={handleClose}>
       <View style={styles.backdrop}>
         <View style={styles.container}>
-          {/* Header */}
-          {/* <View style={styles.header}> */}
-            {/* <Text style={styles.headerTitle(fontSize)}> */}
-              {/* Work Order Range Selection */}
-            {/* </Text> */}
-            {/* <Pressable */}
-              {/* testID={charts_test_ids.chart_wo_selector_close} */}
-              {/* accessible={true} */}
-              {/* accessibilityLabel={charts_test_ids.chart_wo_selector_close} */}
-              {/* onPress={handleClose} hitSlop={8}> */}
-              {/* <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
-            {/* </Pressable> */}
-          {/* </View> */}
+        
           <ModalHeader
             title="Work Order Range Selection"
             numberOfLines={2}

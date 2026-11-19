@@ -10,10 +10,7 @@ import {moderateScale, scale} from '../../../utils/Responsive';
 import {labor_catalog_test_ids} from '../../../utils/AutomationTestId';
 import {useRolePermission} from '../../../utils/rolePermissions';
 import {CATALOG_TYPE, CATALOG_TYPES} from '../catalogTypes';
-// import CloseIcon from '../../../assets/Images/HeaderClose.svg';
 import SearchIcon from '../../../assets/Images/SearchMain.svg';
-
-// const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
 
 
 
@@ -86,30 +83,7 @@ const LaborCatalogFiltersSheet = ({
           radius={0}
           style={styles.modalHeaderBar}
         />
-        {/* Red header bar: wraps the grabber and title row so the red runs to
-            the sheet's rounded top edge with no white strip above it. */}
-        {/* <View style={styles.header}> */}
-        {/*   <View style={styles.grabber} /> */}
-        {/*   <View style={styles.titleRow}> */}
-        {/*     <Text */}
-        {/*       // style={[formTextStyles.headerBold, styles.title]} */}
-        {/*       style={[formTextStyles.headerBold, styles.title, styles.headerText]} */}
-        {/*       numberOfLines={1} */}
-        {/*       adjustsFontSizeToFit */}
-        {/*       minimumFontScale={0.5}> */}
-        {/*       Catalog filters */}
-        {/*     </Text> */}
-        {/*     <Pressable */}
-        {/*       testID={labor_catalog_test_ids.filters_close} */}
-        {/*       accessible={true} */}
-        {/*       accessibilityLabel={labor_catalog_test_ids.filters_close} */}
-        {/*       accessibilityRole="button" */}
-        {/*       hitSlop={HIT_SLOP} */}
-        {/*       onPress={onClose}> */}
-        {/*       <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
-        {/*     </Pressable> */}
-        {/*   </View> */}
-        {/* </View> */}
+        
 
         <ScrollView keyboardShouldPersistTaps="handled">
           <View style={styles.sortBy}>

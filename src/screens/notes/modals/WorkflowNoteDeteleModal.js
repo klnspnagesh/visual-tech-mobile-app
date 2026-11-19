@@ -1,12 +1,4 @@
 import React from 'react';
-// import {
-  // View,
-  // Text,
-  // Modal,
-  // Pressable,
-  // TouchableWithoutFeedback,
-  // StyleSheet,
-// } from 'react-native';
 import {
   View,
   Text,
@@ -79,9 +71,6 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
         <View style={WorkFlowModalStyles.centeredView}>
           <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView(orientation)}>
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
-              {/* <View style={styles.header}> */}
-                {/* <Text style={styles.headerText}>{Strings.DELETE_NOTE}</Text> */}
-              {/* </View> */}
               <ModalHeader title={Strings.DELETE_NOTE} radius={10} />
               <View style={WorkFlowModalStyles.completeWoView}>
                 <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>

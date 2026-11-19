@@ -55,11 +55,6 @@ const EquipmentDeleteModal = ({
             <TouchableWithoutFeedback
               style={WorkFlowModalStyles.eqptdel(orientation)}>
               <View style={WorkFlowModalStyles.DelEqptmodalView(orientation)}>
-                {/* <View style={ErrorModalStyles.header}> */}
-                  {/* <Text style={ErrorModalStyles.headerText}> */}
-                    {/* {Strings.REMOVE_EQUIPMENT} */}
-                  {/* </Text> */}
-                {/* </View> */}
                 <ModalHeader title={Strings.REMOVE_EQUIPMENT} radius={10} />
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
@@ -119,35 +114,7 @@ const EquipmentDeleteModal = ({
 
 export default EquipmentDeleteModal;
 
-const ErrorModalStyles = StyleSheet.create({
-  // Red header bar across the top of the card (DelEqptmodalView has no
-  // padding, so no negative margins are needed).
-  header: {
-    alignSelf: 'stretch',
-    marginBottom: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-  },
-  headerText: {
-    fontSize: theme.fontSize.lg,
-    fontWeight: 'bold',
-    // color: Colors.modalHeaderText,
-  },
-  deleteimageStyle: size => ({
-    height: size,
-    width: size,
-    resizeMode: 'contain',
-  }),
-  cancelimageStyle: size => ({
-    height: size,
-    width: size,
-    resizeMode: 'contain',
-    transform: [{rotate: '45deg'}],
-  }),
-});
+
 
 EquipmentDeleteModal.propTypes = {
   eqpDeletemodalVisible: PropTypes.bool,

@@ -16,11 +16,9 @@ import {
   ModalPositions,
   scaleIconBox,
 } from '../../../utils/Values';
-// import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {notes_test_ids} from '../../../utils/AutomationTestId';
-// import Colors from '../../../utils/Colors';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const NoteCannotBeSavedModal = ({...props}) => {
@@ -42,42 +40,6 @@ const NoteCannotBeSavedModal = ({...props}) => {
           <View>
             <TouchableWithoutFeedback>
               <View style={NoteCannotBeSavedModalStyles.modalView}>
-                {/* <View style={NoteCannotBeSavedModalStyles.ImageGalleryView}> */}
-                {/* <View */}
-                  {/* style={[ */}
-                    {/* NoteCannotBeSavedModalStyles.ImageGalleryView, */}
-                    {/* styles.header, */}
-                  {/* ]}> */}
-                  {/* <View style={NoteCannotBeSavedModalStyles.fisrtView}> */}
-                    {/* <View style={{flexShrink: 1}}> */}
-                      {/* <CustomText */}
-                        {/* // txtStyle={NoteCannotBeSavedModalStyles.ImageGallerytxt( */}
-                        {/* //   fontSize, */}
-                        {/* // )} */}
-                        {/* txtStyle={[ */}
-                          {/* NoteCannotBeSavedModalStyles.ImageGallerytxt(fontSize), */}
-                          {/* styles.headerText, */}
-                        {/* ]} */}
-                        {/* text={Strings.NOTECANNOTBESAVED} */}
-                      {/* /> */}
-                    {/* </View> */}
-                    {/* <Pressable */}
-                      {/* testID={notes_test_ids.note_cannot_saved_close} */}
-                      {/* accessible={true} */}
-                      {/* accessibilityLabel={notes_test_ids.note_cannot_saved_close} */}
-                      {/* onPress={props.props}> */}
-                      {/* <View> */}
-                        {/* <Image */}
-                          {/* source={require('../../../assets/Images/CloseOverlay.png')} */}
-                          {/* style={{ */}
-                            {/* height: scaleIconBox(theme.iconSize.sm), */}
-                            {/* width: scaleIconBox(theme.iconSize.sm), */}
-                          {/* }} */}
-                        {/* /> */}
-                      {/* </View> */}
-                    {/* </Pressable> */}
-                  {/* </View> */}
-                {/* </View> */}
                 <ModalHeader
                   title={Strings.NOTECANNOTBESAVED}
                   numberOfLines={2}
@@ -173,20 +135,6 @@ const NoteCannotBeSavedModal = ({...props}) => {
 export default NoteCannotBeSavedModal;
 
 const styles = StyleSheet.create({
-  // Red header bar. modalView has no top/side padding, so the row already
-  // runs edge to edge; only the colour, padding and top radius are added.
-  header: {
-    alignItems: 'center',
-    marginBottom: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-  },
-  headerText: {
-    // color: Colors.modalHeaderText,
-  },
   modalHeaderBar: {
     marginBottom: 6,
   },

@@ -142,9 +142,6 @@ const openDocumentPicker = async type => {
               radius={50}
               titleStyle={styles.headerTitle}
             />
-            {/* <View style={styles.header}> */}
-              {/* <Text style={styles.headerText}>{Strings.ATTACH}</Text> */}
-            {/* </View> */}
             <View>
               {loading ? (
                 <View style={styles.loadingStyle}>
@@ -218,14 +215,10 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
   },
-  // Red header bar, pulled out over the sheet's horizontal padding
-  // (scale(20)) so it runs edge to edge, with the sheet's top corner radius.
-  // The title is centred so it stays clear of the rounded corners.
   header: {
     marginHorizontal: -scale(20),
     paddingHorizontal: 12,
     paddingVertical: 8,
-    // backgroundColor: Colors.modalHeaderBg,
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
   },
@@ -235,9 +228,6 @@ const styles = StyleSheet.create({
     fontFamily: theme.fontFamily.bold,
     // color: Colors.modalHeaderText,
   },
-  // The sheet is dark, so the default near-black header title is unreadable.
-  // Now the header bar is themed (ModalHeader, as on web), so its own computed
-  // text colour applies instead.
   headerTitle: {
     // color: Colors.white,
   },

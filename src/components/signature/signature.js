@@ -1,6 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-// import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert, ScrollView } from 'react-native';
 import { StyleSheet, View, Image, Text, Modal, Dimensions, Alert, ScrollView } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
@@ -339,29 +338,7 @@ const SignatureScreen = ({
                         inset={7}
                         radius={5}
                     />
-                    {/* <View style={styles.modalHeader}> */}
-                    {/*     <Text style={styles.headerText}> */}
-                    {/*     {signatureType.workflow */}
-                    {/*     ? 'Sign Off Workflow' */}
-                    {/*     : signatureType.master_form */}
-                    {/*     ? 'Sign Form' */}
-                    {/*     : '' */}
-                    {/*     } */}
-                    {/*     </Text> */}
-                    {/*     <Pressable */}
-                    {/*         onPress={onClose} */}
-                    {/*         disabled={isLoading} */}
-                    {/*         testID={reusable_component_test_ids.signature_close_button} */}
-                    {/*         accessible={true} */}
-                    {/*         accessibilityLabel={reusable_component_test_ids.signature_close_button} */}
-                    {/*     > */}
-                    {/*         <CustomIcon */}
-                    {/*             imageUrl={CloseImg} */}
-                    {/*             imageStyle={styles.closeImgStyle(iconSize)} */}
-                    {/*         /> */}
-                    {/*     </Pressable> */}
-                    {/* </View> */}
- 
+                   
                     {/* Capped and scrollable: a long instruction at a large text size
                         otherwise pushed the pad and its Save button out of the card. */}
                     <ScrollView style={styles.stepInfo}>

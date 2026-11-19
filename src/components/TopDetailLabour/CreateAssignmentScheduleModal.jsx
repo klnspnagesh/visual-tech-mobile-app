@@ -20,7 +20,6 @@ import { notesTagsTypes, Varaitions } from '../../utils/constants';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import CustomTextInputField from '../CustomTextInputField';
 import DynamicButton from '../DynamicButton';
-// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../assets/Images/save.svg';
 import CalendarIcon from '../../assets/Images/calendarFilled.svg';
@@ -153,19 +152,6 @@ const CreateAssignmentScheduleModal = ({
                   inset={16}
                   radius={12}
                 />
-                {/* <View style={styles.header}> */}
-                {/*   <Text style={[styles.headerTitle, { fontSize: theme.fontSize.lg }]}> */}
-                {/*     Create Scheduled Assignment */}
-                {/*   </Text> */}
-                {/*   <Pressable */}
-                {/*     testID={labor_test_ids.labor_schedule_modal_close} */}
-                {/*     accessible={true} */}
-                {/*     accessibilityLabel={labor_test_ids.labor_schedule_modal_close} */}
-                {/*     onPress={handleCancel} */}
-                {/*     hitSlop={10}> */}
-                {/*     <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
-                {/*   </Pressable> */}
-                {/* </View> */}
 
                 <ScrollView
                   style={styles.scrollArea}

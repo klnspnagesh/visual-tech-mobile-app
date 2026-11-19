@@ -12,19 +12,12 @@ import {
 } from 'react-native';
 import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
 import {theme} from '../../theme';
-import {
-  JustifyContentProps,
-  alignProps,
-  FlexProps,
-} from '../../utils/Values';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Colors from '../../utils/Colors';
-// import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
 import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-// import { useFontSize } from '../../components/FontSizeContext';
 import { generateUuidGlobal } from '../../services/Uuid';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
@@ -266,21 +259,7 @@ const AddMemoryBoardNote = ({
                   inset={10}
                   radius={10}
                 />
-                {/* <View style={styles.settingstxtView}> */}
-                  {/* <View style={styles.headerTitle}> */}
-                    {/* <CustomText */}
-                      {/* txtStyle={styles.headertext(fontSize)} */}
-                      {/* text="Add Memory Board Note" */}
-                    {/* /> */}
-                  {/* </View> */}
-                  {/* <AiEnableDisableHandler */}
-                    {/* isConnected={isConnected} */}
-                    {/* aiLoading={aiLoading} */}
-                    {/* aiHandler={aiHandler} */}
-                    {/* handleCancelButton={handleCancelButton} */}
-                    {/* iconSizeValue={22} */}
-                  {/* /> */}
-                {/* </View> */}
+                
  
                 <Text style={styles.label}>
                   Note :

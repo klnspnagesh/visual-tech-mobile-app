@@ -6,7 +6,6 @@ const SyncImg = require('../../../../assets/Images/syncImg.png');
 
 const CommonSyncIcon = ({
   SyncErrorMsgModal,
-  // On a themed surface (the header bar), the surface's text colour.
   tintColor,
 }) => {
   return (

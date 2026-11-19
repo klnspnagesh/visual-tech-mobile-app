@@ -1,13 +1,4 @@
 import React from 'react';
-// import {
-  // View,
-  // Text,
-  // Modal,
-  // Pressable,
-  // TouchableWithoutFeedback,
-  // Image,
-  // StyleSheet,
-// } from 'react-native';
 import {
   View,
   Text,
@@ -46,9 +37,6 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
             <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView}>
-              {/* <View style={WorkFlowModalStyles.pswdmodalView}> */}
-              {/* pswdmodalView is a function of orientation; passed uncalled
-                  it applied no style, so the card had no white background. */}
               <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
                 <ModalHeader
                   title={Strings.UPDATEWOSTATUS}
@@ -62,27 +50,6 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
                   }
                   radius={10}
                 />
-                {/* <View style={WorkFlowModalStyles.txtView}> */}
-                {/* <View style={[WorkFlowModalStyles.txtView, styles.header]}> */}
-                  {/* <CustomText */}
-                    {/* // txtStyle={WorkFlowModalStyles.headertext(fontSize)} */}
-                    {/* txtStyle={[ */}
-                      {/* WorkFlowModalStyles.headertext(fontSize), */}
-                      {/* styles.headerText, */}
-                    {/* ]} */}
-                    {/* text={Strings.UPDATEWOSTATUS} */}
-                  {/* /> */}
-                  {/* <Pressable */}
-                    {/* testID={workflow_modal_test_ids.workflow_complete_wo_close} */}
-                    {/* accessible={true} */}
-                    {/* accessibilityLabel={workflow_modal_test_ids.workflow_complete_wo_close} */}
-                    {/* onPress={handleCompleteWoModal}> */}
-                    {/* <Image */}
-                      {/* source={require('../../../assets/Images/close.png')} */}
-                      {/* style={WorkFlowModalStyles.closeImg(iconSize)} */}
-                    {/* /> */}
-                  {/* </Pressable> */}
-                {/* </View> */}
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.completeWoTxt(fontSize)}>
                     {Strings.PLEASECOMPLETEREMAINGWO}

@@ -13,19 +13,14 @@ import {
   FlexProps,
   JustifyContentProps,
   alignProps,
-  paddingValues,
   scaleIconBox,
 } from '../../utils/Values';
 import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
-import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {
   removeUserFromStorageAsync,
 } from '../../services/LocalStorage';
-import {
-  ENTERPASSCODE,
-  WINDOWWIDTH,
-} from '../../utils/constants';
+
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
@@ -135,28 +130,11 @@ const LogoutModal = ({
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
               <View style={styles.pswdmodalView(orientation)}>
-                {/* <View style={styles.headerRow}> */}
-                  {/* <CustomText */}
-                    {/* txtStyle={styles.headertextLogout(fontSize)} */}
-                    {/* text={Strings.LOGOUT} */}
-                  {/* /> */}
-                  {/* <Pressable */}
-                    {/* testID={settings_modal_test_ids.logout_modal_close} */}
-                    {/* accessible={true} */}
-                    {/* accessibilityLabel={settings_modal_test_ids.logout_modal_close} */}
-                    {/* onPress={handlePswdModal} */}
-                    {/* disabled={clockOutLoading} */}
-                    {/* hitSlop={styles.closeHitSlop} */}
-                    {/* style={styles.closeButton}> */}
-                    {/* <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} /> */}
-                  {/* </Pressable> */}
-                {/* </View> */}
+               
                 <ModalHeader
                   title={Strings.LOGOUT}
                   centerTitle
                   titleStyle={styles.headerTitleSpacing}
-                  // Balances the close icon so the title stays centred.
-                  // Width computed per render so it follows the icon size setting.
                   left={
                     <View
                       style={[

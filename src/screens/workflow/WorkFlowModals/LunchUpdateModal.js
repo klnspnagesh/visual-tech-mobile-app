@@ -1,12 +1,4 @@
 import React, { useState } from 'react';
-// import {
-  // Modal,
-  // View,
-  // Text,
-  // Pressable,
-  // StyleSheet,
-  // ScrollView,
-// } from 'react-native';
 import {
   Modal,
   View,
@@ -72,21 +64,7 @@ const LunchUpdateModal = ({
             inset={0}
             radius={10}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={styles.headerTitle}>{title}</Text> */}
-          {/*   <Pressable */}
-          {/*     testID={workflow_modal_test_ids.workflow_lunch_close} */}
-          {/*     accessible={true} */}
-          {/*     accessibilityLabel={workflow_modal_test_ids.workflow_lunch_close} */}
-          {/*     onPress={loadingKey !== null ? undefined : handleModal} hitSlop={10} disabled={loadingKey !== null}> */}
-          {/*     <CloseIcon */}
-          {/*       width={iconSizeValue} */}
-          {/*       height={iconSizeValue} */}
-          {/*     /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
-          {/* ===== Body ===== */}
-          {/* Scrolls at a large text size so the buttons stay on screen. */}
+         
           <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.body}>
             <Text style={styles.description}>
               {!isPrevAssignment

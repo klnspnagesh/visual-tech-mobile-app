@@ -12,7 +12,6 @@ import {
   ScrollView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-// import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import QrCodeIcon from '../../../assets/Images/QrCode.svg';
 import DynamicButton from '../../../components/DynamicButton';
@@ -73,18 +72,6 @@ const SendPaymentRequestModal = ({
             radius={10}
             style={styles.headerBar}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={styles.headerTitle}>Send payment request</Text> */}
-          {/*   <Pressable */}
-          {/*     onPress={onClose} */}
-          {/*     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} */}
-          {/*     testID={payments_test_ids.send_payment_request_modal_close} */}
-          {/*     accessible={true} */}
-          {/*     accessibilityLabel={payments_test_ids.send_payment_request_modal_close} */}
-          {/*   > */}
-          {/*     <CloseOverlay width={theme.iconSize.px22} height={theme.iconSize.px22} /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
 
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
           {/* Invoice card */}
@@ -173,18 +160,7 @@ const SendPaymentRequestModal = ({
             paymentLink={displayLink}
           />
 
-          {/* Send via */}
-          {/* <Text style={styles.sectionLabel}>Send secure payment link via</Text>
-          <View style={styles.sendRow}>
-            <Pressable style={styles.sendButton} onPress={() => {}}>
-              <Text style={styles.sendButtonText}>Chat</Text>
-              <Icon name="chatbubble-outline" size={theme.iconSize.px18} color={Colors.black3} />
-            </Pressable>
-            <Pressable style={styles.sendButton} onPress={() => {}}>
-              <Text style={styles.sendButtonText}>Email</Text>
-              <Icon name="mail-outline" size={theme.iconSize.px18} color={Colors.black3} />
-            </Pressable>
-          </View> */}
+         
           </ScrollView>
         </View>
       </KeyboardAvoidingView>

@@ -335,42 +335,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           {/* Drag handle */}
           <View style={styles.dragHandle} />
 
-          {/* Header */}
-          {/* <View style={styles.header}> */}
-            {/* <Text style={styles.title}>Current Cart ({totalCount})</Text> */}
-            {/* <View style={styles.headerActions}> */}
-              {/* {canRemoveFromCart && ( */}
-                {/* <Pressable */}
-                  {/* testID={parts_test_ids.cart_preview_modal_clear_all} */}
-                  {/* accessible={true} */}
-                  {/* accessibilityLabel={parts_test_ids.cart_preview_modal_clear_all} */}
-                  {/* onPress={handleClearAll} */}
-                  {/* hitSlop={8} */}
-                  {/* style={styles.headerIcon}> */}
-                  {/* <Icon */}
-                    {/* name="trash-outline" */}
-                    {/* size={theme.iconSize.px22} */}
-                    {/* color={Colors.black || '#000'} */}
-                    {/* // color={Colors.modalHeaderText} */}
-                  {/* /> */}
-                {/* </Pressable> */}
-              {/* )} */}
-              {/* <Pressable */}
-                {/* testID={parts_test_ids.cart_preview_modal_close} */}
-                {/* accessible={true} */}
-                {/* accessibilityLabel={parts_test_ids.cart_preview_modal_close} */}
-                {/* onPress={onClose} */}
-                {/* hitSlop={8} */}
-                {/* style={styles.headerIcon}> */}
-                {/* <Icon */}
-                  {/* name="close" */}
-                  {/* size={theme.iconSize.base} */}
-                  {/* color={Colors.black || '#000'} */}
-                  {/* // color={Colors.modalHeaderText} */}
-                {/* /> */}
-              {/* </Pressable> */}
-            {/* </View> */}
-          {/* </View> */}
+         
           <ModalHeader
             title={`Current Cart (${totalCount})`}
             inset={{top: 0, horizontal: scale(16)}}

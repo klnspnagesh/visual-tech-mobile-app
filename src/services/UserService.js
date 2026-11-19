@@ -33,9 +33,7 @@ export const getUserSettingAsync = async () => {
 };
 
 
-// The full user record (role, division, teams, packages, permissions, flags...)
-// that maintenance/user/setup expects back on save - same source the web's
-// profile page and admin User Setup modal use.
+
 export const getUserSetupAsync = async () => {
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];

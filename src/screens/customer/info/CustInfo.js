@@ -8,7 +8,6 @@ import {
   Pressable,
   RefreshControl,
 } from 'react-native';
-import { WoDetailsStyles } from './CustInfoStyles';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import {
@@ -21,12 +20,6 @@ import {
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import {theme} from '../../../theme';
-import {
-  FlexProps,
-  paddingValues,
-  JustifyContentProps,
-  alignProps,
-} from '../../../utils/Values';
 
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -63,8 +56,6 @@ import ChatIcon from '../../../assets/Images/chat.svg';
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
-import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
-import AddIcon from '../../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { customer_test_ids } from '../../../utils/AutomationTestId';
@@ -863,14 +854,6 @@ const navigateToCommuncation = useCallback(() => {
         onPress={handleTagPress}
       >
         <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
-        {/* <View style={styles.addTagView}> */}
-        {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
-        {/* <Icon */}
-        {/* name={Strings.ADDPLUS} */}
-        {/* size={theme.iconSize.sm} */}
-        {/* color={'black'} */}
-        {/* /> */}
-        {/* </View> */}
       </Pressable>
     );
 

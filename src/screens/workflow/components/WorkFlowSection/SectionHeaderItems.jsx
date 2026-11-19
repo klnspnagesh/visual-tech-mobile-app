@@ -212,24 +212,10 @@ const compactEquipmentMeta = [
          accessibilityLabel={workflows_test_ids.workflow_add_tag}
          onPressIn={() => isReadOnly ? onReadOnlyPress?.() : tagHandler(section?.work_order_workflow_id)}>
           <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO} />
-          {/* <View style={styles.addTagView} */}
-          {/* pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}> */}
-          {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
-          {/* <Icon */}
-          {/* name={Strings.ADDPLUS} */}
-          {/* size={theme.iconSize.sm} */}
-          {/* color={'black'} */}
-          {/* /> */}
-          {/* </View> */}
         </Pressable>
       );
 
-    /* <-------- TagModal SECTION END -------------------------->*/
 
-    // The sticky-header overlay can keep pointing at a workflow id for one
-    // render after that workflow/section is removed. In that window the store
-    // lookup returns undefined, so bail out instead of rendering a header
-    // (and child actions) against a missing section.
     if (sectionWfId && !section) {
         return null;
     }
@@ -399,10 +385,6 @@ const styles = StyleSheet.create({
 
     sectionHeaderContainerStyles: (flag, isStickyCompact, inStickyOverlay) => ({
         backgroundColor: '#fff',
-        // Inside the pinned overlay the outer overlay provides the single
-        // shadow. Carrying elevation/shadow here too makes Android composite a
-        // dark box while the crossfade animates opacity, and stacks shadows
-        // during the fade — so drop them when rendered in the overlay.
         elevation: inStickyOverlay ? 0 : 4,
         margin: 4,
         marginTop: 0,

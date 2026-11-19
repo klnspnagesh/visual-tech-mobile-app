@@ -12,7 +12,6 @@ import { setEnvironmentMode } from '../config/Environment';
 import Colors from '../utils/Colors';
 import {theme} from '../theme';
 import { FlexProps, JustifyContentProps } from '../utils/Values';
-// import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import ModalHeader from '../components/molecules/ModalHeader';
 import Strings from '../utils/Strings';
 import { VERSION } from '@env';
@@ -70,16 +69,7 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
                 inset={10}
                 radius={20}
               />
-              {/* <View style={styles.header}> */}
-              {/*   <Text style={styles.title}>Mode Switch</Text> */}
-              {/*   <Pressable */}
-              {/*     testID={env_switch_modal_test_ids.env_switch_modal_close} */}
-              {/*     accessible={true} */}
-              {/*     accessibilityLabel={env_switch_modal_test_ids.env_switch_modal_close} */}
-              {/*     onPress={onClose}> */}
-              {/*     <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} style={{ color: Colors.black }} /> */}
-              {/*   </Pressable> */}
-              {/* </View> */}
+             
                 <View style={styles.envRow}>
                   {availableModes.map(env => (
                     <Pressable

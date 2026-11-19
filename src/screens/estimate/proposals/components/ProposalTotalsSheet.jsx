@@ -10,9 +10,7 @@ import {estimate_edit_sections_test_ids} from '../../../../utils/AutomationTestI
 import textStyles from '../../details/estimateDetails.styles';
 import {formatMoney} from '../proposalTotals';
 import {DEFAULT_SECTION_NAME} from '../useProposalDraft';
-// import CloseIcon from '../../../../assets/Images/HeaderClose.svg';
 
-// const HIT_SLOP = {top: 12, bottom: 12, left: 12, right: 12};
 const LABEL_WIDTH = 120;
 
 const TotalRow = ({label, value, isStrong}) => (
@@ -22,11 +20,7 @@ const TotalRow = ({label, value, isStrong}) => (
   </View>
 );
 
-/**
- * Figma "Total Breakdown" bottom sheet.
- * breakdown: totalsBreakdown(sections). Tax and discount codes come from the
- * server once the proposal API exists; until then they are shown as pending.
- */
+
 const ProposalTotalsSheet = ({visible, breakdown, onClose}) => (
   <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
     <Pressable
@@ -50,29 +44,10 @@ const ProposalTotalsSheet = ({visible, breakdown, onClose}) => (
         }
         onClose={onClose}
         closeTestID={estimate_edit_sections_test_ids.totals_close}
-        // Dark HeaderClose.svg is hard to see on the header bar; use the default close icon.
-        // closeIcon={<CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} />}
         inset={{top: 0, horizontal: scale(theme.spacing.md)}}
         radius={0}
       />
-      {/* <View style={styles.header}> */}
-      {/*   <Text */}
-      {/*     style={[formTextStyles.headerBold, styles.title]} */}
-      {/*     numberOfLines={1} */}
-      {/*     adjustsFontSizeToFit */}
-      {/*     minimumFontScale={0.5}> */}
-      {/*     Total Breakdown */}
-      {/*   </Text> */}
-      {/*   <Pressable */}
-      {/*     testID={estimate_edit_sections_test_ids.totals_close} */}
-      {/*     accessible={true} */}
-      {/*     accessibilityLabel={estimate_edit_sections_test_ids.totals_close} */}
-      {/*     accessibilityRole="button" */}
-      {/*     hitSlop={HIT_SLOP} */}
-      {/*     onPress={onClose}> */}
-      {/*     <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
-      {/*   </Pressable> */}
-      {/* </View> */}
+     
 
       <ScrollView contentContainerStyle={styles.content}>
         <TotalRow label="Total:" value={formatMoney(breakdown.total)} isStrong />
@@ -150,10 +125,7 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
-    // color: Colors.modalHeaderText,
   },
-  // The title is passed to ModalHeader as a node (keeps adjustsFontSizeToFit),
-  // so it needs the header text colour itself.
   modalHeaderTitle: {
     color: Colors.modalHeaderText,
   },

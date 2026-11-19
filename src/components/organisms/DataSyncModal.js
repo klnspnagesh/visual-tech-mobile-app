@@ -19,7 +19,6 @@ import {
   scaleIconBox,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-// import CustomText from '../atoms/CustomText';
 import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../atoms/CustomIcon';
@@ -71,22 +70,7 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
                   inset={10}
                   radius={10}
                 />
-                {/* <View style={styles.settingstxtView}> */}
-                {/*   <CustomText */}
-                {/*     txtStyle={styles.headertext(fontSize)} */}
-                {/*     text={`Data Sync`} */}
-                {/*   /> */}
-                {/*   <Pressable */}
-                {/*     testID={settings_modal_test_ids.data_sync_modal_close} */}
-                {/*     accessible={true} */}
-                {/*     accessibilityLabel={settings_modal_test_ids.data_sync_modal_close} */}
-                {/*     onPress={ModalVisible}> */}
-                {/*     <CustomIcon */}
-                {/*       imageUrl={CloseImg} */}
-                {/*       imageStyle={styles.closeImgStyle(iconSize)} */}
-                {/*     /> */}
-                {/*   </Pressable> */}
-                {/* </View> */}
+               
                 {/* Scrolls once a large text size makes the message taller
                     than the screen (landscape especially). */}
                 <ScrollView bounces={false} alwaysBounceVertical={false}>

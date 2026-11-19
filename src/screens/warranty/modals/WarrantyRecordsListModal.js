@@ -105,18 +105,7 @@ const WarrantyRecordsListModal = ({visible, onClose, fontSize, iconSizeValue, on
             radius={12}
             style={styles.modalHeaderBar}
           />
-          {/* <View style={styles.headerRow}> */}
-          {/*   <Text style={styles.titleText(fontSize)}>Add Warranty</Text> */}
-          {/*   <Pressable */}
-          {/*     testID={warranty_records_list_modal_test_ids.close_button} */}
-          {/*     accessible={true} */}
-          {/*     accessibilityLabel={warranty_records_list_modal_test_ids.close_button} */}
-          {/*     style={styles.closeButton} */}
-          {/*     hitSlop={10} */}
-          {/*     onPress={onClose}> */}
-          {/*     <CloseMainIcon width={iconSizeValue} height={iconSizeValue} /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
+         
           <View style={{width: '100%'}}>
             <Search
               onChangeText={setSearchText}

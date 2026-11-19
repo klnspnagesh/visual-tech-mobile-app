@@ -62,7 +62,6 @@ import CloseSVGIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveSVGIcon from '../../../../assets/Images/save.svg';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from '../../../../services/uuidOperations';
 import { insertTransactionFromObject, priorityValc } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../../../../config/Environment';
 import debounce from 'lodash.debounce';
@@ -305,24 +304,7 @@ const CreateContactModal = ({
       const rawTelephone = phNum.replace(/[^\d]/g, '');
       const custDetails = await getCustDeatils(editData?.customer_id ? editData.customer_id : cidNo);
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-      // let custdata = {
-      //   device_local_db_id: 0,
-      //   device_id: referenceType.device_id,
-      //   action: APIMETHODS.POST,
-      //   uuid: editData?.contact_id ? existed_uuid : uuidNo,
-      //   reference_type: notesTagsTypes.contact,
-      //   customer_id: editData?.customer_id ? editData.customer_id : `${cidNo}`,
-      //   contact_id: editData?.contact_id ? editData.contact_id : 0,
-      //   first_name: `${firstName}`,
-      //   last_name: `${lastName}`,
-      //   telephone: `${rawTelephone}`,
-      //   email: `${email}`,
-      //   note: `${description}`,
-      //   telephone_2: '',
-      //   picture: thumbnail ? thumbnail : null,
-      //   work_order_id: 0,
-      //   customer_interface_number: String(custDetails?.interface_number),
-      // };
+      
 
       let custdata = {
         device_local_db_id: 0,
@@ -747,23 +729,7 @@ const CreateContactModal = ({
         inset={{top: 18, horizontal: 10}}
         radius={15}
       />
-      {/* <View style={styles.headerView}> */}
-      {/*   <Text style={styles.headerText(fontSize)}> */}
-      {/*     {editContactModal ? "Edit Contact" : "Create Contact"} */}
-      {/*   </Text> */}
 
-      {/*   <Pressable */}
-      {/*     testID={work_order_test_ids.contact_modal_close} */}
-      {/*     accessible={true} */}
-      {/*     accessibilityLabel={work_order_test_ids.contact_modal_close} */}
-      {/*     onPress={() => { */}
-      {/*       closeModalAndNavigateBack(); */}
-      {/*       resetFields(); */}
-      {/*     }} */}
-      {/*   > */}
-      {/*     <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
-      {/*   </Pressable> */}
-      {/* </View> */}
       </>
     );
   };
@@ -858,9 +824,7 @@ const CreateContactModal = ({
             inset={16}
             radius={14}
           />
-          {/* <View style={[styles.headerView, styles.mediaHeaderView]}> */}
-          {/*   <Text style={styles.headerText(fontSize)}>Media Upload</Text> */}
-          {/* </View> */}
+
 
           <View style={styles.mediaMainView}>
             <View style={styles.mediaListView}>

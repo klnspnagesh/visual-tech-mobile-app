@@ -97,27 +97,10 @@ const CustomerSignatureModal = ({
     >
       <View style={styles.overlay}>
         <View style={styles.card}>
-          {/* <View style={styles.header}> */}
-            {/* <Text style={styles.headerText}>Signatures</Text> */}
-            {/* <DynamicButton */}
-              {/* testID={reusable_component_test_ids.customer_signature_close_button} */}
-              {/* accessible={true} */}
-              {/* accessibilityLabel={reusable_component_test_ids.customer_signature_close_button} */}
-              {/* Icon={CloseOverlayIcon} */}
-              {/* btnSizeValue={22} */}
-              {/* onPress={onClose} */}
-              {/* disabled={saving} */}
-              {/* hitSlop={10} */}
-              {/* style={styles.headerCloseButton} */}
-              {/* textStyle={styles.iconOnlyText} */}
-            {/* /> */}
-          {/* </View> */}
+        
           <ModalHeader
             title="Signatures"
             radius={theme.radius.lg}
-            // The close is a DynamicButton with its own testID, so it goes in `right`.
-            // SvgTint with no colour keeps the circled close icon as drawn on the
-            // themed bar, same as ModalHeader's own close.
             right={
               <SvgTint color={null}>
                 <DynamicButton

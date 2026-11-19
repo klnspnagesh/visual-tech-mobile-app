@@ -1,12 +1,4 @@
 import React from 'react';
-// import {
-  // View,
-  // Text,
-  // Modal,
-  // Pressable,
-  // StyleSheet,
-  // ScrollView,
-// } from 'react-native';
 import {
   View,
   Text,
@@ -49,32 +41,6 @@ const ErrorMsgModal = ({...props}) => {
           <View style={styles.centeredView}>
             <View style={styles.statusupdatemodalView(orientation)}>
               <View style={styles.statusupdatemodalView(orientation)}>
-                {/* <View style={styles.settingstxtView}> */}
-                  {/* <View style={styles.filterIconView}> */}
-                    {/* <View style={styles.headerTextView}> */}
-                      {/* <CustomText */}
-                        {/* txtStyle={ */}
-                          {/* styles.errMsg(fontSize) */}
-                        {/* } */}
-                        {/* text={`Error - Work Order# ${props?.woId}`} */}
-                      {/* /> */}
-                    {/* </View> */}
-                    {/* <View style={styles.handleModalstyle}> */}
-                      {/* <Pressable */}
-                        {/* testID={workflow_modal_test_ids.workflow_error_msg_close} */}
-                        {/* accessible={true} */}
-                        {/* accessibilityLabel={workflow_modal_test_ids.workflow_error_msg_close} */}
-                        {/* style={{}} */}
-                        {/* onPress={props.props} */}
-                        {/* hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}> */}
-                        {/* <CloseIcon */}
-                          {/* width={iconSizeValue} */}
-                          {/* height={iconSizeValue} */}
-                        {/* /> */}
-                      {/* </Pressable> */}
-                    {/* </View> */}
-                  {/* </View> */}
-                {/* </View> */}
                 <ModalHeader
                   title={`Error - Work Order# ${props?.woId}`}
                   onClose={props.props}

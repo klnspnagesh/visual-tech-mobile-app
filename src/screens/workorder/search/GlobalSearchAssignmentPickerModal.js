@@ -1,19 +1,15 @@
 import React from 'react';
-// import {Modal, View, Text, Pressable, StyleSheet, ScrollView} from 'react-native';
 import {Modal, View, Pressable, StyleSheet, ScrollView} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
-// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import {WoAssignmentCard} from '../../../components/WoAssignmentsRow';
 import {global_search_test_ids} from '../../../utils/AutomationTestId';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
-// Asks which assignment of a work order to open when it has more than one.
-// The choice drives both the GetTechData download (technician + date) and the
-// assignment the work order details screen opens on.
+
 const GlobalSearchAssignmentPickerModal = ({visible, workOrder, assignments, onSelect, onClose}) => {
   const woNumber = workOrder?.interface_number || workOrder?.work_order_id;
 
@@ -34,24 +30,6 @@ const GlobalSearchAssignmentPickerModal = ({visible, workOrder, assignments, onS
             inset={{top: 18, horizontal: 16}}
             radius={16}
           />
-          {/* <View style={styles.header}> */}
-            {/* <View style={styles.headerText}> */}
-              {/* <Text style={styles.headerTitle}>Select Assignment</Text> */}
-              {/* {!!(workOrder?.name || woNumber) && ( */}
-                {/* <Text style={styles.headerSubtitle} numberOfLines={1}> */}
-                  {/* {[workOrder?.name, woNumber && `#${woNumber}`].filter(Boolean).join(' · ')} */}
-                {/* </Text> */}
-              {/* )} */}
-            {/* </View> */}
-            {/* <Pressable */}
-              {/* testID={global_search_test_ids.global_search_assignment_picker_close} */}
-              {/* accessible={true} */}
-              {/* accessibilityLabel={global_search_test_ids.global_search_assignment_picker_close} */}
-              {/* onPress={onClose} */}
-              {/* hitSlop={8}> */}
-              {/* <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
-            {/* </Pressable> */}
-          {/* </View> */}
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.list}>
             {assignments?.map((assignment, i) => (
@@ -105,22 +83,6 @@ const styles = StyleSheet.create({
     shadowOffset: {width: 0, height: 4},
     shadowOpacity: 0.15,
     shadowRadius: 8,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-    gap: 12,
-    // backgroundColor: Colors.modalHeaderBg,
-    // paddingHorizontal: 8,
-    // Cancel the card padding so the red bar runs edge to edge.
-    marginTop: -18,
-    marginHorizontal: -16,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
   },
   headerText: {
     flex: 1,

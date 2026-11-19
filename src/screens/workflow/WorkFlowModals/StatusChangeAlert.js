@@ -11,10 +11,13 @@ import {
 import {theme} from '../../../theme';
 import {
   AttachmentDimensions,
-  FlexProps,
+  FlexProps,
+
+
   JustifyContentProps,
   ModalPositions,
-  alignProps,
+  alignProps,
+
 } from '../../../utils/Values';
 import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
@@ -71,41 +74,6 @@ const StatusChangeAlert = ({...props}) => {
                     radius={5}
                     style={styles.modalHeaderBar}
                   />
-                  {/* <View */}
-                  {/*   style={[StatusChangeAlertStyles.viewAlign3, styles.header]}> */}
-                  {/*   <View style={[StatusChangeAlertStyles.fisrtView, styles.titleShrink]}> */}
-                  {/*     <View style={styles.titleShrink}> */}
-                  {/*       <Text */}
-                  {/*         style={[ */}
-                  {/*           styles.titleOfModal(fontSize), */}
-                  {/*           styles.headerText, */}
-                  {/*         ]}> */}
-                  {/*         Status Change:{' '} */}
-                  {/*         {props?.prvS || props?.jobStatus} */}
-                  {/*       </Text> */}
-                  {/*     </View> */}
-                  {/*   </View> */}
-
-                  {/*   <View> */}
-                  {/*     <Pressable */}
-                  {/*       testID={workflow_modal_test_ids.workflow_status_change_close} */}
-                  {/*       accessible={true} */}
-                  {/*       accessibilityLabel={workflow_modal_test_ids.workflow_status_change_close} */}
-                  {/*       onPress={props?.props}> */}
-                  {/*       <Image */}
-                  {/*         source={require(Close)} */}
-                  {/*         resizeMode={AttachmentDimensions.RESIZEMODE} */}
-                  {/*         // style={StatusChangeAlertStyles.closestepsIcon( */}
-                  {/*         //   iconSize, */}
-                  {/*         // )} */}
-                  {/*         style={[ */}
-                  {/*           StatusChangeAlertStyles.closestepsIcon(iconSize), */}
-                  {/*           styles.headerClose, */}
-                  {/*         ]} */}
-                  {/*       /> */}
-                  {/*     </Pressable> */}
-                  {/*   </View> */}
-                  {/* </View> */}
 
                   <View>
                     <View style={styles.remainSteps}>

@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import {theme} from '../../../theme';
 import { alignProps, JustifyContentProps } from '../../../utils/Values';
-// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';
@@ -159,20 +158,7 @@ const modalHeight = useMemo(() => {
               inset={0}
               radius={moderateScale(12)}
             />
-            {/* <View style={styles.headerRow}> */}
-            {/*   <Text numberOfLines={1} style={styles.headerText}> */}
-            {/*     {equipmentData?.equipment_type} / {equipmentData?.manufacturer_code} */}
-            {/*   </Text> */}
-
-            {/*   <Pressable */}
-            {/*     testID={equipment_test_ids.equipment_info_modal_close_icon} */}
-            {/*     accessible={true} */}
-            {/*     accessibilityLabel={equipment_test_ids.equipment_info_modal_close_icon} */}
-            {/*     onPress={handlecloseModal} */}
-            {/*     hitSlop={20}> */}
-            {/*     <CloseIcon width={theme.iconSize.px26} height={theme.iconSize.px26} /> */}
-            {/*   </Pressable> */}
-            {/* </View> */}
+           
 
             {/* SCROLLABLE BODY */}
             <View style={{ flex: 1 }}>

@@ -1,9 +1,4 @@
-// The AI troubleshooting conversation, full screen. It lives in a modal rather
-// than inline in the section because the section sits inside the detail page's
-// ScrollView, where the keyboard covers the input and the page will not scroll
-// it into view. Here the input is pinned to the bottom and rides the keyboard.
-//
-// Presentation only - the messages and sendChat come from useAiTroubleshoot.
+
 
 import React from 'react';
 import {
@@ -39,8 +34,6 @@ import ModalHeader from '../molecules/ModalHeader';
 
 const ICON_SIZE = 24;
 
-// The AI is asked for plain text, but a stray markdown reply should still read
-// cleanly rather than show asterisks.
 export const toPlainText = text =>
   String(text ?? '')
     .replace(/\*\*(.+?)\*\*/g, '$1')
@@ -317,46 +310,7 @@ const AiTroubleshootChatModal = ({
           closeIcon={<CloseXIcon width={ICON_SIZE} height={ICON_SIZE} color={Colors.modalHeaderText} />}
           style={styles.headerBar}
         />
-        {/* <View style={styles.header}> */}
-        {/*   <MoleculeIcon width={ICON_SIZE} height={ICON_SIZE} /> */}
-        {/*   <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}> */}
-        {/*     {title || 'AI Troubleshooting'} */}
-        {/*   </Text> */}
-        {/*   {onShowHistory ? ( */}
-        {/*     <Pressable */}
-        {/*       testID={ai_troubleshoot_test_ids.chat_history} */}
-        {/*       accessible={true} */}
-        {/*       accessibilityLabel={ai_troubleshoot_test_ids.chat_history} */}
-        {/*       onPress={onShowHistory} */}
-        {/*       disabled={busy} */}
-        {/*       hitSlop={10} */}
-        {/*     > */}
-        {/*       <HistoryIcon width={ICON_SIZE} height={ICON_SIZE} /> */}
-        {/*     </Pressable> */}
-        {/*   ) : null} */}
-        {/*   {onNewChat ? ( */}
-        {/*     <Pressable */}
-        {/*       testID={ai_troubleshoot_test_ids.chat_new} */}
-        {/*       accessible={true} */}
-        {/*       accessibilityLabel={ai_troubleshoot_test_ids.chat_new} */}
-        {/*       onPress={onNewChat} */}
-        {/*       disabled={busy} */}
-        {/*       hitSlop={10} */}
-        {/*     > */}
-        {/*       <PlusIcon width={ICON_SIZE} height={ICON_SIZE} /> */}
-        {/*     </Pressable> */}
-        {/*   ) : null} */}
-        {/*   <Pressable */}
-        {/*     testID={ai_troubleshoot_test_ids.chat_close} */}
-        {/*     accessible={true} */}
-        {/*     accessibilityLabel={ai_troubleshoot_test_ids.chat_close} */}
-        {/*     onPress={onClose} */}
-        {/*     hitSlop={10} */}
-        {/*   > */}
-            {/* <CloseXIcon width={ICON_SIZE} height={ICON_SIZE} color={Colors.modalHeaderText} /> */}
-        {/*     <CloseXIcon width={ICON_SIZE} height={ICON_SIZE} /> */}
-        {/*   </Pressable> */}
-        {/* </View> */}
+       
 
         {onOpenLink && (recordLinks.length > 0 || workflowChip) ? (
           <ScrollView

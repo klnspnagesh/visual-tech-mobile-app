@@ -825,16 +825,7 @@ const EquipmentInfo = ({route, navigation}) => {
       }}
     >
       <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'} />
-      {/* <View style={styles.addTagView} pointerEvents={ */}
-      {/* statusData?.complete_status == 1 ? 'none' : 'auto' */}
-      {/* }> */}
-      {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
-      {/* <Icon */}
-      {/* name={Strings.ADDPLUS} */}
-      {/* size={theme.iconSize.sm} */}
-      {/* color={'black'} */}
-      {/* /> */}
-      {/* </View> */}
+     
     </Pressable>
   );
 

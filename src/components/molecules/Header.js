@@ -8,8 +8,6 @@ import {
 import CustomText from '../atoms/CustomText';
 import CustomIcon from '../atoms/CustomIcon';
 import {theme} from '../../theme';
-// Header colouring removed for now:
-// import {theme, SvgTint, useThemeColors} from '../../theme';
 import {ScaleLimit, HEADER_SCALE_LIMIT} from '../../theme/ScaleLimit';
 import {
   AttachmentDimensions,
@@ -18,7 +16,6 @@ import {
   FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-// import SettingsModal from '../organisms/SettingsModal';
 import {DrawerActions} from '@react-navigation/native';
 import {
   TAGSEARCH,
@@ -63,9 +60,6 @@ const Header = ({
   isSearch,
   getAssaignmentViaOpen,
   onTitlePress,
-  // Right-side actions (work order filter, create work order, global search).
-  // Screens they don't apply to - the Dashboard tab - turn them off; the
-  // slot stays so the title remains centred.
   showActions = true,
 }) => {
   const isFocused = useIsFocused();
@@ -85,9 +79,7 @@ const Header = ({
   const loggedInTechCode = useLoginDetailsStore(state => state?.[Strings.TECH_ID]);
   const techPhoto = useTechnicianAvatar({ technicianCode: loggedInTechCode });
   const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
-  // Header colouring removed for now; was: same as web's header bar, the
-  // tenant's secondary colour with text and icons in its contrast colour.
-  // const themeColors = useThemeColors();
+
 
   useEffect(() => {
     setAvatarImageFailed(false);
@@ -124,9 +116,6 @@ const Header = ({
   }
 };
 
-  // const closeSettingsModal = () => {
-  //   setSettingsModalVisible(false);
-  // };
 
   const avatariconSizeValue = 26;
 
@@ -244,10 +233,6 @@ const closeSyncErrorModal = () => {
 
   return (
     <View>
-    {/* <View style={{backgroundColor: themeColors.header}}> */}
-      {/* Chrome, not content: the bar grows a little with the text and icon
-          settings and then stops, so its title and every action keep their
-          place at any size (theme/ScaleLimit). */}
       <ScaleLimit text={HEADER_SCALE_LIMIT} icon={HEADER_SCALE_LIMIT}>
       {/* <SvgTint color={themeColors.headerText} surface={themeColors.header}> */}
       <View style={headerStyle}>
@@ -311,11 +296,8 @@ const closeSyncErrorModal = () => {
            accessible={true}
            accessibilityLabel={molecules_common_test_ids.header_title_toggle}
            onPress={() => (onTitlePress ? onTitlePress() : expandAllWorkOrdersHandle())}     style={styles.touchWrapper}>
-            {/* Chrome, not content: a large device font size shrinks the
-                title to fit one line instead of wrapping the header. */}
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize)}
-              // txtStyle={styles.headerTextStyle(themeColors.headerText, textSize)}
               text={headerText}
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -328,13 +310,6 @@ const closeSyncErrorModal = () => {
       {/* </SvgTint> */}
       </ScaleLimit>
       <View style={styles.borderLine} />
-      {/* <View style={[styles.borderLine, {backgroundColor: themeColors.tertiary}]} /> */}
-
-      {/* {SettingsModalVisible && <SettingsModal
-        handleModal={closeSettingsModal}
-        ModalVisible={SettingsModalVisible}
-        navigation={navigation}
-      />} */}
       {DataSyncModalVisible &&<DataSyncModal
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
@@ -363,9 +338,6 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
   },
-// The side columns are at least a quarter each (the 1x layout) and widen when
-// the icons grow with the device font size; the title takes what is left
-// instead of a fixed half, so the icons never sit on top of it.
 iconStyle:{
   justifyContent: 'center',       
   minWidth: '25%',

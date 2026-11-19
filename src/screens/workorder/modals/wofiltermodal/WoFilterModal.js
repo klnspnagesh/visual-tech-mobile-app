@@ -128,18 +128,6 @@ const WoFilterModal = ({visible, onClose, onApply}) => {
             radius={0}
             style={styles.modalHeaderBar}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={styles.title}>Filters</Text> */}
-          {/*   <Pressable */}
-          {/*     testID={work_order_test_ids.work_order_list_filter_close} */}
-          {/*     accessible={true} */}
-          {/*     accessibilityLabel={work_order_test_ids.work_order_list_filter_close} */}
-          {/*     onPress={onClose} */}
-          {/*     hitSlop={8}> */}
-          {/*     <Icon name="close" size={scale(20)} color={Colors.black3} /> */}
-              {/* <Icon name="close" size={scale(20)} color={Colors.modalHeaderText} /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
 
           <ScrollView
             showsVerticalScrollIndicator={false}
@@ -308,7 +296,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'flex-end',
   },
-  // Keeps the old header's smaller gap above the first section.
   modalHeaderBar: {
     marginBottom: scale(4),
   },
@@ -326,19 +313,6 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: Colors.gray4,
     marginBottom: scale(8),
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: scale(4),
-    // backgroundColor: Colors.modalHeaderBg,
-    // paddingHorizontal: 8,
-    // Cancel the sheet's paddingHorizontal so the red bar runs edge to edge
-    // (it stays below the grabber).
-    marginHorizontal: -scale(16),
-    paddingHorizontal: scale(12),
-    paddingVertical: scale(8),
   },
   title: {
     fontSize: scale(18),

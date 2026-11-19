@@ -1,13 +1,4 @@
 import React, {useMemo, useState} from 'react';
-// import {
-  // Modal,
-  // View,
-  // Text,
-  // StyleSheet,
-  // Pressable,
-  // ScrollView,
-  // useWindowDimensions,
-// } from 'react-native';
 import {
   Modal,
   View,
@@ -159,19 +150,6 @@ const WoCalendarModal = ({visible, onClose, onApply, initialDates = []}) => {
             inset={{top: 0, horizontal: scale(16)}}
             radius={0}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={styles.title}>Select Dates</Text> */}
-          {/*   <Pressable */}
-          {/*     testID={work_order_test_ids.work_order_list_calendar_close} */}
-          {/*     accessible={true} */}
-          {/*     accessibilityLabel={work_order_test_ids.work_order_list_calendar_close} */}
-          {/*     onPress={onClose} */}
-          {/*     disabled={isApplying} */}
-          {/*     hitSlop={8}> */}
-          {/*     <Icon name="close" size={scale(20)} color={isApplying ? Colors.gray4 : Colors.black3} /> */}
-              {/* <Icon name="close" size={scale(20)} color={isApplying ? Colors.gray4 : Colors.modalHeaderText} /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
 
           <View style={styles.calendarWrapper}>
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -233,19 +211,6 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: Colors.gray4,
     marginBottom: scale(8),
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: scale(8),
-    // backgroundColor: Colors.modalHeaderBg,
-    // paddingHorizontal: 8,
-    // Cancel the sheet's paddingHorizontal so the red bar runs edge to edge
-    // (it stays below the grabber).
-    marginHorizontal: -scale(16),
-    paddingHorizontal: scale(12),
-    paddingVertical: scale(8),
   },
   title: {
     fontSize: scale(18),

@@ -1,12 +1,4 @@
 import React from 'react';
-// import {
-  // View,
-  // Modal,
-  // Image,
-  // ScrollView,
-  // StyleSheet,
-  // Pressable
-// } from 'react-native';
 import {
   View,
   Modal,
@@ -71,24 +63,6 @@ const NotesHistoryModal = ({
                   inset={0}
                   radius={10}
                 />
-                {/* <View style={styles.close}> */}
-                {/*   <CustomText */}
-                {/*     txtStyle={styles.headertext(fontSize)} */}
-                {/*     text={Strings.NOTEHISTORY} */}
-                {/*   /> */}
-                {/*   <Pressable */}
-                {/*     testID={notes_test_ids.notes_history_modal_close} */}
-                {/*     accessible={true} */}
-                {/*     accessibilityLabel={notes_test_ids.notes_history_modal_close} */}
-                {/*     onPress={() => { */}
-                {/*       handleNotesHistoryModal(!handleModal); */}
-                {/*     }}> */}
-                {/*     <Image */}
-                {/*       source={require(CloseImg)} */}
-                {/*       style={styles.img(iconSize)} */}
-                {/*     /> */}
-                {/*   </Pressable> */}
-                {/* </View> */}
                 <View style={{alignItems: 'flex-end'}}>
                   <View style={styles.dateandtext}>
                   </View>

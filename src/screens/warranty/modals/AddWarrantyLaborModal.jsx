@@ -1,14 +1,4 @@
 import React, { useRef, useState } from 'react';
-// import {
-  // Modal,
-  // View,
-  // Text,
-  // StyleSheet,
-  // Pressable,
-  // KeyboardAvoidingView,
-  // ScrollView,
-  // Platform,
-// } from 'react-native';
 import {
   Modal,
   View,
@@ -22,7 +12,6 @@ import { theme } from '../../../theme';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import DynamicButton from '../../../components/DynamicButton';
-// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import { getTechnicianAync } from '../../../services/TechnicianService';
@@ -141,21 +130,6 @@ const AddWarrantyLaborModal = ({ visible, onClose, onSave }) => {
             radius={10}
             style={styles.headerBar}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={styles.headerText}>Add Labor</Text> */}
-          {/*   <Pressable */}
-          {/*     onPress={handleCancel} */}
-          {/*     disabled={Boolean(activeDropdownId)} */}
-          {/*     hitSlop={8} */}
-          {/*     // style={styles.closeButton} */}
-          {/*     testID={add_warranty_labor_modal_test_ids.close_button} */}
-          {/*     accessible={true} */}
-          {/*     accessibilityLabel={add_warranty_labor_modal_test_ids.close_button} */}
-          {/*   > */}
-          {/*     <CloseIcon width={24} height={24} /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
-
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
             <View style={styles.dropdownSection}>
               <CustomSearchDropdown
@@ -268,17 +242,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding:10,
-    // backgroundColor: Colors.blue7,
-    // backgroundColor: Colors.modalHeaderBg,
-    // paddingVertical: 14,
-    // paddingHorizontal: 16,
-  },
-  // ModalHeader override: keep the old header's padding, no gap below.
   headerBar: {
     paddingHorizontal: 10,
     paddingVertical: 10,

@@ -687,27 +687,7 @@ useEffect(() => {
                     inset={10}
                     radius={8}
                   />
-                  {/* <View style={styles.settingstxtView}> */}
-                  {/*   <View style={styles.memoryBoardHeaderName}> */}
-                  {/*     <Text */}
-                  {/*       style={styles.headertext(fontSize)} */}
-                  {/*       numberOfLines={2}> */}
-                  {/*       {preview?.workflow_name */}
-                  {/*         ? preview?.workflow_name */}
-                  {/*         : preview?.label} */}
-                  {/*     </Text> */}
-                  {/*   </View> */}
-                  {/*     <View> */}
-                  {/*       <AiEnableDisableHandler */}
-                  {/*         isConnected={IsConnected} */}
-                  {/*         aiLoading={aiLoading} */}
-                  {/*         aiHandler={aiHandler} */}
-                  {/*         handleCancelButton={handleCancelButton} */}
-                  {/*         disabled={isRemoveProgress} */}
-                  {/*         iconSizeValue={22} */}
-                  {/*       /> */}
-                  {/*     </View> */}
-                  {/* </View> */}
+                 
 
                   <View>
                     <Text
@@ -902,28 +882,7 @@ useEffect(() => {
                     inset={10}
                     radius={8}
                   />
-                  {/* <View style={styles.settingstxtView}> */}
-                  {/*   <View style={styles.memoryBoardHeaderName}> */}
-                  {/*     <Text */}
-                  {/*       style={styles.headertextid(fontSize)} */}
-                  {/*       numberOfLines={2}> */}
-                  {/*       {preview?.equipment_type}/ */}
-                  {/*       {preview?.manufacturer?.manufacturer_name */}
-                  {/*         ? preview?.manufacturer?.manufacturer_name */}
-                  {/*         : preview?.manufacturer_code} */}
-                  {/*     </Text> */}
-                  {/*   </View> */}
-                  {/* <View> */}
-                  {/* <AiEnableDisableHandler */}
-                  {/*   isConnected={IsConnected} */}
-                  {/*   aiLoading={aiLoading} */}
-                  {/*   aiHandler={aiHandler} */}
-                  {/*   handleCancelButton={handleCancelButton} */}
-                  {/*   disabled={isRemoveProgress} */}
-                  {/*   iconSizeValue={22} // optional */}
-                  {/* /> */}
-                  {/* </View> */}
-                  {/* </View> */}
+                 
                   <View style={{paddingHorizontal: 3}}>
                     <Text
                       style={{
@@ -1130,28 +1089,7 @@ useEffect(() => {
                     inset={10}
                     radius={8}
                   />
-                  {/* <View style={styles.settingstxtView}> */}
-                  {/*   <View style={styles.memoryBoardHeaderName}> */}
-                  {/*     <Text */}
-                  {/*       style={styles.headertext(fontSize)} */}
-                  {/*       numberOfLines={2}> */}
-                  {/*       {preview?.customer_name */}
-                  {/*         ? preview?.customer_name */}
-                  {/*         : preview?.name} */}
-                  {/*     </Text> */}
-                  {/*   </View> */}
-
-                  {/* <View> */}
-                  {/*  <AiEnableDisableHandler */}
-                  {/*    isConnected={IsConnected} */}
-                  {/*    aiLoading={aiLoading} */}
-                  {/*    aiHandler={aiHandler} */}
-                  {/*    handleCancelButton={handleCancelButton} */}
-                  {/*    disabled={isRemoveProgress} */}
-                  {/*    iconSizeValue={22} // optional */}
-                  {/*  /> */}
-                  {/*  </View> */}
-                  {/*  </View> */}
+                
                   <View>
                     <Text
                       style={{

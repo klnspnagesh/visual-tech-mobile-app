@@ -273,21 +273,6 @@ const PaymentProcessModal = ({
               inset={{ top: 0, horizontal: 0 }}
               radius={0}
             />
-            {/* <View style={styles.header}> */}
-            {/*   <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}> */}
-            {/*     {PAYMENT_PROCESS_SCREEN} */}
-            {/*   </Text> */}
-            {/*   <Pressable */}
-            {/*     onPress={handleClose} */}
-            {/*     hitSlop={8} */}
-            {/*     testID={payments_test_ids.payment_process_modal_close} */}
-            {/*     accessible={true} */}
-            {/*     accessibilityLabel={payments_test_ids.payment_process_modal_close} */}
-            {/*   > */}
-                {/* <Icon name="close" size={theme.iconSize.base} color={Colors.black3} /> */}
-            {/*     <CloseOverlay width={theme.iconSize.px22} height={theme.iconSize.px22} /> */}
-            {/*   </Pressable> */}
-            {/* </View> */}
 
             <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
               {receipt ? (

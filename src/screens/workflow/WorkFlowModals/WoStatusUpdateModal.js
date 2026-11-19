@@ -324,28 +324,6 @@ useEffect(() => {
         inset={{top: 5, horizontal: 0}}
         radius={5}
       />
-      {/* <View style={styles.settingstxtView}> */}
-      {/*   <View style={styles.filterIconView}> */}
-          {/* Title */}
-      {/*     <View style={styles.headerTextView}> */}
-      {/*       <CustomText */}
-      {/*         txtStyle={styles.headertext(fontSize)} */}
-      {/*         text={Strings.WORKORDERSTATUS} */}
-      {/*       /> */}
-      {/*     </View> */}
-
-          {/* Close Button */}
-      {/*     <View> */}
-      {/*       <Pressable testID={modal_test_ids.update_work_order_status_modal_close} */}
-      {/*         accessible={true} */}
-      {/*         accessibilityLabel={modal_test_ids.update_work_order_status_modal_close} */}
-      {/*         hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }} */}
-      {/*         onPress={onClose}> */}
-      {/*         <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
-      {/*       </Pressable> */}
-      {/*     </View> */}
-      {/*   </View> */}
-      {/* </View> */}
       </>
     );
   };

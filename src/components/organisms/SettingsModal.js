@@ -393,24 +393,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
             inset={moderateScale(14)}
             radius={moderateScale(12)}
           />
-          {/* <View style={styles.settingstxtView}> */}
-          {/*   <CustomText */}
-          {/*     txtStyle={styles.headertext(fontSize)} */}
-          {/*     text={settingsTechName( */}
-          {/*       `${userDetails?.first_name} ${userDetails?.last_name?.trim()}`, */}
-          {/*     )} */}
-          {/*   /> */}
-          {/*   <Pressable */}
-          {/*    testID={settings_modal_test_ids.settings_modal_close} */}
-          {/*    accessible={true} */}
-          {/*    accessibilityLabel={settings_modal_test_ids.settings_modal_close} */}
-          {/*    hitSlop={styles.hitSlopAvatar} */}
-          {/*  */}
-          {/*     onPress={handleModal} */}
-          {/*   > */}
-          {/*     <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
+         
 
           {/* Everything under the title row scrolls: at a large text size the
               profile and clock block alone can fill the modal, which left the

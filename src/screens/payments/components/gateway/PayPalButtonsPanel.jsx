@@ -22,19 +22,7 @@ import ModalHeader from '../../../../components/molecules/ModalHeader';
 
 const formatUsd = n => `$ ${(Number(n) || 0).toFixed(2)}`;
 
-// PayPal's own Buttons SDK only tells the buyer's approval to the page via a real popup window's
-// window.opener/postMessage link. react-native-webview's onOpenWindow (RNCWebChromeClient.onCreateWindow)
-// intercepts a window.open() call only to read its target URL and then blocks the navigation outright —
-// there is no RN WebView path that preserves that opener relationship, on Android or iOS. So instead of
-// rendering PayPal's JS SDK buttons (which mirrors visual-tech-web's paypal_buttons.js but can never
-// receive onApprove here), mobile drives the same /Payments/paypal/orders create+capture endpoints the
-// web buttons use, but opens PayPal's hosted approval page (checkoutnow, with the order id as its
-// `token` query param) as a plain navigation in a modal WebView — no SDK, no popup.
-//
-// The hosted page also accepts a `fundingSource` param (the same value PayPal's own SDK posts to its
-// internal UpdateClientConfig call when one of its branded buttons is tapped: "paypal", "venmo",
-// "paylater", "card") that jumps the buyer straight into that flow instead of landing on the generic
-// chooser — that's how we reproduce web's PayPal/Venmo/Pay Later/Card button row without the SDK widget.
+
 const FUNDING_SOURCES = [
   {
     key: 'paypal',
@@ -326,31 +314,6 @@ const PayPalButtonsPanel = ({
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContainer}>
-            {/* <View style={styles.modalHeader}> */}
-              {/* <Text */}
-                {/* style={styles.modalTitle} */}
-                {/* numberOfLines={1} */}
-                {/* adjustsFontSizeToFit */}
-                {/* minimumFontScale={0.5} */}
-              {/* > */}
-                {/* PayPal Checkout */}
-              {/* </Text> */}
-              {/* <Pressable */}
-                {/* onPress={cancel} */}
-                {/* disabled={state === 'capturing'} */}
-                {/* hitSlop={8} */}
-                {/* testID={payments_test_ids.paypal_cancel_button} */}
-                {/* accessible */}
-                {/* accessibilityLabel={payments_test_ids.paypal_cancel_button} */}
-              {/* > */}
-                {/* <Icon */}
-                  {/* name="close" */}
-                  {/* size={theme.iconSize.base} */}
-                  {/* color={Colors.black3} */}
-                  {/* // color={Colors.modalHeaderText} */}
-                {/* /> */}
-              {/* </Pressable> */}
-            {/* </View> */}
             <ModalHeader
               radius={16}
               style={styles.modalHeaderBar}

@@ -1,5 +1,4 @@
 import React from 'react';
-// import {theme} from '../../../theme';
 import {
   View,
   Text,
@@ -12,7 +11,6 @@ import {
 import {
   ModalPositions,
 } from '../../../utils/Values';
-// import CustomText from '../../../components/atoms/CustomText';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -23,8 +21,7 @@ import DynamicButton from '../../../components/DynamicButton.jsx';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId.js';
 import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles.js';
 import Strings from '../../../utils/Strings.js';
-// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
-// import Colors from '../../../utils/Colors';
+
 
 const WorningCancelDeleteModal = ({
   isVisible,
@@ -51,7 +48,6 @@ const WorningCancelDeleteModal = ({
           <View>
             <TouchableWithoutFeedback>
               <View style={WorningCancelDeleteModalStyles.modalView}>
-                {/* <View style={WorningCancelDeleteModalStyles.ImageGalleryView}> */}
                 <ModalHeader
                   title={'Warning!!!'}
                   onClose={onClose}
@@ -60,34 +56,6 @@ const WorningCancelDeleteModal = ({
                   radius={8}
                   style={styles.modalHeaderBar}
                 />
-                {/* <View */}
-                {/*   style={[ */}
-                {/*     WorningCancelDeleteModalStyles.ImageGalleryView, */}
-                {/*     styles.header, */}
-                {/*   ]}> */}
-                {/*   <View style={WorkflowIsOnWorkOrderModalStyles.fisrtView}> */}
-                {/*     <CustomText */}
-                {/*       // txtStyle={WorningCancelDeleteModalStyles.ImageGallerytxt( */}
-                {/*       //   fontSize, */}
-                {/*       // )} */}
-                {/*       txtStyle={[ */}
-                {/*         WorningCancelDeleteModalStyles.ImageGallerytxt( */}
-                {/*           fontSize, */}
-                {/*         ), */}
-                {/*         styles.headerText, */}
-                {/*       ]} */}
-                {/*       text={'Warning!!!'} */}
-                {/*     /> */}
-
-                {/*     <Pressable */}
-                {/*       testID={workflow_modal_test_ids.workflow_cancel_delete_close} */}
-                {/*       accessible={true} */}
-                {/*       accessibilityLabel={workflow_modal_test_ids.workflow_cancel_delete_close} */}
-                {/*       onPress={onClose}> */}
-                {/*       <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
-                {/*     </Pressable> */}
-                {/*   </View> */}
-                {/* </View> */}
 
                 <View>
                   <Text
@@ -146,24 +114,7 @@ const WorningCancelDeleteModal = ({
 
 export default WorningCancelDeleteModal;
 
-// Red header bar, pulled out over the card's padding (padding 10 in
-// WorningCancelDeleteModalStyles.modalView) so it runs edge to edge.
 const styles = StyleSheet.create({
-  header: {
-    alignItems: 'center',
-    marginTop: -10,
-    marginHorizontal: -10,
-    marginBottom: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-  },
-  headerText: {
-    // color: Colors.modalHeaderText,
-  },
-  // Keeps the old header's gap below the shared ModalHeader.
   modalHeaderBar: {
     marginBottom: 6,
   },

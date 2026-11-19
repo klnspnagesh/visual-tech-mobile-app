@@ -130,16 +130,7 @@ const ChartDateSelector = ({
             radius={12}
             style={styles.headerBar}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={styles.headerTitle(fontSize)}>Date Range Selection</Text> */}
-          {/*   <Pressable */}
-          {/*     testID={charts_test_ids.chart_date_selector_close} */}
-          {/*     accessible={true} */}
-          {/*     accessibilityLabel={charts_test_ids.chart_date_selector_close} */}
-          {/*     onPress={handleClose} hitSlop={8}> */}
-          {/*     <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
+          
 
           {/* Body: scrolls when large text makes it taller than the screen */}
           <ScrollView style={styles.bodyScroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">

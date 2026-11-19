@@ -10,23 +10,7 @@ import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { attachmentCachePath } from '../../../services/LocalDeviceStorage';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
-/*
- * Fetches a manual that the app's native downloader is refused (HTTP 403 etc.)
- * because the host sits behind a bot check such as Cloudflare's "Just a
- * moment..." page. The check needs a real browser engine, so the file is
- * fetched from inside a WebView on the manual's own site:
- *
- * 1. A blank page with the manual site's origin tries a same-origin fetch of
- *    the file. Hosts that only reject the native downloader pass here.
- * 2. Otherwise the WebView opens the manual URL, the bot check runs (the user
- *    completes it if it asks), and when it navigates on to the file that
- *    navigation is stopped and the file is fetched from the page instead. The
- *    WebView never loads the PDF itself: Android would hand it to the system
- *    DownloadManager instead of the app.
- * 3. The bytes come back to the app in base64 chunks, one per request so the
- *    bridge isn't flooded, and are saved at the path downloadAttachmentToCache
- *    uses, so the next open is served from the cache.
- */
+
 
 // Multiple of 3 so every chunk is whole base64 without padding.
 const CHUNK_BYTES = 786432;
@@ -303,27 +287,9 @@ const ManualWebFetcher = ({ url, fileName, title, onDone, onFailed, onCancel, on
       style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
       testID={equipment_test_ids.equipment_library_manual_web_modal}
     >
-      {/* <View style={styles.header}> */}
-        {/* {!!title && ( */}
-          {/* <Text style={styles.title} numberOfLines={2}> */}
-            {/* {title} */}
-          {/* </Text> */}
-        {/* )} */}
-        {/* <View style={styles.statusRow}> */}
-          {/* {busy && <ActivityIndicator size="small" color={Colors.blue7} style={styles.spinner} />} */}
-          {/* {busy && <ActivityIndicator size="small" color={Colors.modalHeaderText} style={styles.spinner} />} */}
-          {/* <Text */}
-            {/* style={styles.statusText} */}
-            {/* testID={equipment_test_ids.equipment_library_manual_web_status} */}
-            {/* accessibilityLabel={equipment_test_ids.equipment_library_manual_web_status} */}
-          {/* > */}
-            {/* {statusText(status)} */}
-          {/* </Text> */}
-        {/* </View> */}
-      {/* </View> */}
+    
       <ModalHeader
         style={styles.modalHeaderBar}
-        // Title plus the live status line (it keeps its testID), so a node.
         title={
           <View>
             {!!title && (
@@ -381,10 +347,6 @@ const ManualWebFetcher = ({ url, fileName, title, onDone, onFailed, onCancel, on
   );
 };
 
-/**
- * request: { url, fileName, title } while a manual is being fetched, else null.
- * onDone(localPath) once the PDF is saved; onFailed(error) if it can't be.
- */
 const ManualWebDownloadModal = ({ request, onDone, onFailed, onCancel, onOpenInBrowser }) => (
   <Modal visible={!!request} animationType="slide" onRequestClose={onCancel}>
     {request ? (

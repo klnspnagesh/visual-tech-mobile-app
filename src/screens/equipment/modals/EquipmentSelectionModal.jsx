@@ -1,14 +1,4 @@
 import React, { useEffect } from 'react';
-// import {
-  // Modal,
-  // View,
-  // Text,
-  // StyleSheet,
-  // useWindowDimensions,
-  // Pressable,
-  // FlatList,
-  // KeyboardAvoidingView,
-// } from 'react-native';
 import {
   Modal,
   View,
@@ -136,22 +126,7 @@ const EquipmentSelectionModal = ({
               inset={6}
               radius={8}
             />
-            {/* <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}> */}
-            {/* <View style={[{ flexDirection: 'row', justifyContent: 'space-between' }, styles.header]}> */}
-              {/* <View style={{ flexShrink: 1 }}> */}
-                {/* <Text style={styles.title}>Please select equipment</Text> */}
-                {/* <Text style={[styles.title, styles.headerText]}>Please select equipment</Text> */}
-              {/* </View> */}
-              {/* <View> */}
-                {/* <Pressable */}
-                  {/* testID={equipment_test_ids.equipment_selection_modal_close} */}
-                  {/* accessible={true} */}
-                  {/* accessibilityLabel={equipment_test_ids.equipment_selection_modal_close} */}
-                  {/* onPress={onClose}> */}
-                  {/* <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
-                {/* </Pressable> */}
-              {/* </View> */}
-            {/* </View> */}
+           
             <View style={{flex: 1}}>
               {equipList?.length > 3 && (
               <View style={{ width: '99%' }}>
@@ -195,14 +170,6 @@ const EquipmentSelectionModal = ({
             </View>
 
           </View>
-          {/* <View style={{flexDirection: 'row', justifyContent: 'center', marginTop:'auto',paddingTop: 10,}}>
-                    <Pressable onPress={onClose} style={styles.button}>
-                        <Text style={{ color: '#fff' }}>Close</Text>
-                    </Pressable>
-                    <Pressable onPress={onClose} style={styles.button}>
-                        <Text style={{ color: '#fff' }}>Add Equipment</Text>
-                    </Pressable>
-                  </View> */}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -224,21 +191,6 @@ const styles = StyleSheet.create({
     padding: 6,
     elevation: 5,
   },
-  // Red header bar, pulled out over the card's padding (6 in modalContainer)
-  // so it runs edge to edge.
-  header: {
-    alignItems: 'center',
-    marginTop: -6,
-    marginHorizontal: -6,
-    marginBottom: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-  },
-  // marginBottom 16 on title spaced it from the list; the bar's own
-  // marginBottom does that now.
   headerText: {
     marginBottom: 0,
     // color: Colors.modalHeaderText,

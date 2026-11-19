@@ -1,12 +1,4 @@
 import React from 'react';
-// import {
-  // View,
-  // Text,
-  // Modal,
-  // TouchableWithoutFeedback,
-  // Pressable,
-  // StyleSheet,
-// } from 'react-native';
 import {
   View,
   Text,
@@ -17,7 +9,6 @@ import {
 import {
   ModalPositions,
 } from '../../../utils/Values';
-// import CustomText from '../../../components/atoms/CustomText';
 import {WorningNotSelectedModalStyles} from './WorningNotSeinModalStyles';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import ArrowIcon from '../../../assets/Images/arrowLeft.svg';
@@ -25,7 +16,6 @@ import DynamicButton from '../../../components/DynamicButton';
 import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles';
 import Strings from '../../../utils/Strings';
-// import Colors from '../../../utils/Colors';
 import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
@@ -53,22 +43,6 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                   title={'Not selected !!!'}
                   radius={8}
                 />
-                {/* <View */}
-                {/*   style={[ */}
-                {/*     WorningNotSelectedModalStyles.ImageGalleryView, */}
-                {/*     styles.header, */}
-                {/*   ]}> */}
-                {/*   <View style={WorningNotSelectedModalStyles.fisrtView}> */}
-                {/*     <CustomText */}
-                {/*       // txtStyle={WorningNotSelectedModalStyles.ImageGallerytxt} */}
-                {/*       txtStyle={[ */}
-                {/*         WorningNotSelectedModalStyles.ImageGallerytxt, */}
-                {/*         styles.headerText, */}
-                {/*       ]} */}
-                {/*       text={'Not selected !!!'} */}
-                {/*     /> */}
-                {/*   </View> */}
-                {/* </View> */}
 
                 <View>
                   <Text
@@ -123,19 +97,3 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
 
 export default WorningNotSelectedModal;
 
-// Red header bar. The card (WorningNotSelectedModalStyles.modalView) has no
-// padding, so the row already runs edge to edge.
-// const styles = StyleSheet.create({
-  // header: {
-    // alignItems: 'center',
-    // marginBottom: 6,
-    // paddingHorizontal: 8,
-    // paddingVertical: 6,
-    // // backgroundColor: Colors.modalHeaderBg,
-    // borderTopLeftRadius: 8,
-    // borderTopRightRadius: 8,
-  // },
-  // headerText: {
-    // // color: Colors.modalHeaderText,
-  // },
-// });

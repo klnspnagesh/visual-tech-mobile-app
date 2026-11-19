@@ -6,9 +6,7 @@ export const DEFAULT_THEME_COLORS = Object.freeze({
 });
 export const THEME_COLOR_KEYS = Object.keys(DEFAULT_THEME_COLORS);
 
-// Where the division's and sponsor's colours sit on the /auth/login response:
-// the division's are the bare color_* fields and the sponsor's are
-// sponsor_color_* (both as web reads them).
+
 export const LOGIN_COLOR_FIELDS = Object.freeze({
   division: {
     color_primary: 'color_primary',
@@ -21,9 +19,7 @@ export const LOGIN_COLOR_FIELDS = Object.freeze({
     color_tertiary: 'sponsor_color_tertiary',
   },
 });
-// The user's own colours are not top-level fields: they are the `colors`
-// section of the login's user_setting.setting_data (web's
-// USER_SETTING_COLOR_FIELDS), saved from web's User Profile / User Setup.
+
 export const USER_SETTING_COLOR_FIELDS = Object.freeze({
   color_primary: 'user_primary_color',
   color_secondary: 'user_secondary_color',
@@ -72,8 +68,7 @@ export const userColorsToSettingData = colors =>
     THEME_COLOR_KEYS.map(key => [USER_SETTING_COLOR_FIELDS[key], validThemeColor(colors?.[key])]),
   );
 
-// The quick picks in the profile colour picker: the application defaults, then
-// the preset row of web's picker (react-color SketchPicker's presetColors).
+
 export const THEME_COLOR_PRESETS = Object.freeze([
   '#4189CD',
   '#1A60A3',
@@ -206,10 +201,7 @@ const NAMED_INK = Object.freeze({
 const RGB_FUNCTION = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i;
 const HEX_ANY = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
-// The body-colour wrappers ask these about every style they paint, on every
-// render, and an app only ever writes a few dozen distinct colour strings - so
-// each answer is kept per string instead of re-running the regexes. Results
-// are shared: callers must not mutate them.
+
 const COLOUR_CACHE_MAX = 512;
 const cachedPerString = fn => {
   const cache = new Map();
@@ -229,11 +221,7 @@ const cachedPerString = fn => {
   };
 };
 
-/**
- * {r, g, b} of any colour string the app writes as ink - #rgb, #rrggbb,
- * #rrggbbaa, rgb()/rgba() and a few names - or null. A fully transparent
- * colour is null too: it draws nothing.
- */
+
 export const parseInk = cachedPerString(value => {
   if (typeof value !== 'string') {
     return null;
@@ -258,9 +246,7 @@ export const parseInk = cachedPerString(value => {
   return null;
 });
 
-// A neutral is black, white or a grey: its channels sit close together. The
-// fixed text colours (Colors.black, gray1, gray_7, '#555', ...) all are;
-// a status colour, a link blue or a required-field red is not.
+
 const NEUTRAL_SPREAD = 40;
 const DARK_INK_BRIGHTNESS = 160;
 
@@ -280,11 +266,7 @@ export const neutralInkTone = cachedPerString(value => {
   return brightness(rgb) < DARK_INK_BRIGHTNESS ? 'dark' : 'light';
 });
 
-/**
- * Whether a background is the app's plain white surface - the one web paints
- * with --bodycolor. Pale greys (#F2F2F2, #E0E0E0 chips) and any translucent
- * white (an overlay, a highlight) are not: they keep their own colour.
- */
+
 export const isOpaqueWhite = cachedPerString(value => {
   if (typeof value !== 'string') {
     return false;
@@ -309,15 +291,7 @@ const toHex = ({r, g, b}) =>
     .map(n => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0'))
     .join('')}`.toUpperCase();
 
-/**
- * The tint for a surface painted `color`: { color, surface } where `color`
- * is the ink that reads on it, or null when the app's default dark ink
- * already reads there (a light surface) - nothing then needs repainting.
- * undefined when `color` paints nothing (transparent, unset): the surface
- * underneath still decides.
- */
-// One object per colour, so a context carrying a tint keeps its identity
-// across renders and does not re-render every Text underneath.
+
 const surfaceTintCache = new Map();
 const SURFACE_TINT_CACHE_MAX = 256;
 
@@ -338,11 +312,7 @@ export const surfaceTintFor = color => {
   return tint;
 };
 
-/**
- * Everything a screen paints with, from the three resolved colours. The
- * mobile equivalents of web's --bodycolor / --headercolor / --tertiarycolor
- * CSS variables and their computed *txt pairs.
- */
+
 export const buildThemePalette = colors => {
   const body = validThemeColor(colors?.color_primary) || DEFAULT_THEME_COLORS.color_primary;
   const header = validThemeColor(colors?.color_secondary) || DEFAULT_THEME_COLORS.color_secondary;
@@ -366,13 +336,6 @@ export const buildThemePalette = colors => {
   };
 };
 
-/**
- * A button's colours, same as web's (.cmnbtn / GlobalComponents/button.js):
- * filled with the header colour and its contrast text, and the tertiary
- * colour while pressed (web's hover/press). `fill` is the background (and
- * border, so a restated grey border never rings it); `text` is the label and
- * icon colour.
- */
 export const buttonPaint = (palette, pressed = false) =>
   pressed
     ? {fill: palette.tertiary, text: palette.tertiaryText}

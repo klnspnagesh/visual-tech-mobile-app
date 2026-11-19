@@ -44,9 +44,6 @@ const EquipAttachmentModal = ({
             radius={50}
             titleStyle={styles.headerTitle}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={styles.headerText}>{Strings.ATTACH}</Text> */}
-          {/* </View> */}
           <View style={styles.optionContainer}>
             <Pressable
               testID={equipment_test_ids.equipment_attachment_modal_camera}
@@ -103,9 +100,6 @@ const styles = StyleSheet.create({
     // Clips the red header bar to the sheet's 50px top corners.
     overflow: 'hidden',
   },
-  // Red header bar, pulled out over the sheet's padding (20 vertical, 30
-  // horizontal) so it runs edge to edge. Title centred so the rounded
-  // corners don't clip it.
   header: {
     alignSelf: 'stretch',
     marginTop: -20,
@@ -123,9 +117,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     // color: Colors.modalHeaderText,
   },
-  // The sheet is dark, so the default near-black header title is unreadable.
-  // Now the header bar is themed (ModalHeader, as on web), so its own computed
-  // text colour applies instead.
   headerTitle: {
     // color: Colors.white,
   },

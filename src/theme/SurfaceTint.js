@@ -1,41 +1,4 @@
-/**
- * =========================================================
- * THE TENANT BODY COLOUR, APP-WIDE - LIKE WEB'S --bodycolor
- * =========================================================
- *
- * Web sets `body { background-color: var(--bodycolor) }`, paints cards with
- * it too, and draws text in its contrast colour (--bodycolortxt). Mobile
- * screens hard-code white instead (Colors.white, '#fff' - some 400 of them),
- * so installScaling.js swaps react-native's View, ScrollView, lists,
- * Pressable and Touchables for wrappers that do the same at render time:
- *
- *   - an opaque white background is painted with the body colour
- *     (pale greys, coloured fills and translucent white keep their own)
- *   - every element with a background of its own is a surface: the Text and
- *     Svg wrappers repaint the neutral ink inside it to read on that colour
- *
- * Ink rules (Text / TextInput / .svg):
- *   - unset, black or a grey         -> the surface's contrast colour
- *   - coloured (link, status, red *) -> untouched
- *   - pale grey / white              -> untouched
- *   - .svg: only dark neutral paint is repainted; an explicit <SvgTint> wins
- *
- * On a light surface nothing is repainted - the app's dark ink already reads
- * there - and while the body colour is white the wrappers do no work at all.
- *
- * A component that paints a fill React Native cannot see (a style the
- * wrappers do not get, an Animated.View) wraps its content in
- * <Surface color={fill}>. A <Modal> drops the opening screen's tint; its own
- * white cards are painted and tinted like any other.
- *
- * Dialog edges: on white a dialog card stood out against the dimmed screen,
- * but painted with the body colour it runs into the screen behind it (the
- * same colour, dimmed). Inside a <Modal> (or a <ModalEdge>, for a Paper
- * Portal) the first white (or body-coloured) surface down each branch - the
- * card - is outlined in the body's contrast colour at half strength. A
- * full-screen page (flex and no rounded corners) is left without one, and a
- * coloured border keeps its colour.
- */
+
 import React, {createContext, useContext, useMemo} from 'react';
 import {StyleSheet} from 'react-native';
 import {
@@ -250,17 +213,7 @@ const paintStyleProps = (styleProps, values, body, edgePending) => {
   return {overrides, surface, edged};
 };
 
-/**
- * Wraps a react-native component so its `styleProps` are painted and its
- * content is tinted for the colour it draws (see the header). A function
- * style (Pressable) is painted per press state; its surface is read from the
- * resting state.
- *
- * The paint is memoised on the style props themselves, so an element that
- * re-renders with the same styles (a StyleSheet style, a list row whose
- * parent re-rendered) skips it, and a Pressable's style function keeps its
- * identity across renders.
- */
+
 export const makeSurfacePainted = (Base, styleProps = ['style']) => {
   if (styleProps.length > 2) {
     throw new Error('makeSurfacePainted: at most two style props');
@@ -281,28 +234,7 @@ export const makeSurfacePainted = (Base, styleProps = ['style']) => {
     }
 
     const {overrides, surface, edged} = paint;
-    // Old: the providers were added only when they changed something, so a
-    // background change (a dropdown opening, a field disabled, a row selected)
-    // switched the element between <Base> and <Provider><Base> - a different
-    // tree to React, which remounted everything below it (a TextInput lost its
-    // focus and text, mount effects ran again).
-    // let element = <Base ref={ref} {...props} {...overrides} />;
-    // if (edged) {
-    //   element = (
-    //     <ModalEdgeContext.Provider value={false}>{element}</ModalEdgeContext.Provider>
-    //   );
-    // }
-    // const own = surface === undefined ? undefined : surfaceTintFor(surface);
-    // if (own === undefined || own === outer) {
-    //   return element;
-    // }
-    // return (
-    //   <SurfaceTintContext.Provider value={own}>{element}</SurfaceTintContext.Provider>
-    // );
-
-    // While a body colour is on, the shape is always the same: both providers,
-    // passing the outer values through when this element changes nothing. The
-    // values are cached objects/booleans, so an unchanged one re-renders nothing.
+   
     const own = surface === undefined ? undefined : surfaceTintFor(surface);
     return (
       <SurfaceTintContext.Provider value={own === undefined ? outer : own}>

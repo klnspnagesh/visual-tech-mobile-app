@@ -111,17 +111,6 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
           <View style={WorkFlowModalStyles.centeredView}>
             <TouchableWithoutFeedback accessible={false}>
               <View style={[WorkFlowModalStyles.DelEqptmodalView(orientation), styles.card]}>
-              {/* <View style={WorkFlowModalStyles.completeWoView}> */}
-              {/* <View style={[WorkFlowModalStyles.completeWoView, styles.header]}> */}
-                {/* <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}> */}
-                {/* <Text */}
-                  {/* style={[ */}
-                    {/* WorkFlowModalStyles.deletetagTxt(fontSize), */}
-                    {/* styles.headerText, */}
-                  {/* ]}> */}
-                  {/* Rename File */}
-                {/* </Text> */}
-              {/* </View> */}
               <ModalHeader
                 title="Rename File"
                 centerTitle
@@ -149,10 +138,7 @@ const AttachmentRenameModal = ({ visible, currentName, onClose, onSave, isNameCo
                   autoCorrect={false}
                   maxLength={255}
                   editable={!isSaving}
-                  // Long step/workflow names got clipped in a single-line input with
-                  // no way to see the rest — let it wrap and grow with the content
-                  // (capped so it doesn't push the buttons off-screen; scrolls
-                  // internally past that).
+
                   multiline
                   textAlignVertical="top"
                   placeholder="Enter file name"
@@ -215,15 +201,6 @@ export default AttachmentRenameModal;
 const styles = StyleSheet.create({
   card: {
     paddingVertical: 12,
-  },
-  // Red header bar, pulled up over the card's paddingVertical 12 so it runs
-  // edge to edge (the card has no horizontal padding).
-  header: {
-    marginTop: -12,
-    paddingVertical: 8,
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
   },
   headerText: {
     // color: Colors.modalHeaderText,

@@ -1,6 +1,5 @@
 import React from 'react';
 import {View, Text, Modal, StyleSheet, ScrollView, ActivityIndicator,} from 'react-native';
-
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
@@ -58,9 +57,6 @@ const ShowMessageModal = ({
           <View style={WorkFlowModalStyles.centeredView}>
             <View style={WorkFlowModalStyles.pswdmodalView(orientation)}>
               <ModalHeader title={title || Strings.MESSAGE} numberOfLines={0} radius={10} />
-              {/* <View style={styles.header}> */}
-                {/* <Text style={styles.headerText}>{title || Strings.MESSAGE}</Text> */}
-              {/* </View> */}
               <View style={styles.modalView}>
                 <View style={styles.contentView}>
                   {/* Scrolls a long message at a large text size instead of clipping it. */}

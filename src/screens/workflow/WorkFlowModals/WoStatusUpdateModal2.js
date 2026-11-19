@@ -22,7 +22,6 @@ import {
   alignProps,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-// import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import { wostatusasync } from '../../../services/WorkOrderService';
 import { EventRegister } from 'react-native-event-listeners';
@@ -46,9 +45,7 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import Search from '../../workorder/search/Search';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import DynamicButton from '../../../components/DynamicButton';
@@ -293,29 +290,7 @@ const WoStatusUpdateModal2 = ({
   const WoStatusModalHeader = ({ fontSize, iconSizeValue, onClose }) => {
     return (
       <>
-      {/* <View style={styles.settingstxtView}> */}
-        {/* <View style={styles.filterIconView}> */}
-          {/* Title */}
-          {/* <View style={styles.headerTextView}> */}
-            {/* <CustomText */}
-              {/* txtStyle={styles.headertext(fontSize)} */}
-              {/* text={Strings.WORKORDERSTATUS} */}
-            {/* /> */}
-          {/* </View> */}
-
-          {/* Close Button */}
-          {/* <View> */}
-            {/* <Pressable testID={modal_test_ids.update_work_order_2_status_modal_close} */}
-              {/* accessible={true} */}
-              {/* accessibilityLabel={modal_test_ids.update_work_order_2_status_modal_close} */}
-              {/* hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }} */}
-             {/* onPress={onClose}> */}
-              {/* <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
-            {/* </Pressable> */}
-          {/* </View> */}
-        {/* </View> */}
-      {/* </View> */}
-      {/* The caller's onLayout wrapper measures this header's height. */}
+    
       <ModalHeader
         title={Strings.WORKORDERSTATUS}
         numberOfLines={2}
@@ -360,10 +335,7 @@ const WoStatusUpdateModal2 = ({
     );
   };
 
-  // Portrait keeps the original behavior unchanged: stay centered, shrink the available
-  // space via marginBottom so the modal re-centers higher up.
-  // Landscape (any platform) un-centers instead, so the modal top-aligns and moves up —
-  // previously this only happened on iOS, leaving Android landscape stuck behind the keyboard.
+
   const isLandscapeKeyboardVisible = !isPortrait && keyboardHeight > 50;
   const modalBottomOffset = isPortrait ? keyboardHeight : 0;
 

@@ -205,11 +205,6 @@ const CustomCalendarModal = ({
             radius={12}
             style={styles.modalHeaderBar}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={[styles.modalTitle, styles.headerText]}> */}
-          {/*     {`Select ${numericUnit}`} */}
-          {/*   </Text> */}
-          {/* </View> */}
           <View style={styles.pickerRow}>
             {numericUnit === 'Day of the week' ||
             numericUnit === 'Day of the week selection' ? (

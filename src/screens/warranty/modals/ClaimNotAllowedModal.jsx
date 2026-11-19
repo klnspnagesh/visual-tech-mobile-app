@@ -1,9 +1,7 @@
 import React from 'react';
-// import { Modal, View, Text, Pressable, StyleSheet } from 'react-native';
 import { Modal, View, Text, StyleSheet } from 'react-native';
 import Colors from '../../../utils/Colors';
 import { theme } from '../../../theme';
-// import CloseOverlayIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import { workflows_test_ids } from '../../../utils/AutomationTestId';
 import DynamicButton from '../../../components/DynamicButton';
@@ -20,18 +18,6 @@ const ClaimNotAllowedModal = ({ visible, vendorName, onClose }) => {
     >
       <View style={styles.overlay}>
         <View style={styles.container}>
-          {/* <View style={styles.header}> */}
-            {/* <Text style={styles.headerTitle}>Claim Not Allowed</Text> */}
-            {/* <Pressable */}
-              {/* testID={workflows_test_ids.claim_not_allowed_modal_close} */}
-              {/* accessible={true} */}
-              {/* accessibilityLabel={workflows_test_ids.claim_not_allowed_modal_close} */}
-              {/* onPress={onClose} */}
-              {/* hitSlop={10} */}
-            {/* > */}
-              {/* <CloseOverlayIcon width={theme.iconSize.px23} height={theme.iconSize.px23} /> */}
-            {/* </Pressable> */}
-          {/* </View> */}
           <ModalHeader
             title="Claim Not Allowed"
             onClose={onClose}

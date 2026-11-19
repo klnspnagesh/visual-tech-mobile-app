@@ -12,17 +12,12 @@ import {theme} from '../../theme';
 import {
   ModalPositions,
 } from '../../utils/Values';
-// import CustomText from '../../components/atoms/CustomText';
 import {Varaitions} from '../../utils/constants';
-// import {useFontSize} from '../../components/FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import Colors from '../../utils/Colors';
-
-// import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import LogOutIcon from '../../assets/Images/logout.svg';
 import Avatar from '../../components/atoms/Avatar';
-// import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import DynamicButton from '../../components/DynamicButton';
 import ModalHeader from '../../components/molecules/ModalHeader';
 import { scale } from '../../utils/Responsive';
@@ -88,38 +83,7 @@ const modalWidth =
               inset={10}
               radius={8}
             />
-            {/* <View style={styles.headerRow(width)}> */}
-            {/*   <Avatar.Text */}
-            {/*     size={30} */}
-            {/*     label={getNameInitials( */}
-            {/*       props?.technicianName, */}
-            {/*     )} */}
-            {/*     style={styles.avatar} */}
-            {/*     labelStyle={styles.avatarLabel} */}
-            {/*   /> */}
-
-            {/*   <View style={styles.nameWrapper(width)}> */}
-            {/*     <CustomText */}
-            {/*       txtStyle={styles.nameText( */}
-            {/*         fontSize, */}
-            {/*       )} */}
-            {/*       text={props.technicianName} */}
-            {/*     /> */}
-            {/*   </View> */}
-            {/*   <Pressable */}
-            {/*     testID={technicians_test_ids.technician_modal_close} */}
-            {/*     accessible={true} */}
-            {/*     accessibilityLabel={technicians_test_ids.technician_modal_close} */}
-            {/*     onPress={props.props} */}
-            {/*     style={WoDetailsStyles.touchWrapper}> */}
-            {/*     <CloseIcon */}
-            {/*       width={iconSizeValue} */}
-            {/*       height={iconSizeValue} */}
-            {/*     /> */}
-            {/*   </Pressable> */}
-            {/* </View> */}
-
-            
+           
             {/* Buttons */}
             <View style={styles.buttonsRow}>
               <DynamicButton

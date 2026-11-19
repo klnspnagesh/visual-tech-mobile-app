@@ -38,24 +38,6 @@ const handleReportBugPress = () => {
         <View style={styles.modalBackground}>
           <TouchableWithoutFeedback>
             <View style={styles.bottomSheet}>
-              {/* <View style={{flexDirection:'row',justifyContent:'space-between'}}> */}
-              {/* <View style={styles.header}> */}
-                {/* <Text style={styles.title}>Report a Problem</Text> */}
-                {/* <Text style={[styles.title, styles.headerText]}>Report a Problem</Text> */}
-                {/* <Pressable */}
-                  {/* testID={utils_shared_test_ids.shake_report_modal_close} */}
-                  {/* accessible={true} */}
-                  {/* accessibilityLabel={utils_shared_test_ids.shake_report_modal_close} */}
-                  {/* onPress={onClose}> */}
-              {/* <View style={{ paddingHorizontal: 5 }}> */}
-                  {/* <CloseIcon */}
-                    {/* width={theme.iconSize.sm} */}
-                    {/* height={theme.iconSize.sm} */}
-                    {/* style={{ color: Colors.black }} */}
-                  {/* /> */}
-                {/* </View> */}
-                {/* </Pressable> */}
-              {/* </View> */}
               <ModalHeader
                 title="Report a Problem"
                 onClose={onClose}
@@ -67,8 +49,6 @@ const handleReportBugPress = () => {
                 radius={20}
                 style={styles.modalHeaderBar}
               />
-              {/* Everything under the title scrolls: at a large text size the
-                  sheet can be taller than the screen. */}
               <ScrollView bounces={false} alwaysBounceVertical={false}>
               <Text style={styles.desc}>
                 If a feature or product fails to function correctly, please
@@ -133,8 +113,6 @@ const styles = StyleSheet.create({
     fontFamily:theme.fontFamily.medium,
     // marginBottom: 10,
   },
-  // Red header bar, pulled out over the sheet's padding (padding 20) so it
-  // runs edge to edge.
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',

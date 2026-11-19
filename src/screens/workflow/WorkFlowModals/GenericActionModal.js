@@ -1,18 +1,10 @@
 import React from 'react';
-// import {
-  // Modal,
-  // View,
-  // Text,
-  // Pressable,
-  // StyleSheet,
-// } from 'react-native';
 import {
   Modal,
   View,
   Text,
   StyleSheet,
 } from 'react-native';
-// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import TimeLogIcon from '../../../assets/Images/TimeLog.svg';
 import DiscardIcon from '../../../assets/Images/Refresh.svg';
@@ -85,22 +77,6 @@ const GenericActionModal = ({
             closeTestID={workflow_modal_test_ids.workflow_generic_action_close}
             radius={10}
           />
-          {/* <View style={styles.header}> */}
-            {/* <Text style={[styles.headerTitle, { fontSize: theme.fontSize.lg }]}> */}
-              {/* {title} */}
-            {/* </Text> */}
-            {/* <Pressable */}
-              {/* testID={workflow_modal_test_ids.workflow_generic_action_close} */}
-              {/* accessible={true} */}
-              {/* accessibilityLabel={workflow_modal_test_ids.workflow_generic_action_close} */}
-              {/* onPress={handleClose} hitSlop={10}> */}
-              {/* <CloseIcon */}
-                {/* width={iconSizeValue} */}
-                {/* height={iconSizeValue} */}
-                {/* color={Colors.black} */}
-              {/* /> */}
-            {/* </Pressable> */}
-          {/* </View> */}
 
           {/* ===== Body ===== */}
           {description ? (
@@ -148,30 +124,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 10,
     overflow: 'hidden',
-  },
-
-  /* Header */
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    // marginTop: 6,
-    // paddingVertical: 6,
-    // Red bar runs edge to edge: no top gap, own vertical padding instead.
-    paddingVertical: 8,
-    // borderBottomWidth: 1,
-    borderColor: '#ddd',
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-  },
-  headerTitle: {
-    fontSize: theme.fontSize.lg,
-    color: Colors.black,
-    // color: Colors.modalHeaderText,
-    fontFamily: theme.fontFamily.bold,
-    flex: 1,
   },
 
   /* Body */

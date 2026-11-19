@@ -329,18 +329,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 inset={0}
                 radius={10}
               />
-              {/* <View style={[styles.header, isLandscape && styles.headerLandscape]}> */}
-              {/*   <Text style={styles.headerText(headerFontSize)}> */}
-              {/*     Create Customer */}
-              {/*   </Text> */}
-              {/*   <Pressable */}
-              {/*   testID={customer_test_ids.customer_creation_close} */}
-              {/*   accessible={true} */}
-              {/*   accessibilityLabel={customer_test_ids.customer_creation_close} */}
-              {/*   onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}> */}
-              {/*   <CloseMainIcon width={closeIconSize} height={closeIconSize}  /> */}
-              {/*   </Pressable> */}
-              {/* </View> */}
+            
 
               <ScrollView
                 style={isLandscape && { maxHeight: height * (Platform.OS === 'ios' ? 0.45 : 0.55) }}

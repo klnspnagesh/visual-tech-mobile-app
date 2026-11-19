@@ -38,12 +38,7 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
         style={styles.overlay} onPress={onCancel}>
         <TouchableWithoutFeedback>
           <View style={styles.container}>
-            {/* <Text style={styles.title(fontSize)}>Delete Workflow</Text> */}
-            {/* <View style={styles.header}> */}
-              {/* <Text style={[styles.title(fontSize), styles.headerText]}> */}
-                {/* Delete Workflow */}
-              {/* </Text> */}
-            {/* </View> */}
+           
             <ModalHeader
               title="Delete Workflow"
               inset={16}
@@ -125,18 +120,6 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     // marginBottom: 8,
   }),
-  // Red header bar, pulled out over the container's padding (padding 16) so it
-  // runs edge to edge.
-  header: {
-    marginTop: -16,
-    marginHorizontal: -16,
-    marginBottom: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    // backgroundColor: Colors.modalHeaderBg,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-  },
   headerText: {
     // color: Colors.modalHeaderText,
   },

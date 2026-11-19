@@ -1,14 +1,4 @@
 import React, { useEffect, useState } from 'react';
-// import {
-  // Modal,
-  // View,
-  // Text,
-  // StyleSheet,
-  // Pressable,
-  // KeyboardAvoidingView,
-  // ScrollView,
-  // Platform,
-// } from 'react-native';
 import {
   Modal,
   View,
@@ -70,18 +60,7 @@ const ReasonForDelayModal = ({ visible, delays, onCancel, onContinue }) => {
             closeTestID={reason_for_delay_modal_test_ids.close_button}
             radius={10}
           />
-          {/* <View style={styles.header}> */}
-            {/* <Text style={styles.headerText}>{REASON_FOR_DELAY.TITLE}</Text> */}
-            {/* <Pressable */}
-              {/* onPress={onCancel} */}
-              {/* hitSlop={8} */}
-              {/* testID={reason_for_delay_modal_test_ids.close_button} */}
-              {/* accessible={true} */}
-              {/* accessibilityLabel={reason_for_delay_modal_test_ids.close_button} */}
-            {/* > */}
-              {/* <CloseIcon width={24} height={24} /> */}
-            {/* </Pressable> */}
-          {/* </View> */}
+        
 
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
             <Text style={styles.hintText}>{REASON_FOR_DELAY.HINT}</Text>

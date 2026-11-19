@@ -1,12 +1,4 @@
 import React from 'react';
-// import {
-  // View,
-  // Text,
-  // Modal,
-  // Pressable,
-  // TouchableWithoutFeedback,
-  // StyleSheet,
-// } from 'react-native';
 import {
   View,
   Text,
@@ -52,11 +44,6 @@ const DeleteWorkFlowModal = ({
                   title={Strings.DELETE_WORKFLOW}
                   radius={10}
                 />
-                {/* <View style={styles.header}> */}
-                {/*   <Text style={styles.headerText}> */}
-                {/*     {Strings.DELETE_WORKFLOW} */}
-                {/*   </Text> */}
-                {/* </View> */}
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deleteWoTxt(fontSize)}>
                     {Strings.DELETEDESC}
@@ -93,23 +80,5 @@ const DeleteWorkFlowModal = ({
   );
 };
 
-// Red header bar. The card (DelWfmodalView) has no padding, so the bar sits
-// flush with its edges and only needs the card's top corner radius.
-// const styles = StyleSheet.create({
-  // header: {
-    // alignSelf: 'stretch',
-    // marginBottom: 8,
-    // paddingHorizontal: 12,
-    // paddingVertical: 8,
-    // // backgroundColor: Colors.modalHeaderBg,
-    // borderTopLeftRadius: 10,
-    // borderTopRightRadius: 10,
-  // },
-  // headerText: {
-    // fontSize: theme.fontSize.lg,
-    // fontFamily: theme.fontFamily.bold,
-    // // color: Colors.modalHeaderText,
-  // },
-// });
 
 export default DeleteWorkFlowModal;

@@ -51,11 +51,7 @@ const SharingOptionsModal = ({ visible, close, url, item, custId, equipObj = nul
   const [modalDisplayed, setModalDisplayed] = useState(true);
   const quickShareActiveRef = useRef(false);
 
-  // On Android, dismissSystemShareSheet relaunches the Activity, which genuinely takes
-  // the app through background/foreground, so AppState 'active' is a reliable signal
-  // that the share chooser closed. On iOS the share sheet is presented in-process, so
-  // AppState never leaves 'active' while it's up - we ask the native module directly
-  // instead of trusting a JS-side flag there.
+
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextState => {
       if (nextState === 'active') {
@@ -88,11 +84,7 @@ const SharingOptionsModal = ({ visible, close, url, item, custId, equipObj = nul
       if (cancelled) return;
 
       if (wasQuickShareActive) {
-        // Android's chooser is a separate Activity that gets torn down when the host
-        // Activity is recreated on rotation, so it has to be explicitly relaunched.
-        // UIActivityViewController survives rotation on iOS by itself; forcing a
-        // dismiss + relaunch there just races with UIKit's own rotation handling and
-        // stacks a duplicate sheet on top instead of replacing it, so leave it alone.
+        
         if (Platform.OS === 'android') {
           ShareOverlayModule?.dismissSystemShareSheet?.();
           timer = setTimeout(() => {
@@ -167,19 +159,7 @@ const handleQuickShare = async () => {
         <TouchableWithoutFeedback>
           <View style={[styles.modalWrapper, { width: modalWidth }]}>
             <View style={[styles.modalView, { width: modalWidth }]}>
-              {/* <View style={styles.headerRow}> */}
-                {/* <Text style={styles.textStyleHeading(fontSize)}>Share */}
-                {/* </Text> */}
-              {/* </View> */}
-
-              {/* <Pressable testID={modal_test_ids.share_modal_close} */}
-                {/* accessible={true} */}
-                {/* accessibilityLabel={modal_test_ids.share_modal_close} */}
-                {/* onPress={close} */}
-                {/* hitSlop={styles.hitSlop} */}
-                {/* style={styles.touchWrapper}> */}
-                {/* <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
-              {/* </Pressable> */}
+             
               <ModalHeader
                 title="Share"
                 onClose={close}
@@ -270,21 +250,6 @@ const styles = StyleSheet.create({
      padding:  moderateScale(6),
     justifyContent: 'space-around',
     position: 'relative',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: moderateScale(6),
-    // backgroundColor: Colors.modalHeaderBg,
-    // paddingHorizontal: 8,
-    // Cancel the modalView padding so the red bar runs edge to edge.
-    marginTop: -moderateScale(6),
-    marginHorizontal: -moderateScale(6),
-    paddingHorizontal: moderateScale(12),
-    paddingVertical: moderateScale(8),
-    borderTopLeftRadius: moderateScale(8),
-    borderTopRightRadius: moderateScale(8),
   },
 
   modalHeaderBar: {

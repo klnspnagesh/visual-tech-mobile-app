@@ -154,28 +154,6 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                     }
                     inset={8}
                   />
-                  {/* <View style={styles.filterIconView}> */}
-                    {/* <View style={styles.headerTextView}> */}
-                      {/* <CustomText */}
-                        {/* txtStyle={styles.headertext(fontSize)} */}
-                        {/* text={Strings.MEDIAUPLOAD} */}
-                      {/* /> */}
-                    {/* </View> */}
-                    {/* <View style={styles.handleModalstyle}> */}
-                      {/* <Pressable */}
-                        {/* testID={work_order_test_ids.work_order_media_add_close} */}
-                        {/* accessible={true} */}
-                        {/* accessibilityLabel={work_order_test_ids.work_order_media_add_close} */}
-                        {/* style={{}} onPress={handleCloseModal}> */}
-                        {/* <Icon */}
-                          {/* name={IconNames.CLOSE} */}
-                          {/* size={theme.iconSize.px15} */}
-                          {/* style={styles.closeIcon} */}
-                          {/* color={Colors.shadow} */}
-                        {/* /> */}
-                      {/* </Pressable> */}
-                    {/* </View> */}
-                  {/* </View> */}
                   <View
                     style={{
                       flexDirection: 'row',

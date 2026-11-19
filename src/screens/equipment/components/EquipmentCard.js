@@ -2,26 +2,17 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   StyleSheet,
-  Dimensions,
   Pressable,
   Linking,
-  Alert,
-  FlatList,
   useWindowDimensions,
 } from 'react-native';
 import EquipmentStyles from '../EquipmentStyles';
-import NetInfo from '@react-native-community/netinfo';
-// (unused since the Add Tag pill moved to AddTagFace) import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../utils/Strings';
-import TagItems from '../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../workorderdetails/ColorModal';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import CommonEquipObj from '../CommonEquipObj';
-import AnchorIcon from '../../../assets/Images/Manuals.svg';
-import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {
   notesTagsTypes,
   PDF,
@@ -44,10 +35,8 @@ import {
   equipmentDelete,
   getManualCountAsync,
 } from '../../../services/EquipmentServices';
-import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import { showGlobalToast } from '../../../utils/GlobalToast';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {theme} from '../../../theme';
@@ -58,7 +47,6 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { MathTruncHandler, idVariants } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
-import EquipPieIcon from '../../../assets/Images/Chart_Filled.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
 import Colors from '../../../utils/Colors';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
@@ -101,15 +89,10 @@ const EquipmentCard = ({
   work_order_workflow_id,
   taglistupdate,
   deleteProp,
-  // Only the Equipment list screen (screens/equipment/Equipment.js) passes these -
-  // other callers of this shared card (Work Order equipment tab, workflow equipment
-  // steps) default to unrestricted since equipment.list.* doesn't apply to them.
   canCreateTag = true,
   canDeleteTag = true,
   canDeleteEquipment = true,
   hideActionIcons,
-  // Set when the card is rendered inside Equipment Info itself (linked equipment):
-  // navigate() would only swap params on the already-open details route, so push a new one.
   pushOnNavigate = false,
   // When given, long-press calls this (e.g. unlink) instead of the remove-equipment flow.
   onLongPress,
@@ -314,13 +297,7 @@ const EquipmentCard = ({
       setIsInMemoryBoard(flag);
     }, [item]);
 
-  // Attachments are matched via attachment_link (reference_id + reference_type), not the
-  // attachment's own raw fields — a single attachment can carry several links (e.g. its
-  // true home is a workflow step, but it also fans out to this equipment), and filtering
-  // on the attachment's own column alone silently missed any attachment reached only
-  // through a link. getAttachmentsByReferenceIdAndType is the same shared, link-aware
-  // query every other attachment list screen uses (Library.js, WoListAttachments.js,
-  // RenderWorkFlowAttachments.jsx) — read-only, doesn't touch insert/delete/socket/store.
+
   const getWoEquipmentAttachments = async (item) => {
     try {
       const attachments = await getAttachmentsByReferenceIdAndType(
@@ -336,11 +313,7 @@ const EquipmentCard = ({
     }
   }
 
-  // Immediately reflect a local photo edit (editTime, updated path) without waiting
-  // for the next focus-triggered DB refetch — same mechanism Library.js uses for its
-  // own local state. updateAttachmentImage emits this event with editTime set so
-  // buildEditedImageSource (in renderAttachmentItem above) can cache-bust past
-  // Android's stale native image cache for this unchanged ninepack path/filename.
+
   useEffect(() => {
     const listener = EventRegister.addEventListener(
       'EventListener for Library add',

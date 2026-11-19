@@ -1,13 +1,4 @@
 import React from 'react';
-// import {
-  // Modal,
-  // View,
-  // Text,
-  // Pressable,
-  // StyleSheet,
-  // ActivityIndicator,
-  // ScrollView,
-// } from 'react-native';
 import {
   Modal,
   View,
@@ -19,7 +10,6 @@ import {
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Colors from '../../../utils/Colors';
 import {theme} from '../../../theme';
-// import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import ModalHeader from '../../../components/molecules/ModalHeader';
@@ -72,17 +62,6 @@ const GlobalSearchContactModal = ({visible, onClose, loading, contactData}) => {
             radius={16}
             style={styles.modalHeaderBar}
           />
-          {/* <View style={styles.header}> */}
-          {/*   <Text style={styles.headerTitle}>Contact Details</Text> */}
-          {/*   <Pressable */}
-          {/*     testID={global_search_test_ids.global_search_contact_modal_close} */}
-          {/*     accessible={true} */}
-          {/*     accessibilityLabel={global_search_test_ids.global_search_contact_modal_close} */}
-          {/*     onPress={onClose} */}
-          {/*     hitSlop={8}> */}
-          {/*     <CloseIcon width={theme.iconSize.base} height={theme.iconSize.base} /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
 
           {loading ? (
             <ActivityIndicator
@@ -178,22 +157,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 8,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-    // paddingHorizontal: 8,
-    // Cancel the card padding so the red bar runs edge to edge.
-    marginTop: -18,
-    marginHorizontal: -16,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    // backgroundColor: Colors.modalHeaderBg,
-  },
-  // Keeps the old header's gap above the body.
   modalHeaderBar: {
     marginBottom: 12,
   },
@@ -257,8 +220,6 @@ const styles = StyleSheet.create({
     marginTop: 14,
     marginBottom: 4,
   },
-  // Label column keeps its 110 at 1x; once the label outgrows it the value
-  // drops below instead of being squeezed (and the label breaking mid-word).
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',

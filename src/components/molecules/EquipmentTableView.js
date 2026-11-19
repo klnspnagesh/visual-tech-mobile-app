@@ -341,14 +341,6 @@ const EquipmentTableView = ({
                                 accessibilityLabel={equipment_test_ids.equipment_add_tag}
                                 onPress={() => setColorModalItem(item)}>
                                 <AddTagFace style={styles.addTagView} textStyle={styles.tagText(fontSize)} />
-                                {/* <View style={styles.addTagView}> */}
-                                {/* <Text style={styles.tagText(fontSize)}>Add Tag</Text> */}
-                                {/* <Icon */}
-                                {/* name={Strings.ADDPLUS} */}
-                                {/* size={theme.iconSize.sm} */}
-                                {/* color={'black'} */}
-                                {/* /> */}
-                                {/* </View> */}
                               </Pressable>
                             ) : null
                           }

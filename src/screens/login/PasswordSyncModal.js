@@ -11,7 +11,6 @@ import {
 import {theme} from '../../theme';
 import Colors from '../../utils/Colors';
 import { appLoginMode } from '../../utils/constants';
-import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { reset_password_test_ids } from '../../utils/AutomationTestId';
 import ModalHeader from '../../components/molecules/ModalHeader';
@@ -37,20 +36,11 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
     >
        <TouchableWithoutFeedback
          testID={reset_password_test_ids.password_sync_backdrop}
-         // Not accessible: it wraps the whole dialog, and an accessible
-         // container hides the options and buttons from iOS automation.
          accessible={false}
          accessibilityLabel={reset_password_test_ids.password_sync_backdrop}
          onPress={onClose}>
       <View style={styles.overlay}>
         <View style={styles.modalContainer}>
-          {/* Title */}
-          {/* <Text style={styles.title}>Password Sync Confirmation</Text> */}
-          {/* <View style={styles.header}> */}
-            {/* <Text style={[styles.title, styles.headerText]}> */}
-              {/* Password Sync Confirmation */}
-            {/* </Text> */}
-          {/* </View> */}
           <ModalHeader
             title="Password Sync Confirmation"
             centerTitle

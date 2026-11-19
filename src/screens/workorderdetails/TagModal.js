@@ -1,14 +1,4 @@
-// import {
-  // StyleSheet,
-  // Text,
-  // View,
-  // Modal,
-  // TouchableWithoutFeedback,
-  // Image,
-  // TextInput,
-  // Platform,
-  // Pressable,
-// } from 'react-native';
+
 import {
   StyleSheet,
   View,
@@ -93,24 +83,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                   inset={8}
                   radius={8}
                 />
-                {/* <View style={styles.headerView}> */}
-                {/*   <View> */}
-                {/*     <Text style={styles.headerText(fontSize)}>Add Tag</Text> */}
-                {/*   </View> */}
-
-                {/*   <Pressable onPress={closeModalAndNavigateBack} */}
-                {/*     testID={work_order_test_ids.work_order_tag_modal_close} */}
-                {/*     accessible={true} */}
-                {/*     accessibilityLabel={work_order_test_ids.work_order_tag_modal_close} */}
-                {/*     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}> */}
-                {/*     <Image */}
-                {/*       source={require('../../assets/Images/Overlay_Close.png')} */}
-                {/*       style={styles.imageline(iconSize)} */}
-                {/*     /> */}
-                {/*   </Pressable> */}
-                {/* </View> */}
-
-                {/* Create Contact first name view */}
+                
                 <View>
                   <View style={styles.InputView}>
                     <View style={CreateWoUiStyles.textinputIcon}>

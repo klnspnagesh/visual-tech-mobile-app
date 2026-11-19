@@ -1,15 +1,4 @@
 import React, {useEffect, useRef, useState} from 'react';
-// import {
-  // View,
-  // Modal,
-  // Text,
-  // StyleSheet,
-  // Platform,
-  // TouchableWithoutFeedback,
-  // Image,
-  // Pressable,
-  // useWindowDimensions,
-// } from 'react-native';
 import {
   View,
   Modal,
@@ -30,12 +19,6 @@ import {theme} from '../../../../theme';
 import {
   scaleIconBox,
 } from '../../../../utils/Values';
-import CustomIcon from '../../../../components/atoms/CustomIcon';
-import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
-
-const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
-
-// import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
 import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
@@ -148,11 +131,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
         <TouchableWithoutFeedback>
           <View style={[styles.mainView, {width: modalWidth}]}>
             <View style={[styles.modalView, {width: modalWidth}]}>
-              {/* <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                }}> */}
+
               <ModalHeader
                 title="QR Code Generation"
                 onClose={closeModal}
@@ -160,21 +139,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                 inset={8}
                 radius={8}
               />
-              {/* <View style={styles.header}> */}
-              {/*   <View style={{flexShrink: 1}}> */}
-              {/*     <Text style={[styles.textStyleHeading, styles.headerText]}> */}
-              {/*       QR Code Generation */}
-              {/*     </Text> */}
-              {/*   </View> */}
-
-              {/*   <Pressable onPress={closeModal}  */}
-              {/*    testID = {modal_test_ids.share_modal_close} */}
-              {/*    accessible={true} */}
-              {/*      accessibilityLabel={modal_test_ids.share_modal_close} */}
-              {/*      hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}> */}
-              {/*     <CloseIcon width={iconSizeValue} height={iconSizeValue} /> */}
-              {/*   </Pressable> */}
-              {/* </View> */}
+            
               <View style={styles.qrImageView}>
                 <Image
                   ref={qrRef}
@@ -231,13 +196,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderRadius: 8,
     padding: 8,
-    // space-around left a gap above the header bar; space-between pins it to the top.
-    // justifyContent: 'space-around',
     justifyContent: 'space-between',
     minHeight: 290,
   },
-  // Red header bar, pulled out over the card's padding (padding 8 in modalView)
-  // so it runs edge to edge.
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -250,9 +211,6 @@ const styles = StyleSheet.create({
     // backgroundColor: Colors.modalHeaderBg,
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
-  },
-  headerText: {
-    // color: Colors.modalHeaderText,
   },
   qrImageView: {
     width: '95%',

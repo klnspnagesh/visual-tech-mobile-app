@@ -1,21 +1,4 @@
-/**
- * =========================================================
- * ICONS TAKE THEIR COLOUR FROM THE SURFACE THEY SIT ON
- * =========================================================
- *
- * Web's rule (GlobalComponents/style_reference.js, "Icons inherit"): an icon
- * on the themed header is drawn in the header's text colour. Our .svg assets
- * carry hard-coded fills, so a surface that is painted with a tenant colour
- * wraps its icons in <SvgTint> and ScaledSvg.js repaints them:
- *
- *   - ink (any dark or mid paint)          -> `color`
- *   - light paint (white detail lines)     -> `surface`, so a filled icon's
- *     interior detail keeps reading as the background (web's "inverse
- *     coloration" for filled variants)
- *   - none / transparent / url(#...)       -> untouched
- *
- * Nothing outside an <SvgTint> changes, and ScaledSvg does no extra work there.
- */
+
 import React, {createContext, useMemo} from 'react';
 import {neutralInkTone} from './themeColors';
 
@@ -29,12 +12,7 @@ export const SvgTint = ({color, surface, children}) => {
   return <SvgTintContext.Provider value={value}>{children}</SvgTintContext.Provider>;
 };
 
-/**
- * Ends an outer <SvgTint>: for a surface of its own (a popover or menu opened
- * from a tinted header) whose icons keep their own paint. Context crosses a
- * <Modal>, so without this a white menu's icons are drawn in the header's
- * text colour and vanish.
- */
+
 export const SvgTintReset = ({children}) => (
   <SvgTintContext.Provider value={null}>{children}</SvgTintContext.Provider>
 );
@@ -69,10 +47,8 @@ export const tintPaint = (value, tint) => {
   if (v === 'currentcolor') {
     return tint.color;
   }
-  // A body surface's tint (SurfaceTint.js) only repaints dark neutral ink, so
-  // a coloured icon (a status, a brand mark) keeps its meaning there, and a
-  // pale grey icon (an inactive tab) stays visible rather than taking the
-  // surface colour.
+
+
   if (tint.neutralOnly) {
     return neutralInkTone(value) === 'dark' ? tint.color : value;
   }
@@ -94,10 +70,7 @@ export const tintProps = (props, tint) => {
   return next || props;
 };
 
-/**
- * Repaints an svg's element tree. `skipTypes` (Defs, ...) are left whole:
- * gradients, patterns and masks are not ink.
- */
+
 export const tintTree = (children, tint, skipTypes) =>
   React.Children.map(children, child => {
     if (!React.isValidElement(child) || skipTypes.includes(child.type)) {

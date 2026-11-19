@@ -1,10 +1,4 @@
-// The workflow an AI conversation generated, read-only, opened from the chat.
-// It is the conversation's own AI workflow (the server's copy), so it opens
-// whether or not it is still on the work order. Steps are shown as the
-// technician meets them: the top-level steps in order, and under each answer
-// that opens follow-up steps, those steps.
-//
-// Presentation only - the data comes from getConversationWorkflow.
+
 
 import React from 'react';
 import {
@@ -28,8 +22,6 @@ import ModalHeader from '../molecules/ModalHeader';
 
 const ICON_SIZE = 24;
 
-// The view, or the editor in its place (onSaveEdit, for a user who may edit
-// it: canEdit).
 const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow, canEdit, onSaveEdit }) => {
   const { top, children } = React.useMemo(() => buildTree(workflow?.steps), [workflow]);
   const [editing, setEditing] = React.useState(false);
@@ -111,33 +103,7 @@ const AiWorkflowViewModal = ({ visible, onClose, loading, error, workflow, canEd
             <AiWorkflowEditor workflow={workflow} onCancel={() => setEditing(false)} onSave={saveEdit} />
           ) : (
           <>
-          {/* <View style={styles.header}> */}
-            {/* <WrenchIcon width={ICON_SIZE} height={ICON_SIZE} /> */}
-            {/* <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}> */}
-              {/* {workflow?.name || 'AI workflow'} */}
-            {/* </Text> */}
-            {/* {canEdit && workflow && !loading ? ( */}
-              {/* <Pressable */}
-                {/* testID={ai_troubleshoot_test_ids.workflow_edit} */}
-                {/* accessible={true} */}
-                {/* accessibilityLabel={ai_troubleshoot_test_ids.workflow_edit} */}
-                {/* onPress={() => setEditing(true)} */}
-                {/* hitSlop={10} */}
-              {/* > */}
-                {/* <Text style={styles.headerAction}>Edit</Text> */}
-              {/* </Pressable> */}
-            {/* ) : null} */}
-            {/* <Pressable */}
-              {/* testID={ai_troubleshoot_test_ids.workflow_view_close} */}
-              {/* accessible={true} */}
-              {/* accessibilityLabel={ai_troubleshoot_test_ids.workflow_view_close} */}
-              {/* onPress={onClose} */}
-              {/* hitSlop={10} */}
-            {/* > */}
-              {/* <CloseXIcon width={ICON_SIZE} height={ICON_SIZE} /> */}
-              {/* <CloseXIcon width={ICON_SIZE} height={ICON_SIZE} color={Colors.modalHeaderText} /> */}
-            {/* </Pressable> */}
-          {/* </View> */}
+          
           <ModalHeader
             style={styles.headerBar}
             left={<WrenchIcon width={ICON_SIZE} height={ICON_SIZE} />}

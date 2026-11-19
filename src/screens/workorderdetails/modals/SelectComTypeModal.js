@@ -1,12 +1,4 @@
-// import {
-  // View,
-  // Text,
-  // Modal,
-  // TouchableWithoutFeedback,
-  // StyleSheet,
-  // Image,
-  // Pressable,
-// } from 'react-native';
+
 import {
   View,
   Modal,
@@ -98,22 +90,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                   radius={10}
                   style={styles.modalHeaderBar}
                 />
-                {/* <View style={[styles.container, styles.header]}> */}
-                  {/* <Text style={styles.taginfoTxt(fontSize)}> */}
-                {/*   <Text style={[styles.taginfoTxt(fontSize), styles.headerText]}> */}
-                {/*     {Strings.SELECTCOMMETHOD} */}
-                {/*   </Text> */}
-                {/*   <Pressable onPress={handleComModal} */}
-                {/*     testID={work_order_test_ids.work_order_com_type_close} */}
-                {/*     accessible={true} */}
-                {/*     accessibilityLabel={work_order_test_ids.work_order_com_type_close} */}
-                {/*     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}> */}
-                {/*     <Image */}
-                {/*       source={require('../../../assets/Images/Overlay_Close.png')} */}
-                {/*       style={styles.closeicon} */}
-                {/*     /> */}
-                {/*   </Pressable> */}
-                {/* </View> */}
+               
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton

@@ -250,22 +250,7 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
             inset={{top: scale(12), horizontal: scale(14)}}
             radius={moderateScale(10)}
           />
-          {/* <View style={styles.headerView}> */}
-          {/*   <Text */}
-          {/*     testID={settings_modal_test_ids.text_manager_title} */}
-          {/*     style={styles.headerText}> */}
-          {/*     {textManagerModalValues.HeaderText} */}
-          {/*   </Text> */}
-          {/*   <Pressable */}
-          {/*     testID={settings_modal_test_ids.text_manager_modal_close} */}
-          {/*     accessible={true} */}
-          {/*     accessibilityLabel={settings_modal_test_ids.text_manager_modal_close} */}
-          {/*     accessibilityRole="button" */}
-          {/*     onPress={handleCancel} */}
-          {/*     hitSlop={styles.hitSlop}> */}
-          {/*     <CloseIcon width={theme.iconSize.sm} height={theme.iconSize.sm} /> */}
-          {/*   </Pressable> */}
-          {/* </View> */}
+         
 
           <ScrollView
             contentContainerStyle={styles.scrollContent}

@@ -38,13 +38,6 @@ import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 import {theme} from '../../../../theme';
 import ModalHeader from '../../../../components/molecules/ModalHeader';
 
-// Confirmed via repeated on-device logcat traces: getAttachmentReferenceTypeById's
-// db.transaction() callback can be silently dropped by the native SQLite module under
-// heavy concurrent DB writes (observed consistently within seconds of an app cold-start,
-// while login sync is still writing) — neither its success nor error callback ever fires,
-// so the awaited promise never settles and the delete modal is stuck on "Deleting..."
-// forever with nothing to catch. There's no cancellation API for an in-flight
-// db.transaction(), so the only way to make this recoverable is to stop waiting on it.
 const DELETE_DB_CALL_TIMEOUT_MS = 15000;
 const withTimeout = (promise, label) => Promise.race([
   promise,
@@ -247,26 +240,12 @@ else {
                   title={attachType === attachDeleteProp.contactProfile ? Strings.REMOVE_ATTACHMENT : Strings.DELETE_ATTACHMENT}
                   radius={10}
                 />
-                {/* <View style={ErrorModalStyles.header}> */}
-                {/*   <Text style={ErrorModalStyles.headerText}> */}
-                {/*     {attachType === attachDeleteProp.contactProfile ? Strings.REMOVE_ATTACHMENT : Strings.DELETE_ATTACHMENT} */}
-                {/*   </Text> */}
-                {/* </View> */}
+
                 <View style={WorkFlowModalStyles.completeWoView}>
                   <Text style={WorkFlowModalStyles.deletetagTxt(fontSize)}>
                     {attachType === attachDeleteProp.contactProfile ? Strings.REMOVEATTACH : Strings.DELETEATTACH}
                   </Text>
-                  {/* <View>
-                    <Text style={WorkFlowModalStyles.deletetagname(fontSize)}>
-                      <Text style={{color: Colors.black}}>
-                        Attachment Id :{' '}
-                        {attachmentItem?.id
-                          ? attachmentItem?.id
-                          : attachmentItem?.attachment_id}{' '}
-                        ?
-                      </Text>
-                    </Text>
-                  </View> */}
+                  
                   {attachType === attachDeleteProp.contactProfile &&
                     attachmentItem && (
                      <View style={{
@@ -348,8 +327,6 @@ const ErrorModalStyles = StyleSheet.create({
     transform: [{rotate: '45deg'}],
   }),
   ThumbView: { height: 65, width: 65, borderRadius: 35 },
-  // Red header bar. The card (DelEqptmodalView) has no padding, so the bar
-  // sits flush with its edges and only needs the card's top corner radius.
   header: {
     alignSelf: 'stretch',
     marginBottom: 8,

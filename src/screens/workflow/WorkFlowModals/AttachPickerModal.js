@@ -10,12 +10,7 @@ import {
 } from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
 
-// What the Files option lets a technician pick: media, PDFs, Office files and
-// the text documents they are sent (CSV, HTML, XML, email, calendar invites,
-// contact cards, RTF, JSON, YAML, Markdown, logs and config files). Android
-// filters by MIME type and iOS by uniform type identifier; Android labels
-// many of these (.yml, .ini, .log, often .eml) as octet-stream, so that is
-// allowed too - the upload names them by extension.
+
 const FILE_PICKER_TYPES = [
   types.images,
   types.audio,

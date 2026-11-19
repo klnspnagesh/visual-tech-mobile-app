@@ -762,21 +762,6 @@ const AddEditNoteNewModal = React.memo(({
               inset={isScrollWrapper ? 0 : 10}
               radius={isScrollWrapper ? 0 : 14}
             />
-            {/* <View style={styles.settingstxtView}> */}
-            {/*   <CustomText */}
-            {/*     txtStyle={styles.headertext(fontSize)} */}
-            {/*     text={isEdited ? `Edit Note` : `Add Note`} */}
-            {/*   /> */}
-
-            {/*       <AiEnableDisableHandler */}
-            {/*         isConnected={isConnected} */}
-            {/*         aiLoading={aiLoading} */}
-            {/*         aiHandler={aiHandler} */}
-            {/*         handleCancelButton={handleCancelButton} */}
-            {/*         iconSizeValue={22} // optional */}
-            {/*       /> */}
-
-            {/*     </View> */}
 
               {isDetailsNotes && (
                 <View style={styles.dropdownWrapper}>
