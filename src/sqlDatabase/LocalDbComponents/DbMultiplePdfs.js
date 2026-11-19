@@ -33,6 +33,7 @@ export const localdbMultiplePdfs = async () => {
             wflowId,
             item?.multi_workflow,
             item?.associated_workflow,
+            item,
           );
         } catch (err) {
           console.error('Upsert error:', err);
@@ -120,6 +121,45 @@ const toMultiWorkflowValues = (multiWorkflow, associatedWorkflow) => [
       : JSON.stringify(associatedWorkflow),
 ];
 
+export const MASTER_FORM_FLAG_COLUMNS = [
+  'work_order_form',
+  'estimate_form',
+  'equipment_history_form',
+  'proposal_form',
+];
+
+let hasFormFlagColumns = false;
+const checkFormFlagColumns = () =>
+  hasFormFlagColumns
+    ? Promise.resolve(true)
+    : new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'PRAGMA table_info(master_form)',
+            [],
+            (_tx, {rows}) => {
+              const columns = rows.raw().map(column => column?.name?.toLowerCase());
+              hasFormFlagColumns = MASTER_FORM_FLAG_COLUMNS.every(name => columns.includes(name));
+              resolve(hasFormFlagColumns);
+            },
+            () => {
+              resolve(false);
+              return false;
+            },
+          );
+        });
+      });
+
+const toFormFlagValue = value => {
+  if (value == null || value === '') {
+    return null;
+  }
+  return value === true || ['1', 'true'].includes(String(value).toLowerCase()) ? '1' : '0';
+};
+
+const toFormFlagValues = source =>
+  MASTER_FORM_FLAG_COLUMNS.map(name => toFormFlagValue(source?.[name]));
+
 export const upsertMasterForm = async (
   masterFormId,
   pdfName,
@@ -128,10 +168,13 @@ export const upsertMasterForm = async (
   wflowId,
   multiWorkflow,
   associatedWorkflow,
+  formFlags,
   ) => {
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const withMultiWorkflow = await checkMultiWorkflowColumns();
   const multiWorkflowValues = toMultiWorkflowValues(multiWorkflow, associatedWorkflow);
+  const withFormFlags = await checkFormFlagColumns();
+  const formFlagValues = toFormFlagValues(formFlags);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // Check if record already exists
@@ -149,11 +192,16 @@ export const upsertMasterForm = async (
                  withMultiWorkflow
                    ? ', multi_workflow = COALESCE(?, multi_workflow), associated_workflow = COALESCE(?, associated_workflow)'
                    : ''
+               }${
+                 withFormFlags
+                   ? MASTER_FORM_FLAG_COLUMNS.map(name => `, ${name} = COALESCE(?, ${name})`).join('')
+                   : ''
                }
                WHERE master_form_id = ?`,
               [
                 loggedInSponsor, pdfName, pdfMappingFields, Original_path_url, wflowId,
                 ...(withMultiWorkflow ? multiWorkflowValues : []),
+                ...(withFormFlags ? formFlagValues : []),
                 masterFormId,
               ],
               () => resolve({ type: 'update', masterFormId }),
@@ -161,15 +209,18 @@ export const upsertMasterForm = async (
             );
           } else {
             // Record does not exist -> INSERT
+            const insertColumns = [
+              'sponsor_id', 'master_form_id', 'name', 'pdf_mapping_fields', 'original_path_url', 'workflow_id',
+              ...(withMultiWorkflow ? ['multi_workflow', 'associated_workflow'] : []),
+              ...(withFormFlags ? MASTER_FORM_FLAG_COLUMNS : []),
+            ];
             tx.executeSql(
-              withMultiWorkflow
-                ? `INSERT INTO master_form (sponsor_id, master_form_id, name, pdf_mapping_fields, original_path_url, workflow_id, multi_workflow, associated_workflow)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-                : `INSERT INTO master_form (sponsor_id, master_form_id, name, pdf_mapping_fields, original_path_url, workflow_id)
-                   VALUES (?, ?, ?, ?, ?, ?)`,
+              `INSERT INTO master_form (${insertColumns.join(', ')})
+               VALUES (${insertColumns.map(() => '?').join(', ')})`,
               [
                 loggedInSponsor, masterFormId, pdfName, pdfMappingFields, Original_path_url, wflowId,
                 ...(withMultiWorkflow ? multiWorkflowValues : []),
+                ...(withFormFlags ? formFlagValues : []),
               ],
               (_tx, results) => {
                 // Fetch inserted row

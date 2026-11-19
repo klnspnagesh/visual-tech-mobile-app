@@ -238,6 +238,9 @@ const applyAttachmentEntry = async (entry, inScope, attachmentInScope) => {
         file_name: rawAttachment.file_name ?? rawAttachment.filename,
       };
       const belongs = await inScope(attachment?.reference_type, attachment?.reference_id, attachment?.work_order_id);
+      if ([104, 105].includes(Number(attachment?.reference_type))) {
+        console.log('[SIGDBG] socket', { op: entry?.operation, id: attachment?.id, ref: attachment?.reference_id, type: attachment?.reference_type, file_name: attachment?.file_name, created_by: attachment?.created_by, created_date: attachment?.created_date, device: attachment?.device_local_db_id, belongs });
+      }
       const attachmentKey = normalizeId(attachment?.id);
       if (isRealId(attachmentKey)) {
         attachmentInScope?.set(attachmentKey, belongs);

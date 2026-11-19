@@ -2359,6 +2359,9 @@ try {
     };
     const res = await postMediaAttachForBlob(regData, uuid);
     if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');
+    if ([104, 105].includes(Number(meta.reference_type))) {
+      console.log('[SIGDBG] registered', { sent_file_name: fileName, sent_attachment_id: regData.attachment_id, ref: meta.reference_id, type: meta.reference_type, resp_id: res?.data?.attachment?.id ?? res?.data?.attachment?.attachment_id, resp_file_name: res?.data?.attachment?.file_name ?? res?.data?.attachment?.filename });
+    }
     onProgress?.(95);
 // ── Update UUID + Transaction Sync ─────────────────────
 try {

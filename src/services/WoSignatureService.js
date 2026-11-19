@@ -5,7 +5,7 @@ import { getAttachmentsByReferenceIdAndType } from '../sqlDatabase/LocalDbCompon
 import { MathTruncStringHandler } from '../components/MathTruncHandler';
 import { generateUuidGlobal } from './Uuid';
 import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
-import { uploadMediaToBlob, sanitizeDisplayName, getFileTimestamp } from './AttachmentServices';
+import { uploadMediaToBlob, sanitizeDisplayName } from './AttachmentServices';
 
 // Emitted when a work order's signature rows change outside the signature flow
 // (socket sync, background download, the open WO's socket handler).
@@ -21,6 +21,7 @@ export const SIGNATURE_STAGES = [
     referenceType: notesTagsTypes.work_order_pre_signature,
     label: 'Pre-work Signature',
     noticeLabel: 'pre-work',
+    fileSuffix: 1,
   },
   {
     key: 'post',
@@ -28,6 +29,7 @@ export const SIGNATURE_STAGES = [
     referenceType: notesTagsTypes.work_order_post_signature,
     label: 'Post work Signature',
     noticeLabel: 'post-work',
+    fileSuffix: 2,
   },
 ];
 
@@ -36,6 +38,12 @@ const STAGES_BY_KEY = Object.fromEntries(SIGNATURE_STAGES.map(stage => [stage.ke
 export const SIGNATURE_REFERENCE_TYPES = SIGNATURE_STAGES.map(stage => stage.referenceType);
 
 export const getSignatureStage = key => STAGES_BY_KEY[key] || null;
+
+export const getSignatureSignerName = attachment =>
+  String(attachment?.file_name || '')
+    .replace(/\.[A-Za-z0-9]{1,6}$/, '')
+    .replace(/_(\d{8}T\d{9}|\d+)$/, '')
+    .trim();
 
 export const toWoId = sono => {
   const woId = MathTruncStringHandler(sono);
@@ -138,6 +146,7 @@ export const readWoSignatures = async (woId, status, previousSettings = null) =>
     ...SIGNATURE_STAGES.map(stage => getLatestWoSignature(woId, stage.key)),
   ]);
   const signatures = {};
+  console.log('[SIGDBG] read', { woId, status, latest: SIGNATURE_STAGES.map((stage, i) => ({ stage: stage.key, id: latest[i]?.attachment_id ?? latest[i]?.id, file_name: latest[i]?.file_name, created: latest[i]?.created_date, signer: getSignatureSignerName(latest[i]) })) });
   await Promise.all(SIGNATURE_STAGES.map(async (stage, i) => {
     const attachment = latest[i];
     signatures[stage.key] = attachment
@@ -216,7 +225,8 @@ export const resolveSignatureDataUrl = async attachment => {
 
 export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByName }) => {
   const woId = toWoId(sono);
-  const referenceType = getSignatureStage(stageKey).referenceType;
+  const stage = getSignatureStage(stageKey);
+  const referenceType = stage.referenceType;
 
   // Snapshot whatever is already cached for this stage BEFORE uploading the
   // new one — each save inserts its own attachment row, but the OLD local cache
@@ -228,7 +238,7 @@ export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByN
 
   const uuidNo = await generateUuidGlobal();
   const fileBase = sanitizeDisplayName(signedByName) || String(woId);
-  const filename = `${fileBase}_${getFileTimestamp()}.png`;
+  const filename = `${fileBase}_${stage.fileSuffix}.png`;
 
   const localPath = await storeLocalDeviceAttachments(
     'original_' + filename,
@@ -239,6 +249,8 @@ export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByN
   // updates that record in place. Only a REAL numeric server id is safe to send —
   // an unsynced offline record's id is a temporary uuid the server doesn't know.
   const previousIsRealServerId = /^\d+$/.test(String(latestPreviousAttachment?.attachment_id ?? ''));
+  const previousServerId = previousIsRealServerId ? latestPreviousAttachment.attachment_id : null;
+  console.log('[SIGDBG] save', { woId, stageKey, signedByName, filename, previousServerId, previous: (previousAttachments || []).map(a => ({ id: a.attachment_id ?? a.id, file_name: a.file_name, created: a.created_date })) });
   await uploadMediaToBlob(localPath, {
     reference_id: woId,
     reference_type: referenceType,
@@ -246,15 +258,22 @@ export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByN
     uuid_uuid: uuidNo,
     file_type: 'Signature',
     file_name: filename,
-    existing_attachment_id: previousIsRealServerId ? latestPreviousAttachment.attachment_id : null,
+    ...(previousServerId ? { attachment_id: previousServerId } : {}),
+    existing_attachment_id: previousServerId,
   });
 
   if (previousAttachments?.length) {
+    const toFsPath = p => (p && !p.startsWith('http') ? (p.startsWith('file://') ? p.slice(7) : p).split('?')[0] : null);
+    const currentAttachments = await getAttachmentsByReferenceIdAndType(woId, referenceType).catch(() => []);
+    const keepPaths = new Set(
+      [localPath, ...(currentAttachments || []).flatMap(row => [row.original_path_url, row.thumbnail_url])]
+        .map(toFsPath)
+        .filter(Boolean),
+    );
     await Promise.all(previousAttachments.map(async old => {
-      const cleanupPaths = [old.original_path_url, old.thumbnail_url];
-      await Promise.all(cleanupPaths.map(async p => {
-        if (!p || p.startsWith('http')) return;
-        const cleanPath = p.startsWith('file://') ? p.slice(7) : p;
+      await Promise.all([old.original_path_url, old.thumbnail_url].map(async p => {
+        const cleanPath = toFsPath(p);
+        if (!cleanPath || keepPaths.has(cleanPath)) return;
         await RNFS.unlink(cleanPath).catch(() => {});
       }));
     }));

@@ -132,6 +132,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
   const [busy, setBusy] = useState(false);
   const [hasSummaryForm, setHasSummaryForm] = useState(false);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
+  const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing);
 
   useEffect(() => {
     let active = true;
@@ -229,7 +230,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
         ? [
             {key: 'edit', label: 'Edit', Icon: EditIcon, visible: canEdit, disabled: busy || !row, testID: estimate_details_test_ids.menu_edit, onPress: onEdit},
             {key: 'template', label: 'Template', Icon: TemplateIcon, disabled: true, testID: estimate_details_test_ids.menu_template},
-            {key: 'summary', label: 'Summary', Icon: ViewFormIcon, visible: hasSummaryForm, disabled: isGeneratingSummary || !row, testID: estimate_details_test_ids.menu_summary, onPress: onSummary},
+            {key: 'summary', label: 'Summary', Icon: ViewFormIcon, visible: hasSummaryForm, disabled: !row || isOfflineSyncing, loading: isGeneratingSummary, keepOpen: true, testID: estimate_details_test_ids.menu_summary, onPress: onSummary},
             {key: 'customer_view', label: 'Customer View', Icon: EyeIcon, disabled: true, testID: estimate_details_test_ids.menu_customer_view},
             {key: 'share', label: 'Share', Icon: ShareIcon, disabled: true, testID: estimate_details_test_ids.menu_share},
             {key: 'search', label: 'Search', Icon: SearchIcon, disabled: true, testID: estimate_details_test_ids.menu_search},
@@ -251,7 +252,7 @@ const EstimateDetailsScreen = ({route, navigation}) => {
             {key: 'search', label: 'Search', Icon: SearchIcon, disabled: true, testID: estimate_details_test_ids.media_search},
           ]
         : undefined,
-    [isDetailsTab, isWorkflowTab, isMediaTab, canAddMedia, canEdit, canDelete, busy, row, onEdit, onDelete, hasSummaryForm, isGeneratingSummary, onSummary],
+    [isDetailsTab, isWorkflowTab, isMediaTab, canAddMedia, canEdit, canDelete, busy, row, onEdit, onDelete, hasSummaryForm, isGeneratingSummary, isOfflineSyncing, onSummary],
   );
   const headerAddAction = useMemo(
     () =>

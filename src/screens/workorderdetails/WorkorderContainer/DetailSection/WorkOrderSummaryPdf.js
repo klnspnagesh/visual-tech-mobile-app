@@ -18,8 +18,14 @@ import {
   getPdfFolderPath,
   resolveMasterMapping,
 } from '../../../workflow/WorkFlowUtils/viewFormUtils';
-import { getCompanyLogoPath, toLocalFileName } from '../../../../services/LocalDeviceStorage';
-import { getDivisionMasterForm } from '../../../../services/AuthService';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  attachmentCachePath,
+  downloadAttachmentToCache,
+  getCompanyLogoPath,
+  toLocalFileName,
+} from '../../../../services/LocalDeviceStorage';
+import { getDivisionMasterForm, getMasterFormFieldValues } from '../../../../services/AuthService';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import {
@@ -382,11 +388,39 @@ export const MASTER_FORM_FLAGS = {
   ESTIMATE: 'estimate_form',
 };
 
+const hasFlagValue = value => value != null && String(value).trim() !== '';
+
+const loadLocalMasterForm = async (flagKey, masterFormId) => {
+  try {
+    if (masterFormId) {
+      return await getOne(`SELECT master_form_id, name, ${flagKey} AS flag FROM master_form WHERE master_form_id = ?`, [
+        MathTruncStringHandler(masterFormId) || 0,
+      ]);
+    }
+    const rows = await getAll(`SELECT master_form_id, name, ${flagKey} AS flag FROM master_form WHERE ${flagKey} IS NOT NULL`);
+    return rows.find(row => isFormFlagOn(row.flag)) ?? null;
+  } catch {
+    return null;
+  }
+};
+
 export const loadDivisionMasterForm = async flagKey => {
   const divisionId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
   const response = await getDivisionMasterForm(divisionId).catch(() => null);
   const form = response?.success ? response?.data : null;
-  return form?.master_form_id && isFormFlagOn(form?.[flagKey]) ? form : null;
+  if (form?.master_form_id) {
+    const localRow = await loadLocalMasterForm(flagKey, form.master_form_id);
+    const enabled = hasFlagValue(localRow?.flag) ? isFormFlagOn(localRow.flag) : isFormFlagOn(form?.[flagKey]);
+    return enabled ? form : null;
+  }
+  const localForm = await loadLocalMasterForm(flagKey);
+  return localForm
+    ? {
+        master_form_id: localForm.master_form_id,
+        name: String(localForm.name ?? '').replace(/^original_/i, ''),
+        pdf_url: null,
+      }
+    : null;
 };
 
 const masterFormCachePath = form =>
@@ -712,12 +746,56 @@ const generateFromMasterForm = async (form, loadRecord) => {
   return generateMasterFormSummaryPdf({ form, sourcePath, loadRecord });
 };
 
+const generateFromServer = async (form, recordIds) => {
+  const response = await getMasterFormFieldValues({ master_form_id: form.master_form_id, ...recordIds });
+  const file = response?.success ? response.data : null;
+  if (!file?.url) {
+    return { success: false, reason: response?.reason || 'Unable to generate the summary.' };
+  }
+  const fileName = toLocalFileName(file.file_name || `${form.name}_${form.master_form_id}.pdf`);
+  const filePath = await downloadAttachmentToCache(file.url, fileName, null, true);
+  await AsyncStorage.setItem(summaryCacheKey(recordIds), fileName).catch(() => {});
+  return { success: true, data: { name: fileName, path: filePath } };
+};
+
+const summaryCacheKey = recordIds =>
+  `summaryPdf:${Object.entries(recordIds)
+    .map(([key, value]) => `${key}:${value}`)
+    .join(':')}`;
+
+const loadCachedSummary = async recordIds => {
+  const fileName = await AsyncStorage.getItem(summaryCacheKey(recordIds)).catch(() => null);
+  if (!fileName) return null;
+  const filePath = await attachmentCachePath(fileName);
+  return (await RNFS.exists(filePath)) ? { name: fileName, path: filePath } : null;
+};
+
+const generateSummary = async (form, recordIds) => {
+  const { isConnected } = await NetInfo.fetch();
+  if (isConnected) {
+    const result = await generateFromServer(form, recordIds).catch(error => ({
+      success: false,
+      reason: error?.message,
+    }));
+    if (result.success) return result;
+    const cached = await loadCachedSummary(recordIds);
+    return cached ? { success: true, data: cached } : result;
+  }
+  const cached = await loadCachedSummary(recordIds);
+  return cached
+    ? { success: true, data: cached }
+    : {
+        success: false,
+        reason: 'This summary is not saved on this device yet. Connect to the internet and open it once to view it offline.',
+      };
+};
+
 /** @returns {Promise<{ success: boolean, data?: { name: string, path: string }, reason?: string }>} */
 export const generateWorkOrderSummaryPdf = async ({ sono }) => {
   try {
     const form = await loadDivisionMasterForm(MASTER_FORM_FLAGS.WORK_ORDER);
     if (form) {
-      return await generateFromMasterForm(form, () => loadWorkOrderRecord(sono));
+      return await generateSummary(form, { work_order_id: MathTruncStringHandler(sono) });
     }
     return await generateHtmlSummaryPdf({ sono });
   } catch (error) {
@@ -733,7 +811,7 @@ export const generateEstimateSummaryPdf = async ({ estimateId }) => {
     if (!form) {
       return { success: false, reason: 'No summary form is set up for estimates in this division.' };
     }
-    return await generateFromMasterForm(form, () => loadEstimateRecord(estimateId));
+    return await generateSummary(form, { estimate_id: MathTruncStringHandler(estimateId) });
   } catch (error) {
     console.error('Error generating estimate summary PDF:', error);
     return { success: false, reason: error?.message };
