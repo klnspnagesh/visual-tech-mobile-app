@@ -166,6 +166,9 @@ const EstimateDetailsScreen = ({route, navigation}) => {
           estimateId,
         },
       });
+      if (result.stale) {
+        Alert.alert(Strings.SUMMARY_STALE_TITLE, Strings.SUMMARY_STALE_MESSAGE);
+      }
     } finally {
       setIsGeneratingSummary(false);
     }

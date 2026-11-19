@@ -247,8 +247,9 @@ export const saveWoSignature = async ({ sono, stageKey, signatureData, signedByN
   // On an edit, pass the previous signature's real attachment_id so the backend
   // updates that record in place. Only a REAL numeric server id is safe to send —
   // an unsynced offline record's id is a temporary uuid the server doesn't know.
-  const previousIsRealServerId = /^\d+$/.test(String(latestPreviousAttachment?.attachment_id ?? ''));
-  const previousServerId = previousIsRealServerId ? latestPreviousAttachment.attachment_id : null;
+  const previousAttachmentId = MathTruncStringHandler(latestPreviousAttachment?.attachment_id);
+  const previousIsRealServerId = /^\d+$/.test(String(previousAttachmentId ?? ''));
+  const previousServerId = previousIsRealServerId ? previousAttachmentId : null;
   await uploadMediaToBlob(localPath, {
     reference_id: woId,
     reference_type: referenceType,

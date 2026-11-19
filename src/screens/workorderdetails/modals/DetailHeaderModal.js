@@ -483,6 +483,9 @@ const DetailHeaderModal = ({
           action: 'view',
         },
       });
+      if (result.stale) {
+        Alert.alert(Strings.SUMMARY_STALE_TITLE, Strings.SUMMARY_STALE_MESSAGE);
+      }
     } finally {
       setIsGeneratingWorkOrderSummary(false);
     }

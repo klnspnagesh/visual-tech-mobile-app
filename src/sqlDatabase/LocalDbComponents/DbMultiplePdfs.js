@@ -10,7 +10,6 @@ export const localdbMultiplePdfs = async () => {
   //here flag=0 means all master form pdf will download, flag=1 means scheduled master form pdf will download, and flag=2 means all master form pdf will download apart from scheduled master form pdf's
   try {
     const masterform_response = await getMultiplePdfs();
-    console.log(masterform_response,'huduhudghugdhvy')
     const allPdfs = masterform_response?.data?.mappings || [];
     allPdfs?.forEach(async item => {
       // Destructure and check values to ensure they exist
@@ -121,7 +120,7 @@ const toMultiWorkflowValues = (multiWorkflow, associatedWorkflow) => [
       : JSON.stringify(associatedWorkflow),
 ];
 
-export const MASTER_FORM_FLAG_COLUMNS = [
+const MASTER_FORM_FLAG_COLUMNS = [
   'work_order_form',
   'estimate_form',
   'equipment_history_form',
