@@ -36,6 +36,7 @@ import {
   CREATEEQUIPMENT,
   CREATEWARRANTY,
   WARRANTYINFO,
+  WORKFLOWADDCONTACT,
   ADD_WORKFLOW_PAGE,
   ADDEQUIPMENT,
   CUSTOMERCONTACTS,
@@ -81,6 +82,7 @@ import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import CreateWarrantyScreen from '../screens/warranty/CreateWarrantyScreen';
 import WarrantyInfo from '../screens/warranty/WarrantyDetails/WarrantyInfo';
+import WorkflowAddContact from '../screens/workflow/AddContact/WorkflowAddContact';
 import PinLogin from '../screens/login/PinLogin';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
 import CreateWorkOrderScreen from '../screens/workorder/workorder/createWo/CreateWorkOrderScreen';
@@ -211,6 +213,7 @@ const ProtectedStackLayout = () => {
       <ProtectedStack.Screen name={GLOBALSEARCH} component={GlobalSearch} />
       <ProtectedStack.Screen name={CREATEWARRANTY} component={CreateWarrantyScreen} />
       <ProtectedStack.Screen name={WARRANTYINFO} component={WarrantyInfo} />
+      <ProtectedStack.Screen name={WORKFLOWADDCONTACT} component={WorkflowAddContact} />
       <ProtectedStack.Screen name={APPLY_COLLECT_PAYMENTS} component={ApplyAndCollectPayments} />
       {/* <ProtectedStack.Screen name={CUSTOMER_SURVEY_LIST} component={CustomerSurveyListScreen} />
       <ProtectedStack.Screen name={CUSTOMER_SURVEY_KIOSK} component={CustomerSurveyKioskScreen} /> */}
