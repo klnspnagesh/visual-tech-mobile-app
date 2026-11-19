@@ -104,7 +104,9 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen, tabTe
               minimumFontScale={0.5}
               style={[
                 styles.label,
-                { color: focused ? '#050709' : '#ccc' },
+                // { color: focused ? '#050709' : '#ccc' },
+                // The active label takes the active icon's colour.
+                { color: focused ? themeColors.tertiary : '#ccc' },
               ]}
             >
               {route.title}

@@ -218,7 +218,9 @@ const CustomerTabBar = ({ navigationState, jumpTo, isLargeScreen }) => {
               minimumFontScale={0.5}
               style={[
                 styles.tabLabel,
-                { color: focused ? '#050709' : '#ccc' },
+                // { color: focused ? '#050709' : '#ccc' },
+                // The active label takes the active icon's colour.
+                { color: focused ? themeColors.tertiary : '#ccc' },
               ]}
             >
               {route.title}

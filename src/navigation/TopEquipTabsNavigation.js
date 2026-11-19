@@ -115,6 +115,8 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
               style={[
                 styles.detailsText(focused, fontSize),
                 { marginLeft: IS_LARGE_SCREEN ? 6 : 0 },
+                // The active label takes the active icon's colour.
+                focused && { color: themeColors.tertiary },
               ]}
             >
               {route?.title}

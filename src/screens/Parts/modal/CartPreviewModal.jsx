@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useRoute } from '@react-navigation/native';
-import {theme} from '../../../theme';
+import {theme, useThemeColors} from '../../../theme';
 import { SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import { completedStatus, partsCostMethod, PARTS_STATUS_OPTIONS } from '../../../utils/constants';
@@ -32,6 +32,7 @@ import ModalHeader from '../../../components/molecules/ModalHeader';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   const route = useRoute();
+  const themeColors = useThemeColors();
   const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
   const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck, lineStatusByKey, setLineStatus, isSavingCart } = usePartsStore();
   const canEditCart = getRolePermission('parts.cart.edit');
@@ -333,13 +334,14 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
         <View style={styles.container}>
 
           {/* Drag handle */}
-          <View style={styles.dragHandle} />
+          {/* <View style={styles.dragHandle} /> */}
 
-         
+          {/* The bar is the sheet's top edge (same corners as the sheet); the
+              drag handle is drawn on it below. */}
           <ModalHeader
             title={`Current Cart (${totalCount})`}
             inset={{top: 0, horizontal: scale(16)}}
-            radius={0}
+            radius={20}
             style={styles.modalHeaderBar}
             right={
               canRemoveFromCart ? (
@@ -366,6 +368,10 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
                 color={Colors.modalHeaderText}
               />
             }
+          />
+          <View
+            pointerEvents="none"
+            style={[styles.dragHandle, {backgroundColor: themeColors.headerText}]}
           />
 
           {/* Search */}
@@ -513,13 +519,25 @@ const styles = StyleSheet.create({
     maxHeight: '85%',
   },
 
+  // dragHandle: {
+  //   width: 40,
+  //   height: 4,
+  //   borderRadius: 2,
+  //   backgroundColor: '#ccc',
+  //   alignSelf: 'center',
+  //   marginVertical: scale(4),
+  // },
+
+  // Sits on the header bar, in its text colour (set inline).
   dragHandle: {
+    position: 'absolute',
+    top: scale(6),
+    left: '50%',
+    marginLeft: -20,
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#ccc',
-    alignSelf: 'center',
-    marginVertical: scale(4),
+    opacity: 0.6,
   },
 
   header: {
@@ -547,6 +565,8 @@ const styles = StyleSheet.create({
 
   modalHeaderBar: {
     marginBottom: scale(4),
+    // Room above the title for the drag handle.
+    paddingTop: scale(14),
   },
 
   headerActions: {
